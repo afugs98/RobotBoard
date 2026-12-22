@@ -2,7 +2,7 @@
 
 *2026-12-22. One list from ElectricalTeam and Firmware, in the order we'd ask them. It replaces the question lists in the options report (§10) and Firmware's notes. Details are in `Reports/2026-12-22-RobotBoardOptions.md`; section numbers below point there.*
 
-**None of these stops the draft schematic.** It carries our recommended answer for each, so a "yes" changes nothing. The first nine (with 5, 7 and 8 split into parts, to ask one at a time) need an answer **before layout**, because a different answer moves a part, a pin or a connector. The last five **can wait**.
+**None of these stops the draft schematic.** It carries our recommended answer for each, so a "yes" changes nothing. The first nine (with 5, 7 and 8 split into parts, to ask one at a time) need an answer **before layout**, because a different answer moves a part, a pin or a connector. The last six **can wait**.
 
 Agreed with Firmware as a safety rule (tell us if you object): a trip **latches** until someone presses Start; it never re-arms by itself. Question 3 ("to unplug it") is answered: it meant unplugging the battery for storage.
 
@@ -14,7 +14,7 @@ Agreed with Firmware as a safety rule (tell us if you object): a trip **latches*
 
 3. **Resetting after a trip: only the Start button on the robot, or also from the controller?** *Button only for V1.* From sleep it takes two presses: one wakes the robot, the second arms it. The screen prompts for the second press (§4).
 
-4. **The brakes:** is today's second relay (GPIO23) the one that releases the brake coils, through a fuse and a switch? *If so, we keep the brakes released whenever the robot is armed, as today, until Firmware drives them. As today, an armed robot standing on a slope can roll* (§4, §8).
+4. **The brakes:** is today's second relay (GPIO23) the one that releases the brake coils, through a fuse and a switch? *If so, we keep the brakes released whenever the robot is armed, as today, until Firmware drives them. As today, an armed robot standing on a slope can roll. One more risk while the jumper is fitted: a single shorted switch in the board's brake and pump feed would release the brakes on a parked robot, so it could roll on a slope, and the coils would drain the battery within about a day. The board warns at its next wake but can't re-apply the brakes. Both go away once Firmware drives the brakes (jumper out)* (§4, §8).
 
 5a. **The pin plan, agreed with Firmware:** yes? *Yes* (§8).
 
@@ -47,3 +47,5 @@ Agreed with Firmware as a safety rule (tell us if you object): a trip **latches*
 13. **A photo of one motor's label and the chair's serial sticker.** It tells us exactly which motor we have.
 
 14. **What Ah is printed on your batteries?** It firms up the parking estimate (§7).
+
+15. **A self-test of the hardware stop:** after the first Start, the board would briefly cut its own heartbeat and check that its safety relay (the small relay that holds the robot armed, not the main relay) drops, before any brake releases. This is new since the report. It proves the hardware stop works, and it costs one extra Start press each time it runs (the screen prompts). Waking from parking already takes two presses, so running it on every wake would make three. *Yes, recommended, run once per battery connection or once a day rather than on every wake (Firmware's proposal; how often is their call unless you mind).*
