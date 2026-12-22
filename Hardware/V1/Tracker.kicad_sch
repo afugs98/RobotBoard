@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-22")
-		(rev "Draft2")
+		(rev "Draft3")
 		(company "ElectricalTeam")
 		(comment 1 "11. Tracker supply and header")
 		(comment 2 "Pins: Firmware's proposal, pending the Owner. GPIO23 brakes UNCONFIRMED.")
@@ -4583,7 +4583,7 @@
 				)
 			)
 		)
-		(property "Notes" "Buffer supply: on only while the tracker is on"
+		(property "Notes" "Buffer supply: on only while the tracker is on. Draft3 (10): this rail sets the tracker UART level; change the LDO if the module uses 1.8 or 2.8 V (OPEN)"
 			(at 312.42 79.315 0)
 			(hide yes)
 			(effects
@@ -5060,7 +5060,7 @@
 				)
 			)
 		)
-		(property "Notes" "Ioff input: unpowered with the tracker, blocks back-feed"
+		(property "Notes" "Ioff input: unpowered with the tracker, blocks back-feed. Draft3 (10): its supply (TRK_3V3) sets the UART level the tracker sees: 1.8/2.8/3.3 V OPEN until the module is picked"
 			(at 53.34 115.13 0)
 			(hide yes)
 			(effects
@@ -5443,7 +5443,7 @@
 				)
 			)
 		)
-		(property "Notes" "Ioff input: unpowered with the tracker, blocks back-feed"
+		(property "Notes" "Ioff input: unpowered with the tracker, blocks back-feed. Draft3 (10): its supply (TRK_3V3) sets the UART level the tracker sees: 1.8/2.8/3.3 V OPEN until the module is picked"
 			(at 149.86 115.13 0)
 			(hide yes)
 			(effects

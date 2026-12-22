@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-22")
-		(rev "Draft2")
+		(rev "Draft3")
 		(company "ElectricalTeam")
 		(comment 1 "8. Charge port inhibit")
 		(comment 2 "Pins: Firmware's proposal, pending the Owner. GPIO23 brakes UNCONFIRMED.")
@@ -1505,7 +1505,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "68k"
 			(at 90.17 47.484 90)
 			(effects
 				(font
@@ -1551,7 +1551,7 @@
 				)
 			)
 		)
-		(property "Notes" "33 uA only while a charger is plugged in"
+		(property "Notes" "Draft3 (3): 68k (was 100k) so zener + two LVC inputs at datasheet-max leakage (~13.4 uA) still read >= 2.29 V. 49 uA only while a charger is plugged in"
 			(at 90.17 49.684 0)
 			(hide yes)
 			(effects
@@ -2504,7 +2504,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BZT52C5V6"
+		(property "Value" "BZT52C5V6 (IR at 3.3 V TO VERIFY)"
 			(at 105.41 100.61 0)
 			(effects
 				(font

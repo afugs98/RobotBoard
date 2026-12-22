@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-22")
-		(rev "Draft2")
+		(rev "Draft3")
 		(company "ElectricalTeam")
 		(comment 1 "3. USB-C programming and bench power")
 		(comment 2 "Pins: Firmware's proposal, pending the Owner. GPIO23 brakes UNCONFIRMED.")
@@ -7082,42 +7082,44 @@
 		)
 	)
 	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 130.81 165.1 0)
+		(lib_id "Device:R")
+		(at 144.78 166.37 90)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "36767582-1bec-5a5d-b987-d1eb7770e140")
-		(property "Reference" "#FLG007"
-			(at 130.81 159.1 0)
+		(uuid "73028f1c-ab0c-5209-ba2d-f345fe264187")
+		(property "Reference" "R309"
+			(at 129.54 158.154 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "100k"
+			(at 129.54 160.554 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 129.54 162.754 0)
 			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 130.81 161.6 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 130.81 165.1 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(justify left)
 			)
 		)
 		(property "Datasheet" ""
-			(at 130.81 165.1 0)
+			(at 129.54 162.754 0)
 			(hide yes)
 			(effects
 				(font
@@ -7126,7 +7128,320 @@
 			)
 		)
 		(property "Description" ""
-			(at 130.81 165.1 0)
+			(at 129.54 162.754 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "R_RXBUF_PD"
+			(at 129.54 162.754 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "unknown"
+			(at 129.54 162.754 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "Draft3 (7): U_RXBUF_CH's input can't float without USB. 33 uA only while USB is in and CH_TXD idles high"
+			(at 129.54 162.754 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2e1ada46-3f9b-53f9-a857-0fb8ff6343df")
+		)
+		(pin "2"
+			(uuid "c50a24d6-b1ae-5637-ae47-ae302cba79e2")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/8c996cb0-5891-5e43-a521-eda14673a1bb"
+					(reference "R309")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 140.97 166.37)
+			(xy 138.43 166.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "532ab1af-4c38-5885-b0e4-b0ac80cdf46e")
+	)
+	(label "CH_TXD_R"
+		(at 138.43 166.37 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1d68beba-8e4b-5920-9ad6-22f313d6084b")
+	)
+	(wire
+		(pts
+			(xy 148.59 166.37)
+			(xy 151.13 166.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9dd1fcf0-699f-57ef-b1ee-e9e2d49444e5")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 151.13 166.37 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9d6b6917-599f-56f3-b100-1299f188404b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 151.13 166.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 177.8 166.37 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "32300e8f-8cfd-5295-8b26-4a76b8d9b0bc")
+		(property "Reference" "R310"
+			(at 165.1 158.154 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "100k"
+			(at 165.1 160.554 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 165.1 162.754 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 162.754 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 165.1 162.754 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "R_U0RXD_PU"
+			(at 165.1 162.754 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "unknown"
+			(at 165.1 162.754 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "Draft3 (11): GPIO3 defined in every state, deep sleep included (not an RTC pin). Nothing flows while U_RXBUF_CH is high-Z or driving high"
+			(at 165.1 162.754 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4e908ae4-d792-5714-abc8-72b3c6f5d5ac")
+		)
+		(pin "2"
+			(uuid "cdb77c1c-71b0-5c7c-9b8e-d23684372a82")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/8c996cb0-5891-5e43-a521-eda14673a1bb"
+					(reference "R310")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 173.99 166.37)
+			(xy 171.45 166.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "06e7ea08-e4f8-59f4-9836-6a1115550d71")
+	)
+	(global_label "3V3"
+		(shape passive)
+		(at 171.45 166.37 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "1b52bd26-f201-5d6a-9608-95b940cb3fd9")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 171.45 166.37 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 181.61 166.37)
+			(xy 184.15 166.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a2a063a1-cb1a-5dad-ac92-c719deaeaff3")
+	)
+	(global_label "U0RXD"
+		(shape passive)
+		(at 184.15 166.37 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "3e442430-a505-599b-82d3-78d793eb50a5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 184.15 166.37 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 199.39 165.1 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "36767582-1bec-5a5d-b987-d1eb7770e140")
+		(property "Reference" "#FLG007"
+			(at 199.39 159.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 199.39 161.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 199.39 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 199.39 165.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 199.39 165.1 0)
 			(hide yes)
 			(effects
 				(font
@@ -7148,8 +7463,8 @@
 	)
 	(wire
 		(pts
-			(xy 130.81 165.1)
-			(xy 130.81 167.64)
+			(xy 199.39 165.1)
+			(xy 199.39 167.64)
 		)
 		(stroke
 			(width 0)
@@ -7158,7 +7473,7 @@
 		(uuid "7a3c5ec9-8bef-517f-9f4e-c33bf07bc050")
 	)
 	(label "USB_VBUS"
-		(at 130.81 167.64 0)
+		(at 199.39 167.64 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
