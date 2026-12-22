@@ -262,3 +262,14 @@ No blockers. Every Draft3 should-fix is fixed except S3 (the spec's fallback) an
 4. **Open items to add:** D910 failing open puts up to 12.7 V on the brake gates (confirm the BUK9M120's VGS rating); measure D720's leakage on the first board and return R714 to 220 k or higher if it allows; a PD_OK self-test input for firmware is a stage-2 option (P3/P4 belong to the STM32 option, P6/P7 are used).
 
 Keep everything else. Regenerate; re-run ERC, `check_netlist.py` and `safety_diagram.py`; update the README ("Draft5 vs Draft4", timing, open items); name exports `RobotBoardV1-Draft5-<date>-…`; commit and push.
+
+## Draft 6 changes (lead, 2026-12-22, from the checker's review of Draft5 in `Reviews/2026-12-22-Draft5-CheckerReview.md`)
+
+N1, the Draft4 nits, the filters and the timer reset FETs are done. One should-fix and three nits; with these, the checker has nothing beyond open items.
+
+1. **Arming needs a real Start press, even with K1's armature welded (W1).** The G5V-2 isn't force-guided: a pole-B weld usually holds the armature, so pole A (hold) stays closed too, and the coil re-energises when the e-stop is released, the watchdog recovers or the charger is unplugged. Add a Start-set latch to K_BUF: **K_BUF = K_SCH AND K1_ON AND ARMED_L**, where ARMED_L is set only by START_GATE and cleared whenever K1_ON is low (and at board power-up). The checker's example: a 74LVC1G74 with PRE = NOT START_GATE and CLR = K1_ON; check the PRE/CLR overlap at Start holds Q high (K1_ON rises within µs while PRE is held for the ~50 ms Start pulse). Check: no single failure in the latch can arm without Start beyond what a stuck START_GATE already does; it costs about 0 idle current. Correct the README's pole-B weld text (it said pole A needs "a second weld"), and say plainly what a welded armature now does and what still needs the e-stop.
+2. **Reset-diode dump.** R753 and R766 → 1 k: the FETs now do the reset, and the diodes stay as a backup for a FET stuck off (about 2.6 mA, inside the gate's rating).
+3. **CON_EN pulse at arming.** C727 → 1 nF (TMR_LO τ about 0.8 ms), so the pulse shrinks to about 0.1 ms. Re-run the timing.
+4. **Stale text.** README open item 21: the earliest SW_24V is now 1.76 s. design.py's R_PRE note: ≤ 2.21 s / 36 J.
+
+Keep everything else. Regenerate; re-run ERC, `check_netlist.py`, `safety_diagram.py` and the item-12 input audit; update the README ("Draft6 vs Draft5", timing, open items); name exports `RobotBoardV1-Draft6-<date>-…`; commit and push.
