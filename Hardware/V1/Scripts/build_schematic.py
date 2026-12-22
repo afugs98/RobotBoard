@@ -26,7 +26,7 @@ SYMDIR = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"
 FPDIR = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
 TITLE = "Robot main board V1 \u2014 DRAFT, not for fab"
 DATE = "2026-12-22"
-REV = "Draft1"
+REV = "Draft2"
 GRID = 1.27
 STUB = 2.54
 FONT = 1.27
@@ -345,7 +345,7 @@ def build_sheet(sm, parts, net_sheets, root_uuid, pwr_count):
             minx, maxx, miny, maxy = min(xs), max(xs), min(ys), max(ys)
             text_h = 9.0 if p.get("role") else 6.5
             val_txt = p["value"] + (" (DNP)" if p["dnp"] else "")
-            w = max(maxx - minx, len(val_txt) * 1.1, len(p["ref"]) * 1.1 + 2) + 6
+            w = max(maxx - minx, len(val_txt) * 1.35, len(p["ref"]) * 1.35 + 2) + 6
             h = maxy - miny + text_h + 5
             cells.append(dict(w=w, h=h, part=p, unit=unit, rot=rot, geo=geo, minx=minx, miny=miny,
                               maxx=maxx, maxy=maxy, text_h=text_h, multi=len(units) > 1))
@@ -405,14 +405,16 @@ def build_sheet(sm, parts, net_sheets, root_uuid, pwr_count):
         tx = snap(sx + c["minx"] + 0.5)
         ty_top = sy + c["miny"]
         fa = c["rot"]  # field angles are stored relative to the symbol: undo its rotation
-        props = [prop("Reference", ref, tx, ty_top - c["text_h"] + 1.8, fa, justify=["left"]),
-                 prop("Value", val, tx, ty_top - c["text_h"] + 4.2, fa, justify=["left"])]
+        # KiCad mirrors a field's justification on a symbol rotated by 90: ask for "right" to show it left-aligned
+        fj = ["right"] if c["rot"] in (90, 270) else ["left"]
+        props = [prop("Reference", ref, tx, ty_top - c["text_h"] + 1.8, fa, justify=fj),
+                 prop("Value", val, tx, ty_top - c["text_h"] + 4.2, fa, justify=fj)]
         fy = ty_top - c["text_h"] + 6.4
         props.append(prop("Footprint", p["fp"], tx, fy, hide=True, justify=["left"]))
         props.append(prop("Datasheet", "", tx, fy, hide=True))
         props.append(prop("Description", "", tx, fy, hide=True))
         if p.get("role"):
-            props.append(prop("Role", p["role"], tx, fy, fa, justify=["left"], size=1.0))
+            props.append(prop("Role", p["role"], tx, fy, fa, justify=fj, size=1.0))
         props.append(prop("LCSC", p["lcsc"], tx, fy, hide=True))
         if p.get("note"):
             props.append(prop("Notes", p["note"], tx, fy, hide=True))
@@ -503,7 +505,7 @@ def title_block(sheet_title):
 def build_root(sheet_meta, root_uuid):
     items = []
     notes = design.NOTES["root"]
-    items.append(text("Robot main board V1 \u2014 DRAFT, not for fab (rev Draft1, 2026-12-22)", 15, 14, 3.5,
+    items.append(text("Robot main board V1 \u2014 DRAFT, not for fab (rev " + REV + ", " + DATE + ")", 15, 14, 3.5,
                       uid("root", "t"), bold=True))
     for i, n in enumerate(notes):
         items.append(text(n, 15, 22 + 5.5 * i, 2.0, uid("root", "n", i), bold=True))
