@@ -22,7 +22,13 @@ if len(sys.argv) != 3:
     sys.exit(__doc__)
 
 ROLE = {p["role"]: p["ref"] for p in design.PARTS if p.get("role")}
-REV = "Draft3"
+REV = "Draft4"
+# timing text (min-max or min/typ/max), from Scripts/design_calcs.py
+T_CON = "0.63-0.76 s"
+T_PD = "1.25 s"
+T_PW = "1.67-2.04 s"
+T_SW = "0.04-0.11 s"
+T_TOTAL = "1.71/1.97/2.15 s"
 
 # ---------------------------------------------------------------- netlist
 _root = parse(open(sys.argv[1]).read())[0]
@@ -147,7 +153,7 @@ wire([(870, 220), (870, 290), (1540, 290), (1540, 270)], "CHAIN_K", ["R_K1S_TOP"
 # ---------------------------------------------------------------- Start logic
 box(20, 320, 170, 70, "Start button " + r("J_STOP") + " 7-8", ["debounce ~22 ms"], fill="#e8f0ff")
 box(220, 320, 170, 70, r("U_START") + " one-shot", ["~50 ms on the press edge"], fill="#e8f0ff")
-box(420, 310, 190, 90, r("U_AND") + " AND", ["START_PULSE", "AND WDT_OK", "AND CHG_INH_N (no charger)"], fill="#e8f0ff")
+box(420, 310, 190, 90, r("U_AND") + " AND", ["START_PULSE", "AND WDT_OK", "AND CHG_OK_BUF (" + r("U_SCHMITT") + "B)"], fill="#e8f0ff")
 box(640, 320, 170, 70, r("Q_START_DRV"), ["level shift", "-> " + r("Q_START") + " gate (above)"], fill="#e8f0ff")
 wire([(190, 355), (220, 355)], "START_DB", ["U_START"], L, 2, arrow=True)
 wire([(390, 355), (420, 355)], "START_PULSE", ["U_START", "U_AND"], L, 2, arrow=True)
@@ -160,28 +166,31 @@ box(20, 450, 190, 70, r("U_SCHMITT") + "A Schmitt", ["K1_SENSE -> K_BUF", "(3.3 
 wire([(1450, 270), (1450, 300), (1600, 300), (1600, 430), (115, 430), (115, 450)], "K1_SENSE",
      ["R_K1S_TOP", "U_SCHMITT"], L, 2, arrow=True)
 label(1200, 425, "K1_SENSE", 12, L)
-box(240, 450, 200, 70, "Contactor delay 0.17-0.52 s", [r("R_CON_T") + " / " + r("C_CON_T") + " (100k / 4.7 uF)",
-                                                       "reset by " + r("D_CON_RST") + " + " + r("R_CON_RST")], fill="#e8f0ff")
-box(470, 450, 150, 70, r("U_SCHMITT") + "B", ["-> CON_DLY"], fill="#e8f0ff")
+box(240, 450, 200, 70, "Shared timer (tau 2 s)", [r("R_CON_T") + " 1M / " + r("C_CON_T") + "+" + r("C_TMR2") + " 2 uF C0G",
+                                                  "reset by " + r("D_CON_RST") + " + " + r("R_CON_RST")], fill="#e8f0ff")
+box(470, 450, 150, 70, r("U_CON_TMR") + " cmp", ["> 0.30 K_BUF", T_CON], fill="#e8f0ff")
 box(650, 450, 190, 70, r("U_LOGIC") + "A AND", ["CON_EN = K_BUF AND CON_DLY", "-> " + r("R_CON_EN") + " -> CON_LSG"],
     fill="#e8f0ff")
 box(870, 440, 250, 90, "Q_CON 12 V gate drive", [r("Q_CON_LS") + " (3.3 V) -> " + r("Q_CON_HS") + " (P-FET from CHAIN_K)",
                                                  "-> 10k -> CON_G, " + r("DZ_CON_G") + " 12 V",
                                                  "off at once when K_BUF or CHAIN_K falls"], fill="#fde")
 wire([(210, 485), (240, 485)], "K_BUF", ["U_SCHMITT", "R_CON_T"], L, 2, arrow=True)
-wire([(440, 485), (470, 485)], "CON_RC", ["C_CON_T", "U_SCHMITT"], L, 2, arrow=True)
-wire([(620, 485), (650, 485)], "CON_DLY", ["U_SCHMITT", "U_LOGIC"], L, 2, arrow=True)
+wire([(440, 485), (470, 485)], "TMR_RC", ["C_CON_T", "C_TMR2", "U_CON_TMR", "U_PD_TMR"], L, 2, arrow=True)
+wire([(620, 485), (650, 485)], "CON_DLY", ["U_CON_TMR", "U_LOGIC"], L, 2, arrow=True)
+label(250, 535, r("U_PD_TMR") + " > 0.51 K_BUF: PD_OK >= " + T_PD, 11, L)
+wire([(238, 520), (238, 662), (200, 662), (200, 670)], "PD_OK", ["U_PD_TMR", "U_PRE_DONE"], L, 1.5, arrow=True)
 wire([(840, 485), (870, 485)], "CON_LSG", ["R_CON_EN", "Q_CON_LS"], L, 2, arrow=True)
 wire([(1120, 485), (1225, 485), (1225, 257)], "CON_G", ["DZ_CON_G", "Q_CON"], P, 2, arrow=True)
 wire([(225, 485), (225, 540), (700, 540), (700, 520)], "K_BUF", ["U_LOGIC"], L, 1.5)
 
 # ---------------------------------------------------------------- precharge window
-box(240, 570, 200, 70, r("U_PRE_WIN") + " one-shot", ["PRE_WIN 1.26-1.75 s from K_BUF", "3 x 1 uF C0G, CLR = K_BUF"],
+box(255, 570, 185, 70, "PRE_WIN timer " + r("U_PRE_WIN"), ["own 1M / 2 uF C0G, > 0.61 K_BUF",
+                                                            "PRE_WIN " + T_PW + " (" + r("Q_PW_INV") + ")"],
     fill="#e8f0ff")
-wire([(225, 540), (225, 605), (240, 605)], "K_BUF", ["U_PRE_WIN"], L, 2, arrow=True)
+wire([(225, 540), (225, 605), (255, 605)], "K_BUF", ["R_PW_T", "R_PW_VCC", "R_PW_PU"], L, 2, arrow=True)
 box(470, 570, 240, 70, "Precharge switch", [r("Q_PRE_DRV") + " (PRE_WIN) AND " + r("Q_PRE_K") + " (CHAIN_K)",
                                              "-> " + r("Q_PRE") + " P-FET from PACK_PROT"], fill="#fde")
-wire([(440, 605), (470, 605)], "PRE_WIN", ["U_PRE_WIN", "Q_PRE_DRV"], L, 2, arrow=True)
+wire([(440, 605), (470, 605)], "PRE_WIN", ["Q_PW_INV", "Q_PRE_DRV"], L, 2, arrow=True)
 box(740, 570, 250, 70, "Precharge resistor", [r("F_PRE") + " 2 A, " + r("TCO_PRE") + " thermal cutoff",
                                                r("R_PRE") + " 47R 5W, " + r("D_PRE") + " + " + r("D_PRE2") + " -> MOTOR_BUS"],
     fill="#fde")
@@ -189,10 +198,10 @@ wire([(710, 605), (740, 605)], "PRE_SW", ["Q_PRE", "TCO_PRE"], P, 3)
 wire([(990, 605), (1040, 605), (1040, 700)], "MOTOR_BUS", ["D_PRE2", "R_MB_TOP"], P, 3)
 
 # ---------------------------------------------------------------- SW_24V delay
-box(20, 670, 200, 90, "PRE_DONE latch", [r("Q_PW_INV") + " inverts PRE_WIN", r("U_PRE_DONE") + " D-FF: set when PRE_WIN",
-                                          "ends; CLR = K_BUF", "U706 dead -> never set"], fill="#e8f0ff", bold=True)
-wire([(340, 640), (340, 655), (120, 655), (120, 670)], "PRE_WIN", ["U_PRE_WIN", "Q_PW_INV"], L, 2, arrow=True)
-box(250, 680, 210, 80, "SW delay 0.17-0.52 s", [r("R_SW_T") + " / " + r("C_SW_T") + " (100k / 4.7 uF) from PRE_DONE",
+box(20, 670, 200, 90, "PRE_DONE latch", [r("U_PRE_DONE") + ": clock PW_END,", "D = PD_OK; CLR = K_BUF",
+                                          "short/no PRE_WIN -> 0"], fill="#e8f0ff", bold=True)
+wire([(340, 640), (340, 655), (120, 655), (120, 670)], "PW_END", ["U_PRE_WIN", "U_PRE_DONE"], L, 2, arrow=True)
+box(250, 680, 210, 80, "SW delay " + T_SW, [r("R_SW_T") + " / " + r("C_SW_T") + " (100k / 1 uF) from PRE_DONE",
                                                 "held at 0 by " + r("Q_SW_HOLD") + " in PRE_WIN",
                                                 "reset by " + r("D_SW_RST") + " + " + r("R_SW_RST")], fill="#e8f0ff")
 wire([(220, 720), (250, 720)], "PRE_DONE", ["U_PRE_DONE", "R_SW_T"], L, 2, arrow=True)
@@ -229,7 +238,7 @@ wire([(920, 700), (960, 700), (960, 920), (120, 920), (120, 940)], "SW_EN", ["U_
 box(250, 940, 200, 80, r("Q_SW24") + " Q_SW24 P-FET", ["from PACK_PROT", "-> SW_PRE"], fill="#fde")
 wire([(220, 980), (250, 980)], "SW_G", ["Q_SW24"], L, 2, arrow=True)
 box(480, 940, 230, 80, "Ideal diode " + r("U_IDEAL") + " + " + r("Q_IDEAL"), ["powered from SW_PRE only",
-                                                                             r("D_SW24_NEG") + ": SW_24V >= -0.5 V"],
+                                                                             r("D_SW24_NEG") + " (Si): SW_24V >= -1 V"],
     fill="#fde")
 box(740, 940, 200, 80, "SW_24V", ["budget <= 12 A", "sense -> TCA P6 + " + r("U_SW24_BUF")], fill="#fde", bold=True)
 box(970, 930, 320, 110, "Brakes (sheet 9)", [r("U_BRK") + ": BRAKE_GATE =", "(BRAKE_RELEASE OR " + r("J_BRAKE_BYPASS") + ")",
@@ -243,7 +252,7 @@ wire([(940, 980), (970, 980)], "SW_24V", ["F_BRAKE", "R_SW24S_TOP"], P, 3)
 wire([(940, 1005), (955, 1005), (955, 1052), (1305, 1052), (1305, 980), (1320, 980)], "SW_24V", ["F_PUMP"], P, 3)
 wire([(1130, 1040), (1130, 1072), (1505, 1072), (1505, 1000), (1490, 1000)], "GATE_12V", ["Q_BRK_HS", "U_PUMP_DRV"], P, 1.5,
      dash="4,3")
-label(1150, 1089, "GATE_12V (from SW_24V, sheet 10)", 11, P)
+label(1150, 1089, "GATE_12V (from SW_24V via " + r("D_G12_BLK") + ": no back-feed; sheet 10)", 11, P)
 
 # ---------------------------------------------------------------- bleed and senses (right middle)
 box(1300, 560, 380, 110, "MOTOR_BUS bleed (while CHAIN_K is dead)", [r("PTC_DIS") + " PTC fault fuse, " + r("R_DIS") + " 470R 5W",
@@ -259,11 +268,12 @@ box(1310, 790, 370, 120, "Senses into TCA9534 (always-on 3V3)", ["P1 ESTOP_SENSE
     fill="#e8f0ff")
 
 # ---------------------------------------------------------------- sequence
-label(20, 1105, "Sequence: Start -> K1 latches -> CHAIN_K up -> precharge for PRE_WIN (1.26-1.75 s, then OFF whatever happens) -> "
-                "contactor after 0.17-0.52 s -> PRE_DONE -> SW_24V 1.43/1.82/2.27 s after CHAIN_K, only if MOTOR_BUS is up.", 13)
-label(20, 1125, "Trip (stop loop, watchdog or charger): K1 drops -> CHAIN_K falls -> Q_CON off at once, precharge off (CLR), "
+label(20, 1105, "Sequence: Start -> K1 latches -> CHAIN_K up -> precharge for PRE_WIN (" + T_PW + ", then OFF whatever happens) -> "
+                "contactor after " + T_CON + " -> PRE_DONE (only if PD_OK) -> SW_24V " + T_TOTAL + " after CHAIN_K, "
+                "only if MOTOR_BUS is up.", 13)
+label(20, 1125, "Trip (stop loop, watchdog or charger): K1 drops -> CHAIN_K falls -> Q_CON off at once, precharge off (PRE_WIN = 0), "
                 "PRE_DONE cleared, SW_24V off (Q_SW_K) -> brakes engage (U_BRK) -> bleed on. All delays reset fully.", 13)
-label(20, 1145, "Timings are estimates TO VERIFY (see README 'Timing'). U_PRE_WIN dead -> PRE_DONE never sets -> SW_24V never on. "
+label(20, 1145, "Timings: C0G ratio timers, estimates TO VERIFY (README 'Timing'). Short or endless PRE_WIN -> PRE_DONE stays 0 -> SW_24V never on. "
                 "Once on, SW_24V drops on bus sag only below ~60 % of CHAIN_K.", 13)
 
 if errors:
