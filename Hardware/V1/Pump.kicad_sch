@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-22")
-		(rev "Draft1")
+		(rev "Draft2")
 		(company "ElectricalTeam")
 		(comment 1 "10. Sprayer pump switch")
 		(comment 2 "Pins: Firmware's proposal, pending the Owner. GPIO23 brakes UNCONFIRMED.")
@@ -1670,16 +1670,16 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
-		(property "Value" "15A ATO"
+		(property "Value" "10A ATO"
 			(at 20.32 41.428 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Fuse:Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin"
@@ -1716,10 +1716,19 @@
 				(font
 					(size 1 1)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "LCSC" "unknown"
+			(at 20.32 43.628 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "Draft2: SW_24V budget <= 12 A = brakes 4 x 1 A + pump <= 8 A (until the pump is known)"
 			(at 20.32 43.628 0)
 			(hide yes)
 			(effects
@@ -2411,7 +2420,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "10R"
@@ -2420,7 +2429,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
@@ -2534,7 +2543,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "4.7R"
@@ -2543,7 +2552,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
@@ -2657,7 +2666,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "10k"
@@ -2666,7 +2675,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
@@ -2703,7 +2712,7 @@
 				(font
 					(size 1 1)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "LCSC" "unknown"
@@ -2800,7 +2809,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "1.5k 0.75W"
@@ -2809,7 +2818,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_2010_5025Metric"
@@ -3077,7 +3086,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "4.7uF 25V"
@@ -3086,7 +3095,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
@@ -3211,7 +3220,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "100nF"
@@ -3220,7 +3229,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
@@ -3613,8 +3622,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "ab5f60b8-2425-58c1-b7a9-f50ca6cf4341")
-		(property "Reference" "#FLG008"
+		(uuid "ab000111-7bf5-509d-91a4-7c9b64d4b518")
+		(property "Reference" "#FLG009"
 			(at 231.14 89.25 0)
 			(hide yes)
 			(effects
@@ -3659,12 +3668,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8670dc60-8456-55fb-86d6-bff7062cef16")
+			(uuid "79b999bd-39bf-53e3-9616-3438afb7d519")
 		)
 		(instances
 			(project "RobotBoardV1"
 				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/96c29c64-c347-5be0-b68a-d506b804a3cd"
-					(reference "#FLG008")
+					(reference "#FLG009")
 					(unit 1)
 				)
 			)
@@ -3679,7 +3688,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6e2f400a-8ef1-5f42-b7da-fd683b72d1b5")
+		(uuid "e6058327-c60a-59b9-b570-ffa4953a7924")
 	)
 	(label "GATE_12V"
 		(at 231.14 97.79 0)
@@ -3690,7 +3699,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "7bfbf336-99a8-512c-afeb-f5aaaff16000")
+		(uuid "dfc459c1-cd0f-5d25-bb51-118107cdd3bb")
 	)
 	(text "10. Sprayer pump switch"
 		(exclude_from_sim no)

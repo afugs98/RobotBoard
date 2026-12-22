@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-22")
-		(rev "Draft1")
+		(rev "Draft2")
 		(company "ElectricalTeam")
 		(comment 1 "1. Pack input and protection")
 		(comment 2 "Pins: Firmware's proposal, pending the Owner. GPIO23 brakes UNCONFIRMED.")
@@ -1580,7 +1580,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "15A ATO"
@@ -1589,7 +1589,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Fuse:Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin"
@@ -1626,7 +1626,7 @@
 				(font
 					(size 1 1)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "LCSC" "C352820 (Keystone 3557-2; stock footprint differs: TO VERIFY)"
@@ -1876,7 +1876,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 157.48 41.91 90)
+		(at 170.18 41.91 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1884,25 +1884,25 @@
 		(dnp no)
 		(uuid "8d323940-c081-5ef5-94ce-bbf745a758fb")
 		(property "Reference" "R101"
-			(at 143.51 33.694 90)
+			(at 156.21 33.694 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "4.7M"
-			(at 143.51 36.094 90)
+			(at 156.21 36.094 90)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 143.51 38.294 0)
+			(at 156.21 38.294 0)
 			(hide yes)
 			(effects
 				(font
@@ -1912,7 +1912,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 143.51 38.294 0)
+			(at 156.21 38.294 0)
 			(hide yes)
 			(effects
 				(font
@@ -1921,7 +1921,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 143.51 38.294 0)
+			(at 156.21 38.294 0)
 			(hide yes)
 			(effects
 				(font
@@ -1930,16 +1930,16 @@
 			)
 		)
 		(property "Role" "R_REV_G"
-			(at 143.51 38.294 90)
+			(at 156.21 38.294 90)
 			(effects
 				(font
 					(size 1 1)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "LCSC" "unknown"
-			(at 143.51 38.294 0)
+			(at 156.21 38.294 0)
 			(hide yes)
 			(effects
 				(font
@@ -1948,7 +1948,7 @@
 			)
 		)
 		(property "Notes" "(24-15 V)/4.7M = 2-3 uA idle"
-			(at 143.51 38.294 0)
+			(at 156.21 38.294 0)
 			(hide yes)
 			(effects
 				(font
@@ -1973,8 +1973,8 @@
 	)
 	(wire
 		(pts
-			(xy 153.67 41.91)
-			(xy 151.13 41.91)
+			(xy 166.37 41.91)
+			(xy 163.83 41.91)
 		)
 		(stroke
 			(width 0)
@@ -1983,7 +1983,7 @@
 		(uuid "657b5393-f9e2-5ee1-9a4b-5f08b235ac54")
 	)
 	(label "RP_GATE"
-		(at 151.13 41.91 180)
+		(at 163.83 41.91 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1995,8 +1995,8 @@
 	)
 	(wire
 		(pts
-			(xy 161.29 41.91)
-			(xy 163.83 41.91)
+			(xy 173.99 41.91)
+			(xy 176.53 41.91)
 		)
 		(stroke
 			(width 0)
@@ -2006,7 +2006,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 163.83 41.91 0)
+		(at 176.53 41.91 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2016,7 +2016,7 @@
 		)
 		(uuid "5969dd6e-6c72-5b73-b5b2-b15ea26d3507")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 163.83 41.91 0)
+			(at 176.53 41.91 0)
 			(hide yes)
 			(effects
 				(font
@@ -2028,7 +2028,7 @@
 	)
 	(symbol
 		(lib_id "Device:D_Zener")
-		(at 195.58 41.91 0)
+		(at 208.28 41.91 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2036,7 +2036,7 @@
 		(dnp no)
 		(uuid "687ebe60-526b-50ff-aa1a-ca3042f21479")
 		(property "Reference" "D101"
-			(at 176.53 33.44 0)
+			(at 189.23 33.44 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2045,7 +2045,7 @@
 			)
 		)
 		(property "Value" "BZT52C15"
-			(at 176.53 35.84 0)
+			(at 189.23 35.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2054,7 +2054,7 @@
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_SOD-123"
-			(at 176.53 38.04 0)
+			(at 189.23 38.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -2064,7 +2064,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 176.53 38.04 0)
+			(at 189.23 38.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -2073,7 +2073,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 176.53 38.04 0)
+			(at 189.23 38.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -2082,7 +2082,7 @@
 			)
 		)
 		(property "Role" "DZ_REV"
-			(at 176.53 38.04 0)
+			(at 189.23 38.04 0)
 			(effects
 				(font
 					(size 1 1)
@@ -2091,7 +2091,7 @@
 			)
 		)
 		(property "LCSC" "unknown"
-			(at 176.53 38.04 0)
+			(at 189.23 38.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -2100,7 +2100,7 @@
 			)
 		)
 		(property "Notes" "Vsg clamp 15 V"
-			(at 176.53 38.04 0)
+			(at 189.23 38.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -2125,8 +2125,8 @@
 	)
 	(wire
 		(pts
-			(xy 191.77 41.91)
-			(xy 189.23 41.91)
+			(xy 204.47 41.91)
+			(xy 201.93 41.91)
 		)
 		(stroke
 			(width 0)
@@ -2136,7 +2136,7 @@
 	)
 	(global_label "PACK_PROT"
 		(shape passive)
-		(at 189.23 41.91 180)
+		(at 201.93 41.91 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2146,7 +2146,7 @@
 		)
 		(uuid "0978e0bb-b533-5d12-bbb7-7dfb726ccf42")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 189.23 41.91 180)
+			(at 201.93 41.91 180)
 			(hide yes)
 			(effects
 				(font
@@ -2158,8 +2158,8 @@
 	)
 	(wire
 		(pts
-			(xy 199.39 41.91)
-			(xy 201.93 41.91)
+			(xy 212.09 41.91)
+			(xy 214.63 41.91)
 		)
 		(stroke
 			(width 0)
@@ -2168,7 +2168,7 @@
 		(uuid "14a769b0-db8d-5f76-93e7-50df4832a1eb")
 	)
 	(label "RP_GATE"
-		(at 201.93 41.91 0)
+		(at 214.63 41.91 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2180,7 +2180,7 @@
 	)
 	(symbol
 		(lib_id "Device:D_Zener")
-		(at 234.95 41.91 0)
+		(at 248.92 41.91 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2188,7 +2188,7 @@
 		(dnp no)
 		(uuid "b467e30f-5783-565f-b584-c3f4f0e5be70")
 		(property "Reference" "D102"
-			(at 215.9 33.44 0)
+			(at 229.87 33.44 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2197,7 +2197,7 @@
 			)
 		)
 		(property "Value" "SMCJ33A (TVS)"
-			(at 215.9 35.84 0)
+			(at 229.87 35.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2206,7 +2206,7 @@
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_SMC"
-			(at 215.9 38.04 0)
+			(at 229.87 38.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -2216,7 +2216,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 215.9 38.04 0)
+			(at 229.87 38.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -2225,7 +2225,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 215.9 38.04 0)
+			(at 229.87 38.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -2234,7 +2234,7 @@
 			)
 		)
 		(property "Role" "TVS_PACK"
-			(at 215.9 38.04 0)
+			(at 229.87 38.04 0)
 			(effects
 				(font
 					(size 1 1)
@@ -2243,7 +2243,7 @@
 			)
 		)
 		(property "LCSC" "C332239 (check)"
-			(at 215.9 38.04 0)
+			(at 229.87 38.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -2268,8 +2268,8 @@
 	)
 	(wire
 		(pts
-			(xy 231.14 41.91)
-			(xy 228.6 41.91)
+			(xy 245.11 41.91)
+			(xy 242.57 41.91)
 		)
 		(stroke
 			(width 0)
@@ -2279,7 +2279,7 @@
 	)
 	(global_label "PACK_PROT"
 		(shape passive)
-		(at 228.6 41.91 180)
+		(at 242.57 41.91 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2289,7 +2289,7 @@
 		)
 		(uuid "ef4a3740-bc45-5a76-8f60-f1f0cb910a4d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 228.6 41.91 180)
+			(at 242.57 41.91 180)
 			(hide yes)
 			(effects
 				(font
@@ -2301,8 +2301,8 @@
 	)
 	(wire
 		(pts
-			(xy 238.76 41.91)
-			(xy 241.3 41.91)
+			(xy 252.73 41.91)
+			(xy 255.27 41.91)
 		)
 		(stroke
 			(width 0)
@@ -2312,7 +2312,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 241.3 41.91 0)
+		(at 255.27 41.91 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2322,7 +2322,7 @@
 		)
 		(uuid "d3fd1065-1886-5438-ae58-33c4edf84534")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 241.3 41.91 0)
+			(at 255.27 41.91 0)
 			(hide yes)
 			(effects
 				(font
@@ -2347,7 +2347,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "100uF 63V"
@@ -2356,7 +2356,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:CP_Elec_10x10.5"
@@ -2501,7 +2501,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "100nF 100V"
@@ -2510,7 +2510,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
@@ -2646,7 +2646,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "2A"
@@ -2655,7 +2655,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Fuse:Fuse_1812_4532Metric"
@@ -2692,7 +2692,7 @@
 				(font
 					(size 1 1)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "LCSC" "unknown"
@@ -2704,7 +2704,7 @@
 				)
 			)
 		)
-		(property "Notes" "Feeds the stop loop and K1"
+		(property "Notes" "Feeds the stop loop and K1. SMD: NOT field-replaceable (a J_STOP short blows it). Consider a PTC (~0.5-1 A hold)"
 			(at 96.52 91.888 0)
 			(hide yes)
 			(effects
@@ -2961,7 +2961,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "2A"
@@ -2970,7 +2970,7 @@
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Fuse:Fuse_1812_4532Metric"
@@ -3007,7 +3007,7 @@
 				(font
 					(size 1 1)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "LCSC" "unknown"
