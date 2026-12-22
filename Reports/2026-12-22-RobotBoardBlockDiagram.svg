@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1340" width="900" height="1340" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="pw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+    <marker id="sg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fa8"/></marker>
+    <marker id="sf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1e8449"/></marker>
+    <style>
+      .s{font-size:13px;fill:#444}
+      .h{font-size:16px;font-weight:bold;fill:#111}
+      .i{font-size:13px;fill:#444;font-style:italic}
+      .off{fill:#f4f4f4;stroke:#888;stroke-width:1.5;stroke-dasharray:5 3}
+      .box{fill:#ffffff;stroke:#555;stroke-width:1.5}
+      .safe{fill:#eaf7ee;stroke:#1e8449;stroke-width:2}
+      .pwr{fill:#fdeeee;stroke:#c0392b;stroke-width:1.5}
+      .brain{fill:#eaf1fb;stroke:#1f5fa8;stroke-width:2}
+      .P{stroke:#c0392b;stroke-width:5;fill:none}
+      .p{stroke:#c0392b;stroke-width:2;fill:none}
+      .S{stroke:#1f5fa8;stroke-width:2;fill:none}
+      .F{stroke:#1e8449;stroke-width:2.4;fill:none;stroke-dasharray:7 4}
+    </style>
+  </defs>
+  <rect x="0" y="0" width="900" height="1340" fill="#ffffff"/>
+
+  <text x="450" y="32" text-anchor="middle" style="font-size:22px;font-weight:bold" fill="#111">Robot main board V1: block diagram</text>
+  <text x="450" y="54" text-anchor="middle" class="s">Stage 1 proposal, ElectricalTeam, 2026-12-22. Recommended: the stepping stone with the safety built in.</text>
+  <text x="450" y="72" text-anchor="middle" class="s">Blocks, not a schematic. Grey dashed boxes are off the board.</text>
+
+  <!-- top row -->
+  <rect x="30" y="105" width="230" height="85" rx="8" class="off"/>
+  <text x="145" y="132" text-anchor="middle" class="h">Charge port (3-pin XLR)</text>
+  <text x="145" y="152" text-anchor="middle" class="s">Owner's 24 V chair charger</text>
+  <text x="145" y="169" text-anchor="middle" class="s">own 10 A fuse, straight to pack</text>
+  <text x="145" y="185" text-anchor="middle" class="s">pin 3 = "charger present"</text>
+
+  <rect x="320" y="105" width="230" height="85" rx="8" class="off"/>
+  <text x="435" y="135" text-anchor="middle" class="h">Battery pack</text>
+  <text x="435" y="156" text-anchor="middle" class="s">2 × 12 V lead-acid in series</text>
+  <text x="435" y="174" text-anchor="middle" class="s">24 V nominal (about 21–29.4 V)</text>
+
+  <rect x="610" y="105" width="250" height="85" rx="8" class="off"/>
+  <text x="735" y="135" text-anchor="middle" class="h">Main breaker / key</text>
+  <text x="735" y="156" text-anchor="middle" class="s">on the frame, as today</text>
+  <text x="735" y="174" text-anchor="middle" class="s">"everything off" for storage</text>
+
+  <line x1="260" y1="147" x2="316" y2="147" class="p" marker-end="url(#pw)"/>
+  <line x1="550" y1="147" x2="606" y2="147" class="P" marker-end="url(#pw)"/>
+  <!-- heavy line down the right side to the contactor -->
+  <path d="M860,147 L888,147 L888,990 L874,990" class="P" marker-end="url(#pw)"/>
+  <!-- breaker to always-on supply -->
+  <path d="M700,190 L700,220 L170,220 L170,281" class="p" marker-end="url(#pw)"/>
+
+  <!-- board -->
+  <rect x="20" y="240" width="855" height="650" rx="12" fill="#fcfcfc" stroke="#222" stroke-width="2.5"/>
+  <text x="40" y="267" class="h" style="font-size:18px">MAIN BOARD V1</text>
+
+  <!-- left column -->
+  <rect x="40" y="285" width="260" height="105" rx="8" class="pwr"/>
+  <text x="170" y="309" text-anchor="middle" class="h">Always-on supply</text>
+  <text x="170" y="330" text-anchor="middle" class="s">fuse, reverse-polarity guard,</text>
+  <text x="170" y="347" text-anchor="middle" class="s">surge clamp; 24 V → 5 V → 3.3 V</text>
+  <text x="170" y="364" text-anchor="middle" class="s">on while charging; USB can't back-feed</text>
+  <text x="170" y="381" text-anchor="middle" class="s">parked: about 0.05 mA in all</text>
+  <line x1="170" y1="390" x2="170" y2="416" class="p" marker-end="url(#pw)"/>
+
+  <rect x="40" y="420" width="260" height="215" rx="8" class="brain"/>
+  <text x="170" y="446" text-anchor="middle" class="h">Main brain now: ESP32</text>
+  <text x="170" y="468" text-anchor="middle" class="s">same chip family as today, so</text>
+  <text x="170" y="485" text-anchor="middle" class="s">Firmware's code and the Xbox</text>
+  <text x="170" y="502" text-anchor="middle" class="s">controller carry over</text>
+  <text x="170" y="525" text-anchor="middle" class="s">USB-C for flashing and logs</text>
+  <text x="170" y="542" text-anchor="middle" class="s">OLED header (today's screen)</text>
+  <text x="170" y="565" text-anchor="middle" class="s">sends: motor commands, relays,</text>
+  <text x="170" y="582" text-anchor="middle" class="s">heartbeat, "armed"</text>
+  <text x="170" y="608" text-anchor="middle" class="i">deep sleep when parked</text>
+
+  <rect x="40" y="660" width="260" height="70" rx="8" class="box"/>
+  <text x="170" y="685" text-anchor="middle" class="h">Tracker header</text>
+  <text x="170" y="705" text-anchor="middle" class="s">modem + GPS (Firmware's V2),</text>
+  <text x="170" y="722" text-anchor="middle" class="s">own fused 5 V supply</text>
+  <line x1="170" y1="635" x2="170" y2="656" class="S" marker-end="url(#sg)"/>
+
+  <rect x="40" y="755" width="260" height="115" rx="8" class="box"/>
+  <text x="170" y="780" text-anchor="middle" class="h">Sensing, read by ESP32</text>
+  <text x="170" y="802" text-anchor="middle" class="s">pack voltage · charger plugged in</text>
+  <text x="170" y="820" text-anchor="middle" class="s">motor power on · e-stop pressed</text>
+  <text x="170" y="838" text-anchor="middle" class="s">so the screen can say why it stopped</text>
+  <text x="170" y="860" text-anchor="middle" class="i">V2 power stage adds motor current</text>
+
+  <!-- middle column: safety -->
+  <rect x="340" y="285" width="255" height="130" rx="8" class="safe"/>
+  <text x="467" y="309" text-anchor="middle" class="h">Hardware watchdog</text>
+  <text x="467" y="331" text-anchor="middle" class="s">The control loop must toggle a</text>
+  <text x="467" y="348" text-anchor="middle" class="s">"heartbeat" pin every ~50 ms.</text>
+  <text x="467" y="365" text-anchor="middle" class="s">If it stops (hang, crash, reboot,</text>
+  <text x="467" y="382" text-anchor="middle" class="s">brown-out), motor power drops</text>
+  <text x="467" y="399" text-anchor="middle" class="s">in ~0.25 s (time adjustable).</text>
+  <path d="M300,455 L318,455 L318,350 L336,350" class="S" marker-end="url(#sg)"/>
+  <text x="304" y="447" class="s">beat</text>
+  <line x1="467" y1="415" x2="467" y2="441" class="F" marker-end="url(#sf)"/>
+
+  <rect x="340" y="445" width="255" height="200" rx="8" class="safe"/>
+  <text x="467" y="470" text-anchor="middle" class="h">Safety chain</text>
+  <text x="467" y="492" text-anchor="middle" class="s">Motor power is allowed only if ALL:</text>
+  <text x="467" y="515" text-anchor="middle" class="s">1. e-stop button not pressed</text>
+  <text x="467" y="535" text-anchor="middle" class="s">2. radio kill link OK (optional)</text>
+  <text x="467" y="555" text-anchor="middle" class="s">3. watchdog happy</text>
+  <text x="467" y="575" text-anchor="middle" class="s">4. charger NOT plugged in</text>
+  <text x="467" y="595" text-anchor="middle" class="s">5. ESP32 says "armed"</text>
+  <text x="467" y="620" text-anchor="middle" class="i">hardware; any trip LATCHES</text>
+  <text x="467" y="637" text-anchor="middle" class="i">until the Start button</text>
+  <path d="M300,585 L336,585" class="S" marker-end="url(#sg)"/>
+  <text x="304" y="578" class="s">arm</text>
+
+  <rect x="340" y="670" width="255" height="70" rx="8" class="safe"/>
+  <text x="467" y="696" text-anchor="middle" class="h">Contactor coil driver</text>
+  <text x="467" y="716" text-anchor="middle" class="s">no power to the coil =</text>
+  <text x="467" y="733" text-anchor="middle" class="s">contactor open = motors dead</text>
+  <line x1="467" y1="645" x2="467" y2="666" class="F" marker-end="url(#sf)"/>
+
+  <!-- right column -->
+  <rect x="635" y="285" width="225" height="190" rx="8" class="box"/>
+  <text x="747" y="310" text-anchor="middle" class="h">Motor command ports</text>
+  <text x="747" y="333" text-anchor="middle" class="s">V1: two locking ports, one</text>
+  <text x="747" y="350" text-anchor="middle" class="s">per MDDS30 driver (serial as</text>
+  <text x="747" y="367" text-anchor="middle" class="s">today, or RC pulses, where the</text>
+  <text x="747" y="384" text-anchor="middle" class="s">driver itself stops after</text>
+  <text x="747" y="401" text-anchor="middle" class="s">100 ms without a signal)</text>
+  <text x="747" y="428" text-anchor="middle" class="s">Spare: a port for a future</text>
+  <text x="747" y="445" text-anchor="middle" class="s">4-channel power stage (V2)</text>
+
+  <rect x="635" y="500" width="225" height="125" rx="8" class="box"/>
+  <text x="747" y="525" text-anchor="middle" class="h">Relays</text>
+  <text x="747" y="548" text-anchor="middle" class="s">Brake release: powers the 4</text>
+  <text x="747" y="565" text-anchor="middle" class="s">brake coils; off = brakes on</text>
+  <text x="747" y="588" text-anchor="middle" class="s">Sprayer pump</text>
+  <text x="747" y="611" text-anchor="middle" class="s">both switched by the ESP32</text>
+
+  <rect x="690" y="660" width="170" height="80" rx="8" class="pwr"/>
+  <text x="775" y="685" text-anchor="middle" class="h">Switched power</text>
+  <text x="775" y="705" text-anchor="middle" class="s">from after the</text>
+  <text x="775" y="722" text-anchor="middle" class="s">contactor, fused</text>
+  <line x1="775" y1="660" x2="775" y2="629" class="p" marker-end="url(#pw)"/>
+
+
+  <!-- STM32 DNP block -->
+  <rect x="635" y="755" width="225" height="120" rx="8" fill="#f7f2fb" stroke="#7d3c98" stroke-width="2" stroke-dasharray="6 3"/>
+  <text x="747" y="779" text-anchor="middle" class="h">STM32H745 (left off)</text>
+  <text x="747" y="800" text-anchor="middle" class="s">later: M4 = control,</text>
+  <text x="747" y="817" text-anchor="middle" class="s">M7 = small SPI screen;</text>
+  <text x="747" y="834" text-anchor="middle" class="s">SPI link to the ESP32;</text>
+  <text x="747" y="851" text-anchor="middle" class="s">0 Ω links pick which chip</text>
+  <text x="747" y="868" text-anchor="middle" class="s">drives motors + heartbeat</text>
+
+  <!-- lines leaving the board -->
+  <path d="M635,460 L618,460 L618,880 L560,880 L560,931" class="S" marker-end="url(#sg)"/>
+  <path d="M467,740 L467,905 L700,905 L700,931" class="F" marker-end="url(#sf)"/>
+  <line x1="800" y1="935" x2="800" y2="744" class="p" marker-end="url(#pw)"/>
+  <path d="M155,935 L155,912 L322,912 L322,615 L336,615" class="F" marker-end="url(#sf)"/>
+  <text x="166" y="904" class="s">stop loop</text>
+
+  <!-- bottom row 1 -->
+  <rect x="30" y="935" width="250" height="110" rx="8" class="off"/>
+  <text x="155" y="961" text-anchor="middle" class="h">E-stop, Start, radio kill</text>
+  <text x="155" y="983" text-anchor="middle" class="s">red mushroom + green Start</text>
+  <text x="155" y="1001" text-anchor="middle" class="s">optional radio relay that opens</text>
+  <text x="155" y="1019" text-anchor="middle" class="s">when its signal is lost</text>
+  <text x="155" y="1037" text-anchor="middle" class="s">Start also wakes it from idle</text>
+
+  <rect x="320" y="935" width="270" height="110" rx="8" class="off"/>
+  <text x="455" y="961" text-anchor="middle" class="h">2 × MDDS30 (today's)</text>
+  <text x="455" y="983" text-anchor="middle" class="s">front pair and rear pair,</text>
+  <text x="455" y="1001" text-anchor="middle" class="s">each on its own fuse</text>
+  <text x="455" y="1019" text-anchor="middle" class="i">V2: our own 4-channel</text>
+  <text x="455" y="1037" text-anchor="middle" class="i">power stage instead</text>
+
+  <rect x="630" y="935" width="240" height="110" rx="8" class="safe"/>
+  <text x="750" y="961" text-anchor="middle" class="h">Main contactor (frame)</text>
+  <text x="750" y="983" text-anchor="middle" class="s">normally open, 24 V coil,</text>
+  <text x="750" y="1001" text-anchor="middle" class="s">100 A+; precharge resistor;</text>
+  <text x="750" y="1019" text-anchor="middle" class="s">diode lets braking current</text>
+  <text x="750" y="1037" text-anchor="middle" class="s">return to the pack when open</text>
+  <line x1="630" y1="990" x2="594" y2="990" class="P" marker-end="url(#pw)"/>
+
+  <!-- bottom row 2 -->
+  <rect x="30" y="1075" width="250" height="90" rx="8" class="off"/>
+  <text x="155" y="1101" text-anchor="middle" class="h">Tracker (later)</text>
+  <text x="155" y="1123" text-anchor="middle" class="s">SIM7080G modem + L76K GPS,</text>
+  <text x="155" y="1141" text-anchor="middle" class="s">plugs into the tracker header</text>
+
+  <rect x="320" y="1075" width="270" height="90" rx="8" class="off"/>
+  <text x="455" y="1101" text-anchor="middle" class="h">4 wheel motors</text>
+  <text x="455" y="1123" text-anchor="middle" class="s">24 V Jazzy gearmotors; each has</text>
+  <text x="455" y="1141" text-anchor="middle" class="s">a spring brake, released by its coil</text>
+  <line x1="455" y1="1045" x2="455" y2="1071" class="P" marker-end="url(#pw)"/>
+
+  <rect x="630" y="1075" width="240" height="90" rx="8" class="off"/>
+  <text x="750" y="1101" text-anchor="middle" class="h">Sprayer pump + tank</text>
+  <text x="750" y="1123" text-anchor="middle" class="s">from the sprayer relay;</text>
+  <text x="750" y="1141" text-anchor="middle" class="s">voltage and amps: ask the Owner</text>
+
+  <!-- notes -->
+  <text x="30" y="1198" class="s">• Heavy motor current does not cross this board in V1: pack → breaker → contactor → drivers, as today.</text>
+  <text x="30" y="1218" class="s">• Charging: the charger feeds the pack directly, so it works with the contactor open and the brain on.</text>
+  <text x="30" y="1238" class="s">  Its plug pulls the "charger present" pin, which opens the safety chain: no driving while plugged in.</text>
+  <text x="30" y="1258" class="s">• Any trip (e-stop, watchdog, charger, disarm) cuts the drivers, the brake coils and the pump: brakes engage.</text>
+  <text x="30" y="1278" class="s">• Parked (idle): contactor open, drivers unpowered, ESP32 asleep; wakes on Start, charger or a timer.</text>
+
+  <!-- legend -->
+  <line x1="30" y1="1310" x2="70" y2="1310" class="P"/><text x="78" y="1315" class="s">motor power</text>
+  <line x1="190" y1="1310" x2="230" y2="1310" class="p"/><text x="238" y="1315" class="s">fused small power</text>
+  <line x1="380" y1="1310" x2="420" y2="1310" class="S"/><text x="428" y="1315" class="s">signal</text>
+  <line x1="490" y1="1310" x2="530" y2="1310" class="F"/><text x="538" y="1315" class="s">safety chain (all must be closed to drive)</text>
+</svg>
