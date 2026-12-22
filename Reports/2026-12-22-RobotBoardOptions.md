@@ -85,13 +85,13 @@ Your plan, as we understood it: the ESP32 is the main controller for now; the bo
 |---|---|---|
 | 1. Firmware stops (today) | Controller lost, B button, a hung control loop (reboot in 1 s or more) | A dead or quietly hung ESP32; a loose signal wire |
 | 2. Hardware watchdog (new) | ESP32 hung, crashed, rebooting, browned out, unpowered or mid-flash: power off in about 0.25 s | Firmware alive but sending a wrong speed; a loose signal wire while the ESP32 is fine; a frozen Bluetooth link while the control loop runs* |
-| 3. E-stop button (new) | Anything, when a person presses it | Nobody near it; a contactor whose contacts have welded shut** |
+| 3. E-stop button (new) | Anything, when a person presses it | Nobody near it; a welded contactor, unless the e-stop also cuts the motor line (our pick, §4)** |
 | 4. Charger lockout (new) | Driving with a charger plugged in, even with a firmware bug | A broken wire to the charge socket's third pin; a charger whose plug doesn't tie that pin; a wrong pinout*** |
 | 5. Optional radio stop | Anything, from a distance; opens when its own signal is lost | Depends on the product; a welded contactor** |
 | 6. MDDS30 RC mode (to test) | A loose signal wire: the driver stops after 100 ms without pulses | Unknown on our driver revision; costs listed below |
 
 \* Firmware's backlog item 2. We recommend the heartbeat only runs while fresh controller data is arriving; that's Firmware's call. The catch: the controller must then be connected before Start, and every Bluetooth dropout means a walk to the robot to press Start, unless a reset from the controller is allowed (question 4).
-\** **A welded contactor defeats the e-stop; the main breaker is the backstop.** The ESP32 sees motor power still on after it disarmed (or before it ever armed), stops both drivers and warns on the screen, but it can't cut the power. See "Today vs V1" under the e-stop options.
+\** **A welded contactor defeats a coil-only e-stop and the radio stop; the motor-line e-stop (our pick, §4) or the main breaker is then the backstop.** The ESP32 sees motor power still on after it disarmed (or before it ever armed), stops both drivers and warns on the screen, but it can't cut the power. A weld while parked also drains the pack. The drivers stay powered (no published idle figure; a similar driver lists up to 100 mA), and the board's bus-drain circuit, which empties the motor supply after a stop, keeps passing some tens of mA through its self-resetting fuse. Together that's roughly 25–100 mA or more: below the 75 % recharge line within days to two weeks, flat (and damaged) in weeks (estimate). The screen shows it at every wake; leave the e-stop pressed (with our pick, the board's idle mode keeps working) or open the main breaker for storage until it's fixed. See "Today vs V1" under the e-stop options.
 \*** If the third-pin wire breaks, or a charger doesn't tie that pin, only a backup check is left: firmware won't arm while the pack sits above about 26.4 V with the motors stopped, a sign of a charger charging or floating (Firmware's figure; the pack rests near 25.4 V and floats at 27.0–27.6 V). Each board is calibrated once against a multimeter. Costs: it refuses to arm for an hour or more after a charge, until the pack settles. **It can't see a charger that's plugged in but off** (no mains, or finished and idle), so with that wire broken the robot could drive away with the cable attached. We'd meter each of your chargers.
 
 **Which unplugged wires stop the robot:**
@@ -121,17 +121,25 @@ Your plan, as we understood it: the ESP32 is the main controller for now; the bo
 
 The board has a locking connector for the stop loop, so any of these plug in. Unplugged = stopped.
 
-**Today vs V1, for you to decide** (question 5): Firmware's motor rules ask for an e-stop that cuts the pack to both drivers, and Firmware's README says today's does (we haven't seen it; it may be the main breaker, which V1 keeps). On V1 as drawn, the e-stop instead drops the contactor's coil, so if the contactor's contacts weld shut, the e-stop can't stop the motors and only the main breaker can. If today's e-stop really cuts the pack, that's a step down. Two ways to keep today's level:
+**Today vs V1, for you to decide** (question 5): Firmware's motor rules ask for an e-stop that cuts the pack to both drivers, and Firmware's README says today's does (we haven't seen it; it may be the main breaker, which V1 keeps). With only the board's stop, the e-stop instead drops the contactor's coil, so if the contactor's contacts weld shut, the e-stop can't stop the motors and only the main breaker can. If today's e-stop really cuts the pack, that's a step down. Two ways to keep today's level:
 - **A second contactor in series,** dropped by the e-stop: two must weld before the e-stop fails. About $131 more for a second LEV100 (estimate). Each coil needs its own e-stop contact (an added contact block) or a small pilot relay, because two coils would load one contact to its limit. Pin 35 would then sense after the second contactor, so a single weld wouldn't show; a second sense point between them is a stage-2 option.
 - **A heavy DC-rated switch in the motor power line as well** (today's, or a proper DC e-stop disconnect; parts not yet researched).
 
-We recommend the second contactor; it's your call.
+**Our joint pick, with Firmware** (the placement below is pending Firmware's final OK): keep an e-stop in the motor power line, as today, beside the board's own stop. It catches a welded contactor mechanically. The second contactor is the fallback if today's switch can't be made to fit these four points:
+- **Rated to break the motor current as DC at 24–35 V:** up to about 160 A while spinning in place, and stall bursts up to about 320 A (estimates; section 1).
+- **A second, small contact in the board's stop loop** (an auxiliary normally-closed contact on the same button). This matters: if the robot is moving when you press it, the coasting motors keep feeding power back through the drivers, so without that contact the board, the contactor and the brakes would stay on until the robot had nearly stopped. With it, a press drops the latch, the contactor and the brakes at once.
+- **Placed between the breaker and the contactor.** The board and the charge socket stay on the pack side, so charging still works with the e-stop pressed.
+- **Its own regen diode** across its contacts (in the positive line: anode on the motor side, cathode on the pack side), rated for the full regen current like the contactor's. With the e-stop open, motor current can still return to the pack, but the pack can't feed the motors.
+
+**What a press does:** the latch drops, the contactor opens and the brakes engage at once, at speed if the robot is moving, as today; the heavy contact also opens the motor line, which covers a welded contactor. The board stays alive, so it can show and log the press, and the tracker keeps running. After release, motor power stays off until someone presses Start.
+
+**What it costs:** nothing if today's switch has the rating and a spare small contact; otherwise a rated DC e-stop disconnect with an auxiliary contact (price not yet researched). Either way, the diode and a little frame rewiring.
 
 ## 5. Charging while everything stays plugged in
 
 - **The charge socket** (a panel-mount 3-pin XLR, Neutrik NC3FD-L-1, about $4–6 plus a weather gasket) is wired **straight to the pack** through its own 10 A fuse. It doesn't need to touch the board at all, and it works with the breaker open.
 - **Charging works with the contactor open,** so the motors are dead and the brakes are on while it charges. Plugging in wakes the brain; it checks the pack, then sleeps and wakes now and then until the charger is unplugged.
-- **The lockout:** Pride-style charger plugs tie the XLR's third pin to negative. On the board that pin opens the safety chain in hardware and tells the ESP32 (GPIO34), so the screen can say "charging". It only works with chargers that tie that pin (see layer 4 above).
+- **The lockout:** Pride-style charger plugs tie the XLR's third pin to negative. On the board that pin opens the safety chain in hardware and tells the ESP32 (GPIO34), so the screen can say "charging". It only works with chargers that tie that pin (see layer 4 above). If that wire breaks, a firmware voltage check is the backup, but it can't see a charger plugged in but switched off; a socket with a built-in plug-detect switch would close that gap (part not yet chosen). We recommend accepting the gap for V1.
 - **Measure before wiring.** The usual Pride pinout (1 = +, 2 = −, 3 = inhibit) is not certain; one forum post disagrees. We'll meter the robot's socket and each charger plug first. A wrong guess could kill a driver.
 - **The brain's few milliamps while charging** probably won't confuse a 5–8 A smart charger (estimate; our notes warn that bigger loads do).
 
@@ -202,18 +210,20 @@ Proposed by Firmware's lead, 2026-12-22, **pending your yes through Wags**, with
 ## 9. What we recommend
 
 1. **Option A now, B as V2.** The stepping-stone board, with the ESP32 in charge and an STM32H745 spot (M7 for a display, M4 for control later) left off the first boards.
-2. **A hardware safety chain:** latching contactor, adjustable watchdog, e-stop button; brakes and pump on the latch-gated 24 V.
+2. **A hardware safety chain:** latching contactor, adjustable watchdog, and an e-stop that both opens the board's stop loop and cuts the motor power line (as today); brakes and pump on the latch-gated 24 V.
 3. **The charge socket wired to the pack, with the hardware lockout;** the idle mode on the same board.
 4. **Measure the motors on the robot** (clamp meter: cruise, spin, curb) before sizing the contactor or any on-board drivers.
 5. **Close the loose-signal-wire gap** with one of the three ways in section 4. We'd bench-test RC mode first; a timeout driver is the sure fix.
 
 ## 10. Questions only you can answer
 
+*Superseded on 2026-12-22 by the joint list with Firmware, in the order to ask: `Reports/2026-12-22-OwnerQuestions.md`. Kept here as sent.*
+
 1. **Go with A now, B as V2?** *We recommend yes.*
 2. **When it "just kept going", which plug did you pull?** The ESP32's power (V1 catches that) or a driver's signal wire (V1 doesn't, yet)?
 3. **Answered on 2026-12-22:** "To unplug it" meant unplugging the 24 V battery for storage ("you have to unplug the 24-volt battery if you're going to leave it sitting for more than a week"). The new idle mode is meant to let it stay connected for months (a target, to be measured on the built board).
 4. **How should a trip be reset:** only with the Start button on the robot, or also from the controller? *We recommend the button for V1.*
-5. **E-stop:** a button only, or a radio stop as well (FORT or Kar-Tech)? *A button for sure; the radio stop can wait. The board has the plug either way.* And should the e-stop keep today's level, cutting motor power even if the contactor welds (section 4, "Today vs V1")? *We recommend yes, with a second contactor in series.*
+5. **E-stop:** a button only, or a radio stop as well (FORT or Kar-Tech)? *A button for sure; the radio stop can wait. The board has the plug either way.* And should the e-stop keep today's level, cutting motor power even if the contactor welds (section 4, "Today vs V1")? *We recommend yes: keep a rated e-stop in the motor power line, as today (section 4).*
 6. **The brakes:** is the second relay (GPIO23) for the brake coils, and are they released today by a fuse and a switch? *We recommend keeping them always released while armed (the bypass jumper) until Firmware writes brake control, accepting that an armed robot can roll on a slope, as today.*
 7. **The pin table:** yes? And Firmware's tracker question Q7: yes? *We recommend yes to both.*
 8. **The sprayer pump:** what model, voltage and amps? *A 24 V pump if you're choosing.*

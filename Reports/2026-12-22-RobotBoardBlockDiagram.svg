@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1340" width="900" height="1340" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 1340" width="920" height="1340" font-family="Helvetica, Arial, sans-serif">
   <defs>
     <marker id="pw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
     <marker id="sg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fa8"/></marker>
@@ -18,7 +18,7 @@
       .F{stroke:#1e8449;stroke-width:2.4;fill:none;stroke-dasharray:7 4}
     </style>
   </defs>
-  <rect x="0" y="0" width="900" height="1340" fill="#ffffff"/>
+  <rect x="0" y="0" width="920" height="1340" fill="#ffffff"/>
 
   <text x="450" y="32" text-anchor="middle" style="font-size:22px;font-weight:bold" fill="#111">Robot main board V1: block diagram</text>
   <text x="450" y="54" text-anchor="middle" class="s">Stage 1 proposal, ElectricalTeam, 2026-12-22. Recommended: the stepping stone with the safety built in.</text>
@@ -45,6 +45,10 @@
   <line x1="550" y1="147" x2="606" y2="147" class="P" marker-end="url(#pw)"/>
   <!-- heavy line down the right side to the contactor -->
   <path d="M860,147 L888,147 L888,990 L874,990" class="P" marker-end="url(#pw)"/>
+  <!-- heavy e-stop contact on the motor line -->
+  <rect x="880" y="540" width="16" height="36" fill="#ffffff" stroke="none"/>
+  <line x1="888" y1="540" x2="897" y2="572" stroke="#c0392b" stroke-width="5"/>
+  <text transform="rotate(90 904 558)" x="904" y="558" text-anchor="middle" class="s">e-stop (heavy contact)</text>
   <!-- breaker to always-on supply -->
   <path d="M700,190 L700,220 L170,220 L170,281" class="p" marker-end="url(#pw)"/>
 
@@ -198,7 +202,7 @@
   <text x="750" y="1141" text-anchor="middle" class="s">voltage and amps: to ask</text>
 
   <!-- notes -->
-  <text x="30" y="1198" class="s">• Heavy motor current does not cross this board in V1: pack → breaker → contactor → drivers. Start: precharge, then contactor.</text>
+  <text x="30" y="1198" class="s">• Heavy motor current does not cross this board in V1: pack → breaker → e-stop → contactor → drivers. Start: precharge, then contactor.</text>
   <text x="30" y="1218" class="s">• Charging: the charger feeds the pack directly, so it works with the contactor open and the brain on.</text>
   <text x="30" y="1238" class="s">  Its plug pulls the "charger present" pin, which opens the safety chain: no driving while plugged in.</text>
   <text x="30" y="1258" class="s">• Any trip (e-stop, watchdog, charger) latches off: drivers, brakes and pump lose power at once; brakes grab.</text>
