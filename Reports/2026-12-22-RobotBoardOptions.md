@@ -75,9 +75,9 @@ Your plan, as we understood it: the ESP32 is the main controller for now; the bo
 - **The watchdog:** the ESP32's control loop toggles a pin every 50 ms; that toggling is also the "armed" signal. A small timer chip only stays happy while it sees edges: a pin stuck high, stuck low or floating counts as stopped. The timeout starts at about 250 ms and is **adjustable** until Firmware measures the real gaps (Bluetooth pairing writes to memory and can stall the chip).
 - **A trip latches.** After any trip the contactor stays open until someone presses a physical **Start** button on the robot. A fault always wins: Start does nothing while any link in the chain is open, a press during a fault is simply spent, and holding Start can't keep it armed or re-arm it later. From sleep it takes **two presses**: the first wakes the ESP32, whose heartbeat starts about 1.2 s later; the second arms (see question 4). Firmware's lead asked for the latch: if power came back on its own, the drivers could jump straight back to the old speed. **Firmware has to handle "motor power lost" like the B button before the robot drives on V1.**
 - **Starting up:** Start first charges the drivers' capacitors through a resistor for about half a second, then closes the contactor, so it doesn't spark. All in hardware.
-- **The brakes and the pump** are fed from a switched 24 V on the board that's on only while the latch is set **and** motor power is actually on. So the brakes don't release during the half-second precharge or while the drivers boot (up to 0.5 s), and the robot can't roll on a slope with no drive. Any trip drops the brakes on and stops spraying at once, even while the robot coasts.
+- **The brakes and the pump** are fed from a switched 24 V on the board that's on only while the latch is set **and** motor power is actually on. So the brakes don't release during the half-second precharge or while the drivers boot (up to 0.5 s), so the robot can't roll while the drivers are still starting up. Any trip drops the brakes on and stops spraying at once, even while the robot coasts.
 - **When the contactor opens while moving,** the motors act as generators. A diode around the contactor lets that current return to the pack, so it can't over-volt the MDDS30s (35 V maximum, no reverse-polarity protection).
-- **Today's brake wiring stays possible:** a jumper keeps the brakes released whenever the latch is set (like today's fuse and switch) until Firmware writes brake control.
+- **Today's brake wiring stays possible:** a jumper keeps the brakes released whenever the robot is armed and motor power is on (like today's fuse and switch) until Firmware writes brake control. The catch, as today: with the jumper, an armed robot standing still on a slope can roll. An MDDS30 at speed 0 may slow a roll (not checked) but won't hold it. Firmware's brake control (release only while driving) removes that.
 
 **What each layer catches, and what it doesn't:**
 
@@ -91,8 +91,8 @@ Your plan, as we understood it: the ESP32 is the main controller for now; the bo
 | 6. MDDS30 RC mode (to test) | A loose signal wire: the driver stops after 100 ms without pulses | Unknown on our driver revision; costs listed below |
 
 \* Firmware's backlog item 2. We recommend the heartbeat only runs while fresh controller data is arriving; that's Firmware's call. The catch: the controller must then be connected before Start, and every Bluetooth dropout means a walk to the robot to press Start, unless a reset from the controller is allowed (question 4).
-\** The ESP32 sees "motor power on" while it isn't armed and can warn; the main breaker is the backstop.
-\*** A backup check is possible: firmware refuses to arm while the pack sits above about 27.5 V at rest, a sign of charging (estimate; Firmware's call). We'd meter each of your chargers.
+\** **A welded contactor defeats the e-stop; the main breaker is the backstop.** The ESP32 sees motor power still on after it disarmed (or before it ever armed), stops both drivers and warns on the screen, but it can't cut the power. See "Today vs V1" under the e-stop options.
+\*** If the third-pin wire breaks, or a charger doesn't tie that pin, only a backup check is left: firmware won't arm while the pack sits above about 26.4 V with the motors stopped, a sign of a charger charging or floating (Firmware's figure; the pack rests near 25.4 V and floats at 27.0–27.6 V). Each board is calibrated once against a multimeter. Costs: it refuses to arm for an hour or more after a charge, until the pack settles. **It can't see a charger that's plugged in but off** (no mains, or finished and idle), so with that wire broken the robot could drive away with the cable attached. We'd meter each of your chargers.
 
 **Which unplugged wires stop the robot:**
 - **Stop:** the e-stop loop, the contactor coil wire, the watchdog (on the board), and the ESP32's own power.
@@ -107,7 +107,7 @@ Your plan, as we understood it: the ESP32 is the main controller for now; the bo
 
 | Part | Pick | Why |
 |---|---|---|
-| Contactor | TE Kilovac LEV100, 24 V coil, about $131 | Sealed; 100 A continuous, 200 A for 3 min; 0.25 A coil, low enough to run through the e-stop |
+| Contactor | TE Kilovac LEV100, 24 V coil, about $131 | Sealed; 100 A continuous, 200 A for 3 min; 0.25 A coil, low enough to run through one e-stop contact |
 | E-stop | Schneider XB5AS8444: red mushroom, twist to release, two contacts | One contact cuts the chain, the other tells the ESP32 |
 | Watchdog | SN74LVC1G123 timer chip | Needs edges; adjustable time |
 
@@ -120,6 +120,12 @@ Your plan, as we understood it: the ESP32 is the main controller for now; the bo
 4. **Avoid** cheap 433 MHz relay key fobs: as far as we can tell they hold their last state when the signal drops.
 
 The board has a locking connector for the stop loop, so any of these plug in. Unplugged = stopped.
+
+**Today vs V1, for you to decide** (question 5): Firmware's motor rules ask for an e-stop that cuts the pack to both drivers, and Firmware's README says today's does (we haven't seen it; it may be the main breaker, which V1 keeps). On V1 as drawn, the e-stop instead drops the contactor's coil, so if the contactor's contacts weld shut, the e-stop can't stop the motors and only the main breaker can. If today's e-stop really cuts the pack, that's a step down. Two ways to keep today's level:
+- **A second contactor in series,** dropped by the e-stop: two must weld before the e-stop fails. About $131 more for a second LEV100 (estimate). Each coil needs its own e-stop contact (an added contact block) or a small pilot relay, because two coils would load one contact to its limit. Pin 35 would then sense after the second contactor, so a single weld wouldn't show; a second sense point between them is a stage-2 option.
+- **A heavy DC-rated switch in the motor power line as well** (today's, or a proper DC e-stop disconnect; parts not yet researched).
+
+We recommend the second contactor; it's your call.
 
 ## 5. Charging while everything stays plugged in
 
@@ -185,13 +191,12 @@ Proposed by Firmware's lead, 2026-12-22, **pending your yes through Wags**, with
 | 18, 19 | Tracker GPS |
 | 4 | Heartbeat to the watchdog (also means "armed") |
 | 34 | Charger plugged in (wakes it) |
-| 35 | Motor power on (tells a trip from a welded contactor) |
+| 35 | Motor power on: senses the motor supply after the contactor (tells a trip from a welded contactor) |
 | 36 | Pack voltage |
 | 39 | Start button (wakes it; read slowly, never as a fast interrupt) |
-| 13 | Board-ID strap: a weak resistor read once at boot, so the pin stays usable (it's the STM32 link in mode B, and Firmware's fallback if Q7 is no) |
+| 13 | Board-ID strap: a 4.7 kΩ resistor to ground, read once at boot. The pin stays usable afterwards (driving it high costs about 0.7 mA, so it's kept low or an input while asleep); it's the STM32 link in mode B, and Firmware's fallback if Q7 is no |
 
-- Agreed with Firmware's lead by message on 2026-12-22: the tracker's power switch is "off" by default, Start goes on 39, wake-up is on 34 and 39, a trip latches until Start (their ask), and the command buffers and the safety switches' pull-downs (also their asks).
-- **Pending Firmware's OK:** the heartbeat doubling as "armed", the sprayer (32) and brakes (23) flipping to "floats = off" (high = on), the board-ID strap on 13, and handling "motor power lost" like the B button.
+- Agreed with Firmware's lead by message on 2026-12-22, all still pending your yes: the tracker's power switch is "off" by default; Start goes on 39; wake-up is on 34 and 39; a trip latches until Start; the command buffers and the safety switches' pull-downs; the heartbeat doubling as "armed" (it starts only after every check passes); 32 and 23 high = on, floats = off; the 4.7 kΩ board-ID strap on 13; "motor power lost" handled like B; two presses from sleep, with the screen prompting for the second.
 - Firmware's README says "GPIO26/27 kept free for brake coils"; that's stale. The tracker takes 26/27. Firmware will update it once you confirm the brakes' pin.
 
 ## 9. What we recommend
@@ -208,8 +213,8 @@ Proposed by Firmware's lead, 2026-12-22, **pending your yes through Wags**, with
 2. **When it "just kept going", which plug did you pull?** The ESP32's power (V1 catches that) or a driver's signal wire (V1 doesn't, yet)?
 3. **Answered on 2026-12-22:** "To unplug it" meant unplugging the 24 V battery for storage ("you have to unplug the 24-volt battery if you're going to leave it sitting for more than a week"). The new idle mode is meant to let it stay connected for months (a target, to be measured on the built board).
 4. **How should a trip be reset:** only with the Start button on the robot, or also from the controller? *We recommend the button for V1.*
-5. **E-stop:** a button only, or a radio stop as well (FORT or Kar-Tech)? *A button for sure; the radio stop can wait. The board has the plug either way.*
-6. **The brakes:** is the second relay (GPIO23) for the brake coils, and are they released today by a fuse and a switch? *We recommend keeping them always released while armed (the bypass jumper) until Firmware writes brake control.*
+5. **E-stop:** a button only, or a radio stop as well (FORT or Kar-Tech)? *A button for sure; the radio stop can wait. The board has the plug either way.* And should the e-stop keep today's level, cutting motor power even if the contactor welds (section 4, "Today vs V1")? *We recommend yes, with a second contactor in series.*
+6. **The brakes:** is the second relay (GPIO23) for the brake coils, and are they released today by a fuse and a switch? *We recommend keeping them always released while armed (the bypass jumper) until Firmware writes brake control, accepting that an armed robot can roll on a slope, as today.*
 7. **The pin table:** yes? And Firmware's tracker question Q7: yes? *We recommend yes to both.*
 8. **The sprayer pump:** what model, voltage and amps? *A 24 V pump if you're choosing.*
 9. **A photo of one motor's label** and the chair's serial sticker? It tells us exactly which motor we have.
