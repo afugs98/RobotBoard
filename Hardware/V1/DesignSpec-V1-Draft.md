@@ -248,3 +248,14 @@ A researcher is confirming the key datasheet figures in parallel (`ElectricalTea
 - Update the README: a "Draft4 vs Draft3" list, timing min/typ/max (including Start → SW_24V), the threshold table, open items (close the ones the researcher confirmed), and the idle audit.
 - Commit and push.
 - Name exports `RobotBoardV1-Draft4-<date>-…`. Never overwrite older exports.
+
+## Draft 5 changes (lead, 2026-12-22, from the checker's review of Draft4 in `Reviews/2026-12-22-Draft4-CheckerReview.md`)
+
+No blockers. Every Draft3 should-fix is fixed except S3 (the spec's fallback) and S6 (left to firmware, as agreed). The comparator timers were judged the right call. A small Draft5:
+
+1. **U706 power-up race (N1).** R763 100 Ω → 10 kΩ (τ about 1 ms), so U706 comes up well after U714 has settled PD_OK low, and its input-clamp current on a trip drops to about 0.3 mA. Check the drop across R763 at U706's maximum Iq (TO VERIFY) and say it in the README. Add an open item: confirm the TLV7031 holds its output low during power-on.
+2. **Tap filters.** Add about 10 nF on each comparator tap (TMR_HI, TMR_LO, PW_TAP), so a 3V3 dip can't make a timer cross early or chatter. Re-run `design_calcs.py` and update the timing table.
+3. **K1_SENSE filter.** Add about 10 nF on K1_SENSE (sub-ms), so contact bounce shorter than about 0.15 ms can't clear PRE_DONE and lock SW_24V off while K1 stays in. Q711's direct path is unchanged.
+4. **Open items to add:** D910 failing open puts up to 12.7 V on the brake gates (confirm the BUK9M120's VGS rating); measure D720's leakage on the first board and return R714 to 220 k or higher if it allows; a PD_OK self-test input for firmware is a stage-2 option (P3/P4 belong to the STM32 option, P6/P7 are used).
+
+Keep everything else. Regenerate; re-run ERC, `check_netlist.py` and `safety_diagram.py`; update the README ("Draft5 vs Draft4", timing, open items); name exports `RobotBoardV1-Draft5-<date>-…`; commit and push.
