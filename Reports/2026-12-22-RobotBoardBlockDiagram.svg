@@ -134,8 +134,10 @@
 
   <rect x="690" y="660" width="170" height="80" rx="8" class="pwr"/>
   <text x="775" y="685" text-anchor="middle" class="h">Latch-gated 24 V</text>
-  <text x="775" y="705" text-anchor="middle" class="s">on only while armed;</text>
-  <text x="775" y="722" text-anchor="middle" class="s">feeds brakes + pump</text>
+  <text x="775" y="705" text-anchor="middle" class="s">on only while armed AND</text>
+  <text x="775" y="722" text-anchor="middle" class="s">motor power is on</text>
+  <line x1="888" y1="700" x2="862" y2="700" class="p" marker-end="url(#pw)"/>
+  <line x1="595" y1="705" x2="688" y2="705" class="F" marker-end="url(#sf)"/>
   <line x1="775" y1="660" x2="775" y2="629" class="p" marker-end="url(#pw)"/>
 
 
