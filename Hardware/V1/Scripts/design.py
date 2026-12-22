@@ -4,7 +4,7 @@ Every part: ref, lib symbol, value, footprint, LCSC (or "unknown"), DNP flag,
 pin -> net map, plus an optional role (the spec's name, e.g. Q_WDT) and note.
 build_schematic.py turns this into KiCad sheets.  Net "NC" = no-connect flag.
 
-Spec: Hardware/V1/DesignSpec-V1-Draft.md at 3c67096 (Draft 4 changes 1-9, on top of Draft 3 changes 1-12 and Draft 2 changes 1-17, 6a-6f) (ElectricalTeam lead, 2026-12-22).
+Spec: Hardware/V1/DesignSpec-V1-Draft.md at a3bb46b (Draft 5 changes 1-5, on top of Draft 4 changes 1-13, Draft 3 changes 1-12 and Draft 2 changes 1-17, 6a-6f) (ElectricalTeam lead, 2026-12-22).
 Pins are Firmware's proposal, pending the Owner.  Part numbers are candidates.
 """
 
@@ -511,7 +511,8 @@ NFET(s, "N-FET 60V >=0.5A, Rds(on) spec'd at Vgs 2.5V (TBD)", "DIS_G", "DIS_D", 
      lib="Transistor_FET:Q_NMOS_GSD", role="Q_DIS",
      note="Rds(on) must be guaranteed at Vgs 2.5 V (not a 2N7002-class part)")
 R(s, "1M", "3V3", "DIS_G", note="Biased on from always-on 3V3: holds a dead bus at 0 V")
-NFET(s, "2N7002", "SW_ON_K", "DIS_G", "GND", role="Q_DIS_OFF", note="CHAIN_K live turns the bleed off")
+NFET(s, "2N7002", "SW_ON_K", "DIS_G", "KOFF_S", role="Q_DIS_OFF",
+     note="CHAIN_K live AND (Draft5 5a) K1 coil on (Q_KOFF in series) turn the bleed off")
 # LEDs (nit 13: 15k 0805, ~50 mW at 29.4 V)
 R(s, "15k", "CHAIN_K", "ARM_A", fp=R0805)
 LED(s, "ARMED (green)", "ARM_A", "GND", role="LED_ARMED")
@@ -519,7 +520,7 @@ R(s, "15k", "SAFETY_24V", "TRIP_A", fp=R0805)
 LED(s, "TRIPPED (red)", "TRIP_A", "TRIP_K", role="LED_TRIPPED")
 LLFET(s, "TRIP_G", "TRIP_K", "GND", role="Q_TRIP")
 R(s, "100k", "3V3_PERIPH", "TRIP_G", note="DEVIATION: TRIPPED lit only while awake (idle budget)")
-NFET(s, "2N7002", "SW_ON_K", "TRIP_G", "GND", role="Q_TRIP_OFF", note="K1 closed -> TRIPPED off")
+NFET(s, "2N7002", "SW_ON_K", "TRIP_G", "KOFF_S", role="Q_TRIP_OFF", note="K1 closed -> TRIPPED off")
 
 # ---------------- Draft2 additions (new designators continue from Draft1's)
 # B3a: CHAIN_K can't swing below ~-0.5 V when the contactor coil lets go
@@ -527,8 +528,8 @@ D(s, "Schottky 1A 60V (e.g. SS16, TBD)", "GND", "CHAIN_K", fp=SMA, role="D_CHAIN
   note="Carries the contactor coil current (0.25 A) for the few us until Q_CON is off")
 # Timing logic, all on always-on 3V3. K_BUF = squared-up CHAIN_K (3.3 V, independent of pack voltage)
 part(s, "U", "74xGxx:74LVC2G17", "SN74LVC2G17DBVR", SOT23_6,
-     {"1": "K1_SENSE", "6": "K_BUF", "3": "CHG_INH_N", "4": "CHG_OK_BUF", "2": "GND", "5": "3V3"}, role="U_SCHMITT",
-     note="A: K1_SENSE -> K_BUF. B: Draft4 (12): CHG_INH_N -> CHG_OK_BUF, a clean edge for U_AND (the contactor "
+     {"1": "K1_SENSE", "6": "K_SCH", "3": "CHG_INH_N", "4": "CHG_OK_BUF", "2": "GND", "5": "3V3"}, role="U_SCHMITT",
+     note="A: K1_SENSE -> K_SCH (Draft5: K_BUF = K_SCH AND K1_ON, via U_KBUF_AND). B: Draft4 (12): CHG_INH_N -> CHG_OK_BUF, a clean edge for U_AND (the contactor "
           "delay moved to U_CON_TMR)")
 C(s, "100nF", "3V3", "GND")
 part(s, "U", "74xGxx:74LVC1G17", "SN74LVC1G17DBVR", SOT23_5,
@@ -547,7 +548,7 @@ D(s, LOWLEAK, "TMR_RC", "CON_RST", fp=SOD323, lib="Device:D", role="D_CON_RST",
 #     characterises Rext only to 200k and gives no K for Cext >= 1 uF). Independent of the shared timer (TMR_RC).
 part(s, "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
      {"5": "PW_VCC", "2": "GND", "3": "PW_RC", "4": "PW_TAP", "1": "PW_END"}, role="U_PRE_WIN",
-     note="Draft4: PW_END rises when PW_RC passes 0.612 x K_BUF: PRE_WIN 1.67/1.90/2.04 s. Powered from K_BUF, so PW_END "
+     note="PW_END rises when PW_RC passes 0.623 x K_BUF: PRE_WIN 1.72/1.95/2.21 s (Draft5). Powered from K_BUF, so PW_END "
           "is 0 whenever CHAIN_K is dead. Push-pull, internal hysteresis (value TO VERIFY)")
 C(s, "1uF C0G 25V 5%", "PW_RC", "GND", fp=C1206, role="C_PW_T1", note="Draft4: 1 of 2 x 1 uF C0G")
 R(s, "1M 1%", "K_BUF", "PW_RC", role="R_PW_T", note="Draft4: 1M x 2 uF C0G (tau 2 s) from K_BUF")
@@ -604,9 +605,9 @@ ZCLAMP(s, "ESTOP_SENSE", val="BZT52C5V1 (IR at 3.3 V TO VERIFY)", role="DZ_ES",
             "6.0 V). Needs IR <= ~8.6 uA at 3.3 V, hot, for R_ES_PU 100k: TO VERIFY")
 # S3 (8809f35): K1 coil sense ACROSS the coil, opto to P7 (LOW = coil energised)
 R(s, "10k 1%", "K1_COIL_HI", "OPT_A", fp=R1206, role="R_OPT",
-  note="Draft3 (12): 10k (was 15k): 1.4 mA at a 16 V pack -> >= 140 uA at a 10 % worst CTR vs 30 uA needed (4.6x). "
-       "80 mW at 29.4 V (1206)")
-part(s, "U", "Isolator:LTV-817S", "LTV-817S", "Package_DIP:SMDIP-4_W9.53mm", {"1": "OPT_A", "2": "K1_COIL_LO",
+  note="10k: feeds U_K1_COIL's and (Draft5) U_K1_ON's LEDs in series: 1.26 mA at a 16 V pack -> >= 126 uA at a "
+       "10 % worst CTR vs 30 uA needed (4.1x). 80 mW at 29.4 V (1206)")
+part(s, "U", "Isolator:LTV-817S", "LTV-817S", "Package_DIP:SMDIP-4_W9.53mm", {"1": "OPT_A", "2": "OPT_B",
      "3": "GND", "4": "K1_COIL_SENSE"}, role="U_K1_COIL",
      note="LED across K1's coil (reverse only -0.7 V from the flyback diode; if the flyback ever gets a zener/TVS, add a "
           "diode across the LED). Pins 1 A, 2 K, 3 E, 4 C (standard 817: VERIFY)")
@@ -679,12 +680,49 @@ part(s, "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
           "PRE_WIN's end, so a short PRE_WIN latches 0 and SW_24V stays off")
 C(s, "100nF", "3V3", "GND")
 # 10, 11: PRE_WIN timer parts
-R(s, "100R", "K_BUF", "PW_VCC", role="R_PW_VCC", note="U_PRE_WIN supply from K_BUF; limits the 100 nF inrush")
-R(s, "1.00M 0.1%", "K_BUF", "PW_TAP", role="R_PW_TAP_A", note="PW_TAP = 0.612 x K_BUF")
-R(s, "1.58M 0.1%", "PW_TAP", "GND", role="R_PW_TAP_B")
+R(s, "10k", "K_BUF", "PW_VCC", role="R_PW_VCC",
+  note="U_PRE_WIN supply from K_BUF. Draft5 (1): 10k (was 100R): tau 1 ms, so U706 comes up after PD_OK has settled "
+       "low; input-clamp current on a trip <= 0.33 mA; ~6 mV drop at 0.6 uA Iq (Iq max TO VERIFY)")
+R(s, "1.00M 0.1%", "K_BUF", "PW_TAP", role="R_PW_TAP_A", note="PW_TAP = 0.623 x K_BUF")
+R(s, "1.65M 0.1%", "PW_TAP", "GND", role="R_PW_TAP_B", note="Draft5: 1.65M (was 1.58M): PRE_WIN 1.72/1.95/2.21 s")
 D(s, LOWLEAK, "PW_RC", "PW_RST", fp=SOD323, lib="Device:D", role="D_PW_RST",
   note="Resets the PRE_WIN timer through R_PW_RST when K_BUF falls")
 R(s, "100R", "PW_RST", "K_BUF", role="R_PW_RST", note="Limits D_PW_RST's dump to ~27 mA")
+
+# ---------------- Draft5 additions
+# 2: tap filters, so a 3V3 dip (K_BUF dips with it) can't make a timer cross early or chatter
+C(s, "10nF C0G", "TMR_HI", "GND", fp=C0805, role="C_TMR_HI", note="Draft5 (2): tap filter (with C_TMR_LO, tau ~6-8 ms)")
+C(s, "10nF C0G", "TMR_LO", "GND", fp=C0805, role="C_TMR_LO", note="Draft5 (2): tap filter")
+C(s, "10nF C0G", "PW_TAP", "GND", fp=C0805, role="C_PW_TAP", note="Draft5 (2): tap filter (tau ~6 ms)")
+# 3: K1_SENSE filter: contact bounce < ~0.15 ms can't clear PRE_DONE
+C(s, "10nF", "K1_SENSE", "GND", role="C_K1S", note="Draft5 (3): with 100k/22k (18k Thevenin): tau 0.18 ms")
+# 2 (builder): reset FETs hold both timers at exactly 0 V whenever K_BUF is low. Without them the reset diodes
+#   leave ~0.4 V, and with the tap filters the taps would then lag the timers for 1-12 ms at a fast re-arm
+#   (PD_OK and CON_DLY falsely high: the N1 race again). See README "Draft5 vs Draft4".
+LLFET(s, "K_BUF", "KB_N", "GND", role="Q_KB_INV", note="Draft5: KB_N = NOT K_BUF. Draws nothing while parked")
+R(s, "100k", "3V3", "KB_N", role="R_KB_PU", note="Draft5: 33 uA only while armed (Q_KB_INV on)")
+LLFET(s, "KB_N", "TMR_RC", "GND", role="Q_TMR_RST", note="Draft5: holds the shared timer at 0 V while K_BUF is low")
+LLFET(s, "KB_N", "PW_RC", "GND", role="Q_PW_RST", note="Draft5: holds the PRE_WIN timer at 0 V while K_BUF is low")
+# 5: K_BUF also needs K1's coil energised (pole-B weld)
+part(s, "U", "Isolator:LTV-817S", "LTV-817S", "Package_DIP:SMDIP-4_W9.53mm", {"1": "OPT_B", "2": "K1_COIL_LO",
+     "3": "GND", "4": "K1_ON_N"}, role="U_K1_ON",
+     note="Draft5 (5): 2nd coil-sense opto, LED in series with U_K1_COIL's (R_OPT): ~1.26 mA at a 16 V pack. "
+          "Dark while parked. Pins 1 A, 2 K, 3 E, 4 C (VERIFY)")
+R(s, "100k", "3V3", "K1_ON_N", role="R_K1ON_PU", note="Draft5 (5): 33 uA only while K1 is energised")
+C(s, "1nF", "K1_ON_N", "GND", role="C_K1ON", note="Draft5 (5): noise filter, tau 0.1 ms")
+part(s, "U", "74xGxx:74LVC1G14", "SN74LVC1G14DBVR", SOT23_5,
+     {"1": "NC", "2": "K1_ON_N", "3": "GND", "4": "K1_ON", "5": "3V3"}, role="U_K1ON_INV",
+     note="Draft5 (5): Schmitt inverter: K1_ON high = K1 coil energised")
+C(s, "100nF", "3V3", "GND")
+part(s, "U", "74xGxx:74LVC1G08", "SN74LVC1G08DBVR", SOT23_5,
+     {"1": "K_SCH", "2": "K1_ON", "3": "GND", "4": "K_BUF", "5": "3V3"}, role="U_KBUF_AND",
+     note="Draft5 (5): K_BUF = CHAIN_K live AND K1 coil energised. With pole B welded and the coil dropped (watchdog, "
+          "charger), K_BUF falls: contactor, precharge, PRE_DONE and SW_EN all go off")
+C(s, "100nF", "3V3", "GND")
+# 5a: the bleed (and the TRIPPED LED) also follow K1's coil, not only CHAIN_K: with pole B welded and the coil off,
+#     K_BUF is low, so Q_KOFF opens the source of Q_DIS_OFF/Q_TRIP_OFF: bleed on, TRIPPED lit (if awake)
+LLFET(s, "K_BUF", "KOFF_S", "GND", role="Q_KOFF",
+      note="Draft5 (5a): in series with Q_DIS_OFF and Q_TRIP_OFF. Open = bleed on (fail-safe); shorted = Draft4 behaviour")
 
 # ===================================================================== 8. charge inhibit
 s = "p8"
@@ -957,14 +995,15 @@ NOTES = {
         "Stop loop: motor-line e-stop's AUX NC contact -> radio-stop NC. It is upstream of the K1 coil and contact B.",
         "J_STOP shorting plug = NO EXTERNAL STOP: BENCH ONLY. J_STOP has GND between STOP_OUT and STOP_RET.",
         "ESTOP_SENSE: option A (fitted) = e-stop's 2nd contact on J_STOP 5-6; option B (DNP) = divider from STOP_RET.",
-        "SEQUENCE: CHAIN_K up -> precharge for PRE_WIN (1.67-2.04 s, then OFF whatever happens) -> contactor after 0.63-0.76 s ->",
+        "K_BUF = CHAIN_K live (K1_SENSE) AND K1's coil energised (U_K1_ON, Draft5): a welded pole B alone can't arm.",
+        "SEQUENCE: K_BUF up -> precharge for PRE_WIN (1.72-2.21 s, then OFF whatever happens) -> contactor after 0.63-0.79 s ->",
         "  PRE_WIN ends -> PRE_DONE = PD_OK (independent timer, >= 1.25 s) -> SW delay 0.04-0.11 s -> SW_24V",
-        "  (1.71 / 1.97 / 2.15 s after CHAIN_K, min > 1.2 s)",
+        "  (1.76 / 2.02 / 2.33 s after CHAIN_K, min > 1.2 s)",
         "  only while MOTOR_BUS is within ~0.5 V of CHAIN_K (comparator) [or AUX contact, DNP]. Once on, OFF only below ~60 % (25 V).",
         "PRE_WIN too short (timer part open) or never ending: PRE_DONE latches 0 / never sets, so SW_24V never comes on.",
         "Timers: C0G ratio timers read by TLV7031 comparators against taps of K_BUF (no '123 on this chain since Draft4).",
-        "CHAIN_K drops -> Q_CON, precharge, PRE_DONE and SW_24V off at once; every delay resets fully; D_CHAINK_NEG holds CHAIN_K above ~-0.5 V.",
-        "See Exports/RobotBoardV1-Draft4-2026-12-22-SafetyChain.svg for the chain as a circuit (keyed to these designators).",
+        "CHAIN_K drops or K1's coil drops -> Q_CON, precharge, PRE_DONE and SW_24V off at once; every delay resets fully; D_CHAINK_NEG holds CHAIN_K above ~-0.5 V.",
+        "See Exports/RobotBoardV1-Draft5-2026-12-22-SafetyChain.svg for the chain as a circuit (keyed to these designators).",
         "DNP EN-pulse on re-arm: rebooting the ESP32 stops the heartbeat, so K1 drops again. Owner to weigh.",
         "J_CONTACTOR2 (DNP): OWNER'S CALL. Coil via an added e-stop contact block or pilot relay, not CHAIN_K.",
         "Bus bleed: 470R 5W; PTC is a fault fuse only (TO SIZE). Bus falls in ~3 s (drivers' capacitance; measure).",
