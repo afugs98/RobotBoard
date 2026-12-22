@@ -206,7 +206,7 @@ Proposed by Firmware's lead, 2026-12-22, **pending your yes through Wags**, with
 
 1. **Go with A now, B as V2?** *We recommend yes.*
 2. **When it "just kept going", which plug did you pull?** The ESP32's power (V1 catches that) or a driver's signal wire (V1 doesn't, yet)?
-3. **Answered on 2026-12-22:** "To unplug it" meant unplugging the 24 V battery for storage ("you have to unplug the 24-volt battery if you're going to leave it sitting for more than a week"). The idle mode and the charge socket cover it.
+3. **Answered on 2026-12-22:** "To unplug it" meant unplugging the 24 V battery for storage ("you have to unplug the 24-volt battery if you're going to leave it sitting for more than a week"). The new idle mode is meant to let it stay connected for months (a target, to be measured on the built board).
 4. **How should a trip be reset:** only with the Start button on the robot, or also from the controller? *We recommend the button for V1.*
 5. **E-stop:** a button only, or a radio stop as well (FORT or Kar-Tech)? *A button for sure; the radio stop can wait. The board has the plug either way.*
 6. **The brakes:** is the second relay (GPIO23) for the brake coils, and are they released today by a fuse and a switch? *We recommend keeping them always released while armed (the bypass jumper) until Firmware writes brake control.*
