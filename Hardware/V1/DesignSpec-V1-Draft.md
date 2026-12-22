@@ -210,3 +210,35 @@ The checker confirmed that Draft1's blockers B1–B3 are fixed, and found no new
 - Update the README: open items, timing min/typ/max, the threshold table from item 2, and a "Draft3 vs Draft2" list.
 - Commit on `V1SchematicDraft` and push.
 - Name exports `RobotBoardV1-Draft3-<date>-…`. Never overwrite Draft1's or Draft2's exports.
+
+## Draft 4 changes (lead, 2026-12-22, from the checker's review of Draft3 in `Reviews/2026-12-22-Draft3-CheckerReview.md`)
+
+The checker found no blockers. N1, N2 and N6 are fixed; N3, N4 and N5 are partly fixed. It agreed with all eight of the builder's departures (with S2 and S5 added). Fix these in Draft4. References are to Draft3 designators.
+
+A researcher is confirming the key datasheet figures in parallel (`ElectricalTeam/Jobs/2026-12-RobotBoard/Research/DatasheetChecks-2026-12-22.md`). Where it gives a sourced figure, use it and drop the TO VERIFY. Where it differs from what Draft3 assumed, re-run `draft3_calcs.py` (rename it, or add a Draft4 version) and say what moved.
+
+**Should-fix**
+1. **No back-feed from GATE_12V into SW_24V (S1).** Put a diode in series with R1004, anode on the SW_24V side. After a trip, SW_24V must then stay at or below 0 V until the brakes have clamped, so P6 shows no glitch.
+2. **A short PRE_WIN must not break the 1.2 s minimum (S2).**
+   - Feed U710's D input from a separate RC on K_BUF with a minimum of at least 1.2 s at worst case (with hot leakage), not from K_BUF directly. Then an early PRE_WIN falling edge, from an open Rext/Cext joint or one C0G cap open, latches 0, and SW_24V stays off.
+   - Include the '123 Rext/Cext pin leakage in the PRE_WIN and watchdog timing.
+3. **ESTOP_SENSE leakage budget (S3).** Use a low-current zener (MMSZ46xx/1N46xx class) only if the researcher finds its leakage specified at or near 3.3 V within the budget. Otherwise take the 100 k fallback for R714 (about 5 µA more from the pack while parked) and update the idle audit.
+4. **Contactor delay (S4):** about 0.6–0.8 s typical, minimum at least 0.45 s, maximum at most about 1.0 s. It must still end at least 0.2 s before PRE_WIN's minimum. Re-run the timing.
+5. **Gate ratings (S5).**
+   - Q901–Q904: if the BUK9M120-100E's VGS maximum is ±10 V, divide the brake gate drive down to about 8 V, or pick a standard-level part rated ±20 V. Name the part.
+   - Q722: change BSS84 to a 60 V P-FET (e.g. the ZXMP6A13F already on the board).
+
+**Nits**
+6. CON_LSG (Q721's gate): add a 100 k pull-down.
+7. D723: change to a silicon fast diode (ES2/S3 class), which leaks far less when hot. Fix the README's wording of what it carries (the brake coils and wiring inductance, not the pump).
+8. Q704: pick a part with Vth(min) of at least 0.7 V.
+9. GATE_12V at a 16 V pack: check that R1004 (plus the new diode) supplies enough for the pump's PWM gate charge plus the brake shift. If not, lower R1004 and check its power at 29.4 V.
+
+**Firmware rules from the checker** (go to Firmware; note them in the README): P6 coming on less than about 1.3 s after P2 = fault; P6 on with no bus on GPIO35 = fault; GPIO35 stepping from 0 to pack with no ramp = precharge skipped.
+
+**When done:**
+- Keep everything else.
+- Regenerate, and re-run ERC, `check_netlist.py` and `safety_diagram.py`.
+- Update the README: a "Draft4 vs Draft3" list, timing min/typ/max (including Start → SW_24V), the threshold table, open items (close the ones the researcher confirmed), and the idle audit.
+- Commit and push.
+- Name exports `RobotBoardV1-Draft4-<date>-…`. Never overwrite older exports.
