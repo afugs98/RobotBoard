@@ -1,0 +1,26 @@
+** Drc report for ToolchainTest.kicad_pcb **
+** Created on 2026-12-22T11:29:09 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 0 DRC violations **
+
+** Found 2 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(107.0875 mm, 110.0000 mm): Pad 1 [SIG] of R1 on F.Cu
+    @(122.0000 mm, 108.7300 mm): PTH pad 1 [SIG] of J1
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(108.9125 mm, 110.0000 mm): Pad 2 [GND] of R1 on F.Cu
+    @(122.0000 mm, 111.2700 mm): PTH pad 2 [GND] of J1
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

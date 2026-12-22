@@ -1,0 +1,22 @@
+# KiCad backups, caches and local state
+*-backups/
+*.kicad_prl
+fp-info-cache
+*.lck
+~*.lck
+_autosave-*
+*.bak
+\#auto_saved_files#
+# Autorouter intermediates (keep the routed board, not these)
+*.dsn
+*.ses
+freerouting.json
+# Tools are never committed (JRE, jars, vendored Python)
+tools/
+*.jar
+jre*/
+jdk*/
+__pycache__/
+*.pyc
+# OS
+.DS_Store
