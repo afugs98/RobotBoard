@@ -234,6 +234,12 @@ A researcher is confirming the key datasheet figures in parallel (`ElectricalTea
 8. Q704: pick a part with Vth(min) of at least 0.7 V.
 9. GATE_12V at a 16 V pack: check that R1004 (plus the new diode) supplies enough for the pump's PWM gate charge plus the brake shift. If not, lower R1004 and check its power at 29.4 V.
 
+**From the datasheet research** (`ElectricalTeam/Jobs/2026-12-RobotBoard/Research/DatasheetChecks-2026-12-22.md`; the LVC1G123 figures are from TI SCES586E):
+10. **Keep every '123 inside TI's characterised range.** K ≈ 1.0 is confirmed (tw 1.0–1.1 ms at 10 k / 0.1 µF, 3.3 V, −40 to 125 °C), but TI's curves stop at Rext = 200 k and give no K for Cext ≥ 1 µF. Re-size U_WDT, the Start one-shot and U706 (PRE_WIN) with Rext ≤ 200 k (prefer ≤ 100 k), scaling Cext up. This also shrinks the error from the Rext/Cext pin's ±0.25 µA leakage (about 125 mV at 499 k). Use the best timing-cap dielectric available at that value (C0G if it exists, otherwise film or X7R, with its tolerance and temperature drift in the timing table). Add an open item: measure each '123 timing on the first board.
+11. **Don't rely on CLR and B rising together (U706).** TI specifies that a CLR rising edge triggers with A low and B high, but not CLR and B rising at the same moment. Make the order defined: for example B driven from K_BUF through a short RC (about 1 ms) so CLR is high first, or trigger on B alone with CLR from K_BUF. Say which in the README.
+12. **No slow node into a non-Schmitt input.** The 74LVC1G0832 has standard CMOS inputs (no Schmitt), and only A and B on the '123 have Schmitt action. Check every input of U705, U712, U901 and the '123 CLR pins is driven by a clean logic edge (a Schmitt buffer or a gate output), never directly by an RC node or a slow divider. Fix any that aren't.
+13. **Relays (from search snippets, unverified):** G5V-2 must-operate 18 V (75 %), must-release 1.2 V. So K1 holds through a 16 V sag, but Start may not pull it in below about 18 V; at-rest arming is above 21 V, so this is fine. LEV100: only LEV100H5ANG (TE 1618412-8) has an aux contact (SPST-NO); LEV100A5ANG has none; both have a 96 Ω coil (about 250 mA at 24 V). Keep the DNP aux-contact option on J702 matching the H version. Note both in the README.
+
 **Firmware rules from the checker** (go to Firmware; note them in the README): P6 coming on less than about 1.3 s after P2 = fault; P6 on with no bus on GPIO35 = fault; GPIO35 stepping from 0 to pack with no ramp = precharge skipped.
 
 **When done:**
