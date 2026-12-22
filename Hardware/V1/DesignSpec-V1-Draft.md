@@ -198,6 +198,7 @@ The checker confirmed that Draft1's blockers B1–B3 are fixed, and found no new
 7. U305 input CH_TXD_R: 100 k to GND, so it doesn't float without USB.
 8. LM74700: check the CATHODE's negative rating against SW_24V's swing of about −1.5 V when Q710 opens. Add a clamp if needed. Confirm VCAP goes to ANODE.
 9. `safety_diagram.py`: make it check each arrow it draws against the netlist and fail if one doesn't exist, so the diagram can't drift from the circuit.
+12. P7 opto (6b): resize so P7 reads "coil on" down to about 16 V pack (worst-case CTR, resistor tolerance), like P2 and P6 in item 2, so a stall sag can't show the welded-pole-B pattern (Firmware's request). Add it to the threshold table. Add an open item: confirm from the datasheets that K1 (G5V-2) and the contactor (LEV100) stay pulled in at about 16 V on their coils, so a stall sag can't drop them (must-release / hold voltages).
 11. GPIO3 (U0RXD): add an external pull-up (about 100 k) to always-on 3V3 on the ESP32 side of U305, so it stays defined in every state, deep sleep included (Firmware's request: GPIO3 isn't an RTC pin). It draws nothing while U305's output is high-Z.
 10. Tracker UART level (1.8, 2.8 or 3.3 V): stays an open item until the module is picked. Note that the buffers' supply sets it.
 
