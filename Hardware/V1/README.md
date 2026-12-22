@@ -194,6 +194,11 @@ Every figure here is TO VERIFY against datasheets. These inputs are my estimates
 - **The margin is thin.** It rests on estimated K and VT+. If the datasheets are worse, raise C712 to 4.7 µF.
 - **Not included:** LVC input leakage (nA typical).
 - **Firmware:** keep the 1.5 s deadline until a board is measured.
+- **Full reset on every CHAIN_K drop (spec 091727c):**
+  - When K_BUF falls, U706's CLR ends PRE_WIN at once, and D718 dumps C712 into K_BUF (to ~0.1–0.3 V).
+  - On the next arm, PRE_WIN fires again from K_BUF's rising edge, and Q718 holds C712 at 0 V for the whole window.
+  - So every re-arm, including one after an e-stop is released, waits the full delay.
+  - The watchdog '123 (U601) retriggers on rising HEARTBEAT edges only: B input, A tied to GND.
 
 **Contactor delay** (R717 470 k × C706 1.5 µF X7R, into U703B): min 0.26 s, typ 0.49 s, max 0.72 s.
 - At its slowest, the contactor still closes at least 0.5 s before the earliest SW_24V enable.
