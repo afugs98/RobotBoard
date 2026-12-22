@@ -4,7 +4,7 @@ Every part: ref, lib symbol, value, footprint, LCSC (or "unknown"), DNP flag,
 pin -> net map, plus an optional role (the spec's name, e.g. Q_WDT) and note.
 build_schematic.py turns this into KiCad sheets.  Net "NC" = no-connect flag.
 
-Spec: Hardware/V1/DesignSpec-V1-Draft.md at a3bb46b (Draft 5 changes 1-5, on top of Draft 4 changes 1-13, Draft 3 changes 1-12 and Draft 2 changes 1-17, 6a-6f) (ElectricalTeam lead, 2026-12-22).
+Spec: Hardware/V1/DesignSpec-V1-Draft.md at f509cd4 (Draft 6 changes 1-4, on top of Draft 5 changes 1-6 with 5a, Draft 4 changes 1-13, Draft 3 changes 1-12 and Draft 2 changes 1-17, 6a-6f) (ElectricalTeam lead, 2026-12-22).
 Pins are Firmware's proposal, pending the Owner.  Part numbers are candidates.
 """
 
@@ -486,7 +486,7 @@ LLFET(s, "PRE_WIN", "PRE_DRV", "PRE_DRV2", role="Q_PRE_DRV", note="Draft2: on on
 R(s, "100k", "CHAIN_K", "PRE_ON")
 R(s, "47k", "PRE_ON", "GND", role="R_PRE_PD")
 R(s, "47R 5W wirewound (e.g. Vishay AC05, TBD)", "PRE_TCO", "PRE_R", fp=R5W, role="R_PRE",
-  note="Powered only inside PRE_WIN (Draft4: <= 2.04 s). Worst case (dead-short bus): 16 W x 2.04 s = 33 J per arm. "
+  note="Powered only inside PRE_WIN (<= 2.21 s). Worst case (dead-short bus): 16 W x 2.21 s = 36 J per arm. "
        "Pulse rating TO VERIFY (wirewound 5 W parts are typically rated 5-10x for 5 s). TCO_PRE opens if it stays hot")
 D(s, "S2M", "PRE_R", "PRE_R2", fp=SMA, lib="Device:D", role="D_PRE")
 # SW_24V: CHAIN_K AND delay AND contactor-closed (comparator, or the DNP aux contact) (B1)
@@ -529,7 +529,7 @@ D(s, "Schottky 1A 60V (e.g. SS16, TBD)", "GND", "CHAIN_K", fp=SMA, role="D_CHAIN
 # Timing logic, all on always-on 3V3. K_BUF = squared-up CHAIN_K (3.3 V, independent of pack voltage)
 part(s, "U", "74xGxx:74LVC2G17", "SN74LVC2G17DBVR", SOT23_6,
      {"1": "K1_SENSE", "6": "K_SCH", "3": "CHG_INH_N", "4": "CHG_OK_BUF", "2": "GND", "5": "3V3"}, role="U_SCHMITT",
-     note="A: K1_SENSE -> K_SCH (Draft5: K_BUF = K_SCH AND K1_ON, via U_KBUF_AND). B: Draft4 (12): CHG_INH_N -> CHG_OK_BUF, a clean edge for U_AND (the contactor "
+     note="A: K1_SENSE -> K_SCH (K_BUF = K_SCH AND K1_ON AND ARMED_L, via U_KBUF_AND). B: Draft4 (12): CHG_INH_N -> CHG_OK_BUF, a clean edge for U_AND (the contactor "
           "delay moved to U_CON_TMR)")
 C(s, "100nF", "3V3", "GND")
 part(s, "U", "74xGxx:74LVC1G17", "SN74LVC1G17DBVR", SOT23_5,
@@ -616,7 +616,8 @@ C(s, "10nF", "K1_COIL_SENSE", "GND")
 
 # ---------------- Draft3 additions (new designators continue from Draft2's)
 # 4: reset paths for the two timing RCs, current-limited (a 4.7 uF dump straight into an LVC output is ~60 mA)
-R(s, "100R", "CON_RST", "K_BUF", role="R_CON_RST", note="Limits D_CON_RST's dump to ~27 mA; reset in ~2 ms")
+R(s, "1k", "CON_RST", "K_BUF", role="R_CON_RST",
+  note="Draft6 (2): 1k (was 100R): backup reset only (Q_TMR_RST does it); limits D_CON_RST's dump to ~2.6 mA")
 R(s, "100R", "SW_RST", "PRE_DONE", role="R_SW_RST", note="Limits D_SW_RST's dump to ~27 mA; reset in ~2 ms")
 # 4: PRE_DONE latch: the SW delay can only start after PRE_WIN has really run and ended.
 #    If U_PRE_WIN never fires (or sticks high), PRE_DONE never sets and SW_24V never comes on.
@@ -687,12 +688,14 @@ R(s, "1.00M 0.1%", "K_BUF", "PW_TAP", role="R_PW_TAP_A", note="PW_TAP = 0.623 x 
 R(s, "1.65M 0.1%", "PW_TAP", "GND", role="R_PW_TAP_B", note="Draft5: 1.65M (was 1.58M): PRE_WIN 1.72/1.95/2.21 s")
 D(s, LOWLEAK, "PW_RC", "PW_RST", fp=SOD323, lib="Device:D", role="D_PW_RST",
   note="Resets the PRE_WIN timer through R_PW_RST when K_BUF falls")
-R(s, "100R", "PW_RST", "K_BUF", role="R_PW_RST", note="Limits D_PW_RST's dump to ~27 mA")
+R(s, "1k", "PW_RST", "K_BUF", role="R_PW_RST",
+  note="Draft6 (2): 1k (was 100R): backup reset only (Q_PW_RST does it); limits D_PW_RST's dump to ~2.6 mA")
 
 # ---------------- Draft5 additions
 # 2: tap filters, so a 3V3 dip (K_BUF dips with it) can't make a timer cross early or chatter
 C(s, "10nF C0G", "TMR_HI", "GND", fp=C0805, role="C_TMR_HI", note="Draft5 (2): tap filter (with C_TMR_LO, tau ~6-8 ms)")
-C(s, "10nF C0G", "TMR_LO", "GND", fp=C0805, role="C_TMR_LO", note="Draft5 (2): tap filter")
+C(s, "1nF C0G", "TMR_LO", "GND", fp=C0805, role="C_TMR_LO",
+  note="Draft5 (2) tap filter; Draft6 (3): 1 nF (was 10 nF), so the CON_EN pulse at arming is ~0.1 ms")
 C(s, "10nF C0G", "PW_TAP", "GND", fp=C0805, role="C_PW_TAP", note="Draft5 (2): tap filter (tau ~6 ms)")
 # 3: K1_SENSE filter: contact bounce < ~0.15 ms can't clear PRE_DONE
 C(s, "10nF", "K1_SENSE", "GND", role="C_K1S", note="Draft5 (3): with 100k/22k (18k Thevenin): tau 0.18 ms")
@@ -714,15 +717,30 @@ part(s, "U", "74xGxx:74LVC1G14", "SN74LVC1G14DBVR", SOT23_5,
      {"1": "NC", "2": "K1_ON_N", "3": "GND", "4": "K1_ON", "5": "3V3"}, role="U_K1ON_INV",
      note="Draft5 (5): Schmitt inverter: K1_ON high = K1 coil energised")
 C(s, "100nF", "3V3", "GND")
-part(s, "U", "74xGxx:74LVC1G08", "SN74LVC1G08DBVR", SOT23_5,
-     {"1": "K_SCH", "2": "K1_ON", "3": "GND", "4": "K_BUF", "5": "3V3"}, role="U_KBUF_AND",
-     note="Draft5 (5): K_BUF = CHAIN_K live AND K1 coil energised. With pole B welded and the coil dropped (watchdog, "
-          "charger), K_BUF falls: contactor, precharge, PRE_DONE and SW_EN all go off")
+part(s, "U", "74xGxx:74LVC1G11", "SN74LVC1G11DBVR", SOT23_6,
+     {"1": "K_SCH", "3": "K1_ON", "6": "ARMED_L", "4": "K_BUF", "2": "GND", "5": "3V3"}, role="U_KBUF_AND",
+     note="K_BUF = CHAIN_K live AND K1 coil energised (Draft5 5) AND armed by a Start press (Draft6 1, ARMED_L). "
+          "Draft6: 3-input AND (was 1G08)")
 C(s, "100nF", "3V3", "GND")
 # 5a: the bleed (and the TRIPPED LED) also follow K1's coil, not only CHAIN_K: with pole B welded and the coil off,
 #     K_BUF is low, so Q_KOFF opens the source of Q_DIS_OFF/Q_TRIP_OFF: bleed on, TRIPPED lit (if awake)
 LLFET(s, "K_BUF", "KOFF_S", "GND", role="Q_KOFF",
       note="Draft5 (5a): in series with Q_DIS_OFF and Q_TRIP_OFF. Open = bleed on (fail-safe); shorted = Draft4 behaviour")
+# ---------------- Draft6 additions
+# 1 (W1): Start-set latch. The G5V-2 isn't force-guided: a pole-B weld usually holds pole A closed too, so the coil
+#   re-energises (e-stop released, watchdog recovered, charger unplugged) with no Start. ARMED_L is set only while
+#   START_GATE is high and cleared whenever K1_ON is low (and so at power-up).
+part(s, "U", "74xGxx:74LVC1G14", "SN74LVC1G14DBVR", SOT23_5,
+     {"1": "NC", "2": "START_GATE", "3": "GND", "4": "START_GATE_N", "5": "3V3"}, role="U_START_INV",
+     note="Draft6 (1): START_GATE_N = NOT START_GATE, for U_ARM's ~PRE")
+C(s, "100nF", "3V3", "GND")
+part(s, "U", "74xGxx:74AUP1G74", "SN74AUP1G74DCUR", VSSOP8,
+     {"1": "GND", "2": "GND", "3": "NC", "4": "GND", "5": "ARMED_L", "6": "K1_ON", "7": "START_GATE_N", "8": "3V3"},
+     role="U_ARM",
+     note="Draft6 (1): D-FF used as an S-R latch: ~PRE = START_GATE_N sets ARMED_L, ~CLR = K1_ON clears it. At Start "
+          "both are low for a few us (Q = H while both are asserted: TI table TO VERIFY), then K1_ON rises while "
+          "~PRE is still held for the ~50 ms pulse, so Q stays H. CLK and D tied low. Pins from KiCad's symbol")
+C(s, "100nF", "3V3", "GND")
 
 # ===================================================================== 8. charge inhibit
 s = "p8"
@@ -995,7 +1013,8 @@ NOTES = {
         "Stop loop: motor-line e-stop's AUX NC contact -> radio-stop NC. It is upstream of the K1 coil and contact B.",
         "J_STOP shorting plug = NO EXTERNAL STOP: BENCH ONLY. J_STOP has GND between STOP_OUT and STOP_RET.",
         "ESTOP_SENSE: option A (fitted) = e-stop's 2nd contact on J_STOP 5-6; option B (DNP) = divider from STOP_RET.",
-        "K_BUF = CHAIN_K live (K1_SENSE) AND K1's coil energised (U_K1_ON, Draft5): a welded pole B alone can't arm.",
+        "K_BUF = CHAIN_K live (K1_SENSE) AND K1's coil energised (U_K1_ON, Draft5) AND ARMED_L (U_ARM, Draft6: set by START_GATE,",
+        "cleared whenever K1_ON is low): a welded K1 can't arm, nor re-arm after a trip without a real Start.",
         "SEQUENCE: K_BUF up -> precharge for PRE_WIN (1.72-2.21 s, then OFF whatever happens) -> contactor after 0.63-0.79 s ->",
         "  PRE_WIN ends -> PRE_DONE = PD_OK (independent timer, >= 1.25 s) -> SW delay 0.04-0.11 s -> SW_24V",
         "  (1.76 / 2.02 / 2.33 s after CHAIN_K, min > 1.2 s)",
