@@ -108,7 +108,8 @@ Fix all of these in Draft2. References are to Draft1 designators. Where a value 
    - Divider plus clamp from SW_24V to TCA9534 P6, so firmware sees SW_24V on while not armed (e.g. Q710 shorted).
    - Note in the README that a second series element in the brake feed is a stage-2 option.
 6. **K1 coil sense (S3).**
-   - Divider plus clamp from K1's coil low side (K1 energised) to TCA9534 P7.
+   - Sense the voltage **across** K1's coil (or its current), not either end alone. A welded hold contact with Q_WDT off leaves both coil ends near 24 V, which a one-ended sense would misread as "coil on" and so hide the weld (Firmware's catch).
+   - Suggested: an optocoupler LED with its resistor in parallel with the coil (about 1 mA while energised, nothing when parked; it sees only the flyback diode's -0.7 V in reverse). Its transistor pulls TCA9534 P7 low against a pull-up on always-on 3V3.
    - Firmware can then compare the coil with the contact (CHAIN_K, via K1_SENSE) and see a welded pole B.
    - Note force-guided-contact relays as a stage-2 option.
    - Firmware gets the self-test idea separately.
@@ -131,6 +132,9 @@ Fix all of these in Draft2. References are to Draft1 designators. Where a value 
     - U0TXD → CH340C, MODEM_TX and GPS_TX: use Ioff buffers (74LVC1G125-class) powered from the target side, so the ESP32 can't feed an unpowered CH340C or tracker.
     - Recount the idle audit, including power-FET leakage when hot (Q708, Q710).
     - Say plainly which figures come from datasheets and which are estimates.
+
+**Added after Firmware's review of these changes**
+6a. **Every sense into the TCA9534 (P1 stop loop, P2 K1 contact, P6 SW_24V, P7 K1 coil) and the TCA9534 itself run from the always-on 3V3, never from 3V3_PERIPH**, so an expander or PERIPH reset can't make them read "off" (a false trip) or float.
 
 **Nits**
 12. **Start pulse:** shorten the one-shot to about 50 ms (K1 pulls in in about 10 ms). That shrinks the window in which a fault that clears during the pulse still arms.
