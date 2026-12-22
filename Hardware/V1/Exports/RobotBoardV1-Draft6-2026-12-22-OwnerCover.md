@@ -16,7 +16,7 @@
   2. close the main contactor;
   3. power the brakes. The ESP32 then releases them (or a bypass jumper does, which is out by default).
 - **What trips it:** a missed firmware heartbeat (the watchdog), a plugged-in charger, or any stop. Any of these drops the latch, opens the contactor, puts the brakes on and drains the motor supply.
-- **Welded relay:** a welded relay on the board can't re-arm the robot after a trip without a real Start press. It still keeps 24 V on the safety wiring (about 2 mA, ARMED light on). Firmware flags it, a Start would arm normally, and only the e-stop cuts it, so leave the e-stop pressed until it's repaired.
+- **Welded relay:** a welded relay on the board can't re-arm the robot after a trip without a real Start press. Firmware also sees the weld and holds the watchdog off, so a Start press can't get the robot moving: the brakes stay on (the hardware alone would let a Start arm it). The fault clears only when the battery is reconnected, and the firmware checks again before arming, so in practice it stays off until the relay is repaired. The weld still keeps 24 V on the safety wiring (about 2 mA, ARMED light on), and only the e-stop (or radio stop) cuts that, so leave the e-stop pressed until it's repaired.
 - **Timing:** brake power is ready about 2 s after Start (1.8–2.4 s), and the ESP32 then releases the brakes. Driving starts about 3 s after Start, because Firmware adds a 1 s settle. Estimates from the drawing, to measure on the first board. No driving on V1 until Firmware's loss-of-motor-power handling is built.
 - **USB-C** for programming and bench power.
 
