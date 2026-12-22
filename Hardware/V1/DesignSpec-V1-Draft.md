@@ -73,3 +73,80 @@ List every pull resistor and divider with its idle current at 3.3 V or 24 V in t
 
 ## Not on the board (frame parts, for the BOM note)
 Main contactor TE LEV100 24 V (size to be confirmed after measuring: 4 spinning motors ≈ 80–160 A); regen diode across the contactor (low reverse leakage: it sits across the pack in idle; count it); a second regen diode across the motor-line e-stop's heavy contact. With both open, coasting regen reaches the pack through both diodes in series (contactor's, then the e-stop's), so each is rated for the full regen current; e-stop Schneider XB5AS8444; Start button (two NO contacts); charge socket Neutrik NC3FD-L-1 with 10 A fuse; MDDS30 fuses.
+
+## Draft 2 changes (lead, 2026-12-22, from the checker's review of Draft1 in `Reviews/2026-12-22-Draft1-CheckerReview.md`)
+
+Fix all of these in Draft2. References are to Draft1 designators. Where a value is a judgement, mark it TO VERIFY.
+
+**Blockers**
+1. **Precharge timeout (fixes B2 and part of B1).**
+   - Precharge (Q708/R723) runs only for a fixed window after CHAIN_K comes up: about 1 s.
+   - The window is set in hardware: a third '123 one-shot, or an RC plus Schmitt stage, triggered by CHAIN_K.
+   - Precharge then turns off whether or not the contactor closed. No path may leave R723 powered indefinitely.
+   - Optionally, add a thermal fuse or PTC sized to R723's safe dissipation.
+2. **SW_24V means "contactor really closed" (fixes B1).** SW_24V (Q710) turns on only when all of these hold:
+   - CHAIN_K is live;
+   - a hardware delay of about 1.5 s has passed since CHAIN_K came up, so the precharge window has closed and the MDDS30s have booted;
+   - MOTOR_BUS is within about 1–1.5 V of PACK_PROT. Sense this with a real comparator (micro-power, powered only while armed, with hysteresis), not a lightly biased zener.
+
+   Why it works: by then precharge is off, and while it ran it dropped at least a diode plus 47 Ω × load. So a bus still held near pack voltage after the window means the contactor is closed.
+   - Add a footprint-only (DNP) option for a contactor **auxiliary contact** input on J702 (an extra pair). It can replace the comparator if the chosen contactor has one.
+   - SW_24V must still drop at once if CHAIN_K drops.
+3. **CHAIN_K negative swing at contactor turn-off (fixes B3).**
+   - (a) Add a diode from GND to CHAIN_K, rated for the coil current, so CHAIN_K can't go below about −0.7 V.
+   - (b) Make Q706 turn off at once when CHAIN_K drops: discharge CON_G through a diode to CHAIN_K, or through a small transistor. The coil current then goes into the ES1D + SMBJ24A clamp on CON_LO, and K1 pole B never sees more than the pack voltage. This also makes a fast re-arm restart the contactor delay (the checker's nit).
+   - Check Q706's Vds: about 65 V at most, on a 100 V part.
+   - Keep K1_SENSE and LED_ARMED from ever seeing negative voltage (clamp to GND).
+
+**Should-fix**
+4. **Brakes engage fast on a trip (S1).**
+   - When SW_24V is off, the brake FETs Q901–Q904 must be off too. Each coil's current then goes into its own diode + 24 V zener clamp, not around through the pump's diode.
+   - Change J_BRAKE_BYPASS so it ties the brake FET gates to a gate-level signal derived from SW_24V (divider plus clamp), instead of shorting the drains to GND.
+   - BRAKE_RELEASE from the ESP32 still works when the jumper is out.
+   - Check that the pump's freewheel path can't carry brake current either. Add a series diode in BRAKE_PWR if needed.
+5. **SW_24V sense (S2).**
+   - Divider plus clamp from SW_24V to TCA9534 P6, so firmware sees SW_24V on while not armed (e.g. Q710 shorted).
+   - Note in the README that a second series element in the brake feed is a stage-2 option.
+6. **K1 coil sense (S3).**
+   - Divider plus clamp from K1's coil low side (K1 energised) to TCA9534 P7.
+   - Firmware can then compare the coil with the contact (CHAIN_K, via K1_SENSE) and see a welded pole B.
+   - Note force-guided-contact relays as a stage-2 option.
+   - Firmware gets the self-test idea separately.
+7. **Gate drive (S4).**
+   - Q703, Q704, and any other 3.3 V-driven FET in the chain: Rds(on) guaranteed at Vgs = 2.5 V.
+   - R708: change to about 10 MΩ, so CHG_INH_N sits at the rail.
+   - Q706: drive it through a Schmitt or comparator stage, and use a logic-level FET, so the contactor delay is crisp (about 0.5 s, TO VERIFY).
+8. **Charge-inhibit input protection (S5).**
+   - J801 → CHG_INH_N: about 10 k in series plus a BAT54S clamp (or a zener).
+   - Then 29 V on that pin, if the XLR pinout dispute goes the wrong way, can't reach U801, U702 or Q704's gate.
+9. **J_STOP pin order (S6).**
+   - Put GND between STOP_OUT and STOP_RET.
+   - Keep 24 V away from ESTOP_SENSE.
+   - Add a clamp on ESTOP_SENSE (TCA9534 P1).
+10. **Ratings (S7).**
+    - **Brake FETs:** 80–100 V Vds, logic-level at 3.3 V. These replace the SI2308A, whose 4.5 V spec doesn't cover 3.3 V drive.
+    - **D712:** replace the 15 A Schottky (about 7.5 W) with an ideal-diode controller plus FET, powered from the SW_24V side.
+    - **SW_24V load budget:** 12 A or less: brakes 4 × 1 A, plus the pump at 8 A or less until the pump is known. Size F1001 for that budget, not equal to the main 15 A fuse.
+11. **No back-feed into unpowered parts (S8).**
+    - U0TXD → CH340C, MODEM_TX and GPS_TX: use Ioff buffers (74LVC1G125-class) powered from the target side, so the ESP32 can't feed an unpowered CH340C or tracker.
+    - Recount the idle audit, including power-FET leakage when hot (Q708, Q710).
+    - Say plainly which figures come from datasheets and which are estimates.
+
+**Nits**
+12. **Start pulse:** shorten the one-shot to about 50 ms (K1 pulls in in about 10 ms). That shrinks the window in which a fault that clears during the pulse still arms.
+13. **LED resistors R732/R733:** size for at least 0.1 W at 29.4 V (0805 or larger), or raise the value.
+14. **F102:** note that it isn't field-replaceable; consider a PTC.
+15. **Bus-fall time:** block 4 says about 1 s and block 7 about 3 s. Use "about 3 s (depends on the drivers' capacitance; measure)" everywhere.
+16. **TRK_EN:** check that its idle level of about 0.6 V (ESP32 internal pull-up against 10 k) is below the LMR36520's EN threshold. If not, lower the pull-down.
+
+**Drafting**
+17. **Sheet 7 (safety chain) must be readable as a circuit.**
+    - Either draw it with real wires, or add a one-page functional diagram of the chain that a reviewer can follow, keyed to designators. Put it in `Exports/` as SVG or PDF, with the date in its name.
+    - Fix the overlapping texts (D712, F702).
+
+**When done:**
+- Keep everything else.
+- Regenerate, and re-run ERC and `check_netlist.py`.
+- Update the README: open items, the idle audit, and a "Draft2 vs Draft1" list.
+- Commit per logical change on `V1SchematicDraft`, and push when done.
+- Name exports `RobotBoardV1-Draft2-<date>-…`. Never overwrite Draft1's exports.
