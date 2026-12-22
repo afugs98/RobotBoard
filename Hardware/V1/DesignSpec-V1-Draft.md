@@ -162,3 +162,47 @@ Fix all of these in Draft2. References are to Draft1 designators. Where a value 
 - Update the README: open items, the idle audit, and a "Draft2 vs Draft1" list.
 - Commit per logical change on `V1SchematicDraft`, and push when done.
 - Name exports `RobotBoardV1-Draft2-<date>-…`. Never overwrite Draft1's exports.
+
+## Draft 3 changes (lead, 2026-12-22, from the checker's review of Draft2 in `Reviews/2026-12-22-Draft2-CheckerReview.md`)
+
+The checker confirmed that Draft1's blockers B1–B3 are fixed, and found no new blockers. Fix these six should-fixes and the nits in Draft3. References are to Draft2 designators. Where a value is a judgement, mark it TO VERIFY.
+
+**Should-fix**
+1. **The brakes must not bite at speed from bus sag (N1).**
+   - Keep the comparator's turn-off, which catches a contactor that really drops out while armed. But set its OFF threshold far below any drop the motor path can cause: MOTOR_BUS below about 60 % of CHAIN_K (about 15 V at a 25 V pack), not CHAIN_K − 2.6 V.
+   - Keep the ON threshold near CHAIN_K − 0.6 V. That one only gates the first turn-on after the delay.
+   - Correct the README's 6c sentence. Add an open item: measure the drop across breaker + e-stop + contactor + cable at stall current on the first robot, and confirm the OFF threshold clears it.
+2. **Senses must read correctly down to a near-empty pack (N2).**
+   - K1_SENSE (R711/R712) and SW24_SENSE (R910/R911): change to about 100 k / 18 k, so each gives at least about 3.0 V at a 20 V pack. Check the worst case at 29.4 V into the clamp; it only flows while armed.
+   - Feed U901's AND input from a Schmitt-buffered SW24_SENSE, not the slow divider node.
+   - Check every input on these nets against its own threshold (TCA9534 VIH, LVC VT+, U901 VIH) at 20 V and at 29.4 V, and list the results in the README.
+3. **The ESTOP_SENSE pull-up must win against the zener's leakage (N3).**
+   - R714: change 1 M to about 220 k.
+   - Use a zener whose reverse leakage at 3.3 V is specified (or a 5.1 V part with a known IR), and check its Vz maximum against the TCA9534 P-pin absolute maximum.
+   - Apply the same check to every zener-clamped input.
+4. **The SW_24V minimum delay must hold with leakage and with U706 dead (N4).**
+   - Use low-leakage silicon reset diodes (1N4148W or BAS416 class) in place of the BAT54s on SW_RC and CON_RC.
+   - Bring R738 down to 100 k or less, with a correspondingly larger C, so leakage (including LVC input leakage at its datasheet maximum) can't move the timing much. Include hot leakage in the README's min/typ/max.
+   - SW_24V must not come on before 1.2 s after CHAIN_K at worst case **even if U706 never fires.** Either give the SW delay its own ≥ 1.2 s path from CHAIN_K (an AND with the existing delay), or make a missing PRE_WIN hold SW_RC at zero.
+   - If U706 never fires, precharge is also skipped. Say in the README what then happens to the contactor closing into an empty bus; GPIO35 should see it.
+5. **The contactor must close well inside the precharge window (N5).**
+   - The contactor delay's maximum, plus pull-in (about 50 ms), must end at least 0.2 s before PRE_WIN's minimum ends. For example: contactor delay about 0.4 s typical, PRE_WIN about 1.5 s typical. Then re-check items 4 and 6e (the SW delay still follows PRE_WIN) and the drive timing (about 2.5 s after Start, Firmware's figure).
+   - R723: check that its pulse rating covers about 13 W for the longest window, and fit the thermal fuse the checker suggested (B2). If U706 sticks high or Q708 shorts, R723 must not burn.
+   - Add an open item: measure the drivers' bus capacitance. At about 10 mF, 47 Ω gives τ ≈ 0.5 s; then 47 Ω or the window must change.
+6. **FET gate drive (N6).**
+   - Brakes: level-shift BRAKE_GATE to GATE_12V, which exists only while SW_24V is on, so Q901–Q904 can be ordinary 80–100 V logic-level parts.
+   - Q706: do the same if no 100 V part is rated at 2.5 V, or explain why its gate drive is enough.
+   - Name a real candidate part for each (no ordering).
+
+**Nits**
+7. U305 input CH_TXD_R: 100 k to GND, so it doesn't float without USB.
+8. LM74700: check the CATHODE's negative rating against SW_24V's swing of about −1.5 V when Q710 opens. Add a clamp if needed. Confirm VCAP goes to ANODE.
+9. `safety_diagram.py`: make it check each arrow it draws against the netlist and fail if one doesn't exist, so the diagram can't drift from the circuit.
+10. Tracker UART level (1.8, 2.8 or 3.3 V): stays an open item until the module is picked. Note that the buffers' supply sets it.
+
+**When done:**
+- Keep everything else.
+- Regenerate, and re-run ERC and `check_netlist.py`.
+- Update the README: open items, timing min/typ/max, the threshold table from item 2, and a "Draft3 vs Draft2" list.
+- Commit on `V1SchematicDraft` and push.
+- Name exports `RobotBoardV1-Draft3-<date>-…`. Never overwrite Draft1's or Draft2's exports.
