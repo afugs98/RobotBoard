@@ -1,13 +1,13 @@
-# Robot main board V1: DRAFT schematic (Draft4, 2026-12-22)
+# Robot main board V1: DRAFT schematic (Draft5, 2026-12-22)
 
 **DRAFT, not for fab.** Before this board drives anything:
 - The pins are Firmware's proposal and still need the Owner's yes.
 - GPIO23 for the brakes is UNCONFIRMED.
 - No driving on V1 until Firmware's "loss of motor power = B" handling is built and reviewed.
 
-**Spec:** `DesignSpec-V1-Draft.md` at commit 0c2d081, including "Draft 4 changes" items 1–13 (and "Draft 3 changes" 1–12, "Draft 2 changes" 1–17, 6a–6f).
+**Spec:** `DesignSpec-V1-Draft.md` at commit 7022b5e, including "Draft 5 changes" items 1–6 with 5a (and "Draft 4 changes" 1–13, "Draft 3 changes" 1–12, "Draft 2 changes" 1–17, 6a–6f).
 
-**Checker's reviews:** `Reviews/2026-12-22-Draft1-CheckerReview.md`, `…-Draft2-CheckerReview.md` and `…-Draft3-CheckerReview.md`.
+**Checker's reviews:** `Reviews/2026-12-22-Draft1-CheckerReview.md`, `…-Draft2-…`, `…-Draft3-…` and `…-Draft4-CheckerReview.md`.
 
 **Datasheet research:** `ElectricalTeam/Jobs/2026-12-RobotBoard/Research/DatasheetChecks-2026-12-22.md` (partial: most PDFs weren't read). Figures from it are marked SRC.
 
@@ -24,19 +24,21 @@
 | `RobotBoardV1.kicad_pro`, `RobotBoardV1.kicad_sch` | The project and the root sheet (notes plus 14 sheet symbols). |
 | `PowerInput … MotorStage.kicad_sch` | One sheet per block. |
 | `RobotBoardV1.kicad_sym`, `sym-lib-table` | Project symbols LMR36520ADDAR and TCA4307. **Both are PINOUT TO VERIFY.** |
-| `Exports/RobotBoardV1-Draft4-2026-12-22-*` | Draft4 exports: ERC report, PDF, netlist, safety-chain diagram (`-SafetyChain.svg`), PNGs of page 1 and sheet 7. |
+| `Exports/RobotBoardV1-Draft5-2026-12-22-*` | Draft5 exports: ERC report, PDF, netlist, safety-chain diagram (`-SafetyChain.svg`), PNGs of page 1 and sheet 7. |
+| `Exports/RobotBoardV1-Draft4-2026-12-22-*` | Draft4 exports, kept unchanged. |
 | `Exports/RobotBoardV1-Draft3-2026-12-22-*` | Draft3 exports, kept unchanged. |
 | `Exports/RobotBoardV1-Draft2-2026-12-22-*` | Draft2 exports, kept unchanged. |
 | `Exports/RobotBoardV1-Draft1-2026-12-22-*` | Draft1 exports, kept unchanged. |
 
-Draft4 has 433 parts (68 DNP), 244 nets and 14 sheets.
+Draft5 has 449 parts (68 DNP), 250 nets and 14 sheets.
 
 **Drawing method.** Every pin is a labelled stub: the sheets show connectivity, not a drawn circuit.
-- **Safety chain as a circuit:** read `Exports/RobotBoardV1-Draft4-2026-12-22-SafetyChain.svg`. It uses the schematic's designators.
+- **Safety chain as a circuit:** read `Exports/RobotBoardV1-Draft5-2026-12-22-SafetyChain.svg`. It uses the schematic's designators.
 - **DNP parts** carry `dnp yes`, and " (DNP)" in their Value.
 - **Draft1–Draft3 designators are kept** on every surviving part. New parts continue each sheet's numbering.
 - **One designator changed job in Draft3:** R742 was the comparator's hysteresis resistor; it is now R_CK_MID, the middle of the CHAIN_K divider (see "Draft3 vs Draft2", item 1).
 - **Designators that changed job in Draft4:** U706 ('123 → TLV7031 PRE_WIN comparator); U703B (contactor-delay Schmitt → CHG_INH_N Schmitt copy); R717, R736, R737, R755 (new values or ends, see "Draft4 vs Draft3"); Q704, Q722, D723, U801 (new parts in the same role).
+- **Changed in Draft5:** U703A's output is now K_SCH (K_BUF comes from U717); U709 pin 2 is now OPT_B (its LED is in series with U715's); Q714 and Q716 sources go to KOFF_S (Q726); R763 10 k; R765 1.65 M.
 - **Removed parts leave gaps:** D711, D712, R728, R729, R506, R507, J501 and (Draft4) C720.
 
 ## Regenerate
@@ -59,13 +61,15 @@ qlmanage -t -s 2400 -o Exports $B-schematic.pdf         # PNG of page 1
 - The revision label is `REV` in `build_schematic.py`.
 - Output is deterministic: a re-run gives byte-identical files.
 
-## ERC (Draft4)
+## ERC (Draft5)
 
-**3 errors, 0 warnings.** These are the same three intentional ties as in Draft1–Draft3.
+**3 errors, 0 warnings.** These are the same three intentional ties as in Draft1–Draft4. No new ERC errors in Draft5.
 
-**Netlist check:** 433 parts, 244 nets, 0 mismatches.
+**Netlist check:** 449 parts, 250 nets, 0 mismatches.
 
-**Diagram check:** `safety_diagram.py` checked 49 wires (96 part-on-net links) and 96 designators against the Draft4 netlist: 0 problems.
+**Diagram check:** `safety_diagram.py` checked 50 wires (99 part-on-net links) and 99 designators against the Draft5 netlist: 0 problems.
+
+**Input audit (Draft4 item 12, re-run):** every LVC gate input is still driven by a logic or comparator output. The two new gate inputs, U717's, come from U703A and U716, both Schmitt outputs.
 
 **Fixed during Draft4:** one new power_pin_not_driven error on U706's supply (PW_VCC, fed from the K_BUF logic output through R763), cleared with a PWR_FLAG.
 
@@ -79,6 +83,69 @@ qlmanage -t -s 2400 -o Exports $B-schematic.pdf         # PNG of page 1
 - TRK_5V, which feeds the tracker buffers' LDO.
 
 **What ERC can't catch:** topology errors on a labelled-stub drawing (the checker said the same). Review the chain with the SVG.
+
+## Draft5 vs Draft4
+
+All designators below are Draft5's. The spec items are "Draft 5 changes" 1–6, including 5a (spec at 7022b5e).
+
+**5 and 5a. A welded K1 pole B can no longer arm the board.**
+- **What changed:**
+  - U715 (LTV-817S, new) is a second coil-sense opto. Its LED is in series with U709's, both fed through R751.
+  - U716 (74LVC1G14) squares its output into K1_ON, which is high while K1's coil is energised.
+  - U717 (74LVC1G08) makes **K_BUF = K_SCH AND K1_ON**, where K_SCH is U703A's Schmitt copy of K1_SENSE.
+  - Everything that used K_BUF now needs both CHAIN_K live and the coil energised: the contactor timer and CON_EN, PRE_WIN (and so precharge, Q709), PD_OK, the PRE_DONE latch's CLR, and through PRE_DONE, SW_EN.
+  - **5a, bleed:** Q726 (Q_KOFF, new, gate K_BUF) is in series with the sources of Q714 (bleed off) and Q716 (TRIPPED off). The bleed now turns off only while CHAIN_K is live **and** K_BUF is high. Otherwise it's on, and the TRIPPED LED is lit if 3V3_PERIPH is up.
+- **What a pole-B weld now does** (stop loop closed, coil dropped by the watchdog, the charger lockout, or an e-stop press then release):
+  - CHAIN_K stays live through the weld, but K_BUF stays low.
+  - The contactor stays open (Q706 off), precharge doesn't run (PRE_WIN = 0), PRE_DONE stays cleared, SW_24V stays off, and the brakes stay engaged, J905 or not.
+  - The bleed is on, so MOTOR_BUS drains and GPIO35 reads off.
+  - Firmware sees P2 high (CHAIN_K live) with P7 showing the coil off: a welded pole B. The TRIPPED LED is lit while awake, and the ARMED LED is also lit (it's on CHAIN_K).
+  - Releasing the e-stop doesn't re-arm. Pole A must also close (Start, or a second weld) to energise the coil.
+- **What still needs the e-stop:**
+  - Removing 24 V from CHAIN_K itself. Opening the stop loop does that, since pole B is fed from STOP_RET.
+  - Any **second** fault on top of the weld that makes K_BUF high: U717 or U703A stuck high, or U715/U716 stuck "coil on". Plus Q706, Q710/Q711 or Q712 shorted, as before.
+- **Timing:** unchanged. The coil energises before pole B closes, so K1_ON is already high when CHAIN_K arrives, and K_BUF rises with K_SCH as before. On a trip by the coil (watchdog or charger), K1_ON falls as soon as the coil voltage reverses into D702. That's about the contact-opening time sooner than before, so it's faster, not slower.
+- **Single failures in the new path** can't turn anything on. U715, U716 and U717 only add a condition to K_BUF, and Q726 only adds one to "bleed off":
+
+| Failure | Effect |
+|---|---|
+| U715 open, R768 open, U716 or U717 stuck low | K_BUF stays low: no contactor, no precharge, no SW_24V. Fail-safe; P2 + P7 on with nothing happening tells firmware. |
+| U715 shorted, U716 stuck "coil on" | K1_ON always high: Draft4 behaviour (loses only the weld protection). |
+| U717 stuck high | K_BUF high even with CHAIN_K dead: the contactor and precharge have no supply (CHAIN_K), and Q711 stays off. As Draft4's U703A stuck high. |
+| U709's LED open | Both optos dark (series): fail-safe, as above. |
+| Q726 open | Bleed always on, also while armed (~1.3 W in R_DIS at 25 V). The bus still charges through the contactor; fail-safe, but measure. |
+| Q726 shorted | Draft4 behaviour: the bleed follows CHAIN_K only. |
+
+- **Loads left on CHAIN_K with pole B welded and the coil off** (the parked drain in that fault; Ohm's law, at 25 V / 29.4 V):
+
+| Load | Current |
+|---|---|
+| ARMED LED D713 via R732 15 k | **~1.5 / 1.8 mA** |
+| K1_SENSE divider R711/R712 (100 k / 22 k), clamped by D703 at ~3.55 V | 215 / 259 µA, of which ~50–97 µA into 3V3 through the clamp |
+| PRE_ON divider R721/R722 (100 k / 47 k), Q717's gate | 170 / 200 µA |
+| SW_ON_K divider R726/R727 (100 k / 47 k), the gates of Q711/Q714/Q716 | 170 / 200 µA |
+| Comparator divider R743/R742/R744 (1.06 M) | 24 / 28 µA |
+| R757/D721/Q722 (CON_PG): Q721 is off | ~0 (leakage) |
+| Q706 (contactor coil) and Q722 off-state leakage | ≤ 1 µA each (est) |
+| D715 (Schottky, GND → CHAIN_K) reverse leakage | µA at 25 °C, up to ~0.1–1 mA hot (est, SS16 class; open item 33) |
+| K_BUF, the timers, U706, R755, the tap dividers, Q723's pull-up | 0: all on K_BUF or 3V3, and K_BUF is low |
+| **Total** | **≈ 2.1 mA at 25 V** (~50 mAh a day), plus D715's leakage. Firmware should alarm on P2-high-with-P7-off rather than let it sit. |
+
+**6. Timer reset FETs (closes open item 28).** Q724 is across C706/C723 (the shared timer) and Q725 across C710/C719 (PRE_WIN). Their gates are KB_N: Q723 inverts K_BUF, with R767 100 k from always-on 3V3. While K_BUF is low, both timers sit at exactly 0 V. KB_N rises in ~20 µs on a drop, and Q724/Q725 then dump the 2 µF in µs. Every re-arm, at any time, gets the full delays: **contactor ≥ 0.63 s, CHAIN_K → SW_24V ≥ 1.76 s.**
+- A FET shorted D-S means its timer never runs: no contactor (Q724), or PRE_WIN never ends and so no SW_24V (Q725; F703 then guards R723). Fail-safe.
+- A FET stuck off leaves the Draft4 diode reset (D716/D724), with its ~0.4 V residual.
+- **Cost:** their off-state leakage discharges the timers, which lengthens the maxima. At 0.1 µA hot (est), PRE_WIN max is 2.21 s and PD_OK max 1.59 s. At 1 µA (a datasheet-style maximum), PRE_WIN max would be 5.1 s and PD_OK 2.9 s. A good arm would then latch 0 (fail-safe, nuisance). Open item 31: pick parts with a low specified IDSS, or measure.
+- **Why they're needed with item 2's tap filters:** with only the diode reset, a fast re-arm starts the timers at ~0.4 V while the filtered taps start at 0. Then PD_OK and CON_DLY read falsely high for 3–12 ms (`design_calcs.py`, "Arming"), which is the N1 race again. With the FETs, PD_OK is defined low 0.07 ms after arming, long before U706 has a supply (~0.7 ms through R763).
+
+**1. R763 is now 10 k** (was 100 Ω). U706's supply comes up with τ = 1 ms (R763 × C711), so U706 reaches its 1.6 V minimum ~0.7 ms after K_BUF rises, after PD_OK is defined. On a trip, its input-clamp current is ≤ 0.33 mA. The drop across R763 is ~3 mV at 0.3 µA, or 6 mV at an assumed 0.6 µA maximum Iq (TO VERIFY).
+
+**2. Tap filters:** C726 (TMR_HI), C727 (TMR_LO) and C728 (PW_TAP), each 10 nF C0G. The taps settle in < 50 ms, long before any crossing, so the delays don't move. A 3V3 dip of a few ms no longer moves a threshold. At arming, TMR_LO needs ~1.2 ms to lead its timer by the 10 mV offset. CON_DLY is undefined for that time, which could pulse CON_EN for ≤ ~1 ms; the contactor can't respond to that (50 ms pull-in).
+
+**3. K1_SENSE filter:** C729, 10 nF. With R711/R712 (18 k Thevenin), τ = 0.18 ms. Contact bounce shorter than ~0.15 ms no longer reaches K_BUF. Q711's direct path from CHAIN_K is unchanged.
+
+**Also:** R765 is now 1.65 M (was 1.58 M), moving PRE_WIN to 1.72 / 1.95 / 2.21 s. That keeps 0.13 s between PD_OK's maximum (now 1.59 s, longer with the FET leakage) and PRE_WIN's minimum. R723 now sees up to 16 W × 2.21 s = 36 J.
+
+**P7 opto with two LEDs in series:** 1.26 mA at a 16 V pack, so each opto sinks ≥ 126 µA at 10 % CTR, against 30 µA needed (×4.1).
 
 ## Draft4 vs Draft3
 
@@ -180,7 +247,7 @@ All designators below are Draft3's (history; Draft4 changed some, see above). Nu
 | SW24_SENSE → TCA9534 P6 | 2.38 V | 2.79 V (+0.41 V) | 3.49 V (+1.11 V) | clamped ~3.55 V |
 | SW24_SENSE → U902 (LVC1G17) | VT+ ≤ 2.0 V | 2.79 V (+0.79 V) | 3.49 V (+1.49 V) | clamped ~3.55 V |
 | U901 pin 6 and pin 3 (via J905) | VIH 2.0 V | logic from U902: ~3.3 V | same | same |
-| K1_COIL_SENSE → P7 (opto U709, item 12) | must sink ≥ 30 µA (100 k to read < 0.4 V) | ≥ 140 µA at 10 % CTR (×4.6) | ≥ 179 µA (×5.9) | ≥ 272 µA (×9.0) |
+| K1_COIL_SENSE → P7 (opto U709) and K1_ON_N → U716 (opto U715), LEDs in series since Draft5 | must sink ≥ 30 µA (100 k to read < 0.4 V) | ≥ 126 µA at 10 % CTR (×4.1) | ≥ 165 µA (×5.5) | ≥ 258 µA (×8.5) |
 
 "Worst" means pack − 0.3 V of path drop at the node, 1 % resistors at their worst, VCC at 3.4 V. The clamp is a BAT54S to 3V3; TCA9534 P-pin abs max is ~6 V and LVC inputs are 5.5 V-tolerant (from memory).
 
@@ -344,20 +411,21 @@ All designators below are Draft2's.
 | Stage | Parts | min / typ / max |
 |---|---|---|
 | Start → CHAIN_K | debounce R703/C701 into U701, plus K1 operate | 0.01 / 0.02 / 0.03 s |
-| Contactor delay | R717 / C706 + C723 shared timer, U713 at 0.298 × K_BUF | **0.63 / 0.71 / 0.76 s** (spec: 0.6–0.8 typ, ≥ 0.45, ≤ ~1.0) |
-| PD_OK | same timer, U714 at 0.506 × K_BUF | **1.25 / 1.41 / 1.52 s** (≥ 1.2 s asked) |
-| PRE_WIN | R736 / C710 + C719, U706 at 0.612 × K_BUF | **1.67 / 1.90 / 2.04 s** |
-| Contactor closed (+50 ms pull-in) before PRE_WIN's minimum, by at least | | **0.86 s** (≥ 0.2 s asked) |
-| PRE_WIN's minimum after PD_OK's maximum, by | | **0.16 s** (a good arm always latches 1) |
+| Contactor delay | R717 / C706 + C723 shared timer, U713 at 0.298 × K_BUF | **0.63 / 0.71 / 0.79 s** (spec: 0.6–0.8 typ, ≥ 0.45, ≤ ~1.0) |
+| PD_OK | same timer, U714 at 0.506 × K_BUF | **1.25 / 1.41 / 1.59 s** (≥ 1.2 s asked) |
+| PRE_WIN | R736 / C710 + C719, U706 at 0.623 × K_BUF (Draft5) | **1.72 / 1.95 / 2.21 s** |
+| Contactor closed (+50 ms pull-in) before PRE_WIN's minimum, by at least | | **0.88 s** (≥ 0.2 s asked) |
+| PRE_WIN's minimum after PD_OK's maximum, by | | **0.13 s** (a good arm always latches 1) |
 | SW delay after PRE_WIN | R738 100 k, C712 1 µF X7R, U704 | 0.04 / 0.07 / 0.11 s (0.03–0.15 s at every LVC datasheet max) |
-| **CHAIN_K → SW_24V** | | **1.71 / 1.97 / 2.15 s** (2.19 s at every datasheet max) |
-| **Start → SW_24V** | | **1.72 / 1.99 / 2.18 s** (2.23 s at every datasheet max) |
+| **CHAIN_K → SW_24V** | | **1.76 / 2.02 / 2.33 s** (2.37 s at every datasheet max) |
+| **Start → SW_24V** | | **1.77 / 2.04 / 2.36 s** (2.40 s at every datasheet max) |
 
-- **Minimum > 1.2 s with two independent timers.** PRE_WIN alone gives ≥ 1.67 s. If PRE_WIN is cut short, PD_OK (≥ 1.25 s) must also be high when it ends, or SW_24V stays off.
-- **Firmware's ~2.5 s:** met (2.23 s at worst).
-- **Single-part failures in the timers:** an open timing cap halves that timer's τ. The shared timer then gives a 0.32 s contactor delay and PD_OK at 0.6 s, but SW_24V still waits for PRE_WIN (≥ 1.67 s). PRE_WIN's cap open ends the window early, PD_OK is still low, so it latches 0. A shorted cap, an open timing resistor or a lost tap: that timer never fires. The contactor then never closes, or PRE_DONE never sets (SW_24V off), or PRE_WIN never ends (precharge stays on until F703 opens; SW_24V off).
-- **Reset on every CHAIN_K drop:** U710's CLR clears PRE_DONE at once; U706 loses its supply (PW_END = 0) and R755 its source (PRE_WIN = 0); U713's output gates nothing once K_BUF is low (U705A). D716 + R753 and D724 + R766 dump the two timers into K_BUF in ~ms; D718 + R754 dump C712 into PRE_DONE.
-- **Fast re-arm (new, from the reset diodes):** each diode leaves ~0.4 V on its timer, which then decays through the 1 M (τ 2 s). A re-arm 0.3 s after a trip gives a contactor delay of ~0.49 s and PD_OK ~1.19 s typical, but PRE_WIN still ~1.68 s. So SW_24V's minimum still holds through PRE_WIN. On a fast re-arm the bus is also still charged (the bleed takes ~3 s). After 3 s the timers are back within ~0.06 s of nominal. Open item 28.
+- **Draft5 model:** the maxima now include the reset FETs' off-state leakage (0.1 µA hot, est), which discharges the timers. The 10 nF tap filters settle long before any crossing and don't move the delays.
+- **Minimum > 1.2 s with two independent timers.** PRE_WIN alone gives ≥ 1.72 s. If PRE_WIN is cut short, PD_OK (≥ 1.25 s) must also be high when it ends, or SW_24V stays off.
+- **Firmware's ~2.5 s:** met (2.40 s at worst).
+- **Single-part failures in the timers:** an open timing cap halves that timer's τ. The shared timer then gives a 0.32 s contactor delay and PD_OK at 0.6 s, but SW_24V still waits for PRE_WIN (≥ 1.72 s). PRE_WIN's cap open ends the window early, PD_OK is still low, so it latches 0. A shorted cap, an open timing resistor or a lost tap: that timer never fires. The contactor then never closes, or PRE_DONE never sets (SW_24V off), or PRE_WIN never ends (precharge stays on until F703 opens; SW_24V off).
+- **Reset on every CHAIN_K drop or coil drop (K_BUF low):** Q724/Q725 hold both timers at 0 V (Draft5); U710's CLR clears PRE_DONE at once; U706 loses its supply (PW_END = 0) and R755 its source (PRE_WIN = 0); U713's output gates nothing once K_BUF is low (U705A). D716 + R753 and D724 + R766 dump the two timers into K_BUF in ~ms; D718 + R754 dump C712 into PRE_DONE.
+- **Re-arm at any time (Draft5):** the timers start from exactly 0 V, so every re-arm gets the full table above: contactor ≥ 0.63 s, CHAIN_K → SW_24V ≥ 1.76 s. (Draft4's diode-only reset left ~0.4 V, which shortened a fast re-arm; open item 28 is closed.)
 
 **6c. SW_24V turn-off after CHAIN_K drops: about 1–3 ms (estimate),** under the 10 ms target, whatever MOTOR_BUS is doing. (Unchanged mechanism.)
 
@@ -385,9 +453,9 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 - **Schmitt trigger on B: confirmed (SRC):** A and B are Schmitt inputs; CLR is not (U601's CLR is tied to 3V3). IIK −50 mA is confirmed too (SRC).
 
 **6b / Draft3 item 12. P7 opto (U709).**
-- **R751 is now 10 k 1 % (1206).** At a 16 V pack the coil sees ~15.5 V, so the LED gets (15.5 − 1.4 V)/10.1 k ≈ 1.4 mA.
+- **R751 is 10 k 1 % (1206).** Draft5: it feeds U709's and U715's LEDs in series. At a 16 V pack the coil sees ~15.5 V, so the LEDs get (15.5 − 2 × 1.4 V)/10.1 k ≈ 1.26 mA.
 - **Current P7 needs:** the transistor must sink at least 30 µA (100 k to 3.4 V, read below 0.4 V).
-- **Margin:** with CTR derated to 10 % worst case (low LED current, temperature, ageing), the opto sinks ≥ 140 µA at 16 V (×4.6), ≥ 179 µA at 20 V and ≥ 272 µA at 29.4 V.
+- **Margin:** with CTR derated to 10 % worst case (low LED current, temperature, ageing), each opto sinks ≥ 126 µA at 16 V (×4.1), ≥ 165 µA at 20 V and ≥ 258 µA at 29.4 V.
   - The 50 % minimum CTR at 5 mA comes from KiCad's library description; the 10 % derating is my estimate.
 - **Dissipation:** R751 takes 80 mW at 29.4 V; the LED current is 2.7 mA.
 - **Reverse voltage:** the LED sees only the 1N4148W's −0.7 V in reverse. If K1's flyback ever gets a zener or TVS, add a diode across the LED.
@@ -461,7 +529,7 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 | 1 | **LMR36520ADDAR pinout** (U201, U1101, U1301). The project symbol is copied from the LMR36510ADDA. Also check the EN wake threshold against TRK_EN's ~0.3 V. | Unverified pinout |
 | 2 | **TCA4307 pinout and unpowered state** (U503, U502). | Unverified pinout |
 | 3 | **K1 (G5V-2) NC/NO pin roles.** | Unverified pinout |
-| 4 | **LTV-817S pin roles** (1 A, 2 K, 3 E, 4 C) and its CTR at ~1.4 mA (10 % worst case assumed). | Unverified pinout |
+| 4 | **LTV-817S pin roles** (1 A, 2 K, 3 E, 4 C; U709 and U715) and their CTR at ~1.26 mA (10 % worst case assumed). | Unverified pinout |
 | 5 | **Gate roles read from KiCad graphics:**<br>- 74LVC1G3208 (U901): pins 1 and 3 OR, pin 6 AND;<br>- 74LVC1G0832 (U712): pins 1 and 3 AND, pin 6 OR (standard CMOS inputs: SRC);<br>- 74LVC1G175 (U710): 1 CLK, 3 D, 4 Q, 6 CLR active-low.<br>Check TI's function tables. | Unverified pinout |
 | 6 | **LM74700 (U708):**<br>- CATHODE negative abs max: D723 (ES2D, Draft4) is fitted until it's known;<br>- VCAP to ANODE (from memory) and its value;<br>- EN tied to ANODE. | Unverified |
 | 7 | ~~SN74LVC1G123 inputs~~ **Closed in Draft4:** B is Schmitt and IIK is −50 mA (SRC); U706 is no longer a '123, so the CLR-with-B question is moot. | Closed |
@@ -478,17 +546,26 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 | 18 | **Footprints:**<br>- HY2.0 (vertical footprint vs right-angle part);<br>- Keystone fuse holder;<br>- HYG025 on TDSON-8-1 (Q1001, Q719);<br>- F703's axial footprint. | Footprint |
 | 19 | **Parts with LCSC "unknown"** need a stock check. C1858395 is the wrong LMR36520. | Sourcing |
 | 20 | **Bulk-cap leakage** (C101, C209) and **hot FET leakage**, against the idle budget. | Idle budget |
-| 21 | **Firmware notes:**<br>- disable the GPIO27 and GPIO13 pull-ups before sleep;<br>- GPIO3 now has an external 100 k pull-up (R310);<br>- keep GPIO25/33 hi-Z or high in sleep;<br>- toggle HEARTBEAT from the CPU;<br>- P7 LOW = coil on;<br>- P6 on while P7 is off = SW_24V stuck on;<br>- P2 on while P7 is off = welded pole B;<br>- P6 off while P2 and P7 are on, beyond ~2.5 s = no SW_24V: a timer or PRE_DONE fault, or the contactor dropped out;<br>- SW_24V can come on from 1.71 s after CHAIN_K (1.72 s after Start);<br>- **checker's rules (Draft4):** P6 less than ~1.3 s after P2 = fault; P6 on with no bus on GPIO35 = fault; GPIO35 stepping from 0 to pack with no ramp = precharge skipped. | Firmware |
+| 21 | **Firmware notes:**<br>- **Draft5:** P2 high with P7 showing the coil off = welded pole B: alarm; the board stays disarmed (contactor open, bleed on, brakes on) but CHAIN_K draws ~2 mA;<br>- disable the GPIO27 and GPIO13 pull-ups before sleep;<br>- GPIO3 now has an external 100 k pull-up (R310);<br>- keep GPIO25/33 hi-Z or high in sleep;<br>- toggle HEARTBEAT from the CPU;<br>- P7 LOW = coil on;<br>- P6 on while P7 is off = SW_24V stuck on;<br>- P2 on while P7 is off = welded pole B;<br>- P6 off while P2 and P7 are on, beyond ~2.5 s = no SW_24V: a timer or PRE_DONE fault, or the contactor dropped out;<br>- SW_24V can come on from 1.71 s after CHAIN_K (1.72 s after Start);<br>- **checker's rules (Draft4):** P6 less than ~1.3 s after P2 = fault; P6 on with no bus on GPIO35 = fault; GPIO35 stepping from 0 to pack with no ramp = precharge skipped. | Firmware |
 | 22 | **Zener leakage at 3.3 V:** Draft4 took the fallback, R714 = 100 k: D720 (BZT52C5V1) must leak ≤ ~8.6 µA hot. IR still unknown (SRC: not found for BZT52C5V1 or MMSZ4689). | Values to verify |
 | 23 | **K1 (G5V-2) and the LEV100 contactor at a ~16 V sag:** SRC snippets (unverified): G5V-2 must-operate 18 V, must-release 1.2 V, 1152 Ω; LEV100A5ANG operate 16 V, release 2.4 V; both LEV100 versions 96 Ω. So both hold at 16 V, and Start may not pull K1 in below ~18 V (fine: at-rest arming is above 21 V). Confirm from datasheets. | Values to verify |
 | 24 | **TLV7031 offset** (U707, U711, U713, U714, U706): 8 mV max at 25 °C (SRC). On U707 that moves the ON threshold by ±0.13 V at the bus (±0.16 V with 10 mV hot), on top of ±0.06–0.12 V from resistors: ON stays between ~0.1 V (16 V pack) and ~0.9 V (29.4 V) below CHAIN_K. In the timers it's included. | Values to verify |
 | 25 | ~~D723 vs the pump~~ **Closed in Draft4:** D723 carries the brake coils' and wiring inductance's current only, not the pump's (checker). ES2D, 2 A. | Closed |
 | 26 | **Measure each '123 timing on the first board** (U601 at each jumper, U701): TI gives no K for Cext ≥ 1 µF. | Measure |
 | 27 | **Contactor aux option:** the DNP aux contact on J702 3-4 needs the **LEV100H5ANG** (TE 1618412-8); the LEV100A5ANG has no aux (SRC). | Part choice |
-| 28 | **Fast re-arm:** the reset diodes leave ~0.4 V on each timer, decaying with τ 2 s, so a re-arm within ~1 s gives shorter delays (6e). SW_24V's 1.2 s minimum still holds through PRE_WIN. If a full reset matters, add a FET across each timer cap, driven from an inverted K_BUF. | Owner's/lead's call |
+| 28 | ~~Fast re-arm~~ **Closed in Draft5:** Q724/Q725 hold the timers at 0 V while K_BUF is low; every re-arm gets the full delays. | Closed |
 | 29 | **GATE_12V budget at 16 V:** UCC27511 quiescent current and the pump FET's gate charge × PWM frequency, against ~4.4 mA from R1004. | Values to verify |
+| 30 | **TLV7031 power-on:** confirm it holds its push-pull output low during power-on (U706 is powered from K_BUF through R763), and its maximum Iq (R763 drop) and input-clamp current rating. | Values to verify |
+| 31 | **Reset FET leakage** (Q724, Q725): at ≤ 2 V Vds and hot it lengthens the timers; at 1 µA PD_OK's maximum would pass PRE_WIN's minimum (a good arm latches 0). Pick parts with a low specified IDSS, or measure on the first board. | Values to choose |
+| 32 | **D910 failing open** puts up to 12.7 V (GATE_12V) on the brake gates. That is fine only if the BUK9M120's VGS rating covers it (±10 V assumed from a snippet). Confirm the rating; if it's ±10 V, consider two zeners in parallel or a ±20 V part. | Values to verify |
+| 33 | **D715's hot reverse leakage** (Schottky GND → CHAIN_K): it is a parked drain only with a welded pole B, but a silicon fast diode (as D723) would cut it. | Values to choose |
+| 34 | **Measure D720's leakage on the first board** (hot). If it allows, return R714 to 220 k or higher (−18 µA on 3V3 parked). | Measure |
+| 35 | **Stage 2: a PD_OK self-test input for firmware.** P3/P4 belong to the STM32 option and P6/P7 are used, so it needs a spare input (or a second expander). | Stage 2 |
+| 36 | **ARMED LED on CHAIN_K** (D713 via R732, ~1.5 mA): it is lit whenever CHAIN_K is live, including a welded pole B with the coil off (useful as a fault cue, but it is the largest load in that state). Owner's call: leave it, or gate it with K_BUF. | Owner's call |
 
 ## Idle-current audit
+
+**Draft5 changes to this audit:** none while parked. U715's LED is dark (no coil current), so R768 draws nothing. R767 (KB_N pull-up) draws nothing (Q723 off). U716 and U717 add ~0.2 µA typ on 3V3 (LVC, est). The reset FETs, tap filters and Q726 add nothing. Net: **≈ +0.04 µA from the pack**, so the totals below are unchanged. While armed: R767 and R768 add 33 µA each on 3V3.
 
 **Draft4 changes to this audit:** R714 100 k (+18 µA on 3V3 while the e-stop's 2nd contact sits closed, ≈ +3.4 µA from the pack); U713 and U714 on always-on 3V3 (+0.67 µA on 3V3); U706 now powered from K_BUF (0 parked). The new taps, timers, R755 and the brake clamp sit on K_BUF or GATE_12V: 0 parked. Net effect: about **+3.5 µA from the pack**.
 
@@ -515,7 +592,7 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 | ESP32 in deep sleep | ~10 µA on 3V3 | est |
 | TPS2116 and TPS22917 (off) | ~2 µA on 3V3 | est |
 | TCA9534 standby | ~1 µA on 3V3 | est |
-| LVC logic: U601, U701, U702, U703, U704, U705, U710, U712, U801, U502, U901, U902, U305 | ~0.1 µA each typical, ~1.4 µA in total, on 3V3 | est (datasheet max up to ~10 µA each) |
+| LVC logic: U601, U701, U702, U703, U704, U705, U710, U712, U716, U717, U801, U502, U901, U902, U305 | ~0.1 µA each typical, ~1.4 µA in total, on 3V3 | est (datasheet max up to ~10 µA each) |
 | TLV7031 comparators U707, U711, U713, U714 (U706 is on K_BUF: 0) | 1.3 µA on 3V3 (inputs at 0 V: outputs arbitrary, into LVC inputs only) | SRC ~335 nA typ each |
 | R747, 10 M MB_SEL pull-down | ≤ 0.33 µA on 3V3 (parked comparator output is arbitrary) | Ohm's law |
 | Tracker LMR36520 in shutdown | ~1 µA from the pack | est |
