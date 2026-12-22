@@ -1,13 +1,13 @@
-# Robot main board V1: DRAFT schematic (Draft5, 2026-12-22)
+# Robot main board V1: DRAFT schematic (Draft6, 2026-12-22)
 
 **DRAFT, not for fab.** Before this board drives anything:
 - The pins are Firmware's proposal and still need the Owner's yes.
 - GPIO23 for the brakes is UNCONFIRMED.
 - No driving on V1 until Firmware's "loss of motor power = B" handling is built and reviewed.
 
-**Spec:** `DesignSpec-V1-Draft.md` at commit 7022b5e, including "Draft 5 changes" items 1–6 with 5a (and "Draft 4 changes" 1–13, "Draft 3 changes" 1–12, "Draft 2 changes" 1–17, 6a–6f).
+**Spec:** `DesignSpec-V1-Draft.md` at commit f509cd4, including "Draft 6 changes" items 1–4 (and "Draft 5 changes" 1–6 with 5a, "Draft 4 changes" 1–13, "Draft 3 changes" 1–12, "Draft 2 changes" 1–17, 6a–6f).
 
-**Checker's reviews:** `Reviews/2026-12-22-Draft1-CheckerReview.md`, `…-Draft2-…`, `…-Draft3-…` and `…-Draft4-CheckerReview.md`.
+**Checker's reviews:** `Reviews/2026-12-22-Draft1-CheckerReview.md`, `…-Draft2-…`, `…-Draft3-…`, `…-Draft4-…` and `…-Draft5-CheckerReview.md`.
 
 **Datasheet research:** `ElectricalTeam/Jobs/2026-12-RobotBoard/Research/DatasheetChecks-2026-12-22.md` (partial: most PDFs weren't read). Figures from it are marked SRC.
 
@@ -24,21 +24,23 @@
 | `RobotBoardV1.kicad_pro`, `RobotBoardV1.kicad_sch` | The project and the root sheet (notes plus 14 sheet symbols). |
 | `PowerInput … MotorStage.kicad_sch` | One sheet per block. |
 | `RobotBoardV1.kicad_sym`, `sym-lib-table` | Project symbols LMR36520ADDAR and TCA4307. **Both are PINOUT TO VERIFY.** |
-| `Exports/RobotBoardV1-Draft5-2026-12-22-*` | Draft5 exports: ERC report, PDF, netlist, safety-chain diagram (`-SafetyChain.svg`), PNGs of page 1 and sheet 7. |
+| `Exports/RobotBoardV1-Draft6-2026-12-22-*` | Draft6 exports: ERC report, PDF, netlist, safety-chain diagram (`-SafetyChain.svg`), PNGs of page 1 and sheet 7. |
+| `Exports/RobotBoardV1-Draft5-2026-12-22-*` | Draft5 exports, kept unchanged. |
 | `Exports/RobotBoardV1-Draft4-2026-12-22-*` | Draft4 exports, kept unchanged. |
 | `Exports/RobotBoardV1-Draft3-2026-12-22-*` | Draft3 exports, kept unchanged. |
 | `Exports/RobotBoardV1-Draft2-2026-12-22-*` | Draft2 exports, kept unchanged. |
 | `Exports/RobotBoardV1-Draft1-2026-12-22-*` | Draft1 exports, kept unchanged. |
 
-Draft5 has 449 parts (68 DNP), 250 nets and 14 sheets.
+Draft6 has 453 parts (68 DNP), 252 nets and 14 sheets.
 
 **Drawing method.** Every pin is a labelled stub: the sheets show connectivity, not a drawn circuit.
-- **Safety chain as a circuit:** read `Exports/RobotBoardV1-Draft5-2026-12-22-SafetyChain.svg`. It uses the schematic's designators.
+- **Safety chain as a circuit:** read `Exports/RobotBoardV1-Draft6-2026-12-22-SafetyChain.svg`. It uses the schematic's designators.
 - **DNP parts** carry `dnp yes`, and " (DNP)" in their Value.
 - **Draft1–Draft3 designators are kept** on every surviving part. New parts continue each sheet's numbering.
 - **One designator changed job in Draft3:** R742 was the comparator's hysteresis resistor; it is now R_CK_MID, the middle of the CHAIN_K divider (see "Draft3 vs Draft2", item 1).
 - **Designators that changed job in Draft4:** U706 ('123 → TLV7031 PRE_WIN comparator); U703B (contactor-delay Schmitt → CHG_INH_N Schmitt copy); R717, R736, R737, R755 (new values or ends, see "Draft4 vs Draft3"); Q704, Q722, D723, U801 (new parts in the same role).
 - **Changed in Draft5:** U703A's output is now K_SCH (K_BUF comes from U717); U709 pin 2 is now OPT_B (its LED is in series with U715's); Q714 and Q716 sources go to KOFF_S (Q726); R763 10 k; R765 1.65 M.
+- **Changed in Draft6:** U717 is now a 3-input AND (74LVC1G11; pin 3 is K1_ON, pin 6 ARMED_L); R753 and R766 1 k; C727 1 nF. New: U718, U719 and their decoupling caps.
 - **Removed parts leave gaps:** D711, D712, R728, R729, R506, R507, J501 and (Draft4) C720.
 
 ## Regenerate
@@ -61,15 +63,15 @@ qlmanage -t -s 2400 -o Exports $B-schematic.pdf         # PNG of page 1
 - The revision label is `REV` in `build_schematic.py`.
 - Output is deterministic: a re-run gives byte-identical files.
 
-## ERC (Draft5)
+## ERC (Draft6)
 
-**3 errors, 0 warnings.** These are the same three intentional ties as in Draft1–Draft4. No new ERC errors in Draft5.
+**3 errors, 0 warnings.** These are the same three intentional ties as in Draft1–Draft5. No new ERC errors in Draft6.
 
-**Netlist check:** 449 parts, 250 nets, 0 mismatches.
+**Netlist check:** 453 parts, 252 nets, 0 mismatches.
 
-**Diagram check:** `safety_diagram.py` checked 50 wires (99 part-on-net links) and 99 designators against the Draft5 netlist: 0 problems.
+**Diagram check:** `safety_diagram.py` checked 50 wires (100 part-on-net links) and 100 designators against the Draft6 netlist: 0 problems.
 
-**Input audit (Draft4 item 12, re-run):** every LVC gate input is still driven by a logic or comparator output. The two new gate inputs, U717's, come from U703A and U716, both Schmitt outputs.
+**Input audit (Draft4 item 12, re-run):** every LVC/AUP gate input is still driven by a logic output or tied to a rail. The new ones: U717 pin 6 (ARMED_L) from U719's Q; U718's input from U702 (START_GATE); U719's ~PRE from U718, ~CLR from U716 (K1_ON); U719's CLK and D tied to GND.
 
 **Fixed during Draft4:** one new power_pin_not_driven error on U706's supply (PW_VCC, fed from the K_BUF logic output through R763), cleared with a PWR_FLAG.
 
@@ -83,6 +85,49 @@ qlmanage -t -s 2400 -o Exports $B-schematic.pdf         # PNG of page 1
 - TRK_5V, which feeds the tracker buffers' LDO.
 
 **What ERC can't catch:** topology errors on a labelled-stub drawing (the checker said the same). Review the chain with the SVG.
+
+## Draft6 vs Draft5
+
+All designators below are Draft6's. The spec items are "Draft 6 changes" 1–4 (spec at f509cd4), from the checker's Draft5 review (W1 and its notes).
+
+**1 (W1). A Start-set latch: K_BUF = K_SCH AND K1_ON AND ARMED_L.**
+- **Why:** the G5V-2 isn't force-guided. A welded pole B usually holds pole A (the hold contact) closed too, so when the coil's path comes back (e-stop released, watchdog recovered, charger unplugged), the coil re-energises with no Start. In Draft5 K1_ON then went high and the board re-armed by itself. Draft5's README said pole A would need "a second weld"; that was wrong.
+- **What changed:**
+  - U718 (74LVC1G14, new) makes START_GATE_N = NOT START_GATE.
+  - U719 (74AUP1G74 D flip-flop, new, used as a set/reset latch): ~PRE = START_GATE_N, ~CLR = K1_ON, CLK and D tied to GND, Q = **ARMED_L**. So ARMED_L is set only while START_GATE is high, and cleared whenever K1_ON is low: any coil drop, and at power-up (the coil is off, so K1_ON is low).
+  - U717 is now a 74LVC1G11 3-input AND: **K_BUF = K_SCH AND K1_ON AND ARMED_L.**
+  - Part choice: the checker suggested a 74LVC1G74. KiCad's stock library has no 74LVC1G74 symbol, but it has the 74AUP1G74, so the board uses the SN74AUP1G74DCUR with the pins from that symbol (1 CLK, 2 D, 3 ~Q, 4 GND, 5 Q, 6 ~CLR, 7 ~PRE, 8 VCC). The AUP part runs at 3.3 V, drives one CMOS input, and draws ≤ ~0.5 µA (est). An SN74LVC1G74DCU should be a drop-in, TO VERIFY.
+- **The PRE/CLR overlap at Start:** Start raises START_GATE (~50 ms, ≥ 40 ms), so ~PRE goes low at once. ~CLR is still low (coil off), so for a moment both are asserted. In a '74 that gives Q = H (and ~Q = H): a set wins while both are held (TI function table: PRE L, CLR L → Q H, ~Q H; TO VERIFY against the AUP datasheet, open item 37). The coil energises through Q702, U715's LED lights and K1_ON rises within tens of µs (opto turn-on, est), so ~CLR releases while ~PRE is still held for the rest of the ~50 ms pulse: Q stays H with no "both released at once" race. When START_GATE falls, ~PRE releases and Q holds H. ARMED_L is high long before K_SCH rises (pole B closes after the coil operates), so it doesn't move the timing.
+- **What a welded armature now does** (pole B welded, and pole A usually held closed with it):
+  - At a trip (e-stop press, watchdog, charger), the coil drops, K1_ON falls and clears ARMED_L. K_BUF falls: the contactor opens, precharge, PRE_DONE and SW_24V go off, the bleed comes on, the brakes stay engaged.
+  - When the coil's path comes back (e-stop released, watchdog recovered, charger unplugged), pole A re-energises the coil and K1_ON rises, but ARMED_L stays low with no START_GATE. **The board stays disarmed** (contactor open, bleed on, brakes on) until a real Start: the Start button's one-shot, with WDT_OK and CHG_OK.
+  - CHAIN_K is live through the weld meanwhile (with the coil on, through pole A too), and the ARMED LED is lit. Firmware sees P2 high and P7 showing the coil on, but no Start on GPIO39: re-arm without Start (see open item 21).
+- **What still needs the e-stop:**
+  - **Pressing Start with a welded armature arms the board normally.** It can't tell a welded relay from a good one. After that, a coil drop disarms it again (Draft5's K1_ON term), but CHAIN_K stays live through the weld.
+  - Removing 24 V from CHAIN_K itself: only opening the stop loop does that.
+  - Two faults: the weld plus anything that holds ARMED_L high (U719 stuck set, U718 stuck low, START_GATE stuck high) behaves as Draft5. Plus the Draft5 list (U717 or U703A stuck high, Q706, Q710/Q711 or Q712 shorted).
+- **Single failures in the latch** can't arm without Start beyond what a stuck START_GATE already does:
+
+| Failure | Effect |
+|---|---|
+| U719 Q stuck high, or ARMED_L shorted to 3V3 | Draft5 behaviour (loses only the weld re-arm protection). Firmware's "P2/P7 rising without Start" rule catches the weld case. |
+| U719 Q stuck low, U718 stuck high, U719 unpowered | ARMED_L low: never arms. Fail-safe. |
+| U718 stuck low (~PRE always asserted) | Q always H (a set wins over a clear): Draft5 behaviour. Same as START_GATE stuck high, which already drives the coil. |
+| K1_ON stuck high (U715 shorted, U716 stuck) | ~CLR never asserted, so ARMED_L could stay set: Draft4 behaviour, as Draft5's row. Arming still needs the coil (Start or a weld). |
+| U719's ~CLR input open | Floating CMOS input (layout fault): could hold ARMED_L. Keep the trace short; no pull resistor added (K1_ON is a push-pull output). |
+
+- **Idle:** ~0. U718 and U719 sit on always-on 3V3 (≈ 0.1 µA typ each, est); parked, START_GATE is low and K1_ON is low, so nothing else draws.
+
+**2. R753 and R766 are 1 k** (were 100 Ω). Q724/Q725 now do the timer reset; the diodes stay as a backup for a reset FET stuck off. The dump into K_BUF is now ≤ (3.3 − 0.7) V / 1 k ≈ 2.6 mA, inside an LVC output's rating. With the backup alone, the reset takes ~10 ms (5 × 1 k × 2 µF) instead of ~2 ms, and leaves the ~0.4 V residual as before.
+
+**3. C727 is 1 nF** (was 10 nF). `design_calcs.py`, "Arming", with the timers at 0 V: TMR_LO now leads its timer by 10 mV **0.37 ms** after K_BUF rises (was 1.18 ms), so the CON_EN pulse is ≤ ~0.4 ms against the contactor's ~50 ms pull-in. TMR_HI 0.06 ms and PW_TAP 0.03 ms are unchanged.
+- **Not the spec's 0.1 ms:** TMR_LO is fed from TMR_HI through R761, and TMR_HI keeps its 10 nF (C726), so TMR_LO follows TMR_HI's slower rise. The model gives 0.11 ms only if C726 is 1 nF too. I kept C726 at 10 nF as written (it filters PD_OK's threshold); say if you want it at 1 nF.
+- With the diode backup only (0.4 V residual): TMR_LO 6.4 ms (was 12.4), TMR_HI 3.0 ms, PW_TAP 1.4 ms.
+- The tap still settles in < 5 ms, long before any crossing: the delays in the timing table don't move.
+
+**4. Stale text fixed:** open item 21 now says the earliest SW_24V is 1.76 s after CHAIN_K (1.77 s after Start); R723's (R_PRE) note in `design.py` now says ≤ 2.21 s / 36 J.
+
+**Timing:** unchanged from Draft5 (`design_calcs.py` re-run): contactor 0.63 / 0.71 / 0.79 s, PD_OK 1.25 / 1.41 / 1.59 s, PRE_WIN 1.72 / 1.95 / 2.21 s, CHAIN_K → SW_24V 1.76 / 2.02 / 2.33 s, Start → SW_24V 1.77 / 2.04 / 2.36 s.
 
 ## Draft5 vs Draft4
 
@@ -100,7 +145,7 @@ All designators below are Draft5's. The spec items are "Draft 5 changes" 1–6, 
   - The contactor stays open (Q706 off), precharge doesn't run (PRE_WIN = 0), PRE_DONE stays cleared, SW_24V stays off, and the brakes stay engaged, J905 or not.
   - The bleed is on, so MOTOR_BUS drains and GPIO35 reads off.
   - Firmware sees P2 high (CHAIN_K live) with P7 showing the coil off: a welded pole B. The TRIPPED LED is lit while awake, and the ARMED LED is also lit (it's on CHAIN_K).
-  - Releasing the e-stop doesn't re-arm. Pole A must also close (Start, or a second weld) to energise the coil.
+  - ~~Releasing the e-stop doesn't re-arm. Pole A must also close (Start, or a second weld) to energise the coil.~~ **Wrong, corrected in Draft6:** the G5V-2 isn't force-guided, so a pole-B weld usually holds pole A closed too; releasing the e-stop (or the watchdog or charger letting go) then re-energises the coil with no Start, and Draft5 re-arms. Draft6's ARMED_L latch closes this; see "Draft6 vs Draft5".
 - **What still needs the e-stop:**
   - Removing 24 V from CHAIN_K itself. Opening the stop loop does that, since pole B is fed from STOP_RET.
   - Any **second** fault on top of the weld that makes K_BUF high: U717 or U703A stuck high, or U715/U716 stuck "coil on". Plus Q706, Q710/Q711 or Q712 shorted, as before.
@@ -424,7 +469,7 @@ All designators below are Draft2's.
 - **Minimum > 1.2 s with two independent timers.** PRE_WIN alone gives ≥ 1.72 s. If PRE_WIN is cut short, PD_OK (≥ 1.25 s) must also be high when it ends, or SW_24V stays off.
 - **Firmware's ~2.5 s:** met (2.40 s at worst).
 - **Single-part failures in the timers:** an open timing cap halves that timer's τ. The shared timer then gives a 0.32 s contactor delay and PD_OK at 0.6 s, but SW_24V still waits for PRE_WIN (≥ 1.72 s). PRE_WIN's cap open ends the window early, PD_OK is still low, so it latches 0. A shorted cap, an open timing resistor or a lost tap: that timer never fires. The contactor then never closes, or PRE_DONE never sets (SW_24V off), or PRE_WIN never ends (precharge stays on until F703 opens; SW_24V off).
-- **Reset on every CHAIN_K drop or coil drop (K_BUF low):** Q724/Q725 hold both timers at 0 V (Draft5); U710's CLR clears PRE_DONE at once; U706 loses its supply (PW_END = 0) and R755 its source (PRE_WIN = 0); U713's output gates nothing once K_BUF is low (U705A). D716 + R753 and D724 + R766 dump the two timers into K_BUF in ~ms; D718 + R754 dump C712 into PRE_DONE.
+- **Reset on every CHAIN_K drop or coil drop (K_BUF low):** Q724/Q725 hold both timers at 0 V (Draft5); U710's CLR clears PRE_DONE at once; U706 loses its supply (PW_END = 0) and R755 its source (PRE_WIN = 0); U713's output gates nothing once K_BUF is low (U705A). D716 + R753 and D724 + R766 (1 k, Draft6) are the backup dump into K_BUF (~10 ms); D718 + R754 dump C712 into PRE_DONE.
 - **Re-arm at any time (Draft5):** the timers start from exactly 0 V, so every re-arm gets the full table above: contactor ≥ 0.63 s, CHAIN_K → SW_24V ≥ 1.76 s. (Draft4's diode-only reset left ~0.4 V, which shortened a fast re-arm; open item 28 is closed.)
 
 **6c. SW_24V turn-off after CHAIN_K drops: about 1–3 ms (estimate),** under the 10 ms target, whatever MOTOR_BUS is doing. (Unchanged mechanism.)
@@ -546,7 +591,7 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 | 18 | **Footprints:**<br>- HY2.0 (vertical footprint vs right-angle part);<br>- Keystone fuse holder;<br>- HYG025 on TDSON-8-1 (Q1001, Q719);<br>- F703's axial footprint. | Footprint |
 | 19 | **Parts with LCSC "unknown"** need a stock check. C1858395 is the wrong LMR36520. | Sourcing |
 | 20 | **Bulk-cap leakage** (C101, C209) and **hot FET leakage**, against the idle budget. | Idle budget |
-| 21 | **Firmware notes:**<br>- **Draft5:** P2 high with P7 showing the coil off = welded pole B: alarm; the board stays disarmed (contactor open, bleed on, brakes on) but CHAIN_K draws ~2 mA;<br>- disable the GPIO27 and GPIO13 pull-ups before sleep;<br>- GPIO3 now has an external 100 k pull-up (R310);<br>- keep GPIO25/33 hi-Z or high in sleep;<br>- toggle HEARTBEAT from the CPU;<br>- P7 LOW = coil on;<br>- P6 on while P7 is off = SW_24V stuck on;<br>- P2 on while P7 is off = welded pole B;<br>- P6 off while P2 and P7 are on, beyond ~2.5 s = no SW_24V: a timer or PRE_DONE fault, or the contactor dropped out;<br>- SW_24V can come on from 1.71 s after CHAIN_K (1.72 s after Start);<br>- **checker's rules (Draft4):** P6 less than ~1.3 s after P2 = fault; P6 on with no bus on GPIO35 = fault; GPIO35 stepping from 0 to pack with no ramp = precharge skipped. | Firmware |
+| 21 | **Firmware notes:**<br>- **Draft6 (checker's W1 notes):** no heartbeat while P2 is high and P7 shows the coil off; P2 and P7 rising with no Start seen on GPIO39 = re-arm without Start (a welded K1): stop the heartbeat and latch the fault; poll P2/P7/P6 at ≥ 20 Hz, or use the TCA9534's INT pin;<br>- **Draft5:** P2 high with P7 showing the coil off = welded pole B: alarm; the board stays disarmed (contactor open, bleed on, brakes on) but CHAIN_K draws ~2 mA;<br>- disable the GPIO27 and GPIO13 pull-ups before sleep;<br>- GPIO3 now has an external 100 k pull-up (R310);<br>- keep GPIO25/33 hi-Z or high in sleep;<br>- toggle HEARTBEAT from the CPU;<br>- P7 LOW = coil on;<br>- P6 on while P7 is off = SW_24V stuck on;<br>- P2 on while P7 is off = welded pole B;<br>- P6 off while P2 and P7 are on, beyond ~2.5 s = no SW_24V: a timer or PRE_DONE fault, or the contactor dropped out;<br>- SW_24V can come on from 1.76 s after CHAIN_K (1.77 s after Start);<br>- **checker's rules (Draft4):** P6 less than ~1.3 s after P2 = fault; P6 on with no bus on GPIO35 = fault; GPIO35 stepping from 0 to pack with no ramp = precharge skipped. | Firmware |
 | 22 | **Zener leakage at 3.3 V:** Draft4 took the fallback, R714 = 100 k: D720 (BZT52C5V1) must leak ≤ ~8.6 µA hot. IR still unknown (SRC: not found for BZT52C5V1 or MMSZ4689). | Values to verify |
 | 23 | **K1 (G5V-2) and the LEV100 contactor at a ~16 V sag:** SRC snippets (unverified): G5V-2 must-operate 18 V, must-release 1.2 V, 1152 Ω; LEV100A5ANG operate 16 V, release 2.4 V; both LEV100 versions 96 Ω. So both hold at 16 V, and Start may not pull K1 in below ~18 V (fine: at-rest arming is above 21 V). Confirm from datasheets. | Values to verify |
 | 24 | **TLV7031 offset** (U707, U711, U713, U714, U706): 8 mV max at 25 °C (SRC). On U707 that moves the ON threshold by ±0.13 V at the bus (±0.16 V with 10 mV hot), on top of ±0.06–0.12 V from resistors: ON stays between ~0.1 V (16 V pack) and ~0.9 V (29.4 V) below CHAIN_K. In the timers it's included. | Values to verify |
@@ -562,8 +607,11 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 | 34 | **Measure D720's leakage on the first board** (hot). If it allows, return R714 to 220 k or higher (−18 µA on 3V3 parked). | Measure |
 | 35 | **Stage 2: a PD_OK self-test input for firmware.** P3/P4 belong to the STM32 option and P6/P7 are used, so it needs a spare input (or a second expander). | Stage 2 |
 | 36 | **ARMED LED on CHAIN_K** (D713 via R732, ~1.5 mA): it is lit whenever CHAIN_K is live, including a welded pole B with the coil off (useful as a fault cue, but it is the largest load in that state). Owner's call: leave it, or gate it with K_BUF. | Owner's call |
+| 37 | **U719 (74AUP1G74) set/reset behaviour:** confirm from TI's datasheet that ~PRE and ~CLR both low gives Q = H, and that the AUP part (or an SN74LVC1G74DCU drop-in) is the one to buy. KiCad's stock library has no 74LVC1G74 symbol; the pins come from its 74AUP1G74 symbol. | Values to verify |
 
 ## Idle-current audit
+
+**Draft6 changes to this audit:** U718 and U719 on always-on 3V3, ≈ +0.2 µA typ on 3V3 (est), ≈ +0.04 µA from the pack. Parked, U719 sits cleared (K1_ON low) and U718's input is low: nothing else draws. R753/R766 and C727 draw nothing. The totals below are unchanged.
 
 **Draft5 changes to this audit:** none while parked. U715's LED is dark (no coil current), so R768 draws nothing. R767 (KB_N pull-up) draws nothing (Q723 off). U716 and U717 add ~0.2 µA typ on 3V3 (LVC, est). The reset FETs, tap filters and Q726 add nothing. Net: **≈ +0.04 µA from the pack**, so the totals below are unchanged. While armed: R767 and R768 add 33 µA each on 3V3.
 
