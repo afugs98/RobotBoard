@@ -4,7 +4,7 @@ Every part: ref, lib symbol, value, footprint, LCSC (or "unknown"), DNP flag,
 pin -> net map, plus an optional role (the spec's name, e.g. Q_WDT) and note.
 build_schematic.py turns this into KiCad sheets.  Net "NC" = no-connect flag.
 
-Spec: Hardware/V1/DesignSpec-V1-Draft.md at d0dbb7d (Draft 3 changes 1-12, on top of Draft 2 changes 1-17, 6a-6f) (ElectricalTeam lead, 2026-12-22).
+Spec: Hardware/V1/DesignSpec-V1-Draft.md at 3c67096 (Draft 4 changes 1-9, on top of Draft 3 changes 1-12 and Draft 2 changes 1-17, 6a-6f) (ElectricalTeam lead, 2026-12-22).
 Pins are Firmware's proposal, pending the Owner.  Part numbers are candidates.
 """
 
@@ -381,16 +381,20 @@ R(s, "1k", "WDT_AC", "WDT_B", note="Limits clamp current on falling edges: <= ~2
 part(s, "U", "74xGxx:74LVC1G123", "SN74LVC1G123DCUR", VSSOP8,
      {"1": "GND", "2": "WDT_B", "3": "3V3", "5": "WDT_OK", "6": "WDT_CX", "7": "WDT_RC",
       "4": "GND", "8": "3V3"}, lcsc="C352969", role="U_WDT",
-     note="Retriggerable one-shot. tw ~ K*Rt*Ct: CHECK K and the Rext range in the datasheet")
+     note="Retriggerable one-shot. tw = K*Rt*Ct, K 1.0-1.1 (TI SCES586E at 10k/0.1uF). Draft4 (10): Rt <= 200k "
+          "(TI's characterised range); K at Cext >= 1 uF not given by TI: measure on the first board")
 C(s, "1uF C0G 25V 5%", "WDT_CX", "WDT_RC", fp="Capacitor_SMD:C_1206_3216Metric", role="C_T",
-  note="Draft2 (6d): C0G timing cap (1 uF C0G in 1206: availability TO VERIFY; 1210 fallback)")
-R(s, "499k 1%", "3V3", "WDT_RC", role="R_T", note="Always fitted: ~500 ms with no jumper (fail-safe)")
-R(s, "499k 1%", "3V3", "WDT_R250", note="JP 1-2: 499k||499k = 250 ms (default)")
-R(s, "215k 1%", "3V3", "WDT_R150", note="JP 2-3: 499k||215k = 150 ms")
+  note="Draft4 (10): 1 of 3 x 1 uF C0G (3 uF; was 1 uF with 499k). 1 uF C0G 1206 availability TO VERIFY; 1210 fallback")
+R(s, "165k 1%", "3V3", "WDT_RC", role="R_T", note="Always fitted: ~0.5 s with no jumper (fail-safe). Draft4: 165k (was 499k)")
+R(s, "165k 1%", "3V3", "WDT_R250", note="JP 1-2: 165k||165k = 82.5k: ~250 ms (default)")
+R(s, "71.5k 1%", "3V3", "WDT_R150", note="JP 2-3: 165k||71.5k = 49.9k: ~150 ms")
 CONN(s, 3, ["WDT_R250", "WDT_RC", "WDT_R150"], PH % "1x03", role="JP_WDT",
      note="1-2 = 250 ms (default fit), 2-3 = 150 ms, open = 500 ms")
 C(s, "100nF", "3V3", "GND")
 R(s, "100k", "WDT_OK", "GND", role="R_WDT_PD", note="Q_WDT gate pull-down")
+# ---------------- Draft4 additions
+C(s, "1uF C0G 25V 5%", "WDT_CX", "WDT_RC", fp="Capacitor_SMD:C_1206_3216Metric", role="C_T2", note="Draft4 (10): 2 of 3")
+C(s, "1uF C0G 25V 5%", "WDT_CX", "WDT_RC", fp="Capacitor_SMD:C_1206_3216Metric", role="C_T3", note="Draft4 (10): 3 of 3")
 
 # ===================================================================== 7. safety chain
 s = "p7"
@@ -407,13 +411,15 @@ C(s, "2.2uF", "START_DB", "GND")
 part(s, "U", "74xGxx:74LVC1G123", "SN74LVC1G123DCUR", VSSOP8,
      {"1": "GND", "2": "START_DB", "3": "3V3", "5": "START_PULSE", "6": "ST_CX", "7": "ST_RC",
       "4": "GND", "8": "3V3"}, lcsc="C352969", role="U_START",
-     note="Edge-triggered one-shot ~50 ms on the press edge (Draft2: was 150 ms; K1 pulls in in ~10 ms). Rt/Ct/K TO VERIFY")
+     note="Edge-triggered one-shot ~50 ms on the press edge (K1 pulls in in ~10 ms). Rt 49.9k is inside TI's range; "
+          "K at 1 uF not given by TI: measure on the first board")
 C(s, "1uF X7R", "ST_CX", "ST_RC", fp=C0805)
 R(s, "49.9k 1%", "3V3", "ST_RC", note="~50 ms with 1 uF (K ~ 1: TO VERIFY)")
 C(s, "100nF", "3V3", "GND")
 part(s, "U", "74xGxx:74LVC1G11", "SN74LVC1G11DBVR", SOT23_6,
-     {"1": "START_PULSE", "3": "WDT_OK", "6": "CHG_INH_N", "4": "START_GATE", "5": "3V3", "2": "GND"},
-     role="U_AND", note="START_PULSE AND WDT_OK AND CHG_OK (CHG_INH_N high = no charger)")
+     {"1": "START_PULSE", "3": "WDT_OK", "6": "CHG_OK_BUF", "4": "START_GATE", "5": "3V3", "2": "GND"},
+     role="U_AND", note="START_PULSE AND WDT_OK AND CHG_OK (CHG_OK_BUF high = no charger). Draft4 (12): Schmitt copy "
+                        "of CHG_INH_N from U_SCHMITT B (standard CMOS inputs)")
 C(s, "100nF", "3V3", "GND")
 R(s, "100k", "START_GATE", "GND", role="R_START_PD", note="Gate pull-down")
 LLFET(s, "START_GATE", "QST_DRV", "GND", role="Q_START_DRV", note="Level shift 3.3 V -> 24 V")
@@ -429,7 +435,8 @@ part(s, "K", "Relay:G5V-2", "G5V-2 DC24", "Relay_THT:Relay_DPDT_Omron_G5V-2",
           "Stage 2: a force-guided-contact relay")
 D(s, "1N4148W", "K1_COIL_LO", "K1_COIL_HI", lib="Diode:1N4148W", role="D_K1_FLY")
 NFET(s, LL_NFET, "WDT_OK", "K1_COIL_LO", "K1_Q2", lib="Transistor_FET:Q_NMOS_GSD", role="Q_WDT")
-NFET(s, LL_NFET, "CHG_INH_N", "K1_Q2", "GND", lib="Transistor_FET:Q_NMOS_GSD", role="Q_CHG")
+NFET(s, "BSS138 (Vth 0.8-1.5 V: TO VERIFY)", "CHG_INH_N", "K1_Q2", "GND", lib="Transistor_FET:BSS138", role="Q_CHG",
+     note="Draft4 (8): Vth(min) >= 0.7 V, so 0.44 V on CHG_INH_N (charger in) keeps it off. 50 V; K1 coil ~20 mA")
 R(s, "10M", "CHG_INH_N", "GND", role="R_CHG_PD", note="Q_CHG gate pull-down. Draft2: 10M so CHG_INH_N sits at ~3.27 V")
 R(s, "0R", "START_GATE", "EN_PULSE", dnp=True, note="OWNER TO WEIGH: reboot on re-arm (conflicts with the watchdog)")
 R(s, "100k", "EN_PULSE", "GND", dnp=True)
@@ -442,9 +449,9 @@ CLAMP(s, "K1_SENSE", role="D_K1S_CLAMP", note="Draft2: BAT54S, clamps below GND 
 # e-stop sense: option A (fitted) = e-stop's second contact on J_STOP 5-6;
 # option B (DNP) = divider from STOP_RET when there's no second aux contact
 R(s, "10k", "ESTOP_SNS_RAW", "ESTOP_SENSE", role="R_ES_A", note="Draft2: 10k series (24 V on the cable can't reach P1)")
-R(s, "220k", "ESTOP_SENSE", "3V3", role="R_ES_PU",
-  note="Draft3 (3): 220k (was 1M) so zener + TCA leakage up to ~4.4 uA still reads high. 15 uA while the contact "
-       "sits closed. On ALWAYS-ON 3V3 (6a)")
+R(s, "100k", "ESTOP_SENSE", "3V3", role="R_ES_PU",
+  note="Draft4 (3): 100k fallback (was 220k; no zener with IR specified at 3.3 V was found), so zener + TCA leakage "
+       "up to ~9.6 uA still reads high. 33 uA while the contact sits closed. On ALWAYS-ON 3V3 (6a)")
 C(s, "100nF", "ESTOP_SENSE", "GND")
 R(s, "1M", "STOP_RET", "ESTOP_SENSE", dnp=True, role="R_ES_B_TOP",
   note="Option B (no 2nd aux contact): divider from STOP_RET, HIGH = loop closed (inverted vs option A); "
@@ -456,10 +463,10 @@ CONN(s, 4, ["CHAIN_K", "CON_LO", "AUX_SUP", "CON_AUX_RAW"], MF4, role="J_CONTACT
           "its parts are DNP")
 D(s, "ES1D", "CON_LO", "CON_CL", fp=SMA, lib="Device:D", role="D_CON")
 DZ(s, "SMBJ24A (TVS)", "CHAIN_K", "CON_CL", fp=SMB, role="TVS_CON", note="Diode + TVS: fast release")
-R(s, "100k", "K_BUF", "CON_RC", role="R_CON_T",
-  note="Draft3 (4, 5): 100k x 4.7 uF: contactor delay 0.17/0.33/0.52 s (0.72 s at every datasheet-max leakage)")
+R(s, "1M 1%", "K_BUF", "TMR_RC", role="R_CON_T",
+  note="Draft4 (2, 4): shared precision timer (1M x 2 uF C0G, tau 2 s), read by U_CON_TMR and U_PD_TMR against K_BUF taps")
 R(s, "100k", "CON_G", "GND", role="R_CON_PD", note="Q_CON gate pull-down")
-C(s, "4.7uF X7R 25V", "CON_RC", "GND", fp=C1206, role="C_CON_T")
+C(s, "1uF C0G 25V 5%", "TMR_RC", "GND", fp=C1206, role="C_CON_T", note="Draft4: 1 of 2 x 1 uF C0G (with C_TMR2)")
 NFET(s, "DMN10H220L (candidate)", "CON_G", "CON_LO", "GND", lib="Transistor_FET:DMN10H220L", role="Q_CON",
      note="Draft3 (6): 100 V 1.6 A SOT-23 (KiCad lib data), now with a 12 V gate from CHAIN_K (Q_CON_LS/Q_CON_HS), "
           "so no 2.5 V-rated 100 V part is needed. Vds max ~ CHAIN_K + 0.7 + TVS ~ 65 V. Off at once when K_BUF falls")
@@ -479,7 +486,7 @@ LLFET(s, "PRE_WIN", "PRE_DRV", "PRE_DRV2", role="Q_PRE_DRV", note="Draft2: on on
 R(s, "100k", "CHAIN_K", "PRE_ON")
 R(s, "47k", "PRE_ON", "GND", role="R_PRE_PD")
 R(s, "47R 5W wirewound (e.g. Vishay AC05, TBD)", "PRE_TCO", "PRE_R", fp=R5W, role="R_PRE",
-  note="Draft3 (5): powered only inside PRE_WIN (<= 1.75 s). Worst case (dead-short bus): 16 W x 1.75 s = 28 J per arm. "
+  note="Powered only inside PRE_WIN (Draft4: <= 2.04 s). Worst case (dead-short bus): 16 W x 2.04 s = 33 J per arm. "
        "Pulse rating TO VERIFY (wirewound 5 W parts are typically rated 5-10x for 5 s). TCO_PRE opens if it stays hot")
 D(s, "S2M", "PRE_R", "PRE_R2", fp=SMA, lib="Device:D", role="D_PRE")
 # SW_24V: CHAIN_K AND delay AND contactor-closed (comparator, or the DNP aux contact) (B1)
@@ -520,8 +527,9 @@ D(s, "Schottky 1A 60V (e.g. SS16, TBD)", "GND", "CHAIN_K", fp=SMA, role="D_CHAIN
   note="Carries the contactor coil current (0.25 A) for the few us until Q_CON is off")
 # Timing logic, all on always-on 3V3. K_BUF = squared-up CHAIN_K (3.3 V, independent of pack voltage)
 part(s, "U", "74xGxx:74LVC2G17", "SN74LVC2G17DBVR", SOT23_6,
-     {"1": "K1_SENSE", "6": "K_BUF", "3": "CON_RC", "4": "CON_DLY", "2": "GND", "5": "3V3"}, role="U_SCHMITT",
-     note="A: K1_SENSE -> K_BUF. B: contactor-delay RC -> CON_DLY")
+     {"1": "K1_SENSE", "6": "K_BUF", "3": "CHG_INH_N", "4": "CHG_OK_BUF", "2": "GND", "5": "3V3"}, role="U_SCHMITT",
+     note="A: K1_SENSE -> K_BUF. B: Draft4 (12): CHG_INH_N -> CHG_OK_BUF, a clean edge for U_AND (the contactor "
+          "delay moved to U_CON_TMR)")
 C(s, "100nF", "3V3", "GND")
 part(s, "U", "74xGxx:74LVC1G17", "SN74LVC1G17DBVR", SOT23_5,
      {"1": "NC", "2": "SW_RC", "3": "GND", "4": "SW_DLY", "5": "3V3"}, role="U_SW_SCHMITT",
@@ -533,26 +541,26 @@ part(s, "U", "74xGxx:74LVC2G08", "SN74LVC2G08DCUR", VSSOP8,
      note="A: CON_EN = K_BUF AND CON_DLY (Q_CON off at once when CHAIN_K drops). B: SW_EN = SW_DLY AND contactor-closed")
 C(s, "100nF", "3V3", "GND")
 R(s, "100R", "CON_EN", "CON_LSG", role="R_CON_EN", note="Draft3: into the Q_CON level shift (was Q_CON's gate)")
-D(s, LOWLEAK, "CON_RC", "CON_RST", fp=SOD323, lib="Device:D", role="D_CON_RST",
-  note="Draft3 (4): low-leakage Si (was BAT54). Resets the delay through R_CON_RST when K_BUF falls")
-# B2: precharge window, third '123, triggered by CHAIN_K rising, cleared when CHAIN_K drops
-part(s, "U", "74xGxx:74LVC1G123", "SN74LVC1G123DCUR", VSSOP8,
-     {"1": "GND", "2": "K_BUF", "3": "K_BUF", "5": "PRE_WIN", "6": "PW_CX", "7": "PW_RC",
-      "4": "GND", "8": "3V3"}, lcsc="C352969", role="U_PRE_WIN",
-     note="Draft3 (5): PRE_WIN 1.26/1.50/1.75 s from CHAIN_K rising; CLR = K_BUF ends it if CHAIN_K drops. K TO VERIFY")
-C(s, "1uF C0G 25V 5%", "PW_CX", "PW_RC", fp=C1206, role="C_PW_T1",
-  note="Draft3 (5): 3 x 1 uF C0G (was 2.2 uF X7R) so the window is +-16 %, not -33/+22 %")
-R(s, "499k 1%", "3V3", "PW_RC", role="R_PW_T", note="1.5 s with 3 uF C0G (K ~ 1: TO VERIFY; same Rext as the watchdog)")
-C(s, "100nF", "3V3", "GND")
-R(s, "100k", "PRE_WIN", "GND", note="Gate pull-down")
+D(s, LOWLEAK, "TMR_RC", "CON_RST", fp=SOD323, lib="Device:D", role="D_CON_RST",
+  note="Low-leakage Si. Resets the shared timer through R_CON_RST when K_BUF falls")
+# B2: precharge window. Draft4 (10, 11, 12): a C0G ratio timer with its own comparator replaces the '123 (TI
+#     characterises Rext only to 200k and gives no K for Cext >= 1 uF). Independent of the shared timer (TMR_RC).
+part(s, "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
+     {"5": "PW_VCC", "2": "GND", "3": "PW_RC", "4": "PW_TAP", "1": "PW_END"}, role="U_PRE_WIN",
+     note="Draft4: PW_END rises when PW_RC passes 0.612 x K_BUF: PRE_WIN 1.67/1.90/2.04 s. Powered from K_BUF, so PW_END "
+          "is 0 whenever CHAIN_K is dead. Push-pull, internal hysteresis (value TO VERIFY)")
+C(s, "1uF C0G 25V 5%", "PW_RC", "GND", fp=C1206, role="C_PW_T1", note="Draft4: 1 of 2 x 1 uF C0G")
+R(s, "1M 1%", "K_BUF", "PW_RC", role="R_PW_T", note="Draft4: 1M x 2 uF C0G (tau 2 s) from K_BUF")
+C(s, "100nF", "PW_VCC", "GND", note="Draft4: U_PRE_WIN supply decoupling (fed from K_BUF through R_PW_VCC)")
+R(s, "10M", "PRE_WIN", "GND", role="R_PW_PD", note="Draft4: 10M (was 100k): PRE_WIN is now pulled up by R_PW_PU")
 NFET(s, "2N7002", "PRE_ON", "PRE_DRV2", "GND", role="Q_PRE_K", note="Hardware AND with CHAIN_K (gate ~7-9 V)")
 D(s, "S2M", "PRE_R2", "MOTOR_BUS", fp=SMA, lib="Device:D", role="D_PRE2",
   note="Draft2: 2nd series diode: precharge alone can't bring the bus within ~1 V of the pack (comparator margin)")
 # B1/6e: SW delay starts when the precharge window ends (~1.1 s RC), so SW_24V comes on >= ~1.3 s (typ ~2.2 s) after CHAIN_K
 R(s, "100k", "PRE_DONE", "SW_RC", role="R_SW_T",
-  note="Draft3 (4): charges from PRE_DONE (set only when PRE_WIN has run and ended). 100k x 4.7 uF: 0.17/0.33/0.52 s; "
-       "CHAIN_K -> SW_24V 1.43/1.82/2.27 s (1.40-2.48 s at every datasheet-max leakage)")
-C(s, "4.7uF X7R 25V", "SW_RC", "GND", fp=C1206, role="C_SW_T")
+  note="Charges from PRE_DONE (set only when PRE_WIN has run, ended, and PD_OK was high). Draft4: 100k x 1 uF: "
+       "0.04/0.07/0.11 s; CHAIN_K -> SW_24V 1.71/1.97/2.15 s")
+C(s, "1uF X7R 25V", "SW_RC", "GND", fp=C0805, role="C_SW_T", note="Draft4: 1 uF (was 4.7 uF): PRE_WIN is now longer")
 D(s, LOWLEAK, "SW_RC", "SW_RST", fp=SOD323, lib="Device:D", role="D_SW_RST",
   note="Draft3 (4): low-leakage Si (was BAT54). Dumps the delay through R_SW_RST when PRE_DONE clears (CHAIN_K drop)")
 LLFET(s, "PRE_WIN", "SW_RC", "GND", role="Q_SW_HOLD", note="Holds the SW delay at exactly zero while precharge runs")
@@ -593,7 +601,7 @@ part(s, "Q", "Transistor_FET:Q_NMOS_SSSGD_AvalancheRated", "HYG025N06LS1C2", "Pa
 # S1/S2 helpers on this sheet: ESTOP_SENSE clamp (S6)
 ZCLAMP(s, "ESTOP_SENSE", val="BZT52C5V1 (IR at 3.3 V TO VERIFY)", role="DZ_ES",
        note="Draft3 (3): 5.1 V (Vz <= ~5.4 V at 5 mA) so P1 stays under the TCA9534's ~6 V abs max (was 5.6 V: up to "
-            "6.0 V). Needs IR <= ~3.4 uA at 3.3 V, hot, for R_ES_PU 220k: TO VERIFY")
+            "6.0 V). Needs IR <= ~8.6 uA at 3.3 V, hot, for R_ES_PU 100k: TO VERIFY")
 # S3 (8809f35): K1 coil sense ACROSS the coil, opto to P7 (LOW = coil energised)
 R(s, "10k 1%", "K1_COIL_HI", "OPT_A", fp=R1206, role="R_OPT",
   note="Draft3 (12): 10k (was 15k): 1.4 mA at a 16 V pack -> >= 140 uA at a 10 % worst CTR vs 30 uA needed (4.6x). "
@@ -612,26 +620,28 @@ R(s, "100R", "SW_RST", "PRE_DONE", role="R_SW_RST", note="Limits D_SW_RST's dump
 # 4: PRE_DONE latch: the SW delay can only start after PRE_WIN has really run and ended.
 #    If U_PRE_WIN never fires (or sticks high), PRE_DONE never sets and SW_24V never comes on.
 part(s, "U", "74xGxx:74LVC1G175", "SN74LVC1G175DBVR", SOT23_6,
-     {"1": "PRE_WIN_N", "3": "K_BUF", "6": "K_BUF", "4": "PRE_DONE", "2": "GND", "5": "3V3"}, role="U_PRE_DONE",
-     note="D flip-flop: clocked by PRE_WIN's falling edge (PRE_WIN_N rising), D = K_BUF, CLR = K_BUF: "
-          "cleared at once on every CHAIN_K drop")
+     {"1": "PW_END", "3": "PD_OK", "6": "K_BUF", "4": "PRE_DONE", "2": "GND", "5": "3V3"}, role="U_PRE_DONE",
+     note="D flip-flop: clocked by PW_END rising (end of PRE_WIN; a clean comparator edge), D = PD_OK (Draft4 2), "
+          "CLR = K_BUF: cleared at once on every CHAIN_K drop. Pins from KiCad's symbol; TI table TO VERIFY")
 C(s, "100nF", "3V3", "GND")
-LLFET(s, "PRE_WIN", "PRE_WIN_N", "GND", role="Q_PW_INV", note="Inverts PRE_WIN for U_PRE_DONE's clock. Draws nothing while parked")
-R(s, "100k", "3V3", "PRE_WIN_N", note="33 uA only during the PRE_WIN window")
+LLFET(s, "PW_END", "PRE_WIN", "GND", role="Q_PW_INV",
+      note="Draft4: PRE_WIN = K_BUF AND NOT PW_END (pull-up from K_BUF). Drives FET gates only")
+R(s, "100k", "K_BUF", "PRE_WIN", role="R_PW_PU", note="Draft4: from K_BUF (was 3V3 -> PRE_WIN_N). 33 uA only after the window")
 # 5: thermal cutoff on the precharge resistor (U_PRE_WIN stuck high, or Q_PRE shorted)
 part(s, "F", "Device:Fuse", "Thermal cutoff, Tf ~130 C, >= 1 A at 50 VDC (TBD)",
      "Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal", {"1": "PRE_SW", "2": "PRE_TCO"}, role="TCO_PRE",
      note="Draft3 (5): axial TCO bonded to R_PRE's body. Opens if R_PRE stays hot (stuck window, shorted Q_PRE, "
           "repeated Starts into a dead bus). Non-resettable; DC rating TO VERIFY")
-C(s, "1uF C0G 25V 5%", "PW_CX", "PW_RC", fp=C1206, role="C_PW_T2")
-C(s, "1uF C0G 25V 5%", "PW_CX", "PW_RC", fp=C1206, role="C_PW_T3")
+C(s, "1uF C0G 25V 5%", "PW_RC", "GND", fp=C1206, role="C_PW_T2", note="Draft4: 2nd of 2 x 1 uF C0G")
+skip(s, "C")  # Draft3's C_PW_T3, removed in Draft4
 # 6: 12 V gate for Q_CON from CHAIN_K (GATE_12V can't be used: it exists only after SW_24V, which needs the contactor)
 LLFET(s, "CON_LSG", "CON_PGD", "GND", role="Q_CON_LS", note="Level shift 3.3 V -> CHAIN_K")
 R(s, "47k", "CON_PG", "CON_PGD")
 R(s, "100k", "CHAIN_K", "CON_PG", note="Q_CON_HS off by default")
 DZ(s, "BZT52C15", "CON_PG", "CHAIN_K", note="Q_CON_HS Vgs clamp")
-part(s, "Q", "Transistor_FET:BSS84", "BSS84", SOT23, {"1": "CON_PG", "2": "CHAIN_K", "3": "CON_GH"}, role="Q_CON_HS",
-     note="-50 V P-FET: switches the 12 V gate supply for Q_CON from CHAIN_K")
+PFET_SOT23(s, "P-FET 60V SOT-23 (e.g. ZXMP6A13F)", "CON_PG", "CON_GH", "CHAIN_K",
+     role="Q_CON_HS", note="Draft4 (5): -60 V P-FET (was BSS84 -50 V): CHAIN_K can reach ~53 V at the SMCJ33A clamp. "
+                           "Same part as Q_START")
 R(s, "10k", "CON_GH", "CON_G", note="~1.7 mA into DZ_CON_G at 29.4 V, 0.4 mA at 16 V")
 DZ(s, "BZT52C12", "GND", "CON_G", role="DZ_CON_G", note="Q_CON gate = 12 V")
 # 1: hold test at 60 % of CHAIN_K, used only once SW_EN is high:
@@ -645,10 +655,36 @@ part(s, "U", "74xGxx:74LVC1G0832", "SN74LVC1G0832DBVR", SOT23_6,
      note="Draft3 (1): MB_CMP = (CMP_HOLD AND SW_EN) OR CMP_ON. Pins 1/3 = AND inputs, 6 = OR input (from the KiCad "
           "symbol's graphics; check TI's table)")
 C(s, "100nF", "3V3", "GND")
-# 8: SW_24V negative clamp (pump freewheel swing when Q_SW24 opens)
-part(s, "D", "Diode:SS36", "SS36 (3A 60V Schottky)", SMA, {"1": "SW_24V", "2": "GND"}, role="D_SW24_NEG",
-     note="Draft3 (8): holds SW_24V (LM74700 CATHODE) above ~-0.5 V. Keep fitted unless the LM74700 datasheet "
-          "allows <= -2 V on CATHODE (TO VERIFY)")
+# 8: SW_24V negative clamp (brake coils / wiring inductance pull SW_24V below GND when Q_SW24 opens)
+D(s, "ES2D (2A 200V fast Si)", "GND", "SW_24V", fp=SMA, lib="Device:D", role="D_SW24_NEG",
+  note="Draft4 (7): silicon fast diode (was SS36 Schottky: mA-class hot leakage at 29 V). Holds SW_24V (LM74700 "
+       "CATHODE) above ~-1 V while the brake coils' current and wiring inductance pull it below GND")
+
+# ---------------- Draft4 additions
+# 6: CON_LSG pull-down: an open R_CON_EN must not let Q_CON_LS float on
+R(s, "100k", "CON_LSG", "GND", role="R_CON_LS_PD", note="Draft4 (6): Q_CON_LS off if R_CON_EN opens")
+# 2, 4: precision timer on TMR_RC (R_CON_T 1M x 2 uF C0G from K_BUF), thresholds as fixed fractions of K_BUF
+C(s, "1uF C0G 25V 5%", "TMR_RC", "GND", fp=C1206, role="C_TMR2", note="Draft4: 2nd of 2 x 1 uF C0G")
+R(s, "1.96M 0.1%", "K_BUF", "TMR_HI", role="R_TMR_A", note="Draft4: K_BUF tap divider (1 uA only while armed)")
+R(s, "825k 0.1%", "TMR_HI", "TMR_LO", role="R_TMR_B", note="TMR_HI = 0.506 x K_BUF (PD_OK 1.25/1.41/1.52 s)")
+R(s, "1.18M 0.1%", "TMR_LO", "GND", role="R_TMR_C", note="TMR_LO = 0.298 x K_BUF (contactor 0.63/0.71/0.76 s)")
+part(s, "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
+     {"5": "3V3", "2": "GND", "3": "TMR_RC", "4": "TMR_LO", "1": "CON_DLY"}, role="U_CON_TMR",
+     note="Draft4 (4): contactor delay 0.63 / 0.71 / 0.76 s (ratio threshold, C0G: no Schmitt spread). "
+          "Replaces U_SCHMITT B")
+C(s, "100nF", "3V3", "GND")
+part(s, "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
+     {"5": "3V3", "2": "GND", "3": "TMR_RC", "4": "TMR_HI", "1": "PD_OK"}, role="U_PD_TMR",
+     note="Draft4 (2): PD_OK high only >= 1.25 s after CHAIN_K (worst case, hot leakage). U_PRE_DONE samples it at "
+          "PRE_WIN's end, so a short PRE_WIN latches 0 and SW_24V stays off")
+C(s, "100nF", "3V3", "GND")
+# 10, 11: PRE_WIN timer parts
+R(s, "100R", "K_BUF", "PW_VCC", role="R_PW_VCC", note="U_PRE_WIN supply from K_BUF; limits the 100 nF inrush")
+R(s, "1.00M 0.1%", "K_BUF", "PW_TAP", role="R_PW_TAP_A", note="PW_TAP = 0.612 x K_BUF")
+R(s, "1.58M 0.1%", "PW_TAP", "GND", role="R_PW_TAP_B")
+D(s, LOWLEAK, "PW_RC", "PW_RST", fp=SOD323, lib="Device:D", role="D_PW_RST",
+  note="Resets the PRE_WIN timer through R_PW_RST when K_BUF falls")
+R(s, "100R", "PW_RST", "K_BUF", role="R_PW_RST", note="Limits D_PW_RST's dump to ~27 mA")
 
 # ===================================================================== 8. charge inhibit
 s = "p8"
@@ -659,8 +695,9 @@ R(s, "68k", "3V3", "CHG_INH_N",
   note="Draft3 (3): 68k (was 100k) so zener + two LVC inputs at datasheet-max leakage (~13.4 uA) still read >= 2.29 V. "
        "49 uA only while a charger is plugged in")
 C(s, "100nF", "CHG_INH_N", "GND")
-part(s, "U", "74xGxx:74LVC1G04", "SN74LVC1G04DBVR", SOT23_5,
-     {"1": "NC", "2": "CHG_INH_N", "3": "GND", "4": "CHG_INV", "5": "3V3"}, role="U_CHG_INV")
+part(s, "U", "74xGxx:74LVC1G14", "SN74LVC1G14DBVR", SOT23_5,
+     {"1": "NC", "2": "CHG_INH_N", "3": "GND", "4": "CHG_INV", "5": "3V3"}, role="U_CHG_INV",
+     note="Draft4 (12): Schmitt inverter (was 1G04): CHG_INH_N is an RC/zener node. Same pinout")
 C(s, "100nF", "3V3", "GND")
 R(s, "10k", "CHG_INV", "CHARGER_PRESENT", note="GPIO34 active high = charger in")
 CLAMP(s, "CHARGER_PRESENT", role="D_CHG_CLAMP")
@@ -705,9 +742,16 @@ C(s, "100nF", "3V3", "GND")
 # 6: BRAKE_GATE (3.3 V) -> BRAKE_G12 (GATE_12V, which exists only while SW_24V is on)
 LLFET(s, "BRAKE_GATE", "BRK_PG", "GND", role="Q_BRK_LS", note="Level shift 3.3 V -> GATE_12V")
 R(s, "100k", "GATE_12V", "BRK_PG", note="Q_BRK_HS off by default; 0.12 mA while the brakes are released")
-part(s, "Q", "Transistor_FET:BSS84", "BSS84", SOT23, {"1": "BRK_PG", "2": "GATE_12V", "3": "BRAKE_G12"}, role="Q_BRK_HS",
-     note="P-FET high side from GATE_12V (<= 12.6 V, so no Vgs clamp needed)")
+part(s, "Q", "Transistor_FET:BSS84", "BSS84", SOT23, {"1": "BRK_PG", "2": "GATE_12V", "3": "BRK_HSD"}, role="Q_BRK_HS",
+     note="P-FET high side from GATE_12V (<= 12.7 V, so no Vgs clamp needed). Draft4: drain to BRK_HSD")
 R(s, "100k", "BRAKE_G12", "GND", role="R_BRK_G12_PD", note="Brake gates off by default")
+# ---------------- Draft4 additions
+# 5: Q_BRAKE1-4 VGS assumed +-10 V (BUK9 logic level; datasheet TO VERIFY): clamp the gate node to ~8 V
+R(s, "4.7k", "BRK_HSD", "BRAKE_G12", role="R_BRK_CLAMP",
+  note="Draft4 (5): feeds DZ_BRK_G. <= ~1 mA from GATE_12V while the brakes are released; gates charge in ~15 us")
+DZ(s, "BZT52C8V2", "GND", "BRAKE_G12", role="DZ_BRK_G",
+   note="Draft4 (5): BRAKE_G12 <= 8.7 V (8.2 V +-5 %), so the BUK9M120 gates stay inside an assumed +-10 V. "
+        "Logic-level gates are fully on at ~7.5-8 V")
 
 # ===================================================================== 10. pump
 s = "p10"
@@ -725,12 +769,18 @@ part(s, "U", "Driver_FET:UCC27511ADBV", "UCC27511ADBVR", SOT23_6,
 R(s, "10R", "PUMP_GH", "PUMP_G")
 R(s, "4.7R", "PUMP_GL", "PUMP_G")
 R(s, "10k", "PUMP_G", "GND", role="R_PUMP_PD")
-R(s, "1.5k 0.75W", "SW_24V", "GATE_12V", fp=R2010, note="Shunt supply: live only while SW_24V is on")
+R(s, "680R 0.75W", "G12_IN", "GATE_12V", fp=R2010,
+  note="Shunt supply: live only while SW_24V is on. Draft4 (9): 680R (was 1.5k): ~4.4 mA at a 16 V pack; "
+       "0.40 W at 29.4 V (0.75 W part)")
 DZ(s, "SMAZ12 (12V 1W)", "GND", "GATE_12V", fp=SMA)
 C(s, "4.7uF 25V", "GATE_12V", "GND", fp=C0805)
 C(s, "100nF", "GATE_12V", "GND")
 D(s, "V10P10 (10A 100V, TBD)", "PUMP_LO", "PUMP_PWR", fp="Package_TO_SOT_SMD:TO-277A", role="D_PUMP_FW")
 DZ(s, "SMBJ33A (TVS)", "GND", "PUMP_LO", fp=SMB, role="TVS_PUMP")
+# ---------------- Draft4 additions
+D(s, "1N4148W", "SW_24V", "G12_IN", lib="Diode:1N4148W", role="D_G12_BLK",
+  note="Draft4 (1): GATE_12V's caps can't back-feed SW_24V after a trip, so SW24_SENSE/P6 stay low and the brakes "
+       "stay in their zener clamps. <= ~20 mA forward at 29.4 V")
 
 # ===================================================================== 11. tracker
 s = "p11"
@@ -878,7 +928,7 @@ PWR_FLAGS = {
     "p1": ["PACK_IN", "GND", "PACK_PROT", "SAFETY_24V", "MOTOR_BUS"],
     "p2": ["3V3_BUCK"],
     "p3": ["USB_VBUS"],
-    "p7": ["SW_PRE"],
+    "p7": ["SW_PRE", "PW_VCC"],  # PW_VCC: U_PRE_WIN fed from K_BUF (logic output) through R_PW_VCC
     "p10": ["GATE_12V"],
     "p11": ["TRK_VIN", "TRK_5V"],
     "p13": ["3V3_STM", "STM_VDDA", "STM_VIN"],
@@ -907,12 +957,14 @@ NOTES = {
         "Stop loop: motor-line e-stop's AUX NC contact -> radio-stop NC. It is upstream of the K1 coil and contact B.",
         "J_STOP shorting plug = NO EXTERNAL STOP: BENCH ONLY. J_STOP has GND between STOP_OUT and STOP_RET.",
         "ESTOP_SENSE: option A (fitted) = e-stop's 2nd contact on J_STOP 5-6; option B (DNP) = divider from STOP_RET.",
-        "SEQUENCE: CHAIN_K up -> precharge for PRE_WIN (1.26-1.75 s, then OFF whatever happens) -> contactor after 0.17-0.52 s ->",
-        "  PRE_WIN ends -> PRE_DONE latch sets -> SW delay 0.17-0.52 s -> SW_24V (1.43 / 1.82 / 2.27 s after CHAIN_K, min > 1.2 s)",
+        "SEQUENCE: CHAIN_K up -> precharge for PRE_WIN (1.67-2.04 s, then OFF whatever happens) -> contactor after 0.63-0.76 s ->",
+        "  PRE_WIN ends -> PRE_DONE = PD_OK (independent timer, >= 1.25 s) -> SW delay 0.04-0.11 s -> SW_24V",
+        "  (1.71 / 1.97 / 2.15 s after CHAIN_K, min > 1.2 s)",
         "  only while MOTOR_BUS is within ~0.5 V of CHAIN_K (comparator) [or AUX contact, DNP]. Once on, OFF only below ~60 % (25 V).",
-        "U_PRE_WIN dead or stuck: PRE_DONE never sets, so SW_24V never comes on (and precharge is skipped: GPIO35 sees a step).",
+        "PRE_WIN too short (timer part open) or never ending: PRE_DONE latches 0 / never sets, so SW_24V never comes on.",
+        "Timers: C0G ratio timers read by TLV7031 comparators against taps of K_BUF (no '123 on this chain since Draft4).",
         "CHAIN_K drops -> Q_CON, precharge, PRE_DONE and SW_24V off at once; every delay resets fully; D_CHAINK_NEG holds CHAIN_K above ~-0.5 V.",
-        "See Exports/RobotBoardV1-Draft3-2026-12-22-SafetyChain.svg for the chain as a circuit (keyed to these designators).",
+        "See Exports/RobotBoardV1-Draft4-2026-12-22-SafetyChain.svg for the chain as a circuit (keyed to these designators).",
         "DNP EN-pulse on re-arm: rebooting the ESP32 stops the heartbeat, so K1 drops again. Owner to weigh.",
         "J_CONTACTOR2 (DNP): OWNER'S CALL. Coil via an added e-stop contact block or pilot relay, not CHAIN_K.",
         "Bus bleed: 470R 5W; PTC is a fault fuse only (TO SIZE). Bus falls in ~3 s (drivers' capacitance; measure).",
