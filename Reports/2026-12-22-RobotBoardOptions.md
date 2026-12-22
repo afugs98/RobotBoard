@@ -4,11 +4,12 @@
 
 ## The short version
 
-- **Build the stepping stone first, with the safety built in.** One board holds the ESP32 (the main controller for now), a spot for the dual-core STM32H7 you asked for (fitted later or left off), the relays, the charge lockout, a low-power idle mode and a hardware stop. It plugs into today's two MDDS30 drivers. The heavy motor current stays on wires, off the board.
-- **The real safety fix is hardware, not code.** A watchdog, an e-stop and a main contactor cut motor power, and the brakes grab, if the ESP32 hangs, a wire comes off, the button is hit or the charger is plugged in. Code can't override it.
-- **Your "like 10 amps" is right for cruising, not for sizing.** Straight on grass: about 4–11 A per motor. Spinning in place on grass: about 20–40 A. A stalled wheel: about 100 A. These are estimates; Pride publishes no motor ratings. The stock chair controller is 40 A, and we'll measure on the robot.
-- **On-board motor drivers wait for V2,** once the motors are measured. If you want the timeout sooner, a RoboClaw driver is a drop-in swap ($180 each, two needed).
-- **A real idle mode:** parked, the board draws about 0.03–0.06 mA, far less than the batteries lose on their own. So it can stay connected for months (about 6–12 at garage temperatures) instead of a week.
+- **Build the stepping stone first, with the safety built in.** One board holds the ESP32 (the main controller for now), a spot for the dual-core STM32H7 you asked for (left off at first), the switches for the brakes and sprayer, the charge lockout, a low-power idle mode and a hardware stop. It plugs into today's two MDDS30 drivers. The heavy motor current stays on wires, off the board.
+- **The safety fix is hardware, not code.** A main contactor cuts power to both drivers, and the brakes grab, if the ESP32 hangs or loses power, the e-stop is hit, a stop wire comes off or the charger is plugged in. Code can't override it.
+- **One gap stays open on V1:** if the signal wire to an MDDS30 comes off while the ESP32 is fine, that driver keeps its last speed (it has no timeout). Section 4 says how to close it. Which plug did you pull when it kept going? That decides whether V1 fixes that exact incident.
+- **Your "like 10 amps" is right for cruising, not for sizing.** Straight on grass: about 4–11 A per motor. Spinning in place on grass: about 20–40 A. A stalled wheel: about 100 A. All estimates (Pride publishes no motor ratings); we'll measure on the robot.
+- **On-board motor drivers wait for V2,** once the motors are measured.
+- **A real idle mode:** parked, the board aims to draw under 0.1 mA, far less than the batteries lose on their own, so the robot can stay connected for months instead of a week. That's a design target, to be measured on the built board.
 
 ## 1. What the motors really draw
 
@@ -22,22 +23,22 @@ Pride publishes no watts or amps for these motors, so the numbers below come fro
 | Stalled (curb, stuck) | ~100 A (60–120 A) | low-medium |
 | Each brake coil | 0.1–1 A; plan 1 A | medium |
 
-- **The best hard clue:** Pride fitted these chairs with a 40 A PG Drives controller (Pride's brochure). Anything much above 40 A is a stall or a fight with grip.
+- **The best hard clue:** Pride fitted these chairs with a 40 A PG Drives controller (Pride's brochure). The rating is checked; whether it means 40 A per motor or in total isn't. Either way, normal driving stays well below it.
 - **Spinning is the big load.** In a skid-steer spin every wheel scrubs sideways, so each motor works near its grip limit. Today's MDDS30 is rated 30 A continuous and 80 A for a second, so long spins sit at its limit.
 - **Model check:** Pride has no "Jazzy Select Elite GT"; it's either the Select GT or the Select Elite, which have different motors. A photo of one motor's label would settle it.
 
 ## 2. The options
 
-| Option | What it is | Risk / time / money |
+| Option | What it is | Risk, time, money (estimates) |
 |---|---|---|
-| **A. Stepping stone** (recommended) | Our board does the brains, safety, relays, charging and idle; today's two MDDS30s still drive the motors | Low risk. About 3–5 days to design and check; 1–2 weeks to make and ship. Board ~$150–350 for five assembled; parts on the frame ~$250. |
-| B. Full board | Four motor channels (20–40 A each, 100 A stalls) on our board | High for a first board: heat, heavy copper, careful layout; likely 2–3 revisions. Weeks, and several hundred dollars per spin. |
+| **A. Stepping stone** (recommended) | Our board does the brains, safety, switching, charging and idle; today's two MDDS30s still drive the motors | Low risk. About 3–5 days to design and check, 1–2 weeks to make and ship. About $150–350 for five assembled boards, plus about $250 of parts on the frame. |
+| B. Full board | Four motor channels (20–40 A each, 100 A stalls) on our board | High for a first board: heat, heavy copper, careful layout; likely 2–3 revisions. Weeks, and several hundred dollars per revision. |
 | C. Both on one board | A's board plus unfitted motor-driver footprints | Pays B's size and layout cost without proving B. Not recommended. |
-| **A now, B as V2** (recommended) | A, with a spare port for a separate 4-channel power stage later | Lets us measure the real motors on A first, then size B. |
+| **A now, B as V2** (recommended) | A, with a spare port for a separate four-channel power stage later | We measure the real motors on A first, then size B. |
 
-Money figures are estimates (JLCPCB-style fab plus assembly; contactor, e-stop, fuses and charge socket on the frame). Ordering is yours.
+Ordering is yours.
 
-**Driver swap, any time:** the RoboClaw 2x45A has the serial timeout the MDDS30 lacks, and reads back motor current: $179.95 each at Pololu, two needed. The Sabertooth 2x32 ($124.99 each) also has a timeout, but only 33.6 V maximum and it derates when hot. Our board would talk to either through the same port.
+**A driver swap is also possible, but it isn't drop-in.** The RoboClaw 2x45A (about $180 each at Pololu, two needed) and the Sabertooth 2x32 (about $125 each) both have the serial timeout the MDDS30 lacks, and both report motor current. But each speaks a different protocol (a Firmware change), and both have less headroom than the MDDS30: RoboClaw 45 A continuous, 60 A peak, 34 V maximum; Sabertooth 32 A, 64 A peak, 33.6 V maximum and derates when hot; MDDS30 30 A, 80 A peak, 35 V. Our board talks to any of them through the same port.
 
 ## 3. The brain: ESP32 now, STM32H7 later
 
@@ -45,170 +46,190 @@ Your plan, as we understood it: the ESP32 is the main controller for now; the bo
 
 **Your core description is right.** The dual-core H7s pair a big Cortex-M7 (up to 480 MHz) with a smaller Cortex-M4 (240 MHz). The M7 for the display and the M4 for control is a natural split.
 
-**The part we'd pick: STM32H745ZIT6** (LQFP144, about $26).
-- It's the smallest dual-core H7 with legs rather than balls under the chip, which a first board and JLCPCB assembly handle well.
-- The H747/H757 add a DSI display port, but only in bigger or ball-grid packages; a small SPI display doesn't need it. The H755 only adds encryption we don't need.
-- **Stock is the catch:** on 2026-12-22 JLCPCB had 1 and LCSC had 0. So on the first boards the STM32 block would be left unfitted anyway, which matches your "no populate".
-- We'd run it at 400 MHz, not 480: the top speed needs a cooler chip than an outdoor box guarantees.
+**The part we'd pick: STM32H745ZIT6** (about $26).
+- It's the smallest dual-core H7 with pins around the edge rather than solder balls underneath, which suits a first board and JLCPCB assembly.
+- The H747/H757 add a special display port (DSI), but only in bigger or ball-underneath packages; a small display doesn't need it. The H755 only adds encryption we don't need.
+- **Stock is the catch:** on 2026-12-22 JLCPCB had 1 and LCSC had 0. So the first boards leave it off anyway, which matches your "no populate".
+- We'd run it at 400 MHz, not 480: full speed needs a cooler chip than an outdoor box guarantees.
 
-**The display:** a 2–3.5" SPI colour screen (320×240, ST7789 or ILI9341 type), driven by the M7. It takes 6–7 pins. A parallel or DSI screen would take 20+ pins or a bigger chip.
+**The display:** a 2–3.5" colour screen (320×240) on a simple 4-wire bus (SPI), driven by the M7. It takes 6–7 pins. Bigger display ports need 20+ pins or a bigger chip.
 
-**The link between the chips:** SPI, with the ESP32 as master. All three of the ESP32's serial ports are taken (log, modem, GPS), and the STM32's built-in bootloader accepts firmware over the same SPI pins, so the ESP32 can update it. A small I²C chip on the screen bus (TCA9534) drives the STM32's reset and boot pins and reads an "STM32 OK" line.
+**The link between the chips:** SPI, a fast 4-wire bus. All three of the ESP32's serial ports are taken (log, modem, GPS). The STM32's built-in loader also accepts new firmware over those same wires, so the ESP32 can update it. A small helper chip on the screen's wires (a TCA9534) can reset the STM32 and read an "STM32 OK" line.
 
-**Who owns the motor and safety lines.** Exactly one chip is wired to them, chosen by fitting 0 Ω links when the board is built, never by software:
+**Who drives the motors and the heartbeat.** Exactly one chip is wired to them. That's chosen by which tiny jumper resistors are fitted when the board is built, never by software.
 
-| Mode | MDDS30 commands and heartbeat | ESP32 does | STM32 does |
-|---|---|---|---|
-| A: ESP32 in charge (V1, now) | ESP32 (pins 25, 33, 4) | Everything, as today | Left off; or fitted to bring up the display, talking slowly over the I²C bus |
-| B: STM32 in charge (later) | STM32 (M4 core) | Wireless bridge: Xbox, Wi-Fi, tracker; its pins 25/33/4/13 become the SPI link | Control on the M4, display on the M7 |
+| Mode | Motors + heartbeat | The chips' jobs |
+|---|---|---|
+| A: now (V1) | ESP32 (pins 25, 33, 4) | ESP32 does everything, as today. The STM32 is left off; if fitted early for display work, it runs on its own, with no data link to the ESP32 until mode B. |
+| B: later | STM32 (M4 core) | STM32: control on the M4, display on the M7. ESP32: Xbox, Wi-Fi, tracker; its pins 25, 33, 4 and 13 become the SPI link (Firmware's OK needed). |
 
-- At reset both chips' pins float. Pull-ups keep the MDDS30 lines quiet and the watchdog stays tripped until the chosen chip's firmware is running, so neither chip can glitch a motor at boot.
-- The hardware safety chain is the same in both modes: e-stop, charger lockout, latch and contactor don't care which chip is in charge.
-- The STM32 block gets its own 3.3 V regulator (it can draw about 0.4 A), left off along with it.
-- Moving to mode B is new firmware for the STM32 (weeks, not days) and a change to Firmware's code. It's Firmware's and your call when.
+- At reset both chips' pins float. Pull-ups keep the MDDS30 lines quiet, and the watchdog stays tripped until the chosen chip's firmware is running, so neither chip can glitch a motor at boot.
+- The hardware safety chain is the same in both modes.
+- The STM32 block gets its own 3.3 V supply (it can draw about 0.4 A), left off along with it.
+- Mode B is new STM32 firmware (weeks, not days) and a change to Firmware's code. It's Firmware's and your call when.
 
 ## 4. The safety design
 
-What each layer catches, and what it doesn't:
+**How it works, plainly:**
+- **One main contactor** (a big relay on the frame, normally open) feeds both MDDS30s. Its coil is powered only while **every** link in a chain is closed: e-stop not pressed, radio stop OK (or jumpered), watchdog happy, charger not plugged in.
+- **The watchdog:** the ESP32's control loop toggles a pin every 50 ms; that toggling is also the "armed" signal. A small timer chip only stays happy while it sees edges: a pin stuck high, stuck low or floating counts as stopped. The timeout starts at about 250 ms and is **adjustable** until Firmware measures the real gaps (Bluetooth pairing writes to memory and can stall the chip).
+- **A trip latches.** After any trip the contactor stays open until someone presses a physical **Start** button on the robot. A fault always wins: Start does nothing while the watchdog is unhappy or the charger is in, and holding Start can't keep it armed. Firmware's lead asked for the latch: if power came back on its own, the drivers could jump straight back to the old speed. **Firmware has to handle "motor power lost" like the B button before the robot drives on V1.**
+- **Starting up:** Start first charges the drivers' capacitors through a resistor for about half a second, then closes the contactor, so it doesn't spark. All in hardware.
+- **The brakes and the pump** are fed from a switched 24 V on the board that's on only while the latch is set. Any trip drops the brakes on and stops spraying at once, even while the robot coasts.
+- **When the contactor opens while moving,** the motors act as generators. A diode around the contactor lets that current return to the pack, so it can't over-volt the MDDS30s (35 V maximum, no reverse-polarity protection).
+- **Today's brake wiring stays possible:** a jumper keeps the brakes released whenever the latch is set (like today's fuse and switch) until Firmware writes brake control.
+
+**What each layer catches, and what it doesn't:**
 
 | Layer | Catches | Doesn't catch |
 |---|---|---|
-| 1. Firmware stops (today) | Controller lost, B button, a hung control loop (reboots in about 1 s or more) | A hang the firmware doesn't notice, a dead ESP32, a loose signal wire |
-| 2. Hardware watchdog (new) | ESP32 hung, crashed, rebooting, browned out, or stuck mid-flash: motor power off in about 0.25 s | Firmware that is alive but sends a wrong speed; a loose signal wire while the ESP32 is fine |
-| 3. E-stop button (new) | Anything, when a person hits it | Nobody near the button |
-| 4. Charger lockout (new) | Driving with the charger plugged in, even with a firmware bug | — |
-| 5. Optional radio stop (new) | Anything, from a distance; opens when its own signal is lost | Depends on the product: see below |
-| 6. MDDS30 RC mode (to test) | A loose signal wire: the driver stops after 100 ms with no pulses | Unknown on our board revision until bench-tested |
+| 1. Firmware stops (today) | Controller lost, B button, a hung control loop (reboot in 1 s or more) | A dead or quietly hung ESP32; a loose signal wire |
+| 2. Hardware watchdog (new) | ESP32 hung, crashed, rebooting, browned out, unpowered or mid-flash: power off in about 0.25 s | Firmware alive but sending a wrong speed; a loose signal wire while the ESP32 is fine; a frozen Bluetooth link while the control loop runs* |
+| 3. E-stop button (new) | Anything, when a person presses it | Nobody near it; a contactor whose contacts have welded shut** |
+| 4. Charger lockout (new) | Driving with a charger plugged in, even with a firmware bug | A broken wire to the charge socket's third pin; a charger whose plug doesn't tie that pin; a wrong pinout*** |
+| 5. Optional radio stop | Anything, from a distance; opens when its own signal is lost | Depends on the product; a welded contactor** |
+| 6. MDDS30 RC mode (to test) | A loose signal wire: the driver stops after 100 ms without pulses | Unknown on our driver revision; costs listed below |
 
-How it works, plainly:
+\* Firmware's backlog item 2. We recommend the heartbeat only runs while fresh controller data is arriving; that's Firmware's call.
+\** The ESP32 sees "motor power on" while it isn't armed and can warn; the main breaker is the backstop.
+\*** A backup check is possible: firmware refuses to arm while the pack sits above about 27.5 V at rest, a sign of charging (estimate; Firmware's call). We'd meter each of your chargers.
 
-- **One main contactor** (a big relay on the frame, normally open) feeds both MDDS30s. Its coil only gets power while **every** link in a chain is closed: e-stop not pressed, radio stop OK (or jumpered), watchdog happy, charger not plugged in, ESP32 says "armed".
-- **The watchdog:** the ESP32's control loop toggles a pin every 50 ms. A small timer chip (SN74LVC1G123) only stays "happy" while it sees edges. A pin stuck high, stuck low or floating all count as stopped. The timeout starts at about 250 ms and is **adjustable** until Firmware measures the real gaps (Bluetooth pairing writes to flash and can stall the chip).
-- **A trip latches.** After any trip the contactor stays open until someone presses a physical **Start** button on the robot. Firmware's lead asked for this: if power came back on its own, the drivers could jump straight back to the old speed. Auto-recover comes only after Firmware handles it safely.
-- **The brakes and the pump** are fed from after the contactor, so any trip also drops the brakes on and stops spraying, with no software involved.
-- **When the contactor opens while moving,** the motors act as generators. A diode around the contactor lets that current return to the pack, so it can't over-volt the MDDS30s (35 V maximum, no reverse-polarity protection). A small switched resistor charges the drivers' capacitors before the contactor closes, so it doesn't spark.
-- **Today's brake wiring stays possible:** a jumper powers the brakes straight from after the contactor (like today's fuse and switch) until Firmware writes brake control. Every brake coil gets a clamp diode.
+**Which unplugged wires stop the robot:**
+- **Stop:** the e-stop loop, the contactor coil wire, the watchdog (on the board), and the ESP32's own power.
+- **Don't stop:** the signal wire to an MDDS30. If it comes off at either end, that driver keeps its last speed, or may read noise as speed commands.
 
-Parts we'd pick (prices as listed today; not ordered):
+**Closing the loose-wire gap** (pick later; none is free):
+1. **Locking connectors and strain relief** at both ends: cheap, reduces the chance, doesn't catch it.
+2. **The MDDS30's RC mode** stops after 100 ms without pulses. Costs: Firmware rewrites the motor output; it needs 4 signal pins instead of 2, which the ESP32 doesn't have (the STM32 does, in mode B); the driver must see "stop" at every power-up; and our driver revision may not have the timeout (bench test, wheels off the ground).
+3. **A driver with a serial timeout** (RoboClaw or Sabertooth, section 2): a Firmware change plus about $250–360.
+
+**Parts we'd pick** (prices as listed today; not ordered):
 
 | Part | Pick | Why |
 |---|---|---|
-| Contactor | TE Kilovac LEV100, 24 V coil, ~$131 | Sealed, 100 A continuous, 200 A for 3 min; its 0.25 A coil is low enough to run straight through the e-stop |
-| E-stop | Schneider XB5AS8444, red mushroom, twist to release, two NC contacts | One contact cuts the coil, the other tells the ESP32 |
-| Watchdog | SN74LVC1G123 timer (or TPS3430 window watchdog) | Needs edges; adjustable time |
+| Contactor | TE Kilovac LEV100, 24 V coil, about $131 | Sealed; 100 A continuous, 200 A for 3 min; 0.25 A coil, low enough to run through the e-stop |
+| E-stop | Schneider XB5AS8444: red mushroom, twist to release, two contacts | One contact cuts the chain, the other tells the ESP32 |
+| Watchdog | SN74LVC1G123 timer chip | Needs edges; adjustable time |
+
+**Is the contactor big enough?** Four motors spinning in place draw about 4 × 20–40 A = 80–160 A, against the LEV100's 100 A continuous and 200 A for 3 minutes. Short spins are fine; long ones exceed its continuous rating. Four stalled wheels could reach about 400 A for a moment. So we measure first, then choose: the LEV100, a bigger GV200 (needs a small relay to drive it, which the latch already provides), or one contactor per driver. The main fuse is sized with the wiring in stage 2 (likely 150–200 A class; estimate).
 
 **E-stop options, for you to decide later** (you said you're weighing hardware against software, with no certification needed):
-1. **A hardware button on the robot**, wired into the coil: always recommended; nothing in software can block it.
-2. **Plus a hardware radio stop:** FORT Wireless E-Stop (built to safety standards, opens 0.33 s after losing signal, price by quote), or Kar-Tech 3A548 (opens on lost link, timeout not published). Plugs into the same chain.
+1. **A hardware button on the robot,** wired into the chain: always recommended; nothing in software can block it.
+2. **Plus a hardware radio stop:** FORT Wireless E-Stop (built to safety standards, opens 0.33 s after losing signal, price by quote), or Kar-Tech 3A548 (opens on lost link; timeout not published). It plugs into the same chain.
 3. **Plus a software stop from the Xbox controller:** B already stops the motors; later it can also stop the heartbeat, which trips the hardware.
-4. **Avoid** cheap 433 MHz relay fobs: as far as we can tell they hold their last state when the signal drops.
+4. **Avoid** cheap 433 MHz relay key fobs: as far as we can tell they hold their last state when the signal drops.
 
 The board has a locking connector for the stop loop, so any of these plug in. Unplugged = stopped.
 
 ## 5. Charging while everything stays plugged in
 
-- **The charge socket** (a panel-mount 3-pin XLR, Neutrik NC3FD-L-1, about $10) is wired **straight to the pack** through its own 10 A fuse. It doesn't go through the board's reverse-polarity guard, which would block charge current.
-- **Charging works with the contactor open,** so the motors are dead and the brakes are on while it charges. The brain and idle mode keep running.
-- **The lockout:** the charger's plug ties the XLR's third pin to negative. On the board that pin opens the safety chain in hardware and tells the ESP32 (GPIO34), so the screen can say "charging".
-- **Measure before wiring.** The usual Pride pinout (1 = +, 2 = −, 3 = inhibit) is not certain; one forum post disagrees. We'll meter the robot's socket and a charger plug first. A wrong guess here could kill a driver.
-- **Light loads while charging** (the brain, in milliamps) don't confuse a 5–8 A smart charger. Driving while charging is blocked anyway.
+- **The charge socket** (a panel-mount 3-pin XLR, Neutrik NC3FD-L-1, about $4–6 plus a weather gasket) is wired **straight to the pack** through its own 10 A fuse. It doesn't go through the board's reverse-polarity guard, which would block charge current.
+- **Charging works with the contactor open,** so the motors are dead and the brakes are on while it charges. The brain stays awake while the charger is in.
+- **The lockout:** Pride-style charger plugs tie the XLR's third pin to negative. On the board that pin opens the safety chain in hardware and tells the ESP32 (GPIO34), so the screen can say "charging". It only works with chargers that tie that pin (see layer 4 above).
+- **Measure before wiring.** The usual Pride pinout (1 = +, 2 = −, 3 = inhibit) is not certain; one forum post disagrees. We'll meter the robot's socket and each charger plug first. A wrong guess could kill a driver.
+- **The brain's few milliamps while charging** probably won't confuse a 5–8 A smart charger (estimate; our notes warn that bigger loads do).
 
-## 6. Relays and switching
+## 6. Switching the brakes and the sprayer
 
-| Load | Draw | Switch |
+You asked for two relays. On the board we'd use electronic switches (MOSFETs) instead: silent, nothing to wear out, nothing drawn when off.
+
+| Load | Draw | How it's switched |
 |---|---|---|
-| 4 brake coils | plan 1 A each | Low-side MOSFETs from after the contactor, each coil clamped with a diode plus a Zener so the brake grabs fast. Bypass jumper for today's always-released wiring. |
-| Sprayer pump | unknown; a 24 V Seaflo-type pump draws about 4 A | A MOSFET with a soft start, fused at 10–15 A. If your pump is 12 V, we'd suggest its 24 V version rather than tapping half the pack. |
-| Contactor coil | 0.25 A | Through the safety chain, then a MOSFET |
+| 4 brake coils | plan 1 A each | From the latch-gated 24 V, one electronic switch per coil, each with a clamp so the brake grabs fast. Bypass jumper for today's always-released wiring. |
+| Sprayer pump | unknown; a 24 V Seaflo-type pump draws about 4 A | From the latch-gated 24 V, an electronic switch with soft start, fused at 10–15 A. If your pump is 12 V, we'd suggest its 24 V version rather than tapping half the pack. |
+| Contactor coil | 0.25 A | Through the safety chain and latch |
 
-MOSFETs instead of relays here: they're silent, can't wear out, draw nothing when off, and fit the idle mode. GPIO23 (brakes) and GPIO32 (pump) are held "off" while the ESP32 boots.
+On the new board, a pin that floats means "off" (brakes on, pump off). That's the opposite of today's relay module, so Firmware will pick the board in one setting, and a strap on GPIO13 lets the firmware check which board it's on.
 
 ## 7. Low-power idle mode
 
-**The goal:** leave the robot connected to its 24 V pack for weeks to months, like you asked.
+**The goal:** leave the robot connected to its 24 V pack for weeks to months, as you asked.
 
-**Why it drains today:** everything is on all the time. The two MDDS30s have no published idle current; a similar Cytron driver lists up to 100 mA. Plus the ESP32 dev board, the OLED and the relay module. Our guess is 50–200 mA in all (to measure), which empties the pack to 75 % in days to weeks. That's why wheelchairs get unplugged.
+**Why it drains today:** everything is on all the time. The two MDDS30s have no published idle current; a similar Cytron driver lists up to 100 mA. Add the ESP32 dev board, the OLED and the relay module. Our guess is 50–200 mA in all (to measure). At that rate the pack is down to 75 % in about 2–7 days and flat in about 1–4 weeks. That's why wheelchairs get unplugged.
 
 **What the new board does when parked:**
-- The contactor is open, so the MDDS30s are **completely unpowered** (they draw nothing), the brakes are on and the pump is off.
-- The ESP32 is in deep sleep (10 µA). The screen, the tracker and the relay drivers are switched off, and every enable line is pulled to "off" by a resistor, so nothing turns on by accident while it sleeps.
-- One small always-on regulator (TI LMR36520-class: 26 µA with no load, rated 65 V) is all that runs.
-- The pack-voltage divider is switched off too; left across 24 V, it alone would draw more than everything else.
+- The contactor is open, so the MDDS30s are **completely unpowered**, the brakes are on and the pump is off.
+- The ESP32 is in deep sleep (about 10–40 µA for the module). The screen, the tracker and the switches are off. Every enable line is pulled to "off" by a resistor, and no pull-up feeds a powered-down part.
+- One small always-on regulator runs: 24 V straight to 3.3 V, a light-load type (TI LMR36520, 26 µA with no load, rated 65 V).
+- The reverse-polarity guard is a plain transistor circuit drawing a few µA (estimate). The guard chip our parts research first picked draws about 0.4 mA, more than everything else together.
+- The pack-voltage divider is switched off too.
 
-| Idle budget at 24 V (estimates) | Draw | Pack lost per month |
+| Idle at 24 V | Draw | Pack lost per month |
 |---|---|---|
-| Our board, parked | 0.03–0.06 mA | about 0.1 % |
+| New board, parked (target, to measure) | under 0.1 mA | about 0.2 % or less |
 | Lead-acid self-discharge | — | 2–4 % (more when hot) |
-| Today's robot (guess, to measure) | 50–200 mA | most of the pack |
+| Today's robot (guess, to measure) | 50–200 mA | all of it |
 
-The pack is two 12 V U1 batteries, 30–34 Ah (Pride spec sheet). With the board parked, self-discharge sets the limit: about 6–12 months from full to the 75 % recharge line at 20 °C, half that in a hot garage. A charge before storage and every couple of months keeps it healthy.
+The pack is two 12 V U1 batteries, 30–34 Ah (Pride spec sheet). Parked on the new board, self-discharge sets the limit: about 6–12 months from full down to the 75 % recharge line at 20 °C, roughly half that in a hot garage. A charge before storage and every couple of months keeps it healthy. The big diode around the contactor sits across the pack too, so we'll pick a low-leakage type and count it.
 
 **What wakes it:**
-- **The Start button** on the robot (the same one that resets a trip).
-- **Plugging in the charger** (the ESP32 can show "charging" and log the voltage).
+- **The Start button** on the robot (the same one that re-arms after a trip).
+- **Plugging in the charger.** It stays awake while charging, then sleeps.
 - **A timer,** e.g. every few hours, to check the battery and go back to sleep.
 - The Xbox controller **can't** wake it: Bluetooth is off while asleep.
-- The tracker can't report while parked unless you want it to; that costs extra (see questions).
+- The tracker is off while parked, so it can't report position unless you want that (see questions).
 
-**Fully off** stays the main breaker, as today. A "soft off" switch chip (LTC2955, about 1 µA) could replace it later, but it sits right at its voltage limit on this pack, so we'd leave it out of V1.
+**Fully off** stays the main breaker, as today. A "soft off" chip (LTC2955, about 1 µA) could replace it later, but it sits right at its voltage limit on this pack, so we'd leave it out of V1.
 
 ## 8. Pins
 
-Proposed by Firmware's lead, 2026-12-22, **pending your yes through Wags**, with their reviewer's corrections folded in. It assumes the tracker's motor-signal change (Firmware's question Q7, "RMT") is a yes.
+Proposed by Firmware's lead, 2026-12-22, **pending your yes through Wags**, with their reviewer's corrections folded in. It assumes Firmware's tracker question Q7 (send motor commands with the ESP32's RMT pulse unit) is a yes.
 
 | ESP32 pin | Job |
 |---|---|
-| 25, 33 | Front and rear MDDS30 serial, pulled up so they idle "quiet" through reset |
-| 21, 22 | OLED screen |
-| 32 | Sprayer (held off through boot) |
-| 23 | Brakes, the "second relay" (held off through boot) |
+| 25, 33 | Front and rear MDDS30 commands, through a small buffer so a powered-down driver isn't fed |
+| 21, 22 | OLED screen, plus the helper chip (e-stop pressed, latch state, screen power, STM32 reset) |
+| 32 | Sprayer (floats = off) |
+| 23 | Brakes (floats = on): **unconfirmed**, see question 6 |
 | 16, 17, 26, 27 | Tracker modem (data, power key, power switch) |
 | 18, 19 | Tracker GPS |
-| 4 | Heartbeat to the watchdog |
-| 34 | Charger plugged in |
-| 35 | Motor power on (so it can tell a trip) |
+| 4 | Heartbeat to the watchdog (also means "armed") |
+| 34 | Charger plugged in (wakes it) |
+| 35 | Motor power on (tells a trip from a welded contactor) |
 | 36 | Pack voltage |
-| 39 | Start button (wakes it from idle) |
-| 13 | Spare, kept for Firmware |
+| 39 | Start button (wakes it; read slowly, never as a fast interrupt) |
+| 13 | Board-ID strap; otherwise spare, kept for Firmware |
 
-Two board changes are proposed to Firmware and pending their OK: the Start button on 39, and the tracker's power switch made "off" by default so nothing wakes while the ESP32 sleeps.
-
-The README's "GPIO26/27 kept free for brake coils" is stale: the tracker takes 26/27 and the brakes are on 23. Firmware will update its README once you confirm GPIO23 is the brakes.
+- Firmware has agreed the board-side details: the tracker's power switch is "off" by default, Start goes on 39, and wake-up is on 34 and 39.
+- Firmware's README says "GPIO26/27 kept free for brake coils"; that's stale. The tracker takes 26/27. Firmware will update it once you confirm the brakes' pin.
 
 ## 9. What we recommend
 
-1. **Option A now, B as V2.** The stepping-stone board, with the ESP32 in charge and an STM32H745 spot (M7 for a display, M4 for control later) left unfitted on the first boards.
-2. **Hardware safety chain** with a latching contactor, an adjustable watchdog and an e-stop button; brakes and pump fed after the contactor.
-3. **Charge socket wired to the pack with the hardware lockout;** idle mode on the same board.
-4. **Measure the motors on the robot** (clamp meter: cruise, spin, curb) before designing any on-board motor drivers.
-5. **Bench-test the MDDS30's RC-mode 100 ms stop** with the wheels off the ground; if it works, it closes the loose-wire gap for free.
+1. **Option A now, B as V2.** The stepping-stone board, with the ESP32 in charge and an STM32H745 spot (M7 for a display, M4 for control later) left off the first boards.
+2. **A hardware safety chain:** latching contactor, adjustable watchdog, e-stop button; brakes and pump on the latch-gated 24 V.
+3. **The charge socket wired to the pack, with the hardware lockout;** the idle mode on the same board.
+4. **Measure the motors on the robot** (clamp meter: cruise, spin, curb) before sizing the contactor or any on-board drivers.
+5. **Close the loose-signal-wire gap** with one of the three ways in section 4. We'd bench-test RC mode first; a timeout driver is the sure fix.
 
 ## 10. Questions only you can answer
 
 1. **Go with A now, B as V2?** *We recommend yes.*
-2. **How should a trip be reset:** only by a Start button on the robot, or also from the controller? *We recommend the button for V1.*
-3. **E-stop:** button only, or a radio stop as well (FORT or Kar-Tech)? *Button for sure; the radio stop can wait. The board has the plug either way.*
-4. **The sprayer pump:** what model, voltage and amps? *A 24 V pump if you're choosing.*
-5. **A photo of one motor's label** and the chair's serial sticker? It tells us exactly which motor we have.
-6. **The brakes:** is the second relay (GPIO23) for the brake coils, and are they released today by a fuse and a switch? Firmware needs your word before changing its notes.
-7. **The pin table above:** yes? And Firmware's tracker question Q7 (send motor commands with the RMT unit): yes?
-8. **Idle mode:** should the tracker keep reporting while parked (say hourly)? *We recommend off when parked for V1; it can be added later.* And what Ah is printed on your batteries?
-9. **The STM32H7:** is a 2–3.5" SPI colour screen what you mean by "a little display"? Which debug probe do you own (ST-LINK or J-Link), so we fit the right header? *We'd leave the STM32 off the first boards (it's out of stock anyway).*
-10. **Autorouter:** may we download Freerouting 2.6.0 (free, GPL-3.0) from its official GitHub release page? Details are below.
-11. **Your words "To unplug it, which is a massive pain":** we read this as unplugging the battery for storage or charging, which the idle mode and the charge socket now cover. Tell us if you meant something else.
+2. **When it "just kept going", which plug did you pull?** The ESP32's power (V1 catches that) or a driver's signal wire (V1 doesn't, yet)?
+3. **Your words "To unplug it, which is a massive pain":** did you mean that unplugging is how you stop it today (an e-stop problem), or unplugging the battery for storage or charging (now covered by the idle mode and the charge socket)? We didn't want to guess.
+4. **How should a trip be reset:** only with the Start button on the robot, or also from the controller? *We recommend the button for V1.*
+5. **E-stop:** a button only, or a radio stop as well (FORT or Kar-Tech)? *A button for sure; the radio stop can wait. The board has the plug either way.*
+6. **The brakes:** is the second relay (GPIO23) for the brake coils, and are they released today by a fuse and a switch? *We recommend keeping them always released while armed (the bypass jumper) until Firmware writes brake control.*
+7. **The pin table:** yes? And Firmware's tracker question Q7: yes? *We recommend yes to both.*
+8. **The sprayer pump:** what model, voltage and amps? *A 24 V pump if you're choosing.*
+9. **A photo of one motor's label** and the chair's serial sticker? It tells us exactly which motor we have.
+10. **Idle:** should the tracker report while parked (say every few hours, which costs extra battery)? *We recommend off for V1.* What Ah is printed on your batteries? Do you want to leave the charger plugged in for long spells? *Pride says unplug after charging; the lockout makes leaving it in safe to drive, but we haven't checked long-term float on these chargers.*
+11. **The STM32H7:** is a 2–3.5" colour screen what you mean by "a little display"? Which debug probe do you own (ST-LINK or J-Link)? *We'd fit the standard 10-pin debug header, which both use, and leave the STM32 off the first boards.*
+12. **The autorouter download:** may we download the files in section 11? *We recommend yes to file 1, and to files 2 and 3 only if file 1 turns out to need Java.*
 
-## 11. The autorouter download (for question 10)
+## 11. The autorouter download (for question 12)
 
-- **What:** Freerouting v2.6.0, released 2026-11-25, licence GPL-3.0. Official page: https://github.com/freerouting/freerouting/releases/tag/v2.6.0
-- **Simplest file for this Mac (Apple silicon):** `freerouting-cli-2.6.0-macos-arm64.tar.gz`, 22,967,212 bytes (~23 MB). We haven't yet confirmed it carries its own Java; if not, see the next line.
-- **Or:** `freerouting-2.6.0.jar`, 66,225,929 bytes (~66 MB), sha256 `a2929fe3…7785729`. It needs **Java 25** (the Java 17 we have is too old), so that's a second download: a Temurin 25 JRE from adoptium.net.
-- It would live in a git-ignored `tools/` folder in the RobotBoard repo, never committed. We'd check the published checksum before running it.
-- **Today's toolchain test:** the KiCad link, a headless board build, the autoroute round trip, the DRC check and the preview all work. The old Freerouting 1.4 needs to open a window and is slow and error-prone on real boards; 2.6.0 runs with no window.
+Today's toolchain test proved the KiCad link, a headless board build, the autoroute round trip, the DRC check and the preview. But the old Freerouting 1.4 we have **opened a window on your Mac** to route, and it's slow and error-prone on real boards. Version 2.6.0 runs without a window.
+
+All from official GitHub release pages, never committed to the repo (they'd sit in a git-ignored `tools/` folder), and each checked against its published SHA-256 before running:
+
+1. **Freerouting 2.6.0, command-line build for Apple silicon.** `freerouting-cli-2.6.0-macos-arm64.tar.gz`, 22,967,212 bytes (~23 MB), GPL-3.0, released 2026-11-25. https://github.com/freerouting/freerouting/releases/download/v2.6.0/freerouting-cli-2.6.0-macos-arm64.tar.gz (SHA-256 `3ddca951…7a645ff5e`). It may carry its own Java; not yet confirmed.
+2. **Only if 1 needs Java: Freerouting 2.6.0 jar.** `freerouting-2.6.0.jar`, 66,225,929 bytes (~66 MB), GPL-3.0. https://github.com/freerouting/freerouting/releases/download/v2.6.0/freerouting-2.6.0.jar (SHA-256 `a2929fe3…7785729`).
+3. **With 2: Java 25 runtime (Eclipse Temurin JRE 25.0.5.1+2, Apple silicon).** `OpenJDK25U-jre_aarch64_mac_hotspot_25.0.5.1_2.tar.gz`, 56,303,568 bytes (~56 MB), GPLv2 with Classpath Exception. https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_aarch64_mac_hotspot_25.0.5.1_2.tar.gz (SHA-256 `70adbb3c…bd270c5`). The Java 17 we have is too old for the jar. This is the unpacked archive, not the system installer, so it changes nothing system-wide.
 
 ## What's checked and what isn't
 
-- **Checked from sources:** the stock 40 A controller; the MDDS30's limits and its RC-mode timeout wording (from its manual); the driver, contactor, e-stop, connector and regulator ratings named above (from their datasheets); the Freerouting release details.
-- **Estimates:** every motor current; board and frame costs; design time; the idle budget.
-- **Not yet measured:** motor currents, brake coil current, the pump, the charger's XLR pinout, our MDDS30 revision's RC behaviour.
-- **Not checked live:** most prices and stock (the shops block automated reading); check them before any order.
-- This report was read by a separate checker before it reached you.
+- **Checked from sources:** the stock 40 A controller rating (not whether it's per motor); the MDDS30's limits and its RC-mode timeout wording (its manual); the driver, contactor, e-stop, watchdog, connector and regulator ratings named above (their datasheets); the STM32H745 facts and stock on 2026-12-22; the Freerouting and Java file details.
+- **Estimates:** every motor current; costs; design time; the idle budget (a target until measured); the contactor's sufficiency.
+- **Not yet measured:** motor currents, brake coils, the pump, the charger pinout, our MDDS30 revision's RC behaviour, today's idle draw.
+- **Not checked live:** most prices and stock (shops block automated reading). Check before any order.
+- A separate checker read this report before it reached you, and its findings are fixed.

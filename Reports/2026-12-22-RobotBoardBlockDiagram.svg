@@ -56,9 +56,9 @@
   <rect x="40" y="285" width="260" height="105" rx="8" class="pwr"/>
   <text x="170" y="309" text-anchor="middle" class="h">Always-on supply</text>
   <text x="170" y="330" text-anchor="middle" class="s">fuse, reverse-polarity guard,</text>
-  <text x="170" y="347" text-anchor="middle" class="s">surge clamp; 24 V → 5 V → 3.3 V</text>
+  <text x="170" y="347" text-anchor="middle" class="s">surge clamp; 24 V → 3.3 V</text>
   <text x="170" y="364" text-anchor="middle" class="s">on while charging; USB can't back-feed</text>
-  <text x="170" y="381" text-anchor="middle" class="s">parked: about 0.05 mA in all</text>
+  <text x="170" y="381" text-anchor="middle" class="s">parked: under 0.1 mA (target)</text>
   <line x1="170" y1="390" x2="170" y2="416" class="p" marker-end="url(#pw)"/>
 
   <rect x="40" y="420" width="260" height="215" rx="8" class="brain"/>
@@ -68,8 +68,8 @@
   <text x="170" y="502" text-anchor="middle" class="s">controller carry over</text>
   <text x="170" y="525" text-anchor="middle" class="s">USB-C for flashing and logs</text>
   <text x="170" y="542" text-anchor="middle" class="s">OLED header (today's screen)</text>
-  <text x="170" y="565" text-anchor="middle" class="s">sends: motor commands, relays,</text>
-  <text x="170" y="582" text-anchor="middle" class="s">heartbeat, "armed"</text>
+  <text x="170" y="565" text-anchor="middle" class="s">sends: motor commands, switch</text>
+  <text x="170" y="582" text-anchor="middle" class="s">signals, heartbeat (= armed)</text>
   <text x="170" y="608" text-anchor="middle" class="i">deep sleep when parked</text>
 
   <rect x="40" y="660" width="260" height="70" rx="8" class="box"/>
@@ -102,13 +102,11 @@
   <text x="467" y="492" text-anchor="middle" class="s">Motor power is allowed only if ALL:</text>
   <text x="467" y="515" text-anchor="middle" class="s">1. e-stop button not pressed</text>
   <text x="467" y="535" text-anchor="middle" class="s">2. radio kill link OK (optional)</text>
-  <text x="467" y="555" text-anchor="middle" class="s">3. watchdog happy</text>
-  <text x="467" y="575" text-anchor="middle" class="s">4. charger NOT plugged in</text>
-  <text x="467" y="595" text-anchor="middle" class="s">5. ESP32 says "armed"</text>
+  <text x="467" y="555" text-anchor="middle" class="s">3. watchdog sees the heartbeat</text>
+  <text x="467" y="595" text-anchor="middle" class="s">4. charger NOT plugged in</text>
+  <text x="467" y="575" text-anchor="middle" class="s">   (no heartbeat = disarmed)</text>
   <text x="467" y="620" text-anchor="middle" class="i">hardware; any trip LATCHES</text>
   <text x="467" y="637" text-anchor="middle" class="i">until the Start button</text>
-  <path d="M300,585 L336,585" class="S" marker-end="url(#sg)"/>
-  <text x="304" y="578" class="s">arm</text>
 
   <rect x="340" y="670" width="255" height="70" rx="8" class="safe"/>
   <text x="467" y="696" text-anchor="middle" class="h">Contactor coil driver</text>
@@ -121,23 +119,23 @@
   <text x="747" y="310" text-anchor="middle" class="h">Motor command ports</text>
   <text x="747" y="333" text-anchor="middle" class="s">V1: two locking ports, one</text>
   <text x="747" y="350" text-anchor="middle" class="s">per MDDS30 driver (serial as</text>
-  <text x="747" y="367" text-anchor="middle" class="s">today, or RC pulses, where the</text>
-  <text x="747" y="384" text-anchor="middle" class="s">driver itself stops after</text>
-  <text x="747" y="401" text-anchor="middle" class="s">100 ms without a signal)</text>
+  <text x="747" y="367" text-anchor="middle" class="s">today; RC mode only from the</text>
+  <text x="747" y="384" text-anchor="middle" class="s">STM32, after a bench test)</text>
+  <text x="747" y="401" text-anchor="middle" class="s">buffered: no back-feed</text>
   <text x="747" y="428" text-anchor="middle" class="s">Spare: a port for a future</text>
   <text x="747" y="445" text-anchor="middle" class="s">4-channel power stage (V2)</text>
 
   <rect x="635" y="500" width="225" height="125" rx="8" class="box"/>
-  <text x="747" y="525" text-anchor="middle" class="h">Relays</text>
+  <text x="747" y="525" text-anchor="middle" class="h">Switches (electronic)</text>
   <text x="747" y="548" text-anchor="middle" class="s">Brake release: powers the 4</text>
-  <text x="747" y="565" text-anchor="middle" class="s">brake coils; off = brakes on</text>
-  <text x="747" y="588" text-anchor="middle" class="s">Sprayer pump</text>
+  <text x="747" y="565" text-anchor="middle" class="s">brake coils; off = brakes on;</text>
+  <text x="747" y="588" text-anchor="middle" class="s">bypass jumper as today. Pump.</text>
   <text x="747" y="611" text-anchor="middle" class="s">both switched by the ESP32</text>
 
   <rect x="690" y="660" width="170" height="80" rx="8" class="pwr"/>
-  <text x="775" y="685" text-anchor="middle" class="h">Switched power</text>
-  <text x="775" y="705" text-anchor="middle" class="s">from after the</text>
-  <text x="775" y="722" text-anchor="middle" class="s">contactor, fused</text>
+  <text x="775" y="685" text-anchor="middle" class="h">Latch-gated 24 V</text>
+  <text x="775" y="705" text-anchor="middle" class="s">on only while armed;</text>
+  <text x="775" y="722" text-anchor="middle" class="s">feeds brakes + pump</text>
   <line x1="775" y1="660" x2="775" y2="629" class="p" marker-end="url(#pw)"/>
 
 
@@ -153,7 +151,6 @@
   <!-- lines leaving the board -->
   <path d="M635,460 L618,460 L618,880 L560,880 L560,931" class="S" marker-end="url(#sg)"/>
   <path d="M467,740 L467,905 L700,905 L700,931" class="F" marker-end="url(#sf)"/>
-  <line x1="800" y1="935" x2="800" y2="744" class="p" marker-end="url(#pw)"/>
   <path d="M155,935 L155,912 L322,912 L322,615 L336,615" class="F" marker-end="url(#sf)"/>
   <text x="166" y="904" class="s">stop loop</text>
 
@@ -175,11 +172,12 @@
   <rect x="630" y="935" width="240" height="110" rx="8" class="safe"/>
   <text x="750" y="961" text-anchor="middle" class="h">Main contactor (frame)</text>
   <text x="750" y="983" text-anchor="middle" class="s">normally open, 24 V coil,</text>
-  <text x="750" y="1001" text-anchor="middle" class="s">100 A+; precharge resistor;</text>
-  <text x="750" y="1019" text-anchor="middle" class="s">diode lets braking current</text>
+  <text x="750" y="1001" text-anchor="middle" class="s">100 A+ (size after measuring);</text>
+  <text x="750" y="1019" text-anchor="middle" class="s">diode lets generated current</text>
   <text x="750" y="1037" text-anchor="middle" class="s">return to the pack when open</text>
   <line x1="630" y1="990" x2="594" y2="990" class="P" marker-end="url(#pw)"/>
 
+  <text x="636" y="1062" class="s" style="font-size:11px">motor-power sense → ESP32 pin 35</text>
   <!-- bottom row 2 -->
   <rect x="30" y="1075" width="250" height="90" rx="8" class="off"/>
   <text x="155" y="1101" text-anchor="middle" class="h">Tracker (later)</text>
@@ -194,14 +192,14 @@
 
   <rect x="630" y="1075" width="240" height="90" rx="8" class="off"/>
   <text x="750" y="1101" text-anchor="middle" class="h">Sprayer pump + tank</text>
-  <text x="750" y="1123" text-anchor="middle" class="s">from the sprayer relay;</text>
-  <text x="750" y="1141" text-anchor="middle" class="s">voltage and amps: ask the Owner</text>
+  <text x="750" y="1123" text-anchor="middle" class="s">from the sprayer switch;</text>
+  <text x="750" y="1141" text-anchor="middle" class="s">voltage and amps: to ask</text>
 
   <!-- notes -->
-  <text x="30" y="1198" class="s">• Heavy motor current does not cross this board in V1: pack → breaker → contactor → drivers, as today.</text>
+  <text x="30" y="1198" class="s">• Heavy motor current does not cross this board in V1: pack → breaker → contactor → drivers. Start: precharge, then contactor.</text>
   <text x="30" y="1218" class="s">• Charging: the charger feeds the pack directly, so it works with the contactor open and the brain on.</text>
   <text x="30" y="1238" class="s">  Its plug pulls the "charger present" pin, which opens the safety chain: no driving while plugged in.</text>
-  <text x="30" y="1258" class="s">• Any trip (e-stop, watchdog, charger, disarm) cuts the drivers, the brake coils and the pump: brakes engage.</text>
+  <text x="30" y="1258" class="s">• Any trip (e-stop, watchdog, charger) latches off: drivers, brakes and pump lose power at once; brakes grab.</text>
   <text x="30" y="1278" class="s">• Parked (idle): contactor open, drivers unpowered, ESP32 asleep; wakes on Start, charger or a timer.</text>
 
   <!-- legend -->
