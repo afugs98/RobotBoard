@@ -63,3 +63,26 @@ To finish the autoroute step, the Owner needs to pick one of these:
 3. **Skip autorouting** and route by script (pcbnew `PCB_TRACK`) or by hand in KiCad.
 
 After that, rerun step 3, then step 4 on `ToolchainTest-routed.kicad_pcb`. This time, also compare the track count before and after, and expect 0 unconnected items.
+
+## Update, 2026-12-22 11:31: the round trip works with the window allowed (option B)
+
+Wags relayed the Owner's choice: let Freerouting 1.4 open its window for now. The full round trip then worked:
+
+| Step | Result |
+|---|---|
+| Freerouting 1.4, window allowed, `-mp 5` | Routed and saved the `.ses` in about 2 s, then exited on its own (exit 0). No manual exit step needed with `-do`. |
+| SES import (`import_route.py`, bundled pcbnew) | `ImportSpecctraSES` True; tracks 0 → 4; saved as `ToolchainTest-routed.kicad_pcb` (input kept). |
+| DRC on the routed board | 0 violations, 0 unconnected. `Exports/ToolchainTest-2026-12-22-routed-drc.rpt` |
+| Preview | `Exports/ToolchainTest-2026-12-22-routed-top.png` (render) and `-routed-top.svg`. |
+
+Command (run from any scratch folder; Java and the jar are run in place from Codex's read-only tools folder, nothing copied):
+
+```sh
+T=~/Cesrobo/KiCAD+Codex_Testing/PCB_Testing/First_Test_Revision_1/tools
+"$T/jdk-17.0.20.1+1-jre/Contents/Home/bin/java" -jar "$T/freerouting-executable.jar" \
+  -de ToolchainTest.dsn -do ToolchainTest.ses -mp 5
+```
+
+Notes:
+- Freerouting 1.4's only routing option is `-mp` (max passes); its other options are `-de -di -do -dr -l -s -test -w`. The optimizer can't be switched off, so a big board can sit at "Generating snapshot" for minutes (Codex's FirstTest took about 5 minutes) before it saves. Cap runs with a timeout.
+- Option A (Freerouting 2.x, true no-window mode) is a download and is in the stage 1 report's questions for the Owner.
