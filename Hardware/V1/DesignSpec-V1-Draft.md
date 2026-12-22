@@ -175,7 +175,7 @@ The checker confirmed that Draft1's blockers B1–B3 are fixed, and found no new
 2. **Senses must read correctly down to a near-empty pack (N2).**
    - K1_SENSE (R711/R712) and SW24_SENSE (R910/R911): change to about 100 k / 18 k, so each gives at least about 3.0 V at a 20 V pack. Check the worst case at 29.4 V into the clamp; it only flows while armed.
    - Feed U901's AND input from a Schmitt-buffered SW24_SENSE, not the slow divider node.
-   - Check every input on these nets against its own threshold (TCA9534 VIH, LVC VT+, U901 VIH) at 20 V and at 29.4 V, and list the results in the README.
+   - Check every input on these nets against its own threshold (TCA9534 VIH, LVC VT+, U901 VIH) at 16 V, 20 V and 29.4 V, and list the results in the README. They must read correctly down to about 16 V with resistor tolerance: the pack can sag to about 19–20 V in a stall burst (estimate, unmeasured), and a false "off" there stops the robot.
 3. **The ESTOP_SENSE pull-up must win against the zener's leakage (N3).**
    - R714: change 1 M to about 220 k.
    - Use a zener whose reverse leakage at 3.3 V is specified (or a 5.1 V part with a known IR), and check its Vz maximum against the TCA9534 P-pin absolute maximum.
@@ -198,7 +198,10 @@ The checker confirmed that Draft1's blockers B1–B3 are fixed, and found no new
 7. U305 input CH_TXD_R: 100 k to GND, so it doesn't float without USB.
 8. LM74700: check the CATHODE's negative rating against SW_24V's swing of about −1.5 V when Q710 opens. Add a clamp if needed. Confirm VCAP goes to ANODE.
 9. `safety_diagram.py`: make it check each arrow it draws against the netlist and fail if one doesn't exist, so the diagram can't drift from the circuit.
+11. GPIO3 (U0RXD): add an external pull-up (about 100 k) to always-on 3V3 on the ESP32 side of U305, so it stays defined in every state, deep sleep included (Firmware's request: GPIO3 isn't an RTC pin). It draws nothing while U305's output is high-Z.
 10. Tracker UART level (1.8, 2.8 or 3.3 V): stays an open item until the module is picked. Note that the buffers' supply sets it.
+
+**Kept from Draft2 (restated at Firmware's request):** SW_24V comes on more than 1.2 s after CHAIN_K at worst case, and its delay resets fully whenever CHAIN_K drops (6e). State the drive timing after Start (Start → SW_24V on) min/typ/max in the README.
 
 **When done:**
 - Keep everything else.
