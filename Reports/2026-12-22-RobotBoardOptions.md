@@ -66,6 +66,7 @@ Your plan, as we understood it: the ESP32 is the main controller for now; the bo
 - At reset both chips' pins float. Pull-ups keep the MDDS30 lines quiet, and the watchdog stays tripped until the chosen chip's firmware is running, so neither chip can glitch a motor at boot.
 - The hardware safety chain is the same in both modes.
 - The STM32 block gets its own 3.3 V supply (it can draw about 0.4 A), left off along with it.
+- Fitting the STM32, or any firmware that uses it, needs your yes first. Firmware's notes record your 2026-12-21 word to build for the ESP32 and not design around the STM32; your 2026-12-22 go added the unfitted spot, which costs no parts if it stays empty, only some board space and design time.
 - Mode B is new STM32 firmware (weeks, not days) and a change to Firmware's code. It's Firmware's and your call when.
 
 ## 4. The safety design
