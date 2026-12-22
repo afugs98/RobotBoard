@@ -136,6 +136,10 @@ Fix all of these in Draft2. References are to Draft1 designators. Where a value 
 **Added after Firmware's review of these changes**
 6a. **Every sense into the TCA9534 (P1 stop loop, P2 K1 contact, P6 SW_24V, P7 K1 coil) and the TCA9534 itself run from the always-on 3V3, never from 3V3_PERIPH**, so an expander or PERIPH reset can't make them read "off" (a false trip) or float.
 
+6b. **P7 opto sizing (Firmware):** size the LED resistor so P7 still reads "coil on" at the pack's lowest working voltage (about 20 V) with the opto's worst-case CTR and the P7 pull-up. If K1's flyback ever gets a zener or TVS for faster release, put a diode across the LED (its reverse rating is only a few volts).
+6c. **SW_24V drop-out time:** SW_24V must turn off within a few ms (target under 10 ms) of CHAIN_K dropping, whatever MOTOR_BUS is doing (the bus comparator only gates turn-on). State the expected figure in the README; Firmware uses it for "P6 on while P7 off" faults.
+6d. **Watchdog timeout tolerance:** state the '123 timeout's expected spread over temperature (resistor, capacitor dielectric, the chip's K factor) in the README for each jumper setting; Firmware sizes its self-test deadline from it (1.5 s until then). Prefer C0G for the timing cap.
+
 **Nits**
 12. **Start pulse:** shorten the one-shot to about 50 ms (K1 pulls in in about 10 ms). That shrinks the window in which a fault that clears during the pulse still arms.
 13. **LED resistors R732/R733:** size for at least 0.1 W at 29.4 V (0805 or larger), or raise the value.
