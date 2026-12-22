@@ -16,7 +16,8 @@ X7R = (0.75, 1.0, 1.10)          # X7R: tolerance + temperature + DC bias togeth
 C0G = (0.95, 1.0, 1.05)
 RES = (0.985, 1.0, 1.015)        # 1 % plus 100 ppm/K over -20..+70 C
 CMP_VOS = 0.010                  # TLV7031 offset: SRC 8 mV max at 25 C; +2 mV for temperature (est)
-I_BAS416 = 0.1e-6                # BAS416 reverse leakage at ~3 V, hot (est)
+I_BAS416 = 0.1e-6                # BAS416 reverse leakage at ~3 V, hot (est): charges the timers (shortens)
+I_FET_RST = 0.1e-6               # Draft5 reset FET off-state leakage at <= 2 V Vds, hot (est): discharges (lengthens)
 # leakage into a Schmitt RC node, A (+ = charges it faster). "real" = what a part does; "dsmax" = every
 # datasheet maximum at once (LVC II +-5 uA, hot BAS416, hot FET IDSS 0.1 uA). Only the SW RC still has an LVC input.
 LEAK = {"real": (-0.1e-6, 0.1e-6), "dsmax": (-5.1e-6, 5.0e-6 + I_BAS416)}
@@ -52,13 +53,16 @@ def oneshot(R, C, cap_tol):
     return tuple(out)
 
 
-def ratio_timer(R, C, k, leak):
+def ratio_timer(R, C, k, leak, leak_dis=None):
     """RC from K_BUF read by a comparator against k x K_BUF: t = RC ln(1/(1-k)). Ratio, so K_BUF cancels;
-    leakage (+ charges) and comparator offset move it."""
+    leakage (+ charges, for the min; leak_dis discharges, for the max) and comparator offset move it.
+    The Draft5 10 nF tap filters settle in < 50 ms, long before any crossing (>= 0.6 s): no effect here."""
+    if leak_dis is None:
+        leak_dis = I_FET_RST
     out = []
     for i, sgn in ((0, +1), (1, 0), (2, -1)):
         v = V33[0]                                   # lowest K_BUF makes leakage and offset count most
-        vinf = v + (leak if sgn > 0 else 0.0) * R
+        vinf = v + (leak if sgn > 0 else (-leak_dis if sgn < 0 else 0.0)) * R
         vth = k * v - sgn * CMP_VOS if sgn else k * V33[1]
         if sgn == 0:
             vinf, v = V33[1], V33[1]
@@ -70,7 +74,7 @@ def ratio_timer(R, C, k, leak):
 R_DB, C_DB = 10e3, 2.2e-6          # Start debounce (R703/C701)
 K1_OPERATE = (0.003, 0.006, 0.010)  # G5V-2 operate time, s (estimate)
 R_PW, C_PW = 1e6, 2e-6             # PRE_WIN timer R736 / C710 + C719 (C0G), from K_BUF (Draft4: no longer a '123)
-PW_A, PW_B = 1.00e6, 1.58e6        # PW_TAP divider
+PW_A, PW_B = 1.00e6, 1.65e6        # PW_TAP divider
 K_PW = PW_B / (PW_A + PW_B)
 R_WDT, C_WDT = 165e3, 3e-6         # U601 (3 x 1 uF C0G)
 R_WDT_JP = {"open": R_WDT, "1-2 (default)": R_WDT / 2, "2-3": 1 / (1 / R_WDT + 1 / 71.5e3)}
@@ -114,13 +118,41 @@ def timing():
     v = 29.4 - 2 * 0.9
     p = v * v / 47.0
     print("  R_PRE: %.1f W peak into a dead bus; %.0f J over the longest window (%.2f s)" % (p, p * pw[2], pw[2]))
-    # fast re-arm: the diode resets leave ~0.4 V on each timer, then it decays through the 1M (tau 2 s)
-    print("-- Fast re-arm (timer starts at the reset diode's ~0.4 V residual x e^(-t/2 s)), typical values:")
-    for gap in (0.3, 1.0, 3.0):
-        x = 0.4 * pow(2.718281828, -gap / 2.0) / V33[1]
-        f = lambda k: 2.0 * log((1 - x) / (1 - k))
-        print("  re-arm %.1f s after a trip: contactor %.2f s, PD_OK %.2f s, PRE_WIN %.2f s (nominal %.2f / %.2f / %.2f)"
-              % (gap, f(K_CON), f(K_PD), f(K_PW), cd[1], pd[1], pw[1]))
+    print("  sensitivity: reset FET leakage 1 uA instead of %.1f uA -> PRE_WIN max %.2f s, PD_OK max %.2f s"
+          % (I_FET_RST * 1e6, ratio_timer(R_PW, C_PW, K_PW, I_BAS416, 1e-6)[2],
+             ratio_timer(R_TMR, C_TMR, K_PD, I_BAS416, 1e-6)[2]))
+    arming()
+
+
+def arming(c_tap=10e-9, dt=5e-6, t_end=0.05):
+    """Draft5: the first ms after K_BUF rises. Taps (10 nF each) rise with tau ~6-8 ms; the timers rise with
+    tau 2 s. A comparator is defined once its tap exceeds its timer node by the offset. Compares a timer that
+    starts at 0 V (reset FETs, Draft5) with one left at 0.4 V by the reset diode alone (Draft4, fast re-arm)."""
+    print("\n== Arming: time until each tap leads its timer by %.0f mV (10 nF tap filters, K_BUF 3.2 V)" % (CMP_VOS * 1e3))
+    v = V33[0]
+    for v0, label in ((0.0, "timers at 0 V (Draft5 reset FETs)"), (0.4, "timers left at 0.4 V (diode reset only)")):
+        hi = lo = pt = 0.0
+        t, done = 0.0, {}
+        while t < t_end and len(done) < 3:
+            # TMR chain: K_BUF - A - HI - B - LO - C - GND, 10 nF on HI and LO; PW: K_BUF - A - PT - B - GND
+            i_a = (v - hi) / TMR_A
+            i_b = (hi - lo) / TMR_B
+            i_c = lo / TMR_C
+            hi += (i_a - i_b) * dt / c_tap
+            lo += (i_b - i_c) * dt / c_tap
+            pt += ((v - pt) / PW_A - pt / PW_B) * dt / c_tap
+            t += dt
+            rc_t = v0 + (v - v0) * (1 - pow(2.718281828, -t / (R_TMR * C_TMR)))
+            rc_p = v0 + (v - v0) * (1 - pow(2.718281828, -t / (R_PW * C_PW)))
+            for name, tap, node in (("TMR_LO (contactor)", lo, rc_t), ("TMR_HI (PD_OK)", hi, rc_t),
+                                    ("PW_TAP (PRE_WIN)", pt, rc_p)):
+                if name not in done and tap > node + CMP_VOS:
+                    done[name] = t
+        print("  " + label + ": " + ", ".join("%s %.2f ms" % (n, done.get(n, t_end) * 1e3) for n in
+                                               ("TMR_LO (contactor)", "TMR_HI (PD_OK)", "PW_TAP (PRE_WIN)")))
+    print("  U706 is fed through R763 10k x C711 100 nF (tau 1 ms): it reaches its 1.6 V minimum supply ~0.7 ms after "
+          "K_BUF rises")
+    print("  -> with the reset FETs, PD_OK is defined low before U706 can make a PW_END edge")
     print("\n== '123 one-shots (K %.2f-%.2f, +-%.2f uA Rext/Cext leakage, C0G or X7R)" % (K123[0], K123[2], I_RC123 * 1e6))
     for jp, r in R_WDT_JP.items():
         print("  U601 watchdog, JP %-13s Rt %5.1fk: %s" % (jp, r / 1e3, fmt(oneshot(r, C_WDT, C0G))))
@@ -147,10 +179,11 @@ def thresholds():
     i_clamp = (29.4 - 3.55) / rt - 3.55 / rb
     print("  clamp current into 3V3 at 29.4 V (armed only): %.0f uA per divider" % (i_clamp * 1e6))
     # P7 opto
-    print("\n== P7 opto (R_OPT 10k 1 %, LED Vf 1.4 V max, CTR 10 % worst, pull-up 100k, need < 0.4 V)")
+    print("\n== P7 opto U709 and (Draft5) U_K1_ON: LEDs in series, R_OPT 10k 1 %, LED Vf 1.4 V max each, "
+          "CTR 10 % worst, pull-up 100k, need < 0.4 V")
     for pack in (16.0, 20.0, 29.4):
         vcoil = pack - DROP_TO_CHAINK - 0.2
-        i_led = (vcoil - 1.4) / (10e3 * 1.01)
+        i_led = (vcoil - 2 * 1.4) / (10e3 * 1.01)
         i_need = (V33[2] - 0.4) / (100e3 * 0.99)
         print("  pack %4.1f V: LED %.2f mA -> CE >= %.0f uA vs %.0f uA needed (x%.1f); R_OPT %.0f mW"
               % (pack, i_led * 1e3, i_led * 0.1e6, i_need * 1e6, i_led * 0.1 / i_need, (pack - 1.2) ** 2 / 10e3 * 1e3))
