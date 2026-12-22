@@ -124,11 +124,12 @@ def timing():
     arming()
 
 
-def arming(c_tap=10e-9, dt=5e-6, t_end=0.05):
+def arming(c_tap=10e-9, c_lo=1e-9, dt=2e-6, t_end=0.05):
     """Draft5: the first ms after K_BUF rises. Taps (10 nF each) rise with tau ~6-8 ms; the timers rise with
     tau 2 s. A comparator is defined once its tap exceeds its timer node by the offset. Compares a timer that
     starts at 0 V (reset FETs, Draft5) with one left at 0.4 V by the reset diode alone (Draft4, fast re-arm)."""
-    print("\n== Arming: time until each tap leads its timer by %.0f mV (10 nF tap filters, K_BUF 3.2 V)" % (CMP_VOS * 1e3))
+    print("\n== Arming: time until each tap leads its timer by %.0f mV (10 nF on TMR_HI and PW_TAP, %.0f nF on TMR_LO "
+          "(Draft6), K_BUF 3.2 V)" % (CMP_VOS * 1e3, c_lo * 1e9))
     v = V33[0]
     for v0, label in ((0.0, "timers at 0 V (Draft5 reset FETs)"), (0.4, "timers left at 0.4 V (diode reset only)")):
         hi = lo = pt = 0.0
@@ -139,7 +140,7 @@ def arming(c_tap=10e-9, dt=5e-6, t_end=0.05):
             i_b = (hi - lo) / TMR_B
             i_c = lo / TMR_C
             hi += (i_a - i_b) * dt / c_tap
-            lo += (i_b - i_c) * dt / c_tap
+            lo += (i_b - i_c) * dt / c_lo
             pt += ((v - pt) / PW_A - pt / PW_B) * dt / c_tap
             t += dt
             rc_t = v0 + (v - v0) * (1 - pow(2.718281828, -t / (R_TMR * C_TMR)))

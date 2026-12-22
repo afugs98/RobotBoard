@@ -22,7 +22,7 @@ if len(sys.argv) != 3:
     sys.exit(__doc__)
 
 ROLE = {p["role"]: p["ref"] for p in design.PARTS if p.get("role")}
-REV = "Draft5"
+REV = "Draft6"
 # timing text (min-max or min/typ/max), from Scripts/design_calcs.py
 T_CON = "0.63-0.79 s"
 T_PD = "1.25 s"
@@ -161,11 +161,13 @@ wire([(610, 355), (640, 355)], "START_GATE", ["U_AND", "Q_START_DRV"], L, 2, arr
 wire([(810, 345), (828, 345), (828, 108), (814, 108)], "QST_G", ["Q_START"], L, 1.5, dash="4,3", arrow=True)
 
 # ---------------------------------------------------------------- contactor timing + 12 V gate drive
-box(20, 450, 190, 70, "K_BUF = " + r("U_KBUF_AND") + " AND", [r("U_SCHMITT") + "A(K1_SENSE): CHAIN_K live",
-                                                                  "AND K1_ON: K1 coil on"], fill="#e8f0ff", bold=True)
-wire([(880, 140), (860, 140), (860, 415), (60, 415), (60, 450)], "K1_ON", ["U_K1ON_INV", "U_KBUF_AND"], L,
+box(20, 450, 190, 82, "K_BUF = " + r("U_KBUF_AND") + " AND", [r("U_SCHMITT") + "A(K1_SENSE): CHAIN_K live",
+                                                                  "AND K1_ON: K1 coil on",
+                                                                  "AND ARMED_L (" + r("U_ARM") + ": Start-set)"],
+    fill="#e8f0ff", bold=True)
+wire([(880, 140), (860, 140), (860, 415), (60, 415), (60, 450)], "K1_ON", ["U_K1ON_INV", "U_KBUF_AND", "U_ARM"], L,
      1.5, dash="4,3", arrow=True)
-label(250, 409, "K1_ON (" + r("U_K1_ON") + " -> " + r("U_K1ON_INV") + "), Draft5: pole-B weld can't arm", 11, L)
+label(250, 409, "K1_ON (" + r("U_K1_ON") + " -> " + r("U_K1ON_INV") + "); ARMED_L set by START_GATE, cleared by K1_ON low", 11, L)
 wire([(1450, 270), (1450, 300), (1600, 300), (1600, 430), (115, 430), (115, 450)], "K1_SENSE",
      ["R_K1S_TOP", "U_SCHMITT"], L, 2, arrow=True)
 label(1200, 425, "K1_SENSE", 12, L)
