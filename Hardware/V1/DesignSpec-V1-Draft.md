@@ -142,6 +142,8 @@ Fix all of these in Draft2. References are to Draft1 designators. Where a value 
 
 6e. **SW_24V turn-on delay, minimum:** at worst-case tolerance the delay from CHAIN_K to SW_24V must stay above 1.2 s. That covers Firmware's self-latch fault window: one 200 ms poll + the 500 ms watchdog setting at +30% (650 ms) + K1's release (~20 ms) + margin. A K1 that arms without a Start press is then dropped before the brakes ever release. The delay must reset fully whenever CHAIN_K drops (an e-stop press, a trip), so every re-arm, including one after an e-stop is released, waits the full delay again. State the delay's min/typ/max in the README. (The watchdog is retriggered by rising HEARTBEAT edges only: '123 B input, A tied low.)
 
+6f. **Heartbeat AC coupling (Firmware):** C_HB_AC 100 nF -> **10 nF** (tau with the 100 k = 1 ms, against Firmware's 10 ms half-period), so each rising edge starts from 0 V and reaches the full 3.3 V at the '123's B input. Keep the 1 k series resistor into B (limits the about -3.3 V undershoot on each falling edge to about 3 mA through the input clamp; check against the datasheet's input clamp-current rating). Confirm from the SN74LVC1G123 datasheet that the B input has Schmitt-trigger action (the coupled edge decays slowly through the threshold), and state it in the README. A stuck-high or stuck-low pin must still give no retrigger.
+
 **Nits**
 12. **Start pulse:** shorten the one-shot to about 50 ms (K1 pulls in in about 10 ms). That shrinks the window in which a fault that clears during the pulse still arms.
 13. **LED resistors R732/R733:** size for at least 0.1 W at 29.4 V (0805 or larger), or raise the value.
