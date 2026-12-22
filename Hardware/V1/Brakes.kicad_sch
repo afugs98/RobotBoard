@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-22")
-		(rev "Draft3")
+		(rev "Draft4")
 		(company "ElectricalTeam")
 		(comment 1 "9. Brake coil switches")
 		(comment 2 "Pins: Firmware's proposal, pending the Owner. GPIO23 brakes UNCONFIRMED.")
@@ -8405,7 +8405,7 @@
 	)
 	(symbol
 		(lib_id "Transistor_FET:BSS84")
-		(at 397.51 185.42 0)
+		(at 397.51 184.15 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -8413,7 +8413,7 @@
 		(dnp no)
 		(uuid "6ffd1a67-2c61-571a-9481-f716c6760379")
 		(property "Reference" "Q906"
-			(at 383.54 160.6 0)
+			(at 383.54 161.33 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8422,7 +8422,7 @@
 			)
 		)
 		(property "Value" "BSS84"
-			(at 383.54 163 0)
+			(at 383.54 163.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8431,7 +8431,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 383.54 165.2 0)
+			(at 383.54 165.93 0)
 			(hide yes)
 			(effects
 				(font
@@ -8441,7 +8441,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 383.54 165.2 0)
+			(at 383.54 165.93 0)
 			(hide yes)
 			(effects
 				(font
@@ -8450,7 +8450,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 383.54 165.2 0)
+			(at 383.54 165.93 0)
 			(hide yes)
 			(effects
 				(font
@@ -8459,7 +8459,7 @@
 			)
 		)
 		(property "Role" "Q_BRK_HS"
-			(at 383.54 165.2 0)
+			(at 383.54 165.93 0)
 			(effects
 				(font
 					(size 1 1)
@@ -8468,7 +8468,7 @@
 			)
 		)
 		(property "LCSC" "unknown"
-			(at 383.54 165.2 0)
+			(at 383.54 165.93 0)
 			(hide yes)
 			(effects
 				(font
@@ -8476,8 +8476,8 @@
 				)
 			)
 		)
-		(property "Notes" "P-FET high side from GATE_12V (<= 12.6 V, so no Vgs clamp needed)"
-			(at 383.54 165.2 0)
+		(property "Notes" "P-FET high side from GATE_12V (<= 12.7 V, so no Vgs clamp needed). Draft4: drain to BRK_HSD"
+			(at 383.54 165.93 0)
 			(hide yes)
 			(effects
 				(font
@@ -8505,8 +8505,8 @@
 	)
 	(wire
 		(pts
-			(xy 392.43 185.42)
-			(xy 389.89 185.42)
+			(xy 392.43 184.15)
+			(xy 389.89 184.15)
 		)
 		(stroke
 			(width 0)
@@ -8515,7 +8515,7 @@
 		(uuid "a0a436c7-9bd6-5545-91e6-70c61b957e18")
 	)
 	(label "BRK_PG"
-		(at 389.89 185.42 180)
+		(at 389.89 184.15 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -8527,8 +8527,8 @@
 	)
 	(wire
 		(pts
-			(xy 400.05 190.5)
-			(xy 400.05 193.04)
+			(xy 400.05 189.23)
+			(xy 400.05 191.77)
 		)
 		(stroke
 			(width 0)
@@ -8538,7 +8538,7 @@
 	)
 	(global_label "GATE_12V"
 		(shape passive)
-		(at 400.05 193.04 270)
+		(at 400.05 191.77 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -8548,7 +8548,7 @@
 		)
 		(uuid "500e44b7-bd34-5485-9241-041a2ff58cad")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 400.05 193.04 270)
+			(at 400.05 191.77 270)
 			(hide yes)
 			(effects
 				(font
@@ -8560,8 +8560,8 @@
 	)
 	(wire
 		(pts
-			(xy 400.05 180.34)
-			(xy 400.05 177.8)
+			(xy 400.05 179.07)
+			(xy 400.05 176.53)
 		)
 		(stroke
 			(width 0)
@@ -8569,8 +8569,8 @@
 		)
 		(uuid "b026470b-c3eb-5be7-8214-c448f7282e23")
 	)
-	(label "BRAKE_G12"
-		(at 400.05 177.8 90)
+	(label "BRK_HSD"
+		(at 400.05 176.53 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -8723,6 +8723,299 @@
 		(uuid "237e4f9f-7abf-55e5-b282-36b387855a5c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 430.53 168.91 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 457.2 168.91 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "20cad242-8c04-5e63-bf0a-9565ef61e388")
+		(property "Reference" "R914"
+			(at 443.23 160.694 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "4.7k"
+			(at 443.23 163.094 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 443.23 165.294 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 443.23 165.294 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 443.23 165.294 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "R_BRK_CLAMP"
+			(at 443.23 165.294 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "unknown"
+			(at 443.23 165.294 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "Draft4 (5): feeds DZ_BRK_G. <= ~1 mA from GATE_12V while the brakes are released; gates charge in ~15 us"
+			(at 443.23 165.294 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7ff4e212-9363-5ec8-9437-29816cc789ef")
+		)
+		(pin "2"
+			(uuid "0cb5dbc2-783b-5ee7-8e86-beb9607f83d1")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/d5550954-a24f-57bd-a3a4-ea8da5b33a95"
+					(reference "R914")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 453.39 168.91)
+			(xy 450.85 168.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8730d601-e645-572a-9acf-eec532841e83")
+	)
+	(label "BRK_HSD"
+		(at 450.85 168.91 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "da6c00c8-0375-52f4-ae17-f35c6fef6800")
+	)
+	(wire
+		(pts
+			(xy 461.01 168.91)
+			(xy 463.55 168.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7ed8ad77-0dd7-5cce-b60a-d622ea25dc7a")
+	)
+	(label "BRAKE_G12"
+		(at 463.55 168.91 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b2ef9c29-287c-520c-8a5d-feec179a1739")
+	)
+	(symbol
+		(lib_id "Device:D_Zener")
+		(at 496.57 168.91 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9d5ee688-5b58-5377-b760-555eaf15813e")
+		(property "Reference" "D910"
+			(at 481.33 160.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "BZT52C8V2"
+			(at 481.33 162.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-123"
+			(at 481.33 165.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 481.33 165.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 481.33 165.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "DZ_BRK_G"
+			(at 481.33 165.04 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "unknown"
+			(at 481.33 165.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "Draft4 (5): BRAKE_G12 <= 8.7 V (8.2 V +-5 %), so the BUK9M120 gates stay inside an assumed +-10 V. Logic-level gates are fully on at ~7.5-8 V"
+			(at 481.33 165.04 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cb719710-5fff-5ba1-ba45-db95625c9d57")
+		)
+		(pin "2"
+			(uuid "e53baeaa-43fa-5746-b3df-93d84a565cd1")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/d5550954-a24f-57bd-a3a4-ea8da5b33a95"
+					(reference "D910")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 492.76 168.91)
+			(xy 490.22 168.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "38d523ed-da76-5cd4-9c4a-9da9daefd5b9")
+	)
+	(label "BRAKE_G12"
+		(at 490.22 168.91 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "04336fc4-5564-5785-a436-6b9c05a98610")
+	)
+	(wire
+		(pts
+			(xy 500.38 168.91)
+			(xy 502.92 168.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e4a14af1-736a-5c10-91e2-40562e40ffd8")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 502.92 168.91 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f2d15c82-d59d-53ce-8b0a-332c05699a64")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 502.92 168.91 0)
 			(hide yes)
 			(effects
 				(font

@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-22")
-		(rev "Draft3")
+		(rev "Draft4")
 		(company "ElectricalTeam")
 		(comment 1 "11. Tracker supply and header")
 		(comment 2 "Pins: Firmware's proposal, pending the Owner. GPIO23 brakes UNCONFIRMED.")
@@ -5761,8 +5761,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "dc49a8c1-c297-5857-a3e8-4a937003d66f")
-		(property "Reference" "#FLG010"
+		(uuid "f3fdaea4-9a0e-533b-95a3-eae56dd35c67")
+		(property "Reference" "#FLG011"
 			(at 241.3 110.84 0)
 			(hide yes)
 			(effects
@@ -5807,12 +5807,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8387e12d-aaab-595f-9e02-5f29aef6b189")
+			(uuid "163614e0-7ca9-57a9-b05d-32d2ebe62b57")
 		)
 		(instances
 			(project "RobotBoardV1"
 				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/a7aad4c1-1e81-53e6-8a89-cd49e14549d1"
-					(reference "#FLG010")
+					(reference "#FLG011")
 					(unit 1)
 				)
 			)
@@ -5827,7 +5827,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "58b4976f-d623-5068-aa1a-0c5807f9ae55")
+		(uuid "2e41c627-a692-5059-b5c8-09a6f9f2fac5")
 	)
 	(label "TRK_VIN"
 		(at 241.3 119.38 0)
@@ -5838,7 +5838,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "f1b04b2d-af24-5cee-94e6-67b3b43ce280")
+		(uuid "516021fc-3fa2-53bd-97d5-dcdd9c6cdded")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -5848,8 +5848,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "f3fdaea4-9a0e-533b-95a3-eae56dd35c67")
-		(property "Reference" "#FLG011"
+		(uuid "7806ea1b-77cc-5158-a37d-204e55816372")
+		(property "Reference" "#FLG012"
 			(at 264.16 110.84 0)
 			(hide yes)
 			(effects
@@ -5894,12 +5894,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "163614e0-7ca9-57a9-b05d-32d2ebe62b57")
+			(uuid "108c16d5-6d4e-59c6-8f71-20294f703cb0")
 		)
 		(instances
 			(project "RobotBoardV1"
 				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/a7aad4c1-1e81-53e6-8a89-cd49e14549d1"
-					(reference "#FLG011")
+					(reference "#FLG012")
 					(unit 1)
 				)
 			)
@@ -5914,7 +5914,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2e41c627-a692-5059-b5c8-09a6f9f2fac5")
+		(uuid "d36fc383-4afc-5bbe-bb74-e2eb1275c538")
 	)
 	(label "TRK_5V"
 		(at 264.16 119.38 0)
@@ -5925,7 +5925,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "516021fc-3fa2-53bd-97d5-dcdd9c6cdded")
+		(uuid "c8cd389f-2016-5146-aaaa-38c1c727890d")
 	)
 	(text "11. Tracker supply and header"
 		(exclude_from_sim no)

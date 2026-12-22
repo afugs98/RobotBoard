@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-22")
-		(rev "Draft3")
+		(rev "Draft4")
 		(company "ElectricalTeam")
 		(comment 1 "13. STM32H745ZIT6 block (ALL DNP)")
 		(comment 2 "Pins: Firmware's proposal, pending the Owner. GPIO23 brakes UNCONFIRMED.")
@@ -15752,8 +15752,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "61398d86-b721-502d-bb94-f4438fddf39f")
-		(property "Reference" "#FLG012"
+		(uuid "0b657bf0-8b1d-5203-aa23-9b1628585f61")
+		(property "Reference" "#FLG013"
 			(at 285.75 343.25 0)
 			(hide yes)
 			(effects
@@ -15798,12 +15798,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b4f2cb24-88c1-5703-bde5-0bd621f64f4e")
+			(uuid "78ff358a-4273-5289-8296-c5f7894b3f93")
 		)
 		(instances
 			(project "RobotBoardV1"
 				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/b563a594-c07c-5404-bbf6-e893f7311506"
-					(reference "#FLG012")
+					(reference "#FLG013")
 					(unit 1)
 				)
 			)
@@ -15818,7 +15818,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3b80efde-7114-51a4-b292-ad869e773e2c")
+		(uuid "4d806756-7736-52ba-9684-3d6772011474")
 	)
 	(label "3V3_STM"
 		(at 285.75 351.79 0)
@@ -15829,7 +15829,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b8ae0590-f312-5c7b-9458-5be1c7412eff")
+		(uuid "0d0754ae-a8fc-5366-9204-bc4d08f4c997")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -15839,8 +15839,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "0b657bf0-8b1d-5203-aa23-9b1628585f61")
-		(property "Reference" "#FLG013"
+		(uuid "2c61dde6-4bc6-512f-8c9d-d33504dd3358")
+		(property "Reference" "#FLG014"
 			(at 309.88 343.25 0)
 			(hide yes)
 			(effects
@@ -15885,12 +15885,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "78ff358a-4273-5289-8296-c5f7894b3f93")
+			(uuid "b99bac9a-93ca-559f-b1a6-b3235ecce972")
 		)
 		(instances
 			(project "RobotBoardV1"
 				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/b563a594-c07c-5404-bbf6-e893f7311506"
-					(reference "#FLG013")
+					(reference "#FLG014")
 					(unit 1)
 				)
 			)
@@ -15905,7 +15905,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4d806756-7736-52ba-9684-3d6772011474")
+		(uuid "3ca806c1-fb8a-53a7-959f-053732db8d81")
 	)
 	(label "STM_VDDA"
 		(at 309.88 351.79 0)
@@ -15916,7 +15916,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "0d0754ae-a8fc-5366-9204-bc4d08f4c997")
+		(uuid "e76439be-c1ff-5c06-97af-545e5a85bcef")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -15926,8 +15926,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "2c61dde6-4bc6-512f-8c9d-d33504dd3358")
-		(property "Reference" "#FLG014"
+		(uuid "ea3403a9-50fc-5b4a-aaf9-7604ed803f48")
+		(property "Reference" "#FLG015"
 			(at 332.74 343.25 0)
 			(hide yes)
 			(effects
@@ -15972,12 +15972,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b99bac9a-93ca-559f-b1a6-b3235ecce972")
+			(uuid "57bbbda7-9e53-5ecb-bbaa-4d5736d536ef")
 		)
 		(instances
 			(project "RobotBoardV1"
 				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/b563a594-c07c-5404-bbf6-e893f7311506"
-					(reference "#FLG014")
+					(reference "#FLG015")
 					(unit 1)
 				)
 			)
@@ -15992,7 +15992,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3ca806c1-fb8a-53a7-959f-053732db8d81")
+		(uuid "34ded62c-1f75-5c85-9190-257ca9c10d2c")
 	)
 	(label "STM_VIN"
 		(at 332.74 351.79 0)
@@ -16003,7 +16003,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e76439be-c1ff-5c06-97af-545e5a85bcef")
+		(uuid "03b5ed4d-bbb5-5ed7-a897-3bd0297ef962")
 	)
 	(text "13. STM32H745ZIT6 block (ALL DNP)"
 		(exclude_from_sim no)
