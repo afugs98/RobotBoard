@@ -29,7 +29,7 @@
 
 **Needs your yes:**
 1. **The pin plan** from Firmware, including **GPIO23 as the brake output**, which is still unconfirmed.
-2. **Downloading about 10 datasheets** (about 8.3 MB for the 7 with a known size; 2 more are already here, unread). Most "to verify" items below close with them. Items 7 and 8 need three more that aren't on that list yet.
+2. **Downloading 13 datasheets** (about 12.8 MB for the 10 with a known size; 3 report no size; 2 more are already here, unread). Most "to verify" items below close with them.
 3. **Your calls:**
    - whether the ARMED light should also go out when the relay is welded;
    - the reboot-on-arm link;
