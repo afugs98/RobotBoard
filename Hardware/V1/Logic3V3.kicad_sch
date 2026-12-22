@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-22")
-		(rev "Draft4")
+		(rev "Draft5")
 		(company "ElectricalTeam")
 		(comment 1 "2. Always-on 3.3 V, bench power mux, PERIPH switch")
 		(comment 2 "Pins: Firmware's proposal, pending the Owner. GPIO23 brakes UNCONFIRMED.")
