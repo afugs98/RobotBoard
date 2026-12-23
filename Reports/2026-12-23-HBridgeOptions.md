@@ -171,7 +171,11 @@ Agreed with Firmware's lead; the sequence and lists are theirs, for you to confi
   - the remote re-arm.
 
   Per-wheel direction swapping becomes a per-side setting, because the board fixes each wheel's pairing. A per-wheel direction check, wheels off the ground, goes on the bench list.
-- **Charging:** while a charger is present the board stays fully awake and reports about every 10 s (your Q7b answer; Firmware sets the rate). The awake draw is roughly 0.1 A at 24 V (estimate). A charger in float covers that, but one that switches fully off when done doesn't, and then the pack drains about 2–3 Ah a day. Firmware can spot it from the pack voltage and drop back to sleep cycling (their call).
+- **Charging:** while a charger is present, the board stays fully awake at its normal rhythm (status every 2 s), often for a day or two (your answers to 7b and 7c). The awake draw is roughly 0.1 A at 24 V (estimate, more while the tracker transmits).
+  - A charger in float covers that easily.
+  - A charger that switches fully off when done doesn't. The pack then drains about 2–3 Ah a day: about 15 % of a 30–34 Ah pack over two days, so it's no longer full when you come back, though it isn't harmed.
+  - A 0.1 A load is probably too small to stop a smart charger from finishing (estimate; we'd check with your chargers on the bench).
+  - Firmware can spot a charger that has stopped supplying from the pack voltage (their call what to do).
 - **Unchanged:** "motor power lost" handled like B; the latch; the heartbeat; the weld rules.
 
 **Still with Firmware's lead:** the pin pulls with an inverting MDDS30 buffer (§5), and brake-then-coast on a trip (§4).
@@ -217,8 +221,8 @@ This is our first Claude-made PCB, and the power stage is where first boards usu
 | 5a. Pin plan, 5b. RMT | Yes from you, once redone. The redone plan is mostly agreed with Firmware (§7); two points are pending. RMT now serves MDDS30 mode only. |
 | 6. Pump | Answered: the board's existing electronic switch (not a relay) feeds your 24-to-12 V converter, about 4.6 A at 100 W, within its 10 A fuse. We'll size it for the converter's switch-on surge. |
 | 7a, 7d. Charger pin | Answered: the third pin comes in on a 2-way screw terminal from your terminal strip. The board reads it both as a wake input and as a voltage, so the bench can show what it does. The hardware lockout gets a link, so it can be bypassed if the pin isn't an inhibit. The backup voltage check stays. Drive-away with the cable attached stays possible if that pin isn't an inhibit; noted, not designed around. |
-| 7b. Awake while charging | Answered: fully awake, reports about every 10 s (§7) |
-| 7c, 8a–b, 9, 11, 14, 15 | Unchanged. Question 9 (the autorouter) matters more now, with more boards to lay out. |
+| 7b, 7c. Awake while charging | Answered: fully awake at the normal 2 s rhythm, for a day or two at a time (§7) |
+| 8a–b, 9, 11, 14, 15 | Unchanged. Question 9 (the autorouter) matters more now, with more boards to lay out. |
 | 10. Which plug you pulled | Less urgent: the gap is closed on our drivers. It still applies in MDDS30 mode. |
 | 12. Radio stop | Folded into the e-stop one-pager |
 | 13. Motor label photo | Moved up into N2 |
