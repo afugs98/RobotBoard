@@ -182,7 +182,7 @@ Agreed with Firmware's lead; the sequence and lists are theirs, for you to confi
   - A charger in float covers that easily.
   - A charger that switches fully off when done doesn't. The pack then drains about 2–3 Ah a day: about 15 % of a 30–34 Ah pack over two days, so it's no longer full when you come back, though it isn't harmed.
   - A 0.1 A load is probably too small to stop a smart charger from finishing (estimate; we'd check with your chargers on the bench).
-  - Firmware can spot a charger that has stopped supplying from the pack voltage (their call what to do).
+  - Firmware will spot that: if a charger is still detected but the pack stays below about 26.4 V for a while, the board goes back to its normal sleep cycling (the exact timing gets settled in their code).
 - **Unchanged:** "motor power lost" handled like B; the latch; the heartbeat; the weld rules.
 
 Also agreed: the pin pulls with an inverting MDDS30 buffer (§5), and brake-then-coast on a trip (§4) as our joint recommendation.
