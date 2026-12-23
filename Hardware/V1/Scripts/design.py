@@ -1221,7 +1221,7 @@ part(s, "U", "Interface_Expansion:TCA9535PWR", "TCA9535PWR", TSSOP24,
       "20": "BRAKE4_SNS"},
      lcsc="C130204 (LCSC 13428 in stock, 2026-12-23)", role="U_EXP2",
      note="Draft7 (7): 0x21 (A0 high), always-on 3V3, no internal pull-ups, no reset pin. Outputs P00 DIR_L, P01 DIR_R, "
-          "P02 DRIVE_EN, P03 BRAKE_RELEASE (all pulled down). Inputs P04 ONB_N, P05 MDD_N, P06/P07 NFAULT front/rear "
+          "P02 DRIVE_EN, P03 BRAKE_RELEASE (all pulled down). Inputs P04 ONB_N, P05 MDD_N, P06/P07 NFAULT front board / rear board "
           "(LOW = fault), P10 SHORT_TRIP (HIGH = latched), P11 BUS_GOOD_FAST (LOW = LOW_BUS), P12/P13 REGEN front/rear "
           "(LOW = regen), P14-P17 BRAKE1-4 sense. All 16 used: no 'at limit' pins. VIH 0.7 VCC, I/O 5.5 V")
 C(s, "100nF", "3V3", "GND")
@@ -1237,7 +1237,7 @@ part(s, "U", "Analog_ADC:ADS7828", "ADS7828E/2K5", TSSOP16,
       "14": "SAFE_SCL", "15": "SAFE_SDA", "16": "3V3"},
      lcsc="C701649 (LCSC 2395 in stock, 2026-12-23)", role="U_ADC1",
      note="Draft8 (B1): 0x4A (A1 high, A0 low; was 0x48 = the DAC7574's broadcast address): CH0-3 ISENSE FL/FR/RL/RR, CH4/5 TEMP F/R, CH6 charger pin 3, CH7 spare. Always-on 3V3 (inputs never exceed VDD+0.2 V). Full power-down 0.4 uA typ, 3 uA max "
-          "(TI SBAS181C): firmware ends with PD1-0 = 00")
+          "(TI SBAS181C). Draft9: PD1 = 1 (reference on) in every command while awake; PD1-0 = 00 only before deep sleep")
 C(s, "100nF", "3V3", "GND")
 C(s, "100nF", "ADC1_REF", "GND", note="REFIN/REFOUT bypass (TI typical application)")
 part(s, "U", "Analog_ADC:ADS7828", "ADS7828E/2K5", TSSOP16,
@@ -1245,8 +1245,10 @@ part(s, "U", "Analog_ADC:ADS7828", "ADS7828E/2K5", TSSOP16,
       "9": "GND", "10": "ADC2_REF", "11": "GND", "12": "3V3", "13": "3V3", "14": "SAFE_SCL", "15": "SAFE_SDA",
       "16": "3V3"},
      lcsc="C701649 (LCSC 2395 in stock, 2026-12-23)", role="U_ADC2",
-     note="Draft8 (B1): 0x4B (A1, A0 high; was 0x49). Differential pairs CH0/CH1 = REGEN_I / REF_SENSE front, CH2/CH3 = "
-          "rear (read either polarity: the ADS7828 is unipolar per pair), or each single-ended. CH4-CH7 spare, tied to GND")
+     note="Draft8 (B1): 0x4B (A1, A0 high; was 0x49). CH0/CH1 = REGEN_I / REF_SENSE front board, CH2/CH3 = rear board, "
+          "matched front ends. Draft9 (lead, Firmware): READ SINGLE-ENDED ONLY and subtract (NOT differential: -IN must stay "
+          "within +-0.2 V of GND, TI SBAS181C, and REF_SENSE sits near mid-rail); the two reads are well inside the "
+          "203 Hz filter, so a ground shift still cancels. CH4-CH7 spare, tied to GND")
 C(s, "100nF", "3V3", "GND")
 C(s, "100nF", "ADC2_REF", "GND")
 # Draft7 (lead, 2026-12-23, second message): NO clamp diodes to 3V3 on the cable's analog lines. Every line is
@@ -1697,7 +1699,8 @@ NOTES = {
             "  diodes to 3V3, so a power board's live bus (robot pushed while parked) can't push current into this board's 3V3.",
             "ADCs on always-on 3V3. Inputs sized for ~10k series R at the power board: ISENSE/REGEN_I 100k/100k + 15 nF (~200 Hz), TEMP 1M/1M + 100 nF.",
             "REGEN_I: mid-scale = 0 A; read it as REGEN_I - REF_SENSE (U1603 pairs CH0/1 front, CH2/3 rear). Regen flag ~146 A per board.",
-            "ADS7828: reference internal 2.5 V (firmware). Last command PD1-0 = 00 (full power-down between conversions).",
+            "ADS7828: reference internal 2.5 V (firmware). PD1 = 1 in every command while awake; PD1-0 = 00 only before deep sleep.",
+            "ADS7828 U1603: REGEN_I and REF_SENSE are read SINGLE-ENDED and subtracted (never differential: -IN max +-0.2 V from GND).",
             "DAC7574 powers up and resets to zero scale; Draft9: VREF = DAC x 0.625 (10k / 20k with the power board's 100k), 0-2.15 V.",
             "  FIRMWARE CAPS THE DAC CODE (full scale can reach ~121 A at the best DRV8701 corner). VREF is held at 0 V while the bus is low (Q_VREF_x)."],
     "p17": ["DRV_SLEEP_EN = [hold of (K_BUF AND MB_SEL AND ESTOP_OK)] AND DRIVE_EN AND jumper 'On-board' AND NOT LOW_BUS AND NOT SHORT_TRIP.",

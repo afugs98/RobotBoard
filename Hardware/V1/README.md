@@ -203,6 +203,8 @@ Read 2026-12-23 from each LCSC product-detail page; nothing ordered or quoted. P
 
 - **PERIPH_OK (U504 P5, pin 10):** R513 100k from 3V3_PERIPH, R516 1M to GND. It reads a clean LOW with PERIPH off and HIGH (2.91 V min, VIH 2.38 V) with it on. Zero parked. The TCA9535 is full, so it's on the third expander (ESP32 segment); U504 P5 was a spare with a 100k pull-down.
 - **P04/P05 (ONB_N, MDD_N) with PERIPH off:** they were floating (10k pull-ups to a dead rail). **Now R1826 / R1827 1M pull them down:** they read LOW ("link fitted") with PERIPH off. 3.3 µA each with PERIPH on; zero parked. They still can't show PERIPH is up, so firmware must not use them for that: use PERIPH_OK. The jumper still works: 10k up vs 1M down gives 3.17 V high.
+- **NFAULT is per power board:** TCA9535 P06 = PF_NFAULT_N (front board), P07 = PR_NFAULT_N (rear board), as the sheet labels say.
+- **U1603 is read single-ended (lead's correction):** see firmware rule 4; README S6, item 12 and U1603's note are corrected.
 - **TCA9535 P11 = BUS_GOOD_FAST** (the drivers' copy), labelled so on sheets 17 and 9 and in this README. The 30 ms brake copy (BUS_GOOD_BRK) isn't read by firmware.
 
 ### Firmware rules for Draft9 (the full list; supersedes "Firmware rules" under Draft8)
@@ -210,7 +212,7 @@ Read 2026-12-23 from each LCSC product-detail page; nothing ordered or quoted. P
 1. **WWDG reset scope (S4):** both cores set WW1RSC = WW2RSC = 1 at every boot and read it back every tick; a 0 blocks arming. No CPU-local resets in the field.
 2. **REMOTE_START (S5):** the core that owns the TCA9534 credits its own P4 pulse as "Start seen". It pulses P4 high for 200 ms, then low (≥ 50 ms low between pulses), and writes P4 low first at boot.
 3. **TCA9535 outputs (S7):** write the output registers to 0 first at boot, then make the pins outputs.
-4. **ADS7828:** the internal reference stays on while awake (PD1 = 1); PD = 00 only before deep sleep.
+4. **ADS7828:** PD1 = 1 (internal reference on) in every command while awake; PD = 00 only before deep sleep. **U1603: read REGEN_I and REF_SENSE single-ended and subtract; never differential** (−IN must stay within ±0.2 V of ground, SBAS181C).
 5. **I²C:** never write to 0x48.
 6. **PERIPH first:** before trusting P1 (ESTOP_SENSE), the jumper bits P04/P05 or anything else on 3V3_PERIPH, **check PERIPH_OK (U504 P5) is HIGH**, a PERIPH-powered input. With PERIPH off, P1 reads LOW, which means "released": the unsafe direction.
 7. **PERIPH timing:** PERIPH stays on **≥ 50 ms before arming**, and stays off **≥ 50 ms before turning back on** (so the supervisor and the RCs reset fully).
@@ -289,7 +291,7 @@ From the checker's Draft7 review (`ElectricalTeam/Jobs/2026-12-RobotBoard/Review
 | **S1** | Trip latch U1718's power-up state was undefined | **It powers up tripped.** ~PRE = TRIP_SET_N AND POR_OK (U1720, 74LVC1G08). POR_OK: R1716 100k from 3V3_PERIPH, C1724 100 nF, U1719 74LVC1G17, low for **3.7 / 6.9 / 10.4 ms** after PERIPH rises. D1704 (BAS416) empties the RC at once when PERIPH drops, so a glitch re-runs the window. **What happens:** <ul><li>Normal power-up (motor power cut, so ~CLR is low): both inputs are active for a few ms; ~CLR wins (TI: Q low, ~Q high; **Draft9 wording fix**), so the latch ends **cleared**.</li><li>PERIPH comes up mid-drive (bus live, chain held): it stays **tripped** until motor power is cut.</li></ul> The old open item 43 suggestion is deleted; the item is closed. |
 | **S2** | R1628/R1629 (DAC-side 10k pull-ups to 3V3_PERIPH) | **Deleted.** The safety-bus pull-ups serve the DAC through U1605. |
 | **S3** | BOOT0 into the module through 330 Ω only | **U1503 (74LVC1G125, Ioff), powered from MOD_3V3, ~OE tied low**, then R1512 330 Ω to M_BOOT0. U504 P2 high with the module off now feeds nothing. `check_netlist.py` checks every module input this way. |
-| **S6** | Gains against the power board's Draft3 | <ul><li>ISENSE, REGEN_I and TEMP leave the power board through 10 kΩ: gain **0.476** (100k/100k here), 0.498 for TEMP (1M/1M). Unchanged.</li><li>Power board Draft3 sourced REF_SENSE through ~9.7 kΩ: a 0.14 % gain mismatch (1.1 mV, 1.8 LSB). **Power board Draft4 (1a7b56c, passed its final check): REGEN_I and REF_SENSE both arrive as matched 10.00 kΩ sources, with no capacitor on REF_SENSE there.**</li><li>**Lead's Draft8 addition: identical front ends here.** Both lines of each pair have 100k / 100k 0.1 % and **15 nF C0G 1 %** (was plain C0G), same footprints. Both poles sit at 203 Hz, so a ground shift cancels at all frequencies, not just DC. `check_netlist.py` checks that the two front ends match, part for part.</li><li>**Interface rule, now in the spec's pin 24 row:** REGEN_I and REF_SENSE leave through equal series resistance, matched to 1 % or better.</li><li>**Differential sampling:** U1603 command SD = 0. C2–C0 = 000 reads CH0−CH1 (REGEN_F − REFS_F); 001 reads CH2−CH3 (rear). The inputs are unipolar, so a negative difference reads 0. Read 100/101 (the reverse) back to back, ~0.1 ms apart (SRC TI SBAS181C Table II).</li><li>**Asked of Power:** buffer SHORT_N/REGEN_N through an SN74LVC1G07 (Ioff), and make REF_SENSE from a matched VS/2 divider.</li></ul> |
+| **S6** | Gains against the power board's Draft3 | <ul><li>ISENSE, REGEN_I and TEMP leave the power board through 10 kΩ: gain **0.476** (100k/100k here), 0.498 for TEMP (1M/1M). Unchanged.</li><li>Power board Draft3 sourced REF_SENSE through ~9.7 kΩ: a 0.14 % gain mismatch (1.1 mV, 1.8 LSB). **Power board Draft4 (1a7b56c, passed its final check): REGEN_I and REF_SENSE both arrive as matched 10.00 kΩ sources, with no capacitor on REF_SENSE there.**</li><li>**Lead's Draft8 addition: identical front ends here.** Both lines of each pair have 100k / 100k 0.1 % and **15 nF C0G 1 %** (was plain C0G), same footprints. Both poles sit at 203 Hz, so a ground shift cancels at all frequencies, not just DC. `check_netlist.py` checks that the two front ends match, part for part.</li><li>**Interface rule, now in the spec's pin 24 row:** REGEN_I and REF_SENSE leave through equal series resistance, matched to 1 % or better.</li><li>~~Differential sampling~~ **Draft9 correction (lead, Firmware): read U1603 single-ended only and subtract.** The ADS7828's −IN must stay within ±0.2 V of ground (SRC TI SBAS181C), and REF_SENSE sits near mid-rail, so a differential read is out of spec. The two single-ended reads (~0.1 ms apart) are well inside the 203 Hz filter, so the ground shift still cancels. The matched front ends still matter.</li><li>**Asked of Power:** buffer SHORT_N/REGEN_N through an SN74LVC1G07 (Ioff), and make REF_SENSE from a matched VS/2 divider.</li></ul> |
 | **S7** | R406's note ("Brakes held through boot") | **Corrected.** R406 holds the brakes only from a TCA9535 power-on reset until firmware writes P03. The TCA9535 holds P03 through an ESP32 reset, so after an ESP32 crash the brakes engage when the watchdog drops K1 (≤ 0.29 s default jumper, ≤ 0.59 s open). Firmware rule below. |
 | **S8** | Idle budget, and the mode-B feed through R611 into a dead module's NRST | <ul><li>**R611 is now LNK_STRPU_A** (100k to 3V3, fitted in mode A). **R613 (LNK_STRPU_B, DNP)** pulls STR_IN up from **MOD_3V3** in mode B. Nothing feeds a dead module's NRST now; Draft7 fed 17–28 µA on 3V3 (+3–5 µA from the pack).</li><li>**Stretcher on module power-down (mode B):** STR_IN falls with MOD_3V3 and makes one falling edge, so K1 drops (a dead module means stop, as Draft7). STR_IN then stays low with no edges, the '123 times out and Q727 conducts again. Re-arming needs a Start.</li><li>**The budget is redone item by item** (below, and `design_calcs.py` "Idle").</li></ul> |
 | **S9** | VREF gain text said "≤ 1 % error" | **VREF = DAC × 0.476** (0.469–0.484 with 1 % parts): 10k/10k here, with the power board's 100k pull-down across the lower leg. **Full scale 1.57 V** (79 A at 20 mV/A); 0.38 mV/LSB. **Firmware calibrates** the VREF trim per wheel. **Draft9: superseded:** 20k lower legs, × 0.625, ≥ 77.7 A at the DRV8701's worst corner ("VREF headroom" under Draft9). |
@@ -497,7 +499,7 @@ Each one is printed on the sheet it affects as "ASSUMED A<n>: …".
    |---|---|---|
    | P00, P01, P02, P03 | out, all pulled down | DIR_L, DIR_R, DRIVE_EN, BRAKE_RELEASE |
    | P04, P05 | in | jumper bits |
-   | P06, P07 | in | NFAULT front, rear |
+   | P06, P07 | in | NFAULT, front board (PF_NFAULT_N) / rear board (PR_NFAULT_N): one per power board |
    | P10 | in | SHORT_TRIP |
    | P11 | in | BUS_GOOD (LOW = LOW_BUS) |
    | P12, P13 | in | REGEN front, rear |
@@ -552,7 +554,7 @@ Each one is printed on the sheet it affects as "ASSUMED A<n>: …".
     - **Channels (11 used of 16):**
       - U1602: CH0–3 ISENSE (front L/R, rear L/R), CH4/5 TEMP front/rear, CH6 charger pin 3, CH7 spare (GND);
       - U1603: CH0/CH1 REGEN_I / REF_SENSE front, CH2/CH3 REGEN_I / REF_SENSE rear, CH4–7 spare (GND).
-    - **Pairing:** the ADS7828's differential mode pairs CH0/CH1 and CH2/CH3, so each port's REGEN_I and REF_SENSE sit on one pair. The part is unipolar per pair (a negative difference reads 0), so firmware reads the pair in both polarities, or both channels single-ended and subtracts.
+    - **Pairing:** each power board's REGEN_I and REF_SENSE sit side by side (CH0/CH1 front board, CH2/CH3 rear board) with matched front ends. **Draft9: firmware reads both single-ended and subtracts; never differential** (−IN must stay within ±0.2 V of ground, SBAS181C).
     - **Every cable analog input is divided, with no clamp diode** (lead, second message). The 4.8 V worst case lands at ≤ 2.4 V, below the always-on 3V3. So no current flows into the live rail, and ≤ 39 µA per line flows into a dead one.
     - **Values are sized for ~10 kΩ of series R at the power board:**
 
@@ -671,7 +673,7 @@ Each one is printed on the sheet it affects as "ASSUMED A<n>: …".
    - This holds U1701's input at ≤ ~3.9 V. That is above the 3.6 V recommended maximum, but only in that fault.
    - An LVC input (5 V tolerant) would leak up to 5 µA, eating P1's margin.
 7. **Item 8: the MDDS30 TX buffer is a 74LVC1G240** (inverting, active-low OE): the "1G125-class inverting" part the spec describes.
-8. **Item 12: a second ADS7828** (U1603, 0x49; Draft8: 0x4B), the spec's "or the second ADC", now carrying both REGEN_I and both REF_SENSE as two differential pairs (lead's third message). Five spare channels remain for V2.
+8. **Item 12: a second ADS7828** (U1603, 0x49; Draft8: 0x4B), the spec's "or the second ADC", now carrying both REGEN_I and both REF_SENSE as two matched pairs (lead's third message; Draft9: read single-ended and subtracted, not differential). Five spare channels remain for V2.
 9. **Item 13: VREF clamp FETs (Q1601–Q1604),** added for lead point 2. The DAC alone would hold VREF low only while PERIPH is on and firmware writes zero.
 10. **Items 8 and 9: DRV_SLEEP_EN is also ANDed with BUS_GOOD at each port** (U1803/U1806). This is redundant with U1711, so that a fault in the shared gate can't hold one port awake on a dead bus.
 11. **Lead point 3 / second message: dividers on the cable analog inputs, with no Schottky clamps to 3V3.**
@@ -709,7 +711,7 @@ Each one is printed on the sheet it affects as "ASSUMED A<n>: …".
 - **GPIO14 is shared:** ONB_N sense (47k + 1 nF) in mode A; SPI CS in mode B, when the M4 reads the jumper through R1550.
 - **GPIO2/15/5:** see item 14. Keep the TFT's SCK free of pull-ups.
 - **ADS7828:**
-  - end every session with PD1-0 = 00 (full power-down);
+  - PD1 = 1 (reference on) in every command while awake; PD1-0 = 00 only before deep sleep (Draft9, as firmware rule 4);
   - read each channel twice, keeping the second;
   - ISENSE, REGEN_I and REF_SENSE gain is 0.476, with the power board's 10k;
   - bus current = (REGEN_I − REF_SENSE) / 0.476, through the power board's A/V (TO MATCH).

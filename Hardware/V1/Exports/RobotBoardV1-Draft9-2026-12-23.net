@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/private/tmp/claude-501/s/859286711241/scratchpad/RobotBoardV1Draft/Hardware/V1/RobotBoardV1.kicad_sch")
-		(date "2026-12-23T14:34:19")
+		(date "2026-12-23T14:36:44")
 		(tool "Eeschema 10.0.6")
 		(sheet
 			(number "1")
@@ -42565,7 +42565,7 @@
 				(field
 					(name "LCSC") "C130204 (LCSC 13428 in stock, 2026-12-23)")
 				(field
-					(name "Notes") "Draft7 (7): 0x21 (A0 high), always-on 3V3, no internal pull-ups, no reset pin. Outputs P00 DIR_L, P01 DIR_R, P02 DRIVE_EN, P03 BRAKE_RELEASE (all pulled down). Inputs P04 ONB_N, P05 MDD_N, P06/P07 NFAULT front/rear (LOW = fault), P10 SHORT_TRIP (HIGH = latched), P11 BUS_GOOD_FAST (LOW = LOW_BUS), P12/P13 REGEN front/rear (LOW = regen), P14-P17 BRAKE1-4 sense. All 16 used: no 'at limit' pins. VIH 0.7 VCC, I/O 5.5 V")
+					(name "Notes") "Draft7 (7): 0x21 (A0 high), always-on 3V3, no internal pull-ups, no reset pin. Outputs P00 DIR_L, P01 DIR_R, P02 DRIVE_EN, P03 BRAKE_RELEASE (all pulled down). Inputs P04 ONB_N, P05 MDD_N, P06/P07 NFAULT front board / rear board (LOW = fault), P10 SHORT_TRIP (HIGH = latched), P11 BUS_GOOD_FAST (LOW = LOW_BUS), P12/P13 REGEN front/rear (LOW = regen), P14-P17 BRAKE1-4 sense. All 16 used: no 'at limit' pins. VIH 0.7 VCC, I/O 5.5 V")
 				(field
 					(name "Footprint") "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm")
 				(field
@@ -42590,7 +42590,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Draft7 (7): 0x21 (A0 high), always-on 3V3, no internal pull-ups, no reset pin. Outputs P00 DIR_L, P01 DIR_R, P02 DRIVE_EN, P03 BRAKE_RELEASE (all pulled down). Inputs P04 ONB_N, P05 MDD_N, P06/P07 NFAULT front/rear (LOW = fault), P10 SHORT_TRIP (HIGH = latched), P11 BUS_GOOD_FAST (LOW = LOW_BUS), P12/P13 REGEN front/rear (LOW = regen), P14-P17 BRAKE1-4 sense. All 16 used: no 'at limit' pins. VIH 0.7 VCC, I/O 5.5 V")
+				(value "Draft7 (7): 0x21 (A0 high), always-on 3V3, no internal pull-ups, no reset pin. Outputs P00 DIR_L, P01 DIR_R, P02 DRIVE_EN, P03 BRAKE_RELEASE (all pulled down). Inputs P04 ONB_N, P05 MDD_N, P06/P07 NFAULT front board / rear board (LOW = fault), P10 SHORT_TRIP (HIGH = latched), P11 BUS_GOOD_FAST (LOW = LOW_BUS), P12/P13 REGEN front/rear (LOW = regen), P14-P17 BRAKE1-4 sense. All 16 used: no 'at limit' pins. VIH 0.7 VCC, I/O 5.5 V")
 			)
 			(property
 				(name "Sheetname")
@@ -42703,7 +42703,7 @@
 				(field
 					(name "LCSC") "C701649 (LCSC 2395 in stock, 2026-12-23)")
 				(field
-					(name "Notes") "Draft8 (B1): 0x4A (A1 high, A0 low; was 0x48 = the DAC7574's broadcast address): CH0-3 ISENSE FL/FR/RL/RR, CH4/5 TEMP F/R, CH6 charger pin 3, CH7 spare. Always-on 3V3 (inputs never exceed VDD+0.2 V). Full power-down 0.4 uA typ, 3 uA max (TI SBAS181C): firmware ends with PD1-0 = 00")
+					(name "Notes") "Draft8 (B1): 0x4A (A1 high, A0 low; was 0x48 = the DAC7574's broadcast address): CH0-3 ISENSE FL/FR/RL/RR, CH4/5 TEMP F/R, CH6 charger pin 3, CH7 spare. Always-on 3V3 (inputs never exceed VDD+0.2 V). Full power-down 0.4 uA typ, 3 uA max (TI SBAS181C). Draft9: PD1 = 1 (reference on) in every command while awake; PD1-0 = 00 only before deep sleep")
 				(field
 					(name "Footprint") "Package_SO:TSSOP-16_4.4x5mm_P0.65mm")
 				(field
@@ -42728,7 +42728,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Draft8 (B1): 0x4A (A1 high, A0 low; was 0x48 = the DAC7574's broadcast address): CH0-3 ISENSE FL/FR/RL/RR, CH4/5 TEMP F/R, CH6 charger pin 3, CH7 spare. Always-on 3V3 (inputs never exceed VDD+0.2 V). Full power-down 0.4 uA typ, 3 uA max (TI SBAS181C): firmware ends with PD1-0 = 00")
+				(value "Draft8 (B1): 0x4A (A1 high, A0 low; was 0x48 = the DAC7574's broadcast address): CH0-3 ISENSE FL/FR/RL/RR, CH4/5 TEMP F/R, CH6 charger pin 3, CH7 spare. Always-on 3V3 (inputs never exceed VDD+0.2 V). Full power-down 0.4 uA typ, 3 uA max (TI SBAS181C). Draft9: PD1 = 1 (reference on) in every command while awake; PD1-0 = 00 only before deep sleep")
 			)
 			(property
 				(name "Sheetname")
@@ -42817,7 +42817,7 @@
 				(field
 					(name "LCSC") "C701649 (LCSC 2395 in stock, 2026-12-23)")
 				(field
-					(name "Notes") "Draft8 (B1): 0x4B (A1, A0 high; was 0x49). Differential pairs CH0/CH1 = REGEN_I / REF_SENSE front, CH2/CH3 = rear (read either polarity: the ADS7828 is unipolar per pair), or each single-ended. CH4-CH7 spare, tied to GND")
+					(name "Notes") "Draft8 (B1): 0x4B (A1, A0 high; was 0x49). CH0/CH1 = REGEN_I / REF_SENSE front board, CH2/CH3 = rear board, matched front ends. Draft9 (lead, Firmware): READ SINGLE-ENDED ONLY and subtract (NOT differential: -IN must stay within +-0.2 V of GND, TI SBAS181C, and REF_SENSE sits near mid-rail); the two reads are well inside the 203 Hz filter, so a ground shift still cancels. CH4-CH7 spare, tied to GND")
 				(field
 					(name "Footprint") "Package_SO:TSSOP-16_4.4x5mm_P0.65mm")
 				(field
@@ -42842,7 +42842,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Draft8 (B1): 0x4B (A1, A0 high; was 0x49). Differential pairs CH0/CH1 = REGEN_I / REF_SENSE front, CH2/CH3 = rear (read either polarity: the ADS7828 is unipolar per pair), or each single-ended. CH4-CH7 spare, tied to GND")
+				(value "Draft8 (B1): 0x4B (A1, A0 high; was 0x49). CH0/CH1 = REGEN_I / REF_SENSE front board, CH2/CH3 = rear board, matched front ends. Draft9 (lead, Firmware): READ SINGLE-ENDED ONLY and subtract (NOT differential: -IN must stay within +-0.2 V of GND, TI SBAS181C, and REF_SENSE sits near mid-rail); the two reads are well inside the 203 Hz filter, so a ground shift still cancels. CH4-CH7 spare, tied to GND")
 			)
 			(property
 				(name "Sheetname")

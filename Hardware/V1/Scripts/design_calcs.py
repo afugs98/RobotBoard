@@ -476,9 +476,10 @@ def draft7():
     print("    Draft8 (lead): the two front ends here are identical (100k/100k 0.1 %%, 15 nF C0G 1 %%, same footprints; "
           "check_netlist.py), so with matched 10.00k sources the pair's poles match (%.0f Hz each, within ~1 %%) and "
           "a ground shift cancels at all frequencies, not just DC" % (1 / (2 * 3.14159 * (110e3 * 100e3 / 210e3) * 15e-9)))
-    print("    Differential sampling (Draft8, S6): ADS7828 command SD = 0 (differential), C2-C0 = 000 -> CH0-CH1 "
-          "(REGEN_F - REFS_F), 001 -> CH2-CH3 (REGEN_R - REFS_R); 100 / 101 give the reverse polarities. Inputs are "
-          "unipolar (a negative difference reads 0), so read both polarities back to back (~0.1 ms apart at 400 kHz, est). SRC TI SBAS181C Table II")
+    print("    Sampling (Draft9 correction): single-ended only (SD = 1), REGEN_I then REF_SENSE, subtracted in firmware. NOT "
+          "differential: the ADS7828's -IN must stay within +-0.2 V of GND (SRC TI SBAS181C) and REF_SENSE sits near "
+          "mid-rail. The two reads (~0.1 ms apart at 400 kHz, est) are well inside the 203 Hz filter, so a ground shift "
+          "still cancels")
     print("    charger pin 3 (10M / 820k): 29.4 V -> %.2f V; 3.3 V parked -> %.2f V" %
           (29.4 * 0.82 / 10.82, 3.3 * 0.82 / 10.82))
 

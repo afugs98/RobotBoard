@@ -188,10 +188,10 @@ for node in ("ISF_L_A", "ISF_R_A", "ISR_L_A", "ISR_R_A", "TEMP_F_A", "TEMP_R_A",
         p = BYREF[ref]
         check(p["lib"] in ("Device:R", "Device:C", "Analog_ADC:ADS7828"),
               "%s: %s (%s) on an ADC node (clamp into a rail?)" % (node, ref, p["lib"]))
-# 8. REGEN_I and REF_SENSE on one ADS7828 differential pair per port (lead, 2026-12-23)
+# 8. REGEN_I and REF_SENSE side by side on U_ADC2, pair matched per port (read single-ended and subtracted; Draft9)
 for port, a, b in (("PF", "1", "2"), ("PR", "3", "4")):
     check(pin_net("U_ADC2", a) == "REGEN_%s_A" % port[1] and pin_net("U_ADC2", b) == "REFS_%s_A" % port[1],
-          "U_ADC2 pair CH%d/CH%d is not REGEN_I / REF_SENSE %s" % (int(a) - 1, int(b) - 1, port))
+          "U_ADC2 matched pair CH%d/CH%d is not REGEN_I / REF_SENSE %s" % (int(a) - 1, int(b) - 1, port))
 # ---------------------------------------------------------------- Draft8
 # S1: the latch powers up tripped: ~PRE = TRIP_SET_N AND POR_OK, POR_OK a Schmitt on an RC from 3V3_PERIPH
 check({pin_net("U_PRE_AND", "1"), pin_net("U_PRE_AND", "2")} == {"TRIP_SET_N", "POR_OK"}
