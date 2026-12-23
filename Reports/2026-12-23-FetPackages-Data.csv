@@ -1,0 +1,17 @@
+option,description,tj_50pct_C,tj_95pct_C,cost_10_boards_usd,lcsc_stock_2026_12_23,jlcpcb_placeable,current_limit_95pct_125C_A,tj_95pct_two_pads_est_C,current_limit_two_pads_est_A,cost_notes
+A1,"Mixed SMD CSD18540Q5B HS / IPT007N06N LS, via-in-pad, HS off edge (Layout2)",112.6,161.0,262,C86513 445; C122552 2016,"yes (Extended SMT, stocked)",34.3,,,FETs $212 + via-in-pad est. $20-80
+A0,"Same, Layout1 placement (HS1 at board edge), via-in-pad - reference",123.3,183.2,262,C86513 445; C122552 2016,"yes (Extended SMT, stocked)",32.1,,,as A1
+A2,"Lower-R SON HS BSC014N06NS / IPT007N06N, via-in-pad",129.7,161.7,200,C113391 29834; C122552 2016,"yes (Extended SMT, stocked)",32.8,,,FETs $150 + via-in-pad est.
+A3,"OptiMOS 6 SON HS ISC007N06NM6 / IPT007N06N, via-in-pad",136.3,153.2,,not at LCSC; C122552 2016,not from LCSC stock,32.9,,,HS price not found at LCSC
+A4,"2x CSD18540Q5B per HS / IPT007N06N, via-in-pad",107.8,128.8,383,C86513 445 (80 needed); C122552 2016,"yes (Extended SMT, stocked)",39.0,110.8,44.3,FETs $313 + via-in-pad est. + X-ray ~$20
+A5,"2x NTMFS5C628NL per HS / IPT007N06N, via-in-pad",115.7,141.5,219,C145537 5876; C122552 2016,"yes (Extended SMT, stocked)",36.4,119.5,41.5,FETs $149 + via-in-pad est. + X-ray ~$20
+A6,"2x BSC028N06NS per HS / IPT007N06N, via-in-pad",124.2,153.1,241,C148250 12109; C122552 2016,"yes (Extended SMT, stocked)",34.1,128.4,39.1,FETs $171 + via-in-pad est. + X-ray ~$20
+B1,"TO-220 baseline 8x CSD18536KCS, Sil-Pad K-10, M3 screw",95.4,106.4,595,C2863602 5 (80 needed),solder only; bolting by hand; LCSC stock short,45.4,,,FETs $574 + hardware est. $40-80 - X-ray $39; plus ~3-5 h hand fitting
+B2,"TO-220 8x CSD18536KCS, greased mica",92.8,102.8,595,C2863602 5 (80 needed),solder only; bolting by hand; LCSC stock short,46.7,,,as B1
+B3,TO-220 as B1 with IDRIVE 100/200 mA (overshoot),102.0,113.2,595,C2863602 5 (80 needed),solder only; bolting by hand; LCSC stock short,43.3,,,as B1
+C1,"Top-cooled TOLT IPTC012N06NM5 HS / IPTC007N06NM5 LS, 0.5 mm 5 W/mK gap pad",96.3,108.3,499,C20191624 0; C20191622 17,placeable (Extended SMT) but LCSC stock short,45.6,,,FETs $483 + pad/mounting est. $55 - X-ray $39
+C1b,"Top-cooled TOLT as C1, 1.0 mm gap pad",105.3,120.0,499,C20191624 0; C20191622 17,placeable (Extended SMT) but LCSC stock short,41.5,,,as C1
+C2,"Top-cooled TOLT 8x IPTC007N06NM5, 0.5 mm gap pad",112.2,120.4,304,C20191622 17 (80 needed),placeable (Extended SMT) but LCSC stock short,41.6,,,FETs $288 + pad est. - X-ray
+C3,"Top-cooled TOLT as C1, dispensed gap filler 0.25 mm 3.6 W/mK",93.6,104.8,474,C20191624 0; C20191622 17,placeable (Extended SMT) but LCSC stock short,47.0,,,FETs $483 + filler est. $30 - X-ray $39
+C4,"Top-cooled TCPAK57 8x NTMJST1D4N06CL, 0.5 mm gap pad",108.2,125.3,,not found at LCSC,not from LCSC stock,39.9,,,price not found at LCSC
+C5,"Top-cooled DirectFET L8 8x IRF7749L1, 0.5 mm gap pad",138.3,150.3,316,C520641 207,"yes (Extended SMT, stocked)",34.1,,,FETs $300 + pad est.
