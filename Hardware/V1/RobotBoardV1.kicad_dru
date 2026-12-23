@@ -1,0 +1,162 @@
+(version 1)
+# JLCPCB custom design rules, V3: KiCad 10 (tested on kicad-cli 10.0.6). Re-test before using on any other version.
+# 4- and 6-layer FR-4 ONLY, 1 oz outer / 0.5 or 1 oz inner, STANDARD service (no "difficulty", "small hole"
+# or other surcharges). Not for 2-layer boards: 2-layer needs a 0.18 mm PTH ring and 0.5 mm plated slots.
+# ElectricalTeam, read 2026-12-23. V3 after the checker's re-check of V2 (Review-2026-12-23.md, "Re-check (V2)").
+# V1 and V2 are kept unchanged. V3 changes: no SMD pad-to-pad rule; SON pattern "*SON-*"; courtyard rules
+# carry (severity error); comments corrected.
+#
+# Sources (all read 2026-12-23; saved copies in sources/, logged in sources/Downloads.tsv):
+#   [CAP]  https://jlcpcb.com/capabilities/pcb-capabilities                    (sources/PcbCapabilities.txt)
+#   [CU]   https://jlcpcb.com/help/article/jlcpcb-copper-weight  (upd. Nov 10, 2026) (sources/CopperWeight.txt)
+#   [XTRA] https://jlcpcb.com/help/article/In-what-cases-will-there-be-charged-extra (upd. Nov 10, 2026)
+#   [4L]   https://jlcpcb.com/features/4-layer-pcb                              (sources/FourLayerPcb.txt)
+#   [FAQ2] https://jlcpcb.com/help/article/pcb-assembly-faqs-part-2 (upd. Sep 09, 2026)
+#   [POFV] https://jlcpcb.com/news/free-via-in-pad-6-20-layer-pcbs-pofv  (2022 news item)
+#   [SPC]  https://jlcpcb.com/help/article/minimum-spacing-for-smd-components (upd. Sep 09, 2026) (sources/SmdMinSpacing.txt)
+#
+# Board Setup carries the floors that apply to every net class (see BoardSetup-2026-12-23-V2.md; V3 changes no Board Setup value):
+#   min_clearance 0.10 mm  [CAP 0.09 mm floor; XTRA #14: 3.0-3.5 mil costs +20% on 4-8 layers, so 0.10 mm]
+#   solder mask min web 0.10 mm (0.13 mm for black or white mask)  [CAP: Soldermask bridge, 1 oz]
+#   solder mask expansion 0 (1:1); solder mask to copper clearance 0.09 mm  [CAP: Soldermask Expansion]
+#
+# RULES FOR EDITING THIS FILE
+#  1. NEVER add an unconditioned `clearance` rule: in KiCad 10 a custom clearance rule overrides every net
+#     class's clearance, even a larger one (checker's B1). Copper clearance floors belong in Board Setup.
+#  2. In a KiCad rules file the LAST matching rule wins for each constraint. Order matters (checker's S8).
+#  3. One unknown keyword or property makes kicad-cli ignore the WHOLE file, silently, with exit code 0.
+#     After any edit, run test/RunTest-V3.sh (it must print PASS); it compares the hit counts it prints with the expected ones.
+#  4. A project copy must be IDENTICAL to this master: the canary fails on any difference. Project-specific
+#     changes go into a new dated master, tested the same way.
+
+# ---------------------------------------------------------------- copper
+(rule "JLC track width, 1 oz"
+	# [CAP] multilayer 1 oz: 0.09/0.09 mm (3.5 mil) minimum, BUT [XTRA] #14: multilayer trace/space of
+	# 3.0-3.5 mil costs +20% of the order on 4-8 layers. 0.10 mm (3.94 mil) avoids it.
+	# (Track width is not a net-class check in KiCad, so this rule overrides nothing.)
+	(constraint track_width (min 0.10mm)))
+
+# (No "SMD pad to pad" rule, V3, as in the 2 oz file. [CAP] "SMD pad to pad clearance (different nets):
+#  0.15mm" is met by the net classes: every class, Default included, must have clearance >= 0.15 mm
+#  (BoardSetup V2 section C). A pad rule could only lower a larger class value for pads.)
+
+(rule "JLC board edge clearance"
+	# [CAP] copper to routed edges and slots >= 0.2 mm; to V-cut edges >= 0.4 mm.
+	# [FAQ2] #14: Economic PCBA routes boards apart with ~0.2 mm tolerance, so keep traces and parts > 0.3 mm
+	# from the edge. 0.30 mm is the conservative team default (0.2 mm is JLCPCB's figure for Standard-only
+	# boards). Raise to 0.4 mm if V-cut. Parts >= 0.3 mm from the edge is a manual checklist item.
+	(constraint edge_clearance (min 0.30mm)))
+
+# ---------------------------------------------------------------- vias
+(rule "JLC via hole and diameter"
+	# [CAP] min via 0.15/0.25 mm, BUT note 3: "0.1mm or 0.15mm hole size with any size via diameter, and
+	# 0.2mm or 0.25mm hole size with via diameter less than 0.45mm, will cost more".
+	# [CAP] note 1: via diameter 0.1 mm (0.15 preferred) larger than the hole: annular 0.05 mm.
+	# [XTRA] #4: "standard holes (with a diameter >= 0.3mm)".
+	# No-extra-cost vias: 0.3/0.4 mm or larger, or 0.2-0.25 mm hole with >= 0.45 mm diameter (next rule).
+	(condition "A.Type == 'Via'")
+	(constraint hole_size (min 0.20mm))
+	(constraint via_diameter (min 0.40mm))
+	(constraint annular_width (min 0.05mm)))
+
+(rule "JLC small via hole needs 0.45 mm diameter"
+	# [CAP] note 3 (above). `A.Hole` is the via drill property in KiCad 10 (`A.Hole_Size` breaks the file).
+	(condition "A.Type == 'Via' && A.Hole < 0.3mm")
+	(constraint via_diameter (min 0.45mm)))
+
+(rule "JLC no blind, buried or micro vias"
+	# [CAP] HDI (laser blind vias, buried vias) is a separate, costlier service. Through-vias only.
+	# Unconditioned on purpose: KiCad 10 names via types differently from 9 (checker's B2).
+	(constraint disallow blind_via buried_via micro_via))
+
+# ---------------------------------------------------------------- holes and annular rings
+(rule "JLC hole to hole, vias"
+	# [CAP] "Via Hole-to-Hole Spacing: 0.2mm". KiCad's default severity here is warning; raised to error.
+	(severity error)
+	(constraint hole_to_hole (min 0.20mm)))
+
+(rule "JLC hole to hole, pads"
+	# [CAP] "Pad Hole-to-Hole Spacing: 0.45mm". Applied whenever either hole is a pad (conservative).
+	# [POFV] filled/capped vias "should be placed more than 0.45 mm from regular PTHs or NPTHs".
+	# Note: KiCad reports each pad-via pair twice here; the expected test counts include that.
+	(severity error)
+	(condition "A.Type == 'Pad' || B.Type == 'Pad'")
+	(constraint hole_to_hole (min 0.45mm)))
+
+(rule "JLC hole to copper"
+	# [CAP] "Via hole to Track: 0.2mm"; "NPTH to Track: 0.2mm"; "Inner layer via hole to copper clearance: 0.2mm".
+	(constraint hole_clearance (min 0.20mm)))
+
+(rule "JLC PTH pad hole to copper"
+	# [CAP] "PTH to Track: 0.28mm" ("0.35mm is recommended, minimum 0.28mm").
+	# (Also applies to a via hole near PTH-pad copper, where JLCPCB's figure is 0.2 mm: slightly tight, harmless.)
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+	(constraint hole_clearance (min 0.28mm)))
+
+(rule "JLC PTH pad hole to copper, inner layers"
+	# [CAP] "Inner layer PTH pad hole to copper clearance: 0.3mm".
+	(layer inner)
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+	(constraint hole_clearance (min 0.30mm)))
+
+(rule "JLC PTH annular ring, 1 oz"
+	# [CAP] PTH ring, multilayer 1 oz: "Recommended 0.20 mm or above; absolute minimum 0.15 mm".
+	# V2 enforces the RECOMMENDED 0.20 mm (checker's S5): [XTRA] #14 lists "solder ring sizes" among the
+	# extreme processes that cost more, with no published threshold.
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+	(constraint annular_width (min 0.20mm)))
+
+(rule "JLC NPTH hole"
+	# [CAP] "Min. Non-plated holes: 0.50mm". NPTH slots (>= 1.0 mm wide, drawn on Edge.Cuts) can't be
+	# checked here: manual checklist item.
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'")
+	(constraint hole_size (min 0.50mm)))
+
+(rule "JLC PTH hole and plated slot width"
+	# [CAP] "Min. Plated Slots Width ... Multi-layer: 0.35mm" (slot length >= 2 x width: manual).
+	# Also a floor for round PTH holes ([CAP] recommends >= 0.5 mm so mask or tin doesn't stick in the hole).
+	# MUST stay BEFORE the castellated rule, or it overrides the castellated 0.5 mm minimum (checker's S8).
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+	(constraint hole_size (min 0.35mm)))
+
+(rule "JLC castellated holes"
+	# [CAP] castellated holes: diameter >= 0.5 mm, hole to hole >= 0.5 mm, board >= 10 x 10 mm and >= 0.6 mm.
+	# NOT encoded: hole to board edge >= 1 mm (manual). [PCBA capabilities] Economic PCBA doesn't take castellations.
+	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
+	(constraint hole_size (min 0.50mm))
+	(constraint hole_to_hole (min 0.50mm)))
+
+# ---------------------------------------------------------------- silkscreen
+(rule "JLC silkscreen to pads"
+	# [CAP] "Pad To Silkscreen: 0.15mm". Limited to pads so silk-to-silk isn't reported (checker's nit 2);
+	# Board Setup min_silk_clearance is 0 in V2 for the same reason.
+	(condition "A.Type == 'Pad' || B.Type == 'Pad'")
+	(constraint silk_clearance (min 0.15mm)))
+
+(rule "JLC silkscreen text"
+	# [CAP] Legend: minimum line width >= 0.15 mm; minimum text height 1.0 mm; width:height 1:6 preferred.
+	# Thin silk GRAPHIC lines (< 0.15 mm) fade too but can't be checked: footprint checklist item.
+	(layer "?.Silkscreen")
+	(condition "A.Type == 'Text' || A.Type == 'Text Box' || A.Type == 'Field'")
+	(constraint text_height (min 1.0mm))
+	(constraint text_thickness (min 0.15mm)))
+
+# ---------------------------------------------------------------- assembly spacing (courtyards)
+(rule "JLC assembly spacing, QFN/DFN/SON"
+	# [SPC] recommended minimum spacing: QFN to chip/SOT/SOIC/QFP/QFN 1.0 mm (to BGA 1.5 mm).
+	# KiCad library courtyards sit 0.15 mm (small chips, 0603 and below) to 0.25 mm outside each part, so a
+	# 0.50 mm courtyard gap is about 0.9-1.0 mm between parts. [SPC]'s measurement method is only in an
+	# image (unread): treat as guidance.
+	# Patterns match the footprint's library link, ignoring case. "*SON-*" (V3), not "*SON*", which also
+	# matched PanaSONic and ReSONator footprints (checker's R1). Name project QFN/DFN/SON footprints with
+	# the package code followed by a dash, e.g. "...TDSON-8...".
+	(severity error)
+	(condition "A.Type == 'Footprint' && B.Type == 'Footprint' && (A.Library_Link == '*QFN*' || A.Library_Link == '*DFN*' || A.Library_Link == '*SON-*' || B.Library_Link == '*QFN*' || B.Library_Link == '*DFN*' || B.Library_Link == '*SON-*')")
+	(constraint courtyard_clearance (min 0.50mm)))
+
+(rule "JLC assembly spacing, QFP"
+	# [SPC] QFP to chip 0.5 mm, to SOT 1.0 mm, to QFP/SOIC 1.25 mm. A 0.50 mm courtyard gap is about
+	# 0.9-1.0 mm between parts; QFP-to-QFP/SOIC 1.25 mm is a manual check.
+	(severity error)
+	(condition "A.Type == 'Footprint' && B.Type == 'Footprint' && (A.Library_Link == '*QFP*' || B.Library_Link == '*QFP*')")
+	(constraint courtyard_clearance (min 0.50mm)))

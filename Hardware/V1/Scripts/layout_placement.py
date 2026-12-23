@@ -1,0 +1,231 @@
+# Layout stage 1 plan, read by build_layout.py (exec'd there: uses its helpers edge(), place_bbox(), mark(), ...).
+# Board coordinates in mm, origin at the board's top-left corner, y down. W x H = 200 x 160 (ASSUMED).
+#
+# Zones: power strip on the left (x < 66): pack in (XT60) at the bottom-left, the 15 A chain going up to SW_24V,
+# then the pump and brake outputs on the left edge. Contactor, precharge and motor-bus connectors on the bottom edge
+# next to the drive ports. Safety chain (sheet 7) in one block in the middle-left. H7 module in the middle-right.
+# Drive ports, the drive-enable logic and the analog front ends along the bottom-right, away from the two bucks
+# (top-left and right edge) and the pump FET (top-left). ESP32 top-right, antenna at the top edge.
+
+# ---------------------------------------------------------------- edge connectors
+# left edge, top to bottom: brakes 1-4, pump, pack (XT60)
+for i, r in enumerate(("J901", "J902", "J903", "J904")):
+    edge(r, "left", 3.0 + i * 11.6)
+edge("J1001", "left", 51.0)
+edge("J101", "left", 123.0)
+# bottom edge, left to right: contactor, second contactor (DNP), motor bus, charger inhibit, stop loop, drive ports
+edge("J702", "bottom", 9.0)
+edge("J703", "bottom", 26.6)
+edge("J102", "bottom", 44.2)
+edge("J801", "bottom", 56.0)
+edge("J701", "bottom", 68.0)
+edge("J1802", "bottom", 99.0)
+edge("J1803", "bottom", 142.0)
+# right edge: ESP-Prog (DNP), TFT, tracker, Start sense
+edge("J1902", "right", 74.0)
+edge("J1901", "right", 86.0)
+edge("J1101", "right", 112.0)
+edge("J402", "right", 140.0)
+# top edge: OLED, UART, USB
+edge("J502", "top", 70.0)
+edge("J401", "top", 82.0)
+edge("J301", "top", 97.0)
+
+# ---------------------------------------------------------------- ESP32 (antenna at the top edge, no overhang)
+ESP_X = 160.0                       # module centre x
+set_pose("U401", ESP_X, 12.75, 0)   # footprint y = -12.75 is the module's antenna end: on the board edge
+ESP_BOX = court_bbox(FPS["U401"])
+PLACED["U401"] = (ESP_X - 9.75, 0.0, ESP_X + 9.75, 12.75 + 13.54)
+ANT_KEEPOUT = (max(0.0, ESP_BOX[0]), 0.0, min(W, ESP_BOX[2]), 12.75 - 6.31)   # antenna + 15 mm each side
+mark(ANT_KEEPOUT, 0.0)
+mark(PLACED["U401"], GAP)
+
+# ---------------------------------------------------------------- the 15 A chain (left strip)
+# XT60 (left edge, y 128) -> F101 -> Q101 (PACK_PROT) -> Q710 (SW_PRE) -> Q719 ideal diode (SW_24V) -> up the
+# strip to F1001 (pump) and F901 (brakes).
+place_bbox("F101", 21.0, 119.0, 90)          # 15 A ATO
+place_bbox("Q101", 29.0, 119.0, 90)          # reverse-polarity P-FET: PACK_FUSED -> PACK_PROT
+place_bbox("D102", 29.0, 136.4, 180)         # pack TVS (room for Q101's gate parts above it)
+place_bbox("C101", 37.5, 119.0, 0)           # pack bulk
+place_bbox("D101", 29.0, 130.6, 180)         # Q101's gate clamp, its RP_GATE end at the gate pin
+place_bbox("Q710", 21.0, 106.0, 90)          # Q_SW24: PACK_PROT -> SW_PRE
+place_bbox("Q719", 30.0, 106.0, 0)           # ideal-diode FET: SW_PRE -> SW_24V
+place_bbox("U708", 29.0, 100.5, 0)           # LM74700 (above Q719, out of the PACK_PROT path), with its caps:
+place_bbox("C736", 33.6, 100.0, 90)          #   cathode cap (SW_24V) on the top of the SW_24V corridor, at pin 4
+place_bbox("C735", 24.2, 103.4, 180)          #   anode cap (SW_PRE), at pin 3
+place_bbox("C716", 25.0, 100.4, 180)          #   charge-pump cap (VCAP), at pin 1
+place_bbox("F1001", 21.0, 60.0, 90)          # SW_24V -> pump fuse 10 A
+place_bbox("F901", 29.0, 60.0, 90)           # SW_24V -> brake fuse 5 A
+place_bbox("D1002", 24.0, 51.0, 0)           # pump freewheel diode
+place_bbox("Q1001", 30.5, 51.0, 0)           # pump low-side FET
+for i, r in enumerate(("Q901", "Q902", "Q903", "Q904")):
+    place_bbox(r, 13.0, 4.5 + i * 11.6, 0)   # brake low-side FETs beside their connectors
+# ---------------------------------------------------------------- precharge and discharge
+place_bbox("R723", 38.5, 95.0, 0, gap=1.5)  # 5 W precharge resistor (stood off)
+place_bbox("F703", 42.0, 103.0, 0, gap=0.6)  # thermal cutoff: hand-fit, bonded to R723 (silk note)
+place_bbox("R730", 38.5, 110.0, 0, gap=1.5)  # 5 W discharge resistor (stood off)
+place_bbox("F701", 40.2, 136.4, 0)           # precharge fuse from PACK_PROT
+place_bbox("Q708", 47.0, 135.6, 0)           # precharge switch
+place_bbox("D709", 52.0, 119.0, 0)
+place_bbox("D717", 52.0, 123.5, 0)
+place_bbox("F702", 52.0, 127.5, 0)
+place_bbox("C209", 44.0, 3.0, 0)             # 3V3 buck output bulk (sheet 2, top of the strip)
+place_bbox("K1", 66.0, 100.0, 0)
+SILK_NOTES = [("R723, R730 5 W: 3 mm STAND-OFF.  F703: HAND-FIT, BONDED TO R723", 13.0, 93.3)]
+mark((12.5, 92.5, 64.0, 94.1), 0.0)          # keep parts out from under the note
+
+# ---------------------------------------------------------------- H7 module (ASSUMED A4)
+MOD = (104.0, 58.0, 160.0, 123.0)            # module outline over the socket: 56 x 65 mm (ASSUMED)
+place_bbox("J1501", MOD[0] + 0.6, MOD[1] + 6.5, 0)
+place_bbox("H1501", MOD[2] - 7.6, MOD[1] + 0.6, 0)
+place_bbox("H1502", MOD[2] - 7.6, MOD[3] - 7.6, 0)
+module_area[g(MOD[1]):gc(MOD[3]), g(MOD[0]):gc(MOD[2])] = True
+
+# ---------------------------------------------------------------- matched REGEN_I / REF_SENSE front ends
+# U1603 (ADS7828 #2) pins 1-4 = REGEN_F, REFS_F, REGEN_R, REFS_R. Each channel is the same cell: filter C next to
+# the pin, the bottom R (node to GND) behind it, the top R (cable input to node) behind that; one row per channel,
+# rows 1.9 mm apart and centred on pins 1-4, every part in the same orientation with its node pad toward the ADC.
+# The two members of each pair (REGEN_x / REFS_x) are adjacent rows: identical cells, routed as mirror images.
+def _pad(ref, num):
+    for pd in FPS[ref].Pads():
+        if pd.GetNumber() == num:
+            c = pd.GetPosition(); return p.ToMM(c.x) - OX, p.ToMM(c.y) - OY
+place_bbox("U1603", 176.0, 126.0, 0)
+_pins = [_pad("U1603", str(i)) for i in (1, 2, 3, 4)]
+_ymid = sum(y for _, y in _pins) / 4.0
+_xedge = PLACED["U1603"][0]
+MATCHED = []
+for i, n in enumerate(("REGEN_F_A", "REFS_F_A", "REGEN_R_A", "REFS_R_A")):
+    parts = [r for r, q in PART.items() if r != "U1603" and n in q["pins"].values()]
+    cap = [r for r in parts if r.startswith("C")][0]
+    rb = [r for r in parts if r.startswith("R") and "GND" in PART[r]["pins"].values()][0]
+    rt = [r for r in parts if r.startswith("R") and r != rb][0]
+    yc = _ymid + (i - 1.5) * 1.9
+    x_right = _xedge - GAP - 0.1                          # 0.1 mm more: keeps U1603's pin-1 silk 0.15 mm off C1613
+    for r in (cap, rb, rt):                               # node pad to the right (toward the ADC)
+        node = [k for k, v in PART[r]["pins"].items() if v == n][0]
+        set_pose(r, 0, 0, 0)
+        rot = 0 if _pad(r, node)[0] > 0 else 180
+        w, h = size_at(r, rot)
+        place_bbox(r, x_right - w, yc - h / 2, rot)
+        x_right -= w + GAP
+    MATCHED.append((n, cap, rb, rt))
+
+# ---------------------------------------------------------------- proximity limits (default 5 mm): the exceptions
+# Distance = the support part's pad on the served net to the pin it serves, centre to centre.
+PROX_LIMIT = {
+    "C101": 8.0,    # 100 uF pack bulk (13 x 11 mm can): sits on the PACK_PROT pour beside Q101; the pour is the joint
+    "D102": 12.0,   # pack TVS: on the PACK_PROT pour at the XT60 end of the chain, where a surge comes in
+    "C209": 14.0,   # 470 uF 3V3 bulk (8 x 10 mm can): on the 3V3 plane at the top of the strip; the small caps sit at U202
+    "D723": 8.0,    # ES2D on SW_24V (inductive kick from the loads): on the SW_24V pour beside the ideal diode
+    "R101": 6.0,    # Q101's 4.7M gate pull-down (static, uA): beside the gate clamp D101, which sits at the pin
+}
+# By class (a part in PROX_LIMIT above wins):
+CLASS_LIMIT = {
+    "connector": 8.0,   # on a cable line (serves a connector pin): THT pad rows (2.54-3.0 mm pitch) and the body
+                        # keep it back from the connector, and on a line between a connector and an IC it may sit
+                        # nearer either end
+    "expander": 7.0,    # an I/O line of a TCA9534/9535 (16-24 lines, each with its R/C/clamp; slow inputs).
+    "chain": 6.0,       # serves another support part, not a pin (a second zener in parallel, an RC's first R)
+}                       # The expanders' decoupling caps stay at 5 mm.
+EXPANDERS = ("U501", "U504", "U1601")
+# Both ADS7828s: on every channel pin, the filter C is the part at the pin (5 mm); the divider resistors behind it
+# get 8 mm (bottom R) / 11 mm (top R). That's the matched block's geometry (above) applied to U1602 too.
+for _adc in ("U1602", "U1603"):
+    for _pin in [str(i) for i in range(1, 9)]:
+        _n = PART[_adc]["pins"].get(_pin)
+        if not _n or _n in ("GND", "NC"): continue
+        for _r, _q in PART.items():
+            if _r != _adc and _r.startswith("R") and _n in _q["pins"].values():
+                PROX_LIMIT[_r] = 8.0 if "GND" in _q["pins"].values() else 11.0
+for _n, _c, _rb, _rt in MATCHED:
+    PROX_LIMIT[_rb] = 8.0      # matched dividers: 12 parts can't all sit within 5 mm of four pins 0.65 mm apart;
+    PROX_LIMIT[_rt] = 11.0     # the filter C is at the pin (<= 5 mm), the 100k divider behind it in the same row
+
+# ---------------------------------------------------------------- holes and fiducials (board-only)
+HOLES = ((4.0, 156.0), (196.0, 4.0), (196.0, 156.0), (64.0, 4.0))
+FIDS = ((3.0, 60.0), (197.0, 62.0), (3.0, 120.0))
+
+# ---------------------------------------------------------------- zones for everything else
+ZONES = {
+    "p1":  (13.0, 86.0, 66.0, 121.0),
+    "p2":  (40.0, 3.0, 76.0, 45.0),
+    "p3":  (84.0, 11.0, 124.0, 36.0),
+    "p4":  (124.0, 7.0, 197.0, 58.0),
+    "p5":  (76.0, 36.0, 104.0, 58.0),
+    "p6":  (58.0, 45.0, 104.0, 58.0),
+    "p7":  (52.0, 58.0, 104.0, 125.0),
+    "p8":  (40.0, 145.0, 62.0, 159.0),
+    "p9":  (13.0, 3.0, 40.0, 50.0),
+    "p10": (13.0, 50.0, 40.0, 72.0),
+    "p11": (176.0, 95.0, 197.0, 140.0),
+    "p12": (76.0, 11.0, 104.0, 36.0),
+    "p15": (104.0, 58.0, 160.0, 123.0),
+    "p16": (104.0, 95.0, 176.0, 147.0),
+    "p17": (160.0, 58.0, 186.0, 123.0),
+    "p18": (64.0, 123.0, 176.0, 147.0),
+    "p19": (186.0, 58.0, 197.0, 95.0),
+}
+OVERFLOW = {"p1": "p7", "p2": "p6", "p3": "p12", "p4": "p17", "p5": "p6", "p6": "p7", "p7": "p18", "p8": "p18",
+            "p9": "p10", "p10": "p1", "p11": "p17", "p12": "p5", "p15": "p17", "p16": "p15", "p17": "p16",
+            "p18": "p16", "p19": "p17"}
+
+# ---------------------------------------------------------------- planes and pours
+def rect(x0, y0, x1, y1): return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+def bb(ref, m=0.5):
+    x0, y0, x1, y1 = PLACED[ref]; return (x0 - m, y0 - m, x1 + m, y1 + m)
+def hull(*refs, m=0.5):
+    bs = [bb(r, m) for r in refs]
+    return rect(min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs))
+POWER_X = 64.0
+ZONE_LIST = [
+    ("GND", p.In1_Cu, [rect(0, 0, W, H)], 0, "In1 GND plane", 0.25),
+    ("GND", p.In2_Cu, [rect(0, 0, POWER_X, H)], 0, "In2 GND (power strip)", 0.25),
+    ("3V3_PERIPH", p.In2_Cu, [rect(POWER_X, 123.0, W, H)], 0, "In2 3V3_PERIPH (drive side)", 0.25),
+    ("3V3", p.In2_Cu, [rect(POWER_X, 0, W, 123.0)], 0, "In2 3V3", 0.25),
+]
+# Outer pours on the high-current chain, on F.Cu and B.Cu, stitched with vias (build_layout.py). Rectangles drawn
+# around the pads of each net; width across the flow per layer >= the IPC figure in design_calcs.py where the
+# rectangle allows (15 A: 8.3 mm; 12 A: 6.1 mm; 10 A: 4.7 mm). Higher priority wins where rectangles meet.
+POURS = [   # (net, (x0, y0, x1, y1), priority)
+    ("PACK_IN",    (15.0, 130.6, 25.5, 138.9), 6),   # J101.1 -> F101.1
+    ("PACK_FUSED", (21.0, 119.0, 36.2, 127.3), 5),   # F101.2 -> Q101 tab
+    ("PACK_PROT",  (33.4, 127.6, 40.0, 142.6), 4),   # Q101.3, D102.1
+    ("PACK_PROT",  (37.0, 115.5, 44.0, 140.6), 4),   # C101.1, F701.1
+    ("PACK_PROT",  (25.5, 113.8, 45.0, 118.6), 4),   # -> Q710.3
+    ("SW_PRE",     (21.0, 105.5, 31.6, 113.3), 5),   # Q710 tab -> Q719 sources
+    ("SW_24V",     (32.4, 72.0, 38.2, 112.0), 3),    # Q719 drain -> up the strip
+    ("SW_24V",     (20.5, 72.0, 38.2, 77.6), 3),     # -> F1001.1, F901.1
+    ("PUMP_PWR",   (12.8, 56.4, 25.0, 68.0), 4),     # F1001.2 -> J1001.1
+    ("PUMP_PWR",   (11.5, 51.0, 17.9, 57.0), 4),     # J1001.1 leg
+    ("PUMP_LO",    (18.6, 50.6, 38.0, 56.0), 3),     # J1001.2 -> Q1001 drain (D1002: see README, pin map)
+]
+mark((32.4, 77.6, 38.2, 100.0), 0.0)                 # keep the SW_24V corridor clear of parts
+POUR_NETS = []                                       # one zone per net and layer: the union of its rectangles
+for n, r, pr in POURS:
+    if n not in [m for m, _, _ in POUR_NETS]:
+        POUR_NETS.append((n, [q for m, q, _ in POURS if m == n], pr))
+for layer in (p.F_Cu, p.B_Cu):
+    for n, rs, pr in POUR_NETS:
+        ZONE_LIST.append((n, layer, [rect(*r) for r in rs], pr, "%s pour" % n, 0.3))
+
+POWER_PATH = ["PACK_IN", "PACK_FUSED", "PACK_PROT", "SW_PRE", "SW_24V", "PUMP_PWR", "PUMP_LO", "BRAKE_PWR",
+              "MOTOR_BUS_IN", "MOTOR_BUS", "PRE_IN", "PRE_SW", "PRE_TCO", "PRE_R", "PRE_R2", "DIS_PTC", "DIS_D"]
+POWER_NETS = ["PACK_IN", "PACK_FUSED", "PACK_PROT", "SW_PRE", "SW_24V", "PUMP_PWR", "PUMP_LO", "BRAKE_PWR",
+              "BRAKE1_LO", "BRAKE2_LO", "BRAKE3_LO", "BRAKE4_LO", "MOTOR_BUS_IN", "MOTOR_BUS", "PRE_IN", "PRE_SW",
+              "PRE_TCO", "PRE_R", "PRE_R2", "DIS_PTC", "DIS_D", "SAFETY_24V", "CHAIN_K", "STOP_RET", "CON_LO"]
+
+# ---------------------------------------------------------------- notes
+FAB_NOTES = [
+    "ROBOT MAIN BOARD V1 - LAYOUT STAGE 1 (placement, planes, outline, holes; no tracks) - NOT FOR FAB - 2026-12-23",
+    "4 layers, 1.6 mm, 1 oz outer / 0.5 oz inner, JLC04161H-7628 (JLCPCB default). Rules: JLCPCB V3 1 oz (RobotBoardV1.kicad_dru).",
+    "Standard PCBA, every SMT part on top. JLCPCB fits the THT parts except F703 (hand-fit, bonded to R723). JLCPCB adds the panel rails.",
+    "ASSUMED A1: two power boards, J1802 front / J1803 rear. One board: delete J1803 and the rear parts (bottom right).",
+    "ASSUMED A4: H7 on a plug-in module over J1501. Builder ASSUMED: module 56 x 65 mm on M3 standoffs H1501/H1502; small SMT only under it.",
+    "ASSUMED A7: BRAKE_RELEASE on TCA9535 P03. A8: e-stop wiring as Draft6 on J701. A9: the 2.5in TFT on J1901 (another display: J1901 pinout only).",
+    "A2, A3, A5, A6: no effect on this board's layout (the contactor, bus bars and wheel current are off the board).",
+    "Builder ASSUMED: board 200 x 160 mm (no outline given). MH1-MH4: M3, unplated, no copper (chassis bonding not decided).",
+    "Builder ASSUMED: ESP32 antenna on the board at the top edge (no overhang); no copper under it or 15 mm each side, any layer.",
+    "Star ground is OFF the board, at the pack-negative bus bar (spec): J101 pin 2 is this board's return to it.",
+    "OPEN: D1002 (V10P10, TO-277A) pin map is wrong in the schematic (cathode tab unconnected, anodes on PUMP_PWR and PUMP_LO). Fix before routing.",
+]

@@ -543,7 +543,14 @@ def write_project(sheet_meta, root_uuid):
         "sheets": [[root_uuid, "Root"]] + [[sm["uuid"], sm["stem"]] for sm in sheet_meta],
         "text_variables": {},
     }
-    open(os.path.join(OUT, PROJECT + ".kicad_pro"), "w").write(json.dumps(pro, indent=2) + "\n")
+    # Layout stage 1: keep the board settings build_layout.py wrote (design rules, net classes)
+    path = os.path.join(OUT, PROJECT + ".kicad_pro")
+    if os.path.exists(path):
+        old = json.load(open(path))
+        for k, v in old.items():
+            if k not in pro:
+                pro[k] = v
+    open(path, "w").write(json.dumps(pro, indent=2) + "\n")
 
 
 if __name__ == "__main__":

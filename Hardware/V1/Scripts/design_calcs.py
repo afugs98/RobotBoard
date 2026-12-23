@@ -472,7 +472,10 @@ def draft7():
     print("    back-feed: every node <= 2.4 V < 3V3 min 3.2 V -> 0 A into the live rail. Dead 3V3 (pack out, bus up): "
           "<= %.0f uA per ISENSE/REGEN_I line, <= %.0f uA per TEMP line, through the ADC's ESD diode (est 0.5 V)"
           % ((4.8 - 0.5) / 110e3 * 1e6, (4.8 - 0.5) / 1.01e6 * 1e6))
-    print("    REGEN_I mid-scale (0 A) at the power board's mid-rail x %.3f. Regen flag at ~146 A per board: scale TO MATCH" % g)
+    print("    REGEN_I mid-scale (0 A) = the power board's INA240 reference VS/2 = 3.28 V / 2 = %.2f V at the port (its "
+          "local rail is 3.28 V, Firmware/power board 2026-12-23), x %.3f = %.2f V at the ADC; REF_SENSE the same. "
+          "Firmware's dead-rail window: %.2f V +- 0.25 V. (4.8 V is the fault worst case above, not the rail.) "
+          "Regen flag at ~146 A per board: scale TO MATCH" % (3.28 / 2, g, 3.28 / 2 * g, 3.28 / 2 * g))
     g97 = 100e3 / 209.7e3
     print("    REF_SENSE (pin 24): same 100k/100k 0.1 %% + 15 nF as REGEN_I. Draft8 (S6): the power board's Draft3 "
           "sources REF_SENSE through ~9.7k (5k divider Thevenin + 4.7k) vs 10k on REGEN_I: gain %.4f vs %.4f, a "
@@ -605,7 +608,35 @@ def idle():
           "1G3208 -> 1G32 swaps change nothing. Idle budget unchanged within rounding")
 
 
+def layout1():
+    """Layout stage 1: copper width for the on-board high-current paths (outer pours)."""
+    print("\n== Layout stage 1: outer-pour widths (IPC-2221 formula, TO VERIFY against the IPC-2152 charts) ==")
+    print("  IPC-2152's charts aren't on hand. Stand-in: the IPC-2221 external-layer formula "
+          "I = 0.048 * dT^0.44 * A^0.725 (A in mil^2), 1 oz = 1.378 mil (35 um, JLC04161H-7628 outer copper). "
+          "dT = 20 C rise. IPC-2152 is usually less conservative for outer layers; verify before fab.")
+    oz1 = 1.378
+    for name, amps, why in (("PACK_IN / PACK_FUSED / PACK_PROT", 15.0, "F101 15 A ATO, design.py"),
+                            ("SW_PRE / SW_24V", 12.0, "SW_24V budget <= 12 A, spec"),
+                            ("PUMP_PWR / PUMP_LO", 10.0, "F1001 10 A ATO, design.py"),
+                            ("BRAKE_PWR", 5.0, "F901 5 A, design.py"),
+                            ("precharge / MOTOR_BUS", 2.0, "F701 / F103 2 A, design.py")):
+        area = (amps / (0.048 * 20 ** 0.44)) ** (1 / 0.725)
+        w = area / oz1 * 0.0254
+        area2 = (amps / 2 / (0.048 * 20 ** 0.44)) ** (1 / 0.725)
+        w2 = area2 / oz1 * 0.0254
+        print("  %-34s %4.0f A (%s): %5.2f mm on one outer layer; %5.2f mm each if F.Cu and B.Cu share it"
+              % (name, amps, why, w, w2))
+    print("  Layout1 pours, per layer, on both F.Cu and B.Cu (so the 'each' column applies once enough stitching vias "
+          "share the current): PACK_IN 8.3 mm, PACK_FUSED 8.3 mm, PACK_PROT 6.6 mm (Q101 pin 3 / D102 strip), "
+          "7.0 mm (C101 column) and 4.8 mm (to Q710), SW_24V 5.8 mm corridor, PUMP_PWR >= 6.4 mm. SW_PRE (7.8 mm) "
+          "and PUMP_LO (5.4 mm) are on F.Cu only (no room for stitching vias) and meet the one-layer figure. "
+          "The rest meet the two-layer figure; PACK_PROT's 6.6, 7.0 and 4.8 mm and SW_24V's 5.8 mm do NOT meet "
+          "the one-layer figure, and pad clearances narrow them further. Stage 2: widen them or add vias, then "
+          "recheck. BRAKE_PWR and the 2 A paths are tracks in stage 2.")
+
+
 if __name__ == "__main__":
+    layout1()
     timing()
     thresholds()
     comparator()
