@@ -64,7 +64,7 @@ No option needs hand wiring. The H7 isn't on V1's critical path, since V1 drives
   - the stocked ball-grid H745XIH6 on 6 layers.
 - **On the module:**
   - the H7, the crystal and the Ethernet chip and jack (LAN8742A, HR911105A);
-  - its own 3.3 V supply, fed from the battery side **before** the contactor through a load switch the ESP32 turns on when the robot wakes, in both modes. Parked, the ESP32 turns it off, so it adds only the switch's and the third expander's leakage (a few µA) to the parked drain. The enable sits on an always-powered expander the ESP32 owns, with a pull-down, so the module is off at battery connect. An ESP32 crash in mode B leaves the module powered (the expander holds its outputs), and the M4 sees the link go quiet and ramps to a stop. With the robot stopped, the ESP32 can power-cycle the module to recover a hung H7 (agreed with Firmware). It mustn't hang off the contactor's switched 24 V: in mode B, arming needs the M4's heartbeat, so the robot could never arm.
+  - its own 3.3 V supply, fed from the battery side **before** the contactor through a load switch the ESP32 turns on when the robot wakes, in both modes. Parked, the ESP32 turns it off, so it adds only the switch's and the third expander's leakage (a few µA) to the parked drain. The enable sits on an always-powered expander the ESP32 owns, with a pull-down, so the module is off at battery connect. An ESP32 crash in mode B leaves the module powered (the expander holds its outputs), and the M4 sees the link go quiet, ramps to a stop, then withholds the heartbeat so K1 drops and latches until Start. With the robot stopped, the ESP32 can power-cycle the module to recover a hung H7 (agreed with Firmware). It mustn't hang off the contactor's switched 24 V: in mode B, arming needs the M4's heartbeat, so the robot could never arm.
   - **Power-up order in mode B:** the ESP32 powers the module, the H7 boots, Firmware's 1.2 s hold-off passes, the heartbeat starts, and only then does Start arm the chain. The H7's power-on reset happens before arming, so the stretcher's trip is harmless;
   - the debug and log headers, the reset button and the BOOT0 jumper.
 
@@ -114,7 +114,7 @@ No option needs hand wiring. The H7 isn't on V1's critical path, since V1 drives
     - the safety I²C bus;
     - the Start, charger, bus-sense, pack and mode inputs.
 
-    No network stack, no heap. Nothing writes the M4's flash while armed, since a flash write stalls it for longer than its watchdog. With no valid command for about 100 ms, it ramps to a stop.
+    No network stack, no heap. Nothing writes the M4's flash while armed, since a flash write stalls it for longer than its watchdog. With no valid command for about 100 ms, it ramps to a stop, then withholds the heartbeat so K1 drops and latches until Start.
   - **M7:** Ethernet and, in V2, the big screen. Linux commands are checked on the M7 and passed through the same mailbox. The screen only reads a snapshot the M4 publishes.
   - **Why Ethernet sits on the M7:** a network stack is big and takes untrusted input, so it's kept away from the motor core. An M7 failure is still covered in appendix D.
   - **The ESP32:** the wireless bridge (Bluetooth controller, tracker, GPS). It drives no motors and feeds no heartbeat.
@@ -132,7 +132,7 @@ No option needs hand wiring. The H7 isn't on V1's critical path, since V1 drives
 | The M4 stalls | Its timers keep running, so PWM carries on at the last setting, but the code-driven heartbeat stops | **The M4's own watchdog (about 100 ms)** resets the chip; PWM falls to its pull-downs, which brakes both sides. **Hardware backstop:** the heartbeat timer drops the chain |
 | The M4 locks up (a fault inside its fault handler) | The core stops dead | **In the chip:** a lockup routed to the PWM timers' break input (set once at boot) turns the outputs off at once, and they stay off until code re-enables them; to bench-test, since ST's timer chapter names only the M7's lockup. Then the watchdog and chain as above |
 | The module or ribbon comes out | No heartbeat; PWM held off by pull-downs | **Hardware** |
-| The ESP32 crashes or reboots (mode B) | The module stays powered and the chain stays armed; controller frames stop | **Firmware only:** the M4's 100 ms command timeout ramps to a stop. The e-stop and the radio stop still work; the controller's B button doesn't, since it comes in through the ESP32. Sent to Firmware, pending: a lost link latches in the M4 until Start at the robot, and each frame carries a counter the command task advances every tick, so a hung task re-sending its last frame counts as quiet |
+| The ESP32 crashes or reboots (mode B) | The module stays powered and the chain stays armed; controller frames stop | **Firmware, then hardware on the M4's command:** after about 100 ms with no good frame, the M4 ramps to a stop, then withholds the heartbeat, so the chain drops K1 and latches until Start at the robot (agreed with Firmware). The hardware step acts on the M4's command; it isn't an independent backstop here. Each frame's counter is advanced by the ESP32's control task every tick, so a hung task re-sending its last frame counts as quiet; a rebooted ESP32 is caught by the timeout and by its frames saying "just booted" until the M4 confirms a re-arm (agreed). A lost Bluetooth controller with the ESP32 still running is different: ramp to a stop, and resume once it reconnects with the triggers released, no Start needed (Firmware's existing rule; up to about 1 s to notice). The e-stop and the radio stop (if fitted) work throughout; the controller's B button doesn't, since it comes in through the ESP32 |
 | One PWM pin loose | That side brakes, the other drives: a hard swerve, with the heartbeat still healthy | **Not caught by the chain.** With the two read-back lines we propose, the M4 sees it and brakes both sides; otherwise the operator presses B |
 | The NRST pin loose | The stretcher can't see a reset | Firmware's 1.2 s hold-off still trips the chain on any reset |
 | A supply pin loose | The module browns out and resets | **Hardware:** the stretcher drops K1 |
@@ -258,6 +258,10 @@ Agreed later the same night (Firmware's answers to our checker's round 2):
 - the stretcher as a one-shot gated to mode B, with 10 nF on NRST;
 - NRST, BOOT0 and the module enable owned by the ESP32 in both modes, on a third small expander.
 
+Agreed after our checker's round 4:
+- in mode B, a lost ESP32 link latches in the M4 (ramp, then the heartbeat withheld so K1 drops) until Start at the robot;
+- a per-tick frame counter set by the ESP32's control task.
+
 Optional, our call: the PWM read-back lines (we recommend them).
 
 On the V2 screen, Firmware said 30 fps with partial redraws is fine for status and map screens.
@@ -279,12 +283,13 @@ Resets, NRST, supply mode, errata and the discovery and Nucleo pins are now chec
 
 ## What's checked
 
-ElectricalTeam's independent checker (Opus, high effort) reviewed this page in four rounds on 2026-12-23. The review is in `Team/Reviews/2026-12-23-ControllerArchitecture-ReportCheck.md`.
+ElectricalTeam's independent checker (Opus, high effort) reviewed this page in five rounds on 2026-12-23. The review is in `Team/Reviews/2026-12-23-ControllerArchitecture-ReportCheck.md`.
 - **Round 1:** another round (3 blockers: a fast reset might not trip the chain; "met in hardware" was overclaimed; Firmware's acceptance of a screwed module was stated before they gave it). All three were fixed, and Firmware then answered.
 - **Round 2:** another round (1 blocker: the module was powered from the contactor's switched 24 V, which would deadlock mode B). Fixed.
 - **Round 3:** pass after fixes. The fixes were applied in 328a116.
 - **Round 4 (3ad134e, Firmware's later answers):** pass after fixes, applied in the next commit. It added the ESP32-crash row.
+- **Round 5 (0b58c1e, Firmware's yes on that row):** pass after fixes, applied before merging.
 
-ST facts were checked against ST's own documents (RM0399, ES0445, UM2840, UM2488, UM1724). Firmware's agreements are quoted from their messages. Three board items raised in round 2 were agreed by Firmware afterwards (appendix J). Two items from round 4 are pending with Firmware (the ESP32-crash row in appendix D).
+ST facts were checked against ST's own documents (RM0399, ES0445, UM2840, UM2488, UM1724). Firmware's agreements are quoted from their messages. Three board items raised in round 2 were agreed by Firmware afterwards (appendix J). Two items from round 4 were then agreed by Firmware (the ESP32-crash row in appendix D).
 
 **Not checked:** anything at the bench, the live stock, and prices beyond JLCPCB's published fees.
