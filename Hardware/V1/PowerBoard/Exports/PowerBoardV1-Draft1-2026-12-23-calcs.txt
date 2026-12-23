@@ -1,0 +1,57 @@
+== 1. Losses per wheel (EST), mixed bridge, 20 kHz, 50 % duty
+   HS CSD18540Q5B Rds hot 3.30 mOhm (2.2 max x 1.5 EST); LS IPT007N06N 1.00 mOhm (0.75 x 1.33, Diagram 9)
+   40 A 24.0 V: HS sw 0.88 + rec 0.18 + cond 2.64 = 3.70 W | LS(sw leg) 1.34 (diode 0.54, dead 0.79 us) | LS(on) 1.60 | FETs 6.63 W | shunt 0.80 W | TOTAL 7.43 W
+   40 A 29.4 V: HS sw 1.08 + rec 0.22 + cond 2.64 = 3.94 W | LS(sw leg) 1.34 (diode 0.54, dead 0.79 us) | LS(on) 1.60 | FETs 6.87 W | shunt 0.80 W | TOTAL 7.67 W
+   60 A 24.0 V: HS sw 1.32 + rec 0.18 + cond 5.94 = 7.44 W | LS(sw leg) 2.60 (diode 0.81, dead 0.79 us) | LS(on) 3.59 | FETs 13.64 W | shunt 1.80 W | TOTAL 15.44 W
+   60 A 29.4 V: HS sw 1.62 + rec 0.22 + cond 5.94 = 7.78 W | LS(sw leg) 2.60 (diode 0.81, dead 0.79 us) | LS(on) 3.59 | FETs 13.98 W | shunt 1.80 W | TOTAL 15.78 W
+   vs addendum appendix D (7.3-7.6 W per wheel incl. a 0.4 W shunt -> 6.9-7.2 W in the FETs):
+   FETs here 6.6-6.9 W. The shunt at 1 mOhm is 0.8 W at 50 % duty (1.6 W at 100 %), not 0.4 W:
+   the 0.4 W in appendix A/D is the 0.5 mOhm figure carried over. Total 7.4-7.7 W per wheel.
+   Hottest FET (HS) 3.9 W at 40 A -> junction 3.2 K over its case (RthJC 0.8 K/W max, SLPS488B p3)
+   Per board (2 wheels) at 40 A: 14.9-15.3 W + drivers 1-1.6 W (addendum A) + bus shunt (below).
+   Shunt 3.6 W against its 5 W rating at a 70 C terminal: derate on the hot board (Bourns curve, TO VERIFY)
+
+== 2. Current limit (DRV8701 p16 eq.1: I = (VREF - VOFF) / (AV x R))
+   VREF for 60 A typ = 1.250 V; same VREF gives 45.5-69.4 A worst case (AV 18-22, VOFF 0-250 mV)
+   With firmware cancelling VOFF (it reads SO at PWM 0): 54.5-66.7 A
+   DAC range 0-1.5 V (main spec item 13): max limit 72.5 A typ, 83.3 A worst high
+   VREF below 0.3 V is outside the operating range (p5): the chopper limits at ~0 A, so 0 V = no drive.
+   VREF RC 10k x 1 uF = 10 ms (settles to 1 % in 46 ms). 100k port-side pull-down loads the DAC 15 uA at 1.5 V, no divider error.
+
+== 3. Short comparator (one per wheel; threshold shared)
+   SC_TH = 3V3_PB x 10k/(22k+10k) = 1.026 V typ; SO is halved (4.7k/4.7k), so SO trip = 2.052 V
+   = 100 A typ. Worst case (rail +-2 %, R 1 %, offset 8 mV, AV, VOFF): 77-120 A
+   Taken alone, the lowest trip (77 A) is only 8 A above the limit's worst-case high (69 A). But the chop
+   limit and this trip both read the same SO (same AV, same VOFF), so what matters is SO trip / VREF:
+   1.95-2.16 V against VREF 1.25 V = x1.56-x1.73, i.e. the trip is always >= 56 % above the chop level.
+   Filter 2.35k || 100 pF = 0.23 us + TLV7021 260 ns (SLVSDM5F p1). The motor-short ratchet adds about 70 A per 2.5 us (datasheet-check note 1.9, EST).
+   SO max swing ~AVDD (4.4-5.2 V): the divider keeps the comparator input <= 2.6 V, inside its 3.3 V common-mode range; the input itself tolerates 6 V unpowered (p5).
+
+== 4. Bus-current sense and regen flag
+   Shunt 3 x 1 mOhm parallel = 0.333 mOhm; INA240A1 20 V/V -> 6.67 mV/A; mid = VS/2 = 1.642 V
+   Linear range +-216 A (output swing GND+10 mV to VS-0.2 V, SBOS662C p5)
+   RG_TH = 3V3_PB x 10k/49k = 0.670 V -> REGEN_N at 146 A regen, board total (ratiometric: the rail cancels)
+   Spread from 1 % resistors and 8 mV offset: about +-3 A; shunt 1 %: +-1 A
+   vs the firmware deceleration limit (~60 A per wheel, addendum D): 2 wheels x 60 A = 120 A total; flag at 146 A is 21 % above it. If the 60 A is per board, lower it (R_RG_TOP 39k -> 22k gives 92 A).
+   Bus shunt at  80 A: 2.13 W total, 0.71 W each (rated 5 W)
+   Bus shunt at 160 A: 8.53 W total, 2.84 W each (rated 5 W)
+   INA240 input bias 90 uA through ~1 mOhm of Kelvin copper: negligible offset
+
+== 5. Gate timing (constant-current model, typical charges; DRV8701 150/300 mA)
+   HS CSD18540Q5B  turn-on to ~10 V: 0.27 us (max Qg 0.35 us), turn-off: 0.14 us (0.18 us); tDRIVE 2.5 us: OK
+   LS IPT007N06N   turn-on to ~10 V: 1.38 us (max Qg 1.83 us), turn-off: 0.69 us (0.91 us); tDRIVE 2.5 us: OK
+   Dead time per PWM period (both edges, EST): 0.79 us; the handshake waits for each gate (p19)
+
+== 6. Charge pump (only the high side draws on it; low sides use VGLS from VM, p18)
+   20 kHz PWM            one HS per bridge: 0.82-1.06 mA against 12 mA -> margin x11-x15
+   38 kHz max chop rate  one HS per bridge: 1.52-1.96 mA against 12 mA -> margin x6-x8
+   TI's rule Qg < 12 mA / 38 kHz = 324 nC (p29 eq.5): CSD 53 nC max passes with wide margin
+
+== 7. Rails and small parts
+   VM current ~15 mA (supply 9.5 mA max + LS gate 4.1 mA + pump ~2x HS gate) -> 1 ohm drops 15 mV (keep VM within a few hundred mV of the bridge rail, datasheet-check 1.10)
+   VM filter 1 ohm x 9.5 uF = 9.5 us. A hard 29 V step would ramp VM at ~3 V/us > 2 V/us abs max (p5): the precharge must make the bus rise slowly (it does: seconds)
+   3V3_PB load ~3.2 mA worst (INA240 1.8 mA max, three pull-ups asserted, dividers); LDO dissipation 0.08 W at 29.4 V, 0.16 W at a 53 V clamp
+   TPS7A4001: 100 V input (SBVS162B p1), VOUT = 1.173 x 2.8 = 3.284 V
+   Bulk ripple per wheel ~I x sqrt(D(1-D)) = 20 A rms; 6 x EEH-ZU1H221P at ~5.2 A each (report sect. 3, not re-checked) = 31 A
+   Bulk per board 2.64 mF (+20 % tol.), two boards 5.28 mF: matches the main spec's 5.3 mF precharge figure
+   TVS SMDJ33A: VBR 36.7 V min (> 29.4 V full charge), VC 53.3 V at 56.3 A (Littelfuse p2) -> above the DRV8701's 47 V. SMDJ30A: 48.4 V at 62 A, still above. TO DECIDE.

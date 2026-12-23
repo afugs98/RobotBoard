@@ -1,0 +1,18 @@
+A. design vs netlist: 163 parts checked
+B. port table: 24 pins from ../../DesignSpec-V1-Draft.md
+C. PWM_L         series R404 1k    -> PWM_IN_L    pull-down R405 10k -> DRV pin 14 x1
+C. PWM_R         series R504 1k    -> PWM_IN_R    pull-down R505 10k -> DRV pin 14 x1
+C. DIR_L         series R406 1k    -> DIR_IN_L    pull-down R407 10k -> DRV pin 15 x1
+C. DIR_R         series R506 1k    -> DIR_IN_R    pull-down R507 10k -> DRV pin 15 x1
+C. DRV_SLEEP_EN  series R301 1k    -> SLEEP_IN    pull-down R302 10k -> DRV pin 13 x2
+C. VREF_L        series R409 10k   -> VREF_F_L    pull-down R408 100k -> DRV pin 6 x1
+C. VREF_R        series R509 10k   -> VREF_F_R    pull-down R508 100k -> DRV pin 6 x1
+D. DRV8701 nSLEEP/EN/PH pull-downs checked
+E. ISENSE_L  analog via R410 1k from SO_L
+E. ISENSE_R  analog via R510 1k from SO_R
+E. TEMP      analog via R205 1k from TEMP_LOC
+E. REGEN_I   analog via R104 1k from REGEN_I_LOC
+E. NFAULT_N  open-drain only: U202.4 SN74LVC1G07DBVR
+E. SHORT_N   open-drain only: U402.1 TLV7021DBVR, U502.1 TLV7021DBVR
+E. REGEN_N   open-drain only: U102.1 TLV7021DBVR
+RESULT: 0 problems
