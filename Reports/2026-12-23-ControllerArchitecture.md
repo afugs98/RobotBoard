@@ -102,11 +102,18 @@ The hardware path: the ESP32's controller frames go straight to the M4 over SPI.
 
 | What fails | What happens | What catches it |
 |---|---|---|
-| M7 hangs or crashes; M4 keeps running | Screen and Ethernet stop. Driving from the controller carries on; commands from the Linux computer stop, so the M4's deadman ramps to a stop if Linux was driving | Firmware (M4 deadman) |
+| M7 hangs or crashes; M4 keeps running | The M7's 10 ms mailbox counter stops. After about 100 ms the M4 treats the M7 as dead and ramps to a stop, whoever is driving (controller or Linux); the small screen shows "M7 DOWN". Then the M7's watchdog (IWDG1, timed longer than the ramp) resets the chip, and re-arming takes the button | Firmware (M4), then the hardware chain on the reset |
 | M7's crash takes the M4 down too (shared clocks, bus or memory) | The M4's PWM and heartbeat stop | **Hardware:** the heartbeat timer drops the chain within its timeout (about 250 ms by default); the drivers brake, then sleep |
 | A watchdog resets the chip | Both cores restart; the PWM pins go to inputs | **Hardware:** the pull-downs hold PWM low, and no heartbeat trips the chain |
 | The module or cable comes loose, or the H7 is blank from JLCPCB | No PWM, no heartbeat | **Hardware:** as above |
-| The M7 writes garbage into the M4's memory while the M4 keeps running | The M4 could act on bad data with a healthy heartbeat | **Not caught by hardware.** Firmware's guards: the M7's memory-protection unit set so it can't write the M4's RAM, mailbox checksums and sequence numbers, and the M4's own speed limits |
+| A runaway M7 fakes a healthy M4 (writes the M4's RAM or timers, toggles the heartbeat pin, refreshes the M4's watchdog) | The robot could drive on bad settings with a healthy-looking heartbeat | **Not caught by hardware:** nothing in the H745 separates the cores. Firmware's layers: the M7's tasks run unprivileged behind its memory-protection unit (a fence, not a wall: privileged code can change it, and it doesn't cover DMA); the M4 re-checks its timer, pin and clock settings every tick and times itself against the internal low-speed oscillator; the M4's flash is write-protected; every command carries a sequence number and CRC and is used for at most about 100 ms |
+
+**Firmware's design for an M7 failure** (sent 2026-12-23, reviewed on their side):
+- **The controller's path never touches M7 code:** Bluetooth to the ESP32, SPI to a port only the M4 handles.
+- **They'd stop the robot when the M7 dies,** rather than keep driving on the controller, because the M7's watchdog reset would cut in a moment later with a hard stop. Restarting the M7 alone isn't safe: its start-up code sets clocks both cores share. If the Owner would rather keep driving, it can be revisited.
+- **The M7's watchdog starts at power-up** (an option-byte setting), so nothing can switch it off, and the M7 feeds it only while its own tasks are healthy. Firmware reports that on the H745 this watchdog always resets the whole chip; we couldn't confirm the reset scope ourselves (it needs ST's reference manual).
+- **At boot,** the M7 sets the clocks and then starts the M4. If the M7 never gets that far, the M4 never starts the heartbeat, the chain never closes, and the robot can't drive.
+- **The M4 never waits on the M7.** A busy mailbox counts as no message.
 
 **Honest limits.**
 - **We couldn't confirm the M4 keeps running when the M7 crashes.** ST's community answers disagree on whether a watchdog can reset one core alone, and one user saw the M4 freeze when the M7's domain stopped. Firmware will set every watchdog to reset the whole chip, so a reset always means a stop.
@@ -152,7 +159,7 @@ The Owner asked for "a few headers and options so I don't have to ghetto rig som
 - **A 2.54 mm 2×5 matching the Owner's clone dongle,** fitted, with its 3.3 V and 5 V pins left unconnected so the dongle can't power or back-feed the board. Clone pinouts vary, so we'd copy the one printed on the Owner's dongle (question 3).
 - **1.27 mm 10-pin Cortex debug header,** fitted (it's small).
 - **Tag-Connect TC2030 pads** (no-legs version), footprint only. They cost nothing; the cable is an optional purchase.
-- **3-pin UART log header** (TX, RX, GND), Firmware's main log path. Any 3.3 V USB-serial adapter or a Nucleo's serial port reads it.
+- **Two 3-pin UART log headers** (TX, RX, GND), one per core: Firmware's main log path. Any 3.3 V USB-serial adapter or a Nucleo's serial port reads them.
 - **Reset button** on NRST with 100 nF. **BOOT0:** pull-down, a jumper to 3.3 V, and an expander line.
 - **About 100 Ω in series on the target-voltage pin,** so a probe can't push current into the board.
 
@@ -193,7 +200,8 @@ Firmware sent their view on 2026-12-23, reviewed on their side. We agree on all 
 - the three-pad links;
 - whole-chip resets;
 - the TFT pins;
-- the debug and log headers;
+- the debug and log headers (they'd add a second UART so each core logs on its own);
+- what happens when the M7 dies (section 6);
 - the conditions for using the discovery board.
 
 Firmware owns the code. They'd want the soldered H7 (or a screwed module) for driving outdoors, not a cable; option C's screwed module meets that.
