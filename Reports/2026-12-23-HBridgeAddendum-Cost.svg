@@ -10,17 +10,17 @@
 <line x1="990.0" y1="45" x2="990.0" y2="270" stroke="#e5e5e5"/><text x="990.0" y="285" text-anchor="middle" fill="#666" font-size="12">$1200</text>
 <text x="20" y="62" font-weight="bold">First order</text>
 <text x="20" y="89">Split: main + 2 power boards + cables</text>
-<rect x="616.0" y="72" width="308.0" height="24" rx="4" fill="#1e8449"/>
-<text x="932.0" y="89" font-size="12">$520–1,080</text>
+<rect x="577.5" y="72" width="264.0" height="24" rx="4" fill="#1e8449"/>
+<text x="849.5" y="89" font-size="12">$450–930</text>
 <text x="20" y="123">One big board</text>
 <rect x="583.0" y="106" width="242.00000000000003" height="24" rx="4" fill="#2c6fbb"/>
 <text x="833.0" y="123" font-size="12">$460–900</text>
 <text x="20" y="170" font-weight="bold">Power-stage respin</text>
 <text x="20" y="197">Split: power boards only</text>
-<rect x="385.0" y="180" width="170.5" height="24" rx="4" fill="#1e8449"/>
-<text x="563.5" y="197" font-size="12">$100–410, plus power parts</text>
+<rect x="451.0" y="180" width="104.50000000000001" height="24" rx="4" fill="#1e8449"/>
+<text x="563.5" y="197" font-size="12">$220–410, plus power-board parts</text>
 <text x="20" y="231">One big board: everything again</text>
 <rect x="583.0" y="214" width="242.00000000000003" height="24" rx="4" fill="#2c6fbb"/>
 <text x="833.0" y="231" font-size="12">$460–900, plus all parts</text>
-<text x="20" y="312" font-size="12" fill="#444">Parts cost about $700–1,750 for 5 sets either way (estimate). Board prices are our estimates; a live JLCPCB quote needs your account.</text>
+<text x="20" y="312" font-size="12" fill="#444">Parts: about $700–1,750 for 5 sets either way. Shipping and duties not included. Board prices are our estimates; a live quote needs your JLCPCB account.</text>
 </svg>

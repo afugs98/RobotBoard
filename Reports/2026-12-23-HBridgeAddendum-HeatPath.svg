@@ -7,9 +7,9 @@
 <line x1="560" y1="121" x2="560" y2="145" stroke="#c0392b" stroke-width="2"/>
 <rect x="20" y="137" width="520" height="38" rx="5" fill="#fff8e1" stroke="#b7950b" stroke-width="2"/><text x="35" y="161">Gap pad, about 1 mm, 3 W/m·K: insulates and conducts</text>
 <line x1="560" y1="167" x2="560" y2="191" stroke="#c0392b" stroke-width="2"/>
-<rect x="20" y="183" width="520" height="38" rx="5" fill="#eef1f2" stroke="#7f8c8d" stroke-width="2"/><text x="35" y="207">Aluminum plate, 5–6 mm (cut to order)</text>
+<rect x="20" y="183" width="520" height="38" rx="5" fill="#eef1f2" stroke="#7f8c8d" stroke-width="2"/><text x="35" y="207">Finned aluminum heatsink, about 2 °C/W (bought)</text>
 <line x1="560" y1="213" x2="560" y2="237" stroke="#c0392b" stroke-width="2"/>
-<rect x="20" y="229" width="520" height="38" rx="5" fill="#ddd" stroke="#333" stroke-width="2"/><text x="35" y="253">Robot frame (steel), or a finned heatsink</text>
+<rect x="20" y="229" width="520" height="38" rx="5" fill="#ddd" stroke="#333" stroke-width="2"/><text x="35" y="253">Mounted to the robot frame by brackets</text>
 <text x="575" y="140" fill="#922b21">heat flows</text><text x="575" y="157" fill="#922b21">down</text>
 <text x="20" y="290" font-size="12" fill="#444">4 × M3 corner screws plus 2 near the FETs clamp the board, pad and plate together.</text>
 </svg>
