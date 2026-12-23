@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "filename": "PowerBoardV1.kicad_pro",
+    "version": 3
+  },
+  "schematic": {
+    "drawing": {
+      "default_text_size": 50.0
+    },
+    "legacy_lib_dir": "",
+    "legacy_lib_list": []
+  },
+  "sheets": [
+    [
+      "301e8032-3315-5a99-ae51-564782fb9c05",
+      "Root"
+    ],
+    [
+      "dccc1176-0fd4-5647-a8da-0dbfdf824b3b",
+      "BusInput"
+    ],
+    [
+      "ab4b9585-6027-58a5-a93f-e297f6821045",
+      "LocalRail"
+    ],
+    [
+      "2ea215dc-6a34-51ff-ab80-54f932d083eb",
+      "DrivePort"
+    ],
+    [
+      "b899f043-d6e8-562c-84d9-500566c66366",
+      "WheelL"
+    ],
+    [
+      "da564c58-16eb-545c-a5d1-501bb9cf678e",
+      "WheelR"
+    ],
+    [
+      "c999fd7d-ec46-5a0a-b7e0-c4df230cc0c9",
+      "Mechanical"
+    ]
+  ],
+  "text_variables": {}
+}

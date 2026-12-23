@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Check the power board's KiCad netlist export (kicadsexpr) against design.py and the drive-port rules.
+
+Usage: python3 Hardware/V1/PowerBoard/Scripts/check_netlist.py <netlist.net>
+
+Checks (exit 0 only if all pass):
+  A. every pin in design.py is on the net the design says (or unconnected for NC);
+  B. J_PORT matches the drive-port table in Hardware/V1/DesignSpec-V1-Draft.md ("Draft 7 changes"), pin by pin,
+     read from that file (GND rows on GND, BOARD_PRESENT_N tied to GND, MDDS_TX unconnected);
+  C. every port input (Dir "out" in the table) lands on exactly one series resistor, with a pull-down resistor
+     to GND (chip side; port side allowed for the analog VREF), and reaches the right DRV8701 pin;
+  D. every DRV8701 nSLEEP, EN and PH pin has a pull-down resistor to GND (10k for nSLEEP and EN);
+  E. every open-drain port output (NFAULT_N, SHORT_N, REGEN_N) connects only to open-drain output pins of
+     Ioff-safe parts, with no pull-up on this board; every analog port output connects only through one
+     series resistor.
+Adapted from Hardware/V1/Scripts/check_netlist.py (main board).
+"""
+import os
+import re
+import sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from sexpr import parse, find, findall  # noqa: E402
+import design  # noqa: E402
+
+SPEC = os.path.join(HERE, "..", "..", "DesignSpec-V1-Draft.md")
+IOFF_SAFE = ("TLV7021", "SN74LVC1G07")   # TLV7021 SLVSDM5F p5: OUT to 6 V regardless of VCC; LVC1G07 p6: Ioff
+
+root = parse(open(sys.argv[1]).read())[0]
+got = {}        # (ref, pin) -> net
+pintype = {}    # (ref, pin) -> type
+nets = {}       # net -> [(ref, pin)]
+for net in findall(find(root, "nets"), "net"):
+    name = find(net, "name")[1].lstrip("/").split("/")[-1]
+    for node in findall(net, "node"):
+        key = (find(node, "ref")[1], find(node, "pin")[1])
+        got[key] = name
+        pt = find(node, "pintype")
+        pintype[key] = pt[1] if pt else ""
+        nets.setdefault(name, []).append(key)
+parts = {p["ref"]: p for p in design.PARTS}
+bad = []
+
+
+def fail(msg):
+    bad.append(msg)
+    print("FAIL " + msg)
+
+
+# ---------------------------------------------------------------- A. design vs netlist
+for p in design.PARTS:
+    for pin, net in p["pins"].items():
+        g = got.get((p["ref"], pin))
+        if net == "NC":
+            if g and not g.startswith("unconnected-") and not g.startswith("Net-("):
+                fail("A: NC pin on a net: %s.%s -> %s" % (p["ref"], pin, g))
+            continue
+        if g != net:
+            fail("A: %s.%s: design %s, netlist %s" % (p["ref"], pin, net, g))
+print("A. design vs netlist: %d parts checked" % len(design.PARTS))
+
+# ---------------------------------------------------------------- B. port table from the main spec
+txt = open(SPEC).read()
+sec = txt[txt.index("## Draft 7 changes"):]
+sec = sec[sec.index("**Drive-port pinout"):]
+table = {}
+for line in sec.splitlines()[1:]:
+    m = re.match(r"\|\s*(\d+)\s*\|\s*([A-Z0-9_]+)\s*\|\s*(out|in)?\s*\|", line)
+    if m:
+        table[m.group(1)] = (m.group(2), m.group(3) or "")
+    elif table and not line.startswith("|"):
+        break
+if len(table) != 24:
+    fail("B: read %d rows from the spec's drive-port table, expected 24" % len(table))
+port = next(p["ref"] for p in design.PARTS if p["role"] == "J_PORT")
+for pin, (net, d) in sorted(table.items(), key=lambda t: int(t[0])):
+    g = got.get((port, pin))
+    if net == "MDDS_TX":
+        if g and not g.startswith("unconnected-"):
+            fail("B: pin %s MDDS_TX must be NC, is on %s" % (pin, g))
+        continue
+    want = "GND" if net in ("GND", "BOARD_PRESENT_N") else net
+    if g != want:
+        fail("B: pin %s (%s): expected net %s, netlist %s" % (pin, net, want, g))
+print("B. port table: %d pins from %s" % (len(table), os.path.relpath(SPEC, HERE)))
+
+
+def other(ref, pin):
+    """Net on the other pin of a 2-pin part."""
+    o = "2" if pin == "1" else "1"
+    return got.get((ref, o))
+
+
+def is_r(ref):
+    return parts.get(ref, {}).get("lib") == "Device:R"
+
+
+def pulldowns(net):
+    return [r for (r, pn) in nets.get(net, []) if is_r(r) and other(r, pn) == "GND"]
+
+
+def drv_pins(net):
+    return [(r, pn) for (r, pn) in nets.get(net, []) if parts.get(r, {}).get("lib") == "PowerBoardV1:DRV8701E"]
+
+
+# ---------------------------------------------------------------- C. port inputs
+target = {"PWM": "14", "DIR": "15", "DRV_SLEEP_EN": "13", "VREF": "6"}
+for pin, (net, d) in table.items():
+    if d != "out" or net == "MDDS_TX":
+        continue
+    nodes = [k for k in nets.get(net, []) if k[0] != port]
+    series = [(r, pn) for (r, pn) in nodes if is_r(r) and other(r, pn) != "GND"]
+    pd_port = [(r, pn) for (r, pn) in nodes if is_r(r) and other(r, pn) == "GND"]
+    others = [k for k in nodes if k not in series and k not in pd_port]
+    if len(series) != 1:
+        fail("C: %s: %d series resistors (need exactly 1): %s" % (net, len(series), series))
+        continue
+    if others:
+        fail("C: %s: port line touches more than its series R: %s" % (net, others))
+    r, pn = series[0]
+    chip = other(r, pn)
+    pd_chip = pulldowns(chip)
+    kind = "VREF" if net.startswith("VREF") else ("PWM" if net.startswith("PWM") else
+                                                  ("DIR" if net.startswith("DIR") else net))
+    if kind == "VREF":
+        if not (pd_chip or pd_port):
+            fail("C: %s: no pull-down" % net)
+    elif not pd_chip:
+        fail("C: %s: no pull-down on the chip side (%s)" % (net, chip))
+    want_pin = target[kind]
+    dp = [k for k in drv_pins(chip) if k[1] == want_pin]
+    expect = 2 if kind == "DRV_SLEEP_EN" else 1
+    if len(dp) != expect:
+        fail("C: %s: reaches %d DRV8701 pin-%s inputs, expected %d" % (net, len(dp), want_pin, expect))
+    print("C. %-13s series %s %-5s -> %-11s pull-down %s -> DRV pin %s x%d" % (
+        net, r, parts[r]["value"], chip, ",".join("%s %s" % (x, parts[x]["value"]) for x in (pd_chip or
+                                                    [q[0] for q in pd_port])), want_pin, len(dp)))
+
+# ---------------------------------------------------------------- D. every DRV control input pulled down
+for p in design.PARTS:
+    if p["lib"] != "PowerBoardV1:DRV8701E":
+        continue
+    for pin, label in (("13", "nSLEEP"), ("14", "EN"), ("15", "PH")):
+        net = got.get((p["ref"], pin))
+        pds = pulldowns(net)
+        if not pds:
+            fail("D: %s %s (%s) has no pull-down" % (p["ref"], label, net))
+        elif label in ("nSLEEP", "EN") and not any(parts[x]["value"].startswith("10k") for x in pds):
+            fail("D: %s %s pull-down is not 10k: %s" % (p["ref"], label, pds))
+print("D. DRV8701 nSLEEP/EN/PH pull-downs checked")
+
+# ---------------------------------------------------------------- E. port outputs
+for pin, (net, d) in table.items():
+    if d != "in" or net == "BOARD_PRESENT_N":
+        continue
+    nodes = [k for k in nets.get(net, []) if k[0] != port]
+    if net.endswith("_N"):
+        for (r, pn) in nodes:
+            v = parts[r]["value"]
+            if pintype.get((r, pn)) != "open_collector":
+                fail("E: %s: %s.%s (%s) is not an open-drain output pin (%s)" % (net, r, pn, v, pintype.get((r, pn))))
+            elif not any(v.startswith(x) for x in IOFF_SAFE):
+                fail("E: %s: %s (%s) is not on the Ioff-safe list" % (net, r, v))
+        if not nodes:
+            fail("E: %s: nothing drives it" % net)
+        print("E. %-9s open-drain only: %s" % (net, ", ".join("%s.%s %s" % (r, pn, parts[r]["value"])
+                                                               for r, pn in nodes)))
+    else:
+        if len(nodes) != 1 or not is_r(nodes[0][0]):
+            fail("E: analog %s must connect through exactly one series R, has %s" % (net, nodes))
+        else:
+            r = nodes[0][0]
+            print("E. %-9s analog via %s %s from %s" % (net, r, parts[r]["value"], other(r, nodes[0][1])))
+
+print("RESULT: %d problems" % len(bad))
+sys.exit(1 if bad else 0)
