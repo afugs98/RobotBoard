@@ -62,7 +62,13 @@
   While the module is off, every line into it goes through a series resistor, and Draft7 checks each for back-feed, as for the tracker.
 - **With no module fitted, the main board runs fully in mode A.** The H7 can't hold up V1.
 - **For V2:** a new module with the big chip, memory and panel connector can use the same socket if we plan the 40 pins with V2 in mind.
-- **Downside:** one more connector in the robot. If it shakes loose, the H7 stops and the chain trips. Firmware said they'd want a **soldered** H7 for driving outdoors. We've asked whether a screwed module meets that and will quote their answer.
+- **Downside:** one more connector in the robot. Firmware now accepts a screwed module for driving outdoors (they'd first asked for a soldered H7), on these conditions, all of which we adopt:
+  - a two-row, gold-contact header;
+  - threadlocker or locking nuts on the screws;
+  - several ground pins spread along the header;
+  - the pull-downs and reset stretcher, so a pulled module fails to a stop;
+  - a shake test at the bench, wheels off the ground.
+- **A loose pin, case by case:** see appendix D. The bad case is one PWM pin: that side brakes while the other drives, so the robot swerves. **We'd spend two spare pins** reading each PWM line back on the bridge side, so the M4 sees the mismatch and brakes both sides.
 
 **D. Your discovery board on the bench.**
 - **Best fit:** the STM32H745I-DISCO. It has the same dual-core chip, a 4.3" 480×272 touch screen, memory, Ethernet, Arduino and STMod+ headers, and an official LVGL port. The H747I-DISCO is the runner-up: a bigger screen, but its Ethernet needs solder-bridge changes and ST says it has no LVGL port for it.
@@ -86,11 +92,13 @@
 - **Mode B (whenever you choose; not decided for V2):**
   - **M4:**
     - motor PWM, the H-bridge directions and enables, and the stall rule;
-    - the heartbeat, toggled by M4 code in the control loop, never by a timer, PWM or DMA (to confirm with Firmware);
+    - the heartbeat: a pin write by M4 code at the end of each control tick, only after that tick's checks pass; never a timer, PWM or DMA (agreed with Firmware; the same rule holds for the ESP32);
+    - its own watchdog at about 100 ms, shorter than the chain's shortest 150 ms setting, so a stalled M4 resets the chip first;
+    - PWM on the advanced timers (TIM1 or TIM8), whose outputs go off when a debugger halts the M4, and which have a hardware "break" input we can feed from the chain (an extra; the board's gates already cover it);
     - the safety I²C bus;
     - the Start, charger, bus-sense, pack and mode inputs.
 
-    No network stack, no heap, its own watchdog. With no valid command for about 100 ms, it ramps to a stop.
+    No network stack, no heap. Nothing writes the M4's flash while armed, since a flash write stalls it for longer than its watchdog. With no valid command for about 100 ms, it ramps to a stop.
   - **M7:** Ethernet and, in V2, the big screen. Linux commands are checked on the M7 and passed through the same mailbox. The screen only reads a snapshot the M4 publishes.
   - **Why Ethernet sits on the M7:** a network stack is big and takes untrusted input, so it's kept away from the motor core. An M7 failure is still covered in appendix D.
   - **The ESP32:** the wireless bridge (Bluetooth controller, tracker, GPS). It drives no motors and feeds no heartbeat.
@@ -103,9 +111,12 @@
 | What fails | What happens | What catches it |
 |---|---|---|
 | The M7 hangs; the M4 runs on | The M7's 10 ms mailbox counter stops. After about 100 ms the M4 ramps to a stop whoever is driving, and the screen shows "M7 DOWN". The M7's watchdog then resets the chip | Firmware first, then hardware on the reset |
-| The H7 resets (any watchdog, brown-out, NRST) | Both cores restart within milliseconds | **Hardware, proposed:** the H7's reset pin drives a stretcher that drops the chain. Without it, a heartbeat that resumes within the timer's 250 ms could leave the chain closed. Firmware is also asked to hold the first heartbeat for at least 1.2 s after reset, as the ESP32 does. To scope at the bench |
-| The M4 stalls | Its timers keep running, so **PWM carries on at the last setting**, but the heartbeat (code-driven) stops | **Hardware:** the heartbeat timer drops the chain within its timeout (about 250 ms); the drivers brake, then sleep |
-| The module or ribbon comes loose | No heartbeat; PWM held off by pull-downs | **Hardware**, except a chattering contact, below |
+| The H7 resets (any watchdog, brown-out, NRST) | Both cores restart within milliseconds | **Hardware:** the H7's reset pin feeds a high-impedance Schmitt stretcher that holds the chain's watchdog gate off for longer than K1's drop-out time, so every reset drops K1. Without it, a heartbeat that resumes within the timer's 250 ms could leave the chain closed. **Firmware, as a second layer (agreed):** no heartbeat edge for at least 1.2 s after any reset, on the ESP32 too. To scope at the bench across each kind of reset |
+| The M4 stalls | Its timers keep running, so PWM carries on at the last setting, but the code-driven heartbeat stops | **The M4's own watchdog (about 100 ms)** resets the chip; PWM falls to its pull-downs, which brakes both sides. **Hardware backstop:** the heartbeat timer drops the chain |
+| The module or ribbon comes out | No heartbeat; PWM held off by pull-downs | **Hardware** |
+| One PWM pin loose | That side brakes, the other drives: a hard swerve, with the heartbeat still healthy | **Not caught by the chain.** With the two read-back lines we propose, the M4 sees it and brakes both sides; otherwise the operator presses B |
+| The NRST pin loose | The stretcher can't see a reset | Firmware's 1.2 s hold-off still trips the chain on any reset |
+| A supply pin loose | The module browns out and resets | **Hardware:** the stretcher drops K1 |
 | A chattering contact on the heartbeat line | Could look like heartbeat edges | **Not caught by hardware.** Screws, a ground on every other pin, and a short cable keep it unlikely |
 | A runaway M7 fakes a healthy M4 (rewrites the M4's timers, toggles the heartbeat pin, refreshes the M4's watchdog) | Could drive on bad settings with a healthy-looking heartbeat | **Not caught by hardware.** Firmware's layers: the M7's tasks run behind its memory fence (privileged code can still change it, and it doesn't cover DMA); the M4 re-checks its timer, pin and clock settings every tick; the M4's flash is write-protected; each command is used for at most about 100 ms |
 
@@ -195,10 +206,13 @@ Firmware sent their view and their M7-failure design on 2026-12-23, both reviewe
 - the screen pins and the debug and log headers;
 - the conditions for the discovery board.
 
-Still open with Firmware:
-- the reset stretcher and the 1.2 s heartbeat hold-off;
-- the code-only heartbeat;
-- whether a screwed module meets their "soldered for outdoors" wish.
+Also agreed (Firmware's answers to our checker):
+- the NRST stretcher plus a 1.2 s heartbeat hold-off after any reset;
+- the code-only heartbeat and a 100 ms M4 watchdog;
+- PWM on TIM1 or TIM8;
+- a screwed module for driving outdoors, on their conditions.
+
+Optional, our call: the PWM read-back lines (we recommend them).
 
 On the V2 screen, Firmware said 30 fps with partial redraws is fine for status and map screens.
 
