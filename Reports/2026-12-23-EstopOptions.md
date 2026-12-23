@@ -7,7 +7,7 @@
 - a sense contact that tells the ESP32 the e-stop is pressed (pins 5–6);
 - the Start button (pins 7–8).
 
-Each option plugs into it, and they can be combined. On our own drivers, any press also puts every motor driver to sleep in well under a millisecond, before the contactor opens. That's electronic, and it doesn't apply in MDDS30 fallback mode.
+Each option plugs into it, and they can be combined. On our own drivers, any press also stops every motor driver driving in well under a millisecond, before the contactor opens. That's electronic, and it doesn't apply in MDDS30 fallback mode.
 
 | Option | What it is | Covers a welded contactor? | Parts and rough price |
 |---|---|---|---|
