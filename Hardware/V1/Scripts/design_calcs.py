@@ -271,6 +271,121 @@ def vref09():
     return lo, nom, hi
 
 
+def vrefheadroom(kv):
+    """Draft9 (lead, Firmware's flag): DRV8701 ICHOP = (VREF - VOFF) / (AV x RSENSE) (SRC TI SLVSCX7B 7.3.3); AV 18 /
+    20 / 22 V/V, VOFF 50 typ / 250 mV max; VREF input 0.3 V to AVDD, AVDD 4.4-5.2 V. RSENSE 1 mOhm +-1 % (spec)."""
+    rs = (0.99e-3, 1.0e-3, 1.01e-3)
+    worst = (V33[0] * kv[0] - 0.25) / (22 * rs[2])
+    best = V33[2] * kv[2] / (18 * rs[0])
+    old = (V33[0] * 0.4687 - 0.25) / (22 * rs[2])
+    print("    Full scale at the DRV8701's worst corner (AV 22, VOFF 250 mV, gain %.3f, 3V3_PERIPH %.1f V, RSENSE "
+          "1.01 mOhm): %.1f A (target >= 72 A; Draft8's 10k/10k gave %.1f A here)" % (kv[0], V33[0], worst, old))
+    print("    Best corner (AV 18, VOFF 0, gain %.3f, %.1f V, 0.99 mOhm): VREF max %.2f V (DRV8701 input max = AVDD, "
+          ">= 4.4 V: OK) = %.0f A. That is above the short trip (77-120 A): FIRMWARE CAPS THE DAC CODE so the "
+          "highest current it ever asks for is below the trip at the best corner: code_max = 4096 x (Imax x 18 x "
+          "0.99 mOhm) / (3.4 V x %.3f), e.g. %d for 60 A. The short comparator still trips regardless" %
+          (kv[2], V33[2], V33[2] * kv[2], best, kv[2], int(4096 * 60 * 18 * rs[0] / (V33[2] * kv[2]))))
+    print("    Q_VREF_x clamps kept: they pull the lower leg's node to 0 V; the 10k top limits the DAC's current to "
+          "%.2f mA (DAC7574 short-circuit limit ~50 mA, est)" % (V33[2] / 10e3 * 1e3))
+
+
+def draft9():
+    """Draft9 (lead decisions after the Draft8 re-check)."""
+    print("\n== Draft9")
+    # D8-S1 supervisor
+    vit = (2.75, 2.79, 2.83)
+    hys = (0.0, 0.01, 0.025)
+    print("  Trip latch POR (D8-S1): TPS3808G30 on 3V3_PERIPH (SRC TI SBVS050N): falling threshold %.2f / %.2f / %.2f "
+          "V; rising %.2f-%.2f V (hysteresis 1 %% typ, 2.5 %% max); POR_OK held low %d / %d / %d ms after PERIPH "
+          "recovers (CT open); RESET valid from VDD 0.8 V" % (vit[0], vit[1], vit[2], vit[0] * (1 + hys[1]),
+                                                             vit[2] * (1 + hys[2]), 12, 20, 28))
+    print("    3V3_PERIPH min %.1f V vs the highest rising threshold %.2f V: %.2f V of margin. The lead asked ~2.9 V; "
+          "the G30 (2.79 V) is the nearest stocked option that can't false-trip on a good rail (G33 = 3.07 V +1.5 %% "
+          "+ 2.5 %% hysteresis would need 3.2 V: too close)" % (V33[0], vit[2] * 1.025, V33[0] - vit[2] * 1.025))
+    print("    Any dip below ~2.75 V re-trips the latch, well above where the AUP1G74 can lose its state (AUP is "
+          "specified from 0.8 V, TI). A dip that stays above 2.83 V doesn't re-trip; the latch keeps its state there")
+    print("    The window (12-28 ms) is shorter than VREF09's settle (730k x 10 nF, ~34 ms to 1 %): Firmware's")
+    print("    'PERIPH on >= 50 ms before arming' rule covers the rest (nit 2). Parked: 0 (on 3V3_PERIPH; 2.4 uA typ, "
+          "5 max with PERIPH on, plus 33 uA through R_POR_PU only while POR_OK is low)")
+    # D8-S2 brake filter
+    VTp, VTm = (1.50, 2.00), (0.80, 1.30)          # SRC Diodes DS35124 at VCC 3 V, -40..85 C
+    r, c = 27e3, 1e-6
+    eng = (r * RES[0] * c * X7R[0] * log(V33[0] / VTm[1]), r * c * log(V33[1] / 1.05),
+           r * RES[2] * c * X7R[2] * log(V33[2] / VTm[0]))
+    rel = (r * RES[0] * c * X7R[0] * log(V33[2] / (V33[2] - VTp[0])), r * c * log(V33[1] / (V33[1] - 1.75)),
+           r * RES[2] * c * X7R[2] * log(V33[0] / (V33[0] - VTp[1])))
+    print("  Brake BUS_GOOD filter (D8-S2): 27k x 1 uF X7R into a 74LVC1G17W5-7 (VT+ 1.50-2.00 V, VT- 0.80-1.30 V at "
+          "3 V, SRC Diodes DS35124): brakes engage %.0f / %.0f / %.0f ms after BUS_GOOD_FAST falls, may release %.0f / "
+          "%.0f / %.0f ms after it rises" % tuple(x * 1e3 for x in eng + rel))
+    print("    Input current +-5 uA max (SRC) x 27k = 0.14 V: inside the hysteresis (>= 0.35 V). A sag shorter than ~%.0f ms "
+          "can't engage the brakes; the drivers still stop at once (U_RUN on BUS_GOOD_FAST)" % (eng[0] * 1e3 * 0.5))
+    print("    Costs: the brakes engage up to %.0f ms later on a real bus loss (the drivers are already off and the "
+          "robot coasts that long), release up to %.0f ms later after the bus is back, and one Schmitt + RC + 1M + one "
+          "AND. Parked: 0 (buffer on 3V3_PERIPH; U_BRK_SB on 3V3 ~0.1 uA typ)" % (eng[2] * 1e3, rel[2] * 1e3))
+    # D8-S4 bus-ready
+    rt, rb, rh = 1e6, 64.9e3, 4.7e6
+    ckt, ckb = 1e6, 54.2e3
+    t01 = (0.998, 1.0, 1.002)       # 0.1 % + 25 ppm/K over the range (est)
+    t1 = (0.985, 1.0, 1.015)
+    print("  Bus-ready comparator (D8-S4, LEAD CHANGE): TLV7031 on RDY_VCC (K_BUF via 10k: 0 parked). + = MOTOR_BUS x "
+          "1M/64.9k (+4.7M from BUS_RDY), - = CHAIN_K x 1M/54.2k. All 0.1 %% but R_RDY_HYS 1 %%; offset +-%.0f mV" % (CMP_VOS * 1e3))
+
+    def th(ck, sgn, rising, voh=V33[1]):
+        # sgn +1: the highest threshold (late), -1: the lowest (early)
+        hi, lo = (2, 0) if sgn > 0 else (0, 2)
+        vm = ck * ckb * t01[hi] / (ckt * t01[lo] + ckb * t01[hi]) + sgn * CMP_VOS
+        g = 1 / (rt * t01[lo]) + 1 / (rb * t01[hi]) + 1 / (rh * t1[1])
+        if rising:
+            return vm * g * rt * t01[lo] if sgn > 0 else vm * g * rt * t01[lo]
+        return (vm * g - voh / (rh * t1[1])) * rt * t01[lo]
+    print("    %-8s %-30s %-30s" % ("pack", "rising (close allowed) % of CHAIN_K", "falling (before close) %"))
+    for pk in (16.0, 24.0, 29.4):
+        ck = pk - 0.05
+        rr = [th(ck, s_, True) / ck * 100 for s_ in (-1, 0, 1)]
+        ff = [th(ck, s_, False) / ck * 100 for s_ in (-1, 0, 1)]
+        rr[1] = th(ck, 0, True) / ck * 100
+        print("    %4.1f V   %5.1f / %5.1f / %5.1f %%  (%.2f V)     %5.1f / %5.1f / %5.1f %%"
+              % (pk, rr[0], rr[1], rr[2], th(ck, 0, True), ff[0], ff[1], ff[2]))
+    print("    CHAIN_K = PACK_PROT less K1's contact and trace (~0.05 V, est): ~0.3 % of the threshold. A builder detail: "
+          "CHAIN_K is dead when parked, so this divider costs nothing parked (PACK_PROT would cost ~28 uA)")
+    print("    Hysteresis only matters before the close: once CON_EN is high it holds itself (U_CON_OR), so a sag "
+          "under load can't open the contactor; K_BUF or CON_DLY low clears it at once (as Draft8)")
+    # timing: bus = Vf (1 - exp(-t/tau)), Vf = pack - 2 S2M drops at end-of-charge current
+    print("    Time from Start to bus-ready (27R 5 %, two S2M at 0.55-0.9 V each at the end of the charge, est):")
+    worst_t = 0
+    for pk in (16.0, 24.0, 29.4):
+        ck = pk - 0.05
+        for cb in (7.04e-3, 8.45e-3):
+            out = []
+            for vd, rr_, sgn in ((0.55, 0.95, -1), (0.75, 1.0, 0), (0.9, 1.05, 1)):
+                vf = pk - 2 * vd
+                vth = th(ck, sgn, True)
+                if vth >= vf:
+                    out.append(float("inf"))
+                else:
+                    out.append(R_PRE * rr_ * cb * log(vf / (vf - vth)))
+            worst_t = max(worst_t, out[2])
+            ilim = (pk - 1.8 - th(ck, 1, True)) / R_PRE
+            print("      %4.1f V, %.2f mF: %.2f / %.2f / %.2f s; a standby bus load above %.0f mA would stop the close "
+                  "(worst)" % (pk, cb * 1e3, out[0], out[1], out[2], ilim * 1e3))
+    print("    The contactor closes at max(CON_DLY 0.63-0.79 s, bus-ready) + pull-in 0.05 s: worst %.2f s vs PRE_WIN "
+          "min 1.72 s: margin %.2f s (need >= 0.20). TO MEASURE: the power boards' standby bus load during precharge "
+          "(the 16 V row allows only the mA shown)" % (max(0.79, worst_t) + 0.05, 1.72 - max(0.79, worst_t) - 0.05))
+    print("    If precharge fails (open R_PRE, F703 open, a shorted bus): BUS_RDY never rises, K-main never closes, "
+          "PRE_WIN ends, PRE_DONE latches 0, SW_24V stays off. Firmware's 0.3 s check is the backup")
+    print("    Parked: 0 (comparator on K_BUF; MOTOR_BUS and CHAIN_K dead). With a welded contactor the 1M divider "
+          "draws ~28 uA from the bus, as R_MB_TOP already does. Cost: 1 comparator + 2 gates + 9 passives")
+    # Firmware's PERIPH_OK
+    print("  PERIPH_OK (Firmware): 100k from 3V3_PERIPH, 1M to GND at U504 P5: %.2f V high (TCA9534 VIH 0.7 x VCC = "
+          "%.2f V at 3.4 V); 0 V with PERIPH off. 30 uA with PERIPH on; 0 parked" % (V33[0] * 1e6 / 1.1e6, 0.7 * V33[2]))
+    print("  P04/P05 (ONB_N, MDD_N): 10k up from PERIPH, now 1M down: with PERIPH off they read LOW (both 'link fitted') "
+          "-> firmware must not read them as a mode until PERIPH_OK is high. With PERIPH on: %.2f V high" % (V33[0] / 1.01))
+    # hot-coil pull-in
+    print("  K1 pull-in with a hot coil (open item 23): must-operate 75 % of 24 V = 18 V cold; coil R rises ~0.4 %/K "
+          "(copper), so at ~+40 K about 20-21 V at the coil: no Start below about a 21 V pack on a hot day (est, "
+          "checker); arming at rest above 21 V covers it")
+
+
 def draft7():
     print("\n== Draft7: VREF09 = 3V3_PERIPH x 1M / 3.7M: %.3f / %.3f / %.3f V (3V3 %.1f-%.1f V, 1 %% parts)"
           % (vref09() + (V33[0], V33[2])))
@@ -296,9 +411,9 @@ def draft7():
           % (fmt(st), K1_RELEASE_MAX * 1e3))
     print("    margin over K1's release: x%.0f at the minimum. '123 K at Cext >= 1 uF is not given by TI: measure"
           % (st[0] / K1_RELEASE_MAX))
-    # low bus: + = LB_DIV (1M / 75k, 3.3M from BUS_GOOD), - = VREF09
-    print("  Low-bus comparator U_LOWBUS (1M / 75k, 3.3M hysteresis from BUS_GOOD, offset +-%.0f mV):" % ((CMP_VOS + CMP_HYS) * 1e3))
-    for label, vout in (("rising (BUS_GOOD low -> high)", 0.0), ("falling (high -> low)", None)):
+    # low bus: + = LB_DIV (1M / 75k, 3.3M from BUS_GOOD_FAST), - = VREF09
+    print("  Low-bus comparator U_LOWBUS (1M / 75k, 3.3M hysteresis from BUS_GOOD_FAST, offset +-%.0f mV):" % ((CMP_VOS + CMP_HYS) * 1e3))
+    for label, vout in (("rising (BUS_GOOD_FAST low -> high)", 0.0), ("falling (high -> low)", None)):
         res_ = []
         for i in range(3):
             vth = vr[i] + ((CMP_VOS + CMP_HYS) * (i - 1))
@@ -327,10 +442,12 @@ def draft7():
     print("  DAC7574 (VDD = 3V3_PERIPH, x %.3f): VREF 0-%.3f V, %.2f mV/LSB. At 1 mOhm x 20 V/V (20 mV/A, spec): "
           "full scale %.0f A, 60 A = %.2f V, %.3f A/LSB" % (k, V33[1] * k, lsb * 1e3, V33[1] * k / 0.02, 60 * 0.02,
                                                              lsb / 0.02))
-    kv = [ (lambda rt, rb: rb / (rt + rb))(10e3 * RES[2 - i], 1 / (1 / (10e3 * RES[i]) + 1 / (100e3 * RES[i]))) for i in range(3)]
-    print("    Draft8 (S9): VREF = DAC x %.3f / %.3f / %.3f (10k/10k here, with the power board's 100k pull-down across "
-          "the lower leg; its 10k / 1 uF RC is high impedance at DC). Full scale %.2f V. Firmware calibrates the "
-          "VREF/DAC trim per wheel (power board's commissioning list)" % (kv[0], kv[1], kv[2], V33[1] / 2 * 2 * kv[1]))
+    kv = [ (lambda rt, rb: rb / (rt + rb))(10e3 * RES[2 - i], 1 / (1 / (20e3 * RES[i]) + 1 / (100e3 * RES[i]))) for i in range(3)]
+    print("    Draft9 (lead, VREF headroom): VREF = DAC x %.3f / %.3f / %.3f (10k top, 20k bottom here (was 10k), with "
+          "the power board's 100k pull-down across the lower leg; its 10k / 1 uF RC is high impedance at DC). Full "
+          "scale %.2f V typ. Firmware calibrates the VREF/DAC trim per wheel (power board's commissioning list)"
+          % (kv[0], kv[1], kv[2], V33[1] * kv[1]))
+    vrefheadroom(kv)
     # Draft7 (lead's second message): dividers, no clamps; the power board's series R (Rs ~10k) is in the top leg
     print("  ADS7828 (internal 2.5 V ref), inputs divided, NO clamp diodes (power board series R Rs ~10k, lead):")
     for name, rt, rb, c in (("ISENSE, REGEN_I", 100e3, 100e3, 15e-9), ("TEMP", 1e6, 1e6, 100e-9),
@@ -403,9 +520,9 @@ def draft8():
     print("  Trip latch POR window (S1): 100k x 100 nF X7R into a 1G17: POR_OK low for %.1f / %.1f / %.1f ms after "
           "3V3_PERIPH rises (assumes a rail rise << 1 ms). ~PRE low then = latch TRIPPED at power-up. D_POR resets "
           "the RC when PERIPH drops" % tuple(x * 1e3 for x in t))
-    print("    If ~CLR is low too (motor power cut: the normal case) both outputs go high for the overlap (TI: both "
-          "active = Q and ~Q high) and the latch ends CLEARED when POR_OK rises first. If motor power is live, it "
-          "stays TRIPPED until motor power is cut")
+    print("    If ~CLR is low too (motor power cut: the normal case) CLR wins for the overlap (TI SCES644D: ~PRE and "
+          "~CLR both low = Q low, ~Q high) and the latch ends CLEARED. If motor power is live, it stays TRIPPED until "
+          "motor power is cut. [Draft8 RC figures above; Draft9 uses the supervisor: see == Draft9]")
     # lead change: brakes
     print("  Brake AND (LEAD CHANGE): U_BRK_OK 1G11 adds ~5 ns; the brakes now engage on SHORT_TRIP in the latch's "
           "~10 ns plus the gate drive (Q_BRK_LS/HS, ~us) instead of after the firmware coast + heartbeat (>= 1.3 s). "
@@ -442,15 +559,15 @@ def idle():
         ("TCA9534 x2 U501/U504 standby (TI: 4 max with inputs at the rails)", 2, 3, 3, 8),
         ("TCA9535 U1601 standby (SRC SCPS201F: 0.9 typ, 4 max)", 0.9, 1.5, 1.5, 4),
         ("ADS7828 x2 full power-down (SRC SBAS181C: 0.4 typ, 3 max each)", 0.8, 1.5, 1.5, 6),
-        ("LVC/AUP logic on 3V3: 22 gates (Draft6's 15 + U718, U719, U602, U603, U1605, U_BRK_OK, U_SW24_BUF) (est)",
-         2.2, 4.4, 4.4, 220),
+        ("LVC/AUP logic on 3V3: 25 gates (Draft6's 15 + U718, U719, U602, U603, U1605, U_BRK_OK, U_SW24_BUF; Draft9 "
+         "U_BRK_SB, U_CON_OR, U_CON_AND) (est)", 2.5, 5.0, 5.0, 250),
         ("TLV7031 x4 U707, U711, U713, U714 (SRC SLVSE13J: 335 nA typ, 900 nA max)", 1.34, 3.6, 3.6, 3.6),
         ("R747 10M MB_SEL pull-down (Ohm, worst)", 0.33, 0.33, 0.33, 0.33),
         ("CHG3 divider 10M + 820k (Ohm)", 0.3, 0.3, 0.3, 0.3),
         ("BAS416 clamps reverse (est)", 0.02, 0.5, 0.5, 0.5),
         ("C209 470 uF polymer leakage (est; class max 0.1CV)", 2, 5, 5, 300),
     ]
-    print("\n== Idle (parked), Draft8, whole budget (uA). 3V3 items x %.2f to the pack" % to_pack)
+    print("\n== Idle (parked), Draft9, whole budget (uA). 3V3 items x %.2f to the pack" % to_pack)
     print("  %-104s %6s %6s %6s %7s" % ("", "typ", "hot5", "hot20", "DSmax"))
     for x in from_pack:
         print("  pack %-99s %6.2f %6.2f %6.2f %7.1f" % x)
@@ -472,6 +589,10 @@ def idle():
     print("  Draft7 was 44 typ, 52-62 hot. Draft8 savings: R714 to PERIPH (-6.3 uA typ from the pack). Draft8 adds: "
           "TLV7031 at 900 nA hot (+0.4), C209 now counted (+0.4 typ), U_BRK_OK (~0). Zero parked: everything on "
           "3V3_PERIPH, 3V3_MOTOR, MOD_3V3")
+    print("  Draft9: the supervisor, the brake Schmitt, PERIPH_OK's divider and the ONB/MDD pull-downs are on 3V3_PERIPH; "
+          "the bus-ready comparator is on K_BUF and its dividers on MOTOR_BUS / CHAIN_K: all 0 parked. Three new gates "
+          "on always-on 3V3 (U_BRK_SB, U_CON_OR, U_CON_AND): +0.3 uA typ on 3V3 (+0.06 uA from the pack); the "
+          "1G3208 -> 1G32 swaps change nothing. Idle budget unchanged within rounding")
 
 
 if __name__ == "__main__":
@@ -481,4 +602,5 @@ if __name__ == "__main__":
     leak_inputs()
     draft7()
     draft8()
+    draft9()
     idle()

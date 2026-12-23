@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft8")
+		(rev "Draft9")
 		(company "ElectricalTeam")
 		(comment 1 "8. Charge port inhibit")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -1903,7 +1903,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C7835 (LCSC 11940 in stock, 2026-12-23)"
 			(at 172.72 48.82 0)
 			(hide yes)
 			(effects

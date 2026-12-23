@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft8")
+		(rev "Draft9")
 		(company "ElectricalTeam")
 		(comment 1 "15. H7 module socket, module power and the mode links (mode A fitted)")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -7471,7 +7471,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C7813 (LCSC 36095 in stock, 2026-12-23)"
+		(property "LCSC" "C7813 (LCSC 36100 in stock, 2026-12-23)"
 			(at 327.66 135.83 0)
 			(hide yes)
 			(effects
@@ -7648,7 +7648,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C7813 (LCSC 36095 in stock, 2026-12-23)"
+		(property "LCSC" "C7813 (LCSC 36100 in stock, 2026-12-23)"
 			(at 365.76 135.83 0)
 			(hide yes)
 			(effects
@@ -7825,7 +7825,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C7813 (LCSC 36095 in stock, 2026-12-23)"
+		(property "LCSC" "C7813 (LCSC 36100 in stock, 2026-12-23)"
 			(at 405.13 135.83 0)
 			(hide yes)
 			(effects
@@ -8002,7 +8002,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C7813 (LCSC 36095 in stock, 2026-12-23)"
+		(property "LCSC" "C7813 (LCSC 36100 in stock, 2026-12-23)"
 			(at 441.96 135.83 0)
 			(hide yes)
 			(effects
@@ -8179,7 +8179,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C7813 (LCSC 36095 in stock, 2026-12-23)"
+		(property "LCSC" "C7813 (LCSC 36100 in stock, 2026-12-23)"
 			(at 480.06 136.26 0)
 			(hide yes)
 			(effects
@@ -8487,7 +8487,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C7813 (LCSC 36095 in stock, 2026-12-23)"
+		(property "LCSC" "C7813 (LCSC 36100 in stock, 2026-12-23)"
 			(at 542.29 135.83 0)
 			(hide yes)
 			(effects
@@ -8655,7 +8655,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C7813 (LCSC 36095 in stock, 2026-12-23)"
+		(property "LCSC" "C7813 (LCSC 36100 in stock, 2026-12-23)"
 			(at 19.05 198.06 0)
 			(hide yes)
 			(effects
@@ -8823,7 +8823,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C7813 (LCSC 36095 in stock, 2026-12-23)"
+		(property "LCSC" "C7813 (LCSC 36100 in stock, 2026-12-23)"
 			(at 62.23 198.06 0)
 			(hide yes)
 			(effects
@@ -8991,7 +8991,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C7813 (LCSC 36095 in stock, 2026-12-23)"
+		(property "LCSC" "C7813 (LCSC 36100 in stock, 2026-12-23)"
 			(at 100.33 198.06 0)
 			(hide yes)
 			(effects
@@ -9159,7 +9159,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C7813 (LCSC 36095 in stock, 2026-12-23)"
+		(property "LCSC" "C7813 (LCSC 36100 in stock, 2026-12-23)"
 			(at 139.7 198.49 0)
 			(hide yes)
 			(effects
@@ -16374,7 +16374,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SN74LVC1G125DBVR"
+		(property "Value" "SN74LVC1G125DCKR"
 			(at 196.85 291.54 0)
 			(effects
 				(font
@@ -16383,7 +16383,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
 			(at 196.85 293.74 0)
 			(hide yes)
 			(effects
@@ -16420,7 +16420,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C7833 (LCSC 16555 in stock, 2026-12-23; DBVR C23654 is 0)"
 			(at 196.85 293.74 0)
 			(hide yes)
 			(effects
@@ -16769,8 +16769,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "85483a19-39b9-54fe-bd55-e6dd80e46e38")
-		(property "Reference" "#FLG013"
+		(uuid "300a4923-3398-5a93-a26e-a4786cc01406")
+		(property "Reference" "#FLG014"
 			(at 293.37 288.64 0)
 			(hide yes)
 			(effects
@@ -16815,12 +16815,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0c8ccc9c-09df-5beb-92c0-ca46b80cc22f")
+			(uuid "9e17c68d-e40a-5e56-81a4-a18a870a3ee4")
 		)
 		(instances
 			(project "RobotBoardV1"
 				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/b35e8831-d64b-5a6a-adde-fc1bf149d039"
-					(reference "#FLG013")
+					(reference "#FLG014")
 					(unit 1)
 				)
 			)
@@ -16835,7 +16835,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "73f5098c-81c8-53bb-94fb-e4c900ccc379")
+		(uuid "83482291-cd98-56c6-a962-19df426ff32d")
 	)
 	(label "MOD_VIN"
 		(at 293.37 297.18 0)
@@ -16846,7 +16846,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "64d8bf96-7bc9-5d66-a13a-f497cba4fd0e")
+		(uuid "08745899-bceb-55e9-b56b-9f7d0642a73c")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -16856,8 +16856,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "300a4923-3398-5a93-a26e-a4786cc01406")
-		(property "Reference" "#FLG014"
+		(uuid "07f95df1-917d-5554-9e99-f0a99d888420")
+		(property "Reference" "#FLG015"
 			(at 316.23 288.64 0)
 			(hide yes)
 			(effects
@@ -16902,12 +16902,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "9e17c68d-e40a-5e56-81a4-a18a870a3ee4")
+			(uuid "63ca6605-8e54-5b79-8d9d-c1b65854b3ee")
 		)
 		(instances
 			(project "RobotBoardV1"
 				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/b35e8831-d64b-5a6a-adde-fc1bf149d039"
-					(reference "#FLG014")
+					(reference "#FLG015")
 					(unit 1)
 				)
 			)
@@ -16922,7 +16922,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "83482291-cd98-56c6-a962-19df426ff32d")
+		(uuid "3f2e01cd-3665-511d-bc01-92696fad81fd")
 	)
 	(global_label "MOD_3V3"
 		(shape passive)
@@ -16934,7 +16934,7 @@
 			)
 			(justify left)
 		)
-		(uuid "08745899-bceb-55e9-b56b-9f7d0642a73c")
+		(uuid "d83e5b61-1d80-585a-83cf-8834979b1af9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 316.23 297.18 0)
 			(hide yes)

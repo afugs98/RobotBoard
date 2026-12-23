@@ -96,10 +96,10 @@ for X, port in (("F", "PF"), ("R", "PR")):
     # lead's point 2: outputs low with the bus off / chain off
     check(pin_net("U_PWM_" + X, "2") == "DRV_RUN" and pin_net("U_PWM_" + X, "6") == "DRV_RUN",
           "U_PWM_%s not gated by DRV_RUN" % X)
-    check(pin_net("U_DIR_" + X, "2") == "BUS_GOOD" and pin_net("U_DIR_" + X, "6") == "BUS_GOOD",
-          "U_DIR_%s not gated by BUS_GOOD" % X)
-    check(pin_net("U_DSE_" + X, "1") == "DSE_INT" and pin_net("U_DSE_" + X, "2") == "BUS_GOOD",
-          "U_DSE_%s not DSE_INT AND BUS_GOOD" % X)
+    check(pin_net("U_DIR_" + X, "2") == "BUS_GOOD_FAST" and pin_net("U_DIR_" + X, "6") == "BUS_GOOD_FAST",
+          "U_DIR_%s not gated by BUS_GOOD_FAST" % X)
+    check(pin_net("U_DSE_" + X, "1") == "DSE_INT" and pin_net("U_DSE_" + X, "2") == "BUS_GOOD_FAST",
+          "U_DSE_%s not DSE_INT AND BUS_GOOD_FAST" % X)
     for side in ("L", "R"):
         q = "Q_VREF_%s%s" % (X, side)
         check(pin_net(q, "1") == "BUS_LOW" and pin_net(q, "3") == "%s_VREF_%s" % (port, side)
@@ -112,13 +112,13 @@ for X, port in (("F", "PF"), ("R", "PR")):
 check(res("DSE_INT", "GND"), "DSE_INT has no pull-down")
 check(res("DRIVE_EN", "GND"), "DRIVE_EN has no pull-down")
 check(res("BUS_LOW", "GND"), "BUS_LOW has no pull-down")
-check(pin_net("U_DSE", "6") == "SHORT_OK" and pin_net("U_DSE", "3") == "BUS_GOOD" and pin_net("U_DSE", "1") == "EN_A",
-      "U_DSE is not EN_A AND BUS_GOOD AND SHORT_OK")
+check(pin_net("U_DSE", "6") == "SHORT_OK" and pin_net("U_DSE", "3") == "BUS_GOOD_FAST" and pin_net("U_DSE", "1") == "EN_A",
+      "U_DSE is not EN_A AND BUS_GOOD_FAST AND SHORT_OK")
 check({pin_net("U_EN_A", k) for k in ("1", "3", "6")} == {"DRV_HELD", "DRIVE_EN", "ONB_OK"},
       "U_EN_A is not DRV_HELD AND DRIVE_EN AND ONB_OK")
 check({pin_net("U_HOLD_AND", k) for k in ("1", "3", "6")} == {"K_BUF", "MB_SEL", "ESTOP_OK"},
       "U_HOLD_AND is not K_BUF AND MB_SEL AND ESTOP_OK")
-check(pin_net("U_RUN", "1") == "K_BUF" and pin_net("U_RUN", "2") == "BUS_GOOD", "U_RUN is not K_BUF AND BUS_GOOD")
+check(pin_net("U_RUN", "1") == "K_BUF" and pin_net("U_RUN", "2") == "BUS_GOOD_FAST", "U_RUN is not K_BUF AND BUS_GOOD_FAST")
 
 # 3. NRST stretcher: STR_IN on the '123's ~A, Q_STR in series in K1's coil path, fail-safe gate pull-down
 check(pin_net("U_STR", "1") == "STR_IN", "U_STR pin 1 (~A) is not STR_IN")
@@ -146,10 +146,12 @@ check({pin_net("U_SET", k) for k in ("1", "3", "6")} == {"SHF_S", "SHR_S", "NF_O
 check(pin_net("U_SET", "4") == "TRIP_SET_N", "U_SET output wrong")
 check(pin_net("U_NF", "6") == "DSE_DLY_N" and {pin_net("U_NF", "1"), pin_net("U_NF", "3")} == {"NFF_S", "NFR_S"},
       "U_NF: NFAULT AND-pair or blanking OR input wrong")
-check(pin_net("U_CLR", "6") == "MB_GT5" and {pin_net("U_CLR", "1"), pin_net("U_CLR", "3")} == {"K_BUF", "DRV_HELD"},
-      "U_CLR is not (K_BUF OR DRV_HELD) AND MB_GT5")
+check(pin_net("U_CLR", "4") == "CLR_OR" and {pin_net("U_CLR", "1"), pin_net("U_CLR", "2")} == {"K_BUF", "DRV_HELD"}
+      and BYROLE["U_CLR"]["lib"].endswith("74LVC1G32")
+      and {pin_net("U_CLR_AND", "1"), pin_net("U_CLR_AND", "2")} == {"CLR_OR", "MB_GT5"}
+      and pin_net("U_CLR_AND", "4") == "TRIP_CLR_N", "TRIP_CLR_N is not (K_BUF OR DRV_HELD) AND MB_GT5 (U_CLR, U_CLR_AND)")
 check(any(r == BYROLE["U_EXP2"]["ref"] for r, _ in members.get("SHORT_TRIP", ())), "SHORT_TRIP not reported")
-check(any(r == BYROLE["U_EXP2"]["ref"] for r, _ in members.get("BUS_GOOD", ())), "LOW_BUS not reported")
+check(any(r == BYROLE["U_EXP2"]["ref"] for r, _ in members.get("BUS_GOOD_FAST", ())), "LOW_BUS not reported")
 
 # 5. H7 NRST is open-drain: only Q_NRST's drain, resistors, the DNP stretcher link and the socket on it
 q = BYROLE["Q_NRST"]
@@ -194,13 +196,22 @@ for port, a, b in (("PF", "1", "2"), ("PR", "3", "4")):
 # S1: the latch powers up tripped: ~PRE = TRIP_SET_N AND POR_OK, POR_OK a Schmitt on an RC from 3V3_PERIPH
 check({pin_net("U_PRE_AND", "1"), pin_net("U_PRE_AND", "2")} == {"TRIP_SET_N", "POR_OK"}
       and pin_net("U_PRE_AND", "4") == "TRIP_PRE_N", "U_PRE_AND is not TRIP_SET_N AND POR_OK -> ~PRE")
-check(pin_net("U_POR", "2") == "POR_RC" and pin_net("U_POR", "4") == "POR_OK", "U_POR wrong")
-check(bool(res("3V3_PERIPH", "POR_RC")) and bool(two_terminal("Device:C", "POR_RC", "GND")), "POR RC missing")
-# lead change: brakes need SW_24V-on AND SHORT_OK AND BUS_GOOD; the bypass is inside the AND
-check(pin_net("U_BRK", "6") == "BRK_OK" and {pin_net("U_BRK", "1"), pin_net("U_BRK", "3")} == {"BRAKE_RELEASE", "BRK_BYP"},
-      "U_BRK is not (BRAKE_RELEASE OR bypass) AND BRK_OK")
-check({pin_net("U_BRK_OK", k) for k in ("1", "3", "6")} == {"SW24_BUF", "SHORT_OK", "BUS_GOOD"}
-      and pin_net("U_BRK_OK", "4") == "BRK_OK", "U_BRK_OK is not SW24_BUF AND SHORT_OK AND BUS_GOOD")
+# Draft9 (D8-S1): POR_OK from a TPS3808G30 supervisor watching 3V3_PERIPH (SENSE and VDD), open drain + pull-up
+check(BYROLE["U_POR"]["value"] == "TPS3808G30DBVR" and pin_net("U_POR", "1") == "POR_OK"
+      and pin_net("U_POR", "5") == "3V3_PERIPH" and pin_net("U_POR", "6") == "3V3_PERIPH"
+      and pin_net("U_POR", "3") == "3V3_PERIPH", "U_POR is not a supervisor on 3V3_PERIPH driving POR_OK")
+print("  (U_POR pin 4 CT is on net %r: open = 20 ms)" % pin_net("U_POR", "4"))
+check(bool(res("3V3_PERIPH", "POR_OK")), "POR_OK has no pull-up to 3V3_PERIPH")
+check({r for r, _ in members.get("POR_OK", ())} == {BYROLE[x]["ref"] for x in ("U_POR", "U_PRE_AND", "R_POR_PU")},
+      "POR_OK has other members (it must be only the supervisor, its pull-up and U_PRE_AND)")
+# lead change: brakes need SW_24V-on AND SHORT_OK AND BUS_GOOD_FAST; the bypass is inside the AND
+# Draft9: BRAKE_GATE = (BRAKE_RELEASE OR J905) AND SW24_BUF AND (SHORT_OK AND BUS_GOOD_BRK)
+check(pin_net("U_BRK", "4") == "BRK_REQ" and {pin_net("U_BRK", "1"), pin_net("U_BRK", "2")} == {"BRAKE_RELEASE", "BRK_BYP"}
+      and BYROLE["U_BRK"]["lib"].endswith("74LVC1G32"), "U_BRK is not BRAKE_RELEASE OR bypass")
+check({pin_net("U_BRK_OK", k) for k in ("1", "3", "6")} == {"BRK_REQ", "SW24_BUF", "BRK_SB"}
+      and pin_net("U_BRK_OK", "4") == "BRAKE_GATE", "U_BRK_OK is not BRK_REQ AND SW24_BUF AND BRK_SB")
+check({pin_net("U_BRK_SB", "1"), pin_net("U_BRK_SB", "2")} == {"SHORT_OK", "BUS_GOOD_BRK"}
+      and pin_net("U_BRK_SB", "4") == "BRK_SB", "U_BRK_SB is not SHORT_OK AND BUS_GOOD_BRK")
 check(bool(res("SHORT_OK", "GND")), "SHORT_OK has no pull-down (brakes must stay engaged with PERIPH off)")
 # B2: K1's self-hold branch goes through the hold resistor; Q_START feeds the coil directly
 check(pin_net("K1", "8") == "K1_HOLD" and pin_net("K1", "4") == "STOP_RET", "K1 pole A not STOP_RET -> K1_HOLD")
@@ -257,6 +268,50 @@ for port, a_, b_ in (("PF", "REGEN_F_A", "REFS_F_A"), ("PR", "REGEN_R_A", "REFS_
     check(fa == fb, "%s REGEN_I and REF_SENSE front ends differ: %s vs %s" % (port, fa, fb))
     check(len(fa[0]) == len(fa[1]) == len(fa[2]) == 1 and not fa[3], "%s REGEN_I front end is not one R / R / C" % port)
     check(all("0.1%" in v for v, _ in fa[0] + fa[1]), "%s REGEN_I/REF_SENSE dividers are not 0.1 %%" % port)
+# ---------------------------------------------------------------- Draft9
+# D8-S2: the brakes' BUS_GOOD is a ~30 ms RC copy through a Schmitt buffer; the drivers keep BUS_GOOD_FAST
+check(pin_net("U_BG_SCH", "2") == "BG_RC" and pin_net("U_BG_SCH", "4") == "BUS_GOOD_BRK"
+      and BYROLE["U_BG_SCH"]["lib"].endswith("74LVC1G17"), "U_BG_SCH is not a Schmitt buffer BG_RC -> BUS_GOOD_BRK")
+check(BYROLE["R_BG_F"]["value"].startswith("27k") and BYROLE["C_BG_F"]["value"].startswith("1uF") and bool(res("BUS_GOOD_FAST", "BG_RC"))
+      and bool(two_terminal("Device:C", "BG_RC", "GND")), "brake BUS_GOOD RC missing")
+check(bool(res("BUS_GOOD_BRK", "GND")), "BUS_GOOD_BRK has no pull-down")
+check(pin_net("U_EXP2", "14") == "BUS_GOOD_FAST", "TCA9535 P11 is not BUS_GOOD_FAST")
+for r_, _ in members.get("BUS_GOOD_BRK", ()):
+    check(r_ in {BYROLE[x]["ref"] for x in ("U_BG_SCH", "U_BRK_SB", "R_BGB_PD")}, "BUS_GOOD_BRK reaches %s" % r_)
+# D8-S4 (LEAD CHANGE): the contactor closes only with the bus ready, then holds for the arm
+check(pin_net("U_LOGIC", "7") == "CON_PRE", "U_LOGIC A output is not CON_PRE")
+check({pin_net("U_CON_AND", "1"), pin_net("U_CON_AND", "2")} == {"CON_PRE", "RDY_OR"}
+      and pin_net("U_CON_AND", "4") == "CON_EN", "CON_EN is not CON_PRE AND RDY_OR")
+check({pin_net("U_CON_OR", "1"), pin_net("U_CON_OR", "2")} == {"BUS_RDY", "CON_EN"}
+      and pin_net("U_CON_OR", "4") == "RDY_OR", "RDY_OR is not BUS_RDY OR CON_EN")
+drv = [r_ for r_, pn in members.get("CON_EN", ()) if (r_, pn) in {(BYROLE["U_CON_AND"]["ref"], "4")}]
+check(len(drv) == 1, "CON_EN driver")
+check(pin_net("U_BUS_RDY", "3") == "RDY_MB" and pin_net("U_BUS_RDY", "4") == "RDY_CK"
+      and pin_net("U_BUS_RDY", "1") == "BUS_RDY" and pin_net("U_BUS_RDY", "5") == "RDY_VCC",
+      "U_BUS_RDY: + RDY_MB, - RDY_CK, out BUS_RDY, supply RDY_VCC")
+check(bool(res("K_BUF", "RDY_VCC")), "RDY_VCC is not fed from K_BUF (zero parked)")
+check(bool(res("MOTOR_BUS", "RDY_MB")) and bool(res("RDY_MB", "GND")) and bool(res("CHAIN_K", "RDY_CK"))
+      and bool(res("RDY_CK", "GND")), "bus-ready dividers")
+check(bool(res("BUS_RDY", "RDY_MB")) and bool(res("BUS_RDY", "GND")), "bus-ready hysteresis / pull-down")
+# Firmware: PERIPH_OK on U504 P5; the jumper bits are held low with PERIPH off
+check(pin_net("U_EXP3", "10") == "PERIPH_OK" and bool(res("3V3_PERIPH", "PERIPH_OK")) and bool(res("PERIPH_OK", "GND")),
+      "PERIPH_OK on U504 P5 with 100k from PERIPH and 1M to GND")
+for n_ in ("ONB_N", "MDD_N"):
+    check(bool(res(n_, "GND")), n_ + " floats with PERIPH off")
+# VREF headroom: 10k from the DAC, 20k to GND, per port
+for port_, side_ in (("PF", "L"), ("PF", "R"), ("PR", "L"), ("PR", "R")):
+    vn = "%s_VREF_%s" % (port_, side_)
+    bot = res(vn, "GND")
+    check(len(bot) == 1 and BYREF[bot[0]]["value"].startswith("20k"), vn + " lower leg is not 20k")
+# item 5: every logic part, comparator and supervisor has an LCSC code, and its footprint matches the package bought
+PKG = {"DBVR": ("SOT-23-5", "SOT-23-6"), "W5-7": ("SOT-23-5",), "DCKR": ("SOT-353_SC-70-5",),
+       "GW,125": ("SOT-363_SC-70-6",), "DCUR": ("VSSOP-8_2.3x2mm",), "DCTR": ("SSOP-8_2.95x2.8mm",), "PWR": ("TSSOP-14",)}
+for p_ in design.PARTS:
+    if p_["lib"].startswith(("74xGxx:", "74xx:", "Comparator:", "Power_Supervisor:")):
+        check(str(p_["lcsc"]).startswith("C"), "%s %s has no LCSC code" % (p_["ref"], p_["value"]))
+        suf = [k for k in PKG if p_["value"].endswith(k)]
+        check(len(suf) == 1 and any(f in p_["fp"] for f in PKG[suf[0]]),
+              "%s %s footprint %s doesn't match the package" % (p_["ref"], p_["value"], p_["fp"]))
 print("structure: %d checks" % nstruct)
 print("checked %d parts, %d nets: %d problems" % (len(design.PARTS), len(nets_design), bad))
 sys.exit(1 if bad else 0)

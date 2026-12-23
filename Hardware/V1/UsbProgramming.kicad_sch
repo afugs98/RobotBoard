@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft8")
+		(rev "Draft9")
 		(company "ElectricalTeam")
 		(comment 1 "3. USB-C programming and bench power")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -5815,7 +5815,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SN74LVC1G125DBVR"
+		(property "Value" "SN74LVC1G125DCKR"
 			(at 162.56 103.58 0)
 			(effects
 				(font
@@ -5824,7 +5824,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
 			(at 162.56 105.78 0)
 			(hide yes)
 			(effects
@@ -5861,7 +5861,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C7833 (LCSC 16555 in stock, 2026-12-23; DBVR C23654 is 0)"
 			(at 162.56 105.78 0)
 			(hide yes)
 			(effects
@@ -6220,7 +6220,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SN74LVC1G125DBVR"
+		(property "Value" "SN74LVC1G125DCKR"
 			(at 254 104.31 0)
 			(effects
 				(font
@@ -6229,7 +6229,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
 			(at 254 106.51 0)
 			(hide yes)
 			(effects
@@ -6266,7 +6266,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C7833 (LCSC 16555 in stock, 2026-12-23; DBVR C23654 is 0)"
 			(at 254 106.51 0)
 			(hide yes)
 			(effects

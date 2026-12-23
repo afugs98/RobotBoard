@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft8")
+		(rev "Draft9")
 		(company "ElectricalTeam")
 		(comment 1 "6. Hardware watchdog and H7 NRST stretcher")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -1752,7 +1752,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C352969"
+		(property "LCSC" "C352969 (LCSC 2769 in stock, 2026-12-23)"
 			(at 205.74 65.98 0)
 			(hide yes)
 			(effects
@@ -2026,7 +2026,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C352969"
+		(property "LCSC" "C352969 (LCSC 2769 in stock, 2026-12-23)"
 			(at 259.08 65.33 0)
 			(hide yes)
 			(effects
@@ -3676,7 +3676,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C352969 (LCSC 2774 in stock, 2026-12-23)"
+		(property "LCSC" "C352969 (LCSC 2769 in stock, 2026-12-23)"
 			(at 252.73 124.4 0)
 			(hide yes)
 			(effects
@@ -3950,7 +3950,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C352969 (LCSC 2774 in stock, 2026-12-23)"
+		(property "LCSC" "C352969 (LCSC 2769 in stock, 2026-12-23)"
 			(at 303.53 123.75 0)
 			(hide yes)
 			(effects
@@ -4551,7 +4551,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft8 (S8): mode A link: keeps the stretcher idle in mode A (LNK_STR_B open). In mode B it is NOT fitted (LNK_STRPU_B pulls up to MOD_3V3 instead), so nothing feeds a dead module's NRST"
+		(property "Notes" "Draft9: THREE-PAD PAIR with LNK_STRPU_B (one footprint, either/or: both fitted would feed MOD_3V3 from 3V3). Draft8 (S8): mode A link: keeps the stretcher idle in mode A (LNK_STR_B open). In mode B it is NOT fitted (LNK_STRPU_B pulls up to MOD_3V3 instead), so nothing feeds a dead module's NRST"
 			(at 52.07 183.074 0)
 			(hide yes)
 			(effects
@@ -4705,7 +4705,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C7835 (LCSC 11940 in stock, 2026-12-23)"
 			(at 88.9 183.44 0)
 			(hide yes)
 			(effects
@@ -5253,7 +5253,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. Module power-down: STR_IN falls with MOD_3V3 -> one stretch (K1 drops; the heartbeat source is gone anyway), then STR_IN stays low with no edges; the '123 times out and Q_STR closes again"
+		(property "Notes" "Draft9: three-pad pair with LNK_STRPU_A. Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. Module power-down: STR_IN falls with MOD_3V3 -> one stretch (K1 drops; the heartbeat source is gone anyway), then STR_IN stays low with no edges; the '123 times out and Q_STR closes again"
 			(at 212.09 183.074 0)
 			(hide yes)
 			(effects

@@ -22,7 +22,7 @@ if len(sys.argv) != 3:
     sys.exit(__doc__)
 
 ROLE = {p["role"]: p["ref"] for p in design.PARTS if p.get("role")}
-REV = "Draft8"
+REV = "Draft9"
 # timing text (min-max or min/typ/max), from Scripts/design_calcs.py
 T_CON = "0.63-0.79 s"
 T_PD = "1.25 s"
@@ -177,17 +177,21 @@ label(1200, 425, "K1_SENSE", 12, L)
 box(240, 450, 200, 70, "Shared timer (tau 2 s)", [r("R_CON_T") + " 1M / " + r("C_CON_T") + "+" + r("C_TMR2") + " 2 uF C0G",
                                                   "reset " + r("D_CON_RST") + ", held 0 by " + r("Q_TMR_RST")], fill="#e8f0ff")
 box(470, 450, 150, 70, r("U_CON_TMR") + " cmp", ["> 0.30 K_BUF", T_CON], fill="#e8f0ff")
-box(650, 450, 190, 70, r("U_LOGIC") + "A AND", ["CON_EN = K_BUF AND CON_DLY", "-> " + r("R_CON_EN") + " -> CON_LSG"],
+box(650, 450, 190, 70, r("U_LOGIC") + "A + bus-ready", ["CON_PRE = K_BUF AND CON_DLY;",
+    "CON_EN = CON_PRE AND (" + r("U_BUS_RDY") + " OR held)", r("U_CON_AND") + "/" + r("U_CON_OR") + " -> " + r("R_CON_EN")],
     fill="#e8f0ff")
+label(650, 437, r("U_BUS_RDY") + ": MOTOR_BUS >= 85 % CHAIN_K (Draft9, LEAD CHANGE)", 11, L)
 box(870, 440, 250, 90, "Q_CON 12 V gate drive", [r("Q_CON_LS") + " (3.3 V) -> " + r("Q_CON_HS") + " (P-FET from CHAIN_K)",
                                                  "-> 10k -> CON_G, " + r("DZ_CON_G") + " 12 V",
                                                  "off at once when K_BUF or CHAIN_K falls"], fill="#fde")
 wire([(210, 485), (240, 485)], "K_BUF", ["U_KBUF_AND", "R_CON_T", "Q_KB_INV"], L, 2, arrow=True)
 wire([(440, 485), (470, 485)], "TMR_RC", ["C_CON_T", "C_TMR2", "U_CON_TMR", "U_PD_TMR"], L, 2, arrow=True)
 wire([(620, 485), (650, 485)], "CON_DLY", ["U_CON_TMR", "U_LOGIC"], L, 2, arrow=True)
+wire([(745, 450), (745, 443)], "CON_PRE", ["U_LOGIC", "U_CON_AND"], L, 1.5)
 label(250, 535, r("U_PD_TMR") + " > 0.51 K_BUF: PD_OK >= " + T_PD, 11, L)
 wire([(238, 520), (238, 662), (200, 662), (200, 670)], "PD_OK", ["U_PD_TMR", "U_PRE_DONE"], L, 1.5, arrow=True)
 wire([(840, 485), (870, 485)], "CON_LSG", ["R_CON_EN", "Q_CON_LS"], L, 2, arrow=True)
+wire([(840, 470), (855, 470)], "CON_EN", ["U_CON_AND", "U_CON_OR", "R_CON_EN"], L, 1.5)
 wire([(1120, 485), (1225, 485), (1225, 257)], "CON_G", ["DZ_CON_G", "Q_CON"], P, 2, arrow=True)
 wire([(225, 485), (225, 540), (700, 540), (700, 520)], "K_BUF", ["U_LOGIC"], L, 1.5)
 
@@ -249,8 +253,9 @@ box(480, 940, 230, 80, "Ideal diode " + r("U_IDEAL") + " + " + r("Q_IDEAL"), ["p
                                                                              r("D_SW24_NEG") + " (Si): SW_24V >= -1 V"],
     fill="#fde")
 box(740, 940, 200, 80, "SW_24V", ["budget <= 12 A", "sense -> TCA P6 + " + r("U_SW24_BUF")], fill="#fde", bold=True)
-box(970, 930, 320, 110, "Brakes (sheet 9)", [r("U_BRK") + ": BRAKE_GATE =", "(BRAKE_RELEASE [" + r("U_EXP2") + " P03] OR " + r("J_BRAKE_BYPASS") + ")",
-                                             "AND " + r("U_BRK_OK") + " (SW24_BUF AND SHORT_OK AND BUS_GOOD, Draft8)",
+box(970, 930, 320, 110, "Brakes (sheet 9)", [r("U_BRK") + ": (BRAKE_RELEASE [" + r("U_EXP2") + " P03] OR " + r("J_BRAKE_BYPASS") + ")",
+                                             "AND " + r("U_BRK_OK") + "/" + r("U_BRK_SB") + ": SW24_BUF, SHORT_OK, BUS_GOOD_BRK",
+                                             "(BUS_GOOD_FAST via " + r("R_BG_F") + "/" + r("C_BG_F") + " ~30 ms + " + r("U_BG_SCH") + ", Draft9)",
                                              "-> " + r("Q_BRK_LS") + "/" + r("Q_BRK_HS") + " -> 12 V gates -> " +
                                              ", ".join(r("Q_BRAKE%d" % n) for n in range(1, 5)),
                                              "coil dumps into its own zener when off"], fill="#fde")
@@ -289,30 +294,31 @@ wire([(500, 1170), (530, 1170)], "DRV_HELD", ["U_HOLD_CMP", "U_EN_A", "R_HELD_PD
 box(530, 1130, 230, 80, r("U_EN_A") + " AND", ["DRV_HELD AND DRIVE_EN (" + r("U_EXP2") + " P02)",
                                                "AND jumper On-board (" + r("U_ONB") + ")"], fill="#e8f0ff")
 wire([(760, 1170), (790, 1170)], "EN_A", ["U_EN_A", "U_DSE"], L, 2, arrow=True)
-box(790, 1130, 230, 80, r("U_DSE") + " AND", ["EN_A AND BUS_GOOD AND SHORT_OK",
+box(790, 1130, 230, 80, r("U_DSE") + " AND", ["EN_A AND BUS_GOOD_FAST AND SHORT_OK",
                                               "these two act at once (no hold)"], fill="#e8f0ff", bold=True)
 wire([(1020, 1170), (1050, 1170)], "DSE_INT", ["U_DSE", "U_DSE_F", "U_DSE_R", "R_DSE_PD"], L, 2, arrow=True)
-box(1050, 1130, 250, 80, "Per-port buffers", [r("U_DSE_F") + " / " + r("U_DSE_R") + " (AND BUS_GOOD)",
+box(1050, 1130, 250, 80, "Per-port buffers", [r("U_DSE_F") + " / " + r("U_DSE_R") + " (AND BUS_GOOD_FAST)",
                                               "100R; " + r("R_PF_DSE_PD") + " / " + r("R_PR_DSE_PD") + " 100k pull-down",
                                               "+ 10k pull-down at the power board"], fill="#e8f0ff")
 wire([(1300, 1170), (1330, 1170)], "PF_DRV_SLEEP_EN", ["R_PF_DSE_PD", "J_PORT_F"], L, 2, arrow=True)
 box(1330, 1130, 350, 80, "Power boards: " + r("J_PORT_F") + " / " + r("J_PORT_R") + " pin 7",
     ["DRV_SLEEP_EN low = drivers asleep = coast", "loose cable = asleep"], fill="#fde", bold=True)
-box(20, 1240, 230, 85, r("U_LOWBUS") + " low bus", ["BUS_GOOD up 13.0 V, down 12.0 V",
+box(20, 1240, 230, 85, r("U_LOWBUS") + " low bus", ["BUS_GOOD_FAST up 13.0 V, down 12.0 V",
                                                     r("R_LB_TOP") + "/" + r("R_LB_BOT") + ", " + r("R_LB_HYS") + " hysteresis",
                                                     "-> " + r("U_EXP2") + " P11 (LOW_BUS)"], fill="#e8f0ff")
-wire([(135, 1240), (135, 1225), (860, 1225), (860, 1210)], "BUS_GOOD", ["U_LOWBUS", "U_DSE", "U_RUN", "U_EXP2"],
+wire([(135, 1240), (135, 1225), (860, 1225), (860, 1210)], "BUS_GOOD_FAST", ["U_LOWBUS", "U_DSE", "U_RUN", "U_EXP2"],
      L, 2, arrow=True)
-box(280, 1240, 250, 95, r("U_TRIP") + " short-trip latch", ["set: SHORT_N, NFAULT_N (" + r("U_SET") + "), power-up (" + r("U_PRE_AND") + ")",
+box(280, 1240, 250, 95, r("U_TRIP") + " short-trip latch", ["set: SHORT_N, NFAULT_N (" + r("U_SET") + "), PERIPH < 2.8 V (" + r("U_POR") + ")",
                                                           "NFAULT blanked 2.5-7 ms (" + r("U_BLANK") + ")",
-                                                          "clear: " + r("U_CLR") + " = (K_BUF OR DRV_HELD)",
+                                                          "clear (wins): " + r("U_CLR") + "/" + r("U_CLR_AND") + " = (K_BUF OR DRV_HELD)",
                                                           "AND MB_GT5 (" + r("U_MB5") + "); Q -> TCA9535 P10"], fill="#e8f0ff")
 wire([(530, 1290), (905, 1290), (905, 1210)], "SHORT_OK", ["U_TRIP", "U_DSE"], L, 2, arrow=True)
+wire([(530, 1255), (560, 1255)], "POR_OK", ["U_POR", "U_PRE_AND"], L, 1.5)
 wire([(290, 1210), (290, 1230), (265, 1230), (265, 1345)], "DRV_HELD", ["U_HOLD_CMP", "Q_DIS_HOLD", "U_CLR"], L, 1.5,
      dash="4,3", arrow=True)
-box(930, 1240, 290, 95, "Brake at once on a trip", [r("U_RUN") + ": DRV_RUN = K_BUF AND BUS_GOOD",
+box(930, 1240, 290, 95, "Brake at once on a trip", [r("U_RUN") + ": DRV_RUN = K_BUF AND BUS_GOOD_FAST",
                                                      r("U_PWM_F") + "/" + r("U_PWM_R") + ": each port's PWM AND DRV_RUN",
-                                                     r("U_DIR_F") + "/" + r("U_DIR_R") + ": DIR AND BUS_GOOD",
+                                                     r("U_DIR_F") + "/" + r("U_DIR_R") + ": DIR AND BUS_GOOD_FAST",
                                                      "VREF to 0 V on BUS_LOW (" + r("Q_VREF_FL") + "...)"], fill="#e8f0ff")
 wire([(1220, 1290), (1500, 1290), (1500, 1210)], "PF_PWM_L", ["J_PORT_F"], L, 2, arrow=True)
 box(20, 1345, 330, 60, "Bus bleed waits out the hold", [r("Q_DIS_HOLD") + " holds " + r("Q_DIS") + " off while DRV_HELD",
@@ -326,12 +332,12 @@ label(1440, 1372, "STR_OK", 11, L)
 
 # ---------------------------------------------------------------- sequence
 label(20, 1445, "Sequence: Start -> K1 latches -> CHAIN_K up -> precharge for PRE_WIN (" + T_PW + ", then OFF whatever happens) -> "
-                "contactor after " + T_CON + " -> PRE_DONE (only if PD_OK) -> SW_24V " + T_TOTAL + " after CHAIN_K, "
+                "contactor after " + T_CON + " AND bus >= 85 % -> PRE_DONE (only if PD_OK) -> SW_24V " + T_TOTAL + " after CHAIN_K, "
                 "only if MOTOR_BUS is up.", 13)
 label(20, 1465, "Trip (stop loop, watchdog or charger): K1 coil drops -> K_BUF falls (even with pole B welded) -> Q_CON off at once, precharge off (PRE_WIN = 0), "
                 "PRE_DONE cleared, SW_24V off (Q_SW_K) -> brakes engage (U_BRK) -> bleed on. All delays reset fully.", 13)
 label(20, 1505, "Driver enable: a trip brakes at once (PWM AND DRV_RUN), then DRV_SLEEP_EN falls after the ~1 s hold "
-                "(coast); LOW_BUS or SHORT_TRIP coast at once AND engage the brakes (" + r("U_BRK_OK") + ", Draft8). After a "
+                "(coast); SHORT_TRIP coasts and brakes at once, LOW_BUS coasts at once and brakes after ~30 ms (" + r("U_BRK_OK") + "). After a "
                 "chain trip's coast, firmware withholds the heartbeat -> the contactor opens -> the brakes engage.", 13)
 label(20, 1485, "Timings: C0G ratio timers, estimates TO VERIFY (README 'Timing'). Short or endless PRE_WIN -> PRE_DONE stays 0 -> SW_24V never on. "
                 "Once on, SW_24V drops on bus sag only below ~60 % of CHAIN_K.", 13)

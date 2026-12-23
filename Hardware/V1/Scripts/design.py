@@ -33,6 +33,9 @@ MF6 = "Connector_Molex:Molex_Micro-Fit_3.0_43650-0600_1x06_P3.00mm_Horizontal"
 F1812 = "Fuse:Fuse_1812_4532Metric"
 HTSOP8 = "Package_SO:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias"
 VSSOP8 = "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
+SC70_5 = "Package_TO_SOT_SMD:SOT-353_SC-70-5"      # Draft9: TI DCK / Nexperia GW
+SC70_6 = "Package_TO_SOT_SMD:SOT-363_SC-70-6"
+DCT8 = "Package_SO:SSOP-8_2.95x2.8mm_P0.65mm"       # Draft9: TI DCT (SM8)
 L_BUCK = "Inductor_SMD:L_Bourns_SRN6045TA"
 PH = "Connector_PinHeader_2.54mm:PinHeader_%s_P2.54mm_Vertical"
 MF8 = "Connector_Molex:Molex_Micro-Fit_3.0_43650-0800_1x08_P3.00mm_Horizontal"
@@ -400,7 +403,7 @@ CONN(s, 4, ["3V3_PERIPH", "GND", "OLED_SCL", "OLED_SDA"], PH % "1x04", role="J_O
 # ---------------- Draft7 (4): third expander, on the ESP32's own I2C segment (SDA/SCL), always-on 3V3
 part(s, "U", "Interface_Expansion:TCA9534", "TCA9534PWR", TSSOP16,
      {"1": "GND", "2": "3V3", "3": "GND", "4": "MODULE_PWR_EN", "5": "NRST_PULL", "6": "H7_BOOT0",
-      "7": "TFT_RST_E", "9": "TFT_BL", "10": "EXP3_P5", "11": "EXP3_P6", "12": "EXP3_P7",
+      "7": "TFT_RST_E", "9": "TFT_BL", "10": "PERIPH_OK", "11": "EXP3_P6", "12": "EXP3_P7",
       "13": "NC", "14": "SCL", "15": "SDA", "8": "GND", "16": "3V3"},
      lcsc="C783615 (LCSC 10278 in stock, 2026-12-23)", role="U_EXP3",
      note="Draft7 (4): 0x22 (A1 high). No reset pin, no internal pull-ups (TI: TCA9554 minus the pull-ups), so it "
@@ -410,9 +413,15 @@ C(s, "100nF", "3V3", "GND")
 R(s, "100k", "NRST_PULL", "GND", role="R_NRST_PD", note="Q_NRST gate pull-down: NRST released by default")
 R(s, "100k", "H7_BOOT0", "GND", role="R_BOOT0_PD", note="BOOT0 low (boot from flash) by default")
 R(s, "100k", "TFT_RST_E", "GND", note="TFT held in reset until firmware writes P3")
-R(s, "100k", "EXP3_P5", "GND", note="Spare, pulled down")
+R(s, "100k", "3V3_PERIPH", "PERIPH_OK", role="R_PERIPH_OK",
+  note="Draft9 (Firmware): PERIPH_OK on U504 P5 (was a spare's pull-down): HIGH (3.0 V) with PERIPH on")
 R(s, "100k", "EXP3_P6", "GND", note="Spare, pulled down")
 R(s, "100k", "EXP3_P7", "GND", note="Spare, pulled down")
+
+# ---------------- Draft9 additions
+R(s, "1M", "PERIPH_OK", "GND", role="R_PERIPH_OK_PD",
+  note="Draft9 (Firmware): with R_PERIPH_OK, U504 P5 reads a clean LOW with PERIPH off, HIGH (3.0 V) with it on. "
+       "3 uA from PERIPH only: 0 parked")
 
 # ===================================================================== 6. watchdog
 s = "p6"
@@ -456,7 +465,8 @@ R(s, "180k 1%", "3V3", "STR_RC", role="R_STR_T",
   note="Draft8 (nit 2): 180k (was 150k): 0.29-0.49 s, inside the 0.3-0.5 s aim. Rt inside TI's range (<= 200k)")
 C(s, "100nF", "3V3", "GND")
 R(s, "100k", "3V3", "STR_IN", role="LNK_STRPU_A",
-  note="Draft8 (S8): mode A link: keeps the stretcher idle in mode A (LNK_STR_B open). In mode B it is NOT fitted "
+  note="Draft9: THREE-PAD PAIR with LNK_STRPU_B (one footprint, either/or: both fitted would feed MOD_3V3 from 3V3). "
+       "Draft8 (S8): mode A link: keeps the stretcher idle in mode A (LNK_STR_B open). In mode B it is NOT fitted "
        "(LNK_STRPU_B pulls up to MOD_3V3 instead), so nothing feeds a dead module's NRST")
 part(s, "U", "74xGxx:74LVC1G14", "SN74LVC1G14DBVR", SOT23_5,
      {"1": "NC", "2": "STR_Q", "3": "GND", "4": "STR_OK", "5": "3V3"}, role="U_STR_INV",
@@ -465,7 +475,7 @@ C(s, "100nF", "3V3", "GND")
 R(s, "100k", "STR_OK", "GND", role="R_STR_PD", note="Q_STR off if U_STR_INV is unpowered or open: K1 can't energise")
 # ---------------- Draft8 additions
 R(s, "100k", "MOD_3V3", "STR_IN", dnp=True, role="LNK_STRPU_B",
-  note="Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. "
+  note="Draft9: three-pad pair with LNK_STRPU_A. Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. "
        "Module power-down: STR_IN falls with MOD_3V3 -> one stretch (K1 drops; the heartbeat source is gone anyway), "
        "then STR_IN stays low with no edges; the '123 times out and Q_STR closes again")
 
@@ -617,9 +627,9 @@ part(s, "U", "74xGxx:74LVC1G17", "SN74LVC1G17DBVR", SOT23_5,
      note="SW_24V delay RC -> SW_DLY")
 C(s, "100nF", "3V3", "GND")
 part(s, "U", "74xGxx:74LVC2G08", "SN74LVC2G08DCUR", VSSOP8,
-     {"1": "K_BUF", "2": "CON_DLY", "7": "CON_EN", "5": "SW_DLY", "6": "MB_SEL", "3": "SW_EN",
+     {"1": "K_BUF", "2": "CON_DLY", "7": "CON_PRE", "5": "SW_DLY", "6": "MB_SEL", "3": "SW_EN",
       "4": "GND", "8": "3V3"}, role="U_LOGIC",
-     note="A: CON_EN = K_BUF AND CON_DLY (Q_CON off at once when CHAIN_K drops). B: SW_EN = SW_DLY AND contactor-closed")
+     note="A: CON_PRE = K_BUF AND CON_DLY (Draft9: then AND bus-ready, U_CON_AND). B: SW_EN = SW_DLY AND contactor-closed")
 C(s, "100nF", "3V3", "GND")
 R(s, "100R", "CON_EN", "CON_LSG", role="R_CON_EN", note="Draft3: into the Q_CON level shift (was Q_CON's gate)")
 D(s, LOWLEAK, "TMR_RC", "CON_RST", fp=SOD323, lib="Device:D", role="D_CON_RST",
@@ -851,6 +861,34 @@ C(s, "220nF 100V X7R", "SW_24V", "GND", fp=C1206, role="C_IDL_K",
 R(s, "330R 1% 0.5W", "K1_HOLD", "K1_COIL_HI", fp=R2010, role="R_K1_HOLD",
   note="Draft8 (B2): hold resistor, self-hold branch only. 0.17 W max at 29.4 V. Held coil 21.6 V max (29.4 V pack, "
        "cold coil -10 %), 12.2 V min (16 V pack). BENCH: K1 holds at the lowest pack voltage, hot")
+# ---------------- Draft9 additions (LEAD CHANGE, D8-S4): bus-ready gate on the contactor
+# CON_EN = CON_PRE AND (BUS_RDY OR CON_EN): the contactor may CLOSE only once MOTOR_BUS >= ~85 % of CHAIN_K
+# (= PACK_PROT less ~50 mV), and once closed it stays closed for the rest of the arm (no opening under load on a
+# sag; the 60.5 % hold test still drops SW_24V). Comparator powered from K_BUF (zero parked), like U_PRE_WIN.
+part(s, "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
+     {"5": "RDY_VCC", "2": "GND", "3": "RDY_MB", "4": "RDY_CK", "1": "BUS_RDY"}, role="U_BUS_RDY",
+     lcsc="C2869832", note="Draft9 (LEAD CHANGE): BUS_RDY high when MOTOR_BUS > ~85.4 % of CHAIN_K (rising; ~81-82 % "
+          "falling at 24 V). Powered from K_BUF through R_RDY_VCC: 0 parked. Inputs rated to 7 V unpowered (TI)")
+R(s, "10k", "K_BUF", "RDY_VCC", role="R_RDY_VCC", note="Draft9: as R_PW_VCC: tau 1 ms, < 10 mV drop at 0.9 uA")
+C(s, "100nF", "RDY_VCC", "GND", role="C_RDY_VCC")
+R(s, "1M 0.1%", "MOTOR_BUS", "RDY_MB", role="R_RDY_MB_TOP")
+R(s, "64.9k 0.1%", "RDY_MB", "GND", role="R_RDY_MB_BOT", note="Draft9: MOTOR_BUS x 0.0609 (as R_MB_TOP/BOT)")
+C(s, "10nF", "RDY_MB", "GND")
+R(s, "1M 0.1%", "CHAIN_K", "RDY_CK", role="R_RDY_CK_TOP")
+R(s, "54.2k 0.1%", "RDY_CK", "GND", role="R_RDY_CK_BOT",
+  note="Draft9: CHAIN_K x 0.0514: with R_RDY_HYS the rising threshold is 85.4 % of CHAIN_K")
+C(s, "10nF", "RDY_CK", "GND")
+R(s, "4.7M", "BUS_RDY", "RDY_MB", role="R_RDY_HYS", note="Draft9: hysteresis, ~0.68 V at the bus")
+R(s, "1M", "BUS_RDY", "GND", role="R_RDY_PD", note="Draft9: BUS_RDY low while U_BUS_RDY is unpowered")
+part(s, "U", "74xGxx:74LVC1G32", "SN74LVC1G32DBVR", SOT23_5,
+     {"1": "BUS_RDY", "2": "CON_EN", "3": "GND", "4": "RDY_OR", "5": "3V3"}, role="U_CON_OR",
+     lcsc="C10096", note="Draft9: RDY_OR = BUS_RDY OR CON_EN (holds the contactor once closed)")
+C(s, "100nF", "3V3", "GND")
+part(s, "U", "74xGxx:74LVC1G08", "SN74LVC1G08DBVR", SOT23_5,
+     {"1": "CON_PRE", "2": "RDY_OR", "3": "GND", "4": "CON_EN", "5": "3V3"}, role="U_CON_AND",
+     lcsc="C7666", note="Draft9: CON_EN = CON_PRE AND RDY_OR. CON_PRE low (K_BUF or CON_DLY low) clears it")
+C(s, "100nF", "3V3", "GND")
+
 # ===================================================================== 8. charge inhibit
 s = "p8"
 CONN(s, 2, ["CHG_INH_RAW", "GND"], MF2, role="J_CHG_INH",
@@ -889,10 +927,10 @@ CONN(s, 2, ["SW24_BUF", "BRK_BYP"], PH % "1x02", role="J_BRAKE_BYPASS",
           "bypass is inside U_BRK_OK's AND, so a short trip brakes even with it fitted, as a chain trip does). "
           "Out = BRAKE_RELEASE (TCA9535 P03, one line for all four brakes) decides")
 # ---------------- Draft2 additions
-part(s, "U", "74xGxx:74LVC1G3208", "SN74LVC1G3208DBVR", SOT23_6,
-     {"1": "BRAKE_RELEASE", "3": "BRK_BYP", "6": "BRK_OK", "4": "BRAKE_GATE", "5": "3V3", "2": "GND"},
-     role="U_BRK", note="BRAKE_GATE = (BRAKE_RELEASE OR bypass) AND BRK_OK. Draft8 (LEAD CHANGE): BRK_OK = SW_24V-on "
-                        "AND SHORT_OK AND BUS_GOOD (U_BRK_OK). Pins 1/3 = OR inputs, 6 = AND input (TI table)")
+part(s, "U", "74xGxx:74LVC1G32", "SN74LVC1G32DBVR", SOT23_5,
+     {"1": "BRAKE_RELEASE", "2": "BRK_BYP", "3": "GND", "4": "BRK_REQ", "5": "3V3"},
+     role="U_BRK", note="Draft9 (stock: the 1G3208 is out at LCSC): BRK_REQ = BRAKE_RELEASE OR bypass (J905). "
+                        "U_BRK_OK then makes BRAKE_GATE = BRK_REQ AND SW24_BUF AND (SHORT_OK AND BUS_GOOD_BRK)")
 C(s, "100nF", "3V3", "GND")
 R(s, "1M", "BRK_BYP", "GND", note="Jumper out = no bypass")
 # S2: SW_24V sense to TCA9534 P6 (always-on 3V3)
@@ -942,11 +980,29 @@ for n in range(1, 5):
 # LEAD CHANGE: a short trip (SHORT_TRIP) or a low bus engages the mechanical brakes in hardware, at once, instead of
 # waiting for firmware to withhold the heartbeat. The bypass jumper sits inside this AND too.
 part(s, "U", "74xGxx:74LVC1G11", "SN74LVC1G11DBVR", SOT23_6,
-     {"1": "SW24_BUF", "3": "SHORT_OK", "6": "BUS_GOOD", "4": "BRK_OK", "5": "3V3", "2": "GND"}, role="U_BRK_OK",
-     note="Draft8 (LEAD CHANGE): BRK_OK = SW24_BUF AND SHORT_OK AND BUS_GOOD, on always-on 3V3 like U_BRK. SHORT_OK and "
-          "BUS_GOOD come from 3V3_PERIPH parts (1M pull-downs), so the brakes can release only with PERIPH on and the "
-          "bus >= ~13 V; a short trip or a bus below ~12 V engages them at once")
+     {"1": "BRK_REQ", "3": "SW24_BUF", "6": "BRK_SB", "4": "BRAKE_GATE", "5": "3V3", "2": "GND"}, role="U_BRK_OK",
+     note="Draft8 (LEAD CHANGE), Draft9 form: BRAKE_GATE = (BRAKE_RELEASE OR J905) AND SW24_BUF AND SHORT_OK AND "
+          "BUS_GOOD_BRK, on always-on 3V3. SHORT_OK and BUS_GOOD_BRK come from 3V3_PERIPH parts (1M pull-downs), so the "
+          "brakes release only with PERIPH on and the bus >= ~13 V; a short trip engages them at once, a low bus after "
+          "~30 ms (D8-S2)")
 C(s, "100nF", "3V3", "GND")
+# ---------------- Draft9 additions
+# D8-S2 (lead): the brakes see a ~30 ms filtered copy of BUS_GOOD (BUS_GOOD_BRK), so a brief sag can't make them
+# chatter; the drivers keep the fast BUS_GOOD_FAST.
+part(s, "U", "74xGxx:74LVC1G08", "SN74LVC1G08DBVR", SOT23_5,
+     {"1": "SHORT_OK", "2": "BUS_GOOD_BRK", "3": "GND", "4": "BRK_SB", "5": "3V3"}, role="U_BRK_SB",
+     note="Draft9: BRK_SB = SHORT_OK AND BUS_GOOD_BRK (with U_BRK this replaces the out-of-stock 1G3208)")
+C(s, "100nF", "3V3", "GND")
+R(s, "27k 1%", "BUS_GOOD_FAST", "BG_RC", role="R_BG_F",
+  note="Draft9 (D8-S2): 27k x 1 uF X7R into a Schmitt buffer: engage 18-44 ms (typ 31), release 12-30 ms after the bus "
+       "is back (design_calcs.py). 27k keeps the buffer's +-5 uA input current to <= 0.14 V")
+C(s, "1uF 16V X7R", "BG_RC", "GND", fp=C0805, role="C_BG_F")
+part(s, "U", "74xGxx:74LVC1G17", "74LVC1G17W5-7", SOT23_5,
+     {"1": "NC", "2": "BG_RC", "3": "GND", "4": "BUS_GOOD_BRK", "5": "3V3_PERIPH"}, role="U_BG_SCH",
+     note="Draft9 (D8-S2): Schmitt buffer (Diodes 74LVC1G17W5-7, Ioff, pin-compatible with TI's DBV) on 3V3_PERIPH: "
+          "zero parked")
+C(s, "100nF", "3V3_PERIPH", "GND")
+R(s, "1M", "BUS_GOOD_BRK", "GND", role="R_BGB_PD", note="Draft9: BUS_GOOD_BRK low (brakes on) with PERIPH off")
 
 # ===================================================================== 10. pump
 s = "p10"
@@ -1160,20 +1216,20 @@ s = "p16"
 part(s, "U", "Interface_Expansion:TCA9535PWR", "TCA9535PWR", TSSOP24,
      {"1": "NC", "2": "GND", "3": "GND", "21": "3V3", "22": "SAFE_SCL", "23": "SAFE_SDA", "24": "3V3", "12": "GND",
       "4": "DIR_L", "5": "DIR_R", "6": "DRIVE_EN", "7": "BRAKE_RELEASE", "8": "ONB_N", "9": "MDD_N",
-      "10": "PF_NFAULT_N", "11": "PR_NFAULT_N", "13": "SHORT_TRIP", "14": "BUS_GOOD",
+      "10": "PF_NFAULT_N", "11": "PR_NFAULT_N", "13": "SHORT_TRIP", "14": "BUS_GOOD_FAST",
       "15": "PF_REGEN_N", "16": "PR_REGEN_N", "17": "BRAKE1_SNS", "18": "BRAKE2_SNS", "19": "BRAKE3_SNS",
       "20": "BRAKE4_SNS"},
      lcsc="C130204 (LCSC 13428 in stock, 2026-12-23)", role="U_EXP2",
      note="Draft7 (7): 0x21 (A0 high), always-on 3V3, no internal pull-ups, no reset pin. Outputs P00 DIR_L, P01 DIR_R, "
           "P02 DRIVE_EN, P03 BRAKE_RELEASE (all pulled down). Inputs P04 ONB_N, P05 MDD_N, P06/P07 NFAULT front/rear "
-          "(LOW = fault), P10 SHORT_TRIP (HIGH = latched), P11 BUS_GOOD (LOW = LOW_BUS), P12/P13 REGEN front/rear "
+          "(LOW = fault), P10 SHORT_TRIP (HIGH = latched), P11 BUS_GOOD_FAST (LOW = LOW_BUS), P12/P13 REGEN front/rear "
           "(LOW = regen), P14-P17 BRAKE1-4 sense. All 16 used: no 'at limit' pins. VIH 0.7 VCC, I/O 5.5 V")
 C(s, "100nF", "3V3", "GND")
 R(s, "100k", "DIR_L", "GND", note="DIR low by default")
 R(s, "100k", "DIR_R", "GND")
 R(s, "100k", "DRIVE_EN", "GND", role="R_DRIVE_EN_PD", note="DRIVE_EN off by default")
 R(s, "1M", "SHORT_TRIP", "GND", note="Defined while sheet 17 (3V3_PERIPH) is off")
-R(s, "1M", "BUS_GOOD", "GND", note="Defined while sheet 17 (3V3_PERIPH) is off")
+R(s, "1M", "BUS_GOOD_FAST", "GND", note="Defined while sheet 17 (3V3_PERIPH) is off")
 # ADS7828 #1: ISENSE x4, TEMP x2, charger pin 3, REGEN_I front. Internal 2.5 V reference (or VDD): firmware's choice.
 part(s, "U", "Analog_ADC:ADS7828", "ADS7828E/2K5", TSSOP16,
      {"1": "ISF_L_A", "2": "ISF_R_A", "3": "ISR_L_A", "4": "ISR_R_A", "5": "TEMP_F_A", "6": "TEMP_R_A",
@@ -1238,12 +1294,14 @@ C(s, "100nF", "3V3", "GND")
 skip(s, "R", 2)   # Draft8 (S2): R1628/R1629 (DAC-side 10k pull-ups to 3V3_PERIPH) deleted: they fed a dead module in mode B
 for dac, port, side in (("DAC_FL", "PF", "L"), ("DAC_FR", "PF", "R"), ("DAC_RL", "PR", "L"), ("DAC_RR", "PR", "R")):
     R(s, "10k 1%", dac, "%s_VREF_%s" % (port, side), note="Draft7 (13): /2 and series R: VREF 0-1.65 V")
-    R(s, "10k 1%", "%s_VREF_%s" % (port, side), "GND", note="pull-down: VREF 0 V with the DAC unpowered")
+    R(s, "20k 1%", "%s_VREF_%s" % (port, side), "GND",
+      note="Draft9 (lead, VREF headroom): 20k (was 10k): gain 0.625 with the power board's 100k, 0.618 worst: "
+           ">= 78 A at the DRV8701's worst corner. Also the pull-down: VREF 0 V with the DAC unpowered")
     LLFET(s, "BUS_LOW", "%s_VREF_%s" % (port, side), "GND", role="Q_VREF_%s%s" % (port[1], side),
           note="Draft7 (lead): VREF held at 0 V whenever the bus is low (the power board is unpowered)")
 part(s, "U", "74xGxx:74LVC1G14", "SN74LVC1G14DBVR", SOT23_5,
-     {"1": "NC", "2": "BUS_GOOD", "3": "GND", "4": "BUS_LOW", "5": "3V3_PERIPH"}, role="U_BUSLOW_INV",
-     note="Draft7: BUS_LOW = NOT BUS_GOOD, for the VREF clamps")
+     {"1": "NC", "2": "BUS_GOOD_FAST", "3": "GND", "4": "BUS_LOW", "5": "3V3_PERIPH"}, role="U_BUSLOW_INV",
+     note="Draft7: BUS_LOW = NOT BUS_GOOD_FAST, for the VREF clamps")
 C(s, "100nF", "3V3_PERIPH", "GND")
 R(s, "100k", "BUS_LOW", "GND", note="VREF clamps off while 3V3_PERIPH is off (the DAC is off too)")
 
@@ -1280,14 +1338,14 @@ part(s, "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
 C(s, "100nF", "3V3_PERIPH", "GND")
 R(s, "1M", "DRV_HELD", "GND", role="R_HELD_PD", note="Defined while 3V3_PERIPH is off (Q_DIS_HOLD gate)")
 part(s, "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
-     {"5": "3V3_PERIPH", "2": "GND", "3": "LB_DIV", "4": "VREF09", "1": "BUS_GOOD"},
+     {"5": "3V3_PERIPH", "2": "GND", "3": "LB_DIV", "4": "VREF09", "1": "BUS_GOOD_FAST"},
      lcsc="C2869832", role="U_LOWBUS",
-     note="Draft7 (11): BUS_GOOD high above ~13.0 V rising, low below ~12.0 V falling (design_calcs.py). Inputs "
+     note="Draft7 (11): BUS_GOOD_FAST high above ~13.0 V rising, low below ~12.0 V falling (design_calcs.py). Inputs "
           "rated to 7 V with the supply off (TI SLVSE13J)")
 C(s, "100nF", "3V3_PERIPH", "GND")
 R(s, "1M 1%", "MOTOR_BUS", "LB_DIV", role="R_LB_TOP")
 R(s, "75k 1%", "LB_DIV", "GND", role="R_LB_BOT")
-R(s, "3.3M 1%", "BUS_GOOD", "LB_DIV", role="R_LB_HYS", note="Draft7 (11): ~1 V hysteresis at the bus")
+R(s, "3.3M 1%", "BUS_GOOD_FAST", "LB_DIV", role="R_LB_HYS", note="Draft7 (11): ~1 V hysteresis at the bus")
 C(s, "10nF", "LB_DIV", "GND")
 part(s, "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
      {"5": "3V3_PERIPH", "2": "GND", "3": "MB5_DIV", "4": "VREF09", "1": "MB_GT5"},
@@ -1298,7 +1356,7 @@ R(s, "220k 1%", "MB5_DIV", "GND", role="R_MB5_BOT")
 C(s, "10nF", "MB5_DIV", "GND")
 R(s, "1M", "MB_GT5", "GND", note="Defined while 3V3_PERIPH is off")
 part(s, "U", "74xGxx:74LVC1G08", "SN74LVC1G08DBVR", SOT23_5,
-     {"1": "K_BUF", "2": "BUS_GOOD", "3": "GND", "4": "DRV_RUN", "5": "3V3_PERIPH"}, role="U_RUN",
+     {"1": "K_BUF", "2": "BUS_GOOD_FAST", "3": "GND", "4": "DRV_RUN", "5": "3V3_PERIPH"}, role="U_RUN",
      note="Draft7 (9): DRV_RUN = chain AND bus good: gates every PWM, so a trip brakes at once")
 C(s, "100nF", "3V3_PERIPH", "GND")
 R(s, "100k", "DRV_RUN", "GND")
@@ -1319,11 +1377,11 @@ part(s, "U", "74xGxx:74LVC1G11", "SN74LVC1G11DBVR", SOT23_6,
      note="Draft7 (9): EN_A = held chain/contactor/e-stop AND DRIVE_EN (TCA9535) AND jumper On-board")
 C(s, "100nF", "3V3_PERIPH", "GND")
 part(s, "U", "74xGxx:74LVC1G11", "SN74LVC1G11DBVR", SOT23_6,
-     {"1": "EN_A", "3": "BUS_GOOD", "6": "SHORT_OK", "4": "DSE_INT", "5": "3V3_PERIPH", "2": "GND"}, role="U_DSE",
+     {"1": "EN_A", "3": "BUS_GOOD_FAST", "6": "SHORT_OK", "4": "DSE_INT", "5": "3V3_PERIPH", "2": "GND"}, role="U_DSE",
      note="Draft7 (9): DRV_SLEEP_EN = EN_A AND NOT LOW_BUS AND NOT SHORT_TRIP. The last two act at once, past the hold")
 C(s, "100nF", "3V3_PERIPH", "GND")
 R(s, "100k", "DSE_INT", "GND", role="R_DSE_PD", note="Draft7 (9): DRV_SLEEP_EN path pull-down")
-# NFAULT blanking: DSE_DLY_N goes low ~3.5-6.5 ms after DRV_SLEEP_EN rises (which needs BUS_GOOD), high at once
+# NFAULT blanking: DSE_DLY_N goes low ~3.5-6.5 ms after DRV_SLEEP_EN rises (which needs BUS_GOOD_FAST), high at once
 R(s, "68k", "DSE_INT", "DSE_RC", role="R_BLANK")
 C(s, "100nF X7R", "DSE_RC", "GND", role="C_BLANK")
 D(s, LOWLEAK, "DSE_RC", "DSE_INT", fp=SOD323, lib="Device:D", role="D_BLANK",
@@ -1346,29 +1404,35 @@ part(s, "U", "74xGxx:74LVC1G11", "SN74LVC1G11DBVR", SOT23_6,
      {"1": "SHF_S", "3": "SHR_S", "6": "NF_OK", "4": "TRIP_SET_N", "5": "3V3_PERIPH", "2": "GND"}, role="U_SET",
      note="Draft7 (10): TRIP_SET_N low on any SHORT_N, or any NFAULT_N once armed")
 C(s, "100nF", "3V3_PERIPH", "GND")
-part(s, "U", "74xGxx:74LVC1G3208", "SN74LVC1G3208DBVR", SOT23_6,
-     {"1": "K_BUF", "3": "DRV_HELD", "6": "MB_GT5", "4": "TRIP_CLR_N", "5": "3V3_PERIPH", "2": "GND"}, role="U_CLR",
-     note="Draft7 (10): TRIP_CLR_N = (K_BUF OR DRV_HELD) AND MB_GT5: clears only once motor power is cut (bus < "
-          "~4.9 V, or chain dead and the hold over). Pins 1/3 OR, 6 AND (KiCad graphics: check TI's table)")
+part(s, "U", "74xGxx:74LVC1G32", "SN74LVC1G32DBVR", SOT23_5,
+     {"1": "K_BUF", "2": "DRV_HELD", "3": "GND", "4": "CLR_OR", "5": "3V3_PERIPH"}, role="U_CLR",
+     lcsc="C10096", note="Draft7 (10): TRIP_CLR_N = (K_BUF OR DRV_HELD) AND MB_GT5: clears only once motor power is "
+          "cut (bus < ~4.9 V, or chain dead and the hold over). Draft9 (stock): the 1G3208 is out, so this 1G32 makes "
+          "CLR_OR and U_CLR_AND does the AND")
 C(s, "100nF", "3V3_PERIPH", "GND")
 part(s, "U", "74xGxx:74AUP1G74", "SN74AUP1G74DCUR", VSSOP8,
      {"1": "GND", "2": "GND", "3": "SHORT_OK", "4": "GND", "5": "SHORT_TRIP", "6": "TRIP_CLR_N", "7": "TRIP_PRE_N",
       "8": "3V3_PERIPH"}, lcsc="C140267 (LCSC 22815 in stock, 2026-12-23)", role="U_TRIP",
      note="Draft7 (10): short-trip latch, S-R from a D-FF. ~CLR overrides ~PRE (TI), but ~CLR is asserted only when "
           "DRV_SLEEP_EN is already low (bus < 12 V, or the hold over). Q = SHORT_TRIP (TCA9535), ~Q = SHORT_OK. "
-          "Draft8 (S1): ~PRE = TRIP_SET_N AND POR_OK, so it powers up TRIPPED; a normal power-up clears it (~CLR low)")
+          "Draft8 (S1): ~PRE = TRIP_SET_N AND POR_OK, so it powers up TRIPPED; a normal power-up clears it (~CLR low "
+          "wins: Q low, ~Q high, TI SCES644D table 1). Draft9: POR_OK from a supervisor (U_POR)")
 C(s, "100nF", "3V3_PERIPH", "GND")
 # ---------------- Draft8 additions
-# S1: power-on window. POR_OK is low for ~5-10 ms after 3V3_PERIPH rises; it sets the latch (tripped). If motor
-#     power is cut (~CLR low) the clear wins and the latch ends up cleared; if PERIPH comes up mid-drive, it stays
-#     tripped until motor power is cut.
-R(s, "100k", "3V3_PERIPH", "POR_RC", role="R_POR")
-C(s, "100nF X7R", "POR_RC", "GND", role="C_POR")
-D(s, LOWLEAK, "POR_RC", "3V3_PERIPH", fp=SOD323, lib="Device:D", role="D_POR",
-  note="Draft8 (S1): discharges POR_RC at once when 3V3_PERIPH drops, so a short PERIPH glitch re-runs the window")
-part(s, "U", "74xGxx:74LVC1G17", "SN74LVC1G17DBVR", SOT23_5,
-     {"1": "NC", "2": "POR_RC", "3": "GND", "4": "POR_OK", "5": "3V3_PERIPH"}, role="U_POR",
-     note="Draft8 (S1): Schmitt on the slow POR node")
+# S1 / Draft9 (D8-S1): power-on window from a voltage supervisor on 3V3_PERIPH. POR_OK is low while PERIPH is below
+#     2.79 V and for 12-28 ms after it recovers; it sets the latch (tripped). If motor power is cut (~CLR low) the
+#     clear wins (Q low, ~Q high) and the latch ends cleared; if PERIPH comes up or dips mid-drive, it stays tripped
+#     until motor power is cut. Any dip below ~2.75 V re-trips, well above where the AUP latch can lose its state.
+R(s, "100k", "3V3_PERIPH", "POR_OK", role="R_POR_PU",
+  note="Draft9: open-drain pull-up for U_POR (was R_POR, the Draft8 RC's resistor)")
+skip(s, "C")   # Draft8 C1724 (C_POR), replaced by the supervisor
+skip(s, "D")   # Draft8 D1704 (D_POR), replaced by the supervisor
+part(s, "U", "Power_Supervisor:TPS3808DBV", "TPS3808G30DBVR", SOT23_6,
+     {"1": "POR_OK", "2": "GND", "3": "3V3_PERIPH", "4": "NC", "5": "3V3_PERIPH", "6": "3V3_PERIPH"}, role="U_POR",
+     lcsc="C189211 (LCSC 11371 in stock, 2026-12-23)",
+     note="Draft9 (D8-S1, lead): TI TPS3808G30: VIT 2.79 V +-1.5 %, hysteresis 1 %, RESET held 12/20/28 ms after "
+          "recovery (CT open), open-drain, active for VDD >= 0.8 V; 2.4 uA typ, on PERIPH: 0 parked. ~MR tied high "
+          "(SRC TI SBVS050N)")
 C(s, "100nF", "3V3_PERIPH", "GND")
 part(s, "U", "74xGxx:74LVC1G08", "SN74LVC1G08DBVR", SOT23_5,
      {"1": "TRIP_SET_N", "2": "POR_OK", "3": "GND", "4": "TRIP_PRE_N", "5": "3V3_PERIPH"}, role="U_PRE_AND",
@@ -1379,6 +1443,11 @@ D(s, "BAT54 (Schottky)", "MDDS_OE_N", "MDDS_OE_DRV", fp=SOD123, role="D_MDDS_OE"
        "into a dead 3V3_MOTOR through R_MDDS_OE_PU. Schottky (not BAS416) for the VIL margin")
 R(s, "1M", "SHORT_OK", "GND", role="R_SHORTOK_PD",
   note="Draft8 (lead change): SHORT_OK low while 3V3_PERIPH is off, for U_BRK_OK on always-on 3V3")
+# ---------------- Draft9 additions
+part(s, "U", "74xGxx:74LVC1G08", "SN74LVC1G08DBVR", SOT23_5,
+     {"1": "CLR_OR", "2": "MB_GT5", "3": "GND", "4": "TRIP_CLR_N", "5": "3V3_PERIPH"}, role="U_CLR_AND",
+     lcsc="C7666", note="Draft9 (stock): TRIP_CLR_N = CLR_OR AND MB_GT5 (with U_CLR, replaces the 1G3208)")
+C(s, "100nF", "3V3_PERIPH", "GND")
 
 # ===================================================================== 18. drive ports
 s = "p18"
@@ -1405,12 +1474,12 @@ for port in ("PF", "PR"):
          note="Draft7 (8, 9): this port's own PWM copies, gated by DRV_RUN (chain AND bus good)")
     C(s, "100nF", "3V3_PERIPH", "GND")
     part(s, "U", "74xGxx:74LVC2G08", "SN74LVC2G08DCUR", VSSOP8,
-         {"1": "DIR_L", "2": "BUS_GOOD", "7": port + "_DIRL_G", "5": "DIR_R", "6": "BUS_GOOD", "3": port + "_DIRR_G",
+         {"1": "DIR_L", "2": "BUS_GOOD_FAST", "7": port + "_DIRL_G", "5": "DIR_R", "6": "BUS_GOOD_FAST", "3": port + "_DIRR_G",
           "4": "GND", "8": "3V3_PERIPH"}, role="U_DIR_" + X,
          note="Draft7 (lead): DIR low whenever the bus is low (no current into an unpowered power board)")
     C(s, "100nF", "3V3_PERIPH", "GND")
     part(s, "U", "74xGxx:74LVC1G08", "SN74LVC1G08DBVR", SOT23_5,
-         {"1": "DSE_INT", "2": "BUS_GOOD", "3": "GND", "4": port + "_DSE_G", "5": "3V3_PERIPH"}, role="U_DSE_" + X,
+         {"1": "DSE_INT", "2": "BUS_GOOD_FAST", "3": "GND", "4": port + "_DSE_G", "5": "3V3_PERIPH"}, role="U_DSE_" + X,
          note="Draft7 (8): this port's own DRV_SLEEP_EN buffer")
     C(s, "100nF", "3V3_PERIPH", "GND")
     for g, n in (("_PWML_G", "_PWM_L"), ("_PWMR_G", "_PWM_R"), ("_DIRL_G", "_DIR_L"), ("_DIRR_G", "_DIR_R"),
@@ -1426,6 +1495,12 @@ for port in ("PF", "PR"):
          role="J_PORT_" + X,
          note="Draft7 (8): %s power board. Molex numbering: row 1 = pins 1-12, row 2 = 13-24, as the power board "
               "(43045-2412 there). Pinout = the spec's drive-port table" % ("FRONT" if X == "F" else "REAR"))
+
+# ---------------- Draft9 additions
+R(s, "1M", "ONB_N", "GND", role="R_ONB_PD",
+  note="Draft9 (Firmware): with PERIPH off the jumper bits' 10k pull-ups are unpowered: these hold P04/P05 low "
+       "(not floating). They still can't show PERIPH is up: use PERIPH_OK (U504 P5)")
+R(s, "1M", "MDD_N", "GND", role="R_MDD_PD")
 
 # ===================================================================== 19. TFT, ESP-Prog
 s = "p19"
@@ -1459,11 +1534,47 @@ part(s, "J", "Connector_Generic:Conn_02x03_Odd_Even", "ESP-Prog 2x3", PH % "2x03
 
 # ---------------------------------------------------------------- power flags
 # Nets fed only through passive parts (connector, fuse, FET, inductor, bead) get a PWR_FLAG.
+# ---------------- Draft9 (lead, item 5): every logic part matches a part in stock at LCSC (read 2026-12-23 from
+# each product-detail page). Value = the part to buy; footprint = its package. Same pinouts as the TI DBV/DCU parts
+# they replace (TI's and Nexperia's/Diodes' drawings; recheck at layout).
+STOCK = {  # old value -> (new value, footprint or None to keep, LCSC note)
+    "SN74AUP1G14DBVR": (None, None, "C2682131 (LCSC 5465 in stock, 2026-12-23)"),
+    "SN74AUP1G74DCUR": (None, None, "C140267 (LCSC 22820 in stock, 2026-12-23)"),
+    "SN74LVC125APWR": (None, None, "C7813 (LCSC 36100 in stock, 2026-12-23)"),
+    "SN74LVC1G00DBVR": (None, None, "C7826 (LCSC 33535 in stock, 2026-12-23)"),
+    "SN74LVC1G0832DBVR": (None, None, "C206101 (LCSC 675 in stock, 2026-12-23: low)"),
+    "SN74LVC1G08DBVR": (None, None, "C7666 (LCSC 225460 in stock, 2026-12-23)"),
+    "SN74LVC1G11DBVR": (None, None, "C22046 (LCSC 31965 in stock, 2026-12-23)"),
+    "SN74LVC1G123DCUR": (None, None, "C352969 (LCSC 2769 in stock, 2026-12-23)"),
+    "SN74LVC1G125DBVR": ("SN74LVC1G125DCKR", SC70_5, "C7833 (LCSC 16555 in stock, 2026-12-23; DBVR C23654 is 0)"),
+    "SN74LVC1G14DBVR": (None, None, "C7835 (LCSC 11940 in stock, 2026-12-23)"),
+    "SN74LVC1G175DBVR": (None, None, "C128412 (LCSC 43360 in stock, 2026-12-23)"),
+    "SN74LVC1G17DBVR": ("74LVC1G17W5-7", None, "C151394 (Diodes, LCSC 11690 in stock, 2026-12-23; TI C7836 is 0)"),
+    "74LVC1G17W5-7": (None, None, "C151394 (Diodes, LCSC 11690 in stock, 2026-12-23)"),
+    "SN74LVC1G240DBVR": (None, None, "C7837 (LCSC 5780 in stock, 2026-12-23)"),
+    "SN74LVC1G32DBVR": (None, None, "C10096 (LCSC 106000 in stock, 2026-12-23)"),
+    "SN74LVC2G08DCUR": (None, None, "C91875 (LCSC 8530 in stock, 2026-12-23)"),
+    "SN74LVC2G14DBVR": ("74LVC2G14GW,125", SC70_6, "C6085 (Nexperia, LCSC 18280 in stock, 2026-12-23; TI C12401 is 0)"),
+    "SN74LVC2G17DBVR": (None, None, "C10429 (LCSC 55570 in stock, 2026-12-23)"),
+    "SN74LVC2G66DCUR": ("SN74LVC2G66DCTR", DCT8, "C2651913 (LCSC 5795 in stock, 2026-12-23; DCUR C181970 is 0)"),
+    "TLV7031DBVR": (None, None, "C2869832 (LCSC 78985 in stock, 2026-12-23)"),
+    "TPS3808G30DBVR": (None, None, "C189211 (LCSC 11371 in stock, 2026-12-23)"),
+}
+for _p in PARTS:
+    if _p["value"] in STOCK:
+        _v, _fp, _l = STOCK[_p["value"]]
+        _p["value"] = _v or _p["value"]
+        _p["fp"] = _fp or _p["fp"]
+        _p["lcsc"] = _l
+for _p in PARTS:
+    if _p["role"] in ("J_PORT_F", "J_PORT_R"):
+        _p["lcsc"] = "C277384 (Molex 430452400, LCSC 686 in stock, 2026-12-23; Wave Soldering at JLCPCB)"
+
 PWR_FLAGS = {
     "p1": ["PACK_IN", "GND", "PACK_PROT", "SAFETY_24V", "MOTOR_BUS"],
     "p2": ["3V3_BUCK"],
     "p3": ["USB_VBUS"],
-    "p7": ["SW_PRE", "PW_VCC"],  # PW_VCC: U_PRE_WIN fed from K_BUF (logic output) through R_PW_VCC
+    "p7": ["SW_PRE", "PW_VCC", "RDY_VCC"],  # PW_VCC: U_PRE_WIN fed from K_BUF (logic output) through R_PW_VCC
     "p10": ["GATE_12V"],
     "p11": ["TRK_VIN", "TRK_5V"],
     "p15": ["MOD_VIN", "MOD_3V3"],   # Draft7: module power through Q_MOD; MOD_3V3 comes from the module itself
@@ -1498,6 +1609,8 @@ NOTES = {
     ],
     "p7": [
         "K1 self-holding: STOP_RET -> [Q_START || K1 contact A] -> K1 coil -> Q_WDT -> Q_STR -> Q_CHG -> GND. Start pulse ~50 ms.",
+        "LEAD CHANGE (Draft9): CON_EN = CON_PRE AND (BUS_RDY OR CON_EN): the contactor may close only once MOTOR_BUS >= ~85 % of",
+        "  CHAIN_K (U_BUS_RDY), then holds for the arm. A failed precharge never closes K-main onto an empty bus.",
         "ASSUMED A8: e-stop as Draft6 (motor-line e-stop with an auxiliary NC contact). ASSUMED A5: 40 A per wheel, 60 A limit.",
         "Draft7: REMOTE_START (TCA9534 P4) joins START_RAW through D_RS: same debounce, edge-only one-shot and AND as the button.",
         "Draft7: Q_STR opens the coil path for 0.24-0.41 s on an H7 NRST falling edge (mode B, sheet 6).",
@@ -1529,10 +1642,12 @@ NOTES = {
     ],
     "p9": ["ASSUMED A7: BRAKE_RELEASE is TCA9535 P03 (was GPIO23). HIGH = release (polarity change from today's relay: tell Firmware).",
            "Draft7: two 8.2 V zeners on BRAKE_G12 (one can fail open). Brake senses to TCA9535 P14-P17 (logged only).",
-           "LEAD CHANGE (Draft8): BRAKE_GATE also needs SHORT_OK AND BUS_GOOD (U_BRK_OK): a short trip or a bus below ~12 V engages",
-           "  the brakes in hardware at once. Cost: brakes release only with 3V3_PERIPH on and the bus >= ~13 V; the bypass shunt is inside it.",
-           "BRAKE_GATE = (BRAKE_RELEASE OR J_BRAKE_BYPASS) AND SW_24V on AND SHORT_OK AND BUS_GOOD (Draft8): brakes engage the moment",
-           "  SW_24V drops, a short trips, or the bus falls below ~12 V; the bypass can't override any of them. One BRAKE_RELEASE for all four.",
+           "LEAD CHANGE (Draft8): BRAKE_GATE also needs SHORT_OK AND the bus good (U_BRK_OK): a short trip engages the brakes in hardware",
+           "  at once. Cost: brakes release only with 3V3_PERIPH on and the bus >= ~13 V; the bypass shunt is inside it.",
+           "BRAKE_GATE = (BRAKE_RELEASE OR J_BRAKE_BYPASS) AND SW_24V on AND SHORT_OK AND BUS_GOOD_BRK: brakes engage the moment SW_24V",
+           "  drops or a short trips, and ~30 ms (18-44) after the bus falls below ~12 V; the bypass can't override any of them.",
+           "Draft9 (D8-S2): BUS_GOOD_BRK = BUS_GOOD_FAST through 27k / 1 uF + Schmitt U_BG_SCH: brief sags don't chatter the brakes.",
+           "  The drivers keep the fast copy (BUS_GOOD_FAST, also TCA9535 P11). Draft9 (stock): U_BRK 1G32 + U_BRK_SB 1G08 replace the 1G3208.",
            "Draft3: BRAKE_GATE is level-shifted to GATE_12V (BRAKE_G12), which exists only while SW_24V is on.",
            "J_BRAKE_BYPASS: fit its one shunt until Firmware writes brake control.",
            "SW24_SENSE also goes to TCA9534 P6 (firmware sees SW_24V on while not armed = Q_SW24 shorted)."],
@@ -1543,7 +1658,9 @@ NOTES = {
     "p5": ["Draft7: U_EXP (0x20) is on the SAFETY bus (mode links, sheet 15); U_EXP3 (0x22) on the ESP32's own segment.",
            "Address map (Draft8, B1): safety bus 0x20 (U501), 0x21 (TCA9535), 0x4A/0x4B (ADS7828), 0x4C (DAC7574); ESP segment 0x22, OLED 0x3C.",
            "  0x48 is RESERVED: the DAC7574's broadcast address (write only, any A1/A0). NEVER WRITE TO 0x48. No general-call responders.",
-           "  In mode A the two segments are one bus through LNK_SDA_A/LNK_SCL_A; the map holds for both."],
+           "  In mode A the two segments are one bus through LNK_SDA_A/LNK_SCL_A; the map holds for both.",
+           "Draft9 (Firmware): PERIPH_OK on U504 P5 (100k from 3V3_PERIPH, 1M to GND): LOW with PERIPH off, HIGH with it on.",
+           "  Check it before trusting P1 (ESTOP_SENSE) or the jumper bits P04/P05."],
     "p6": ["Draft7: U_STR NRST stretcher (mode B only, LNK_STR_B). 10 nF on NRST on the module; scope a software reset.",
            "Draft8: 0.29-0.49 s. Pull-up: LNK_STRPU_A (3V3, mode A) / LNK_STRPU_B (MOD_3V3, mode B): no feed into a dead module.",
            "In mode B, powering the module off (MODULE_PWR_EN low) makes one NRST edge: K1 drops (a dead module = stop).",
@@ -1560,12 +1677,15 @@ NOTES = {
             "ADCs on always-on 3V3. Inputs sized for ~10k series R at the power board: ISENSE/REGEN_I 100k/100k + 15 nF (~200 Hz), TEMP 1M/1M + 100 nF.",
             "REGEN_I: mid-scale = 0 A; read it as REGEN_I - REF_SENSE (U1603 pairs CH0/1 front, CH2/3 rear). Regen flag ~146 A per board.",
             "ADS7828: reference internal 2.5 V (firmware). Last command PD1-0 = 00 (full power-down between conversions).",
-            "DAC7574 powers up and resets to zero scale; VREF 0-1.65 V. VREF is held at 0 V while the bus is low (Q_VREF_x)."],
+            "DAC7574 powers up and resets to zero scale; Draft9: VREF = DAC x 0.625 (10k / 20k with the power board's 100k), 0-2.15 V.",
+            "  FIRMWARE CAPS THE DAC CODE (full scale can reach ~121 A at the best DRV8701 corner). VREF is held at 0 V while the bus is low (Q_VREF_x)."],
     "p17": ["DRV_SLEEP_EN = [hold of (K_BUF AND MB_SEL AND ESTOP_OK)] AND DRIVE_EN AND jumper 'On-board' AND NOT LOW_BUS AND NOT SHORT_TRIP.",
-            "Draft8 (S1): the trip latch powers up TRIPPED (POR window U_POR/U_PRE_AND, ~5-10 ms); a normal power-up clears it at once",
-            "  (motor power cut = ~CLR low). If PERIPH comes up mid-drive it stays tripped until motor power is cut.",
-            "Draft8 (LEAD CHANGE): SHORT_OK and BUS_GOOD also gate the brakes (sheet 9): a short trip engages them in hardware.",
-            "The hold (~1 s) acts on the way down only; LOW_BUS and SHORT_TRIP act at once. PWM is gated by K_BUF AND BUS_GOOD (brake at once).",
+            "Draft9 (D8-S1): the trip latch powers up TRIPPED: supervisor U_POR (TPS3808G30, 2.79 V) holds POR_OK low below 2.75-2.83 V",
+            "  and 12-28 ms after; any PERIPH dip below that re-trips it. A normal power-up clears it at once: ~CLR wins (Q low, ~Q high).",
+            "  If PERIPH comes up or dips mid-drive it stays tripped until motor power is cut.",
+            "Draft8 (LEAD CHANGE): SHORT_OK and BUS_GOOD_BRK (filtered) also gate the brakes (sheet 9): a short trip engages them in hardware.",
+            "BUS_GOOD_FAST = the fast low-bus output (U_LOWBUS): drivers, U_RUN, TCA9535 P11. The brakes get BUS_GOOD_BRK (~30 ms filter).",
+            "The hold (~1 s) acts on the way down only; LOW_BUS and SHORT_TRIP act at once. PWM is gated by K_BUF AND BUS_GOOD_FAST (brake at once).",
             "AFTER A LONG TRIP'S COAST, FIRMWARE WITHHOLDS THE HEARTBEAT -> THE CONTACTOR OPENS. (A SHORT TRIP now engages the brakes at once.)",
             "Trip latch: set by any SHORT_N, or any NFAULT_N once the bus is good and ~5 ms after DRV_SLEEP_EN rises; clears only",
             "  once motor power is cut (MOTOR_BUS < ~4.9 V, or K_BUF low and the hold over). All on 3V3_PERIPH: nothing parked.",
@@ -1577,6 +1697,7 @@ NOTES = {
             "GROUND: ~10 % of the bus current can return through each cable's 7 GND pins unless both boards meet at one point.",
             "  STAR POINT at the pack-negative bus bar: this board's PACK- and both power boards' BUS- on one bolt (lead's pick).",
             "Mode jumper J_MODE: 1-2 On-board, 2-3 MDDS30, none = both dead. CHANGE ONLY WITH POWER OFF.",
+            "  Draft9: ONB_N / MDD_N have 1M pull-downs: with PERIPH off they read LOW (not floating). Not a PERIPH test: use PERIPH_OK.",
             "PIN 24 = REF_SENSE (was GND; lead + Firmware 2026-12-23): the power board's INA240 mid-rail ref through ~10k. 7 GND pins.",
             "FIRMWARE CROSS-CHECKS (with Firmware), both LATCHED faults: (1) loose BUS-: a board's wheel currents (ISENSE) over ~20 A",
             "  while its bus current (REGEN_I - REF_SENSE) reads far less, held ~200 ms; (2) dead or sagging power-board rail: TEMP",

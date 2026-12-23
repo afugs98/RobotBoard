@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft8")
+		(rev "Draft9")
 		(company "ElectricalTeam")
 		(comment 1 "10. Sprayer pump switch")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -4010,8 +4010,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "b38c447a-c177-5946-b5af-d110e1296727")
-		(property "Reference" "#FLG010"
+		(uuid "f56f2909-a749-5be1-b750-fb7850bb9db9")
+		(property "Reference" "#FLG011"
 			(at 20.32 109.57 0)
 			(hide yes)
 			(effects
@@ -4056,12 +4056,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6997f38a-4e01-56a2-bc61-0f2e41d74928")
+			(uuid "04e1ad3a-c3aa-5824-81ae-80881fe6c233")
 		)
 		(instances
 			(project "RobotBoardV1"
 				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/96c29c64-c347-5be0-b68a-d506b804a3cd"
-					(reference "#FLG010")
+					(reference "#FLG011")
 					(unit 1)
 				)
 			)
@@ -4076,7 +4076,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "479ea04f-cfb3-55d8-aa09-b751865b0ba9")
+		(uuid "0c9a5174-e34d-549e-a531-e5b03373a035")
 	)
 	(global_label "GATE_12V"
 		(shape passive)
@@ -4088,7 +4088,7 @@
 			)
 			(justify left)
 		)
-		(uuid "d30bb08c-7941-5fec-aadf-e67d407f28a4")
+		(uuid "5e0360f1-ada8-5a66-bfe3-4e2965855a24")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 20.32 118.11 0)
 			(hide yes)
