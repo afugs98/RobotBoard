@@ -30,7 +30,7 @@
 3. **Your clone ST-LINKs:** a photo of each dongle's label. If they all share one pinout, we'll fit a matching header.
 4. **Which Nucleo boards do you have?** Nucleo-64s work as debug probes for our board; Nucleo-144 H7 boards likely don't.
 5. **H7 chips, if LQFP stays out of stock:** buy them in (JLCPCB's global sourcing, 9–20 days, and a paid order can't be cancelled; or you send chips to JLCPCB), or go to the stocked ball-grid chip on a 6-layer module?
-6. **Downloads:** these come under your new standing yes, so we'll fetch ST's H745 reference manual and datasheet ourselves. Once you answer question 1, we'll also fetch your board's manual.
+6. **Nothing to download:** ST's reference manual, datasheet, errata, dual-core safety manual and the discovery and Nucleo-64 manuals are already fetched under your standing yes. If your board isn't the H745I-DISCO, we'll fetch its manual.
 
 ---
 
@@ -84,7 +84,14 @@
   - keep the cable under about 30 cm, with the safety I²C bus at 100 kHz.
 
   These are Firmware's conditions. The board's ground ties to ours only through the ribbon, and we'll check that a powered main board can't feed an unpowered discovery board.
-- **To confirm:** which of its header pins are free for two PWM outputs, I²C and SPI. That's in its manual, which we'll fetch once you say which board.
+- **Pins (from its manual, UM2488):**
+  - PWM on D4 (TIM1) and D9 (TIM8), with their break inputs on D3 and D2;
+  - a private I²C on D5 plus STMod+ pin 20 (D14/D15 is shared with the touch panel and audio);
+  - an SPI slave on D10–D13;
+  - spare GPIOs on D7, D8, A0, A1 and STMod+ 17–19;
+  - NRST on the Arduino header, for the stretcher.
+
+  Its Ethernet works as shipped. It runs from its switching regulator, so 400 MHz at most. A few pins need its schematic to confirm.
 
 **A** is fine if leaded chips can be bought in. It isn't "already drafted": Draft6's block lacks the Ethernet chip and jack, uses ESP pin 13 rather than 14 for the link, and has the older two-pad links.
 
@@ -114,22 +121,30 @@
 
 | What fails | What happens | What catches it |
 |---|---|---|
-| The M7 hangs; the M4 runs on | The M7's 10 ms mailbox counter stops. After about 100 ms the M4 ramps to a stop whoever is driving, and the screen shows "M7 DOWN". The M7's watchdog then resets the chip | Firmware first, then hardware on the reset |
-| The H7 resets (any watchdog, brown-out, NRST) | Both cores restart within milliseconds | **Hardware:** the H7's reset pin feeds a high-impedance Schmitt stretcher that holds the chain's watchdog gate off for longer than K1's drop-out time, so every reset drops K1. Without it, a heartbeat that resumes within the timer's 250 ms could leave the chain closed. **Firmware, as a second layer (agreed):** no heartbeat edge for at least 1.2 s after any reset, on the ESP32 too. To scope at the bench across each kind of reset |
+| The M7 core hangs; the M4 runs on | The M7's 10 ms mailbox counter stops. After about 100 ms the M4 ramps to a stop whoever is driving, and the screen shows "M7 DOWN". Then **the M4 resets the chip itself** (ST's safety manual, UM2840 CoU_14, asks the core that feeds the external watchdog to do this), with the M7's watchdog as a backstop | Firmware first, then hardware on the reset |
+| The M7 wedges the shared bus, or rewrites clocks, voltage or flash settings | The M4 fetches its code through the M7's domain and shares the clock controller, so it may stall too | **Hardware:** the heartbeat stops and the chain trips |
+| The H7 resets (any watchdog, brown-out, NRST) | Both cores restart within milliseconds | **Hardware:** every chip-wide reset pulses NRST low for at least 20 µs (RM0399). An edge-triggered, latching stretcher with a high-impedance Schmitt input holds the chain's watchdog gate off for longer than K1's drop-out time, so every reset drops K1. Waking from Standby doesn't pulse NRST, so Firmware sets the option bytes that turn an accidental Stop or Standby into a full reset. Without it, a heartbeat that resumes within the timer's 250 ms could leave the chain closed. **Firmware, as a second layer (agreed):** no heartbeat edge for at least 1.2 s after any reset, on the ESP32 too. To scope at the bench across each kind of reset |
 | The M4 stalls | Its timers keep running, so PWM carries on at the last setting, but the code-driven heartbeat stops | **The M4's own watchdog (about 100 ms)** resets the chip; PWM falls to its pull-downs, which brakes both sides. **Hardware backstop:** the heartbeat timer drops the chain |
+| The M4 locks up (a fault inside its fault handler) | The core stops dead | **In the chip:** a lockup routed to the PWM timers' break input (set once at boot) turns the outputs off at once, and they stay off until code re-enables them; to bench-test, since ST's timer chapter names only the M7's lockup. Then the watchdog and chain as above |
 | The module or ribbon comes out | No heartbeat; PWM held off by pull-downs | **Hardware** |
 | One PWM pin loose | That side brakes, the other drives: a hard swerve, with the heartbeat still healthy | **Not caught by the chain.** With the two read-back lines we propose, the M4 sees it and brakes both sides; otherwise the operator presses B |
 | The NRST pin loose | The stretcher can't see a reset | Firmware's 1.2 s hold-off still trips the chain on any reset |
 | A supply pin loose | The module browns out and resets | **Hardware:** the stretcher drops K1 |
 | A chattering contact on the heartbeat line | Could look like heartbeat edges | **Not caught by hardware.** Screws, a ground on every other pin, and a short cable keep it unlikely |
-| A runaway M7 fakes a healthy M4 (rewrites the M4's timers, toggles the heartbeat pin, refreshes the M4's watchdog) | Could drive on bad settings with a healthy-looking heartbeat | **Not caught by hardware.** Firmware's layers: the M7's tasks run behind its memory fence (privileged code can still change it, and it doesn't cover DMA); the M4 re-checks its timer, pin and clock settings every tick; the M4's flash is write-protected; each command is used for at most about 100 ms |
+| A runaway M7 fakes a healthy M4 (rewrites the M4's timers, toggles the heartbeat pin, refreshes the M4's watchdog) | Could drive on bad settings with a healthy-looking heartbeat | **Not caught by hardware.** ST's safety manual says the two cores have no hardware separation and mustn't be counted as redundant. Firmware's layers: the M7's tasks run behind its memory fence (privileged code can still change it, and it doesn't cover DMA); the M4 re-checks its timer, pin and clock settings every tick; the M4's flash is write-protected; each command is used for at most about 100 ms |
 
-- **Unconfirmed:** whether the M4 keeps running when the M7 crashes. ST's community answers disagree on one-core resets. Firmware sets every watchdog to reset the whole chip. They report that the M7's watchdog always does so on the H745; we haven't confirmed that ourselves (it's in ST's reference manual, which we can now fetch).
+- **Resets, settled from ST's manual (RM0399) and errata (ES0445):**
+  - Both independent watchdogs always reset the whole chip, and so does a software reset from either core. There's no supported way to reset one core alone.
+  - The window watchdogs can be set to one core, but erratum 2.3.1 says that can lock the bus, so whole-chip is required.
+  - Erratum 2.3.7: at 480 MHz the window watchdog is unreliable below 2.7 V. We rely on the independent watchdogs and the chain, with the brown-out level set highest.
+- **The M4 runs on through an M7 core hang** if it keeps the flash interface awake itself (Firmware sets FLITFEN), but not through a bus or clock fault (row 2).
 - **Bench tests:**
   - an M7 crash loop;
   - an M7 bus hang;
   - the PWM pins and the chain across each kind of reset.
-- **Debugger note:** a watchdog started at power-up keeps running while the debugger halts the chip unless its freeze bit is set, so Firmware's debug builds need that.
+- **Debugger note:**
+  - The watchdogs' debug-freeze bits survive every reset except power-off, so after a debug session the robot is power-cycled before it drives, and production code clears them at boot.
+  - When the M4 alone is halted, ST doesn't promise the PWM outputs go off; bench-test it. The heartbeat covers it anyway.
 
 ## Appendix E. Switching from ESP32 to H7
 
@@ -149,9 +164,16 @@
   Draft7 lists them exactly.
 - **Both chips check the mode** (the ESP32 from its strap on 13, the H7 from its own) and refuse to drive on a mismatch.
 - **PWM pull-downs (10 kΩ or less) and a heartbeat pull-down** sit on the bridge side, so a blank, reset or unplugged H7 holds everything off.
-- **Expander pins for the H7's NRST and BOOT0** need new homes, since Draft6's TCA9534 pin is now Start-by-controller. Draft7 places them, likely on the TCA9535.
+- **Expander pins for the H7's NRST and BOOT0** need new homes, since Draft6's TCA9534 pin is now Start-by-controller. Draft7 places them, likely on the TCA9535. The NRST one may only ever pull low (open-drain, or an input when idle); driving it high would fight the chip's own reset pulse and hide it from the stretcher.
 - **In mode B,** the expander holding the small screen's reset and backlight belongs to the M4. Those two lines move to ESP-owned pins or stay with the M4; to settle with Firmware.
-- **Power mode:** Draft6 runs the H7 from its internal regulator (LDO mode), which allows full speed (480/240 MHz). We'll confirm the supply pins in ST's datasheet.
+- **Power mode:** Draft6 runs the H7 from its internal regulator (LDO mode). Full speed (480/240 MHz) needs:
+  - that mode;
+  - a die temperature of 105 °C or less;
+  - silicon revision V or later (check the chip marking);
+  - firmware set to match.
+
+  The LQFP144 part does have the switching-regulator pins: for LDO-only they're grounded with the switch pin left open, per ST's figure (to confirm against an ST reference schematic). A firmware/board mismatch on supply mode locks out the debugger, so the BOOT0 jumper stays.
+- **Ethernet on the LQFP144 must be RMII** (erratum 2.3.11). The LAN8742A is RMII, so nothing changes.
 
 ## Appendix F. The small screen on the ESP32 (V1)
 
@@ -174,7 +196,7 @@ You asked for "a few headers and options so I don't have to ghetto rig something
 
 | Header | Fitted? | Takes |
 |---|---|---|
-| 2.54 mm 1×6, Nucleo order (target-voltage sense, SWCLK, GND, SWDIO, NRST, SWO) | Yes | A Nucleo-64's ST-LINK (with its CN2 jumpers removed), or a clone's own jumper wires. Pin order to confirm against ST's Nucleo-64 manual |
+| 2.54 mm 1×6, Nucleo order (target-voltage sense, SWCLK, GND, SWDIO, NRST, SWO) | Yes | A Nucleo-64's ST-LINK (with both CN2 jumpers removed), or a clone's own jumper wires. Order confirmed in ST's Nucleo-64 manual (UM1724 Table 5). To use our NRST pin, the Nucleo's SB12 must be open; SWO through a Nucleo isn't promised (marked "Reserved") |
 | 2.54 mm 2×5 matching your clones | Only if your clones share one pinout | Your clone's ribbon directly. Its 3.3 V and 5 V pins are left unconnected |
 | 1.27 mm 10-pin Cortex debug | Footprint (fit if room) | A standard ARM debug cable |
 | Tag-Connect TC2030 pads | Footprint only | Its cable, an optional purchase |
@@ -230,9 +252,10 @@ Notes in `ElectricalTeam/Jobs/2026-12-RobotBoard/Research/` (2026-12-23):
 - `H7DevBoardsAndDebug`;
 - `DisplayMemoryEthernet`;
 - `JlcpcbCostAndLeadTime`;
-- `PinPlanFromFirmware`: the agreements.
+- `PinPlanFromFirmware`: the agreements;
+- `Stm32h7DocsChecked`: ST's manuals, errata and safety manual.
 
-st.com timed out on every read, so many chip facts come from ST's forum, Zephyr's docs, LCSC and search summaries. Nothing pin-level is final until we read ST's own tables, which we can now download.
+Resets, NRST, supply mode, errata and the discovery and Nucleo pins are now checked against ST's own documents (`Stm32h7DocsChecked-2026-12-23.md`, with pages). Earlier facts from ST's forum, Zephyr's docs, LCSC and search summaries are marked in the notes.
 
 ## What's checked
 
