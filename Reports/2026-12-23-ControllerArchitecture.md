@@ -64,7 +64,7 @@ No option needs hand wiring. The H7 isn't on V1's critical path, since V1 drives
   - the stocked ball-grid H745XIH6 on 6 layers.
 - **On the module:**
   - the H7, the crystal and the Ethernet chip and jack (LAN8742A, HR911105A);
-  - its own 3.3 V supply, fed from the battery side **before** the contactor through a load switch the ESP32 turns on when the robot wakes, in both modes. Parked, the ESP32 turns it off, so it adds only the switch's leakage to the parked drain. The switch's enable has a pull-down (off by default); in mode B the ESP32 sets it on at boot before anything else, and an ESP32 reboot in mode B cuts the module and so stops the robot, which is the safe side. It mustn't hang off the contactor's switched 24 V: in mode B, arming needs the M4's heartbeat, so the robot could never arm.
+  - its own 3.3 V supply, fed from the battery side **before** the contactor through a load switch the ESP32 turns on when the robot wakes, in both modes. Parked, the ESP32 turns it off, so it adds only the switch's leakage to the parked drain. The enable sits on an always-powered expander the ESP32 owns, with a pull-down, so the module is off at battery connect. An ESP32 crash in mode B leaves the module powered (the expander holds its outputs), and the M4 sees the link go quiet and ramps to a stop. With the robot stopped, the ESP32 can power-cycle the module to recover a hung H7 (agreed with Firmware). It mustn't hang off the contactor's switched 24 V: in mode B, arming needs the M4's heartbeat, so the robot could never arm.
   - **Power-up order in mode B:** the ESP32 powers the module, the H7 boots, Firmware's 1.2 s hold-off passes, the heartbeat starts, and only then does Start arm the chain. The H7's power-on reset happens before arming, so the stretcher's trip is harmless;
   - the debug and log headers, the reset button and the BOOT0 jumper.
 
@@ -171,7 +171,7 @@ No option needs hand wiring. The H7 isn't on V1's critical path, since V1 drives
   Draft7 lists them exactly.
 - **Both chips check the mode** (the ESP32 from its strap on 13, the H7 from its own) and refuse to drive on a mismatch.
 - **PWM pull-downs (10 kΩ or less) and a heartbeat pull-down** sit on the bridge side, so a blank, reset or unplugged H7 holds everything off.
-- **Expander pins for the H7's NRST and BOOT0** need new homes, since Draft6's TCA9534 pin is now Start-by-controller. Draft7 places them, likely on the TCA9535. **They stay ESP32-owned in both modes,** so the ESP32 can always reset or recover a hung H7 (the TCA9535 moves to the M4 in mode B with the safety I²C bus, so these two, plus the module's power enable, need three ESP32-owned pins; Draft7 finds them on a crowded ESP32). The NRST one may only ever pull low (open-drain, or an input when idle); driving it high would fight the chip's own reset pulse and hide it from the stretcher.
+- **Expander pins for the H7's NRST and BOOT0** need new homes, since Draft6's TCA9534 pin is now Start-by-controller. Draft7 places them, likely on the TCA9535. **They stay ESP32-owned in both modes,** so the ESP32 can always reset or recover a hung H7 (agreed with Firmware). The TCA9535 moves to the M4 in mode B with the safety I²C bus, and the ESP32 has no free pins, so these two and the module's power enable go on **a small third expander on the ESP32's own I²C segment**, which it keeps in both modes (Firmware's preference; no extra module-header pins). The NRST one may only ever pull low (open-drain, or an input when idle); driving it high would fight the chip's own reset pulse and hide it from the stretcher.
 - **In mode B,** the expander holding the small screen's reset and backlight belongs to the M4. Those two lines move to ESP-owned pins or stay with the M4; to settle with Firmware.
 - **Power mode:** Draft6 runs the H7 from its internal regulator (LDO mode). Full speed (480/240 MHz) needs:
   - that mode;
@@ -252,10 +252,10 @@ Also agreed (Firmware's answers to our checker):
   - clearing the watchdog freeze bits at boot, and a power cycle after any debug session;
   - the M4's lockup and its fault handler wired to the PWM timers' break input, with the timers' lock level 3.
 
-Sent to Firmware 2026-12-23, awaiting their answer:
-- the module's power from an ESP32-controlled switch before the contactor, and the mode-B power-up order;
+Agreed later the same night (Firmware's answers to our checker's round 2):
+- the module's power from an ESP32-controlled switch before the contactor, with a pull-down to off, and the mode-B power-up order;
 - the stretcher as a one-shot gated to mode B, with 10 nF on NRST;
-- NRST, BOOT0 and the module enable owned by the ESP32 in both modes.
+- NRST, BOOT0 and the module enable owned by the ESP32 in both modes, on a third small expander.
 
 Optional, our call: the PWM read-back lines (we recommend them).
 
@@ -283,6 +283,6 @@ ElectricalTeam's independent checker (Opus, high effort) reviewed this page in t
 - **Round 2:** another round (1 blocker: the module was powered from the contactor's switched 24 V, which would deadlock mode B). Fixed.
 - **Round 3:** pass after fixes. The fixes were applied in 328a116.
 
-ST facts were checked against ST's own documents (RM0399, ES0445, UM2840, UM2488, UM1724). Firmware's agreements are quoted from their messages. Three board items are awaiting their answer (appendix J).
+ST facts were checked against ST's own documents (RM0399, ES0445, UM2840, UM2488, UM1724). Firmware's agreements are quoted from their messages. Three board items raised in round 2 were agreed by Firmware afterwards (appendix J; a later commit).
 
 **Not checked:** anything at the bench, the live stock, and prices beyond JLCPCB's published fees.
