@@ -1,4 +1,4 @@
-"""Power board V1 Draft3: losses, thresholds, VREF range, gate timing, charge pump, rails.
+"""Power board V1 Draft4: losses, thresholds, VREF range, gate timing, charge pump, rails.
 
 Run: python3 Hardware/V1/PowerBoard/Scripts/design_calcs.py
 Every input is tagged with its source: a datasheet page (files in Jobs/2026-12-RobotBoard/Datasheets/) or
@@ -9,6 +9,8 @@ re-run with the CSD18540Q5B datasheet's own Qgs and Qg(th) (that note had to ass
 Draft2 (after the checker review): VM 2.2 ohm + 3 x 4.7 uF, SMDJ30A, hybrid ripple from Panasonic's datasheet, 10k
 analog outputs and REF_SENSE, protection layers (section 8), addendum comparison corrected.
 Draft3 (lead decisions): bulk = 8 x EEHZS1H221V vibration-proof per wheel; regen threshold basis confirmed.
+Draft4 (checker re-check + lead): REF_SENSE source matched to REGEN_I (10.00k), with the residual; the VM filter's
+bus-rise limit (N1); SHORT_N and REGEN_N buffered (two more pull-ups and buffers on 3V3_PB).
 """
 
 # ------------------------------------------------------------------ operating point (ASSUMED A5, report sect. 1)
@@ -189,8 +191,32 @@ def main():
     p("   own VS/2 (divider accuracy 0.1 %% max, SBOS662C p5). Mismatch <= %.1f mV = %.2f A; firmware zeroes it at PWM 0."
       % ((0.001 + 0.001) * mid * 1e3, (0.002 * mid) / k))
     p("   The main board reads REGEN_I - REF_SENSE: a ground shift between the boards appears on both and cancels.")
-    p("   Source impedances: REGEN_I 10k, REF_SENSE 5k + 4.7k = 9.7k; ADS7828 leakage +-1 uA (SBAS181C p3) -> up to")
-    p("   %.0f mV each, %.1f A, mostly common to both." % (1e-6 * 10e3 * 1e3, 1e-6 * 10e3 / k))
+    p("   ADS7828 leakage +-1 uA (SBAS181C p3) through 10k -> up to %.0f mV each, %.1f A, mostly common to both;"
+      % (1e-6 * 10e3 * 1e3, 1e-6 * 10e3 / k))
+    p("   static, so the zero calibration at PWM 0 removes it (checker: essential, not optional).")
+    # D4 (lead): REF_SENSE's source impedance equal to REGEN_I's, so the main board's dividers scale both alike
+    rs = 10e3
+    tol = 10e3 * 0.001 + 5e3 * 0.001 + 5e3 * 0.001          # R104; 10k||10k Thevenin; 5k series (all 0.1 %)
+    dT = 50                                                 # EST: +-50 K from 25 C on the board
+    drift = 10e3 * 25e-6 * dT + 5e3 * 25e-6 * dT + 5e3 * 50e-6 * dT   # C95204 25 ppm, C862232 50 ppm (LCSC listings)
+    p("   Source match (D4): REGEN_I = R104 10.0k 0.1 %; REF_SENSE = R116 5.00k 0.1 % + R114||R115 (10k 0.1 %) "
+      "5.00k = 10.00k.")
+    p("     Nominal mismatch 0 ohm (Draft3: 9.7k vs 10k, -300 ohm). Tolerance worst case +-%.0f ohm (R104 +-10, "
+      "Thevenin +-5, series +-5);" % tol)
+    p("     tempco over +-%d K (EST) +-%.0f ohm worst case (25/25/50 ppm, opposite drift; thin films of one family "
+      "usually track). Total +-%.0f ohm = +-%.2f %%." % (dT, drift, tol + drift, (tol + drift) / rs * 100))
+    p("     The INA240's closed-loop output impedance adds to REGEN_I's side; small at DC (EST, no DC figure in SBOS662C).")
+    p("     Effect: if the main board loads each line with R_L to its ground, the gain is R_L/(R_S+R_L); a mismatch dR")
+    p("     changes it by dR/(R_S+R_L), so a ground shift Vg leaves Vg x dR/(R_S+R_L) in REGEN_I - REF_SENSE:")
+    for rl in (10e3, 100e3):
+        for vg, what in ((0.055, "normal share, checker's high figure"), (0.3, "BUS- lifted at 80 A")):
+            e_new = vg * (tol + drift) / (rs + rl)
+            e_old = vg * 300 / (rs + rl)
+            p("       R_L %3.0fk, Vg %3.0f mV (%s): %.2f mV = %.3f A (Draft3's 300 ohm: %.2f mV = %.2f A)"
+              % (rl / 1e3, vg * 1e3, what, e_new * 1e3, e_new / k, e_old * 1e3, e_old / k))
+    p("     With no R_L (a plain RC into the ADC) the gain is 1 at DC and the mismatch drops out. The 1.64 V common")
+    p("     level times the tolerance part is static (zeroed at PWM 0); the drift part changes slowly with temperature.")
+    p("   C110 (REF_MID) is DNP (D4): fitted, REF_SENSE is a 5k source at PWM frequencies against REGEN_I's 10k.")
 
     p("")
     p("== 5. Gate timing (constant-current model, typical charges; DRV8701 150/300 mA)")
@@ -221,12 +247,22 @@ def main():
         tau = r_vm * c_nom * frac
         p("   VM %s: C %.1f uF, tau %.0f us -> a hard 29.4 V step ramps VM at %.2f V/us (abs max 2 V/us, p5): %s"
           % (label, c_nom * frac * 1e6, tau * 1e6, 29.4 / (tau * 1e6), "OK" if 29.4 / (tau * 1e6) < 2 else "OVER"))
+    # D4 (checker N1): VM lags the bus by (rise rate x tau); SHx <= VM + 1.2 V continuous (DRV8701 p5)
+    tau_n = r_vm * c_nom
+    p("   Bus rise limit (N1): VM lags a rising bus by rate x tau. SHx <= VM + 1.2 V continuous (p5; VM + 2 V for "
+      "10 us pulses)")
+    p("     needs the bus to rise slower than 1.2 V / %.0f us = %.0f V/ms nominal (%.0f V/ms at +10 %% C, EST) while a "
+      "high side is on." % (tau_n * 1e6, 1.2 / tau_n / 1e3, 1.2 / (tau_n * 1.1) / 1e3))
+    p("     Losing the battery during heavy regen: %.0f A into %.2f mF per board rises at %.0f V/ms. Rare (contactor "
+      "diode, brake-on-trip);" % (140, 16 * 220e-6 * 1e3, 140 / (16 * 220e-6) / 1e3))
+    p("     bench: scope VM against VBUS during the regen test. If it fails, 1.5 ohm trades it against the ramp limit.")
     p("   VM capacitance: 14.1 uF nominal against the '0.1 uF + 10 uF minimum rated for VM' (p3); after DC bias at")
     p("   24-29 V about 7-10 uF (EST; TDK's curve for C3225X7S2A475K not fetched). The precharge (seconds) is the")
     p("   real protection; the RC covers a hard step. VM drop at %.0f mA: %.0f mV." % (i_vm * 1e3, i_vm * r_vm * 1e3))
     i_local = 1.8e-3 + 3 * 5e-6 + 10e-6 + 3.3 / 20e3 + 3 * 0.33e-3 + 3.3 / 32e3 + 3.3 / 49e3 + 11.7e-6
     i_local += 3.3 / 20e3          # D2: REF_SENSE divider
-    p("   3V3_PB load ~%.1f mA worst (INA240 1.8 mA max, three pull-ups asserted, dividers); LDO dissipation "
+    i_local += 2 * 0.33e-3 + 2 * 10e-6   # D4: REGEN_LOC and SHORT_LOC pull-ups asserted, 2 more LVC1G07 (ICC 10 uA, p6)
+    p("   3V3_PB load ~%.1f mA worst (INA240 1.8 mA max, five pull-ups asserted, dividers); LDO dissipation "
       "%.2f W at 29.4 V, %.2f W at a 48.4 V clamp" % (i_local * 1e3, (29.4 - 3.3) * i_local, (48.4 - 3.3) * i_local))
     p("   COUT: 2 x 10 uF 25 V X5R 0805 (D2); even at -50 % DC bias each, 10 uF > 4.7 uF (SBVS162B p3).")
     p("   TPS7A4001: 100 V input (SBVS162B p1), VOUT = 1.173 x 2.8 = %.3f V" % (1.173 * 2.8))
@@ -278,7 +314,7 @@ def main():
     p("   SP OCP                     0.8-1.0 V on 1 mOhm = 800-1000 A (p8)")
     p("   Sleep after nSLEEP low: tSLEEP up to 100 us (p7); wake tWAKE 1 ms")
     p("   Back-feed into a parked main board (D2, 10k outputs): TEMP/REGEN_I/REF_SENSE at ~1.6 V -> <= %.2f mA each;"
-      % (1.64 / 9.7e3 * 1e3))
+      % (1.64 / 10e3 * 1e3))
     p("   ISENSE at a 4.8 V fault level -> <= %.2f mA (was %.1f mA through 1k)." % (4.8 / 10e3 * 1e3, 4.8 / 1e3 * 1e3))
     p("   ISENSE filter: with 10k here, the main board's 200 Hz RC needs only its C: 82 nF -> %.0f Hz (C alone; any R"
       % (1 / (2 * 3.1416 * 10e3 * 82e-9)))

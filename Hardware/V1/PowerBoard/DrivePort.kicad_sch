@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot power board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft3")
+		(rev "Draft4")
 		(company "ElectricalTeam")
 		(comment 1 "3. Drive port (Micro-Fit 3.0, 2x12): exactly the main spec's Draft 7 table")
 		(comment 2 "ASSUMED A1-A3, A5 (N1, H1, H2 unanswered). Port = Draft 7 table, pin 24 REF_SENSE.")
@@ -2249,7 +2249,7 @@
 		)
 		(uuid "3438d8ef-440d-53e2-939f-3288954f4655")
 	)
-	(text "Inputs (PWM, DIR, VREF): series R + pull-down on the wheel sheets. Outputs: NFAULT_N (sheet 2), SHORT_N (sheets 4-5), REGEN_N, REGEN_I, REF_SENSE (sheet 1), TEMP (sheet 2), ISENSE (sheets 4-5)."
+	(text "Inputs (PWM, DIR, VREF): series R + pull-down on the wheel sheets. Outputs: NFAULT_N and SHORT_N (buffers on sheet 2; comparators on sheets 4-5), REGEN_N, REGEN_I, REF_SENSE (sheet 1), TEMP (sheet 2), ISENSE (sheets 4-5)."
 		(exclude_from_sim no)
 		(at 16 56.5 0)
 		(effects

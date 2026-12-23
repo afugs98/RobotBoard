@@ -1,14 +1,31 @@
-# Robot power board V1, Draft3 (DRAFT, not for fab)
+# Robot power board V1, Draft4 (DRAFT, not for fab)
 
 *Board builder, ElectricalTeam, 2026-12-23. Schematic only; no layout yet.*
-- *Built from:* `DesignSpec-PowerBoard-Draft.md` (6dad423), the drive-port table in `../DesignSpec-V1-Draft.md` ("Draft 7 changes", with pin 24 changed to REF_SENSE; see below), the checker's review of Draft1 (`Jobs/2026-12-RobotBoard/Reviews/2026-12-23-PowerBoard-Draft1-CheckerReview.md`, verdict "pass after fixes"), and the lead's decisions on Draft2.
+- *Built from:* `DesignSpec-PowerBoard-Draft.md` (6dad423), the drive-port table in `../DesignSpec-V1-Draft.md` ("Draft 7 changes", with pin 24 changed to REF_SENSE; see below), the checker's review of Draft1 and its re-check of Draft2/Draft3 (`Jobs/2026-12-RobotBoard/Reviews/2026-12-23-PowerBoard-Draft1-CheckerReview.md`, both "pass after fixes"), the lead's decisions on Draft2, and the lead's Draft4 list (including two items from the main board's review).
 - *What it is:* two identical boards are fitted, front and rear; each drives one axle's left and right wheels.
 
 **Where it stands:**
+- **Draft4:** the checker's re-check items (R1, R2, N1, N4, REF_SENSE conditions) and the lead's two main-board items (matched REF_SENSE source, buffered SHORT_N and REGEN_N) are in (next section).
 - **Draft3:** the lead's five decisions on Draft2 are in (next section).
 - **Draft2:** every checker item is fixed or answered (B1–B2, S1–S8, all 12 nits), and so is the lead's REF_SENSE change (agreed with Firmware).
 - **Checks:** ERC is clean (0 errors, 0 warnings). The netlist check passes (0 problems).
 - Nothing was installed, ordered or signed up for.
+
+## Draft4 vs Draft3
+
+Refs stay stable: parts were appended at the end of each sheet. Only net names changed on existing parts.
+
+| Item | Draft3 | Draft4 | Notes |
+|---|---|---|---|
+| **R1:** Kelvin averaging net ties | R107–R109 on plain GND, R110–R112 on plain BUS_NEG | **Six net ties, NT101–NT106**, one at each bus-shunt pad: GND → KP1–3_PAD → 10 Ω → BSNS_P, and BUS_NEG → KN1–3_PAD → 10 Ω → BSNS_N | Layout can no longer join an averaging resistor to other copper. Rule F now checks that each 10 Ω reaches its rail only through its own tie (mutation-tested) |
+| **R2:** hybrid supportive-terminal pads | TO DRAW | **Drawn** from Panasonic's land sheet (`Hybrid_landP_e.pdf` p1, downloaded and logged): vibration-proof, size G. Each terminal gets one cross-shaped land: a 4.4 × 2.5 mm strip plus a 1.3 × 4.7 mm bar for the supportive terminals | **TO CONFIRM with Panasonic:** the sheet says size code "G", not G12/G16. The ZS sheet gives G16 the same 10.3 mm base, 3.2 × 1.2 mm terminals and 4.6 mm pitch. By my reading of its drawing (estimate), the supportive terminals sit about 3.45–4.8 mm from centre; the bar covers 3.15–4.45 mm. Open item 4 |
+| **REF_SENSE source** (lead, from the main board's review) | 5k divider + 4.7k 1 % = 9.7k, against REGEN_I's 10k 1 % | **10.00k each.** R104 is 10k 0.1 % (C95204). R116 is 5.00k 0.1 % (C862232, Yageo RT0603BRE075KL, 159,000 in stock), after the 10k/10k 0.1 % divider's 5.00k | Residual: ±20 Ω tolerance, ±31 Ω tempco over ±50 K (estimate), so ±0.51 % worst case. With a 10k load on the main board, a 0.3 V ground shift leaves 0.77 mV (0.12 A), against 4.5 mV (0.68 A) in Draft3 (calcs §4). Rule F checks the match and the 0.1 % parts |
+| C110 on REF_MID | 100 nF fitted | **DNP** | Fitted, it makes REF_SENSE a 5k source at PWM frequencies, against REGEN_I's 10k (the checker's 2× ripple point). Unfitted, REF_SENSE is a flat 10k source and follows 3V3_PB noise just as the INA240's own VS/2 does. Fit it only if the bench shows noise |
+| **SHORT_N, REGEN_N** (lead, from the main board's review) | Straight from the TLV7021 open-drain outputs (Ioff only inferred) | **Through SN74LVC1G07 buffers, as NFAULT_N does.** U103 for REGEN_N (sheet 1); U203 for SHORT_N (sheet 2). Both wheels' comparators wire-OR onto SHORT_LOC. Each local node has a 10k pull-up (R117, R209) and each buffer its own 100 nF | The LVC1G07's Ioff is specified: ±10 µA at VCC = 0 (SN74LVC1G07 p6). It adds about 4 ns (LCSC listing). Rule E now accepts only parts with a specified Ioff on open-drain port outputs (the TLV7021 fails it; mutation-tested) |
+| **N4:** port GND count | — | **Settled: 7 ground-return contacts** (pins 2, 4, 8, 11, 14, 17, 21). The netlist has 8 pins on GND: those 7 plus pin 23 (BOARD_PRESENT_N). It matches the table | Pin 23 is a pull-up input on the main board, so it carries no ground current. The cable estimate is now one figure: 3.6 mΩ (estimate), replaced by bench step 5 |
+| **N1:** VM tracking | — | On the record: τ ≈ 31 µs, so SHx ≤ VM + 1.2 V needs the bus to rise slower than about 38 V/ms (calcs §7) | Bench list and open item 7: scope VM against VBUS during the regen test |
+| **REF_SENSE conditions** | — | New section below | For the main-board builder and Firmware |
+| Parts | 185 (5 DNP), 83 nets | **197 (6 DNP), 91 nets** | +6 net ties, +2 buffers, +2 pull-ups, +2 100 nF; C110 now DNP |
 
 ## Draft3 vs Draft2
 
@@ -75,16 +92,16 @@ $K sch export pdf -o <out>-schematic.pdf PowerBoardV1.kicad_sch
 - `Scripts/` holds copies of the main board's `sexpr.py`, `libquery.py`, `build_schematic.py` and `check_netlist.py`, adapted here.
 - The DRV8701E is a project symbol (`PowerBoardV1.kicad_sym`), with pins from SLVSCX5B p3–4.
 
-**Exports** (`Exports/`, dated, never overwritten). The Draft1 and Draft2 sets stay as they were.
+**Exports** (`Exports/`, dated, never overwritten). The Draft1, Draft2 and Draft3 sets stay as they were.
 
 | File | What |
 |---|---|
-| `PowerBoardV1-Draft3-2026-12-23-schematic.pdf` | All 7 pages |
-| `PowerBoardV1-Draft3-2026-12-23-erc.rpt` | ERC: 0 errors, 0 warnings |
-| `PowerBoardV1-Draft3-2026-12-23.net` | Netlist |
-| `PowerBoardV1-Draft3-2026-12-23-netcheck.txt` | `check_netlist.py`: 0 problems |
-| `PowerBoardV1-Draft3-2026-12-23-calcs.txt` | `design_calcs.py` |
-| `PowerBoardV1-Draft3-2026-12-23-bom-lcsc-stock.tsv` | BOM with LCSC stock on the day |
+| `PowerBoardV1-Draft4-2026-12-23-schematic.pdf` | All 7 pages |
+| `PowerBoardV1-Draft4-2026-12-23-erc.rpt` | ERC: 0 errors, 0 warnings |
+| `PowerBoardV1-Draft4-2026-12-23.net` | Netlist |
+| `PowerBoardV1-Draft4-2026-12-23-netcheck.txt` | `check_netlist.py`: 0 problems |
+| `PowerBoardV1-Draft4-2026-12-23-calcs.txt` | `design_calcs.py` |
+| `PowerBoardV1-Draft4-2026-12-23-bom-lcsc-stock.tsv` | BOM with LCSC stock on the day |
 
 ## The blocks
 
@@ -93,12 +110,12 @@ Reference designators are numbered by sheet: R4xx is on sheet 4, and so on. The 
 | # | Block | Sheet | What's drawn |
 |---|---|---|---|
 | 1 | Bus input | 1 | <ul><li>**Terminals:** BUS+ (J101, Würth REDCUBE M6, part TO PICK) and BUS− (J102, REDCUBE M5 7460305). Footprints are placeholders.</li><li>**Ceramics:** 4 × 4.7 µF 100 V plus 100 nF.</li><li>**TVS:** SMDJ30A (D101).</li><li>**DNP footprint** for a lower clamp or brake-chopper tap (D102).</li></ul> |
-| 2 | Bulk | 4, 5 | <ul><li>**Bulk:** 8 × 220 µF 50 V vibration-proof hybrid per wheel (EEHZS1H221V; LEAD CHANGE, vibration), on its own land (supportive pads TO DRAW).</li><li>**Ceramics:** 2 × 4.7 µF 100 V plus 100 nF at each half-bridge.</li></ul> |
+| 2 | Bulk | 4, 5 | <ul><li>**Bulk:** 8 × 220 µF 50 V vibration-proof hybrid per wheel (EEHZS1H221V; LEAD CHANGE, vibration), on its own land (Panasonic's vibration-proof land, size G; G vs G16 TO CONFIRM).</li><li>**Ceramics:** 2 × 4.7 µF 100 V plus 100 nF at each half-bridge.</li></ul> |
 | 3 | Driver | 4, 5 | <ul><li>**The part:** a DRV8701ERGER per wheel.</li><li>**VM:** 2.2 Ω from the bus, with 3 × 4.7 µF plus 100 nF.</li><li>**IDRIVE:** 68 kΩ to AVDD (150/300 mA, HS OCP on; Table 5 p20).</li><li>**Datasheet caps:** VCP 1 µF to VM, CPH–CPL 100 nF 100 V, AVDD and DVDD 1 µF each.</li><li>**Inputs:**<ul><li>EN = PWM_x and PH = DIR_x, each through 1 kΩ with a 10 kΩ pull-down.</li><li>nSLEEP = DRV_SLEEP_EN, shared: 1 kΩ plus 10 kΩ pull-down (sheet 3).</li></ul></li><li>**nFAULT:** both wire-ORed locally (10 kΩ pull-up), then an Ioff buffer (SN74LVC1G07) to NFAULT_N.</li><li>**SNSOUT:** pull-up and a test point.</li></ul> |
 | 4 | FETs | 4, 5 | <ul><li>**High side:** 2 × CSD18540Q5B per wheel, each with a 0 Ω gate footprint.</li><li>**Low side:** 2 × IPT007N06N, each with a DNP gate–source C.</li><li>The bridge is written out as text on each wheel sheet (nit 8).</li></ul> |
 | 5 | Current sense | 4, 5 | <ul><li>**The shunt:** 1 mΩ in the low-side return.</li><li>**Kelvin taps:** net ties, then 0 Ω to SP and SN, with 1 nF across SP–SN.</li><li>**SO:** to ISENSE_x through 10 kΩ, and to the short comparator.</li><li>**VREF:** a 100 kΩ pull-down on the port side, then 10 kΩ / 1 µF at the driver.</li></ul> |
-| 6 | Short comparator | 4, 5 | <ul><li>**The part:** a TLV7021 reading SO halved (4.7k/4.7k, 100 pF).</li><li>**Threshold:** SC_TH 1.03 V (sheet 2), which is SO = 2.05 V, about 100 A (TO SET).</li><li>**Output:** wire-ORed to SHORT_N.</li></ul> |
-| 7 | Bus-current sense | 1 | <ul><li>**The shunt:** 3 × 1 mΩ in parallel **in BUS−** (0.333 mΩ), with Kelvin taps averaged through six 10 Ω resistors.</li><li>**The amplifier:** INA240A1 (20 V/V), reference VS/2. Its output goes through 10 kΩ to REGEN_I.</li><li>**REF_SENSE:** a matched 0.1 % divider, then 4.7 kΩ.</li><li>**The flag:** a TLV7021 with a 10 µs input RC, at about 146 A of regen (TO SET), to REGEN_N.</li></ul> |
+| 6 | Short comparator | 4, 5 | <ul><li>**The part:** a TLV7021 reading SO halved (4.7k/4.7k, 100 pF).</li><li>**Threshold:** SC_TH 1.03 V (sheet 2), which is SO = 2.05 V, about 100 A (TO SET).</li><li>**Output:** both wheels wire-ORed on SHORT_LOC (10k pull-up), then an SN74LVC1G07 to SHORT_N (D4).</li></ul> |
+| 7 | Bus-current sense | 1 | <ul><li>**The shunt:** 3 × 1 mΩ in parallel **in BUS−** (0.333 mΩ), with Kelvin taps averaged through six 10 Ω resistors, each behind its own net tie at its pad (D4).</li><li>**The amplifier:** INA240A1 (20 V/V), reference VS/2. Its output goes through 10.0 kΩ 0.1 % to REGEN_I.</li><li>**REF_SENSE:** a matched 0.1 % divider, then 5.00 kΩ 0.1 %: a 10.00 kΩ source like REGEN_I's.</li><li>**The flag:** a TLV7021 with a 10 µs input RC, at about 146 A of regen (TO SET), then an SN74LVC1G07 to REGEN_N (D4).</li></ul> |
 | 8 | Local logic rail | 2 | <ul><li>**The part:** a TPS7A4001 (100 V input), giving 3.28 V.</li><li>**The path:** bus → 100 Ω → 4.7 µF → LDO → 2 × 10 µF.</li><li>**What it feeds:** only this board.</li></ul> |
 | 9 | Temperature | 2 | <ul><li>**The NTC:** 10 kΩ to GND, with 10 kΩ from the rail and 100 nF.</li><li>**Output:** 10 kΩ to TEMP.</li></ul> |
 | 10 | Motor terminals | 4, 5 | <ul><li>**Per wheel:** M+ (SH1) and M− (SH2), REDCUBE M5, with red and black colored marks.</li></ul> |
@@ -155,8 +172,9 @@ All figures are from `design_calcs.py` §2–§4 and §8.
 - Board GND reaches the pack two ways: through the bus shunt and BUS−, and through the drive cable's **7 GND pins** (2, 4, 8, 11, 14, 17, 21) to the main board's own pack lead.
 - If BUS− loosens or lifts, all of this board's motor current comes back through the signal cable: 40 A per wheel continuous, 160 A peak.
   - That's about 11 A per pin at 80 A, against the header's 8.5 A per position (LCSC's listing, as quoted in the checker's review; less with all 24 loaded). The cable, the header and the main board's ground copper overheat.
-  - The ground shift between the boards rises to tenths of a volt (estimate: 7 contacts plus wire at about 25 mΩ each give about 3.6 mΩ, so about 0.3 V at 80 A).
-- With BUS− intact, about 10 % of the bus current still shares the cable (estimate from guessed lead resistances).
+  - The ground shift between the boards rises to tenths of a volt: about 0.29 V at 80 A.
+- With BUS− intact, about 10 % of the bus current still shares the cable (estimate from guessed lead resistances): about 29 mV at 80 A.
+- **The cable figure (N4, settled):** 7 ground-return contacts plus wire at about 25 mΩ each, so about **3.6 mΩ (estimate)**. Draft1's 6.6 mΩ for 8 contacts is withdrawn. Pin 23 is on GND here too, but the main board's end is a pull-up input, so it carries no ground current. Bench step 5 replaces the estimate with a measurement.
 
 **What the signals show (Draft2, with REF_SENSE):**
 
@@ -172,7 +190,9 @@ All figures are from `design_calcs.py` §2–§4 and §8.
 
 1. **Firmware cross-check, latched as a fault.**
    - When the averaged ISENSE_L + ISENSE_R shows drive current but REGEN_I − REF_SENSE sits near 0 A for more than about 100 ms, drop DRV_SLEEP_EN and open the contactor.
-   - Also trip if REF_SENSE sits more than about 0.1–0.15 V from its nominal (set from bench data).
+   - Also trip on REF_SENSE, but **not against a fixed threshold**: its nominal 1.642 V is only known to ±2 % (±33 mV, the rail), and a 0.1–0.15 V threshold only works above about 40 A. Instead (checker's suggestion, for Firmware):
+     - store REF_SENSE at idle (PWM 0, no current) at each power-up, and trip on the change from that; or, better,
+     - trip on the shift per amp of wheel current. Normal is about 10 % of the lifted figure, so a ratio threshold works at any load.
    - **Why the comparison works:** averaged ISENSE is motor current × duty, which is the bus current each wheel draws. So with BUS− intact the two should roughly agree.
 2. **Mechanical rules:**
    - bus lugs with locking hardware (wedge-lock or serrated washers, or a nut with a locking insert) on the REDCUBE terminals;
@@ -182,12 +202,25 @@ All figures are from `design_calcs.py` §2–§4 and §8.
    - **Record:** REGEN_I, REF_SENSE and the ground offset (main-board GND to power-board GND).
    - **Confirm:** the cross-check trips.
 
+## REF_SENSE: what it needs to work (checker re-check, Draft4)
+
+REF_SENSE cancels the ground shift between the boards at DC and low frequency. That rests on four things, and the last three are on the main board and in firmware:
+
+1. **R114 and R115 are taken at U101's pins:** R114 from 3V3_PB at pin 5, and R115 to GND at pin 4 (layout rule 7). Then REF_SENSE copies the INA240's own VS/2 (0.1 % max, SBOS662C p5), and the rail's ±2 % cancels too.
+2. **The main board samples REGEN_I and REF_SENSE together, ideally as a differential pair.**
+   - Two single-ended reads milliseconds apart cancel only a shift that's steady between them.
+   - The ADS7828's differential mode (SBAS181C p11) puts both lines on one channel pair, so the sample itself cancels the shift. It reads 0 to +Vref only, so regen needs a second conversion with the pair reversed.
+   - Use matched RC parts on both lines. Both sources are now 10.00 kΩ (0.1 %), so the main board's dividers scale both alike (calcs §4).
+   - This needs about 3 more ADC channels across the two boards, which means the second ADC (checker N2, for the main-board builder).
+3. **The zero calibration at PWM 0 is essential, not optional.** The main board's ADC leakage (±1 µA per pin through 10 kΩ, so up to ±10 mV per line, ±3 A between two lines that don't track) is far bigger than this board's ±4 mV (±0.6 A). It's static, so a zero at PWM 0 removes it.
+4. **A lifted BUS− is judged against the stored idle REF_SENSE or the shift per amp,** not a fixed threshold (previous section).
+
 ## Dead local rail (checker S2)
 
 **What goes wrong:**
 - **The cause:** a failed LDO, an open R201 or a loose BUS+ (on the main board's side) leaves VM alive but 3V3_PB dead.
 - **What still runs:** the drivers keep driving on PWM and DRV_SLEEP_EN.
-- **What goes quiet:** U102, U402, U502 and U202 are unpowered, so their outputs go high-Z. The main board's pull-ups then make **NFAULT_N, SHORT_N and REGEN_N read healthy**. The fault buffer (builder change 4) is what puts NFAULT_N in this set.
+- **What goes quiet:** the comparators (U102, U402, U502) and the three buffers (U103, U202, U203) are unpowered, so the buffers' outputs go high-Z (Ioff specified). The main board's pull-ups then make **NFAULT_N, SHORT_N and REGEN_N read healthy**. The buffers are what put these three in this set.
 - **What protection is left:** short protection on that board is down to the driver's VDS OCP.
 
 **The signature is on the port:**
@@ -203,7 +236,7 @@ All figures are from `design_calcs.py` §2–§4 and §8.
 
 **The resistors:**
 - TEMP (R205), REGEN_I (R104) and ISENSE (R410/R510) now leave through 10 kΩ.
-- REF_SENSE leaves through 4.7 kΩ after a 5 kΩ divider (9.7 kΩ).
+- REF_SENSE leaves through 5.00 kΩ after a 5.00 kΩ divider (10.00 kΩ, D4: matched to REGEN_I).
 
 **What a parked main board sees** (power board powered, main board not):
 - **TEMP, REGEN_I and REF_SENSE** (about 1.6 V) push ≤ 0.17 mA each into its unpowered ADS7828 inputs, down from about 1 mA.
@@ -234,16 +267,22 @@ All figures are from `design_calcs.py` §2–§4 and §8.
 4. **Footprints TO VERIFY:**
    - **The DRV8701's RGE exposed pad:** our datasheet copy has only TI's generic RGE view (p39).
    - **The CSD18540Q5B land:** SLPS488B §7.2 (p9) gives no land pattern; it points to SLPA005, and §7.3 has only the stencil. Check KiCad's TDSON-8-1 against TI's Q5B land drawing (not in our set). Its pads (1–3 S, 4 G, 5 drain pad) do match the pin map (p1).
-   - **The vibration-proof hybrid land (Draft3):** `PowerBoardV1:CP_Panasonic_G16_VibrationProof`.
-     - Its main pads (4.4 × 2.5 mm at ±4.2 mm) cover the G16 terminals (I 3.2, W 1.2, P 4.6 mm; ZS p1).
-     - **The supportive-terminal pads are TO DRAW,** from Panasonic's mounting spec. ZS p1 gives only R 0.70, S 6.9 and T 1.3 mm.
-     - Also confirm the courtyard for the 10.3 mm base, and 16.8 mm of height clearance.
+   - **The vibration-proof hybrid land (Draft4):** `PowerBoardV1:CP_Panasonic_G16_VibrationProof`.
+     - **Drawn from Panasonic's land sheet** (`Datasheets/Panasonic-Hybrid-LandPattern.pdf`, from industrial.panasonic.cn, `Hybrid_landP_e.pdf` p1), vibration-proof, size G: a 3.9, b 4.4, c 4.7, d 1.3, e 1.2, f 1.9, g 1.1, h 2.5 mm. Each terminal is one cross-shaped land (strip at ±4.15 mm, bar at ±3.8 mm), both parts pad 1 or pad 2.
+     - **TO CONFIRM with Panasonic:**
+       - that size code G's land applies to the ZS G16 (same base, terminals and pitch per ZS p1; the land sheet doesn't name G12/G16);
+       - the supportive-terminal position: my reading of the ZS drawing (estimate) puts them about 3.45–4.8 mm from centre, against the bar's 3.15–4.45 mm.
+       - The document that settles both is Panasonic's mounting specification for the ZS vibration-proof G16 (the ZS sheet says "please refer to the page of the mounting specification"; not found online).
+     - The pads sit inside the courtyard copied from CP_Elec_10x14.3 (base 10.3 mm). Confirm 16.8 mm of height clearance.
 5. **The main-board builder must match:**
    - Molex numbering (row 1 = 1–12, 13 opposite 1);
    - **pin 24 = REF_SENSE**;
-   - the analog RC (section above).
+   - the analog RC (section above);
+   - **about 3 more ADC channels** for REGEN_I rear and two REF_SENSE lines, preferably differential pairs (checker N2);
+   - **the ISENSE RC with this board's 10k** (checker N3): agree it in writing, alongside pin 24 and the precharge.
 6. **Inputs while unpowered: CLOSED (Draft3).** Per the lead, the main board's Draft7 ANDs DIR, DRV_SLEEP_EN and PWM with BUS_GOOD, and clamps VREF while the bus is low. So no port input sits high into an unpowered power board. Pointer: the main board's Draft7, on the main-board builder's branch.
 7. **The VM ramp** is under 2 V/µs on a hard step even at −50 % DC bias (calcs §7). TDK's DC-bias curve for C3225X7S2A475K wasn't fetched. Scope VM at bench step 5.
+   - **The cost (checker N1):** VM now tracks the bus with τ ≈ 31 µs, so SHx ≤ VM + 1.2 V (p5) needs the bus to rise slower than about 38 V/ms while a high side is on. Losing the battery during 140 A of regen into 3.52 mF is about 40 V/ms. That's rare (the contactor's regen diode and brake-on-trip stop it). Scope VM against VBUS during the regen test; if it fails, 1.5 Ω fails the ramp limit at −50 % bias, so the trade-off is real either way.
 8. **Estimates:**
    - the CSD hot RDS(on) factor (×1.5);
    - the dead-time model;
@@ -289,7 +328,8 @@ The short-time overload test is 5 × rated power for 5 s (p1).
   - REF_SENSE − 1.64 V gives the ground shift to subtract.
 - **VREF = 0 V is not an off switch.** The 2 µs blanking still drives about 7 % of each cycle with EN high. PWM 0 and DRV_SLEEP_EN low are what hold the motors.
 - **REGEN_I:** read it as REGEN_I − REF_SENSE (0 A = 0 V; 6.67 mV/A; regen negative).
-- **The two checks above:** the loose-BUS− cross-check and the dead-rail check.
+- **The two checks above:** the loose-BUS− cross-check (stored idle REF_SENSE or shift per amp, not a fixed threshold) and the dead-rail check.
+- **REGEN_I and REF_SENSE:** sample them together, ideally as a differential pair, and zero at PWM 0 every time (section "REF_SENSE: what it needs to work").
 
 ## DRV8701E supply
 
@@ -300,7 +340,7 @@ The short-time overload test is 5 × rated power for 5 s (p1).
 
 ## BOM per board
 
-Stock is quoted from `Exports/PowerBoardV1-Draft3-2026-12-23-bom-lcsc-stock.tsv` (read 2026-12-23 from LCSC's product API). Five robots take 10 boards.
+Stock is quoted from `Exports/PowerBoardV1-Draft4-2026-12-23-bom-lcsc-stock.tsv` (read 2026-12-23 from LCSC's product API). Five robots take 10 boards.
 
 | Part | LCSC | Stock | Qty | Note |
 |---|---|---|---|---|
@@ -311,22 +351,24 @@ Stock is quoted from `Exports/PowerBoardV1-Draft3-2026-12-23-bom-lcsc-stock.tsv`
 | INA240A1PWR | C93965 | 1,468 | 1 | — |
 | TLV7021DBVR | C2860939 | 16,914 | 3 | — |
 | TPS7A4001DGNR | C55006 | 3,857 | 1 | — |
-| SN74LVC1G07DBVR | C7829 | 38,360 | 1 | — |
+| SN74LVC1G07DBVR | C7829 | 38,360 | 3 | NFAULT_N, SHORT_N, REGEN_N (D4: 2 more) |
 | **SMDJ30A (JKSEMI)** | C5267378 | 5,050 | 1 | Second source: Jingdao C438162 (2,885). MDD C2994123: **0** |
 | **EEHZS1H221V, 220 µF 50 V hybrid, vibration-proof** (LEAD CHANGE) | C454279 | 1,250 | 16 | 160 for 10 boards. Noted alternative: EEH-ZU1H221P C6843593 (185; standard). ZU …221V: **0** (C7182696) |
 | 4.7 µF 100 V X7S 1210 | C694475 | 998 | 19 | 190 for 10 boards. Alternative: C329955 (403) |
-| 100 nF 100 V 0603 | C15725 | 345,150 | 19 | — |
+| 100 nF 100 V 0603 | C15725 | 345,150 | 20 | Plus C110 DNP |
 | 1 µF 50 V 0603 | C15849 | 340,150 | 8 | — |
 | 10 µF 25 V 0805 | C15850 | 1,811,040 | 2 | — |
 | 10 nF / 1 nF / 100 pF 0603 | C1589 / C1588 / C14858 | 704,950 / 57,150 / 1,806,000 | 2 / 2 / 2 | — |
 | NTCG163JF103FT1S | C406719 | 40,890 | 1 | — |
 | Micro-Fit 3.0 2×12, 43045-2412 | C503479 | 261 | 1 | Right-angle 43045-2400: C277384 |
-| **10k 0.1 % 25 ppm thin film** (REF_SENSE divider) | C95204 | 368,120 | 2 | — |
+| **10k 0.1 % 25 ppm thin film** (REF_SENSE divider, R104) | C95204 | 368,120 | 3 | — |
+| **5k 0.1 % 50 ppm thin film** (R116, D4) | C862232 | 159,000 | 1 | Yageo RT0603BRE075KL |
 | **2.2 Ω 1206** (VM) | C17947 | 1,600 | 2 | — |
 | **10 Ω 0603 1 %** (Kelvin averaging) | C22859 | 174,120 | 6 | — |
 | Other 0603 resistors (0 Ω, 100 Ω, 1k, 4.7k, 10k, 22k, 39k, 68k, 100k, 180k) | C21189, C22775, C21190, C23162, C25804, C31850, C23153, C23231, C25803, C22827 | all ≥ 23,400 | 45 | — |
 | REDCUBE M5 (7460305) ×5, M6 (TO PICK) ×1 | not at LCSC | — | 6 | JLCPCB fitting TO CONFIRM |
-| **DNP** | — | — | 0 | 4 × gate–source C, 1 × lower clamp |
+| Net ties | copper | — | 10 | NT101–NT106 (D4), NT401/402, NT501/502 |
+| **DNP** | — | — | 0 | 4 × gate–source C, 1 × lower clamp, C110 (D4) |
 
 **Out of stock today, none of them fitted:**
 - MDD SMDJ30A (C2994123);
@@ -349,7 +391,7 @@ Stock is quoted from `Exports/PowerBoardV1-Draft3-2026-12-23-bom-lcsc-stock.tsv`
    - A short low-side source loop: SHx may swing to only −2 V for 10 µs (p5).
 5. **Wheel Kelvin sensing:** SP and SN leave each shunt's pads through the net ties, then the 0 Ω (R416/R417, R516/R517). Run them as a pair to the driver, with the 1 nF at the driver pins.
 6. **Bus-shunt Kelvin averaging (D2):**
-   - Each 10 Ω (R107–R112) sits **at its own shunt pad**: R107–R109 on the board-side (GND) pads, R110–R112 on the terminal-side (BUS−) pads.
+   - Each 10 Ω (R107–R112) sits **at its own shunt pad**, behind its own net tie (NT101–NT106, D4): R107–R109 on the board-side (GND) pads, R110–R112 on the terminal-side (BUS−) pads. Put each tie on its pad.
    - Join them into BSNS_P and BSNS_N, and run those as a pair to the INA240.
    - Keep the three shunts symmetric.
 7. **REF_SENSE divider:** take R114 from 3V3_PB **at U101 pin 5**, and R115 to GND **at U101 pin 4**, so it copies the INA240's own reference.
@@ -371,14 +413,15 @@ Stock is quoted from `Exports/PowerBoardV1-Draft3-2026-12-23-bom-lcsc-stock.tsv`
     - **Draft3:** the 16 vibration-proof hybrids (about 12 × 12 mm each with spacing, 16.8 mm tall) take about 23 % of the board, all on top.
       - Check the fit early.
       - If they don't fit, grow the board or place some beyond the heatsink's footprint.
-      - Draw the supportive-terminal pads before placing them.
+      - The supportive-terminal pads are drawn (Panasonic size G); confirm G vs G16 with Panasonic before fab (open item 4).
+      - Keep the 8 symmetric about the half-bridges, or check capacitor temperature in the heat run: the nearest ones carry more ripple (checker).
     - 4 + 2 M3 holes, with no copper within 3 mm.
 14. **Terminals:**
     - **BUS+ is M6 and BUS− is M5**, so they can't be swapped.
     - Motor pairs silkscreened "L M+ / L M−" and "R M+ / R M−", with red and black dots (colored, not keyed).
 15. **Test points:** all 15 reachable with the heatsink fitted.
 
-## Bench list (additions in Draft2)
+## Bench list (additions in Draft2 and Draft4)
 
 - **Step 5, lift BUS−** (current-limited):
   - record REGEN_I, REF_SENSE and the ground offset (main-board GND to power-board GND), plus the cable's GND current if possible;
@@ -386,7 +429,9 @@ Stock is quoted from `Exports/PowerBoardV1-Draft3-2026-12-23-bom-lcsc-stock.tsv`
 - **Bus up, lift R201:** confirm the dead-rail check trips (TEMP, REGEN_I and REF_SENSE near 0 V).
 - **D101 leakage** at 29.4 V.
 - **Scope VM** on a bus step.
-- **Zero** REGEN_I − REF_SENSE at PWM 0.
+- **Scope VM against VBUS during the regen test (D4, checker N1):** τ ≈ 31 µs, so SH ≤ VM + 1.2 V needs the bus to rise slower than about 38 V/ms.
+- **Hybrid temperature** in the heat run, nearest the bridges first.
+- **Zero** REGEN_I − REF_SENSE at PWM 0 (essential), and record REF_SENSE at idle and its shift per amp.
 - **The short trip, the regen flag and the comparator filters** (open item 10).
 
 ## The 12 nits
@@ -395,7 +440,7 @@ Stock is quoted from `Exports/PowerBoardV1-Draft3-2026-12-23-bom-lcsc-stock.tsv`
 |---|---|
 | 1 | Second 10 µF on 3V3_PB (C208) |
 | 2 | Land citation corrected (open item 4) |
-| 3 | TLV7021's Ioff-safety marked **inferred** in check_netlist and here. The evidence: OUT may sit at 6 V regardless of VCC (SLVSDM5F p5), and its power-on state is high-Z (§7.4, p15) |
+| 3 | **Superseded in Draft4:** the TLV7021 no longer drives the port; SN74LVC1G07 buffers do. Draft2 marked its Ioff-safety **inferred**. The evidence: OUT may sit at 6 V regardless of VCC (SLVSDM5F p5), and its power-on state is high-Z (§7.4, p15) |
 | 4 | Regen comparator RC (R113/C109) |
 | 5 | BUS+ M6 / BUS− M5; motor terminals "colored" |
 | 6 | SP/SN 0 Ω footprints |
@@ -410,11 +455,12 @@ Stock is quoted from `Exports/PowerBoardV1-Draft3-2026-12-23-bom-lcsc-stock.tsv`
 
 - **ERC:** 0 errors, 0 warnings, with KiCad 10.0.6 headless and every severity on.
 - **Netlist check:** 0 problems.
-  - **Design vs netlist:** all 185 parts (5 DNP).
+  - **Design vs netlist:** all 197 parts (6 DNP), 91 nets.
   - **The port:** the 24-pin table, read from the spec file (pin 24 REF_SENSE).
   - **Inputs and drivers:** each input has a series R and a pull-down; the DRV8701 pins have their pull-downs.
-  - **Open-drain outputs:** they touch only Ioff-safe open-drain pins.
+  - **Open-drain outputs:** they touch only open-drain pins of parts with a specified Ioff (the SN74LVC1G07; D4).
   - **Analog outputs:** ≥ 4.7k in series and a 9–20k source.
-  - **Bus-shunt taps:** averaged.
-  - **REF_SENSE:** from an equal divider across the INA240's supply.
-- **Not yet checked:** a checker re-read of the Draft2 and Draft3 changes, layout, and the bench.
+  - **Bus-shunt taps:** averaged, each 10 Ω reaching its rail through its own net tie (D4).
+  - **REF_SENSE:** from an equal divider across the INA240's supply, with a source equal to REGEN_I's within 0.1 %, all 0.1 % parts (D4).
+  - **Mutation tests (D4):** a TLV7021 on SHORT_N, R116 back to 4.7k 1 %, a tie replaced by a resistor, and R104 or R114 at 1 % each make the check fail.
+- **Not yet checked:** a checker glance at Draft4 (the re-check asked for one on R1), layout, and the bench.

@@ -1,0 +1,23 @@
+A. design vs netlist: 197 parts checked
+B. port table: 24 pins from ../../DesignSpec-V1-Draft.md
+C. PWM_L         series R404 1k    -> PWM_IN_L    pull-down R405 10k -> DRV pin 14 x1
+C. PWM_R         series R504 1k    -> PWM_IN_R    pull-down R505 10k -> DRV pin 14 x1
+C. DIR_L         series R406 1k    -> DIR_IN_L    pull-down R407 10k -> DRV pin 15 x1
+C. DIR_R         series R506 1k    -> DIR_IN_R    pull-down R507 10k -> DRV pin 15 x1
+C. DRV_SLEEP_EN  series R301 1k    -> SLEEP_IN    pull-down R302 10k -> DRV pin 13 x2
+C. VREF_L        series R409 10k   -> VREF_F_L    pull-down R408 100k -> DRV pin 6 x1
+C. VREF_R        series R509 10k   -> VREF_F_R    pull-down R508 100k -> DRV pin 6 x1
+D. DRV8701 nSLEEP/EN/PH pull-downs checked
+E. ISENSE_L  analog via R410 10k from SO_L (source about 10.0k)
+E. ISENSE_R  analog via R510 10k from SO_R (source about 10.0k)
+E. TEMP      analog via R205 10k from TEMP_LOC (source about 20.0k)
+E. REGEN_I   analog via R104 10k 0.1% from REGEN_I_LOC (source about 10.0k)
+E. NFAULT_N  open-drain only: U202.4 SN74LVC1G07DBVR
+E. SHORT_N   open-drain only: U203.4 SN74LVC1G07DBVR
+E. REGEN_N   open-drain only: U103.4 SN74LVC1G07DBVR
+E. REF_SENSE analog via R116 5k 0.1% from REF_MID (source about 10.0k)
+F. BSNS_P averaged: R107 10R 1%, R108 10R 1%, R109 10R 1%, each from GND through its own net tie (NT101, NT102, NT103)
+F. BSNS_N averaged: R110 10R 1%, R111 10R 1%, R112 10R 1%, each from BUS_NEG through its own net tie (NT104, NT105, NT106)
+F. REF_SENSE = REF_MID, equal divider 10k 0.1% from 3V3_PB and GND (the INA240's VS/2)
+F. REF_SENSE source 10k = REGEN_I source 10k nominal, all 0.1 % parts (R116, R114, R115, R104)
+RESULT: 0 problems
