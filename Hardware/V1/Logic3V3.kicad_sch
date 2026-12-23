@@ -2991,7 +2991,7 @@
 				)
 			)
 		)
-		(property "Notes" "FB divider sized for idle (VFB = 1.0 V TO VERIFY)"
+		(property "Notes" "FB divider sized for idle. Draft7: VFB 1.000 V +-1.5 % confirmed (TI SNVSBF0C), adjustable only: 3.31 V"
 			(at 365.76 38.254 0)
 			(hide yes)
 			(effects

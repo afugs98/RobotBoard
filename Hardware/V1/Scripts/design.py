@@ -214,7 +214,7 @@ C(s, "1uF", "BUCK_VCC", "GND")
 L(s, "10uH 3A", "BUCK_SW", "3V3_BUCK")
 C(s, "22uF 10V", "3V3_BUCK", "GND", fp=C1210)
 C(s, "22uF 10V", "3V3_BUCK", "GND", fp=C1210)
-R(s, "1M 1%", "3V3_BUCK", "BUCK_FB", note="FB divider sized for idle (VFB = 1.0 V TO VERIFY)")
+R(s, "1M 1%", "3V3_BUCK", "BUCK_FB", note="FB divider sized for idle. Draft7: VFB 1.000 V +-1.5 % confirmed (TI SNVSBF0C), adjustable only: 3.31 V")
 R(s, "432k 1%", "BUCK_FB", "GND")
 C(s, "22pF (TBD)", "3V3_BUCK", "BUCK_FB", note="Feed-forward, per TI's calculator")
 part(s, "U", "Power_Management:TPS2116DRL", "TPS2116DRL", "Package_TO_SOT_SMD:SOT-583-8",
@@ -1138,33 +1138,42 @@ R(s, "1M", "BUS_GOOD", "GND", note="Defined while sheet 17 (3V3_PERIPH) is off")
 # ADS7828 #1: ISENSE x4, TEMP x2, charger pin 3, REGEN_I front. Internal 2.5 V reference (or VDD): firmware's choice.
 part(s, "U", "Analog_ADC:ADS7828", "ADS7828E/2K5", TSSOP16,
      {"1": "ISF_L_A", "2": "ISF_R_A", "3": "ISR_L_A", "4": "ISR_R_A", "5": "TEMP_F_A", "6": "TEMP_R_A",
-      "7": "CHG3_A", "8": "REGEN_F_A", "9": "GND", "10": "ADC1_REF", "11": "GND", "12": "GND", "13": "GND",
+      "7": "CHG3_A", "8": "GND", "9": "GND", "10": "ADC1_REF", "11": "GND", "12": "GND", "13": "GND",
       "14": "SAFE_SCL", "15": "SAFE_SDA", "16": "3V3"},
      lcsc="C701649 (LCSC 2395 in stock, 2026-12-23)", role="U_ADC1",
-     note="Draft7 (12): 0x48. Always-on 3V3 (inputs never exceed VDD+0.2 V). Full power-down 0.4 uA typ, 3 uA max "
+     note="Draft7 (12): 0x48: CH0-3 ISENSE FL/FR/RL/RR, CH4/5 TEMP F/R, CH6 charger pin 3, CH7 spare. Always-on 3V3 (inputs never exceed VDD+0.2 V). Full power-down 0.4 uA typ, 3 uA max "
           "(TI SBAS181C): firmware ends with PD1-0 = 00")
 C(s, "100nF", "3V3", "GND")
 C(s, "100nF", "ADC1_REF", "GND", note="REFIN/REFOUT bypass (TI typical application)")
 part(s, "U", "Analog_ADC:ADS7828", "ADS7828E/2K5", TSSOP16,
-     {"1": "REGEN_R_A", "2": "GND", "3": "GND", "4": "GND", "5": "GND", "6": "GND", "7": "GND", "8": "GND",
+     {"1": "REGEN_F_A", "2": "REFS_F_A", "3": "REGEN_R_A", "4": "REFS_R_A", "5": "GND", "6": "GND", "7": "GND", "8": "GND",
       "9": "GND", "10": "ADC2_REF", "11": "GND", "12": "3V3", "13": "GND", "14": "SAFE_SCL", "15": "SAFE_SDA",
       "16": "3V3"},
      lcsc="C701649 (LCSC 2395 in stock, 2026-12-23)", role="U_ADC2",
-     note="Draft7 (12): 0x49 (A0 high): REGEN_I rear on CH0; CH1-CH7 spare, tied to GND")
+     note="Draft7 (12, lead): 0x49 (A0 high). Differential pairs CH0/CH1 = REGEN_I / REF_SENSE front, CH2/CH3 = "
+          "rear (read either polarity: the ADS7828 is unipolar per pair), or each single-ended. CH4-CH7 spare, tied to GND")
 C(s, "100nF", "3V3", "GND")
 C(s, "100nF", "ADC2_REF", "GND")
-# ISENSE: 8.2k / 100 nF (194 Hz), BAT54S clamp to 3V3/GND (the driver amp runs from ~4.8 V AVDD), 1M pull-down
+# Draft7 (lead, 2026-12-23, second message): NO clamp diodes to 3V3 on the cable's analog lines. Every line is
+# divided so that its 4.8 V worst case (the driver amp's AVDD) lands at <= 2.4 V: below the always-on 3V3, so no
+# current ever flows into the rail, and at most a few uA into a dead one. Sized for ~10k of series R at the power
+# board (Rs): gain = Rb / (Rs + Rt + Rb).
+# ISENSE and REGEN_I: 100k / 100k + 15 nF: 52k Thevenin -> ~200 Hz (spec ~200 Hz). TEMP: 1M / 1M + 100 nF (~3 Hz).
+# REF_SENSE (port pin 24, lead 2026-12-23): the same divider and RC as REGEN_I, 0.1 % on both, so REGEN_I - REF_SENSE
+# cancels the power board's ground shift with matched gain.
 for port, side, node in (("PF", "L", "ISF_L_A"), ("PF", "R", "ISF_R_A"), ("PR", "L", "ISR_L_A"), ("PR", "R", "ISR_R_A")):
-    R(s, "1M", "%s_ISENSE_%s" % (port, side), "GND", note="Defined with no power board")
-    R(s, "8.2k", "%s_ISENSE_%s" % (port, side), node, note="Draft7 (12): RC 194 Hz with 100 nF; limits clamp current")
-    C(s, "100nF", node, "GND")
-    CLAMP(s, node, note="Draft7 (lead): ISENSE can reach ~4.8 V in a fault: <= 0.15 mA into 3V3 through 8.2k")
-# TEMP and REGEN_I: 1M / 1M (4.8 V -> 2.4 V, inside the 2.5 V reference), 10 nF
-for src, node in (("PF_TEMP", "TEMP_F_A"), ("PR_TEMP", "TEMP_R_A"), ("PF_REGEN_I", "REGEN_F_A"),
-                  ("PR_REGEN_I", "REGEN_R_A")):
-    R(s, "1M 1%", src, node, note="Draft7 (12): /2 (scale TO MATCH the power board); a 4.8 V fault reads 2.4 V")
-    R(s, "1M 1%", node, "GND")
-    C(s, "10nF", node, "GND")
+    R(s, "100k 1%", "%s_ISENSE_%s" % (port, side), node,
+      note="Draft7 (12, lead): /2.1 with the power board's 10k: 4.8 V -> 2.29 V. Also the no-board pull-down path")
+    R(s, "100k 1%", node, "GND")
+    C(s, "15nF C0G", node, "GND", note="~200 Hz with 52k. 25 pF ADC sample cap: 0.17 % kick: read twice")
+for src, node, rv, cv in (("PF_TEMP", "TEMP_F_A", "1M 1%", "100nF"), ("PR_TEMP", "TEMP_R_A", "1M 1%", "100nF"),
+                          ("PF_REGEN_I", "REGEN_F_A", "100k 0.1%", "15nF C0G"),
+                          ("PF_REF_SENSE", "REFS_F_A", "100k 0.1%", "15nF C0G"),
+                          ("PR_REGEN_I", "REGEN_R_A", "100k 0.1%", "15nF C0G"),
+                          ("PR_REF_SENSE", "REFS_R_A", "100k 0.1%", "15nF C0G")):
+    R(s, rv, src, node, note="Draft7 (12, lead): /2 (scale TO MATCH the power board); a 4.8 V fault reads <= 2.4 V")
+    R(s, rv, node, "GND")
+    C(s, cv, node, "GND")
 # charger third pin (CHG_INH_RAW, up to ~29 V): 10M / 820k (29.4 V -> 2.23 V), 0.3 uA parked
 R(s, "10M 1%", "CHG_INH_RAW", "CHG3_A", role="R_CHG3_TOP",
   note="Draft7 (12): charger pin 3 analog read. 0.3 uA from 3V3 parked (through R802 + R801)")
@@ -1315,7 +1324,7 @@ s = "p18"
 DRIVE_PORT = {1: "PWM_L", 2: "GND", 3: "PWM_R", 4: "GND", 5: "DIR_L", 6: "DIR_R", 7: "DRV_SLEEP_EN", 8: "GND",
               9: "VREF_L", 10: "VREF_R", 11: "GND", 12: "ISENSE_L", 13: "ISENSE_R", 14: "GND", 15: "TEMP",
               16: "REGEN_I", 17: "GND", 18: "NFAULT_N", 19: "SHORT_N", 20: "REGEN_N", 21: "GND", 22: "MDDS_TX",
-              23: "BOARD_PRESENT_N", 24: "GND"}
+              23: "BOARD_PRESENT_N", 24: "REF_SENSE"}   # pin 24: REF_SENSE (lead + Firmware, 2026-12-23; was GND)
 CONN(s, 3, ["ONB_N", "GND", "MDD_N"], PH % "1x03", role="J_MODE",
      note="Draft7 (8): 1-2 = 'On-board', 2-3 = 'MDDS30', none = both dead. CHANGE ONLY WITH POWER OFF")
 R(s, "10k", "ONB_N", "3V3_PERIPH", note="Draft7 (8): pulled up from 3V3_PERIPH: nothing parked")
@@ -1473,8 +1482,10 @@ NOTES = {
             "  the module's own 3.3 V (Ioff), so a powered board can't back-feed an unpowered module.",
             "H7 NRST: open-drain only (Q_NRST from U_EXP3 P1), never driven high. BOOT0 from U_EXP3 P2.",
             "GPIO14 IS SHARED: ONB_N sense in mode A, SPI CS in mode B (then the M4 reads the jumper via LNK_MODE_B): Firmware."],
-    "p16": ["ASSUMED A1: two power boards (front, rear). ISENSE, TEMP and REGEN_I clamp or divide to <= 3V3 (the driver amp runs from ~4.8 V).",
-            "REGEN_I: mid-scale = 0 A; the power board's regen flag trips at ~146 A per board. Scale TO MATCH the power board's output.",
+    "p16": ["ASSUMED A1: two power boards (front, rear). ISENSE, TEMP, REGEN_I and REF_SENSE are DIVIDED to <= 2.4 V (4.8 V worst case): NO clamp",
+            "  diodes to 3V3, so a power board's live bus (robot pushed while parked) can't push current into this board's 3V3.",
+            "ADCs on always-on 3V3. Inputs sized for ~10k series R at the power board: ISENSE/REGEN_I 100k/100k + 15 nF (~200 Hz), TEMP 1M/1M + 100 nF.",
+            "REGEN_I: mid-scale = 0 A; read it as REGEN_I - REF_SENSE (U1603 pairs CH0/1 front, CH2/3 rear). Regen flag ~146 A per board.",
             "ADS7828: reference internal 2.5 V (firmware). Last command PD1-0 = 00 (full power-down between conversions).",
             "DAC7574 powers up and resets to zero scale; VREF 0-1.65 V. VREF is held at 0 V while the bus is low (Q_VREF_x)."],
     "p17": ["DRV_SLEEP_EN = [hold of (K_BUF AND MB_SEL AND ESTOP_OK)] AND DRIVE_EN AND jumper 'On-board' AND NOT LOW_BUS AND NOT SHORT_TRIP.",
@@ -1487,9 +1498,13 @@ NOTES = {
             "  (43045-2412 there). The power board uses the same table, so the cable is pin-for-pin and can't swap.",
             "Every output: own gate per port, 100R series, low whenever the bus is low (DIR, DRV_SLEEP_EN) or the chain is off (PWM);",
             "  VREF is clamped to 0 V by Q_VREF_x. Open-drain flags pulled up to 3V3_PERIPH only (nothing pulls up while parked).",
-            "GROUND: ~10 % of the bus current can return through each cable's 8 GND pins unless both boards meet at one point.",
+            "GROUND: ~10 % of the bus current can return through each cable's 7 GND pins unless both boards meet at one point.",
             "  STAR POINT at the pack-negative bus bar: this board's PACK- and both power boards' BUS- on one bolt (lead's pick).",
-            "Mode jumper J_MODE: 1-2 On-board, 2-3 MDDS30, none = both dead. CHANGE ONLY WITH POWER OFF."],
+            "Mode jumper J_MODE: 1-2 On-board, 2-3 MDDS30, none = both dead. CHANGE ONLY WITH POWER OFF.",
+            "PIN 24 = REF_SENSE (was GND; lead + Firmware 2026-12-23): the power board's INA240 mid-rail ref through ~10k. 7 GND pins.",
+            "FIRMWARE CROSS-CHECKS (with Firmware), both LATCHED faults: (1) loose BUS-: a board's wheel currents (ISENSE) over ~20 A",
+            "  while its bus current (REGEN_I - REF_SENSE) reads far less, held ~200 ms; (2) dead or sagging power-board rail: TEMP",
+            "  outside the NTC's range, or REGEN_I at rest far from mid-scale. REF_SENSE vs this board's GND shows the ground shift."],
     "p19": ["ASSUMED A9: the Owner's 2.5 in SPI TFT. GPIO2 must be low or floating at boot (100k pull-down); GPIO15 high at boot is normal.",
             "J_ESPPROG (DNP): program only (EN, IO0, UART0). No ESP32 JTAG. Pinout TO VERIFY against Espressif's ESP-Prog guide."],
 }

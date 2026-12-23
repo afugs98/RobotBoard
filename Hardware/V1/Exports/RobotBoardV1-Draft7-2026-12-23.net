@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/private/tmp/claude-501/s/859286711241/scratchpad/RobotBoardV1Draft/Hardware/V1/RobotBoardV1.kicad_sch")
-		(date "2026-12-23T13:17:17")
+		(date "2026-12-23T13:27:05")
 		(tool "Eeschema 10.0.6")
 		(sheet
 			(number "1")
@@ -2617,7 +2617,7 @@
 				(field
 					(name "LCSC") "unknown")
 				(field
-					(name "Notes") "FB divider sized for idle (VFB = 1.0 V TO VERIFY)")
+					(name "Notes") "FB divider sized for idle. Draft7: VFB 1.000 V +-1.5 % confirmed (TI SNVSBF0C), adjustable only: 3.31 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -2638,7 +2638,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "FB divider sized for idle (VFB = 1.0 V TO VERIFY)")
+				(value "FB divider sized for idle. Draft7: VFB 1.000 V +-1.5 % confirmed (TI SNVSBF0C), adjustable only: 3.31 V")
 			)
 			(property
 				(name "Sheetname")
@@ -36981,11 +36981,13 @@
 		)
 		(comp
 			(ref "C1606")
-			(value "100nF")
+			(value "15nF C0G")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
+				(field
+					(name "Notes") "~200 Hz with 52k. 25 pF ADC sample cap: 0.17 % kick: read twice")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -37003,6 +37005,10 @@
 			(property
 				(name "LCSC")
 				(value "unknown")
+			)
+			(property
+				(name "Notes")
+				(value "~200 Hz with 52k. 25 pF ADC sample cap: 0.17 % kick: read twice")
 			)
 			(property
 				(name "Sheetname")
@@ -37041,11 +37047,13 @@
 		)
 		(comp
 			(ref "C1607")
-			(value "100nF")
+			(value "15nF C0G")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
+				(field
+					(name "Notes") "~200 Hz with 52k. 25 pF ADC sample cap: 0.17 % kick: read twice")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -37063,6 +37071,10 @@
 			(property
 				(name "LCSC")
 				(value "unknown")
+			)
+			(property
+				(name "Notes")
+				(value "~200 Hz with 52k. 25 pF ADC sample cap: 0.17 % kick: read twice")
 			)
 			(property
 				(name "Sheetname")
@@ -37101,11 +37113,13 @@
 		)
 		(comp
 			(ref "C1608")
-			(value "100nF")
+			(value "15nF C0G")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
+				(field
+					(name "Notes") "~200 Hz with 52k. 25 pF ADC sample cap: 0.17 % kick: read twice")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -37123,6 +37137,10 @@
 			(property
 				(name "LCSC")
 				(value "unknown")
+			)
+			(property
+				(name "Notes")
+				(value "~200 Hz with 52k. 25 pF ADC sample cap: 0.17 % kick: read twice")
 			)
 			(property
 				(name "Sheetname")
@@ -37161,11 +37179,13 @@
 		)
 		(comp
 			(ref "C1609")
-			(value "100nF")
+			(value "15nF C0G")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
+				(field
+					(name "Notes") "~200 Hz with 52k. 25 pF ADC sample cap: 0.17 % kick: read twice")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -37183,6 +37203,10 @@
 			(property
 				(name "LCSC")
 				(value "unknown")
+			)
+			(property
+				(name "Notes")
+				(value "~200 Hz with 52k. 25 pF ADC sample cap: 0.17 % kick: read twice")
 			)
 			(property
 				(name "Sheetname")
@@ -37221,7 +37245,7 @@
 		)
 		(comp
 			(ref "C1610")
-			(value "10nF")
+			(value "100nF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -37281,7 +37305,7 @@
 		)
 		(comp
 			(ref "C1611")
-			(value "10nF")
+			(value "100nF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -37341,7 +37365,7 @@
 		)
 		(comp
 			(ref "C1612")
-			(value "10nF")
+			(value "15nF C0G")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -37401,7 +37425,7 @@
 		)
 		(comp
 			(ref "C1613")
-			(value "10nF")
+			(value "15nF C0G")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -37461,7 +37485,7 @@
 		)
 		(comp
 			(ref "C1614")
-			(value "100nF")
+			(value "15nF C0G")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -37521,7 +37545,7 @@
 		)
 		(comp
 			(ref "C1615")
-			(value "100nF")
+			(value "15nF C0G")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -37581,7 +37605,7 @@
 		)
 		(comp
 			(ref "C1616")
-			(value "1uF")
+			(value "100nF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -37701,7 +37725,7 @@
 		)
 		(comp
 			(ref "C1618")
-			(value "100nF")
+			(value "1uF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -37760,16 +37784,14 @@
 			)
 		)
 		(comp
-			(ref "D1601")
-			(value "BAT54S")
-			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(ref "C1619")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
 				(field
-					(name "Notes") "Draft7 (lead): ISENSE can reach ~4.8 V in a fault: <= 0.15 mA into 3V3 through 8.2k")
-				(field
-					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -37778,17 +37800,13 @@
 				)
 			)
 			(libsource
-				(lib "Diode")
-				(part "BAT54S")
-				(description "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323")
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
 			)
 			(property
 				(name "LCSC")
 				(value "unknown")
-			)
-			(property
-				(name "Notes")
-				(value "Draft7 (lead): ISENSE can reach ~4.8 V in a fault: <= 0.15 mA into 3V3 through 8.2k")
 			)
 			(property
 				(name "Sheetname")
@@ -37800,26 +37818,23 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "schottky diode")
+				(value "cap capacitor")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOT?23*")
+				(value "C_*")
 			)
 			(sheetpath
 				(names "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48/0x49, DAC7574 0x4C/")
 				(tstamps "/966acda7-1c35-53c1-ba5f-904b031a6ed6/")
 			)
-			(tstamps "60fe1235-d350-52ec-85d0-e981ecb6d21e")
+			(tstamps "1881424b-da4a-5643-98f5-3dd360068e89")
 			(units
 				(unit
 					(name "A")
 					(pins
 						(pin
 							(num "1")
-						)
-						(pin
-							(num "3")
 						)
 						(pin
 							(num "2")
@@ -37829,16 +37844,14 @@
 			)
 		)
 		(comp
-			(ref "D1602")
-			(value "BAT54S")
-			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(ref "C1620")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
 				(field
-					(name "Notes") "Draft7 (lead): ISENSE can reach ~4.8 V in a fault: <= 0.15 mA into 3V3 through 8.2k")
-				(field
-					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -37847,17 +37860,13 @@
 				)
 			)
 			(libsource
-				(lib "Diode")
-				(part "BAT54S")
-				(description "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323")
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
 			)
 			(property
 				(name "LCSC")
 				(value "unknown")
-			)
-			(property
-				(name "Notes")
-				(value "Draft7 (lead): ISENSE can reach ~4.8 V in a fault: <= 0.15 mA into 3V3 through 8.2k")
 			)
 			(property
 				(name "Sheetname")
@@ -37869,164 +37878,23 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "schottky diode")
+				(value "cap capacitor")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SOT?23*")
+				(value "C_*")
 			)
 			(sheetpath
 				(names "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48/0x49, DAC7574 0x4C/")
 				(tstamps "/966acda7-1c35-53c1-ba5f-904b031a6ed6/")
 			)
-			(tstamps "4af0b22f-42f9-5963-8a38-ca3156865c29")
+			(tstamps "00d6e2cd-d720-59bc-a1b8-3599e155a8da")
 			(units
 				(unit
 					(name "A")
 					(pins
 						(pin
 							(num "1")
-						)
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "D1603")
-			(value "BAT54S")
-			(footprint "Package_TO_SOT_SMD:SOT-23")
-			(fields
-				(field
-					(name "LCSC") "unknown")
-				(field
-					(name "Notes") "Draft7 (lead): ISENSE can reach ~4.8 V in a fault: <= 0.15 mA into 3V3 through 8.2k")
-				(field
-					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Diode")
-				(part "BAT54S")
-				(description "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323")
-			)
-			(property
-				(name "LCSC")
-				(value "unknown")
-			)
-			(property
-				(name "Notes")
-				(value "Draft7 (lead): ISENSE can reach ~4.8 V in a fault: <= 0.15 mA into 3V3 through 8.2k")
-			)
-			(property
-				(name "Sheetname")
-				(value "16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48/0x49, DAC7574 0x4C")
-			)
-			(property
-				(name "Sheetfile")
-				(value "SafetyBus.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "schottky diode")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "SOT?23*")
-			)
-			(sheetpath
-				(names "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48/0x49, DAC7574 0x4C/")
-				(tstamps "/966acda7-1c35-53c1-ba5f-904b031a6ed6/")
-			)
-			(tstamps "122c13c3-ece9-5dcd-8a57-a69d26129310")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "3")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "D1604")
-			(value "BAT54S")
-			(footprint "Package_TO_SOT_SMD:SOT-23")
-			(fields
-				(field
-					(name "LCSC") "unknown")
-				(field
-					(name "Notes") "Draft7 (lead): ISENSE can reach ~4.8 V in a fault: <= 0.15 mA into 3V3 through 8.2k")
-				(field
-					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Diode")
-				(part "BAT54S")
-				(description "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323")
-			)
-			(property
-				(name "LCSC")
-				(value "unknown")
-			)
-			(property
-				(name "Notes")
-				(value "Draft7 (lead): ISENSE can reach ~4.8 V in a fault: <= 0.15 mA into 3V3 through 8.2k")
-			)
-			(property
-				(name "Sheetname")
-				(value "16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48/0x49, DAC7574 0x4C")
-			)
-			(property
-				(name "Sheetfile")
-				(value "SafetyBus.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "schottky diode")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "SOT?23*")
-			)
-			(sheetpath
-				(names "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48/0x49, DAC7574 0x4C/")
-				(tstamps "/966acda7-1c35-53c1-ba5f-904b031a6ed6/")
-			)
-			(tstamps "db7d3a2d-2550-543c-ab7f-6c68bc10ab11")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "3")
 						)
 						(pin
 							(num "2")
@@ -38651,13 +38519,13 @@
 		)
 		(comp
 			(ref "R1606")
-			(value "1M")
+			(value "100k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
 				(field
-					(name "Notes") "Defined with no power board")
+					(name "Notes") "Draft7 (12, lead): /2.1 with the power board's 10k: 4.8 V -> 2.29 V. Also the no-board pull-down path")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38678,7 +38546,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Defined with no power board")
+				(value "Draft7 (12, lead): /2.1 with the power board's 10k: 4.8 V -> 2.29 V. Also the no-board pull-down path")
 			)
 			(property
 				(name "Sheetname")
@@ -38717,13 +38585,11 @@
 		)
 		(comp
 			(ref "R1607")
-			(value "8.2k")
+			(value "100k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
-				(field
-					(name "Notes") "Draft7 (12): RC 194 Hz with 100 nF; limits clamp current")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38741,10 +38607,6 @@
 			(property
 				(name "LCSC")
 				(value "unknown")
-			)
-			(property
-				(name "Notes")
-				(value "Draft7 (12): RC 194 Hz with 100 nF; limits clamp current")
 			)
 			(property
 				(name "Sheetname")
@@ -38783,13 +38645,13 @@
 		)
 		(comp
 			(ref "R1608")
-			(value "1M")
+			(value "100k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
 				(field
-					(name "Notes") "Defined with no power board")
+					(name "Notes") "Draft7 (12, lead): /2.1 with the power board's 10k: 4.8 V -> 2.29 V. Also the no-board pull-down path")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38810,7 +38672,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Defined with no power board")
+				(value "Draft7 (12, lead): /2.1 with the power board's 10k: 4.8 V -> 2.29 V. Also the no-board pull-down path")
 			)
 			(property
 				(name "Sheetname")
@@ -38849,13 +38711,11 @@
 		)
 		(comp
 			(ref "R1609")
-			(value "8.2k")
+			(value "100k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
-				(field
-					(name "Notes") "Draft7 (12): RC 194 Hz with 100 nF; limits clamp current")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38873,10 +38733,6 @@
 			(property
 				(name "LCSC")
 				(value "unknown")
-			)
-			(property
-				(name "Notes")
-				(value "Draft7 (12): RC 194 Hz with 100 nF; limits clamp current")
 			)
 			(property
 				(name "Sheetname")
@@ -38915,13 +38771,13 @@
 		)
 		(comp
 			(ref "R1610")
-			(value "1M")
+			(value "100k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
 				(field
-					(name "Notes") "Defined with no power board")
+					(name "Notes") "Draft7 (12, lead): /2.1 with the power board's 10k: 4.8 V -> 2.29 V. Also the no-board pull-down path")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38942,7 +38798,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Defined with no power board")
+				(value "Draft7 (12, lead): /2.1 with the power board's 10k: 4.8 V -> 2.29 V. Also the no-board pull-down path")
 			)
 			(property
 				(name "Sheetname")
@@ -38981,13 +38837,11 @@
 		)
 		(comp
 			(ref "R1611")
-			(value "8.2k")
+			(value "100k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
-				(field
-					(name "Notes") "Draft7 (12): RC 194 Hz with 100 nF; limits clamp current")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39005,10 +38859,6 @@
 			(property
 				(name "LCSC")
 				(value "unknown")
-			)
-			(property
-				(name "Notes")
-				(value "Draft7 (12): RC 194 Hz with 100 nF; limits clamp current")
 			)
 			(property
 				(name "Sheetname")
@@ -39047,13 +38897,13 @@
 		)
 		(comp
 			(ref "R1612")
-			(value "1M")
+			(value "100k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
 				(field
-					(name "Notes") "Defined with no power board")
+					(name "Notes") "Draft7 (12, lead): /2.1 with the power board's 10k: 4.8 V -> 2.29 V. Also the no-board pull-down path")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39074,7 +38924,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Defined with no power board")
+				(value "Draft7 (12, lead): /2.1 with the power board's 10k: 4.8 V -> 2.29 V. Also the no-board pull-down path")
 			)
 			(property
 				(name "Sheetname")
@@ -39113,13 +38963,11 @@
 		)
 		(comp
 			(ref "R1613")
-			(value "8.2k")
+			(value "100k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
-				(field
-					(name "Notes") "Draft7 (12): RC 194 Hz with 100 nF; limits clamp current")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39137,10 +38985,6 @@
 			(property
 				(name "LCSC")
 				(value "unknown")
-			)
-			(property
-				(name "Notes")
-				(value "Draft7 (12): RC 194 Hz with 100 nF; limits clamp current")
 			)
 			(property
 				(name "Sheetname")
@@ -39185,7 +39029,7 @@
 				(field
 					(name "LCSC") "unknown")
 				(field
-					(name "Notes") "Draft7 (12): /2 (scale TO MATCH the power board); a 4.8 V fault reads 2.4 V")
+					(name "Notes") "Draft7 (12, lead): /2 (scale TO MATCH the power board); a 4.8 V fault reads <= 2.4 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39206,7 +39050,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Draft7 (12): /2 (scale TO MATCH the power board); a 4.8 V fault reads 2.4 V")
+				(value "Draft7 (12, lead): /2 (scale TO MATCH the power board); a 4.8 V fault reads <= 2.4 V")
 			)
 			(property
 				(name "Sheetname")
@@ -39311,7 +39155,7 @@
 				(field
 					(name "LCSC") "unknown")
 				(field
-					(name "Notes") "Draft7 (12): /2 (scale TO MATCH the power board); a 4.8 V fault reads 2.4 V")
+					(name "Notes") "Draft7 (12, lead): /2 (scale TO MATCH the power board); a 4.8 V fault reads <= 2.4 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39332,7 +39176,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Draft7 (12): /2 (scale TO MATCH the power board); a 4.8 V fault reads 2.4 V")
+				(value "Draft7 (12, lead): /2 (scale TO MATCH the power board); a 4.8 V fault reads <= 2.4 V")
 			)
 			(property
 				(name "Sheetname")
@@ -39431,13 +39275,13 @@
 		)
 		(comp
 			(ref "R1618")
-			(value "1M 1%")
+			(value "100k 0.1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
 				(field
-					(name "Notes") "Draft7 (12): /2 (scale TO MATCH the power board); a 4.8 V fault reads 2.4 V")
+					(name "Notes") "Draft7 (12, lead): /2 (scale TO MATCH the power board); a 4.8 V fault reads <= 2.4 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39458,7 +39302,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Draft7 (12): /2 (scale TO MATCH the power board); a 4.8 V fault reads 2.4 V")
+				(value "Draft7 (12, lead): /2 (scale TO MATCH the power board); a 4.8 V fault reads <= 2.4 V")
 			)
 			(property
 				(name "Sheetname")
@@ -39497,7 +39341,7 @@
 		)
 		(comp
 			(ref "R1619")
-			(value "1M 1%")
+			(value "100k 0.1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
@@ -39557,13 +39401,13 @@
 		)
 		(comp
 			(ref "R1620")
-			(value "1M 1%")
+			(value "100k 0.1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
 				(field
-					(name "Notes") "Draft7 (12): /2 (scale TO MATCH the power board); a 4.8 V fault reads 2.4 V")
+					(name "Notes") "Draft7 (12, lead): /2 (scale TO MATCH the power board); a 4.8 V fault reads <= 2.4 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39584,7 +39428,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Draft7 (12): /2 (scale TO MATCH the power board); a 4.8 V fault reads 2.4 V")
+				(value "Draft7 (12, lead): /2 (scale TO MATCH the power board); a 4.8 V fault reads <= 2.4 V")
 			)
 			(property
 				(name "Sheetname")
@@ -39623,7 +39467,7 @@
 		)
 		(comp
 			(ref "R1621")
-			(value "1M 1%")
+			(value "100k 0.1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
@@ -39683,15 +39527,13 @@
 		)
 		(comp
 			(ref "R1622")
-			(value "10M 1%")
+			(value "100k 0.1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "Role") "R_CHG3_TOP")
-				(field
 					(name "LCSC") "unknown")
 				(field
-					(name "Notes") "Draft7 (12): charger pin 3 analog read. 0.3 uA from 3V3 parked (through R802 + R801)")
+					(name "Notes") "Draft7 (12, lead): /2 (scale TO MATCH the power board); a 4.8 V fault reads <= 2.4 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39707,16 +39549,12 @@
 				(description "Resistor")
 			)
 			(property
-				(name "Role")
-				(value "R_CHG3_TOP")
-			)
-			(property
 				(name "LCSC")
 				(value "unknown")
 			)
 			(property
 				(name "Notes")
-				(value "Draft7 (12): charger pin 3 analog read. 0.3 uA from 3V3 parked (through R802 + R801)")
+				(value "Draft7 (12, lead): /2 (scale TO MATCH the power board); a 4.8 V fault reads <= 2.4 V")
 			)
 			(property
 				(name "Sheetname")
@@ -39755,11 +39593,9 @@
 		)
 		(comp
 			(ref "R1623")
-			(value "820k 1%")
+			(value "100k 0.1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
-				(field
-					(name "Role") "R_CHG3_BOT")
 				(field
 					(name "LCSC") "unknown")
 				(field
@@ -39775,10 +39611,6 @@
 				(lib "Device")
 				(part "R")
 				(description "Resistor")
-			)
-			(property
-				(name "Role")
-				(value "R_CHG3_BOT")
 			)
 			(property
 				(name "LCSC")
@@ -39821,11 +39653,13 @@
 		)
 		(comp
 			(ref "R1624")
-			(value "10k")
+			(value "100k 0.1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
+				(field
+					(name "Notes") "Draft7 (12, lead): /2 (scale TO MATCH the power board); a 4.8 V fault reads <= 2.4 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39843,6 +39677,10 @@
 			(property
 				(name "LCSC")
 				(value "unknown")
+			)
+			(property
+				(name "Notes")
+				(value "Draft7 (12, lead): /2 (scale TO MATCH the power board); a 4.8 V fault reads <= 2.4 V")
 			)
 			(property
 				(name "Sheetname")
@@ -39881,7 +39719,7 @@
 		)
 		(comp
 			(ref "R1625")
-			(value "10k")
+			(value "100k 0.1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
@@ -39941,13 +39779,15 @@
 		)
 		(comp
 			(ref "R1626")
-			(value "10k 1%")
+			(value "10M 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
+					(name "Role") "R_CHG3_TOP")
+				(field
 					(name "LCSC") "unknown")
 				(field
-					(name "Notes") "Draft7 (13): /2 and series R: VREF 0-1.65 V")
+					(name "Notes") "Draft7 (12): charger pin 3 analog read. 0.3 uA from 3V3 parked (through R802 + R801)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39963,12 +39803,16 @@
 				(description "Resistor")
 			)
 			(property
+				(name "Role")
+				(value "R_CHG3_TOP")
+			)
+			(property
 				(name "LCSC")
 				(value "unknown")
 			)
 			(property
 				(name "Notes")
-				(value "Draft7 (13): /2 and series R: VREF 0-1.65 V")
+				(value "Draft7 (12): charger pin 3 analog read. 0.3 uA from 3V3 parked (through R802 + R801)")
 			)
 			(property
 				(name "Sheetname")
@@ -40007,13 +39851,13 @@
 		)
 		(comp
 			(ref "R1627")
-			(value "10k 1%")
+			(value "820k 1%")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "Role") "R_CHG3_BOT")
 				(field
-					(name "Notes") "pull-down: VREF 0 V with the DAC unpowered")
+					(name "LCSC") "unknown")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -40029,12 +39873,12 @@
 				(description "Resistor")
 			)
 			(property
-				(name "LCSC")
-				(value "unknown")
+				(name "Role")
+				(value "R_CHG3_BOT")
 			)
 			(property
-				(name "Notes")
-				(value "pull-down: VREF 0 V with the DAC unpowered")
+				(name "LCSC")
+				(value "unknown")
 			)
 			(property
 				(name "Sheetname")
@@ -40073,13 +39917,11 @@
 		)
 		(comp
 			(ref "R1628")
-			(value "10k 1%")
+			(value "10k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
-				(field
-					(name "Notes") "Draft7 (13): /2 and series R: VREF 0-1.65 V")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -40097,10 +39939,6 @@
 			(property
 				(name "LCSC")
 				(value "unknown")
-			)
-			(property
-				(name "Notes")
-				(value "Draft7 (13): /2 and series R: VREF 0-1.65 V")
 			)
 			(property
 				(name "Sheetname")
@@ -40139,13 +39977,11 @@
 		)
 		(comp
 			(ref "R1629")
-			(value "10k 1%")
+			(value "10k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
 					(name "LCSC") "unknown")
-				(field
-					(name "Notes") "pull-down: VREF 0 V with the DAC unpowered")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -40163,10 +39999,6 @@
 			(property
 				(name "LCSC")
 				(value "unknown")
-			)
-			(property
-				(name "Notes")
-				(value "pull-down: VREF 0 V with the DAC unpowered")
 			)
 			(property
 				(name "Sheetname")
@@ -40469,6 +40301,270 @@
 		)
 		(comp
 			(ref "R1634")
+			(value "10k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "unknown")
+				(field
+					(name "Notes") "Draft7 (13): /2 and series R: VREF 0-1.65 V")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "unknown")
+			)
+			(property
+				(name "Notes")
+				(value "Draft7 (13): /2 and series R: VREF 0-1.65 V")
+			)
+			(property
+				(name "Sheetname")
+				(value "16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48/0x49, DAC7574 0x4C")
+			)
+			(property
+				(name "Sheetfile")
+				(value "SafetyBus.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48/0x49, DAC7574 0x4C/")
+				(tstamps "/966acda7-1c35-53c1-ba5f-904b031a6ed6/")
+			)
+			(tstamps "917ee03e-03c0-5011-bc82-2ad56e9b84cf")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R1635")
+			(value "10k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "unknown")
+				(field
+					(name "Notes") "pull-down: VREF 0 V with the DAC unpowered")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "unknown")
+			)
+			(property
+				(name "Notes")
+				(value "pull-down: VREF 0 V with the DAC unpowered")
+			)
+			(property
+				(name "Sheetname")
+				(value "16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48/0x49, DAC7574 0x4C")
+			)
+			(property
+				(name "Sheetfile")
+				(value "SafetyBus.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48/0x49, DAC7574 0x4C/")
+				(tstamps "/966acda7-1c35-53c1-ba5f-904b031a6ed6/")
+			)
+			(tstamps "09d07b63-9f85-5fc7-b391-90ea283d06cc")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R1636")
+			(value "10k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "unknown")
+				(field
+					(name "Notes") "Draft7 (13): /2 and series R: VREF 0-1.65 V")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "unknown")
+			)
+			(property
+				(name "Notes")
+				(value "Draft7 (13): /2 and series R: VREF 0-1.65 V")
+			)
+			(property
+				(name "Sheetname")
+				(value "16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48/0x49, DAC7574 0x4C")
+			)
+			(property
+				(name "Sheetfile")
+				(value "SafetyBus.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48/0x49, DAC7574 0x4C/")
+				(tstamps "/966acda7-1c35-53c1-ba5f-904b031a6ed6/")
+			)
+			(tstamps "e19b4e7d-9a54-5923-a5f9-a53bd1de120f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R1637")
+			(value "10k 1%")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "LCSC") "unknown")
+				(field
+					(name "Notes") "pull-down: VREF 0 V with the DAC unpowered")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "unknown")
+			)
+			(property
+				(name "Notes")
+				(value "pull-down: VREF 0 V with the DAC unpowered")
+			)
+			(property
+				(name "Sheetname")
+				(value "16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48/0x49, DAC7574 0x4C")
+			)
+			(property
+				(name "Sheetfile")
+				(value "SafetyBus.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48/0x49, DAC7574 0x4C/")
+				(tstamps "/966acda7-1c35-53c1-ba5f-904b031a6ed6/")
+			)
+			(tstamps "f93ce15f-5761-5448-a6d6-0b115360dccf")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R1638")
 			(value "100k")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
@@ -40518,7 +40614,7 @@
 				(names "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48/0x49, DAC7574 0x4C/")
 				(tstamps "/966acda7-1c35-53c1-ba5f-904b031a6ed6/")
 			)
-			(tstamps "917ee03e-03c0-5011-bc82-2ad56e9b84cf")
+			(tstamps "38cbccf7-232d-51a6-9da4-c8531bd6057b")
 			(units
 				(unit
 					(name "A")
@@ -40681,7 +40777,7 @@
 				(field
 					(name "LCSC") "C701649 (LCSC 2395 in stock, 2026-12-23)")
 				(field
-					(name "Notes") "Draft7 (12): 0x48. Always-on 3V3 (inputs never exceed VDD+0.2 V). Full power-down 0.4 uA typ, 3 uA max (TI SBAS181C): firmware ends with PD1-0 = 00")
+					(name "Notes") "Draft7 (12): 0x48: CH0-3 ISENSE FL/FR/RL/RR, CH4/5 TEMP F/R, CH6 charger pin 3, CH7 spare. Always-on 3V3 (inputs never exceed VDD+0.2 V). Full power-down 0.4 uA typ, 3 uA max (TI SBAS181C): firmware ends with PD1-0 = 00")
 				(field
 					(name "Footprint") "Package_SO:TSSOP-16_4.4x5mm_P0.65mm")
 				(field
@@ -40706,7 +40802,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Draft7 (12): 0x48. Always-on 3V3 (inputs never exceed VDD+0.2 V). Full power-down 0.4 uA typ, 3 uA max (TI SBAS181C): firmware ends with PD1-0 = 00")
+				(value "Draft7 (12): 0x48: CH0-3 ISENSE FL/FR/RL/RR, CH4/5 TEMP F/R, CH6 charger pin 3, CH7 spare. Always-on 3V3 (inputs never exceed VDD+0.2 V). Full power-down 0.4 uA typ, 3 uA max (TI SBAS181C): firmware ends with PD1-0 = 00")
 			)
 			(property
 				(name "Sheetname")
@@ -40795,7 +40891,7 @@
 				(field
 					(name "LCSC") "C701649 (LCSC 2395 in stock, 2026-12-23)")
 				(field
-					(name "Notes") "Draft7 (12): 0x49 (A0 high): REGEN_I rear on CH0; CH1-CH7 spare, tied to GND")
+					(name "Notes") "Draft7 (12, lead): 0x49 (A0 high). Differential pairs CH0/CH1 = REGEN_I / REF_SENSE front, CH2/CH3 = rear (read either polarity: the ADS7828 is unipolar per pair), or each single-ended. CH4-CH7 spare, tied to GND")
 				(field
 					(name "Footprint") "Package_SO:TSSOP-16_4.4x5mm_P0.65mm")
 				(field
@@ -40820,7 +40916,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Draft7 (12): 0x49 (A0 high): REGEN_I rear on CH0; CH1-CH7 spare, tied to GND")
+				(value "Draft7 (12, lead): 0x49 (A0 high). Differential pairs CH0/CH1 = REGEN_I / REF_SENSE front, CH2/CH3 = rear (read either polarity: the ADS7828 is unipolar per pair), or each single-ended. CH4-CH7 spare, tied to GND")
 			)
 			(property
 				(name "Sheetname")
@@ -48406,7 +48502,7 @@
 				(names "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/")
 				(tstamps "/2dea140a-a9ae-5283-a9aa-1086de70897f/")
 			)
-			(tstamps "f5918b93-bd04-5615-9918-6c4c955ea076" "85126452-bc57-54f7-8a08-860b64301267"
+			(tstamps "85126452-bc57-54f7-8a08-860b64301267" "f5918b93-bd04-5615-9918-6c4c955ea076"
 				"18e05883-1fa2-554d-a5ed-5384235aee68"
 			)
 			(units
@@ -48589,7 +48685,7 @@
 				(names "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/")
 				(tstamps "/2dea140a-a9ae-5283-a9aa-1086de70897f/")
 			)
-			(tstamps "be9783c4-ee5f-5a64-b60d-bbff2f2ddba7" "b514214f-162b-506f-84b3-e173b7402b37"
+			(tstamps "b514214f-162b-506f-84b3-e173b7402b37" "be9783c4-ee5f-5a64-b60d-bbff2f2ddba7"
 				"04d1dce1-f44c-5dab-b829-0396d0819087"
 			)
 			(units
@@ -59034,7 +59130,7 @@
 				(pintype "input")
 			)
 			(node
-				(ref "R1634")
+				(ref "R1638")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -59049,17 +59145,17 @@
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48{slash}0x49, DAC7574 0x4C/CHG3_A")
 			(class "Default")
 			(node
-				(ref "C1614")
+				(ref "C1616")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
-				(ref "R1622")
+				(ref "R1626")
 				(pin "2")
 				(pintype "passive")
 			)
 			(node
-				(ref "R1623")
+				(ref "R1627")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -59075,7 +59171,7 @@
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48{slash}0x49, DAC7574 0x4C/DAC_FL")
 			(class "Default")
 			(node
-				(ref "R1626")
+				(ref "R1630")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -59091,7 +59187,7 @@
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48{slash}0x49, DAC7574 0x4C/DAC_FR")
 			(class "Default")
 			(node
-				(ref "R1628")
+				(ref "R1632")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -59107,7 +59203,7 @@
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48{slash}0x49, DAC7574 0x4C/DAC_RL")
 			(class "Default")
 			(node
-				(ref "R1630")
+				(ref "R1634")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -59123,7 +59219,7 @@
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48{slash}0x49, DAC7574 0x4C/DAC_RR")
 			(class "Default")
 			(node
-				(ref "R1632")
+				(ref "R1636")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -59139,7 +59235,7 @@
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48{slash}0x49, DAC7574 0x4C/DAC_SCL")
 			(class "Default")
 			(node
-				(ref "R1625")
+				(ref "R1629")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -59160,7 +59256,7 @@
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48{slash}0x49, DAC7574 0x4C/DAC_SDA")
 			(class "Default")
 			(node
-				(ref "R1624")
+				(ref "R1628")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -59186,14 +59282,13 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D1601")
-				(pin "3")
-				(pinfunction "COM_3")
+				(ref "R1606")
+				(pin "2")
 				(pintype "passive")
 			)
 			(node
 				(ref "R1607")
-				(pin "2")
+				(pin "1")
 				(pintype "passive")
 			)
 			(node
@@ -59213,14 +59308,13 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D1602")
-				(pin "3")
-				(pinfunction "COM_3")
+				(ref "R1608")
+				(pin "2")
 				(pintype "passive")
 			)
 			(node
 				(ref "R1609")
-				(pin "2")
+				(pin "1")
 				(pintype "passive")
 			)
 			(node
@@ -59240,14 +59334,13 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D1603")
-				(pin "3")
-				(pinfunction "COM_3")
+				(ref "R1610")
+				(pin "2")
 				(pintype "passive")
 			)
 			(node
 				(ref "R1611")
-				(pin "2")
+				(pin "1")
 				(pintype "passive")
 			)
 			(node
@@ -59267,14 +59360,13 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D1604")
-				(pin "3")
-				(pinfunction "COM_3")
+				(ref "R1612")
+				(pin "2")
 				(pintype "passive")
 			)
 			(node
 				(ref "R1613")
-				(pin "2")
+				(pin "1")
 				(pintype "passive")
 			)
 			(node
@@ -59286,33 +59378,7 @@
 		)
 		(net
 			(code "248")
-			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48{slash}0x49, DAC7574 0x4C/REGEN_F_A")
-			(class "Default")
-			(node
-				(ref "C1612")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "R1618")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "R1619")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U1602")
-				(pin "8")
-				(pinfunction "CH7_8")
-				(pintype "input")
-			)
-		)
-		(net
-			(code "249")
-			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48{slash}0x49, DAC7574 0x4C/REGEN_R_A")
+			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48{slash}0x49, DAC7574 0x4C/REFS_F_A")
 			(class "Default")
 			(node
 				(ref "C1613")
@@ -59331,13 +59397,91 @@
 			)
 			(node
 				(ref "U1603")
+				(pin "2")
+				(pinfunction "CH1_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "249")
+			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48{slash}0x49, DAC7574 0x4C/REFS_R_A")
+			(class "Default")
+			(node
+				(ref "C1615")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1624")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1625")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1603")
+				(pin "4")
+				(pinfunction "CH3_4")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "250")
+			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48{slash}0x49, DAC7574 0x4C/REGEN_F_A")
+			(class "Default")
+			(node
+				(ref "C1612")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1618")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1619")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1603")
 				(pin "1")
 				(pinfunction "CH0_1")
 				(pintype "input")
 			)
 		)
 		(net
-			(code "250")
+			(code "251")
+			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48{slash}0x49, DAC7574 0x4C/REGEN_R_A")
+			(class "Default")
+			(node
+				(ref "C1614")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1622")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1623")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1603")
+				(pin "3")
+				(pinfunction "CH2_3")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "252")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48{slash}0x49, DAC7574 0x4C/TEMP_F_A")
 			(class "Default")
 			(node
@@ -59363,7 +59507,7 @@
 			)
 		)
 		(net
-			(code "251")
+			(code "253")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x48{slash}0x49, DAC7574 0x4C/TEMP_R_A")
 			(class "Default")
 			(node
@@ -59389,7 +59533,7 @@
 			)
 		)
 		(net
-			(code "252")
+			(code "254")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/DSE_DLY_N")
 			(class "Default")
 			(node
@@ -59404,7 +59548,7 @@
 			)
 		)
 		(net
-			(code "253")
+			(code "255")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/DSE_RC")
 			(class "Default")
 			(node
@@ -59430,7 +59574,7 @@
 			)
 		)
 		(net
-			(code "254")
+			(code "256")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/EN_A")
 			(class "Default")
 			(node
@@ -59445,7 +59589,7 @@
 			)
 		)
 		(net
-			(code "255")
+			(code "257")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/ESOK_IN")
 			(class "Default")
 			(node
@@ -59466,7 +59610,7 @@
 			)
 		)
 		(net
-			(code "256")
+			(code "258")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/ESTOP_OK")
 			(class "Default")
 			(node
@@ -59481,7 +59625,7 @@
 			)
 		)
 		(net
-			(code "257")
+			(code "259")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/HOLD_CH")
 			(class "Default")
 			(node
@@ -59497,7 +59641,7 @@
 			)
 		)
 		(net
-			(code "258")
+			(code "260")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/HOLD_IN")
 			(class "Default")
 			(node
@@ -59512,7 +59656,7 @@
 			)
 		)
 		(net
-			(code "259")
+			(code "261")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/HOLD_RC")
 			(class "Default")
 			(node
@@ -59539,7 +59683,7 @@
 			)
 		)
 		(net
-			(code "260")
+			(code "262")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/LB_DIV")
 			(class "Default")
 			(node
@@ -59570,7 +59714,7 @@
 			)
 		)
 		(net
-			(code "261")
+			(code "263")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/MB5_DIV")
 			(class "Default")
 			(node
@@ -59596,7 +59740,7 @@
 			)
 		)
 		(net
-			(code "262")
+			(code "264")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/MB_GT5")
 			(class "Default")
 			(node
@@ -59616,7 +59760,7 @@
 			)
 		)
 		(net
-			(code "263")
+			(code "265")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/MDD")
 			(class "Default")
 			(node
@@ -59631,7 +59775,7 @@
 			)
 		)
 		(net
-			(code "264")
+			(code "266")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/NFF_S")
 			(class "Default")
 			(node
@@ -59646,7 +59790,7 @@
 			)
 		)
 		(net
-			(code "265")
+			(code "267")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/NFR_S")
 			(class "Default")
 			(node
@@ -59661,7 +59805,7 @@
 			)
 		)
 		(net
-			(code "266")
+			(code "268")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/NF_OK")
 			(class "Default")
 			(node
@@ -59676,7 +59820,7 @@
 			)
 		)
 		(net
-			(code "267")
+			(code "269")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/ONB")
 			(class "Default")
 			(node
@@ -59691,7 +59835,7 @@
 			)
 		)
 		(net
-			(code "268")
+			(code "270")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/ONB_OK")
 			(class "Default")
 			(node
@@ -59706,7 +59850,7 @@
 			)
 		)
 		(net
-			(code "269")
+			(code "271")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/SHF_S")
 			(class "Default")
 			(node
@@ -59721,7 +59865,7 @@
 			)
 		)
 		(net
-			(code "270")
+			(code "272")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/SHORT_OK")
 			(class "Default")
 			(node
@@ -59737,7 +59881,7 @@
 			)
 		)
 		(net
-			(code "271")
+			(code "273")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/SHR_S")
 			(class "Default")
 			(node
@@ -59752,7 +59896,7 @@
 			)
 		)
 		(net
-			(code "272")
+			(code "274")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/TRIP_CLR_N")
 			(class "Default")
 			(node
@@ -59768,7 +59912,7 @@
 			)
 		)
 		(net
-			(code "273")
+			(code "275")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/TRIP_SET_N")
 			(class "Default")
 			(node
@@ -59784,7 +59928,7 @@
 			)
 		)
 		(net
-			(code "274")
+			(code "276")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/VREF09")
 			(class "Default")
 			(node
@@ -59822,7 +59966,7 @@
 			)
 		)
 		(net
-			(code "275")
+			(code "277")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_DIRL_G")
 			(class "Default")
 			(node
@@ -59837,7 +59981,7 @@
 			)
 		)
 		(net
-			(code "276")
+			(code "278")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_DIRR_G")
 			(class "Default")
 			(node
@@ -59852,7 +59996,7 @@
 			)
 		)
 		(net
-			(code "277")
+			(code "279")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_DIR_L")
 			(class "Default")
 			(node
@@ -59868,7 +60012,7 @@
 			)
 		)
 		(net
-			(code "278")
+			(code "280")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_DIR_R")
 			(class "Default")
 			(node
@@ -59884,7 +60028,7 @@
 			)
 		)
 		(net
-			(code "279")
+			(code "281")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_DRV_SLEEP_EN")
 			(class "Default")
 			(node
@@ -59905,7 +60049,7 @@
 			)
 		)
 		(net
-			(code "280")
+			(code "282")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_DSE_G")
 			(class "Default")
 			(node
@@ -59920,7 +60064,7 @@
 			)
 		)
 		(net
-			(code "281")
+			(code "283")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_PWML_G")
 			(class "Default")
 			(node
@@ -59935,7 +60079,7 @@
 			)
 		)
 		(net
-			(code "282")
+			(code "284")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_PWMR_G")
 			(class "Default")
 			(node
@@ -59950,7 +60094,7 @@
 			)
 		)
 		(net
-			(code "283")
+			(code "285")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_PWM_L")
 			(class "Default")
 			(node
@@ -59966,7 +60110,7 @@
 			)
 		)
 		(net
-			(code "284")
+			(code "286")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_PWM_R")
 			(class "Default")
 			(node
@@ -59982,7 +60126,7 @@
 			)
 		)
 		(net
-			(code "285")
+			(code "287")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIRL_G")
 			(class "Default")
 			(node
@@ -59997,7 +60141,7 @@
 			)
 		)
 		(net
-			(code "286")
+			(code "288")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIRR_G")
 			(class "Default")
 			(node
@@ -60012,7 +60156,7 @@
 			)
 		)
 		(net
-			(code "287")
+			(code "289")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIR_L")
 			(class "Default")
 			(node
@@ -60028,7 +60172,7 @@
 			)
 		)
 		(net
-			(code "288")
+			(code "290")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIR_R")
 			(class "Default")
 			(node
@@ -60044,7 +60188,7 @@
 			)
 		)
 		(net
-			(code "289")
+			(code "291")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DRV_SLEEP_EN")
 			(class "Default")
 			(node
@@ -60065,7 +60209,7 @@
 			)
 		)
 		(net
-			(code "290")
+			(code "292")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DSE_G")
 			(class "Default")
 			(node
@@ -60080,7 +60224,7 @@
 			)
 		)
 		(net
-			(code "291")
+			(code "293")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_PWML_G")
 			(class "Default")
 			(node
@@ -60095,7 +60239,7 @@
 			)
 		)
 		(net
-			(code "292")
+			(code "294")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_PWMR_G")
 			(class "Default")
 			(node
@@ -60110,7 +60254,7 @@
 			)
 		)
 		(net
-			(code "293")
+			(code "295")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_PWM_L")
 			(class "Default")
 			(node
@@ -60126,7 +60270,7 @@
 			)
 		)
 		(net
-			(code "294")
+			(code "296")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_PWM_R")
 			(class "Default")
 			(node
@@ -60142,7 +60286,7 @@
 			)
 		)
 		(net
-			(code "295")
+			(code "297")
 			(name "/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/BL_PG")
 			(class "Default")
 			(node
@@ -60164,7 +60308,7 @@
 			)
 		)
 		(net
-			(code "296")
+			(code "298")
 			(name "/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_BL_OUT")
 			(class "Default")
 			(node
@@ -60181,7 +60325,7 @@
 			)
 		)
 		(net
-			(code "297")
+			(code "299")
 			(name "/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_CS")
 			(class "Default")
 			(node
@@ -60197,7 +60341,7 @@
 			)
 		)
 		(net
-			(code "298")
+			(code "300")
 			(name "/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_DC")
 			(class "Default")
 			(node
@@ -60213,7 +60357,7 @@
 			)
 		)
 		(net
-			(code "299")
+			(code "301")
 			(name "/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_MOSI")
 			(class "Default")
 			(node
@@ -60229,7 +60373,7 @@
 			)
 		)
 		(net
-			(code "300")
+			(code "302")
 			(name "/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_RST")
 			(class "Default")
 			(node
@@ -60245,7 +60389,7 @@
 			)
 		)
 		(net
-			(code "301")
+			(code "303")
 			(name "/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_SCK")
 			(class "Default")
 			(node
@@ -60261,7 +60405,7 @@
 			)
 		)
 		(net
-			(code "302")
+			(code "304")
 			(name "3V3")
 			(class "Default")
 			(node
@@ -60280,7 +60424,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "C1617")
+				(ref "C1619")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -60437,30 +60581,6 @@
 			(node
 				(ref "C903")
 				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "D1601")
-				(pin "2")
-				(pinfunction "K_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "D1602")
-				(pin "2")
-				(pinfunction "K_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "D1603")
-				(pin "2")
-				(pinfunction "K_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "D1604")
-				(pin "2")
-				(pinfunction "K_2")
 				(pintype "passive")
 			)
 			(node
@@ -60891,21 +61011,21 @@
 			)
 		)
 		(net
-			(code "303")
+			(code "305")
 			(name "3V3_PERIPH")
 			(class "Default")
 			(node
-				(ref "C1615")
-				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "C1616")
+				(ref "C1617")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
 				(ref "C1618")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C1620")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -61073,12 +61193,12 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R1624")
+				(ref "R1628")
 				(pin "2")
 				(pintype "passive")
 			)
 			(node
-				(ref "R1625")
+				(ref "R1629")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -61390,7 +61510,7 @@
 			)
 		)
 		(net
-			(code "304")
+			(code "306")
 			(name "BRAKE1_SNS")
 			(class "Default")
 			(node
@@ -61422,7 +61542,7 @@
 			)
 		)
 		(net
-			(code "305")
+			(code "307")
 			(name "BRAKE2_SNS")
 			(class "Default")
 			(node
@@ -61454,7 +61574,7 @@
 			)
 		)
 		(net
-			(code "306")
+			(code "308")
 			(name "BRAKE3_SNS")
 			(class "Default")
 			(node
@@ -61486,7 +61606,7 @@
 			)
 		)
 		(net
-			(code "307")
+			(code "309")
 			(name "BRAKE4_SNS")
 			(class "Default")
 			(node
@@ -61518,7 +61638,7 @@
 			)
 		)
 		(net
-			(code "308")
+			(code "310")
 			(name "BRAKE_RELEASE")
 			(class "Default")
 			(node
@@ -61539,7 +61659,7 @@
 			)
 		)
 		(net
-			(code "309")
+			(code "311")
 			(name "BUS_GOOD")
 			(class "Default")
 			(node
@@ -61610,7 +61730,7 @@
 			)
 		)
 		(net
-			(code "310")
+			(code "312")
 			(name "CHARGER_PRESENT")
 			(class "Default")
 			(node
@@ -61637,7 +61757,7 @@
 			)
 		)
 		(net
-			(code "311")
+			(code "313")
 			(name "CHG_INH_N")
 			(class "Default")
 			(node
@@ -61684,7 +61804,7 @@
 			)
 		)
 		(net
-			(code "312")
+			(code "314")
 			(name "CHG_INH_RAW")
 			(class "Default")
 			(node
@@ -61694,7 +61814,7 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R1622")
+				(ref "R1626")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -61705,7 +61825,7 @@
 			)
 		)
 		(net
-			(code "313")
+			(code "315")
 			(name "DIR_L")
 			(class "Default")
 			(node
@@ -61731,7 +61851,7 @@
 			)
 		)
 		(net
-			(code "314")
+			(code "316")
 			(name "DIR_R")
 			(class "Default")
 			(node
@@ -61757,7 +61877,7 @@
 			)
 		)
 		(net
-			(code "315")
+			(code "317")
 			(name "DRIVE_EN")
 			(class "Default")
 			(node
@@ -61778,7 +61898,7 @@
 			)
 		)
 		(net
-			(code "316")
+			(code "318")
 			(name "DRV_HELD")
 			(class "Default")
 			(node
@@ -61809,7 +61929,7 @@
 			)
 		)
 		(net
-			(code "317")
+			(code "319")
 			(name "DRV_RUN")
 			(class "Default")
 			(node
@@ -61844,7 +61964,7 @@
 			)
 		)
 		(net
-			(code "318")
+			(code "320")
 			(name "DSE_INT")
 			(class "Default")
 			(node
@@ -61880,7 +62000,7 @@
 			)
 		)
 		(net
-			(code "319")
+			(code "321")
 			(name "ESP4")
 			(class "Default")
 			(node
@@ -61901,7 +62021,7 @@
 			)
 		)
 		(net
-			(code "320")
+			(code "322")
 			(name "ESP14")
 			(class "Default")
 			(node
@@ -61922,7 +62042,7 @@
 			)
 		)
 		(net
-			(code "321")
+			(code "323")
 			(name "ESP25")
 			(class "Default")
 			(node
@@ -61943,7 +62063,7 @@
 			)
 		)
 		(net
-			(code "322")
+			(code "324")
 			(name "ESP33")
 			(class "Default")
 			(node
@@ -61964,7 +62084,7 @@
 			)
 		)
 		(net
-			(code "323")
+			(code "325")
 			(name "ESP_EN")
 			(class "Default")
 			(node
@@ -62015,7 +62135,7 @@
 			)
 		)
 		(net
-			(code "324")
+			(code "326")
 			(name "ESP_IO0")
 			(class "Default")
 			(node
@@ -62055,7 +62175,7 @@
 			)
 		)
 		(net
-			(code "325")
+			(code "327")
 			(name "ESTOP_SENSE")
 			(class "Default")
 			(node
@@ -62102,7 +62222,7 @@
 			)
 		)
 		(net
-			(code "326")
+			(code "328")
 			(name "GATE_12V")
 			(class "Default")
 			(node
@@ -62145,7 +62265,7 @@
 			)
 		)
 		(net
-			(code "327")
+			(code "329")
 			(name "GND")
 			(class "Default")
 			(node
@@ -62340,6 +62460,16 @@
 			)
 			(node
 				(ref "C1618")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C1619")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C1620")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -62928,30 +63058,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "D1601")
-				(pin "1")
-				(pinfunction "A_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "D1602")
-				(pin "1")
-				(pinfunction "A_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "D1603")
-				(pin "1")
-				(pinfunction "A_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "D1604")
-				(pin "1")
-				(pinfunction "A_1")
-				(pintype "passive")
-			)
-			(node
 				(ref "D401")
 				(pin "1")
 				(pinfunction "A_1")
@@ -63157,12 +63263,6 @@
 			)
 			(node
 				(ref "J1802")
-				(pin "24")
-				(pinfunction "Pin_24_24")
-				(pintype "passive")
-			)
-			(node
-				(ref "J1802")
 				(pin "4")
 				(pinfunction "Pin_4_4")
 				(pintype "passive")
@@ -63201,12 +63301,6 @@
 				(ref "J1803")
 				(pin "21")
 				(pinfunction "Pin_21_21")
-				(pintype "passive")
-			)
-			(node
-				(ref "J1803")
-				(pin "24")
-				(pinfunction "Pin_24_24")
 				(pintype "passive")
 			)
 			(node
@@ -63663,22 +63757,22 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R1606")
+				(ref "R1607")
 				(pin "2")
 				(pintype "passive")
 			)
 			(node
-				(ref "R1608")
+				(ref "R1609")
 				(pin "2")
 				(pintype "passive")
 			)
 			(node
-				(ref "R1610")
+				(ref "R1611")
 				(pin "2")
 				(pintype "passive")
 			)
 			(node
-				(ref "R1612")
+				(ref "R1613")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -63708,12 +63802,12 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R1627")
+				(ref "R1625")
 				(pin "2")
 				(pintype "passive")
 			)
 			(node
-				(ref "R1629")
+				(ref "R1627")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -63728,7 +63822,17 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R1634")
+				(ref "R1635")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1637")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1638")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -64239,6 +64343,12 @@
 			)
 			(node
 				(ref "U1602")
+				(pin "8")
+				(pinfunction "CH7_8")
+				(pintype "input")
+			)
+			(node
+				(ref "U1602")
 				(pin "9")
 				(pinfunction "GND_9")
 				(pintype "power_in")
@@ -64253,24 +64363,6 @@
 				(ref "U1603")
 				(pin "13")
 				(pinfunction "A1_13")
-				(pintype "input")
-			)
-			(node
-				(ref "U1603")
-				(pin "2")
-				(pinfunction "CH1_2")
-				(pintype "input")
-			)
-			(node
-				(ref "U1603")
-				(pin "3")
-				(pinfunction "CH2_3")
-				(pintype "input")
-			)
-			(node
-				(ref "U1603")
-				(pin "4")
-				(pinfunction "CH3_4")
 				(pintype "input")
 			)
 			(node
@@ -64843,7 +64935,7 @@
 			)
 		)
 		(net
-			(code "328")
+			(code "330")
 			(name "GPS_RX")
 			(class "Default")
 			(node
@@ -64859,7 +64951,7 @@
 			)
 		)
 		(net
-			(code "329")
+			(code "331")
 			(name "GPS_TX")
 			(class "Default")
 			(node
@@ -64875,7 +64967,7 @@
 			)
 		)
 		(net
-			(code "330")
+			(code "332")
 			(name "H7_BOOT0")
 			(class "Default")
 			(node
@@ -64896,7 +64988,7 @@
 			)
 		)
 		(net
-			(code "331")
+			(code "333")
 			(name "H7_HB")
 			(class "Default")
 			(node
@@ -64911,7 +65003,7 @@
 			)
 		)
 		(net
-			(code "332")
+			(code "334")
 			(name "K1_COIL_SENSE")
 			(class "Default")
 			(node
@@ -64937,7 +65029,7 @@
 			)
 		)
 		(net
-			(code "333")
+			(code "335")
 			(name "K1_SENSE")
 			(class "Default")
 			(node
@@ -64974,7 +65066,7 @@
 			)
 		)
 		(net
-			(code "334")
+			(code "336")
 			(name "K_BUF")
 			(class "Default")
 			(node
@@ -65062,7 +65154,7 @@
 			)
 		)
 		(net
-			(code "335")
+			(code "337")
 			(name "MB_SEL")
 			(class "Default")
 			(node
@@ -65092,7 +65184,7 @@
 			)
 		)
 		(net
-			(code "336")
+			(code "338")
 			(name "MDDS_OE_N")
 			(class "Default")
 			(node
@@ -65117,7 +65209,7 @@
 			)
 		)
 		(net
-			(code "337")
+			(code "339")
 			(name "MDD_N")
 			(class "Default")
 			(node
@@ -65149,7 +65241,7 @@
 			)
 		)
 		(net
-			(code "338")
+			(code "340")
 			(name "MODEM_PWRKEY")
 			(class "Default")
 			(node
@@ -65171,7 +65263,7 @@
 			)
 		)
 		(net
-			(code "339")
+			(code "341")
 			(name "MODEM_RX")
 			(class "Default")
 			(node
@@ -65187,7 +65279,7 @@
 			)
 		)
 		(net
-			(code "340")
+			(code "342")
 			(name "MODEM_TX")
 			(class "Default")
 			(node
@@ -65203,7 +65295,7 @@
 			)
 		)
 		(net
-			(code "341")
+			(code "343")
 			(name "MODULE_PWR_EN")
 			(class "Default")
 			(node
@@ -65225,7 +65317,7 @@
 			)
 		)
 		(net
-			(code "342")
+			(code "344")
 			(name "MOTOR_BUS")
 			(class "Default")
 			(node
@@ -65283,7 +65375,7 @@
 			)
 		)
 		(net
-			(code "343")
+			(code "345")
 			(name "MOTOR_POWER_SENSE")
 			(class "Default")
 			(node
@@ -65320,7 +65412,7 @@
 			)
 		)
 		(net
-			(code "344")
+			(code "346")
 			(name "NRST_PULL")
 			(class "Default")
 			(node
@@ -65342,7 +65434,7 @@
 			)
 		)
 		(net
-			(code "345")
+			(code "347")
 			(name "ONB_N")
 			(class "Default")
 			(node
@@ -65379,7 +65471,7 @@
 			)
 		)
 		(net
-			(code "346")
+			(code "348")
 			(name "ONB_SNS")
 			(class "Default")
 			(node
@@ -65404,7 +65496,7 @@
 			)
 		)
 		(net
-			(code "347")
+			(code "349")
 			(name "PACK_PROT")
 			(class "Default")
 			(node
@@ -65518,7 +65610,7 @@
 			)
 		)
 		(net
-			(code "348")
+			(code "350")
 			(name "PACK_SENSE")
 			(class "Default")
 			(node
@@ -65555,7 +65647,7 @@
 			)
 		)
 		(net
-			(code "349")
+			(code "351")
 			(name "PERIPH_EN")
 			(class "Default")
 			(node
@@ -65583,7 +65675,7 @@
 			)
 		)
 		(net
-			(code "350")
+			(code "352")
 			(name "PF_BOARD_PRESENT_N")
 			(class "Default")
 			(node
@@ -65610,7 +65702,7 @@
 			)
 		)
 		(net
-			(code "351")
+			(code "353")
 			(name "PF_ISENSE_L")
 			(class "Default")
 			(node
@@ -65624,14 +65716,9 @@
 				(pin "1")
 				(pintype "passive")
 			)
-			(node
-				(ref "R1607")
-				(pin "1")
-				(pintype "passive")
-			)
 		)
 		(net
-			(code "352")
+			(code "354")
 			(name "PF_ISENSE_R")
 			(class "Default")
 			(node
@@ -65645,14 +65732,9 @@
 				(pin "1")
 				(pintype "passive")
 			)
-			(node
-				(ref "R1609")
-				(pin "1")
-				(pintype "passive")
-			)
 		)
 		(net
-			(code "353")
+			(code "355")
 			(name "PF_MDDS_TX")
 			(class "Default")
 			(node
@@ -65668,7 +65750,7 @@
 			)
 		)
 		(net
-			(code "354")
+			(code "356")
 			(name "PF_NFAULT_N")
 			(class "Default")
 			(node
@@ -65700,7 +65782,23 @@
 			)
 		)
 		(net
-			(code "355")
+			(code "357")
+			(name "PF_REF_SENSE")
+			(class "Default")
+			(node
+				(ref "J1802")
+				(pin "24")
+				(pinfunction "Pin_24_24")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1620")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "358")
 			(name "PF_REGEN_I")
 			(class "Default")
 			(node
@@ -65716,7 +65814,7 @@
 			)
 		)
 		(net
-			(code "356")
+			(code "359")
 			(name "PF_REGEN_N")
 			(class "Default")
 			(node
@@ -65743,7 +65841,7 @@
 			)
 		)
 		(net
-			(code "357")
+			(code "360")
 			(name "PF_SHORT_N")
 			(class "Default")
 			(node
@@ -65769,7 +65867,7 @@
 			)
 		)
 		(net
-			(code "358")
+			(code "361")
 			(name "PF_TEMP")
 			(class "Default")
 			(node
@@ -65785,7 +65883,7 @@
 			)
 		)
 		(net
-			(code "359")
+			(code "362")
 			(name "PF_VREF_L")
 			(class "Default")
 			(node
@@ -65801,18 +65899,18 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R1626")
+				(ref "R1630")
 				(pin "2")
 				(pintype "passive")
 			)
 			(node
-				(ref "R1627")
+				(ref "R1631")
 				(pin "1")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "360")
+			(code "363")
 			(name "PF_VREF_R")
 			(class "Default")
 			(node
@@ -65828,18 +65926,18 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R1628")
+				(ref "R1632")
 				(pin "2")
 				(pintype "passive")
 			)
 			(node
-				(ref "R1629")
+				(ref "R1633")
 				(pin "1")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "361")
+			(code "364")
 			(name "PR_BOARD_PRESENT_N")
 			(class "Default")
 			(node
@@ -65866,7 +65964,7 @@
 			)
 		)
 		(net
-			(code "362")
+			(code "365")
 			(name "PR_ISENSE_L")
 			(class "Default")
 			(node
@@ -65880,14 +65978,9 @@
 				(pin "1")
 				(pintype "passive")
 			)
-			(node
-				(ref "R1611")
-				(pin "1")
-				(pintype "passive")
-			)
 		)
 		(net
-			(code "363")
+			(code "366")
 			(name "PR_ISENSE_R")
 			(class "Default")
 			(node
@@ -65901,14 +65994,9 @@
 				(pin "1")
 				(pintype "passive")
 			)
-			(node
-				(ref "R1613")
-				(pin "1")
-				(pintype "passive")
-			)
 		)
 		(net
-			(code "364")
+			(code "367")
 			(name "PR_MDDS_TX")
 			(class "Default")
 			(node
@@ -65924,7 +66012,7 @@
 			)
 		)
 		(net
-			(code "365")
+			(code "368")
 			(name "PR_NFAULT_N")
 			(class "Default")
 			(node
@@ -65956,7 +66044,23 @@
 			)
 		)
 		(net
-			(code "366")
+			(code "369")
+			(name "PR_REF_SENSE")
+			(class "Default")
+			(node
+				(ref "J1803")
+				(pin "24")
+				(pinfunction "Pin_24_24")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1624")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "370")
 			(name "PR_REGEN_I")
 			(class "Default")
 			(node
@@ -65966,13 +66070,13 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R1620")
+				(ref "R1622")
 				(pin "1")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "367")
+			(code "371")
 			(name "PR_REGEN_N")
 			(class "Default")
 			(node
@@ -65999,7 +66103,7 @@
 			)
 		)
 		(net
-			(code "368")
+			(code "372")
 			(name "PR_SHORT_N")
 			(class "Default")
 			(node
@@ -66025,7 +66129,7 @@
 			)
 		)
 		(net
-			(code "369")
+			(code "373")
 			(name "PR_TEMP")
 			(class "Default")
 			(node
@@ -66041,7 +66145,7 @@
 			)
 		)
 		(net
-			(code "370")
+			(code "374")
 			(name "PR_VREF_L")
 			(class "Default")
 			(node
@@ -66057,18 +66161,18 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R1630")
+				(ref "R1634")
 				(pin "2")
 				(pintype "passive")
 			)
 			(node
-				(ref "R1631")
+				(ref "R1635")
 				(pin "1")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "371")
+			(code "375")
 			(name "PR_VREF_R")
 			(class "Default")
 			(node
@@ -66084,18 +66188,18 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "R1632")
+				(ref "R1636")
 				(pin "2")
 				(pintype "passive")
 			)
 			(node
-				(ref "R1633")
+				(ref "R1637")
 				(pin "1")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "372")
+			(code "376")
 			(name "PUMP_ON")
 			(class "Default")
 			(node
@@ -66117,7 +66221,7 @@
 			)
 		)
 		(net
-			(code "373")
+			(code "377")
 			(name "PWM_L")
 			(class "Default")
 			(node
@@ -66157,7 +66261,7 @@
 			)
 		)
 		(net
-			(code "374")
+			(code "378")
 			(name "PWM_R")
 			(class "Default")
 			(node
@@ -66197,7 +66301,7 @@
 			)
 		)
 		(net
-			(code "375")
+			(code "379")
 			(name "REMOTE_START")
 			(class "Default")
 			(node
@@ -66218,7 +66322,7 @@
 			)
 		)
 		(net
-			(code "376")
+			(code "380")
 			(name "SAFETY_24V")
 			(class "Default")
 			(node
@@ -66245,7 +66349,7 @@
 			)
 		)
 		(net
-			(code "377")
+			(code "381")
 			(name "SAFE_SCL")
 			(class "Default")
 			(node
@@ -66299,7 +66403,7 @@
 			)
 		)
 		(net
-			(code "378")
+			(code "382")
 			(name "SAFE_SDA")
 			(class "Default")
 			(node
@@ -66353,7 +66457,7 @@
 			)
 		)
 		(net
-			(code "379")
+			(code "383")
 			(name "SCL")
 			(class "Default")
 			(node
@@ -66385,7 +66489,7 @@
 			)
 		)
 		(net
-			(code "380")
+			(code "384")
 			(name "SDA")
 			(class "Default")
 			(node
@@ -66417,7 +66521,7 @@
 			)
 		)
 		(net
-			(code "381")
+			(code "385")
 			(name "SHORT_TRIP")
 			(class "Default")
 			(node
@@ -66439,7 +66543,7 @@
 			)
 		)
 		(net
-			(code "382")
+			(code "386")
 			(name "START_SENSE")
 			(class "Default")
 			(node
@@ -66460,7 +66564,7 @@
 			)
 		)
 		(net
-			(code "383")
+			(code "387")
 			(name "STR_IN")
 			(class "Default")
 			(node
@@ -66481,7 +66585,7 @@
 			)
 		)
 		(net
-			(code "384")
+			(code "388")
 			(name "STR_OK")
 			(class "Default")
 			(node
@@ -66502,7 +66606,7 @@
 			)
 		)
 		(net
-			(code "385")
+			(code "389")
 			(name "SW24_SENSE")
 			(class "Default")
 			(node
@@ -66539,7 +66643,7 @@
 			)
 		)
 		(net
-			(code "386")
+			(code "390")
 			(name "SW_24V")
 			(class "Default")
 			(node
@@ -66588,7 +66692,7 @@
 			)
 		)
 		(net
-			(code "387")
+			(code "391")
 			(name "TFT_BL")
 			(class "Default")
 			(node
@@ -66610,7 +66714,7 @@
 			)
 		)
 		(net
-			(code "388")
+			(code "392")
 			(name "TFT_CS_E")
 			(class "Default")
 			(node
@@ -66626,7 +66730,7 @@
 			)
 		)
 		(net
-			(code "389")
+			(code "393")
 			(name "TFT_DC_E")
 			(class "Default")
 			(node
@@ -66642,7 +66746,7 @@
 			)
 		)
 		(net
-			(code "390")
+			(code "394")
 			(name "TFT_MOSI_E")
 			(class "Default")
 			(node
@@ -66663,7 +66767,7 @@
 			)
 		)
 		(net
-			(code "391")
+			(code "395")
 			(name "TFT_RST_E")
 			(class "Default")
 			(node
@@ -66684,7 +66788,7 @@
 			)
 		)
 		(net
-			(code "392")
+			(code "396")
 			(name "TFT_SCK_E")
 			(class "Default")
 			(node
@@ -66705,7 +66809,7 @@
 			)
 		)
 		(net
-			(code "393")
+			(code "397")
 			(name "TRK_PWR_EN")
 			(class "Default")
 			(node
@@ -66726,7 +66830,7 @@
 			)
 		)
 		(net
-			(code "394")
+			(code "398")
 			(name "U0RXD")
 			(class "Default")
 			(node
@@ -66759,7 +66863,7 @@
 			)
 		)
 		(net
-			(code "395")
+			(code "399")
 			(name "U0TXD")
 			(class "Default")
 			(node
@@ -66787,7 +66891,7 @@
 			)
 		)
 		(net
-			(code "396")
+			(code "400")
 			(name "USB_3V3")
 			(class "Default")
 			(node
@@ -66848,7 +66952,7 @@
 			)
 		)
 		(net
-			(code "397")
+			(code "401")
 			(name "WDT_OK")
 			(class "Default")
 			(node
@@ -66875,7 +66979,7 @@
 			)
 		)
 		(net
-			(code "398")
+			(code "402")
 			(name "unconnected-(J301-SBU1-PadA8)")
 			(class "Default")
 			(node
@@ -66886,7 +66990,7 @@
 			)
 		)
 		(net
-			(code "399")
+			(code "403")
 			(name "unconnected-(J301-SBU2-PadB8)")
 			(class "Default")
 			(node
@@ -66897,7 +67001,7 @@
 			)
 		)
 		(net
-			(code "400")
+			(code "404")
 			(name "unconnected-(J1501-Pin_29-Pad29)")
 			(class "Default")
 			(node
@@ -66908,7 +67012,7 @@
 			)
 		)
 		(net
-			(code "401")
+			(code "405")
 			(name "unconnected-(J1501-Pin_30-Pad30)")
 			(class "Default")
 			(node
@@ -66919,7 +67023,7 @@
 			)
 		)
 		(net
-			(code "402")
+			(code "406")
 			(name "unconnected-(J1501-Pin_32-Pad32)")
 			(class "Default")
 			(node
@@ -66930,7 +67034,7 @@
 			)
 		)
 		(net
-			(code "403")
+			(code "407")
 			(name "unconnected-(J1501-Pin_33-Pad33)")
 			(class "Default")
 			(node
@@ -66941,7 +67045,7 @@
 			)
 		)
 		(net
-			(code "404")
+			(code "408")
 			(name "unconnected-(J1501-Pin_34-Pad34)")
 			(class "Default")
 			(node
@@ -66952,7 +67056,7 @@
 			)
 		)
 		(net
-			(code "405")
+			(code "409")
 			(name "unconnected-(J1501-Pin_35-Pad35)")
 			(class "Default")
 			(node
@@ -66963,7 +67067,7 @@
 			)
 		)
 		(net
-			(code "406")
+			(code "410")
 			(name "unconnected-(J1501-Pin_37-Pad37)")
 			(class "Default")
 			(node
@@ -66974,7 +67078,7 @@
 			)
 		)
 		(net
-			(code "407")
+			(code "411")
 			(name "unconnected-(J1501-Pin_38-Pad38)")
 			(class "Default")
 			(node
@@ -66985,7 +67089,7 @@
 			)
 		)
 		(net
-			(code "408")
+			(code "412")
 			(name "unconnected-(J1501-Pin_39-Pad39)")
 			(class "Default")
 			(node
@@ -66996,7 +67100,7 @@
 			)
 		)
 		(net
-			(code "409")
+			(code "413")
 			(name "unconnected-(J1902-Pin_2-Pad2)")
 			(class "Default")
 			(node
@@ -67007,7 +67111,7 @@
 			)
 		)
 		(net
-			(code "410")
+			(code "414")
 			(name "unconnected-(K1-Pad6)")
 			(class "Default")
 			(node
@@ -67017,7 +67121,7 @@
 			)
 		)
 		(net
-			(code "411")
+			(code "415")
 			(name "unconnected-(K1-Pad11)")
 			(class "Default")
 			(node
@@ -67027,7 +67131,7 @@
 			)
 		)
 		(net
-			(code "412")
+			(code "416")
 			(name "unconnected-(U201-PG-Pad4)")
 			(class "Default")
 			(node
@@ -67038,7 +67142,7 @@
 			)
 		)
 		(net
-			(code "413")
+			(code "417")
 			(name "unconnected-(U202-ST-Pad8)")
 			(class "Default")
 			(node
@@ -67049,7 +67153,7 @@
 			)
 		)
 		(net
-			(code "414")
+			(code "418")
 			(name "unconnected-(U302-NC-Pad4)")
 			(class "Default")
 			(node
@@ -67060,7 +67164,7 @@
 			)
 		)
 		(net
-			(code "415")
+			(code "419")
 			(name "unconnected-(U303-NC-Pad7)")
 			(class "Default")
 			(node
@@ -67071,7 +67175,7 @@
 			)
 		)
 		(net
-			(code "416")
+			(code "420")
 			(name "unconnected-(U303-NC-Pad8)")
 			(class "Default")
 			(node
@@ -67082,7 +67186,7 @@
 			)
 		)
 		(net
-			(code "417")
+			(code "421")
 			(name "unconnected-(U303-~{CTS}-Pad9)")
 			(class "Default")
 			(node
@@ -67093,7 +67197,7 @@
 			)
 		)
 		(net
-			(code "418")
+			(code "422")
 			(name "unconnected-(U303-~{DCD}-Pad12)")
 			(class "Default")
 			(node
@@ -67104,7 +67208,7 @@
 			)
 		)
 		(net
-			(code "419")
+			(code "423")
 			(name "unconnected-(U303-~{DSR}-Pad10)")
 			(class "Default")
 			(node
@@ -67115,7 +67219,7 @@
 			)
 		)
 		(net
-			(code "420")
+			(code "424")
 			(name "unconnected-(U303-~{RI}-Pad11)")
 			(class "Default")
 			(node
@@ -67126,7 +67230,7 @@
 			)
 		)
 		(net
-			(code "421")
+			(code "425")
 			(name "unconnected-(U401-IO12-Pad14)")
 			(class "Default")
 			(node
@@ -67137,7 +67241,7 @@
 			)
 		)
 		(net
-			(code "422")
+			(code "426")
 			(name "unconnected-(U401-NC-Pad17)")
 			(class "Default")
 			(node
@@ -67148,7 +67252,7 @@
 			)
 		)
 		(net
-			(code "423")
+			(code "427")
 			(name "unconnected-(U401-NC-Pad18)")
 			(class "Default")
 			(node
@@ -67159,7 +67263,7 @@
 			)
 		)
 		(net
-			(code "424")
+			(code "428")
 			(name "unconnected-(U401-NC-Pad19)")
 			(class "Default")
 			(node
@@ -67170,7 +67274,7 @@
 			)
 		)
 		(net
-			(code "425")
+			(code "429")
 			(name "unconnected-(U401-NC-Pad20)")
 			(class "Default")
 			(node
@@ -67181,7 +67285,7 @@
 			)
 		)
 		(net
-			(code "426")
+			(code "430")
 			(name "unconnected-(U401-NC-Pad21)")
 			(class "Default")
 			(node
@@ -67192,7 +67296,7 @@
 			)
 		)
 		(net
-			(code "427")
+			(code "431")
 			(name "unconnected-(U401-NC-Pad22)")
 			(class "Default")
 			(node
@@ -67203,7 +67307,7 @@
 			)
 		)
 		(net
-			(code "428")
+			(code "432")
 			(name "unconnected-(U401-NC-Pad32)")
 			(class "Default")
 			(node
@@ -67214,7 +67318,7 @@
 			)
 		)
 		(net
-			(code "429")
+			(code "433")
 			(name "unconnected-(U503-READY-Pad5)")
 			(class "Default")
 			(node
@@ -67225,7 +67329,7 @@
 			)
 		)
 		(net
-			(code "430")
+			(code "434")
 			(name "unconnected-(U504-~{INT}-Pad13)")
 			(class "Default")
 			(node
@@ -67236,7 +67340,7 @@
 			)
 		)
 		(net
-			(code "431")
+			(code "435")
 			(name "unconnected-(U603-NC-Pad1)")
 			(class "Default")
 			(node
@@ -67247,7 +67351,7 @@
 			)
 		)
 		(net
-			(code "432")
+			(code "436")
 			(name "unconnected-(U704-NC-Pad1)")
 			(class "Default")
 			(node
@@ -67258,7 +67362,7 @@
 			)
 		)
 		(net
-			(code "433")
+			(code "437")
 			(name "unconnected-(U716-NC-Pad1)")
 			(class "Default")
 			(node
@@ -67269,7 +67373,7 @@
 			)
 		)
 		(net
-			(code "434")
+			(code "438")
 			(name "unconnected-(U718-NC-Pad1)")
 			(class "Default")
 			(node
@@ -67280,7 +67384,7 @@
 			)
 		)
 		(net
-			(code "435")
+			(code "439")
 			(name "unconnected-(U719-~{Q}-Pad3)")
 			(class "Default")
 			(node
@@ -67291,7 +67395,7 @@
 			)
 		)
 		(net
-			(code "436")
+			(code "440")
 			(name "unconnected-(U801-NC-Pad1)")
 			(class "Default")
 			(node
@@ -67302,7 +67406,7 @@
 			)
 		)
 		(net
-			(code "437")
+			(code "441")
 			(name "unconnected-(U902-NC-Pad1)")
 			(class "Default")
 			(node
@@ -67313,7 +67417,7 @@
 			)
 		)
 		(net
-			(code "438")
+			(code "442")
 			(name "unconnected-(U1101-PG-Pad4)")
 			(class "Default")
 			(node
@@ -67324,7 +67428,7 @@
 			)
 		)
 		(net
-			(code "439")
+			(code "443")
 			(name "unconnected-(U1102-NC-Pad4)")
 			(class "Default")
 			(node
@@ -67335,7 +67439,7 @@
 			)
 		)
 		(net
-			(code "440")
+			(code "444")
 			(name "unconnected-(U1601-~{INT}-Pad1)")
 			(class "Default")
 			(node
@@ -67346,7 +67450,7 @@
 			)
 		)
 		(net
-			(code "441")
+			(code "445")
 			(name "unconnected-(U1606-NC-Pad1)")
 			(class "Default")
 			(node
@@ -67357,7 +67461,7 @@
 			)
 		)
 		(net
-			(code "442")
+			(code "446")
 			(name "unconnected-(U1701-NC-Pad1)")
 			(class "Default")
 			(node
@@ -67368,7 +67472,7 @@
 			)
 		)
 		(net
-			(code "443")
+			(code "447")
 			(name "unconnected-(U1712-NC-Pad1)")
 			(class "Default")
 			(node

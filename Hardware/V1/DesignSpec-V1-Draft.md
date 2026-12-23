@@ -425,7 +425,7 @@ Mark each on the schematic as a text note, "ASSUMED A<n>: …", on the sheet it 
 | 21 | GND | | |
 | 22 | MDDS_TX | out | MDDS30 mode only (adapter cable); NC on the power board |
 | 23 | BOARD_PRESENT_N | in | tied to GND on the power board; pull-up on the main board (3V3_PERIPH) |
-| 24 | GND | | |
+| 24 | REF_SENSE | in | analog: the power board's INA240 mid-rail reference through about 10 kΩ. Firmware reads REGEN_I − REF_SENSE (cancels a ground shift) and REF_SENSE against main-board ground (shows the shift). Was GND until the lead's change of 2026-12-23, agreed with Firmware |
 
 **Keep everything else from Draft6.** Then:
 - regenerate, and run ERC, `check_netlist.py`, `safety_diagram.py` (update it for the driver enable) and the input audit;

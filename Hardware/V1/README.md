@@ -1,15 +1,14 @@
-# Robot main board V1: DRAFT schematic (Draft6, 2026-12-22)
+# Robot main board V1: DRAFT schematic (Draft7, 2026-12-23)
 
 **DRAFT, not for fab.** Before this board drives anything:
-- The pins are Firmware's proposal and still need the Owner's yes.
-- GPIO23 for the brakes is UNCONFIRMED.
+- The pins are Firmware's 2026-12-23 plan; assumptions A1–A9 still need the Owner's answers (table below).
 - No driving on V1 until Firmware's "loss of motor power = B" handling is built and reviewed.
 
-**Spec:** `DesignSpec-V1-Draft.md` at commit f509cd4, including "Draft 6 changes" items 1–4 (and "Draft 5 changes" 1–6 with 5a, "Draft 4 changes" 1–13, "Draft 3 changes" 1–12, "Draft 2 changes" 1–17, 6a–6f).
+**Spec:** `DesignSpec-V1-Draft.md` at commit 3b02481, "Draft 7 changes" items 1–20 with assumptions A1–A9 and the drive-port table, plus the lead's interface message of 2026-12-23 (points 1–6, below). Earlier: "Draft 6 changes" 1–4, "Draft 5 changes" 1–6 with 5a, "Draft 4 changes" 1–13, "Draft 3 changes" 1–12, "Draft 2 changes" 1–17, 6a–6f.
 
 **Checker's reviews:** `Reviews/2026-12-22-Draft1-CheckerReview.md`, `…-Draft2-…`, `…-Draft3-…`, `…-Draft4-…` and `…-Draft5-CheckerReview.md`.
 
-**Datasheet research:** `ElectricalTeam/Jobs/2026-12-RobotBoard/Research/DatasheetChecks-2026-12-22.md` (partial: most PDFs weren't read). Figures from it are marked SRC.
+**Datasheet research:** `ElectricalTeam/Jobs/2026-12-RobotBoard/Research/DatasheetChecks-2026-12-22.md` and `DatasheetChecks-2026-12-23.md`. Figures from them are marked SRC. Draft7 also read, from `Jobs/2026-12-RobotBoard/Datasheets/` (downloaded 2026-12-23, logged in `Downloads.tsv`): TI TCA9535 (SCPS201F), ADS7828 (SBAS181C), DAC7574 (SLAS375), DAC5574.
 
 ## What's here
 
@@ -17,31 +16,33 @@
 |---|---|
 | `Scripts/design.py` | **Source of truth.** For every part: ref, symbol, value, footprint, LCSC number (or "unknown"), DNP flag, role, note and pin-to-net map. The sheet notes live here too. |
 | `Scripts/build_schematic.py` | Generates the KiCad files below from `design.py`. |
-| `Scripts/check_netlist.py` | Compares an exported netlist with `design.py`, pin by pin. |
+| `Scripts/check_netlist.py` | Compares an exported netlist with `design.py`, pin by pin. Draft7 adds 217 structural checks: the drive-port pinout against an independent copy of the spec's table, DRV_SLEEP_EN pull-downs and gating, outputs low with the bus off, the NRST stretcher in series in K1's coil path, the short-trip latch wiring, H7 NRST open-drain, the mode links (A fitted, B DNP, pairs share a node), and that every cable analog input is a divider with nothing tying it to a rail. |
 | `Scripts/safety_diagram.py` | One-page functional diagram of the safety chain. It looks up designators from `design.py` by role. Every wire names its net and the parts it joins; the script checks each against the exported netlist and fails (no SVG written) if one doesn't exist. |
 | `Scripts/design_calcs.py` | The worst-case numbers in this README (timing, '123 one-shots, sense thresholds, comparators, leakage), with every assumption listed at the top. Renamed from `draft3_calcs.py` in Draft4. |
 | `Scripts/sexpr.py`, `Scripts/libquery.py` | S-expression reader/writer, and a library pin lister: `python3 Scripts/libquery.py <Lib>:<Symbol>`. |
-| `RobotBoardV1.kicad_pro`, `RobotBoardV1.kicad_sch` | The project and the root sheet (notes plus 14 sheet symbols). |
-| `PowerInput … MotorStage.kicad_sch` | One sheet per block. |
-| `RobotBoardV1.kicad_sym`, `sym-lib-table` | Project symbols LMR36520ADDAR and TCA4307. **Both are PINOUT TO VERIFY.** |
-| `Exports/RobotBoardV1-Draft6-2026-12-22-*` | Draft6 exports: ERC report, PDF, netlist, safety-chain diagram (`-SafetyChain.svg`), PNGs of page 1 and sheet 7. |
+| `RobotBoardV1.kicad_pro`, `RobotBoardV1.kicad_sch` | The project and the root sheet (notes plus 17 sheet symbols). |
+| `PowerInput … TftProg.kicad_sch` | One sheet per block. Draft7 removed `Stm32.kicad_sch` and `MotorStage.kicad_sch` (in git history) and added `H7Module`, `SafetyBus`, `DriveEnable`, `DrivePorts`, `TftProg`. |
+| `RobotBoardV1.kicad_sym`, `sym-lib-table` | Project symbols LMR36520ADDAR, TCA4307 (both pinouts confirmed in Draft7) and DAC7574 (new; pins from TI SLAS375). |
+| `Exports/RobotBoardV1-Draft7-2026-12-23-*` | Draft7 exports: ERC report, PDF, netlist, safety-chain diagram (`-SafetyChain.svg`), PNG of page 1 (`-page1-root.png`). |
+| `Exports/RobotBoardV1-Draft6-2026-12-22-*` | Draft6 exports, kept unchanged. |
 | `Exports/RobotBoardV1-Draft5-2026-12-22-*` | Draft5 exports, kept unchanged. |
 | `Exports/RobotBoardV1-Draft4-2026-12-22-*` | Draft4 exports, kept unchanged. |
 | `Exports/RobotBoardV1-Draft3-2026-12-22-*` | Draft3 exports, kept unchanged. |
 | `Exports/RobotBoardV1-Draft2-2026-12-22-*` | Draft2 exports, kept unchanged. |
 | `Exports/RobotBoardV1-Draft1-2026-12-22-*` | Draft1 exports, kept unchanged. |
 
-Draft6 has 453 parts (68 DNP), 252 nets and 14 sheets.
+Draft7 has 704 parts (37 DNP), 401 nets and 17 sheets (Draft6: 453 parts, 68 DNP, 252 nets, 14 sheets).
 
 **Drawing method.** Every pin is a labelled stub: the sheets show connectivity, not a drawn circuit.
-- **Safety chain as a circuit:** read `Exports/RobotBoardV1-Draft6-2026-12-22-SafetyChain.svg`. It uses the schematic's designators.
+- **Safety chain as a circuit:** read `Exports/RobotBoardV1-Draft7-2026-12-23-SafetyChain.svg`. It uses the schematic's designators; Draft7 adds Q727 (Q_STR) to the coil path and a driver-enable band.
 - **DNP parts** carry `dnp yes`, and " (DNP)" in their Value.
 - **Draft1–Draft3 designators are kept** on every surviving part. New parts continue each sheet's numbering.
 - **One designator changed job in Draft3:** R742 was the comparator's hysteresis resistor; it is now R_CK_MID, the middle of the CHAIN_K divider (see "Draft3 vs Draft2", item 1).
 - **Designators that changed job in Draft4:** U706 ('123 → TLV7031 PRE_WIN comparator); U703B (contactor-delay Schmitt → CHG_INH_N Schmitt copy); R717, R736, R737, R755 (new values or ends, see "Draft4 vs Draft3"); Q704, Q722, D723, U801 (new parts in the same role).
 - **Changed in Draft5:** U703A's output is now K_SCH (K_BUF comes from U717); U709 pin 2 is now OPT_B (its LED is in series with U715's); Q714 and Q716 sources go to KOFF_S (Q726); R763 10 k; R765 1.65 M.
 - **Changed in Draft6:** U717 is now a 3-input AND (74LVC1G11; pin 3 is K1_ON, pin 6 ARMED_L); R753 and R766 1 k; C727 1 nF. New: U718, U719 and their decoupling caps.
-- **Removed parts leave gaps:** D711, D712, R728, R729, R506, R507, J501 and (Draft4) C720.
+- **Changed in Draft7:** R504 is now REMOTE_START's pull-down (was TCA_P4's); U1202/U1203 are now 74LVC1G240 inverting buffers (were 1G125); Q704 (Q_CHG) drain moves to K1_Q3; R723 33R; R601 is fed from ESP4 (GPIO4) and R602 from H7_HB.
+- **Removed parts leave gaps:** D711, D712, R728, R729, R506, R507, J501, (Draft4) C720, and (Draft7) R501–R503, R505, R1201–R1206, J1201–J1203 and the whole of sheet 13 (49 parts).
 
 ## Regenerate
 
@@ -63,7 +64,340 @@ qlmanage -t -s 2400 -o Exports $B-schematic.pdf         # PNG of page 1
 - The revision label is `REV` in `build_schematic.py`.
 - Output is deterministic: a re-run gives byte-identical files.
 
-## ERC (Draft6)
+## ERC (Draft7)
+
+**1 error, 0 warnings:** U302 VOUT ↔ U303 V3 (pin_to_pin). This is the CH340C-at-3.3 V tie, intended since Draft1. The two STM32 VCAP errors went with the STM32 block. Draft7 adds no new ERC errors. The only new PWR_FLAGs are MOD_VIN and MOD_3V3 on sheet 15: MOD_VIN is fed through Q1501, and MOD_3V3 comes from the module.
+
+**Netlist check:** 704 parts, 401 nets, 0 pin mismatches. 217 structural checks, 0 problems.
+
+**Diagram check:** `safety_diagram.py` checked 61 wires (128 part-on-net links) and 144 designators against the Draft7 netlist: 0 problems.
+
+**Input audit (re-run for the new logic):**
+- Every new LVC/AUP input is driven by a logic output, tied to a rail, or pulled. That covers U1702–U1718 on sheet 17, U1801–U1806, U1601's outputs (pulled down), and the ADC/DAC address pins (tied).
+- Slow nodes go only into Schmitt or comparator inputs:
+  - HOLD_RC and the low-bus and 5 V dividers into TLV7031s;
+  - DSE_RC into U1712 (1G14);
+  - the cable flags into U1713/U1714 (2G17);
+  - STR_IN into the '123's ~A;
+  - ESOK_IN into U1701 (AUP1G14).
+- U1715 (0832), U1716 and U1717 see only buffered logic.
+
+## Draft7 vs Draft6
+
+All designators are Draft7's. The spec items are "Draft 7 changes" 1–20. "Lead n" refers to the lead's interface messages of 2026-12-23: points 1–6, a second message on ADC back-feed, and a third (agreed with Firmware) making drive-port pin 24 REF_SENSE.
+
+### The assumptions (pending the Owner)
+
+Each one is printed on the sheet it affects as "ASSUMED A<n>: …".
+
+| Id | Assumed | Where | If the Owner answers differently |
+|---|---|---|---|
+| A1 | Split: this board plus two identical power boards (front, rear) on locking 24-pin cables | root, sheets 16, 18 | **One board:** delete J1803 and the PR_ nets (U1804–U1806, Q1603/Q1604, the rear flag pull-ups, the rear dividers on U1603 CH2/CH3). The TCA9535's rear NFAULT/REGEN pins become spares. Or keep both ports and leave the rear unfitted. |
+| A2 | Power-board FETs (CSD18540Q5B / IPT007N06N) | root | No effect on this board. |
+| A3 | Bought heatsink under each power board | root | No effect on this board. |
+| A4 | The H7 is on a plug-in module; the on-board STM32 goes | root, sheet 15 | **No H7 at all:** leave J1501, Q1501 and the B links unfitted; mode A is complete without them. **H7 back on the board:** a new sheet; the mode links stay. |
+| A5 | 40 A continuous per wheel, 60 A limit | sheet 7 | Changes the contactor and fuse (still TO SIZE) and the DAC scale. At 20 mV/A the DAC's 1.65 V full scale is 82 A; above ~80 A, change the VREF divider (10k/10k). |
+| A6 | The B stop is Firmware's choice | root | No effect on this board. |
+| A7 | BRAKE_RELEASE moves to the TCA9535 (P03); GPIO23 becomes TFT MOSI | sheets 4, 9 | **GPIO23 drives the brakes again:** Firmware moves the TFT MOSI, BRAKE_RELEASE goes back to ESP32 pin 37, and P03 becomes a spare output (pulled down). R406's 4.7k pull-down stays either way. |
+| A8 | E-stop as Draft6: motor-line e-stop, AUX NC contact, sensed by option A | sheet 7 | **Option B sense** (divider from STOP_RET) reads HIGH = loop closed. U1701 must then become a non-inverting buffer (74AUP1G17 class) so ESTOP_OK keeps its meaning. |
+| A9 | The Owner's 2.5" SPI TFT on GPIO2/15/5/23, with RST and BL on U504 | sheets 4, 19 | **Another display:** only J1901's pinout changes. A panel with an SCK pull-up would break the GPIO2 strap, so SCK would have to move. |
+
+### The 20 spec items
+
+1. **STM32 block and J_POWERSTAGE removed.** Sheet 13 (49 parts) and J1203 are gone. The keys p13 and p14 stay unused, so every surviving designator keeps its number.
+
+2. **H7 module socket (sheet 15).** J1501 is a 2×20 2.54 mm gold socket, with two M3 pads (H1501/H1502). The pinout is set here, and the module must match it:
+
+   | Pins | Use |
+   |---|---|
+   | 1–2 | MOD_VIN |
+   | 5–6 | MOD_3V3: the module's own 3.3 V, which feeds our Ioff buffers |
+   | 3, 4, 12, 15, 25, 31, 36, 40 | GND (8 pins) |
+   | 7, 8, 9, 10 | SCK, MISO, MOSI, CS |
+   | 11 | HB |
+   | 13, 14 | PWM L, R |
+   | 16, 17 | SDA, SCL |
+   | 18 | NRST |
+   | 19 | BOOT0 |
+   | 20 | STRAP |
+   | 21, 22, 23, 24 | START, CHG, MB, PACK |
+   | 26 | MODE |
+   | 27, 28 | PWM read-back L, R |
+   | 29, 30, 32–35, 37–39 | spare (9 pins) |
+
+   - **Every line has a series resistor:** 330 Ω, or 100 Ω on NRST.
+   - **Lines into the module** go through U1501/U1502: 74LVC125, powered from MOD_3V3, with Ioff. So a powered board can't back-feed an unpowered module.
+   - **The analog MB and PACK lines** go through 330 Ω only: ≤ 0.25 mA into an unpowered module, and only in mode B.
+   - **Module power:** F1501 (1 A) from PACK_PROT, before the contactor, feeds Q1501, a P-FET high-side switch, onto MOD_VIN. Q1502 drives it from U504 P0 (MODULE_PWR_EN, R1503 pull-down). Parked, it costs only FET leakage.
+
+3. **Mode links** (sheet 15, plus R601/R602 on sheet 6 and R409/R419 on sheet 4).
+   - **Naming:** LNK_<name>_A is fitted; LNK_<name>_B is DNP. At layout, an A/B pair on one node shares a 3-pad either/or footprint.
+   - **What they switch:**
+     - PWM L and R, and the heartbeat;
+     - the safety I²C pair and its pull-ups (to 3V3 or MOD_3V3);
+     - the M4's inputs: START, CHG, MB, PACK, MODE;
+     - GPIO25/33/4/14: PWM and jumper sense in mode A, SPI SCK/MOSI/MISO/CS in mode B;
+     - the PWM read-back;
+     - the module's strap;
+     - the stretcher's enable.
+   - The CS pull-up (R1549 10k) sits on the H7 side.
+   - **GPIO14 is shared;** flagged to Firmware.
+
+4. **Third expander U504:** TCA9534 at 0x22, on the ESP32 segment and always-on 3V3. It has no reset pin and no internal pull-ups, so it holds its outputs through an ESP32 reset. Every output has a 100k pull-down.
+
+   | Pin | Use |
+   |---|---|
+   | P0 | MODULE_PWR_EN |
+   | P1 | NRST_PULL → Q1503 (H7 NRST is open-drain, low only) |
+   | P2 | H7_BOOT0 (330 Ω to the socket) |
+   | P3 | TFT_RST |
+   | P4 | TFT_BL |
+   | P5–P7 | spares |
+
+5. **NRST stretcher (sheet 6).**
+   - **The chain:** U602 '123 → U603 → STR_OK → **Q727 (Q_STR), in series in K1's coil path** (Q_WDT → Q_STR → Q_CHG). The '123's ~A is a Schmitt input on STR_IN; R611 (100k pull-up) keeps it idle in mode A or with no module.
+   - **The pulse:** 0.24 / 0.35 / 0.41 s (150k × 2.2 µF X7R), against K1's 3 ms release and the 1.2 s limit.
+   - **Enabled** only by R1557 (LNK_STR_B). See BUILDER CHANGE 1.
+
+6. **Two I²C segments.**
+   - **Safety bus (SAFE_SDA/SAFE_SCL):** U501 TCA9534 0x20, U1601 TCA9535 0x21, U1602/U1603 ADS7828 0x48/0x49, U1604 DAC7574 0x4C (behind U1605).
+   - **ESP32 segment (SDA/SCL):** U504 0x22, and the OLED (0x3C) through U502/U503, with Draft6's rules kept.
+   - **No address clashes,** even in mode A, where R1536/R1538 join the two into one bus.
+   - **Pull-ups in mode A:** two 4.7k in parallel (~2.35k), plus the DAC side's 10k when PERIPH is on. That stays within the 3 mA sink.
+
+7. **TCA9535 U1601 (0x21).** All 16 pins are used, so there is **no "at limit" input**; Firmware already knows its own current limit from the ADC.
+
+   | Pins | Direction | Use |
+   |---|---|---|
+   | P00, P01, P02, P03 | out, all pulled down | DIR_L, DIR_R, DRIVE_EN, BRAKE_RELEASE |
+   | P04, P05 | in | jumper bits |
+   | P06, P07 | in | NFAULT front, rear |
+   | P10 | in | SHORT_TRIP |
+   | P11 | in | BUS_GOOD (LOW = LOW_BUS) |
+   | P12, P13 | in | REGEN front, rear |
+   | P14–P17 | in | brake senses |
+
+   **Brake senses (sheet 9), logged only.** Each has 100k from BRAKEn_LO, 680k bias from 3V3_PERIPH, a BAS416 clamp to 3V3 and 1 nF. R915 (10k) pulls the brake feed to GND when SW_24V is off.
+   - HIGH = coil present with the FET off, or coil open.
+   - LOW = FET on, or SW_24V off with the coil connected.
+
+8. **Drive ports (sheet 18): J1802 front, J1803 rear.** Both are Micro-Fit 3.0 2×12 (43045-2400 footprint, horizontal), with exactly the spec's pinout; `check_netlist.py` checks it against its own copy of the table.
+   - **Pin 24 is now REF_SENSE (in, analog), not GND** (lead's third message, agreed with Firmware; the spec's table is updated in this commit). It is the power board's INA240 mid-rail reference through ~10 kΩ. If a power board's BUS− lifts, the cable's ground pins shift that board's ground by about as much as REGEN_I's signal; REGEN_I − REF_SENSE cancels the shift, and REF_SENSE against our ground shows it. **The cable now has 7 ground pins.**
+   - **Per-port gates,** all on 3V3_PERIPH, each output through 100 Ω:
+     - U1801/U1804: PWM AND DRV_RUN;
+     - U1802/U1805: DIR AND BUS_GOOD;
+     - U1803/U1806: DRV_SLEEP_EN AND BUS_GOOD, with R1811/R1821 100k pull-downs on DRV_SLEEP_EN.
+   - **Open-drain flags** (NFAULT, SHORT, REGEN, BOARD_PRESENT): 10k to 3V3_PERIPH, plus 1 nF.
+   - **MDDS30 fallback:**
+     - J1801, a 3-pin jumper: 1-2 On-board, 2-3 MDDS30, none = both dead ("change only with power off"). R1801/R1802 pull it up from 3V3_PERIPH.
+     - U1202/U1203: 74LVC1G240 inverting Ioff buffers from 3V3_MOTOR, enabled by MDDS_OE_N (U1709: MDDS30 position only), then 100 Ω to pin 22.
+     - R1804/R1805: 4.7k pull-downs on PWM_L/PWM_R (the GPIO25/33 side).
+     - In the MDDS30 position ONB_OK is low, so our drivers stay asleep in hardware.
+   - **Firmware cross-checks** (lead; on the sheet, with Firmware). Both are **latched faults**:
+     - **loose BUS−:** a board's wheel currents (ISENSE) over about 20 A while its bus current (REGEN_I − REF_SENSE) reads far less, held about 200 ms;
+     - **dead or sagging power-board rail:** TEMP outside the NTC's range, or REGEN_I at rest far from mid-scale.
+
+9. **Driver enable and brake-then-coast (sheet 17, all on 3V3_PERIPH).**
+
+   DRV_SLEEP_EN = hold(K_BUF AND MB_SEL AND ESTOP_OK) AND DRIVE_EN AND On-board AND BUS_GOOD AND SHORT_OK.
+   - **The hold:** U1702 → R1704 (330 Ω) + D1702, fast up (0.33 ms) → HOLD_RC (R1705 1M / C1704 1 µF C0G) → U1703, against VREF09 (0.892 V). DRV_HELD stays high **0.91 / 1.13 / 1.34 s** after any of the three inputs falls.
+   - **ESTOP_OK** comes straight from ESTOP_SENSE, through R1703 + D1701, into U1701 (AUP1G14, low leakage). See BUILDER CHANGE 6.
+   - **LOW_BUS and SHORT_TRIP act at once** (U1711), bypassing the hold.
+   - **PWM brakes at once:** U1706 makes DRV_RUN = K_BUF AND BUS_GOOD, which gates every PWM copy.
+   - **The bus bleed waits:** Q728 (Q_DIS_HOLD) holds Q713's gate low while DRV_HELD is high.
+   - **Firmware must keep 3V3_PERIPH on to drive.** It already must, for the OLED and senses. With PERIPH off, every output here is low.
+
+10. **Short-trip latch U1718:** a 74AUP1G74 used as an S-R latch, with CLK and D low.
+    - **Set** (~PRE = TRIP_SET_N, from U1716): by any SHORT_N, or by any NFAULT_N once armed.
+      - U1715 makes NF_OK = (NFF AND NFR) OR DSE_DLY_N.
+      - Blanking: DSE_DLY_N comes from U1712, after R1715 68k / C1716 100 nF from DSE_INT. It lasts **2.5 / 4.7 / 7.1 ms** after DRV_SLEEP_EN rises (which already needs BUS_GOOD). D1703 resets it at once.
+    - **Clear** (~CLR = TRIP_CLR_N, from U1717) = (K_BUF OR DRV_HELD) AND MB_GT5. So it clears only once the chain is dead and the hold is over, or MOTOR_BUS falls below 4.75–5.14 V (U1705).
+    - **Outputs:** Q = SHORT_TRIP, to U1601 P10. ~Q = SHORT_OK, into U1711.
+    - ~CLR dominates (TI), but it is asserted only when DRV_SLEEP_EN is already low.
+    - Sheet note: "after the coast, firmware withholds the heartbeat → the contactor opens → the brakes engage".
+
+11. **Low-bus comparator U1704.** 1M / 75k from MOTOR_BUS, with 3.3M hysteresis from BUS_GOOD, against VREF09. With 1 % parts, 3V3 at 3.2–3.4 V and ±10 mV offset:
+    - BUS_GOOD rises at **12.6 / 13.05 / 13.5 V**;
+    - it falls at **11.6 / 12.05 / 12.5 V**.
+
+    Reported on U1601 P11.
+
+12. **ADS7828 ×2** (U1602 0x48, U1603 0x49), on always-on 3V3, with the internal 2.5 V reference (firmware's choice; 0.1 µF on REF).
+    - **Channels (11 used of 16):**
+      - U1602: CH0–3 ISENSE (front L/R, rear L/R), CH4/5 TEMP front/rear, CH6 charger pin 3, CH7 spare (GND);
+      - U1603: CH0/CH1 REGEN_I / REF_SENSE front, CH2/CH3 REGEN_I / REF_SENSE rear, CH4–7 spare (GND).
+    - **Pairing:** the ADS7828's differential mode pairs CH0/CH1 and CH2/CH3, so each port's REGEN_I and REF_SENSE sit on one pair. The part is unipolar per pair (a negative difference reads 0), so firmware reads the pair in both polarities, or both channels single-ended and subtracts.
+    - **Every cable analog input is divided, with no clamp diode** (lead, second message). The 4.8 V worst case lands at ≤ 2.4 V, below the always-on 3V3. So no current flows into the live rail, and ≤ 39 µA per line flows into a dead one.
+    - **Values are sized for ~10 kΩ of series R at the power board:**
+
+      | Input | Divider and filter | Gain with 10k source | Bandwidth |
+      |---|---|---|---|
+      | ISENSE | 100k / 100k 1 % + 15 nF C0G | 0.476 | 203 Hz |
+      | REGEN_I, REF_SENSE | 100k / 100k **0.1 %** + 15 nF C0G (matched, so the subtraction cancels) | 0.476 | 203 Hz |
+      | TEMP | 1M / 1M + 100 nF | 0.498 | 3 Hz |
+      | Charger pin 3 | 10M / 820k (29.4 V → 2.23 V) | n/a | n/a |
+
+    - **ISENSE resolution:** at 20 mV/A, 60 A reads 0.57 V at the ADC, 0.064 A/LSB.
+    - **Firmware reads each channel twice:** the 25 pF sample cap kicks the 15 nF nodes by up to 0.17 %. See BUILDER CHANGE 11.
+
+13. **DAC7574 U1604** (0x4C; resets to zero scale at power-up). LCSC C181233: 2443 in stock, $10.07 each; see the BOM table.
+    - It runs on 3V3_PERIPH, behind U1605 (74LVC2G66, as the OLED isolator), so the unpowered DAC isn't back-fed.
+    - Each output is halved (10k/10k) to VREF 0–1.65 V, 0.40 mV/LSB. 60 A = 1.20 V at 20 mV/A.
+
+14. **TFT header J1901** (1×8: 3V3_PERIPH, GND, SCK, MOSI, CS, DC, RST, BL).
+    - U1901 (74LVC125) and U1902 (1G125), from 3V3_PERIPH with Ioff, buffer the five signals.
+    - The backlight goes through Q1902 (AO3401A, high side), from U504 P4.
+    - **Straps:**
+      - R1901: 100k pull-down on GPIO2, which must be low or floating at boot;
+      - GPIO15 and GPIO5 keep only their internal pulls (high at boot is normal);
+      - R1902: 100k on GPIO23.
+
+15. **Precharge: R723 33R 5W.**
+    - **Charge:** τ is 0.17–0.26 s for 5.3–8 mF, so the bus is 91–97 % charged at the contactor's 0.63 s minimum (step 0.8–2.5 V).
+    - **Dead-short bus:** 23 W peak, 51 J over the 2.21 s window. Pulse rating TO VERIFY. F703's thermal cutoff is unchanged.
+    - **Timing is unchanged:** precharge doesn't move the timers.
+
+16. **Contactor:** one LEV100 assumed, marked "TO SIZE after N2 (160 A design point against 100 A continuous)" in J702's note and on sheet 7. J_CONTACTOR2 stays DNP.
+
+17. **Datasheet fixes (DatasheetChecks-2026-12-23):**
+    - **D720:** BZT52C5V1 kept on ESTOP_SENSE (BUILDER CHANGE 5). The MMSZ4689 fails (10 µA at 3 V).
+    - **Q706:** DMN10H220L kept (BUILDER CHANGE 4).
+    - **BUK9M120 gate, ±10 V DC:** D911 added, a second 8.2 V zener in parallel with D910. Closes open item 32.
+    - **G5V-2:** 1152 Ω ±10 %, 20.8 mA; must operate 18 V; release 1.2 V; max 28.8 V; release time 3 ms. All in K1's note and the calcs.
+      - **Flag:** a full pack (29.4 V) is 0.5 V over the coil's 28.8 V maximum.
+      - **Flag:** K1 won't pull in below a ~18.3 V pack.
+    - **LMR36520:** adjustable only, VFB 1 V; the dividers were already sized for it. Shutdown is 5.3 µA typ with no max, and EN must stay ≤ VIN + 0.3 V; Q1101 answers both (BUILDER CHANGE 3).
+    - **SN74AUP1G74:** inputs 3.6 V max. U719 and U1718 see only 3.3 V logic.
+    - **LM74700:**
+      - VCAP cap to ANODE: confirmed.
+      - V(ANODE) ≥ 4 V: met, since SW_PRE is ≥ 16 V when on.
+      - No CATHODE-to-GND minimum exists, only CATHODE–ANODE −5 V, so D723 stays.
+      - Added C735 (47 nF on ANODE) and C736 (100 nF on CATHODE).
+      - External FET VGS ≥ 15 V: Q719 (HYG025N06) TO VERIFY.
+    - **TCA9534:** VIH is 2.31 V at 3.3 V. Notes updated; every sense already clears it.
+    - **TCA4307 and LMR36520:** pinouts confirmed; the symbols' "PINOUT TO VERIFY" is removed.
+    - **TLV7031:** offset ±8 mV over −40 to 125 °C (the calcs use 10 mV); hysteresis 2 / 7 / 17 mV at 25 °C only.
+
+18. **Remote Start.** U501 P4 (REMOTE_START, R504 100k pull-down) → R769 1k → D725 BAS416 → START_RAW, the button's own node. So it gets the same 22 ms debounce, the same edge-only one-shot U701 and the same AND U702. A stuck-high line looks like a held button and gives one pulse only. See BUILDER CHANGE 2.
+
+19. **ESP-Prog header J1902** (2×3, DNP).
+    - **Pinout:** 1 EN, 2 VDD (not connected), 3 U0RXD, 4 GND, 5 U0TXD, 6 IO0. TO VERIFY.
+    - No JTAG.
+    - Don't use it with USB plugged in: U305 also drives U0RXD.
+
+20. **Parked budget:** typical ≈ 44 µA (unchanged), hot ≈ 52–62 µA. See "Idle-current audit".
+
+### The lead's interface points (2026-12-23)
+
+1. **Micro-Fit numbering:** row 1 = pins 1–12 and row 2 = 13–24, the same as the power board (43045-2412 there).
+   - The 43045-2400 footprint used here has pads 1–12 in one row and 13–24 in the other, so it matches.
+   - Stated on sheet 18 and in J1802/J1803's notes.
+   - The two boards must agree on the cable's row-to-row orientation at layout.
+2. **Outputs low with the bus off.** `check_netlist.py` checks the gating:
+   - DIR: U1802/U1805 AND BUS_GOOD;
+   - DRV_SLEEP_EN: U1711, and U1803/U1806 AND BUS_GOOD;
+   - PWM: U1801/U1804 AND DRV_RUN, which includes BUS_GOOD;
+   - VREF: Q1601–Q1604 shunt each VREF to GND while BUS_LOW (from U1606);
+   - MDDS_TX: 3V3_MOTOR is dead with the bus.
+
+   Parked, all of these are unpowered, and the power board's pull-downs win.
+3. **Analog inputs to 4.8 V,** and (second message) **no back-feed.** Dividers instead of Schottky clamps; see item 12.
+   - Note: this board's ADCs are on **always-on** 3V3, so they are powered while parked. A dead 3V3 happens only with the pack disconnected.
+   - With the dividers, a power board whose bus is up (robot pushed) puts **0 A into the live 3V3**. Draft7's first cut would have put ~0.15 mA per ISENSE line through its BAT54S into a buck that can't sink it.
+4. **Flags:** NFAULT_N, SHORT_N, REGEN_N and BOARD_PRESENT_N pull up to 3V3_PERIPH (10k) on our side. Checked.
+5. **Ground scheme:** noted on the root sheet and on sheet 18. See "Ground" below.
+6. **REGEN_I scaling:** mid-scale = 0 A, read against REF_SENSE (pin 24). Here it is scaled by 0.476, so 0 A reads at about 1.14 V for a 4.8 V power-board rail, inside the 2.5 V reference. The regen flag trips at ~146 A per board; the A/V scale belongs to the power board, so it is TO MATCH.
+
+### Ground
+
+**The problem:** with this board's PACK− and each power board's BUS− returning separately, the cable's 7 ground pins (8 before pin 24 became REF_SENSE) sit in parallel with the power board's return. About 10 % of the bus current can flow in them (lead's estimate).
+
+**Recommended (the lead's pick, kept): a star point at the pack-negative bus bar,** with this board's PACK− and both power boards' BUS− on one bolt. Then the cable's grounds carry only signal current.
+
+**An on-board alternative I considered:** a small series impedance in this board's signal-ground path to the ports, e.g. a 1–2 Ω resistor or ferrite per port, from the connector's ground pins to board ground.
+- It would push the bus current back onto the heavy return.
+- But it lifts each port's signal reference by the drop. At a fault current of a few amps, that is volts of offset on the PWM/DIR thresholds and the ISENSE readings.
+- **Not fitted; I recommend the star point.** If the bolt can't be shared, the next best is a short, heavy PACK− to BUS− strap at the bus bar.
+
+**Firmware's two cross-checks** (item 8) catch a loose BUS− or a dead power-board rail, and REF_SENSE (pin 24) measures the shift itself.
+
+### BUILDER CHANGEs (spec items done differently, and why)
+
+1. **Item 5: a series FET (Q727) instead of holding WDT_OK low.**
+   - WDT_OK is U601's push-pull output; pulling it low would fight the '123.
+   - A gate inserted in WDT_OK's path would add a part whose stuck-high failure defeats the watchdog.
+   - Q727 sits in series in K1's coil path instead. If it's off (open, or its driver unpowered: R612 pulls its gate down), K1 can't energise, so it fails safe.
+2. **Item 18, and Firmware's "AC-coupled" remote Start: DC injection into START_RAW instead.**
+   - A coupling cap into the 2.2 µF debounce node shares charge and gives only a fraction of a volt.
+   - Through R769 + D725, P4 high puts ~2.6 V on START_RAW. That reaches the one-shot's threshold ~32 ms later (Firmware holds ≥ 100 ms).
+   - The edge-only one-shot still gives one pulse for a stuck line. D725 keeps the Start cable's 24 V off P4.
+3. **Tracker (items 17 and 20): Q1101, a load switch ahead of U1101, with EN tied to VIN.**
+   - The LMR36520's shutdown current is 5.3 µA typ with no max; Draft6 assumed 1 µA.
+   - Draft6's EN, driven from 3.3 V logic, broke "EN ≤ VIN + 0.3 V" whenever TRK_VIN was off.
+   - Now Q1102 (gate from GPIO27 through R1103, 1k) switches Q1101, and R1111 (100k) bleeds TRK_VIN.
+   - Saves ~5 µA parked.
+4. **Item 17: DMN10H220L kept for Q706 (Q_CON).** Its gate is 11.4–12.7 V from D722, never 3.3 V. VGSS 16 V and 220 mΩ max at 10 V (DS36720) cover that, so no logic-level replacement is needed.
+5. **Item 17: BZT52C5V1 kept for D720 (ESTOP_SENSE).**
+   - No 5.1 V zener with a hot leakage spec at 3.3 V was found, and the MMSZ4689 fails at 25 °C.
+   - With U1701 added, P1 reads high while the zener leaks ≤ 8.1 µA (VCC 3.2 V). Measure it (open item 34).
+6. **Item 9: R1703 (100k) + D1701 to always-on 3V3, in front of U1701.**
+   - In a cable fault ESTOP_SENSE can sit at the 5.1 V zener, above an AUP input's 4.6 V abs max.
+   - This holds U1701's input at ≤ ~3.9 V. That is above the 3.6 V recommended maximum, but only in that fault.
+   - An LVC input (5 V tolerant) would leak up to 5 µA, eating P1's margin.
+7. **Item 8: the MDDS30 TX buffer is a 74LVC1G240** (inverting, active-low OE): the "1G125-class inverting" part the spec describes.
+8. **Item 12: a second ADS7828** (U1603, 0x49), the spec's "or the second ADC", now carrying both REGEN_I and both REF_SENSE as two differential pairs (lead's third message). Five spare channels remain for V2.
+9. **Item 13: VREF clamp FETs (Q1601–Q1604),** added for lead point 2. The DAC alone would hold VREF low only while PERIPH is on and firmware writes zero.
+10. **Items 8 and 9: DRV_SLEEP_EN is also ANDed with BUS_GOOD at each port** (U1803/U1806). This is redundant with U1711, so that a fault in the shared gate can't hold one port awake on a dead bus.
+11. **Lead point 3 / second message: dividers on the cable analog inputs, with no Schottky clamps to 3V3.**
+    - A clamp into always-on 3V3 would push current into a buck that can't sink it.
+    - The cost: ISENSE uses only ~half the ADC range (0.064 A/LSB).
+
+### BOM changes and stock (LCSC, read 2026-12-23 from the product-detail page)
+
+| Part | Use | LCSC | Stock 2026-12-23 |
+|---|---|---|---|
+| TCA9535PWR | U1601 | C130204 | 13 428 ($1.29) |
+| TCA9534PWR | U501, U504 | C783615 | 10 278 |
+| ADS7828E/2K5 | U1602, U1603 | C701649 | 2 395 ($5.10) |
+| DAC7574IDGSR | U1604 | C181233 | 2 443 (**$10.07**; DAC6574/DAC5574 are pin-compatible, cheaper, stock not checked) |
+| SN74LVC1G123DCUR | U602 (and U601, U701) | C352969 | 2 774 |
+| SN74LVC1G240DBVR | U1202, U1203 | C7837 | 5 785 |
+| SN74AUP1G74DCUR | U1718 (and U719) | C140267 | 22 815 |
+| SN74LVC125APWR | U1501, U1502, U1901 | C7813 | 36 095 |
+| TLV7031DBVR | U1703, U1704, U1705 | C2869832 | 78 985 |
+| AO3401A | Q1902 | C15127 | 1 127 230 |
+| Molex 43045-2400 (2×12) | J1802, J1803 | not found on LCSC | **Flag: source elsewhere** |
+| 2×20 2.54 mm gold socket, M3 standoffs | J1501, H1501/H1502 | unknown | |
+| Other new logic (1G08, 1G11, 1G14, 1G00, 2G08, 2G14, 2G17, 0832, 3208, 2G66, 1G125, AUP1G14), P-FETs Q1101/Q1501, the "LL N-FET" family | | unknown (as Draft6) | Stock check before ordering |
+
+**Removed:** the whole STM32 block (sheet 13), J1201–J1203, R501–R503, R505, R1201–R1206, and the four BAT54S clamps from Draft7's first cut.
+
+**How stock was read:** LCSC's search endpoint refused automated access (Access Denied), so the part codes came from web search and the stock from each product-detail page. Nothing was ordered or quoted.
+
+### Firmware notes (Draft7)
+
+- **3V3_PERIPH:** on before arming and while driving. With it off, the drivers stay asleep and the bleed runs as Draft6.
+- **VREF:** write 0 whenever the bus is down; the clamps also force it. The DAC resets to zero at power-up; read back after writing.
+- **GPIO25/33:** low or hi-Z in deep sleep. R1804/R1805 are 4.7k pull-downs, so each pin draws 0.7 mA if driven high.
+- **GPIO13:** reads low in mode A (R409) and high in mode B (R419, DNP). Check this fits its board-ID / RMT-invert use.
+- **GPIO14 is shared:** ONB_N sense (47k + 1 nF) in mode A; SPI CS in mode B, when the M4 reads the jumper through R1550.
+- **GPIO2/15/5:** see item 14. Keep the TFT's SCK free of pull-ups.
+- **ADS7828:**
+  - end every session with PD1-0 = 00 (full power-down);
+  - read each channel twice, keeping the second;
+  - ISENSE, REGEN_I and REF_SENSE gain is 0.476, with the power board's 10k;
+  - bus current = (REGEN_I − REF_SENSE) / 0.476, through the power board's A/V (TO MATCH).
+- **Cross-checks (sheet 18), both latched faults:**
+  - loose BUS−: a board's wheel currents over ~20 A while its bus current reads far less, held ~200 ms;
+  - dead or sagging power-board rail: TEMP outside the NTC's range, or REGEN_I at rest far from mid-scale.
+- **U504 outputs:** pulled down at power-up. MODULE_PWR_EN, NRST_PULL and BOOT0 default to off, released and flash.
+- **REMOTE_START:** hold P4 high for ≥ 100 ms, then low. A second Start needs a low period of ≥ ~50 ms (the debounce must discharge).
+- **After a SHORT_TRIP:** it clears only when the chain is dead and the hold is over, or the bus is below ~5 V. Withhold the heartbeat to open the contactor.
+- **Mode B only:** powering the module off (MODULE_PWR_EN low) also makes an NRST falling edge, so K1 drops.
+- **Weld detection (GPIO35):** the bleed now starts up to 1.34 s after a trip (the hold). Allow ~1.3 s more before calling the contactor welded.
+- **Trip latch at power-up:** if PERIPH comes up with the chain already armed and the bus above 5 V, U1718 may power up either way. Tripped is the safe way; firmware then cycles the contactor.
+
+## ERC (Draft6, kept for history)
 
 **3 errors, 0 warnings.** These are the same three intentional ties as in Draft1–Draft5. No new ERC errors in Draft6.
 
@@ -445,6 +779,19 @@ All designators below are Draft2's.
 
 ## Timing
 
+**Draft7 additions** (`design_calcs.py`, min / typ / max; inputs as below plus the G5V-2 and TLV7031 datasheet figures):
+
+| What | Parts | min / typ / max |
+|---|---|---|
+| Brake-then-coast hold (DRV_HELD after the chain, contactor or e-stop input falls) | R1705 1M / C1704 1 µF C0G into U1703 vs VREF09 | **0.91 / 1.13 / 1.34 s** (spec ~1 s, ≥ 0.5 s); up 0.33 ms |
+| NRST stretch (K1's coil path open) | U602, R610 150k / C606 2.2 µF X7R | **0.24 / 0.35 / 0.41 s** (> K1's 3 ms release ×80; < 1.2 s) |
+| NFAULT blanking after DRV_SLEEP_EN rises | R1715 68k / C1716 100 nF X7R into U1712 | 2.5 / 4.7 / 7.1 ms (spec ~5 ms) |
+| LOW_BUS (BUS_GOOD) rising / falling | U1704, R1707–R1709 | 12.6 / 13.05 / 13.5 V; 11.6 / 12.05 / 12.5 V |
+| Trip latch clear (MB_GT5) | U1705, R1710/R1711 | 4.75 / 4.95 / 5.14 V |
+| Precharge at the contactor (0.63 s min) | R723 33R into 5.3 / 6.5 / 8 mF | 97 / 95 / 91 % charged |
+
+The Draft6 chain timing below is unchanged: Q727 adds < 0.1 V in K1's coil path and nothing to the timers.
+
 `Scripts/design_calcs.py` prints every figure below. Its inputs:
 - **SRC** (researcher's file): '123 K 1.0–1.1 (TI SCES586E, at 10 k / 0.1 µF; not given for Cext ≥ 1 µF); '123 Rext/Cext pin leakage ±0.25 µA; TLV7031 offset 8 mV max at 25 °C (10 mV assumed over temperature), internal hysteresis present (value not found).
 - **Estimates, TO VERIFY:** 74LVC1G17/2G17 VT+ 1.3–2.0 V at 3.3 V; X7R −25 % / +10 % (tolerance, temperature and DC bias together); resistors 1 % (taps 0.1 %) at 100 ppm/K; C0G ±5 %; 3V3 3.2–3.4 V; BAS416 reverse leakage 0.1 µA hot; contactor pull-in 50 ms; K1 operate 3–10 ms.
@@ -506,6 +853,8 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 - **Reverse voltage:** the LED sees only the 1N4148W's −0.7 V in reverse. If K1's flyback ever gets a zener or TVS, add a diode across the LED.
 
 ## Deviations from the spec, and builder additions
+
+**Draft7:** the BUILDER CHANGEs are listed under "Draft7 vs Draft6". The Draft1–Draft6 lists below are history; the STM32 items no longer apply.
 
 **Kept from Draft1:**
 - the TRIPPED LED lights only while awake;
@@ -571,29 +920,29 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 
 | # | Item | Kind |
 |---|---|---|
-| 1 | **LMR36520ADDAR pinout** (U201, U1101, U1301). The project symbol is copied from the LMR36510ADDA. Also check the EN wake threshold against TRK_EN's ~0.3 V. | Unverified pinout |
-| 2 | **TCA4307 pinout and unpowered state** (U503, U502). | Unverified pinout |
-| 3 | **K1 (G5V-2) NC/NO pin roles.** | Unverified pinout |
+| 1 | ~~LMR36520ADDAR pinout~~ **Closed in Draft7:** confirmed against TI SNVSBF0C (1 PGND, 2 VIN, 3 EN, 4 PG, 5 FB, 6 VCC, 7 BOOT, 8 SW); VFB 1 V. U1101's EN is now tied to VIN (BUILDER CHANGE 3). | Closed |
+| 2 | ~~TCA4307 pinout~~ **Closed in Draft7** (pinout confirmed). Its unpowered leakage has no datasheet figure: bench-check (U502 stays). | Closed (bench-check left) |
+| 3 | ~~K1 (G5V-2) NC/NO pin roles~~ **Closed in Draft7:** coil 1/16, pole A COM 4 / NC 6 / NO 8, pole B COM 13 / NC 11 / NO 9 (Omron, read from a small drawing: recheck at layout). | Closed |
 | 4 | **LTV-817S pin roles** (1 A, 2 K, 3 E, 4 C; U709 and U715) and their CTR at ~1.26 mA (10 % worst case assumed). | Unverified pinout |
-| 5 | **Gate roles read from KiCad graphics:**<br>- 74LVC1G3208 (U901): pins 1 and 3 OR, pin 6 AND;<br>- 74LVC1G0832 (U712): pins 1 and 3 AND, pin 6 OR (standard CMOS inputs: SRC);<br>- 74LVC1G175 (U710): 1 CLK, 3 D, 4 Q, 6 CLR active-low.<br>Check TI's function tables. | Unverified pinout |
-| 6 | **LM74700 (U708):**<br>- CATHODE negative abs max: D723 (ES2D, Draft4) is fitted until it's known;<br>- VCAP to ANODE (from memory) and its value;<br>- EN tied to ANODE. | Unverified |
+| 5 | **Gate roles read from KiCad graphics:**<br>- 74LVC1G3208 (U901, U1717): pins 1 and 3 OR, pin 6 AND;<br>- 74LVC1G0832 (U712, U1715): pins 1 and 3 AND, pin 6 OR (**confirmed in Draft7**, SRC; VIL blank in TI's table: use 0.8 V);<br>- 74LVC1G175 (U710): 1 CLK, 3 D, 4 Q, 6 CLR active-low.<br>Check TI's function tables. | Unverified pinout |
+| 6 | **LM74700 (U708), Draft7:** VCAP to ANODE confirmed; no CATHODE-to-GND minimum (D723 stays); C735/C736 added; **Q719 (HYG025N06) VGS ≥ 15 V: TO VERIFY.** | Values to verify |
 | 7 | ~~SN74LVC1G123 inputs~~ **Closed in Draft4:** B is Schmitt and IIK is −50 mA (SRC); U706 is no longer a '123, so the CLR-with-B question is moot. | Closed |
 | 8 | **J_CHG_INH pinout** (meter it) and **XT60 polarity**. | Unverified pinout |
-| 9 | **Tracker:**<br>- PWRKEY level;<br>- EN driven from 3.3 V logic;<br>- **UART level (1.8 / 2.8 / 3.3 V): open until the module is picked.** The buffers' supply (U1102, TRK_3V3) sets it. | Unverified interface |
-| 10 | **Timing constants:**<br>- '123 K at Cext ≥ 1 µF (U601, U701; K 1.0–1.1 is SRC only up to 0.1 µF);<br>- TLV7031 offset over temperature, its hysteresis value, and its power-up behaviour when fed from K_BUF (U706);<br>- LVC Schmitt VT+ (now only on the SW RC);<br>- BAS416 hot leakage;<br>- contactor pull-in time;<br>- K1 operate time. | Values to verify |
-| 11 | **FETs to confirm:**<br>- candidates Q706/Q707 DMN10H220L and Q901–Q904 BUK9M120-100EX: check SOA for the coil flyback, and thermals at the real coil current; BUK9M120 VGS max (±10 V assumed from a snippet; gates now clamped ≤ 8.7 V);<br>- Q704 BSS138 Vth 0.8–1.5 V (from memory); Q722 ZXMP6A13F (60 V);<br>- the small N-FETs marked "Rds(on) spec'd at Vgs 2.5 V (TBD)" (60 V; these exist);<br>- P-FETs Q101, Q710 and Q708;<br>- Q713. | Values to choose |
-| 12 | **Other values:**<br>- F702, the PTC (TO SIZE);<br>- 1 µF C0G in 1206 (C602, C604, C605, C706, C723, C710, C719): available? 1210 is the fallback;<br>- C712: 1 µF X7R 0805 loss under DC bias (short SW delay only);<br>- STM32 crystal caps. | Values to choose |
+| 9 | **Tracker:**<br>- PWRKEY level;<br>- ~~EN driven from 3.3 V logic~~ (Draft7: EN tied to VIN, Q1101 switches the supply);<br>- **UART level (1.8 / 2.8 / 3.3 V): open until the module is picked.** The buffers' supply (U1102, TRK_3V3) sets it. | Unverified interface |
+| 10 | **Timing constants:**<br>- '123 K at Cext ≥ 1 µF (U601, U701, U602; K 1.0–1.1 is SRC only up to 0.1 µF);<br>- Draft7: TLV7031 offset ±8 mV over temperature and hysteresis 2/7/17 mV at 25 °C are now SRC;<br>- TLV7031 offset over temperature, its hysteresis value, and its power-up behaviour when fed from K_BUF (U706);<br>- LVC Schmitt VT+ (now only on the SW RC);<br>- BAS416 hot leakage;<br>- contactor pull-in time;<br>- K1 operate time. | Values to verify |
+| 11 | **FETs to confirm:**<br>- candidates Q706/Q707 DMN10H220L and Q901–Q904 BUK9M120-100EX: check SOA for the coil flyback, and thermals at the real coil current (Draft7: BUK9M120 VGS ±10 V DC confirmed; DMN10H220L VGSS 16 V, kept with its 12 V gate);<br>- Draft7: P-FETs Q1101 (tracker switch, DPAK) and Q1501 (module switch, SOT-23), and Q1902 AO3401A;<br>- Q704 BSS138 Vth 0.8–1.5 V (from memory); Q722 ZXMP6A13F (60 V);<br>- the small N-FETs marked "Rds(on) spec'd at Vgs 2.5 V (TBD)" (60 V; these exist);<br>- P-FETs Q101, Q710 and Q708;<br>- Q713. | Values to choose |
+| 12 | **Other values:**<br>- F702, the PTC (TO SIZE);<br>- 1 µF C0G in 1206 (C602, C604, C605, C706, C723, C710, C719): available? 1210 is the fallback;<br>- C712: 1 µF X7R 0805 loss under DC bias (short SW delay only);<br>- ~~STM32 crystal caps~~ (Draft7: block removed);<br>- Draft7: C606 2.2 µF X7R (stretcher), C1716 100 nF X7R (blanking). | Values to choose |
 | 13 | **Contactor-path voltage drop at stall current:** measure breaker + e-stop + contactor + cable on the first robot, and confirm the 60.5 % hold threshold clears it. | Measure |
-| 14 | **MDDS30 bus capacitance and idle draw.** They set the bleed and decay times (~3 s) and the precharge: at ~10 mF, 47 Ω gives τ ≈ 0.5 s, and then 47 Ω or the window must change. | Measure |
-| 15 | **R723 and F703:**<br>- R723's pulse rating for 16 W × 2.04 s (33 J);<br>- F703's trip temperature, DC rating and mounting against R723. | Values to verify |
+| 14 | **Bus capacitance** (two power boards plus electrolytics, ~5.3 mF per the spec; MDDS30s in fallback). It sets the bleed and decay times and the precharge: Draft7's 33 Ω reaches 91 % by 0.63 s even at 8 mF. | Measure |
+| 15 | **R723 and F703:**<br>- R723 (Draft7: 33R) pulse rating for 23 W × 2.21 s (51 J) into a shorted bus;<br>- F703's trip temperature, DC rating and mounting against R723. | Values to verify |
 | 16 | **DNP EN-pulse link (R709/Q705)** conflicts with the watchdog. **J_CONTACTOR2.** | Owner's call |
-| 17 | **J_POWERSTAGE:** 13 signals on 10 pins (it's a placeholder). | Simplification |
-| 18 | **Footprints:**<br>- HY2.0 (vertical footprint vs right-angle part);<br>- Keystone fuse holder;<br>- HYG025 on TDSON-8-1 (Q1001, Q719);<br>- F703's axial footprint. | Footprint |
+| 17 | ~~J_POWERSTAGE~~ **Closed in Draft7:** removed; the drive ports replace it. | Closed |
+| 18 | **Footprints:**<br>- ~~HY2.0~~ (Draft7: removed);<br>- Draft7: Micro-Fit 2×12 (J1802/J1803), the 2×20 socket J1501, MSOP-10 for U1604;<br>- Keystone fuse holder;<br>- HYG025 on TDSON-8-1 (Q1001, Q719);<br>- F703's axial footprint. | Footprint |
 | 19 | **Parts with LCSC "unknown"** need a stock check. C1858395 is the wrong LMR36520. | Sourcing |
 | 20 | **Bulk-cap leakage** (C101, C209) and **hot FET leakage**, against the idle budget. | Idle budget |
 | 21 | **Firmware notes:**<br>- **Draft6 (checker's W1 notes):** no heartbeat while P2 is high and P7 shows the coil off; P2 and P7 rising with no Start seen on GPIO39 = re-arm without Start (a welded K1): stop the heartbeat and latch the fault; poll P2/P7/P6 at ≥ 20 Hz, or use the TCA9534's INT pin;<br>- **Draft5:** P2 high with P7 showing the coil off = welded pole B: alarm; the board stays disarmed (contactor open, bleed on, brakes on) but CHAIN_K draws ~2 mA;<br>- disable the GPIO27 and GPIO13 pull-ups before sleep;<br>- GPIO3 now has an external 100 k pull-up (R310);<br>- keep GPIO25/33 hi-Z or high in sleep;<br>- toggle HEARTBEAT from the CPU;<br>- P7 LOW = coil on;<br>- P6 on while P7 is off = SW_24V stuck on;<br>- P2 on while P7 is off = welded pole B;<br>- P6 off while P2 and P7 are on, beyond ~2.5 s = no SW_24V: a timer or PRE_DONE fault, or the contactor dropped out;<br>- SW_24V can come on from 1.76 s after CHAIN_K (1.77 s after Start);<br>- **checker's rules (Draft4):** P6 less than ~1.3 s after P2 = fault; P6 on with no bus on GPIO35 = fault; GPIO35 stepping from 0 to pack with no ramp = precharge skipped. | Firmware |
-| 22 | **Zener leakage at 3.3 V:** Draft4 took the fallback, R714 = 100 k: D720 (BZT52C5V1) must leak ≤ ~8.6 µA hot. IR still unknown (SRC: not found for BZT52C5V1 or MMSZ4689). | Values to verify |
-| 23 | **K1 (G5V-2) and the LEV100 contactor at a ~16 V sag:** SRC snippets (unverified): G5V-2 must-operate 18 V, must-release 1.2 V, 1152 Ω; LEV100A5ANG operate 16 V, release 2.4 V; both LEV100 versions 96 Ω. So both hold at 16 V, and Start may not pull K1 in below ~18 V (fine: at-rest arming is above 21 V). Confirm from datasheets. | Values to verify |
+| 22 | **Zener leakage at 3.3 V:** D720 (BZT52C5V1) must leak ≤ ~8.1 µA hot (Draft7: U1701 adds 0.5 µA). SRC: 2 µA max at 2 V, 25 °C only; MMSZ4689 fails (10 µA at 3 V). Kept (BUILDER CHANGE 5); measure (item 34). | Values to verify |
+| 23 | **K1 (G5V-2) and the LEV100 contactor at a ~16 V sag.** Draft7: the G5V-2 figures are now SRC (must operate 18 V, release 1.2 V, 1152 Ω ±10 %, max 28.8 V: **a full 29.4 V pack is 0.5 V over the coil's maximum: Owner/lead to weigh a 3 V dropper or a higher-voltage coil**). LEV100 still unread: SRC snippets only: LEV100A5ANG operate 16 V, release 2.4 V; both LEV100 versions 96 Ω. So both hold at 16 V, and Start may not pull K1 in below ~18 V (fine: at-rest arming is above 21 V). Confirm from datasheets. | Values to verify |
 | 24 | **TLV7031 offset** (U707, U711, U713, U714, U706): 8 mV max at 25 °C (SRC). On U707 that moves the ON threshold by ±0.13 V at the bus (±0.16 V with 10 mV hot), on top of ±0.06–0.12 V from resistors: ON stays between ~0.1 V (16 V pack) and ~0.9 V (29.4 V) below CHAIN_K. In the timers it's included. | Values to verify |
 | 25 | ~~D723 vs the pump~~ **Closed in Draft4:** D723 carries the brake coils' and wiring inductance's current only, not the pump's (checker). ES2D, 2 A. | Closed |
 | 26 | **Measure each '123 timing on the first board** (U601 at each jumper, U701): TI gives no K for Cext ≥ 1 µF. | Measure |
@@ -602,15 +951,29 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 | 29 | **GATE_12V budget at 16 V:** UCC27511 quiescent current and the pump FET's gate charge × PWM frequency, against ~4.4 mA from R1004. | Values to verify |
 | 30 | **TLV7031 power-on:** confirm it holds its push-pull output low during power-on (U706 is powered from K_BUF through R763), and its maximum Iq (R763 drop) and input-clamp current rating. | Values to verify |
 | 31 | **Reset FET leakage** (Q724, Q725): at ≤ 2 V Vds and hot it lengthens the timers; at 1 µA PD_OK's maximum would pass PRE_WIN's minimum (a good arm latches 0). Pick parts with a low specified IDSS, or measure on the first board. | Values to choose |
-| 32 | **D910 failing open** puts up to 12.7 V (GATE_12V) on the brake gates. That is fine only if the BUK9M120's VGS rating covers it (±10 V assumed from a snippet). Confirm the rating; if it's ±10 V, consider two zeners in parallel or a ±20 V part. | Values to verify |
+| 32 | ~~D910 failing open~~ **Closed in Draft7:** BUK9M120 VGS is ±10 V DC (SRC); D911, a second 8.2 V zener, is in parallel. | Closed |
 | 33 | **D715's hot reverse leakage** (Schottky GND → CHAIN_K): it is a parked drain only with a welded pole B, but a silicon fast diode (as D723) would cut it. | Values to choose |
 | 34 | **Measure D720's leakage on the first board** (hot). If it allows, return R714 to 220 k or higher (−18 µA on 3V3 parked). | Measure |
-| 35 | **Stage 2: a PD_OK self-test input for firmware.** P3/P4 belong to the STM32 option and P6/P7 are used, so it needs a spare input (or a second expander). | Stage 2 |
+| 35 | **Stage 2: a PD_OK self-test input for firmware.** Draft7: U501 and U1601 are full; U504 P5–P7 are spare (ESP32 segment only). | Stage 2 |
 | 36 | **ARMED LED on CHAIN_K** (D713 via R732, ~1.5 mA): it is lit whenever CHAIN_K is live, including a welded pole B with the coil off (useful as a fault cue, but it is the largest load in that state). Owner's call: leave it, or gate it with K_BUF. | Owner's call |
-| 37 | **U719 (74AUP1G74) set/reset behaviour:** confirm from TI's datasheet that ~PRE and ~CLR both low gives Q = H, and that the AUP part (or an SN74LVC1G74DCU drop-in) is the one to buy. KiCad's stock library has no 74LVC1G74 symbol; the pins come from its 74AUP1G74 symbol. | Values to verify |
+| 37 | ~~U719 set/reset behaviour~~ **Closed in Draft7:** TI SCES644D: ~CLR overrides ~PRE; U719 still arms (K1_ON rises while ~PRE is held). Inputs 3.6 V max: all 3.3 V logic. U1718 uses the same part. | Closed |
 | 38 | **Stop-loop sensing (held for later, per Wags 2026-12-22).** As fitted (option A), P1 reads only the e-stop's own NC contact 2 (J_STOP 5-6; HIGH = pressed, or wire broken, or J_STOP unplugged). A radio-stop trip, or a loop wire broken in the cable or at the receiver, darkens P2 and P7 while P1 reads released. Firmware can then restart the heartbeat, and on the loop's return, with a welded K1, WDT_OK can stay high for up to about 0.65 s with the watchdog jumper open (one 50 ms poll plus the 0.59 s maximum timeout; about 0.35 s at the default jumper fit), longer if an OLED fault delays the poll. Consequence: SW_24V and the brakes can't come on (they need at least 1.76 s). The contactor coil can be driven for a few ms if a Start comes right at the return (within about 0.01 s); it could close briefly only with a longer delay before WDT_OK falls (a delayed poll). **Option B (DNP)** senses STOP_RET itself (R_ES_B_TOP 1 M / R_ES_B_BOT 150 k; HIGH = loop closed; remove R_ES_A and R_ES_PU) and closes the gap for every break upstream of K1, a blown F_SAFETY included. **As drawn it fails at a low pack:** the ratio of 0.130 gives P1 about 2.09 V at 16 V, below the TCA9534's VIH of 2.38 V, so it reads "loop open" below about an 18.3 V pack. It needs a ratio of about 0.18, for example 1 M / 220 k (2.9 V at 16 V, 5.3 V at 29.4 V, where D720 just starts to clamp; about 13–24 µA). Cost as drawn: about 21–26 µA from the pack whenever the loop is closed, deep sleep included; net about +15 to +20 µA after removing option A's pull-up, which uses up the margin to the 60 µA parked target. P1 would also no longer tell an e-stop press from a radio stop. A higher-value divider (about 5 µA) also needs the ~0.18 ratio, and checking for leakage and noise. Firmware's rule (no heartbeat until P1 has read released for 200 ms) closes the gap for e-stop presses with either option. | Owner's call (later) |
+| 39 | **H7 module (A4):** not designed. Its pinout must match J1501 (sheet 15); its 3.3 V output feeds U1501/U1502 and the mode-B pull-ups; 10 nF on NRST, and scope a software reset against the stretcher. | Interface |
+| 40 | **Drive-port cable:** Micro-Fit 43045-2400 (this board) vs 43045-2412 (power board): same numbering (row 1 = 1–12); agree the row-to-row orientation and the crimp housing at layout. Not on LCSC. | Interface / sourcing |
+| 41 | **Power-board scales TO MATCH:** ISENSE A/V (20 mV/A assumed), REGEN_I A/V and mid-rail, REF_SENSE level, the NTC curve for TEMP, and the ~10 kΩ series R on each analog line (our gains assume 10 k). | Interface |
+| 42 | **DAC7574 cost** ($10.07): DAC5574/DAC6574 are pin-compatible; check their stock. | Sourcing |
+| 43 | **Trip latch U1718 at power-up** when PERIPH comes up with the chain armed and the bus up: state undefined (tripped is safe). Consider holding ~CLR low for a few ms after PERIPH rises (RC), if Firmware wants a defined state. | Values to choose |
+| 44 | **ESP-Prog pinout** (J1902) against Espressif's ESP-Prog guide. | Unverified pinout |
+| 45 | **GPIO13 mode strap** (R409/R419) vs Firmware's board-ID / RMT-invert use; **GPIO14 shared** (ONB_N sense / SPI CS). | Firmware |
+| 46 | **'123 K for U602** (2.2 µF X7R): measure the stretch on the first board, as item 26. | Measure |
 
 ## Idle-current audit
+
+**Draft7 changes to this audit** (`design_calcs.py`, "Idle" block; µA from the pack, typical / hot):
+- **New on always-on 3V3:** U1601 TCA9535 (0.9 typ, SRC), U504 TCA9534 (~1), U1602/U1603 ADS7828 in full power-down (0.4 typ each, 3 max, SRC), U602/U603/U1605 (~0.1 each), the CHG3 divider R1622/R1623 (0.3, Ohm's law), BAS416 clamps D1701 and D_BRKS1–4 (reverse, ~0). About **3.3 µA on 3V3 typical (≈ +0.6 µA from the pack)**.
+- **From the pack:** Q1501/Q1502 and Q1101/Q1102 off (~0.1 µA each pair typical, ~1 µA hot, est). **The tracker buck's shutdown current goes away:** the LMR36520 draws 5.3 µA typ (SRC, no max), not the 1 µA Draft6 assumed, so Draft6's real typical was ~48 µA; Q1101 now cuts it off.
+- **Zero parked:** everything on 3V3_PERIPH (sheets 17–19, the DAC, the flag and jumper pull-ups, the brake-sense bias), 3V3_MOTOR (the MDDS30 buffers) and MOD_3V3. R611 (STR_IN pull-up), R609, R504, U504's pull-downs and R1804/R1805 sit at their own rail (R1804/R1805 only if GPIO25/33 are low or hi-Z in sleep). The cable analog inputs are dividers with no clamp to 3V3, so a power board with a live bus pushes nothing into 3V3.
+- **Net:** typical **≈ 44 µA** (−0.2 µA against Draft6's table); hot **≈ 52–62 µA** (+2 µA); datasheet maximums still over 60 µA (the bulk caps alone). The top of the hot range is at the 60 µA target, as in Draft6: measure on the first board (open item 20).
 
 **Draft6 changes to this audit:** U718 and U719 on always-on 3V3, ≈ +0.2 µA typ on 3V3 (est), ≈ +0.04 µA from the pack. Parked, U719 sits cleared (K1_ON low) and U718's input is low: nothing else draws. R753/R766 and C727 draw nothing. The totals below are unchanged.
 

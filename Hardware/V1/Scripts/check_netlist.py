@@ -79,7 +79,7 @@ def res(a, b):
 # 1. drive-port pinout: an independent copy of the spec's table (DesignSpec-V1-Draft.md, Draft 7)
 SPEC_PORT = ["PWM_L", "GND", "PWM_R", "GND", "DIR_L", "DIR_R", "DRV_SLEEP_EN", "GND", "VREF_L", "VREF_R", "GND",
              "ISENSE_L", "ISENSE_R", "GND", "TEMP", "REGEN_I", "GND", "NFAULT_N", "SHORT_N", "REGEN_N", "GND",
-             "MDDS_TX", "BOARD_PRESENT_N", "GND"]
+             "MDDS_TX", "BOARD_PRESENT_N", "REF_SENSE"]   # pin 24 REF_SENSE: lead + Firmware, 2026-12-23
 check([design.DRIVE_PORT[i + 1] for i in range(24)] == SPEC_PORT, "design.DRIVE_PORT differs from the spec's table")
 for X, port in (("F", "PF"), ("R", "PR")):
     j = BYROLE["J_PORT_" + X]
@@ -177,12 +177,19 @@ for name, d in sorted(links.items()):
         nb = {got.get((d["B"]["ref"], "1")), got.get((d["B"]["ref"], "2"))}
         check(len(na & nb) == 1, name + ": A and B links share no node")
 
-# 7. analog inputs survive ~4.8 V: ISENSE clamped at the ADC node, TEMP / REGEN_I divided by 2
-for node in ("ISF_L_A", "ISF_R_A", "ISR_L_A", "ISR_R_A"):
-    check(any(BYREF[r]["lib"] == "Diode:BAT54S" and pn == "3" for r, pn in members.get(node, ())),
-          node + " has no BAT54S clamp")
-for node in ("TEMP_F_A", "TEMP_R_A", "REGEN_F_A", "REGEN_R_A"):
+# 7. analog inputs survive ~4.8 V and can't back-feed 3V3: each ADC node is a divider (bottom R to GND, top R no
+#    smaller than the bottom), and no diode or other part ties it to a rail
+for node in ("ISF_L_A", "ISF_R_A", "ISR_L_A", "ISR_R_A", "TEMP_F_A", "TEMP_R_A", "REGEN_F_A", "REGEN_R_A",
+             "REFS_F_A", "REFS_R_A"):
     check(bool(res(node, "GND")), node + " has no divider bottom")
+    for ref, pn in members.get(node, ()):
+        p = BYREF[ref]
+        check(p["lib"] in ("Device:R", "Device:C", "Analog_ADC:ADS7828"),
+              "%s: %s (%s) on an ADC node (clamp into a rail?)" % (node, ref, p["lib"]))
+# 8. REGEN_I and REF_SENSE on one ADS7828 differential pair per port (lead, 2026-12-23)
+for port, a, b in (("PF", "1", "2"), ("PR", "3", "4")):
+    check(pin_net("U_ADC2", a) == "REGEN_%s_A" % port[1] and pin_net("U_ADC2", b) == "REFS_%s_A" % port[1],
+          "U_ADC2 pair CH%d/CH%d is not REGEN_I / REF_SENSE %s" % (int(a) - 1, int(b) - 1, port))
 print("structure: %d checks" % nstruct)
 print("checked %d parts, %d nets: %d problems" % (len(design.PARTS), len(nets_design), bad))
 sys.exit(1 if bad else 0)

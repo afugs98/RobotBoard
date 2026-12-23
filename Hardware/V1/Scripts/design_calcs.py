@@ -314,12 +314,25 @@ def draft7():
           "full scale %.0f A, 60 A = %.2f V, %.2f A/LSB" % (V33[1] / 2, lsb * 1e3, V33[1] / 2 / 0.02, 60 * 0.02,
                                                             lsb / 0.02))
     print("    VREF divider 10k/10k 1 %: gain error <= 1 %; output impedance 5k into the power board's RC")
-    print("  ADS7828 (internal 2.5 V ref): ISENSE direct (8.2k / 100 nF = %.0f Hz): 0-2.5 V = 0-%.0f A at 20 mV/A; "
-          "a 4.8 V fault clamps at ~3.6 V, %.0f uA through 8.2k" % (1 / (2 * 3.14159 * 8.2e3 * 100e-9), 2.5 / 0.02,
-                                                                     (4.8 - 3.6) / 8.2e3 * 1e6))
-    print("    TEMP and REGEN_I /2 (1M/1M): pin 0-4.8 V reads 0-2.4 V; REGEN_I mid-scale (0 A) at the power board's "
-          "mid-rail/2. %.2f mV/LSB at the pin. Regen flag at ~146 A per board: scale TO MATCH the power board" %
-          (2.5 / 4096 * 2 * 1e3))
+    # Draft7 (lead's second message): dividers, no clamps; the power board's series R (Rs ~10k) is in the top leg
+    print("  ADS7828 (internal 2.5 V ref), inputs divided, NO clamp diodes (power board series R Rs ~10k, lead):")
+    for name, rt, rb, c in (("ISENSE, REGEN_I", 100e3, 100e3, 15e-9), ("TEMP", 1e6, 1e6, 100e-9)):
+        for rs in (0.0, 10e3):
+            g = rb / (rs + rt + rb)
+            th = (rs + rt) * rb / (rs + rt + rb)
+            print("    %-16s Rs %4.1fk: gain %.3f, 4.8 V -> %.2f V; Thevenin %.0fk x %.0f nF = %.0f Hz; ADC 25 pF kick %.2f %%"
+                  % (name, rs / 1e3, g, 4.8 * g, th / 1e3, c * 1e9, 1 / (2 * 3.14159 * th * c), 25e-12 / c * 100))
+    g = 100e3 / 210e3
+    print("    ISENSE at Rs 10k: 2.5 V ref = %.2f V at the pin = %.0f A at 20 mV/A; 60 A -> %.3f V at the ADC, %.3f A/LSB"
+          % (2.5 / g, 2.5 / g / 0.02, 1.2 * g, 2.5 / 4096 / g / 0.02))
+    print("    back-feed: every node <= 2.4 V < 3V3 min 3.2 V -> 0 A into the live rail. Dead 3V3 (pack out, bus up): "
+          "<= %.0f uA per ISENSE/REGEN_I line, <= %.0f uA per TEMP line, through the ADC's ESD diode (est 0.5 V)"
+          % ((4.8 - 0.5) / 110e3 * 1e6, (4.8 - 0.5) / 1.01e6 * 1e6))
+    print("    REGEN_I mid-scale (0 A) at the power board's mid-rail x %.3f. Regen flag at ~146 A per board: scale TO MATCH" % g)
+    print("    REF_SENSE (pin 24, lead 2026-12-23): same 100k/100k 0.1 %% + 15 nF as REGEN_I. Gain mismatch <= 0.2 %% "
+          "(0.1 %% parts) + the two power-board series Rs (10k each: 1 %% of 10k -> %.2f %%). A 1 V ground shift reads "
+          "%.3f V on both: it cancels in REGEN_I - REF_SENSE" % (100 * 100e3 * 0.01 * 10e3 / 210e3 ** 2 * 2, g))
+    print("    ADS7828 pairs (U1603 CH0/1, CH2/3) are unipolar: read REGEN_I-REF and REF-REGEN_I (or both single-ended)")
     print("    charger pin 3 (10M / 820k): 29.4 V -> %.2f V; 3.3 V parked -> %.2f V" %
           (29.4 * 0.82 / 10.82, 3.3 * 0.82 / 10.82))
 
@@ -333,7 +346,6 @@ def idle():
         ("U_EXP3 TCA9534 standby (as U_EXP)", 1.0, 1.5, 4.0),
         ("U_ADC1/U_ADC2 ADS7828 full power-down (SRC SBAS181C: 0.4 typ, 3 max each)", 0.8, 1.5, 6.0),
         ("U_STR '123, U_STR_INV 1G14, U_DAC_SW 2G66 (LVC, est; DS max ~10 each)", 0.3, 0.6, 30.0),
-        ("4 BAT54S clamps on the ISENSE ADC nodes, reverse 3.3 V (est)", 0.1, 2.0, 8.0),
         ("CHG3 divider 10M + 820k at 3.3 V (Ohm)", 0.3, 0.3, 0.3),
         ("BAS416 clamps D_ESOK, D_BRKS1-4 reverse (est)", 0.02, 0.5, 0.5),
         ("R_STR_PU, R_HB_PD, R_RS_PD, U_EXP3 / PWM pull-downs (nodes idle at their own rail)", 0.0, 0.0, 0.0),
