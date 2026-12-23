@@ -1,17 +1,217 @@
-# Robot power board V1, Draft5 + layout stage 1 (DRAFT, not for fab)
+# Robot power board V1, Draft6 + Layout2 (DRAFT, not for fab)
 
-*Board builder, ElectricalTeam, 2026-12-23. Schematic Draft5 and layout stage 1 (placement, planes, outline, holes). Not routed.*
-- *Built from:* `DesignSpec-PowerBoard-Draft.md` (6dad423), the drive-port table in `../DesignSpec-V1-Draft.md` ("Draft 7 changes", with pin 24 changed to REF_SENSE; see below), the checker's review of Draft1 and its re-check of Draft2/Draft3 (`Jobs/2026-12-RobotBoard/Reviews/2026-12-23-PowerBoard-Draft1-CheckerReview.md`, both "pass after fixes"), the lead's decisions on Draft2, and the lead's Draft4 list (including two items from the main board's review).
+*Board builder, ElectricalTeam, 2026-12-23. Schematic Draft6 and layout stage 2 placement (Layout2): placement, planes, outline, holes, vias. Not routed.*
+- *Built from:* `DesignSpec-PowerBoard-Draft.md` (6dad423), the drive-port table (now **our copy**, `DrivePortTable.md`, pin 22 changed; see below), the checker's Layout1 review (`Jobs/2026-12-RobotBoard/Reviews/2026-12-23-PowerBoard-Layout1-CheckerReview.md`), the FET package check (`Reviews/2026-12-23-FetPackageThermal-Check.md`) and the lead's Draft6 messages (NTC re-bias, FET pick H2b, fit study, A5, AT_LIMIT_N, pin-map audit).
 - *What it is:* two identical boards are fitted, front and rear; each drives one axle's left and right wheels.
 
 **Where it stands:**
-- **Layout stage 1 (Layout1):** every part placed on 100 × 100 mm, with the outline, 8 M3 holes, 6 bolt terminals, planes, pours, thermal vias and GND stitching. Not routed. DRC with JLCPCB rules V3: no clearance, courtyard, hole, ring, zone or mask errors. See "Layout stage 1" below for the assumptions and **what doesn't fit (a full 100 × 100 heatsink)**.
-- **Draft5:** the lead's terminal change (LEAD CHANGE, JLCPCB fit) and footprint fixes for 2 oz copper (next section).
-- **Draft4:** the checker's re-check items (R1, R2, N1, N4, REF_SENSE conditions) and the lead's two main-board items (matched REF_SENSE source, buffered SHORT_N and REGEN_N) are in (next section).
-- **Draft3:** the lead's five decisions on Draft2 are in (next section).
-- **Draft2:** every checker item is fixed or answered (B1–B2, S1–S8, all 12 nits), and so is the lead's REF_SENSE change (agreed with Firmware).
-- **Checks:** ERC is clean (0 errors, 0 warnings). The netlist check passes (0 problems). The rules canary passes.
+- **Draft6 + Layout2:** every Layout1 blocker (B1–B3) and suggestion (S1–S6) is placed and checked, on the lead's ASSUMED H2b FET pick. **The thermal result is the headline: the board holds the decided A5 load only with little margin.** See "Thermal (Layout2, A5 DECIDED)".
+  - 35 A continuous at 95 % duty, 40 °C air: hottest junction **112–118 °C** on the assumed 2.0 °C/W heatsink, **122–129 °C** on 2.5 °C/W. Firmware's limit is 125 °C.
+  - 60 A for 2 s from there: **161–174 °C** (2.0 °C/W), **171–184 °C** (2.5 °C/W). The NTMFS5C628NL's maximum is 175 °C (p1).
+  - The weak link is the path down through the board under each die, not the FETs or the gap pad (what-if below).
+- **A5 DECIDED (Owner, 2026-12-23):** 30–35 A continuous per wheel, 60 A peaks for up to about 2 s. The FET pick (H2b) and the heatsink (H1) stay ASSUMED.
+- **New port signal (lead + Firmware): AT_LIMIT_N on pin 22.** Both drivers' SNSOUT, stretched to ≥ 38 ms, out through an Ioff open-drain part. **The main spec's pin-22 row still says NC: the main board must change too.**
+- **Pin-map audit (lead):** every non-trivial part's symbol-to-pad map checked against its datasheet; all OK, none fixed. check_netlist now fails on an unconnected pad or a map that differs, proven with deliberately broken copies.
+- **Checks:**
+  - ERC 0 errors, 0 warnings.
+  - Netlist check 0 problems, including the new pad and pin-map rules (sections G, H).
+  - Layout distance checks (S6) 93 of 93 pass.
+  - Rules canary PASS.
+  - DRC: no clearance, courtyard, hole, ring, zone, mask or starved-thermal errors; 257 unconnected (unrouted), 23 + 1 silk warnings.
+- **Stock (LCSC, 2026-12-23):** R401/R501 (2.2 Ω 1206) were out of stock as C17947; now C137327 (Yageo, 53,520). J301's Micro-Fit has 261 (10 needed).
+- **Downloads:** TI SN74LVC1G123 and SN74LVC1G06 datasheets, logged in `Datasheets/Downloads.tsv`. molex.com reset the connection for the 43045 drawing; not retried.
 - Nothing was installed, ordered or signed up for.
+
+## Draft6 vs Draft5 (schematic)
+
+Refs mostly stable; new parts were appended. 220 → **226 parts** (14 DNP), 91 → **103 nets**.
+
+| Item | Draft5 | Draft6 | Why / notes |
+|---|---|---|---|
+| **High-side FETs (ASSUMED H2b, lead; pending the Owner)** | 1 × CSD18540Q5B per switch | **2 × NTMFS5C628NL per switch** (Q401/Q405, Q403/Q406, Q501/Q505, Q503/Q506; LCSC C145537, 5,836) | The FET package check. The **CSD18540Q5B drops onto the same land** as the fallback (C86513) |
+| **Dual SON 5×6 land** | KiCad TDSON-8-1 | Project footprint `SON5x6_DualLand_NTMFS5C628NL_CSD18540Q5B`, the union of both lands | onsemi 488AA (98AON14036D, p6) and TI Q5B (SLPS488B p9). Pins 1–3 S, 4 G at x −3.46..−2.08 mm; drain one pad "5". Both datasheets' pinouts agree (pin-map audit) |
+| Gate resistors | 0 Ω, one per switch | **2.2 Ω 0603 per die** (8 × C112307, Yageo, 468,400 in stock), each at its own die's gate | Lead. GH and SH reach both dies of a pair symmetrically (stage 2 routing rule below) |
+| **Low-side snubbers (checker S1)** | — | **DNP R + C across each low side** (R419/C429, R421/C430, R519/C529, R521/C530; 4.7 Ω 1206 + 4.7 nF 100 V to start) | Footprints only, values TO SET on the bench |
+| IDRIVE | R402/R502 68 k to AVDD | **Unchanged**: the footprint is already there (150/300 mA, Table 5 p20) | Checker S1 asked for one |
+| **Bus drive overcurrent (checker S2)** | — | **U204 TLV7021** on RG_IN against OC_TH (R210/R211 + 100 nF), open-drain onto SHORT_LOC | Trips at ~202 A drive (calcs §11). **It does not catch the case S2 was about** (protection table below). Cheap (4 parts), so it stays unless the lead says otherwise |
+| **NTC re-bias (lead)** | 10 k pull-up | **1.2 k** (R204, C22765) | 60–120 °C now reads 2.33–1.11 V at the port, mid-scale. Open NTC = 3V3_PB, short = 0 V. Full curve in calcs §10 and "Notes for Firmware" |
+| **AT_LIMIT_N (lead + Firmware)** | SNSOUT to two test points; pin 22 NC | **SNSOUT wire-ORed → SN74LVC1G123 monostable (U205) → SN74LVC1G06 open-drain (U206) → pin 22** | Section "AT_LIMIT_N" |
+| R_VM (R401, R501) | C17947 | **C137327** | C17947 out of stock (2026-12-23) |
+| Bolt-terminal stitching rings | M5 r 4.4, M6 r 5.3 | **M5 r 5.1, M6 r 6.0** (checker nit) | No via under the Nord-Lock washers |
+| Port table source | Main spec, read live | **`DrivePortTable.md`, our copy** | The main spec is the main board's file. check_netlist checks against our copy and prints each row that differs from the main spec as a NOTE |
+| A5 | ASSUMED, 40 A / 60 A limit | **DECIDED (Owner)**: 35 A continuous, 60 A peaks ~2 s | Sheets, fab notes, calcs |
+
+**Kept from Draft4–5 (lead's item 7):** REF_SENSE and REGEN_I are read single-ended, back to back, and zeroed at PWM 0 ("Notes for Firmware"). The short-trip margin is stated against the firmware-capped chop level: at least 77 A against 60 A, ≥ 1.24× (protection table).
+
+## AT_LIMIT_N (Draft6, lead + Firmware)
+
+**Why:** during the DRV8701's current-limit chopping (slow decay, both low sides on), the motor current recirculates past the wheel shunt, so ISENSE reads low exactly when the wheel is at its limit.
+
+**Circuit (sheet 2):**
+- **Wire-OR:** both drivers' SNSOUT (open-drain, low while chopping; SLVSCX5B §7.3.4.1) on one net, SNSOUT, with R_SNSOUT_L/R (10 k each, 5 k total). That's 0.66 mA, inside the 2 mA VOL spec (p6).
+- **Stretch:** U205, SN74LVC1G123DCUR (C352969, 2,769 in stock), a retriggerable monostable with Schmitt inputs (SCES586E p1).
+  - A = SNSOUT; each chop's falling edge triggers it. B and CLR are held high (p3).
+  - tw = K × Rext × Cext = 100 k (R212) × 470 nF (C212) = **47 ms nominal, ≥ ~38 ms** worst case: K 1.0–1.1 (p7), C −10 %, −10 % DC bias.
+  - One 25 µs chop (tOFF, DRV8701 p8) is enough to trigger it. While chopping continues it keeps retriggering, so the output stays low and then holds ~47 ms more.
+  - TI's DCU land (SCES586E p27, 0.3 mm pads) as `TI_DCU0008A_Land`: KiCad's 0.35 mm pads leave 0.15 mm, under JLCPCB's 0.16 mm for 2 oz.
+- **Out:** U206, **SN74LVC1G06DBVR** (C840103, 4,545 in stock), drives pin 22.
+  - **BUILDER CHANGE from the lead's "SN74LVC1G07":** the '123 has only a Q output, high while at the limit. The 1G06 is the 1G07's inverting twin (same family, same SOT-23-5, Ioff specified, SCES295AB p6), so AT_LIMIT_N is low at the limit with one part. With a 1G07 it would need a third chip.
+  - check_netlist's Ioff list now has both.
+- **Port:** pin 22 = AT_LIMIT_N, open-drain, pull-up on the main board. `DrivePortTable.md` row: "22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only) | in".
+  - **For the lead:** the main spec's row 22 still reads MDDS_TX, NC on the power board. The main board must not drive MDDS_TX into pin 22 while a power board is connected.
+- **What it doesn't say:** which wheel is chopping (the two are ORed). It also misses chopping when 3V3_PB is dead: the 1G06 is then high-Z, which reads "not at limit". That's the same blind spot as the other flags ("Dead local rail"), so the dead-rail check covers it.
+- **Test points:** SNSOUT and AT_LIMIT_LOC, taking the two former SNSOUT_L/R test points.
+
+## Pin-map audit (Draft6, lead)
+
+After the main board's TO-277A anode/cathode swap (it passed ERC, the netlist check and four reviews), every non-trivial symbol-to-pad map here was checked against the maker's datasheet. The table lives in `Scripts/pinmap_audit.py`; check_netlist section H enforces it on every build.
+
+| Part (refs) | Package / footprint | Map (pin: function) | Datasheet page | Result |
+|---|---|---|---|---|
+| DRV8701E (U401, U501) | VQFN-24 RGE; KiCad Texas_RGE0024H | 1 VM, 2 VCP, 3 CPH, 4 CPL, 5 GND, 6 VREF, 7 AVDD, 8 DVDD, 9 nFAULT, 10 SNSOUT, 11 SO, 12 IDRIVE, 13 nSLEEP, 14 EN, 15 PH, 16 GND, 17 GH1, 18 SH1, 19 GL1, 20 SN, 21 SP, 22 GL2, 23 SH2, 24 GH2, 25 PPAD; CCW from pin 1 top-left | SLVSCX5B p3 (DRV8701E pinout), p4 (table) | OK |
+| INA240A1 (U101) | TSSOP-8 PW | 1 NC, 2 IN+, 3 IN−, 4 GND, 5 VS, 6 REF2, 7 REF1, 8 OUT | SBOS662C p3 (PW column) | OK. KiCad's symbol names pin 1 "GND"; the datasheet says NC, "connect to ground or leave floating"; it's on GND |
+| TPS7A4001 (U201) | MSOP-8 DGN; TI land | 1 OUT, 2 FB, 3 NC, 4 GND, 5 EN, 6 NC, 7 NC, 8 IN, 9 PowerPAD (GND) | SBVS162B p3; land p22 | OK (KiCad's TPS7A4101DGN symbol, same pinout) |
+| TLV7021 (U102, U204, U402, U502) | SOT-23-5 DBV | 1 OUT, 2 VEE, 3 IN+, 4 IN−, 5 VCC | SLVSDM5F p3 (SOT-23 column) | OK (KiCad's TLV7041DBV symbol, same pinout) |
+| SN74LVC1G07 (U103, U202, U203) | SOT-23-5 DBV | 1 NC, 2 A, 3 GND, 4 Y, 5 VCC | SCES296AG p3 | OK |
+| SN74LVC1G06 (U206, new) | SOT-23-5 DBV | 1 NC, 2 A, 3 GND, 4 Y, 5 VCC | SCES295AB p3 | OK (KiCad's symbol has no pin 1; pad 1 on the NC list) |
+| SN74LVC1G123 (U205, new) | VSSOP-8 DCU; TI land | 1 A, 2 B, 3 CLR, 4 GND, 5 Q, 6 Cext, 7 Rext/Cext, 8 VCC | SCES586E p3; land p27 | OK |
+| NTMFS5C628NL / CSD18540Q5B (Q401, Q403, Q405, Q406, Q501, Q503, Q505, Q506) | SON 5×6, dual land | 1–3 S, 4 G, 5 D (pad; CSD pins 5–8) | onsemi NTMFS5C628NL/D Rev 3 p1, land p6; TI SLPS488B p1 (top view), land p9 | OK, both parts |
+| IPT007N06N (Q402, Q404, Q502, Q504) | TOLL PG-HSOF-8-1 | 1 G (end lead), 2 S (leads 2–8, one comb pad), 3 D (tab) | Infineon Rev 2.3 p1 | OK |
+| SMDJ30A TVS (D101; D102 DNP) | SMC DO-214AB | 1 K (to VBUS), 2 A (to GND); cathode bar on pad 1's side (silk and fab) | JKSEMI p1 (symbol), p5 (outline) | OK. JKSEMI's drawing shows no band, so "band = cathode" is the DO-214 convention: **check on the reel** |
+| Micro-Fit 43045-2412 (J301) | 2 × 12, 3.00 mm | Circuits 1–12 on the row away from the pegs, 13 opposite 1 | **Molex drawing not obtained** (molex.com reset the connection) | Matches KiCad's stock Molex footprint. **TO CONFIRM**, and the main board must number its header the same way |
+
+Two-pin passives, the bolt terminals and test points have no polarity to audit; the NTC is unpolarised.
+
+**New check_netlist rules (Draft6):**
+- **G. Every numbered footprint pad has a net**, unless `pinmap_audit.NC_OK` lists it with a reason. That's 7 today: the LDO's three NCs, the three LVC1G07 NCs and the LVC1G06 NC. It also fails a pad on the NC list that is wired, and a symbol pin with no pad. Footprints are read from the project library and KiCad's own.
+- **H. Each audited part's map matches the table:**
+  - the symbol's pin names by number (from the netlist's libparts);
+  - where the footprint puts each numbered pad (its copper centre must sit in the box the datasheet's pinout gives);
+  - the diode's cathode bar on pad 1's side.
+- **Proof** (`Scripts/test_pinmap_checks.py`, output `Exports/PowerBoardV1-Draft6-2026-12-23-pinmap-mutations.txt`): **PASS.** The unbroken netlist passes, and each broken copy fails with the right message:
+  - U201 pad 8 left without a net;
+  - U201's NC pad 3 wired to GND;
+  - the TVS symbol's K and A swapped;
+  - the high-side land with its gate and source pads renumbered (the TO-277A failure, footprint side);
+  - the TOLL symbol's S and D swapped.
+
+## Layout2 vs Layout1 (2026-12-23)
+
+`PowerBoardV1.kicad_pcb` is still generated from the netlist by `Scripts/build_layout.py`: placement, planes, outline, holes and vias. **No signal routing** (stage 2). The rules are unchanged (JLCPCB V3 copy; canary PASS).
+
+| Item | Layout1 | Layout2 | Check |
+|---|---|---|---|
+| **B1 heat: via-in-pad** | Thermal vias beside the drain pads only | **Filled and capped via-in-pad** (IPC-4761 type VII, JLCPCB "via-in-pad"/POFV) under every FET drain: 12 per NTMFS die, 44 per TOLL tab (272 in all), plus 90 beside the pads | **Cost tier:** a paid option on 4 layers, price not published. In the fab notes |
+| **B1: high sides off the edge** | Drain fields at the board edge | FET block centred per wheel (parametric, below). The outer die's drain copper has a 2.89 mm margin to the edge; **copper on all 4 sides**, though the outer strip is thin | `FET block: … outer copper margin L 2.89 mm, R 2.89 mm` |
+| **B1: NTC** | By the logic | **TH201 on the drain copper of the hottest pair**, 2.17 mm from Q401's drain (Q405, its pair, is the hottest die in the model) | S6 row "NTC beside the hottest high side" |
+| **B2 driver parts** | 12–19 mm from their pins | Every DRV8701 support part within 5 mm of its pin: VM 100 nF 1.84 mm, VM filter 3.1–3.2 mm, VCP 3.2 mm, … | S6 (93 rows) |
+| **B2 gate loops** | Gate paths crossed drains | Each die's 2.2 Ω sits 2.1–2.6 mm from its own gate, in the lane beside the pair or the gap between its dies. GH/SH routed along the phase row or In1, **never across the die's own drain** (stage 2 rule) | S6 rows |
+| **B3 sense parts** | R107–R112 at y 7–10, 60–84 mm from their ties; R113/C109 57 mm from U102 | R107–R112 each 1.1–1.25 mm from its net tie; R114 1.47 mm from U101 pin 5; R116 at the divider; R113 3.3 mm from U102 | S6 rows |
+| **S6 distance check** | None | `build_layout.py` checks every part above (93 rows), writes `LayoutChecks.txt` and **exits 3 on any miss** | 93 pass, 0 fail |
+| **S1 heatsink (ASSUMED H1)** | 100 × 100 assumed, 6 holes | **100 × 74 mm heatsink**, y 9.6–83.6. **4 clamp holes inside it**, 6.8–26 mm in from its edges: H605/H606 in the low-side channels, H607/H608 between the bridges. HS dies 11–17 mm from the nearest screw. Bare copper ≥ 2 mm inside the heatsink edge; terminal washers ≥ 3 mm outside it | S6 rows "clamp hole edge", "high side within 20 mm" |
+| **S2 Kelvin ties** | Zone-connected | NT101–NT106, NT401/402, NT501/502: **no zone connection**, 0.5 mm from their shunt pads; the Kelvin track leaves from the shunt pad | S6 rows |
+| **S3 ceramics** | 4.7 µF a few mm off | **100 nF between each pair's two dies** (rotated, GND via tented in the bare VBUS pad), and **4.7 µF at each half-bridge**, 2.5–4.9 mm from the drain | S6 rows |
+| **S4 1 oz inner** | In the README only | In the fab notes: "order 1 oz inner (JLCPCB's 4-layer default is 0.5 oz)" | — |
+| **S5 peaks** | 160 A peaks | A5 DECIDED: about 70 A continuous and 120 A for ~2 s on the bus. Calcs §9: VBUS and BUS− necks ~15 °C at 70 A and ~53 °C at 120 A, steady-state, long-trace basis (EST). **Not widened in Layout2.** A VBUS-corridor / In1-neck widening was drafted but not applied; stage 2 | Calcs §9 |
+| Bus shunts | x 50–60 | Moved 1 mm left (x0 49.4) to clear the clamp; BUS− island follows | DRC |
+| **Tented vias in bare pads** | GND vias kept off bare masks | Foreign-net vias inside a bare heatsink pad get a 12-sided **tented mask hole**, so the gap pad can't bridge them | DRC mask 0 |
+| Starved thermals | 2 | **0**: the squeezed GND pads connect solid (C201, U202, U205, the VM 100 nF caps, R_REF_BOT, the shunt and S3-cap GND pads) | DRC |
+| Silk | 23 warnings | 23 silk-over-copper (stock TOLL and test-point footprints) + 1 silk overlap (U103/D101). Removing them by script broke the footprint links (181 mismatches), so it was reverted. **Stage 2 silk pass** | DRC |
+| **N1 determinism** | — | Rebuilds are **semantically identical, not byte-identical**: KiCad gives new UUIDs and item order on every run. Compare with a canonical dump (the checker's method), not a checksum | Checker N1 |
+
+**Parametric FET area (lead):** `build_layout.py` places the FET block from `FET_CFG`: package, dies per switch, gate-resistor footprint, columns, gaps and lanes. Command-line overrides: `--hs-per-switch=N`, `--rg-fp=0402|0603`, plus `--out=DIR` for a fit study, which never overwrites the board.
+
+**Fit study (lead; "don't commit to the part yet"):** two 5 × 6 SON per high side plus a TOLL low side **fit on 100 × 100 with the 4 heatsink holes.** What it costs:
+- the outer copper margin is only ~2.9 mm (0603 gate resistors; 0402s give ~3.9 mm);
+- the clamps had to move into the low-side channels;
+- the inner 4.7 µF sits 7–8 mm from its die.
+
+The lead then picked this layout (H2b).
+
+**Hot loop (checker S1), estimate:** high-side pair → phase → TOLL → LSS → 1 mΩ wheel shunt → GND → In1 return under the column → 100 nF between the dies → VBUS. **About 3–6 nH** (EST), of which:
+- packages: SON pair ~0.5, TOLL ~1;
+- shunt 2512: ~1;
+- 0603 ESL: ~0.6;
+- top-to-In1 return, 0.21 mm apart and ~20 mm long: ~0.7;
+- vias: ~0.2.
+
+At 40 A switched in ~60 ns (0.7 A/ns), that is a 2–4 V overshoot, ringing at tens of MHz against the TOLL's Coss. Bench item: scope SHx at 40 A and tune the DNP snubber.
+
+**Stage 2 routing rules added:** GH and SH to both dies of a pair symmetrically (equal-length branches from the driver lane); GL with LSS as a pair; nothing across a die's own drain; no track across the bus and phase necks.
+
+**Corrections to Layout1's README (checker B2/B3):** Layout1's README said the Kelvin 10 Ω parts sat "at their own shunt pads" and the driver parts "at their pins". **Neither was true in Layout1:**
+- the 10 Ω parts were 60–84 mm away in the top logic band;
+- R113/C109 were 57 mm from U102;
+- the driver strip was 12–19 mm from its pins.
+
+Layout2 places them as described, and the S6 check now fails the build if any drifts.
+
+## Thermal (Layout2, A5 DECIDED)
+
+**Model:** `Scripts/thermal_model.py`, the checker's independent board model (copied, with builder additions). It runs on the Layout2 copper (`Scripts/export_thermal_geom.py`), on a 0.25 mm grid, 4 layers, with the via-in-pad. Gap pad: 1 mm at 3 W/mK. Isothermal heatsink: 2.0 °C/W (ASSUMED H1) and 2.5 °C/W (conservative, lead). Losses come from the FET package report's model, with RDS(on) iterated on each die's temperature (`Scripts/thermal_cases.py`).
+
+**Superposition:** one unit-watt solve per loss group; then every current, duty and heatsink case. Two drive directions, hs1 and hs2. "Pair 3.5 K/W" adds the FET package report's 3–3.5 K/W die-to-die coupling where the model shows less. The model's own coupling is 1.2–1.5 K/W over the heatsink. Results: `ThermalLayout2.json`, calcs §12, export `…-Layout2-…-thermal.txt`.
+
+**Design case: 35 A per wheel continuous, 95 % duty, 40 °C air, 29.4 V, 20 kHz** (A5 DECIDED):
+
+| Heatsink | Coupling | Hottest die | Tj | Heatsink | TEMP (NTC) reads | Junction − NTC |
+|---|---|---|---|---|---|---|
+| 2.0 °C/W | model | Q405 (hs1) / Q503 (hs2) | **112 °C** | 71 °C | 84 / 73 °C | 28 / 39 K |
+| 2.0 °C/W | pair 3.5 K/W | same | **117–118 °C** | 72 °C | 84 / 74 °C | 33 / 45 K |
+| 2.5 °C/W | model | same | **122 °C** | 81 °C | 94 / 83 °C | 29 / 40 K |
+| 2.5 °C/W | pair 3.5 K/W | same | **128–129 °C** | 81 °C | 94 / 83 °C | 34 / 46 K |
+
+Board total ~17.3–17.8 W; 2.24–2.33 W per high-side die.
+
+**The lead's earlier cases (40 A):**
+- 50 % duty: Tj 109–124 °C;
+- 95 % duty: Tj 131–154 °C.
+
+Junction − NTC is 25–59 K, larger at 95 % and in the hs2 direction (the NTC is at the hs1 pair).
+
+**Sustained high duty: the current at which the hottest Tj = 125 °C at 95 %:**
+
+| | 2.0 °C/W | 2.5 °C/W |
+|---|---|---|
+| Model coupling | 38.5 A (NTC 79–92 °C) | 35.6 A (NTC 84–95 °C) |
+| Pair 3.5 K/W | 36.7 A (NTC 76–89 °C) | **34.2 A** (NTC 81–92 °C) |
+
+**60 A for 2 s from the 35 A steady state** (a transient solve: `thermal_model.py step=`, implicit Euler, drive hs1; heat capacities EST; the watts are taken at the bound's temperatures, so slightly high):
+
+| Heatsink | Coupling | 0.5 s | 1 s | 2 s |
+|---|---|---|---|---|
+| 2.0 °C/W | model | 137 °C | 147 °C | **161 °C** |
+| 2.0 °C/W | pair 3.5 K/W | 150 °C | 160 °C | **174 °C** |
+| 2.5 °C/W | model | 147 °C | 157 °C | **171 °C** |
+| 2.5 °C/W | pair 3.5 K/W | 160 °C | 171 °C | **184 °C** |
+
+The pair-coupling rows add the coupling in full at once, so they're high. Each high-side die takes ~6.1–6.5 W at 60 A. The NTMFS5C628NL's limit is 175 °C (p1). A simple bound (heatsink frozen, the full over-heatsink resistance at once) gives 181–203 °C. The simulation replaces it.
+
+**Time constants** (the transient; heating and cooling alike, since the network is linear):
+- **FET area:** the hottest die reaches 35 % of its over-heatsink rise in 0.5 s and 71 % in 2 s. A single-pole fit gives **τ ≈ 1.2–1.6 s**.
+- **Heatsink:** R × C ≈ 2.0 K/W × ~270 J/K (EST, ~0.3 kg aluminium) ≈ **9 min**.
+- **Bus necks:** ~0.02 s along the copper; the board around them ~1–3 s (EST).
+- **What that means for Firmware:** TEMP tracks the heatsink's slow drift well but lags a 2 s peak. During a peak the junction − NTC offset grows by up to the 2 s rise above (~50 K).
+
+**What it means (builder's reading, for the lead):**
+1. **35 A continuous at 95 % holds 125 °C only on the 2.0 °C/W heatsink.** At 2.5 °C/W it holds about 34–36 A. There's no margin for a hotter day or a worse heatsink.
+2. **60 A for 2 s from a hot 35 A steady state lands at 161–184 °C**, at or above the FET's 175 °C limit in the conservative cases. The peak is acceptable only from a cooler start, or if firmware caps peaks by temperature (for example, no 60 A peak above a TEMP threshold, or a shorter peak when hot).
+3. **The die's own path to the heatsink dominates:** 14–16 K/W per die over the heatsink, against RthJC 1.3.
+   - **Not the gap pad:** the what-if below gains only ~4 K.
+   - **The vias are the bottleneck:** 12 vias of 0.3 mm under each die, plated 18 µm (JLCPCB average; the epoxy fill counted as 0), come to roughly 20 K/W in parallel through 1.6 mm (EST). So most of the heat first spreads sideways through the top copper.
+   - **Levers, for the lead (none applied):**
+     - a thinner board (1.0 mm cuts the via and FR4 path ~40 %, EST);
+     - conductive via fill;
+     - more vias beside each die (the pads are full);
+     - top-side-cooled packages with the heatsink on top: a different layout.
+4. The NTC is beside the hs1 pair. The hs2 direction reads 11 K lower for the same junction, so Firmware should use the hs2 offset.
+
+**What-if: thinner gap pad** (0.5 mm at 5 W/mK instead of 1 mm at 3 W/mK; drive hs1; `Exports/…-Layout2-…-thermal.txt`):
+- 35 A at 95 %: Tj 108 °C (2.0 °C/W) and 118 °C (2.5 °C/W) with the model's coupling, against 112 and 122 °C;
+- the 95 % limit rises to 39.8 A and 36.8 A (35.1 A with 3.5 K/W coupling at 2.5 °C/W);
+- the die's self resistance over the heatsink falls only from 14.2 to 13.2 K/W.
+
+Worth ~4 K, not a fix.
 
 ## Draft5 vs Draft4
 
@@ -27,7 +227,7 @@ Refs stay stable: two holes were appended (H607, H608); the rest are footprint c
 | Hybrid land | `CP_Panasonic_G16_VibrationProof` | **Renamed** `CP_HybridG16_VibrationProof`, same land | Done while V2's QFN/DFN/SON rule matched "Pana**son**ic" (case-insensitive `*SON*`). V3 (`*SON-*`) fixed that; the rename is harmless |
 | Parts | 197 (6 DNP), 91 nets | **199 (6 DNP), 91 nets** | +2 holes |
 
-## Layout stage 1 (Layout1, 2026-12-23)
+## Layout stage 1 (Layout1, 2026-12-23; superseded by Layout2 above)
 
 `PowerBoardV1.kicad_pcb` is generated by `Scripts/build_layout.py` from the netlist, so it can be rebuilt from scratch. It's placement, planes, outline and holes only: **no signal routing** (stage 2).
 
@@ -207,13 +407,39 @@ $K pcb render --side top --quality basic -o <out>-render-top.png PowerBoardV1.ki
 ```
 Run `design_calcs.py` after `build_layout.py`: section 9 reads `LayoutStats.json` (thermal-via counts).
 
+**Draft6 / Layout2 additions:**
+```
+python3 Scripts/test_pinmap_checks.py <out>.net <scratch dir>   # G/H mutation proof: must print PASS
+$B Scripts/build_layout.py <out>.net [--hs-per-switch=N --rg-fp=0402|0603 --out=DIR]   # exits 3 on an S6 miss; --out for fit studies
+# thermal (system python3; numpy/scipy). Geometry from the board, then one basis run per drive direction (~25 min each)
+$B Scripts/export_thermal_geom.py PowerBoardV1.kicad_pcb <geom>.json
+python3 Scripts/thermal_model.py <geom>.json basis_hs1 basis=1 drive=hs1 fets='<json>' legs='<json>' hs_y0=9.6 hs_y1=83.6 \
+        probe=2.04,63.48 mutual=Q401 > basis_hs1.out        # and drive=hs2 mutual=Q403 > basis_hs2.out
+python3 Scripts/thermal_model.py <geom>.json step_hs1 basis=1 drive=hs1 fets=... legs=... hs_y0=9.6 hs_y1=83.6 \
+        only_step=1 step=<dP.json> t_end=2.0 > step_hs1.out  # the 60 A x 2 s transient
+python3 Scripts/thermal_cases.py basis_hs1.out basis_hs2.out ThermalLayout2.json step_hs1.out
+```
+The inputs used are in `ThermalInputs/`: `fets.json` (die → [drain net, RthJC]: NTMFS 1.3 K/W p1, IPT 0.4), `legs.json` (wheel → [HS1 dies, LS1, HS2 dies, LS2]) and `dp_hs1.json` (the 60 A step's extra watts per loss group, from `thermal_cases.step()`). Pass the first two as their contents: `fets="$(cat ThermalInputs/fets.json)"`.
+
 - `Scripts/` holds copies of the main board's `sexpr.py`, `libquery.py`, `build_schematic.py` and `check_netlist.py`, adapted here.
 - The DRV8701E is a project symbol (`PowerBoardV1.kicad_sym`), with pins from SLVSCX5B p3–4.
 
-**Exports** (`Exports/`, dated, never overwritten). The Draft1–Draft4 sets stay as they were.
+**Exports** (`Exports/`, dated, never overwritten). The Draft1–Draft5 and Layout1 sets stay as they were.
 
 | File | What |
 |---|---|
+| `PowerBoardV1-Draft6-2026-12-23-schematic.pdf` | All 7 pages |
+| `PowerBoardV1-Draft6-2026-12-23-erc.rpt` | ERC: 0 errors, 0 warnings |
+| `PowerBoardV1-Draft6-2026-12-23.net` | Netlist |
+| `PowerBoardV1-Draft6-2026-12-23-netcheck.txt` | `check_netlist.py`: 0 problems (with G and H) |
+| `PowerBoardV1-Draft6-2026-12-23-pinmap-mutations.txt` | `test_pinmap_checks.py`: PASS |
+| `PowerBoardV1-Draft6-2026-12-23-calcs.txt` | `design_calcs.py`, sections 1–12 |
+| `PowerBoardV1-Draft6-2026-12-23-bom-lcsc-stock.tsv` | BOM with LCSC stock on the day |
+| `PowerBoardV1-Layout2-2026-12-23-drc.rpt` | Layout2 DRC (rules V3) |
+| `PowerBoardV1-Layout2-2026-12-23-checks.txt` | The S6 distance checks (93 rows) |
+| `PowerBoardV1-Layout2-2026-12-23-thermal.txt` | `thermal_cases.py` output (all cases) |
+| `PowerBoardV1-Layout2-2026-12-23-render-top.png`, `-render-bottom.png` | 3D renders |
+| `PowerBoardV1-Layout2-2026-12-23-top-copper-fab.svg`, `-bottom-copper-mask.svg` | Top copper with the assembly drawing and fab notes; bottom copper with the mask openings |
 | `PowerBoardV1-Draft5-2026-12-23-schematic.pdf` | All 7 pages |
 | `PowerBoardV1-Draft5-2026-12-23-erc.rpt` | ERC: 0 errors, 0 warnings |
 | `PowerBoardV1-Draft5-2026-12-23.net` | Netlist |
@@ -238,7 +464,7 @@ Reference designators are numbered by sheet: R4xx is on sheet 4, and so on. The 
 |---|---|---|---|
 | 1 | Bus input | 1 | <ul><li>**Terminals (Draft5, LEAD CHANGE):** BUS+ (J101) an M6 bolt-through plated hole (6.4 mm, routed), BUS− (J102) M5 (5.3 mm).</li><li>**Ceramics:** 4 × 4.7 µF 100 V plus 100 nF.</li><li>**TVS:** SMDJ30A (D101).</li><li>**DNP footprint** for a lower clamp or brake-chopper tap (D102).</li></ul> |
 | 2 | Bulk | 4, 5 | <ul><li>**Bulk:** 8 × 220 µF 50 V vibration-proof hybrid per wheel (EEHZS1H221V; LEAD CHANGE, vibration), on its own land (Panasonic's vibration-proof land, size G; G vs G16 TO CONFIRM).</li><li>**Ceramics:** 2 × 4.7 µF 100 V plus 100 nF at each half-bridge.</li></ul> |
-| 3 | Driver | 4, 5 | <ul><li>**The part:** a DRV8701ERGER per wheel.</li><li>**VM:** 2.2 Ω from the bus, with 3 × 4.7 µF plus 100 nF.</li><li>**IDRIVE:** 68 kΩ to AVDD (150/300 mA, HS OCP on; Table 5 p20).</li><li>**Datasheet caps:** VCP 1 µF to VM, CPH–CPL 100 nF 100 V, AVDD and DVDD 1 µF each.</li><li>**Inputs:**<ul><li>EN = PWM_x and PH = DIR_x, each through 1 kΩ with a 10 kΩ pull-down.</li><li>nSLEEP = DRV_SLEEP_EN, shared: 1 kΩ plus 10 kΩ pull-down (sheet 3).</li></ul></li><li>**nFAULT:** both wire-ORed locally (10 kΩ pull-up), then an Ioff buffer (SN74LVC1G07) to NFAULT_N.</li><li>**SNSOUT:** pull-up and a test point.</li></ul> |
+| 3 | Driver | 4, 5 | <ul><li>**The part:** a DRV8701ERGER per wheel.</li><li>**VM:** 2.2 Ω from the bus, with 3 × 4.7 µF plus 100 nF.</li><li>**IDRIVE:** 68 kΩ to AVDD (150/300 mA, HS OCP on; Table 5 p20).</li><li>**Datasheet caps:** VCP 1 µF to VM, CPH–CPL 100 nF 100 V, AVDD and DVDD 1 µF each.</li><li>**Inputs:**<ul><li>EN = PWM_x and PH = DIR_x, each through 1 kΩ with a 10 kΩ pull-down.</li><li>nSLEEP = DRV_SLEEP_EN, shared: 1 kΩ plus 10 kΩ pull-down (sheet 3).</li></ul></li><li>**nFAULT:** both wire-ORed locally (10 kΩ pull-up), then an Ioff buffer (SN74LVC1G07) to NFAULT_N.</li><li>**SNSOUT (Draft6):** both drivers wire-ORed with their 10 kΩ pull-ups, stretched by a monostable to AT_LIMIT_N on port pin 22.</li></ul> |
 | 4 | FETs | 4, 5 | <ul><li>**High side:** 2 × CSD18540Q5B per wheel, each with a 0 Ω gate footprint.</li><li>**Low side:** 2 × IPT007N06N, each with a DNP gate–source C.</li><li>The bridge is written out as text on each wheel sheet (nit 8).</li></ul> |
 | 5 | Current sense | 4, 5 | <ul><li>**The shunt:** 1 mΩ in the low-side return.</li><li>**Kelvin taps:** net ties, then 0 Ω to SP and SN, with 1 nF across SP–SN.</li><li>**SO:** to ISENSE_x through 10 kΩ, and to the short comparator.</li><li>**VREF:** a 100 kΩ pull-down on the port side, then 10 kΩ / 1 µF at the driver.</li></ul> |
 | 6 | Short comparator | 4, 5 | <ul><li>**The part:** a TLV7021 reading SO halved (4.7k/4.7k, 100 pF).</li><li>**Threshold:** SC_TH 1.03 V (sheet 2), which is SO = 2.05 V, about 100 A (TO SET).</li><li>**Output:** both wheels wire-ORed on SHORT_LOC (10k pull-up), then an SN74LVC1G07 to SHORT_N (D4).</li></ul> |
@@ -254,9 +480,9 @@ Reference designators are numbered by sheet: R4xx is on sheet 4, and so on. The 
 | Id | Assumed | If the Owner answers differently |
 |---|---|---|
 | **A1** (N1) | Split: main board plus two identical power boards, on locking cables | **One board:**<ul><li>these sheets drop into the main board;</li><li>the port, its series resistors, pull-downs and REF_SENSE go;</li><li>the loose-BUS− cable problem (B2) goes away;</li><li>both bus shunts and the INA240 stay.</li></ul> |
-| **A2** (H2) | CSD18540Q5B high side, IPT007N06N low side | **All IPT007N06N:**<ul><li>about 3–4 W more per wheel;</li><li>charge-pump margin about ×1.2 at the 38 kHz chop rate;</li><li>the HS VDS-OCP trip moves to about 800–1,500 A;</li><li>same footprints.</li></ul>**TO-220:** a different board. |
+| **A2** (H2, now **H2b**, lead) | **2 × NTMFS5C628NL per high side on a dual land (CSD18540Q5B fallback)**, IPT007N06N low side. Pending the Owner | **All IPT007N06N:**<ul><li>about 3–4 W more per wheel;</li><li>charge-pump margin about ×1.2 at the 38 kHz chop rate;</li><li>the HS VDS-OCP trip moves to about 800–1,500 A;</li><li>same footprints.</li></ul>**TO-220:** a different board. |
 | **A3** (H1) | Bought finned heatsink, about 100×100×25 mm | The outline and hole pattern follow the heatsink. It also sets the hot-day temperature for the shunt and capacitor derating. |
-| **A5** (N2) | 40 A continuous, 60 A limit per wheel | <ul><li>**Higher limit:** VREF now reaches ~2.15 V (main board gain 0.625), so the hardware allows a chop level of ~78 A worst-case, ~121 A best-case; above the 60 A cap, re-set the short trip (R207/R208) and the regen flag (R105/R106) first.</li><li>**Higher continuous current:** the bulk ripple margin is ×1.26 at 40 A (8 ZS give 25.2 A), so it needs more hybrids.</li></ul> |
+| **A5** (N2) — **DECIDED (Owner, 2026-12-23)** | **30–35 A continuous (35 A design point at 95 % duty, 40 °C air), 60 A peaks for up to ~2 s per wheel** | <ul><li>**Higher limit:** VREF now reaches ~2.15 V (main board gain 0.625), so the hardware allows a chop level of ~78 A worst-case, ~121 A best-case; above the 60 A cap, re-set the short trip (R207/R208) and the regen flag (R105/R106) first.</li><li>**Higher continuous current:** the bulk ripple margin is ×1.44 at 35 A (8 ZS give 25.2 A); 60 A peaks run 19 % over for 2 s (calcs §7). Above 35 A continuous it needs more hybrids, and the FETs (Thermal section) are already at their limit.</li></ul> |
 
 ## Builder changes from the spec (BUILDER CHANGE)
 
@@ -281,7 +507,10 @@ All figures are from `design_calcs.py` §2–§4 and §8.
 |---|---|---|---|---|
 | Driver current chopper (VREF) | VREF 1.25 V = 60 A typ, 45–69 A worst | Each cycle: 2 µs blank, 25 µs off (p8) | Overloads and stalls; terminal-to-terminal shorts with some wiring inductance | <ul><li>Current that doesn't flow through the low-side shunt: braking and recirculation, and a lead to BUS−.</li><li>A bolted short with about 1 µH of wiring ratchets toward 400–500 A (datasheet-check note §1.9).</li><li>**VREF = 0 V is not off:** about 7 % drive remains (S8).</li></ul> |
 | Short comparator (SHORT_N) | SO 2.05 V = 100 A typ, 77–120 A worst. At firmware's calibrated 60 A cap (VREF ≤ 1.57 V) the trip is ≥ 1.24 × the chop level: at least 77 A against 60 A. **Uncapped**, the main board's VREF (gain 0.625, up to ~2.15 V) puts the chop level at ~78 A worst-case, ~121 A best-case, which can sit above the trip: SHORT_N would fire in normal chopping, so the firmware cap is required (calcs §2–3) | About 0.5 µs to SHORT_N; then the main board's latch drops DRV_SLEEP_EN, and **sleep takes up to 100 µs** (tSLEEP, p7) | Motor terminals shorted together; a motor lead to BUS+; shoot-through. Drive phase only | **A motor lead to BUS−, or to a frame bonded to it:** that current bypasses both the wheel shunt and the bus shunt |
-| Driver VDS OCP, high side | 0.8–1.0 V (p8) across a CSD at 1.8–3.3 mΩ = **about 240–560 A** | After tOCP 4.5 µs. The bridge goes off, nFAULT pulls low (so the main board latches), and it retries every 3 ms (p8, p21) | **A motor lead shorted to BUS−**, eventually; any high-side overcurrent above about 240 A | Anything below about 240 A |
+| Driver VDS OCP, high side | 0.8–1.0 V (p8) across **two paralleled NTMFS5C628NL**, 1.0–1.9 mΩ = **about 414–1,000 A** (Draft6; Draft5's single CSD: 240–560 A; the CSD-pair fallback: 485–1,111 A) | After tOCP 4.5 µs. The bridge goes off, nFAULT pulls low (so the main board latches), and it retries every 3 ms (p8, p21) | **A motor lead shorted to BUS−**, eventually; any high-side overcurrent above about 414 A | Anything below about 414 A. **Paired high sides halve its sensitivity (checker S2)** |
+| **Motor lead shorted to BUS− (or a frame bonded to it), Draft6 row (checker S2)** | Only the high-side VDS monitor: **about 414–1,000 A** with paired dies (calcs §8) | 4.5 µs, then 3 ms retries | A bolted short, eventually | **Everything below ~414 A:** that current leaves through a high side and returns to the pack's BUS− outside the board, so it crosses neither the wheel shunt nor the bus shunt. The pack fuse / breaker is the real backstop. Catching it lower needs a high-side shunt or a VDS threshold the DRV8701 doesn't offer (fixed 0.8–1.0 V), so not in V1 |
+| **Bus drive overcurrent U204 (Draft6, checker S2)** | ~202 A drive on the bus shunt (OC_TH 2.985 V; INA240 swing limit 216 A; calcs §11). TO SET on the bench | 10 µs RC + 260 ns, then SHORT_LOC → SHORT_N → the main board's latch | Overcurrent returning through the board's GND and BUS− that misses both wheel shunts (e.g. a phase shorted to board GND or the heatsink if it's bonded to GND), and both wheels together far above their limits | **The S2 case above** (it never crosses the bus shunt); anything under ~202 A. Added because it's 4 parts; the lead can drop it |
+| **AT_LIMIT_N (Draft6, lead + Firmware)** | Either driver's chopper active (SNSOUT) | Immediate; held ≥ ~38 ms (47 ms nominal) after the last chop | Firmware's "at limit" view, since ISENSE reads low during slow-decay chopping | Which wheel; a dead 3V3_PB (reads "not at limit"; the dead-rail check covers it). Not a protection layer: information for Firmware |
 | Driver VDS OCP, low side | 0.8–1.0 V across an IPT at 0.66–1.0 mΩ = about 800–1,500 A | 4.5 µs | Bolted faults only | Practically everything else |
 | Driver SP OCP | 0.8–1.0 V on 1 mΩ = 800–1,000 A (p8) | — | Nothing useful | Everything |
 | Regen flag (REGEN_N) | 146 A board total (TO SET) | 10 µs RC + 260 ns | Pump-up while rolling downhill; firmware brakes | One wheel regenerating while the other drives (the total masks it) |
@@ -291,13 +520,13 @@ All figures are from `design_calcs.py` §2–§4 and §8.
 | TVS D101 SMDJ30A | 33.3–36.8 V starts; 48.4 V max at 62 A | Instant | Short transients | <ul><li>Sustained pump-up: 8 W steady at most (JKSEMI p1).</li><li>It keeps VM below 47 V only up to about 55 A of clamp current (estimate).</li></ul> |
 | Pack fuse / breaker (system) | Per the main spec | Slow | Sustained overcurrent on the pack lead | The loose-BUS− case: total current looks normal |
 
-**For the lead:** the H-bridge report's §4 table says a motor lead shorted to the negative is caught only by the fuse. The high-side VDS OCP does catch it, at about 240 A and up. That report is outside this folder, so I haven't edited it.
+**For the lead:** the H-bridge report's §4 table says a motor lead shorted to the negative is caught only by the fuse. With paired high sides that's nearly true: the high-side VDS monitor catches it only at about 414 A and up (240 A with Draft5's single CSD). That report is outside this folder, so I haven't edited it.
 
 ## A loose BUS− lead (checker B2)
 
 **What happens:**
 - Board GND reaches the pack two ways: through the bus shunt and BUS−, and through the drive cable's **7 GND pins** (2, 4, 8, 11, 14, 17, 21) to the main board's own pack lead.
-- If BUS− loosens or lifts, all of this board's motor current comes back through the signal cable: 40 A per wheel continuous, 160 A peak.
+- If BUS− loosens or lifts, all of this board's motor current comes back through the signal cable: up to 35 A per wheel continuous, 60 A per wheel peaks (A5 DECIDED; earlier drafts said 40 A and 160 A).
   - That's about 11 A per pin at 80 A, against the header's 8.5 A per position (LCSC's listing, as quoted in the checker's review; less with all 24 loaded). The cable, the header and the main board's ground copper overheat.
   - The ground shift between the boards rises to tenths of a volt: about 0.29 V at 80 A.
 - With BUS− intact, about 10 % of the bus current still shares the cable (estimate from guessed lead resistances): about 29 mV at 80 A.
@@ -390,7 +619,7 @@ REF_SENSE cancels the ground shift between the boards at DC and low frequency. T
 3. **Closed (Draft5): REDCUBE terminals.** The lead replaced them with bolt-through plated holes (LEAD CHANGE, JLCPCB fit), so Würth's drawings, the M6 part number and JLCPCB fitting no longer matter. Still open: torque values for the M5/M6 hardware into 2 oz pads (mechanical check, stage 2).
 4. **Footprints TO VERIFY:**
    - **The DRV8701's RGE exposed pad:** our datasheet copy has only TI's generic RGE view (p39).
-   - **The CSD18540Q5B land:** SLPS488B §7.2 (p9) gives no land pattern; it points to SLPA005, and §7.3 has only the stencil. Check KiCad's TDSON-8-1 against TI's Q5B land drawing (not in our set). Its pads (1–3 S, 4 G, 5 drain pad) do match the pin map (p1).
+   - **Draft6: the dual SON 5×6 land** is drawn from onsemi's 488AA recommended footprint (p6) and TI's Q5B land (SLPS488B p9), as their union; the pin maps of both match (pin-map audit). TO CONFIRM with an assembler's DFM check: the union pads are larger than either maker's own.
    - **The vibration-proof hybrid land (Draft4; renamed in Draft5):** `PowerBoardV1:CP_HybridG16_VibrationProof`.
    - **Draft5:** the Micro-Fit's 1.6 mm pads against Molex's 43045 drawing; TI's DGN land (from SBVS162B p22) is TI's own.
      - **Drawn from Panasonic's land sheet** (`Datasheets/Panasonic-Hybrid-LandPattern.pdf`, from industrial.panasonic.cn, `Hybrid_landP_e.pdf` p1), vibration-proof, size G: a 3.9, b 4.4, c 4.7, d 1.3, e 1.2, f 1.9, g 1.1, h 2.5 mm. Each terminal is one cross-shaped land (strip at ±4.15 mm, bar at ±3.8 mm), both parts pad 1 or pad 2.
@@ -428,13 +657,15 @@ REF_SENSE cancels the ground shift between the boards at DC and low frequency. T
     - Würth REDCUBE (access denied; moot since Draft5);
     - TDK's NTC (B value from DigiKey, TO VERIFY);
     - TDK's DC-bias curve for the 4.7 µF.
-12. **SNSOUT ("at limit")** has no port pin; it goes to test points only.
+12. **Closed (Draft6): SNSOUT** is now AT_LIMIT_N on port pin 22. **The main spec's pin-22 row still says NC (main board builder).**
 13. **Vibration-proof capacitors: DECIDED (LEAD CHANGE, Draft3).**
     - The fit is 8 × EEHZS1H221V per wheel (1,250 in stock; 160 for 10 boards).
     - The spec's own EEH-ZU1H221V shows 0 at LCSC (C7182696).
     - What's left is the land (item 4) and the main board's precharge for 7.04 mF (item 14).
 14. **The main board's precharge** was sized for 5.3 mF; the two power boards now hold 7.04 mF nominal. **Main-board builder to re-check** the precharge time and resistor energy (calcs §7).
 15. **For a V2 port table:** PWM_L (1) faces ISENSE_R (13), and PWM_R (3) faces TEMP (15). That's fine with the 200 Hz filters; note it for V2.
+16. **Thermal margin at A5 (Draft6):** 35 A continuous at 95 % holds 125 °C only with a 2.0 °C/W heatsink, and 60 A × 2 s from that hot state reaches 161–184 °C (FET limit 175 °C). For the lead, Owner and Firmware: a better gap pad (what-if in the Thermal section), a verified heatsink, or a temperature-aware peak limit.
+17. **Micro-Fit drawing:** Molex's 43045 drawing wasn't obtained (molex.com reset the connection, 2026-12-23); the numbering is KiCad's stock footprint's. TO CONFIRM.
 
 **Closed: shunt derating.** Bourns' curve (p3, read by eye): 100 % at a 70 °C terminal, falling linearly to 0 at about 170 °C.
 
@@ -455,6 +686,33 @@ The short-time overload test is 5 × rated power for 5 s (p1).
 - **REGEN_I:** read it as REGEN_I − REF_SENSE (0 A = 0 V; 6.67 mV/A; regen negative).
 - **The two checks above:** the loose-BUS− cross-check (stored idle REF_SENSE or shift per amp, not a fixed threshold) and the dead-rail check.
 - **REGEN_I and REF_SENSE:** read them single-ended, back to back (a fraction of a millisecond apart), subtract, and zero at PWM 0 every time (section "REF_SENSE: what it needs to work").
+- **Draft6: AT_LIMIT_N (pin 22, open-drain, active low):** low while either wheel's driver is chopping at its current limit, and for ~47 ms (≥ ~38 ms) after the last chop.
+  - While it's low, ISENSE under-reads: the recirculating current bypasses the wheel shunt.
+  - It doesn't say which wheel.
+  - Needs a pull-up on the main board, like NFAULT_N.
+- **Draft6: TEMP (NTC with a 1.2 k pull-up), port volts after the 10 k series R, at the main board's 1M/1M divider** (calcs §10):
+
+  | °C | 20 | 40 | 60 | 80 | 100 | 120 | 150 |
+  |---|---|---|---|---|---|---|---|
+  | Port V | 2.97 | 2.70 | 2.33 | 1.90 | 1.47 | 1.11 | 0.71 |
+
+  - 60–120 °C spans 2.33–1.11 V, about 21 mV/K at 80–90 °C.
+  - **Faults:** an open NTC reads 3V3_PB (ratio ≥ 0.98); a shorted NTC or a dead rail reads 0 V (< 0.05). The valid window for 0–150 °C is a ratio of 0.22–0.96.
+  - Read it ratiometric against REF_SENSE × 2 (= 3V3_PB). Below about −10 °C a cold board looks like an open NTC: treat "above 0.98" as "open or very cold", never as cool enough to run hot.
+  - The B value (3435) is TO VERIFY against TDK's datasheet.
+- **Draft6: the heat limits (A5 DECIDED, thermal model; "Thermal" section):**
+  - **Junction − TEMP offset at steady state:**
+    - 35 A at 95 %: 28–33 K in the hs1 direction, 39–46 K in hs2;
+    - 40 A: 25–51 K.
+    - Use the hs2 (larger) figure unless Firmware tracks direction.
+  - **Sustained-current limit (hottest Tj 125 °C at 95 % duty, 40 °C air):** 36.7–38.5 A per wheel on a 2.0 °C/W heatsink, 34.2–35.7 A on 2.5 °C/W. Scale the steady load as I² × duty; the hot-die loss is roughly D × I² plus a duty-independent switching term.
+  - **Peaks:** 60 A for 2 s from a 35 A, 95 % steady state reaches 161–184 °C (FET max 175 °C).
+    - So the full peak is safe only from a cooler start.
+    - Suggest gating peaks on TEMP, e.g. no 60 A peak with TEMP above ~75 °C. That's a builder's estimate: agree the number after the heat run.
+  - **Time constants:**
+    - FET area τ ≈ 1.2–1.6 s: TEMP lags a peak, and the offset grows by up to ~50 K during a 2 s, 60 A peak.
+    - Heatsink ≈ 9 min (EST).
+    - Bus necks ≈ seconds (EST).
 
 ## DRV8701E supply
 
@@ -533,7 +791,7 @@ Stock is quoted from `Exports/PowerBoardV1-Draft4-2026-12-23-bom-lcsc-stock.tsv`
 12. **Thermal:**
     - FETs on top with thermal vias.
     - The heatsink underneath on a 1 mm insulating gap pad. After assembly, meter from the heatsink to the bus and to each motor terminal.
-    - The NTC goes beside the high sides.
+    - The NTC goes on the drain copper of the hottest high-side pair (Layout2: TH201 beside Q401/Q405).
 13. **Mechanical:**
     - About 100 × 100 mm.
     - **Draft3:** the 16 vibration-proof hybrids (about 12 × 12 mm each with spacing, 16.8 mm tall) take about 23 % of the board, all on top.
@@ -541,7 +799,7 @@ Stock is quoted from `Exports/PowerBoardV1-Draft4-2026-12-23-bom-lcsc-stock.tsv`
       - If they don't fit, grow the board or place some beyond the heatsink's footprint.
       - The supportive-terminal pads are drawn (Panasonic size G); confirm G vs G16 with Panasonic before fab (open item 4).
       - Keep the 8 symmetric about the half-bridges, or check capacitor temperature in the heat run: the nearest ones carry more ripple (checker).
-    - 4 + 4 M3 holes (Draft5), with no copper within 3 mm.
+    - 4 corner M3 holes + 4 heatsink clamp holes inside the 100 × 74 mm heatsink (Layout2), with no copper within 3 mm.
 14. **Terminals:**
     - **BUS+ is M6 and BUS− is M5**, so they can't be swapped. Draft5: bolt-through plated holes, solid pour connections, stitching to every plane.
     - Motor pairs silkscreened "L M+ / L M−" and "R M+ / R M−", with red and black dots (colored, not keyed).
@@ -559,6 +817,10 @@ Stock is quoted from `Exports/PowerBoardV1-Draft4-2026-12-23-bom-lcsc-stock.tsv`
 - **Hybrid temperature** in the heat run, nearest the bridges first.
 - **Zero** REGEN_I − REF_SENSE at PWM 0 (essential), and record REF_SENSE at idle and its shift per amp.
 - **The short trip, the regen flag and the comparator filters** (open item 10).
+- **Draft6: scope SHx at 40 A** (both directions) for the hot-loop ring; fit and tune the DNP snubbers (R419/C429 etc.) if the overshoot approaches the FETs' 60 V or the DRV8701's SH limits.
+- **Draft6: AT_LIMIT_N:** force chopping (low VREF, stalled wheel) and check pin 22 goes low within a chop and stays low ~47 ms after the last one.
+- **Draft6: U204 bus overcurrent:** check OC_TH (2.985 V) and that SHORT_N fires on a bench current source above ~200 A equivalent (inject at RG_IN).
+- **Draft6: heat run at 35 A, 95 % duty** with thermocouples on Q405, Q503 and the heatsink, TEMP logged: confirm the model's junction − NTC offsets (25–59 K) and the ~1.2–1.6 s FET-area time constant.
 
 ## The 12 nits
 
@@ -579,9 +841,12 @@ Stock is quoted from `Exports/PowerBoardV1-Draft4-2026-12-23-bom-lcsc-stock.tsv`
 
 ## What's checked
 
-- **ERC:** 0 errors, 0 warnings, with KiCad 10.0.6 headless and every severity on (Draft5).
-- **Netlist check:** 0 problems (Draft5).
-  - **Design vs netlist:** all 199 parts (6 DNP), 91 nets.
+- **ERC:** 0 errors, 0 warnings, with KiCad 10.0.6 headless and every severity on (Draft6).
+- **Netlist check:** 0 problems (Draft6).
+  - **Design vs netlist:** all 226 parts (14 DNP), 103 nets.
+  - **Draft6, G:** every one of 554 numbered footprint pads is on a net, except 7 listed NC pins with reasons.
+  - **Draft6, H:** 28 parts of 11 audited types match the datasheet pin-map table (names and pad positions); mutation test PASS (section "Pin-map audit").
+  - **Draft6, B:** the port is checked against `DrivePortTable.md`; pin 22 differs from the main spec (printed as a NOTE).
   - **The port:** the 24-pin table, read from the spec file (pin 24 REF_SENSE).
   - **Inputs and drivers:** each input has a series R and a pull-down; the DRV8701 pins have their pull-downs.
   - **Open-drain outputs:** they touch only open-drain pins of parts with a specified Ioff (the SN74LVC1G07; D4).
@@ -589,5 +854,7 @@ Stock is quoted from `Exports/PowerBoardV1-Draft4-2026-12-23-bom-lcsc-stock.tsv`
   - **Bus-shunt taps:** averaged, each 10 Ω reaching its rail through its own net tie (D4).
   - **REF_SENSE:** from an equal divider across the INA240's supply, with a source equal to REGEN_I's within 0.1 %, all 0.1 % parts (D4).
   - **Mutation tests (D4):** a TLV7021 on SHORT_N, R116 back to 4.7k 1 %, a tie replaced by a resistor, and R104 or R114 at 1 % each make the check fail.
+- **Layout2 DRC** (`Exports/PowerBoardV1-Layout2-2026-12-23-drc.rpt`): JLCPCB rules V3, canary PASS; 0 clearance, courtyard, hole, ring, zone, mask and starved-thermal errors; 257 unconnected (not routed), 23 silk-over-copper and 1 silk-overlap warnings. 594 holes (478 vias, 106 plated pad holes, 10 non-plated).
+- **Layout2 distance checks (S6):** 93 of 93 pass (`LayoutChecks.txt`; the build exits 3 on a miss).
 - **Layout1 DRC:** JLCPCB rules V3, canary PASS; 0 clearance, courtyard, hole, ring, zone and mask errors; 219 unconnected (not routed), 2 starved thermals, 23 silk warnings (section "Layout stage 1").
-- **Not yet checked:** a checker review of Draft5 and Layout1, routing, and the bench.
+- **Not yet checked:** a checker review of Draft6 and Layout2, routing, and the bench.

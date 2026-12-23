@@ -1,0 +1,86 @@
+Layout2 thermal results (Scripts/thermal_cases.py on Scripts/thermal_model.py basis and step runs), 2026-12-23
+Inputs: ThermalInputs/fets.json, legs.json, dp_hs1.json; gap pad 1 mm 3 W/mK unless stated.
+
+== model coupling
+40 C air, 29.4 V, 20 kHz; 2 x NTMFS5C628NL per high side (RthJC 1.3), IPT007N06N low side (0.4);
+via-in-pad; heatsink 2.0 K/W (ASSUMED H1) and 2.5 K/W (conservative, lead). TEMP = NTC copper (probe).
+drive hs1, 2.0 K/W, 35 A 95 %: hottest Q405 Tj 112 C; heatsink 71 C; NTC reads 84 C (junction - NTC 28 K); board 17.3 W, 2.24 W per HS die
+drive hs1, 2.0 K/W, 40 A 50 %: hottest Q405 Tj 109 C; heatsink 71 C; NTC reads 83 C (junction - NTC 25 K); board 17.2 W, 2.06 W per HS die
+drive hs1, 2.0 K/W, 40 A 95 %: hottest Q405 Tj 131 C; heatsink 80 C; NTC reads 96 C (junction - NTC 36 K); board 21.9 W, 2.85 W per HS die
+drive hs1, 2.5 K/W, 35 A 95 %: hottest Q405 Tj 122 C; heatsink 81 C; NTC reads 94 C (junction - NTC 29 K); board 17.6 W, 2.30 W per HS die
+drive hs1, 2.5 K/W, 40 A 50 %: hottest Q405 Tj 118 C; heatsink 80 C; NTC reads 93 C (junction - NTC 26 K); board 17.5 W, 2.09 W per HS die
+drive hs1, 2.5 K/W, 40 A 95 %: hottest Q405 Tj 145 C; heatsink 92 C; NTC reads 108 C (junction - NTC 37 K); board 22.5 W, 2.95 W per HS die
+drive hs2, 2.0 K/W, 35 A 95 %: hottest Q503 Tj 112 C; heatsink 71 C; NTC reads 73 C (junction - NTC 39 K); board 17.3 W, 2.24 W per HS die
+drive hs2, 2.0 K/W, 40 A 50 %: hottest Q503 Tj 109 C; heatsink 71 C; NTC reads 73 C (junction - NTC 35 K); board 17.2 W, 2.06 W per HS die
+drive hs2, 2.0 K/W, 40 A 95 %: hottest Q503 Tj 131 C; heatsink 80 C; NTC reads 82 C (junction - NTC 49 K); board 22.0 W, 2.86 W per HS die
+drive hs2, 2.5 K/W, 35 A 95 %: hottest Q503 Tj 122 C; heatsink 81 C; NTC reads 83 C (junction - NTC 40 K); board 17.6 W, 2.30 W per HS die
+drive hs2, 2.5 K/W, 40 A 50 %: hottest Q503 Tj 118 C; heatsink 80 C; NTC reads 83 C (junction - NTC 36 K); board 17.5 W, 2.09 W per HS die
+drive hs2, 2.5 K/W, 40 A 95 %: hottest Q503 Tj 145 C; heatsink 92 C; NTC reads 94 C (junction - NTC 51 K); board 22.5 W, 2.95 W per HS die
+sustained high duty (95 %), drive hs1, 2.0 K/W: hottest Tj = 125 C at 38.5 A per wheel (NTC then reads 92 C)
+sustained high duty (95 %), drive hs1, 2.5 K/W: hottest Tj = 125 C at 35.7 A per wheel (NTC then reads 95 C)
+sustained high duty (95 %), drive hs2, 2.0 K/W: hottest Tj = 125 C at 38.5 A per wheel (NTC then reads 79 C)
+sustained high duty (95 %), drive hs2, 2.5 K/W: hottest Tj = 125 C at 35.6 A per wheel (NTC then reads 84 C)
+A5 peak, drive hs1, 2.0 K/W: 35 A 95 % steady (hottest Tj 112 C), then 60 A for 2 s: hottest Q405 <= 181 C (bound: heatsink frozen, full over-heatsink resistance; 6.14 W per HS die at 60 A)
+A5 peak, drive hs1, 2.5 K/W: 35 A 95 % steady (hottest Tj 122 C), then 60 A for 2 s: hottest Q405 <= 194 C (bound: heatsink frozen, full over-heatsink resistance; 6.34 W per HS die at 60 A)
+A5 peak, drive hs2, 2.0 K/W: 35 A 95 % steady (hottest Tj 112 C), then 60 A for 2 s: hottest Q503 <= 182 C (bound: heatsink frozen, full over-heatsink resistance; 6.15 W per HS die at 60 A)
+A5 peak, drive hs2, 2.5 K/W: 35 A 95 % steady (hottest Tj 122 C), then 60 A for 2 s: hottest Q503 <= 195 C (bound: heatsink frozen, full over-heatsink resistance; 6.35 W per HS die at 60 A)
+1 W in Q401 alone: its junction +16.05 K/W over air (+14.24 over the heatsink); pair/neighbour coupling over the heatsink: Q405 1.52, Q402 0.36, Q403 0.21
+1 W in Q403 alone: its junction +17.95 K/W over air (+16.13 over the heatsink); pair/neighbour coupling over the heatsink: Q406 1.16, Q405 0.97, Q404 0.30
+== pair coupling 3.5 K/W (FET package report)
+40 C air, 29.4 V, 20 kHz; 2 x NTMFS5C628NL per high side (RthJC 1.3), IPT007N06N low side (0.4);
+via-in-pad; heatsink 2.0 K/W (ASSUMED H1) and 2.5 K/W (conservative, lead). TEMP = NTC copper (probe).
+drive hs1, 2.0 K/W, 35 A 95 %: hottest Q405 Tj 117 C; heatsink 72 C; NTC reads 84 C (junction - NTC 33 K); board 17.4 W, 2.27 W per HS die
+drive hs1, 2.0 K/W, 40 A 50 %: hottest Q405 Tj 113 C; heatsink 71 C; NTC reads 84 C (junction - NTC 30 K); board 17.2 W, 2.07 W per HS die
+drive hs1, 2.0 K/W, 40 A 95 %: hottest Q405 Tj 138 C; heatsink 80 C; NTC reads 96 C (junction - NTC 42 K); board 22.1 W, 2.90 W per HS die
+drive hs1, 2.5 K/W, 35 A 95 %: hottest Q405 Tj 128 C; heatsink 81 C; NTC reads 94 C (junction - NTC 34 K); board 17.8 W, 2.33 W per HS die
+drive hs1, 2.5 K/W, 40 A 50 %: hottest Q405 Tj 123 C; heatsink 80 C; NTC reads 93 C (junction - NTC 30 K); board 17.5 W, 2.11 W per HS die
+drive hs1, 2.5 K/W, 40 A 95 %: hottest Q405 Tj 152 C; heatsink 92 C; NTC reads 109 C (junction - NTC 43 K); board 22.7 W, 3.00 W per HS die
+drive hs2, 2.0 K/W, 35 A 95 %: hottest Q503 Tj 118 C; heatsink 72 C; NTC reads 74 C (junction - NTC 45 K); board 17.5 W, 2.28 W per HS die
+drive hs2, 2.0 K/W, 40 A 50 %: hottest Q503 Tj 114 C; heatsink 71 C; NTC reads 73 C (junction - NTC 40 K); board 17.3 W, 2.08 W per HS die
+drive hs2, 2.0 K/W, 40 A 95 %: hottest Q503 Tj 139 C; heatsink 80 C; NTC reads 83 C (junction - NTC 57 K); board 22.2 W, 2.91 W per HS die
+drive hs2, 2.5 K/W, 35 A 95 %: hottest Q503 Tj 129 C; heatsink 81 C; NTC reads 83 C (junction - NTC 46 K); board 17.8 W, 2.33 W per HS die
+drive hs2, 2.5 K/W, 40 A 50 %: hottest Q503 Tj 124 C; heatsink 80 C; NTC reads 83 C (junction - NTC 41 K); board 17.6 W, 2.11 W per HS die
+drive hs2, 2.5 K/W, 40 A 95 %: hottest Q503 Tj 154 C; heatsink 92 C; NTC reads 95 C (junction - NTC 59 K); board 22.8 W, 3.01 W per HS die
+sustained high duty (95 %), drive hs1, 2.0 K/W: hottest Tj = 125 C at 37.0 A per wheel (NTC then reads 89 C)
+sustained high duty (95 %), drive hs1, 2.5 K/W: hottest Tj = 125 C at 34.4 A per wheel (NTC then reads 92 C)
+sustained high duty (95 %), drive hs2, 2.0 K/W: hottest Tj = 125 C at 36.7 A per wheel (NTC then reads 76 C)
+sustained high duty (95 %), drive hs2, 2.5 K/W: hottest Tj = 125 C at 34.2 A per wheel (NTC then reads 81 C)
+A5 peak, drive hs1, 2.0 K/W: 35 A 95 % steady (hottest Tj 117 C), then 60 A for 2 s: hottest Q405 <= 188 C (bound: heatsink frozen, full over-heatsink resistance; 6.24 W per HS die at 60 A)
+A5 peak, drive hs1, 2.5 K/W: 35 A 95 % steady (hottest Tj 128 C), then 60 A for 2 s: hottest Q405 <= 201 C (bound: heatsink frozen, full over-heatsink resistance; 6.45 W per HS die at 60 A)
+A5 peak, drive hs2, 2.0 K/W: 35 A 95 % steady (hottest Tj 118 C), then 60 A for 2 s: hottest Q503 <= 189 C (bound: heatsink frozen, full over-heatsink resistance; 6.27 W per HS die at 60 A)
+A5 peak, drive hs2, 2.5 K/W: 35 A 95 % steady (hottest Tj 129 C), then 60 A for 2 s: hottest Q503 <= 203 C (bound: heatsink frozen, full over-heatsink resistance; 6.47 W per HS die at 60 A)
+1 W in Q401 alone: its junction +16.05 K/W over air (+14.24 over the heatsink); pair/neighbour coupling over the heatsink: Q405 1.52, Q402 0.36, Q403 0.21
+1 W in Q403 alone: its junction +17.95 K/W over air (+16.13 over the heatsink); pair/neighbour coupling over the heatsink: Q406 1.16, Q405 0.97, Q404 0.30
+== A5 peak, simulated (thermal_model.py step=: implicit Euler, heat capacities EST; drive hs1, watts at the bound's temperatures, so slightly high)
+  model coupling, 2.0 K/W: 35 A 95 % steady 112 C, then 60 A: 0.5 s Q405 137 C; 0.9 s Q405 147 C; 2.0 s Q405 161 C
+  model coupling, 2.5 K/W: 35 A 95 % steady 122 C, then 60 A: 0.5 s Q405 147 C; 0.9 s Q405 157 C; 2.0 s Q405 171 C
+  pair 3.5 K/W, 2.0 K/W: 35 A 95 % steady 117 C, then 60 A: 0.5 s Q405 150 C; 0.9 s Q405 160 C; 2.0 s Q405 174 C
+  pair 3.5 K/W, 2.5 K/W: 35 A 95 % steady 128 C, then 60 A: 0.5 s Q405 160 C; 0.9 s Q405 171 C; 2.0 s Q405 184 C
+  FET area time constant (hottest die Q405): 35 % of its over-heatsink rise by 0.5 s, 71 % by 2 s; single-pole fit tau 1.2 s (from 0.5 s) to 1.6 s (from 2 s): heating and cooling alike (linear network). Heatsink: R x C = 2.0 K/W x ~270 J/K (EST) = ~9 min. Bus necks: ~0.02 s along the copper, the board around them ~1-3 s (EST).
+
+== WHAT-IF: gap pad 0.5 mm at 5 W/mK (drive hs1 only; rows repeated because the same basis was passed twice)
+== model coupling
+40 C air, 29.4 V, 20 kHz; 2 x NTMFS5C628NL per high side (RthJC 1.3), IPT007N06N low side (0.4);
+via-in-pad; heatsink 2.0 K/W (ASSUMED H1) and 2.5 K/W (conservative, lead). TEMP = NTC copper (probe).
+drive hs1, 2.0 K/W, 35 A 95 %: hottest Q405 Tj 108 C; heatsink 71 C; NTC reads 81 C (junction - NTC 26 K); board 17.2 W, 2.22 W per HS die
+drive hs1, 2.0 K/W, 40 A 50 %: hottest Q405 Tj 105 C; heatsink 71 C; NTC reads 81 C (junction - NTC 24 K); board 17.1 W, 2.04 W per HS die
+drive hs1, 2.0 K/W, 40 A 95 %: hottest Q405 Tj 126 C; heatsink 79 C; NTC reads 92 C (junction - NTC 34 K); board 21.8 W, 2.82 W per HS die
+drive hs1, 2.5 K/W, 35 A 95 %: hottest Q405 Tj 118 C; heatsink 80 C; NTC reads 91 C (junction - NTC 27 K); board 17.5 W, 2.28 W per HS die
+drive hs1, 2.5 K/W, 40 A 50 %: hottest Q405 Tj 115 C; heatsink 80 C; NTC reads 90 C (junction - NTC 24 K); board 17.4 W, 2.08 W per HS die
+drive hs1, 2.5 K/W, 40 A 95 %: hottest Q405 Tj 139 C; heatsink 91 C; NTC reads 105 C (junction - NTC 35 K); board 22.3 W, 2.91 W per HS die
+sustained high duty (95 %), drive hs1, 2.0 K/W: hottest Tj = 125 C at 39.8 A per wheel (NTC then reads 92 C)
+sustained high duty (95 %), drive hs1, 2.5 K/W: hottest Tj = 125 C at 36.8 A per wheel (NTC then reads 95 C)
+A5 peak, drive hs1, 2.0 K/W: 35 A 95 % steady (hottest Tj 108 C), then 60 A for 2 s: hottest Q405 <= 168 C (bound: heatsink frozen, full over-heatsink resistance; 5.94 W per HS die at 60 A)
+A5 peak, drive hs1, 2.5 K/W: 35 A 95 % steady (hottest Tj 118 C), then 60 A for 2 s: hottest Q405 <= 180 C (bound: heatsink frozen, full over-heatsink resistance; 6.13 W per HS die at 60 A)
+1 W in Q401 alone: its junction +14.98 K/W over air (+13.17 over the heatsink); pair/neighbour coupling over the heatsink: Q405 1.10, Q402 0.23, Q403 0.12
+== pair coupling 3.5 K/W (FET package report)
+drive hs1, 2.0 K/W, 35 A 95 %: hottest Q405 Tj 114 C; heatsink 71 C; NTC reads 82 C (junction - NTC 32 K); board 17.4 W, 2.26 W per HS die
+drive hs1, 2.0 K/W, 40 A 50 %: hottest Q405 Tj 110 C; heatsink 71 C; NTC reads 81 C (junction - NTC 29 K); board 17.2 W, 2.06 W per HS die
+drive hs1, 2.0 K/W, 40 A 95 %: hottest Q405 Tj 134 C; heatsink 80 C; NTC reads 93 C (junction - NTC 41 K); board 22.0 W, 2.87 W per HS die
+drive hs1, 2.5 K/W, 35 A 95 %: hottest Q405 Tj 124 C; heatsink 81 C; NTC reads 91 C (junction - NTC 33 K); board 17.7 W, 2.31 W per HS die
+drive hs1, 2.5 K/W, 40 A 50 %: hottest Q405 Tj 120 C; heatsink 80 C; NTC reads 90 C (junction - NTC 30 K); board 17.5 W, 2.10 W per HS die
+drive hs1, 2.5 K/W, 40 A 95 %: hottest Q405 Tj 148 C; heatsink 92 C; NTC reads 106 C (junction - NTC 42 K); board 22.5 W, 2.97 W per HS die
+sustained high duty (95 %), drive hs1, 2.0 K/W: hottest Tj = 125 C at 37.9 A per wheel (NTC then reads 88 C)
+sustained high duty (95 %), drive hs1, 2.5 K/W: hottest Tj = 125 C at 35.1 A per wheel (NTC then reads 92 C)
+A5 peak, drive hs1, 2.0 K/W: 35 A 95 % steady (hottest Tj 114 C), then 60 A for 2 s: hottest Q405 <= 176 C (bound: heatsink frozen, full over-heatsink resistance; 6.05 W per HS die at 60 A)
+A5 peak, drive hs1, 2.5 K/W: 35 A 95 % steady (hottest Tj 124 C), then 60 A for 2 s: hottest Q405 <= 188 C (bound: heatsink frozen, full over-heatsink resistance; 6.25 W per HS die at 60 A)

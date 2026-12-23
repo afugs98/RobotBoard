@@ -1,0 +1,1179 @@
+{
+ "note": "thermal_cases.py on thermal_model.py basis runs (Layout2, Draft6)",
+ "summary": [
+  "== model coupling",
+  "40 C air, 29.4 V, 20 kHz; 2 x NTMFS5C628NL per high side (RthJC 1.3), IPT007N06N low side (0.4);",
+  "via-in-pad; heatsink 2.0 K/W (ASSUMED H1) and 2.5 K/W (conservative, lead). TEMP = NTC copper (probe).",
+  "drive hs1, 2.0 K/W, 35 A 95 %: hottest Q405 Tj 112 C; heatsink 71 C; NTC reads 84 C (junction - NTC 28 K); board 17.3 W, 2.24 W per HS die",
+  "drive hs1, 2.0 K/W, 40 A 50 %: hottest Q405 Tj 109 C; heatsink 71 C; NTC reads 83 C (junction - NTC 25 K); board 17.2 W, 2.06 W per HS die",
+  "drive hs1, 2.0 K/W, 40 A 95 %: hottest Q405 Tj 131 C; heatsink 80 C; NTC reads 96 C (junction - NTC 36 K); board 21.9 W, 2.85 W per HS die",
+  "drive hs1, 2.5 K/W, 35 A 95 %: hottest Q405 Tj 122 C; heatsink 81 C; NTC reads 94 C (junction - NTC 29 K); board 17.6 W, 2.30 W per HS die",
+  "drive hs1, 2.5 K/W, 40 A 50 %: hottest Q405 Tj 118 C; heatsink 80 C; NTC reads 93 C (junction - NTC 26 K); board 17.5 W, 2.09 W per HS die",
+  "drive hs1, 2.5 K/W, 40 A 95 %: hottest Q405 Tj 145 C; heatsink 92 C; NTC reads 108 C (junction - NTC 37 K); board 22.5 W, 2.95 W per HS die",
+  "drive hs2, 2.0 K/W, 35 A 95 %: hottest Q503 Tj 112 C; heatsink 71 C; NTC reads 73 C (junction - NTC 39 K); board 17.3 W, 2.24 W per HS die",
+  "drive hs2, 2.0 K/W, 40 A 50 %: hottest Q503 Tj 109 C; heatsink 71 C; NTC reads 73 C (junction - NTC 35 K); board 17.2 W, 2.06 W per HS die",
+  "drive hs2, 2.0 K/W, 40 A 95 %: hottest Q503 Tj 131 C; heatsink 80 C; NTC reads 82 C (junction - NTC 49 K); board 22.0 W, 2.86 W per HS die",
+  "drive hs2, 2.5 K/W, 35 A 95 %: hottest Q503 Tj 122 C; heatsink 81 C; NTC reads 83 C (junction - NTC 40 K); board 17.6 W, 2.30 W per HS die",
+  "drive hs2, 2.5 K/W, 40 A 50 %: hottest Q503 Tj 118 C; heatsink 80 C; NTC reads 83 C (junction - NTC 36 K); board 17.5 W, 2.09 W per HS die",
+  "drive hs2, 2.5 K/W, 40 A 95 %: hottest Q503 Tj 145 C; heatsink 92 C; NTC reads 94 C (junction - NTC 51 K); board 22.5 W, 2.95 W per HS die",
+  "sustained high duty (95 %), drive hs1, 2.0 K/W: hottest Tj = 125 C at 38.5 A per wheel (NTC then reads 92 C)",
+  "sustained high duty (95 %), drive hs1, 2.5 K/W: hottest Tj = 125 C at 35.7 A per wheel (NTC then reads 95 C)",
+  "sustained high duty (95 %), drive hs2, 2.0 K/W: hottest Tj = 125 C at 38.5 A per wheel (NTC then reads 79 C)",
+  "sustained high duty (95 %), drive hs2, 2.5 K/W: hottest Tj = 125 C at 35.6 A per wheel (NTC then reads 84 C)",
+  "A5 peak, drive hs1, 2.0 K/W: 35 A 95 % steady (hottest Tj 112 C), then 60 A for 2 s: hottest Q405 <= 181 C (bound: heatsink frozen, full over-heatsink resistance; 6.14 W per HS die at 60 A)",
+  "A5 peak, drive hs1, 2.5 K/W: 35 A 95 % steady (hottest Tj 122 C), then 60 A for 2 s: hottest Q405 <= 194 C (bound: heatsink frozen, full over-heatsink resistance; 6.34 W per HS die at 60 A)",
+  "A5 peak, drive hs2, 2.0 K/W: 35 A 95 % steady (hottest Tj 112 C), then 60 A for 2 s: hottest Q503 <= 182 C (bound: heatsink frozen, full over-heatsink resistance; 6.15 W per HS die at 60 A)",
+  "A5 peak, drive hs2, 2.5 K/W: 35 A 95 % steady (hottest Tj 122 C), then 60 A for 2 s: hottest Q503 <= 195 C (bound: heatsink frozen, full over-heatsink resistance; 6.35 W per HS die at 60 A)",
+  "1 W in Q401 alone: its junction +16.05 K/W over air (+14.24 over the heatsink); pair/neighbour coupling over the heatsink: Q405 1.52, Q402 0.36, Q403 0.21",
+  "1 W in Q403 alone: its junction +17.95 K/W over air (+16.13 over the heatsink); pair/neighbour coupling over the heatsink: Q406 1.16, Q405 0.97, Q404 0.30",
+  "== pair coupling 3.5 K/W (FET package report)",
+  "40 C air, 29.4 V, 20 kHz; 2 x NTMFS5C628NL per high side (RthJC 1.3), IPT007N06N low side (0.4);",
+  "via-in-pad; heatsink 2.0 K/W (ASSUMED H1) and 2.5 K/W (conservative, lead). TEMP = NTC copper (probe).",
+  "drive hs1, 2.0 K/W, 35 A 95 %: hottest Q405 Tj 117 C; heatsink 72 C; NTC reads 84 C (junction - NTC 33 K); board 17.4 W, 2.27 W per HS die",
+  "drive hs1, 2.0 K/W, 40 A 50 %: hottest Q405 Tj 113 C; heatsink 71 C; NTC reads 84 C (junction - NTC 30 K); board 17.2 W, 2.07 W per HS die",
+  "drive hs1, 2.0 K/W, 40 A 95 %: hottest Q405 Tj 138 C; heatsink 80 C; NTC reads 96 C (junction - NTC 42 K); board 22.1 W, 2.90 W per HS die",
+  "drive hs1, 2.5 K/W, 35 A 95 %: hottest Q405 Tj 128 C; heatsink 81 C; NTC reads 94 C (junction - NTC 34 K); board 17.8 W, 2.33 W per HS die",
+  "drive hs1, 2.5 K/W, 40 A 50 %: hottest Q405 Tj 123 C; heatsink 80 C; NTC reads 93 C (junction - NTC 30 K); board 17.5 W, 2.11 W per HS die",
+  "drive hs1, 2.5 K/W, 40 A 95 %: hottest Q405 Tj 152 C; heatsink 92 C; NTC reads 109 C (junction - NTC 43 K); board 22.7 W, 3.00 W per HS die",
+  "drive hs2, 2.0 K/W, 35 A 95 %: hottest Q503 Tj 118 C; heatsink 72 C; NTC reads 74 C (junction - NTC 45 K); board 17.5 W, 2.28 W per HS die",
+  "drive hs2, 2.0 K/W, 40 A 50 %: hottest Q503 Tj 114 C; heatsink 71 C; NTC reads 73 C (junction - NTC 40 K); board 17.3 W, 2.08 W per HS die",
+  "drive hs2, 2.0 K/W, 40 A 95 %: hottest Q503 Tj 139 C; heatsink 80 C; NTC reads 83 C (junction - NTC 57 K); board 22.2 W, 2.91 W per HS die",
+  "drive hs2, 2.5 K/W, 35 A 95 %: hottest Q503 Tj 129 C; heatsink 81 C; NTC reads 83 C (junction - NTC 46 K); board 17.8 W, 2.33 W per HS die",
+  "drive hs2, 2.5 K/W, 40 A 50 %: hottest Q503 Tj 124 C; heatsink 80 C; NTC reads 83 C (junction - NTC 41 K); board 17.6 W, 2.11 W per HS die",
+  "drive hs2, 2.5 K/W, 40 A 95 %: hottest Q503 Tj 154 C; heatsink 92 C; NTC reads 95 C (junction - NTC 59 K); board 22.8 W, 3.01 W per HS die",
+  "sustained high duty (95 %), drive hs1, 2.0 K/W: hottest Tj = 125 C at 37.0 A per wheel (NTC then reads 89 C)",
+  "sustained high duty (95 %), drive hs1, 2.5 K/W: hottest Tj = 125 C at 34.4 A per wheel (NTC then reads 92 C)",
+  "sustained high duty (95 %), drive hs2, 2.0 K/W: hottest Tj = 125 C at 36.7 A per wheel (NTC then reads 76 C)",
+  "sustained high duty (95 %), drive hs2, 2.5 K/W: hottest Tj = 125 C at 34.2 A per wheel (NTC then reads 81 C)",
+  "A5 peak, drive hs1, 2.0 K/W: 35 A 95 % steady (hottest Tj 117 C), then 60 A for 2 s: hottest Q405 <= 188 C (bound: heatsink frozen, full over-heatsink resistance; 6.24 W per HS die at 60 A)",
+  "A5 peak, drive hs1, 2.5 K/W: 35 A 95 % steady (hottest Tj 128 C), then 60 A for 2 s: hottest Q405 <= 201 C (bound: heatsink frozen, full over-heatsink resistance; 6.45 W per HS die at 60 A)",
+  "A5 peak, drive hs2, 2.0 K/W: 35 A 95 % steady (hottest Tj 118 C), then 60 A for 2 s: hottest Q503 <= 189 C (bound: heatsink frozen, full over-heatsink resistance; 6.27 W per HS die at 60 A)",
+  "A5 peak, drive hs2, 2.5 K/W: 35 A 95 % steady (hottest Tj 129 C), then 60 A for 2 s: hottest Q503 <= 203 C (bound: heatsink frozen, full over-heatsink resistance; 6.47 W per HS die at 60 A)",
+  "1 W in Q401 alone: its junction +16.05 K/W over air (+14.24 over the heatsink); pair/neighbour coupling over the heatsink: Q405 1.52, Q402 0.36, Q403 0.21",
+  "1 W in Q403 alone: its junction +17.95 K/W over air (+16.13 over the heatsink); pair/neighbour coupling over the heatsink: Q406 1.16, Q405 0.97, Q404 0.30",
+  "== A5 peak, simulated (thermal_model.py step=: implicit Euler, heat capacities EST; drive hs1, watts at the bound's temperatures, so slightly high)",
+  "  model coupling, 2.0 K/W: 35 A 95 % steady 112 C, then 60 A: 0.5 s Q405 137 C; 0.9 s Q405 147 C; 2.0 s Q405 161 C",
+  "  model coupling, 2.5 K/W: 35 A 95 % steady 122 C, then 60 A: 0.5 s Q405 147 C; 0.9 s Q405 157 C; 2.0 s Q405 171 C",
+  "  pair 3.5 K/W, 2.0 K/W: 35 A 95 % steady 117 C, then 60 A: 0.5 s Q405 150 C; 0.9 s Q405 160 C; 2.0 s Q405 174 C",
+  "  pair 3.5 K/W, 2.5 K/W: 35 A 95 % steady 128 C, then 60 A: 0.5 s Q405 160 C; 0.9 s Q405 171 C; 2.0 s Q405 184 C",
+  "  FET area time constant (hottest die Q405): 35 % of its over-heatsink rise by 0.5 s, 71 % by 2 s; single-pole fit tau 1.2 s (from 0.5 s) to 1.6 s (from 2 s): heating and cooling alike (linear network). Heatsink: R x C = 2.0 K/W x ~270 J/K (EST) = ~9 min. Bus necks: ~0.02 s along the copper, the board around them ~1-3 s (EST)."
+ ],
+ "result": {
+  "model": {
+   "cases": [
+    {
+     "drive": "hs1",
+     "r_hs": 2.0,
+     "duty": 0.95,
+     "I": 35.0,
+     "hottest": "Q405",
+     "tj": 112.0,
+     "heatsink": 71.3,
+     "ntc": 83.9,
+     "offset": 28.0,
+     "watts": 17.3,
+     "hs_die_w": 2.24,
+     "junc": {
+      "Q401": 107.3,
+      "Q402": 76.8,
+      "Q403": 75.1,
+      "Q404": 79.2,
+      "Q405": 112.0,
+      "Q406": 72.7,
+      "Q501": 110.9,
+      "Q502": 77.4,
+      "Q503": 75.1,
+      "Q504": 78.8,
+      "Q505": 110.4,
+      "Q506": 72.3
+     }
+    },
+    {
+     "drive": "hs1",
+     "r_hs": 2.0,
+     "duty": 0.5,
+     "I": 40.0,
+     "hottest": "Q405",
+     "tj": 108.6,
+     "heatsink": 71.0,
+     "ntc": 83.4,
+     "offset": 25.2,
+     "watts": 17.2,
+     "hs_die_w": 2.06,
+     "junc": {
+      "Q401": 104.4,
+      "Q402": 80.5,
+      "Q403": 74.7,
+      "Q404": 80.6,
+      "Q405": 108.6,
+      "Q406": 72.3,
+      "Q501": 107.4,
+      "Q502": 81.0,
+      "Q503": 74.7,
+      "Q504": 80.4,
+      "Q505": 107.0,
+      "Q506": 72.1
+     }
+    },
+    {
+     "drive": "hs1",
+     "r_hs": 2.0,
+     "duty": 0.95,
+     "I": 40.0,
+     "hottest": "Q405",
+     "tj": 131.1,
+     "heatsink": 79.6,
+     "ntc": 95.5,
+     "offset": 35.6,
+     "watts": 21.9,
+     "hs_die_w": 2.85,
+     "junc": {
+      "Q401": 125.3,
+      "Q402": 86.4,
+      "Q403": 84.4,
+      "Q404": 90.3,
+      "Q405": 131.1,
+      "Q406": 81.4,
+      "Q501": 129.9,
+      "Q502": 87.1,
+      "Q503": 84.3,
+      "Q504": 89.8,
+      "Q505": 129.1,
+      "Q506": 80.8
+     }
+    },
+    {
+     "drive": "hs1",
+     "r_hs": 2.5,
+     "duty": 0.95,
+     "I": 35.0,
+     "hottest": "Q405",
+     "tj": 122.3,
+     "heatsink": 80.7,
+     "ntc": 93.6,
+     "offset": 28.7,
+     "watts": 17.6,
+     "hs_die_w": 2.3,
+     "junc": {
+      "Q401": 117.5,
+      "Q402": 86.2,
+      "Q403": 84.6,
+      "Q404": 88.8,
+      "Q405": 122.3,
+      "Q406": 82.1,
+      "Q501": 121.2,
+      "Q502": 86.9,
+      "Q503": 84.5,
+      "Q504": 88.4,
+      "Q505": 120.7,
+      "Q506": 81.7
+     }
+    },
+    {
+     "drive": "hs1",
+     "r_hs": 2.5,
+     "duty": 0.5,
+     "I": 40.0,
+     "hottest": "Q405",
+     "tj": 118.5,
+     "heatsink": 80.3,
+     "ntc": 92.9,
+     "offset": 25.6,
+     "watts": 17.5,
+     "hs_die_w": 2.09,
+     "junc": {
+      "Q401": 114.2,
+      "Q402": 90.0,
+      "Q403": 84.0,
+      "Q404": 90.2,
+      "Q405": 118.5,
+      "Q406": 81.6,
+      "Q501": 117.3,
+      "Q502": 90.4,
+      "Q503": 84.0,
+      "Q504": 90.0,
+      "Q505": 117.0,
+      "Q506": 81.4
+     }
+    },
+    {
+     "drive": "hs1",
+     "r_hs": 2.5,
+     "duty": 0.95,
+     "I": 40.0,
+     "hottest": "Q405",
+     "tj": 145.1,
+     "heatsink": 91.8,
+     "ntc": 108.3,
+     "offset": 36.8,
+     "watts": 22.5,
+     "hs_die_w": 2.95,
+     "junc": {
+      "Q401": 139.0,
+      "Q402": 98.7,
+      "Q403": 96.7,
+      "Q404": 102.9,
+      "Q405": 145.1,
+      "Q406": 93.6,
+      "Q501": 143.8,
+      "Q502": 99.5,
+      "Q503": 96.6,
+      "Q504": 102.4,
+      "Q505": 143.0,
+      "Q506": 93.1
+     }
+    },
+    {
+     "drive": "hs2",
+     "r_hs": 2.0,
+     "duty": 0.95,
+     "I": 35.0,
+     "hottest": "Q503",
+     "tj": 112.0,
+     "heatsink": 71.3,
+     "ntc": 73.3,
+     "offset": 38.7,
+     "watts": 17.3,
+     "hs_die_w": 2.24,
+     "junc": {
+      "Q401": 72.8,
+      "Q402": 79.1,
+      "Q403": 111.2,
+      "Q404": 76.7,
+      "Q405": 75.2,
+      "Q406": 104.0,
+      "Q501": 73.3,
+      "Q502": 80.0,
+      "Q503": 112.0,
+      "Q504": 76.5,
+      "Q505": 75.2,
+      "Q506": 101.7
+     }
+    },
+    {
+     "drive": "hs2",
+     "r_hs": 2.0,
+     "duty": 0.5,
+     "I": 40.0,
+     "hottest": "Q503",
+     "tj": 108.6,
+     "heatsink": 71.1,
+     "ntc": 73.3,
+     "offset": 35.3,
+     "watts": 17.2,
+     "hs_die_w": 2.06,
+     "junc": {
+      "Q401": 72.6,
+      "Q402": 80.6,
+      "Q403": 107.8,
+      "Q404": 80.3,
+      "Q405": 74.8,
+      "Q406": 101.0,
+      "Q501": 72.7,
+      "Q502": 81.2,
+      "Q503": 108.6,
+      "Q504": 80.2,
+      "Q505": 74.8,
+      "Q506": 99.1
+     }
+    },
+    {
+     "drive": "hs2",
+     "r_hs": 2.0,
+     "duty": 0.95,
+     "I": 40.0,
+     "hottest": "Q503",
+     "tj": 131.2,
+     "heatsink": 79.6,
+     "ntc": 82.1,
+     "offset": 49.1,
+     "watts": 22.0,
+     "hs_die_w": 2.86,
+     "junc": {
+      "Q401": 81.4,
+      "Q402": 90.1,
+      "Q403": 130.2,
+      "Q404": 86.2,
+      "Q405": 84.4,
+      "Q406": 121.1,
+      "Q501": 82.0,
+      "Q502": 91.4,
+      "Q503": 131.2,
+      "Q504": 86.0,
+      "Q505": 84.5,
+      "Q506": 118.2
+     }
+    },
+    {
+     "drive": "hs2",
+     "r_hs": 2.5,
+     "duty": 0.95,
+     "I": 35.0,
+     "hottest": "Q503",
+     "tj": 122.3,
+     "heatsink": 80.7,
+     "ntc": 82.7,
+     "offset": 39.6,
+     "watts": 17.6,
+     "hs_die_w": 2.3,
+     "junc": {
+      "Q401": 82.2,
+      "Q402": 88.7,
+      "Q403": 121.5,
+      "Q404": 86.1,
+      "Q405": 84.6,
+      "Q406": 114.1,
+      "Q501": 82.7,
+      "Q502": 89.6,
+      "Q503": 122.3,
+      "Q504": 85.9,
+      "Q505": 84.7,
+      "Q506": 111.8
+     }
+    },
+    {
+     "drive": "hs2",
+     "r_hs": 2.5,
+     "duty": 0.5,
+     "I": 40.0,
+     "hottest": "Q503",
+     "tj": 118.5,
+     "heatsink": 80.3,
+     "ntc": 82.6,
+     "offset": 35.9,
+     "watts": 17.5,
+     "hs_die_w": 2.09,
+     "junc": {
+      "Q401": 81.9,
+      "Q402": 90.2,
+      "Q403": 117.7,
+      "Q404": 89.8,
+      "Q405": 84.1,
+      "Q406": 110.8,
+      "Q501": 82.0,
+      "Q502": 90.9,
+      "Q503": 118.5,
+      "Q504": 89.7,
+      "Q505": 84.1,
+      "Q506": 108.9
+     }
+    },
+    {
+     "drive": "hs2",
+     "r_hs": 2.5,
+     "duty": 0.95,
+     "I": 40.0,
+     "hottest": "Q503",
+     "tj": 145.2,
+     "heatsink": 91.9,
+     "ntc": 94.5,
+     "offset": 50.7,
+     "watts": 22.5,
+     "hs_die_w": 2.95,
+     "junc": {
+      "Q401": 93.7,
+      "Q402": 102.8,
+      "Q403": 144.1,
+      "Q404": 98.5,
+      "Q405": 96.7,
+      "Q406": 134.7,
+      "Q501": 94.3,
+      "Q502": 104.0,
+      "Q503": 145.2,
+      "Q504": 98.3,
+      "Q505": 96.8,
+      "Q506": 131.7
+     }
+    }
+   ],
+   "limits": {
+    "hs1_2.0": {
+     "I": 38.5,
+     "ntc": 91.8,
+     "hottest": "Q405"
+    },
+    "hs1_2.5": {
+     "I": 35.7,
+     "ntc": 95.3,
+     "hottest": "Q405"
+    },
+    "hs2_2.0": {
+     "I": 38.5,
+     "ntc": 79.3,
+     "hottest": "Q503"
+    },
+    "hs2_2.5": {
+     "I": 35.6,
+     "ntc": 84.1,
+     "hottest": "Q503"
+    }
+   },
+   "steps": {
+    "hs1_2.0": {
+     "tj35": 112.0,
+     "tj60_2s": 181.3,
+     "hottest": "Q405",
+     "hs_die_w60": 6.14
+    },
+    "hs1_2.5": {
+     "tj35": 122.3,
+     "tj60_2s": 194.2,
+     "hottest": "Q405",
+     "hs_die_w60": 6.34
+    },
+    "hs2_2.0": {
+     "tj35": 112.0,
+     "tj60_2s": 181.7,
+     "hottest": "Q503",
+     "hs_die_w60": 6.15
+    },
+    "hs2_2.5": {
+     "tj35": 122.3,
+     "tj60_2s": 194.6,
+     "hottest": "Q503",
+     "hs_die_w60": 6.35
+    }
+   },
+   "mutual": {
+    "Q401": {
+     "self_kw": 16.05,
+     "over_hs_self": 14.24,
+     "neighbours": {
+      "Q405": 1.52,
+      "Q402": 0.36,
+      "Q403": 0.21
+     },
+     "hs": 1.81
+    },
+    "Q403": {
+     "self_kw": 17.95,
+     "over_hs_self": 16.13,
+     "neighbours": {
+      "Q406": 1.16,
+      "Q405": 0.97,
+      "Q404": 0.3
+     },
+     "hs": 1.81
+    }
+   }
+  },
+  "mut3.5": {
+   "cases": [
+    {
+     "drive": "hs1",
+     "r_hs": 2.0,
+     "duty": 0.95,
+     "I": 35.0,
+     "hottest": "Q405",
+     "tj": 117.2,
+     "heatsink": 71.5,
+     "ntc": 84.3,
+     "offset": 32.9,
+     "watts": 17.4,
+     "hs_die_w": 2.27,
+     "junc": {
+      "Q401": 112.5,
+      "Q402": 77.0,
+      "Q403": 75.4,
+      "Q404": 79.4,
+      "Q405": 117.2,
+      "Q406": 72.9,
+      "Q501": 116.1,
+      "Q502": 77.7,
+      "Q503": 75.3,
+      "Q504": 79.0,
+      "Q505": 115.6,
+      "Q506": 72.5
+     }
+    },
+    {
+     "drive": "hs1",
+     "r_hs": 2.0,
+     "duty": 0.5,
+     "I": 40.0,
+     "hottest": "Q405",
+     "tj": 113.1,
+     "heatsink": 71.2,
+     "ntc": 83.6,
+     "offset": 29.5,
+     "watts": 17.2,
+     "hs_die_w": 2.07,
+     "junc": {
+      "Q401": 108.9,
+      "Q402": 80.6,
+      "Q403": 74.8,
+      "Q404": 80.7,
+      "Q405": 113.1,
+      "Q406": 72.4,
+      "Q501": 111.9,
+      "Q502": 81.1,
+      "Q503": 74.8,
+      "Q504": 80.5,
+      "Q505": 111.6,
+      "Q506": 72.2
+     }
+    },
+    {
+     "drive": "hs1",
+     "r_hs": 2.0,
+     "duty": 0.95,
+     "I": 40.0,
+     "hottest": "Q405",
+     "tj": 138.1,
+     "heatsink": 80.0,
+     "ntc": 96.1,
+     "offset": 42.0,
+     "watts": 22.1,
+     "hs_die_w": 2.9,
+     "junc": {
+      "Q401": 132.1,
+      "Q402": 86.7,
+      "Q403": 84.8,
+      "Q404": 90.6,
+      "Q405": 138.1,
+      "Q406": 81.7,
+      "Q501": 136.8,
+      "Q502": 87.5,
+      "Q503": 84.7,
+      "Q504": 90.2,
+      "Q505": 136.1,
+      "Q506": 81.2
+     }
+    },
+    {
+     "drive": "hs1",
+     "r_hs": 2.5,
+     "duty": 0.95,
+     "I": 35.0,
+     "hottest": "Q405",
+     "tj": 127.7,
+     "heatsink": 80.9,
+     "ntc": 94.0,
+     "offset": 33.7,
+     "watts": 17.8,
+     "hs_die_w": 2.33,
+     "junc": {
+      "Q401": 122.9,
+      "Q402": 86.5,
+      "Q403": 84.9,
+      "Q404": 89.1,
+      "Q405": 127.7,
+      "Q406": 82.4,
+      "Q501": 126.6,
+      "Q502": 87.1,
+      "Q503": 84.8,
+      "Q504": 88.7,
+      "Q505": 126.0,
+      "Q506": 81.9
+     }
+    },
+    {
+     "drive": "hs1",
+     "r_hs": 2.5,
+     "duty": 0.5,
+     "I": 40.0,
+     "hottest": "Q405",
+     "tj": 123.2,
+     "heatsink": 80.5,
+     "ntc": 93.2,
+     "offset": 30.0,
+     "watts": 17.5,
+     "hs_die_w": 2.11,
+     "junc": {
+      "Q401": 118.8,
+      "Q402": 90.2,
+      "Q403": 84.2,
+      "Q404": 90.4,
+      "Q405": 123.2,
+      "Q406": 81.8,
+      "Q501": 121.9,
+      "Q502": 90.6,
+      "Q503": 84.2,
+      "Q504": 90.1,
+      "Q505": 121.6,
+      "Q506": 81.6
+     }
+    },
+    {
+     "drive": "hs1",
+     "r_hs": 2.5,
+     "duty": 0.95,
+     "I": 40.0,
+     "hottest": "Q405",
+     "tj": 152.4,
+     "heatsink": 92.3,
+     "ntc": 109.0,
+     "offset": 43.4,
+     "watts": 22.7,
+     "hs_die_w": 3.0,
+     "junc": {
+      "Q401": 146.2,
+      "Q402": 99.2,
+      "Q403": 97.3,
+      "Q404": 103.4,
+      "Q405": 152.4,
+      "Q406": 94.1,
+      "Q501": 151.1,
+      "Q502": 100.0,
+      "Q503": 97.2,
+      "Q504": 102.9,
+      "Q505": 150.3,
+      "Q506": 93.6
+     }
+    },
+    {
+     "drive": "hs2",
+     "r_hs": 2.0,
+     "duty": 0.95,
+     "I": 35.0,
+     "hottest": "Q503",
+     "tj": 118.1,
+     "heatsink": 71.5,
+     "ntc": 73.5,
+     "offset": 44.6,
+     "watts": 17.5,
+     "hs_die_w": 2.28,
+     "junc": {
+      "Q401": 73.0,
+      "Q402": 79.3,
+      "Q403": 117.3,
+      "Q404": 77.0,
+      "Q405": 75.4,
+      "Q406": 110.0,
+      "Q501": 73.5,
+      "Q502": 80.3,
+      "Q503": 118.1,
+      "Q504": 76.8,
+      "Q505": 75.5,
+      "Q506": 107.7
+     }
+    },
+    {
+     "drive": "hs2",
+     "r_hs": 2.0,
+     "duty": 0.5,
+     "I": 40.0,
+     "hottest": "Q503",
+     "tj": 113.9,
+     "heatsink": 71.2,
+     "ntc": 73.4,
+     "offset": 40.5,
+     "watts": 17.3,
+     "hs_die_w": 2.08,
+     "junc": {
+      "Q401": 72.7,
+      "Q402": 80.7,
+      "Q403": 113.1,
+      "Q404": 80.5,
+      "Q405": 74.9,
+      "Q406": 106.3,
+      "Q501": 72.9,
+      "Q502": 81.4,
+      "Q503": 113.9,
+      "Q504": 80.4,
+      "Q505": 74.9,
+      "Q506": 104.4
+     }
+    },
+    {
+     "drive": "hs2",
+     "r_hs": 2.0,
+     "duty": 0.95,
+     "I": 40.0,
+     "hottest": "Q503",
+     "tj": 139.4,
+     "heatsink": 80.1,
+     "ntc": 82.6,
+     "offset": 56.9,
+     "watts": 22.2,
+     "hs_die_w": 2.91,
+     "junc": {
+      "Q401": 81.8,
+      "Q402": 90.6,
+      "Q403": 138.4,
+      "Q404": 86.7,
+      "Q405": 84.9,
+      "Q406": 129.1,
+      "Q501": 82.5,
+      "Q502": 91.8,
+      "Q503": 139.4,
+      "Q504": 86.4,
+      "Q505": 85.0,
+      "Q506": 126.2
+     }
+    },
+    {
+     "drive": "hs2",
+     "r_hs": 2.5,
+     "duty": 0.95,
+     "I": 35.0,
+     "hottest": "Q503",
+     "tj": 128.7,
+     "heatsink": 81.0,
+     "ntc": 83.0,
+     "offset": 45.7,
+     "watts": 17.8,
+     "hs_die_w": 2.33,
+     "junc": {
+      "Q401": 82.5,
+      "Q402": 89.0,
+      "Q403": 127.9,
+      "Q404": 86.5,
+      "Q405": 85.0,
+      "Q406": 120.4,
+      "Q501": 83.0,
+      "Q502": 90.0,
+      "Q503": 128.7,
+      "Q504": 86.3,
+      "Q505": 85.1,
+      "Q506": 118.0
+     }
+    },
+    {
+     "drive": "hs2",
+     "r_hs": 2.5,
+     "duty": 0.5,
+     "I": 40.0,
+     "hottest": "Q503",
+     "tj": 124.0,
+     "heatsink": 80.5,
+     "ntc": 82.8,
+     "offset": 41.2,
+     "watts": 17.6,
+     "hs_die_w": 2.11,
+     "junc": {
+      "Q401": 82.1,
+      "Q402": 90.4,
+      "Q403": 123.2,
+      "Q404": 90.0,
+      "Q405": 84.3,
+      "Q406": 116.3,
+      "Q501": 82.2,
+      "Q502": 91.1,
+      "Q503": 124.0,
+      "Q504": 89.9,
+      "Q505": 84.3,
+      "Q506": 114.3
+     }
+    },
+    {
+     "drive": "hs2",
+     "r_hs": 2.5,
+     "duty": 0.95,
+     "I": 40.0,
+     "hottest": "Q503",
+     "tj": 153.8,
+     "heatsink": 92.5,
+     "ntc": 95.1,
+     "offset": 58.8,
+     "watts": 22.8,
+     "hs_die_w": 3.01,
+     "junc": {
+      "Q401": 94.3,
+      "Q402": 103.4,
+      "Q403": 152.8,
+      "Q404": 99.1,
+      "Q405": 97.4,
+      "Q406": 143.2,
+      "Q501": 94.9,
+      "Q502": 104.7,
+      "Q503": 153.8,
+      "Q504": 98.9,
+      "Q505": 97.5,
+      "Q506": 140.1
+     }
+    }
+   ],
+   "limits": {
+    "hs1_2.0": {
+     "I": 37.0,
+     "ntc": 88.7,
+     "hottest": "Q405"
+    },
+    "hs1_2.5": {
+     "I": 34.4,
+     "ntc": 92.4,
+     "hottest": "Q405"
+    },
+    "hs2_2.0": {
+     "I": 36.7,
+     "ntc": 76.5,
+     "hottest": "Q503"
+    },
+    "hs2_2.5": {
+     "I": 34.2,
+     "ntc": 81.2,
+     "hottest": "Q503"
+    }
+   },
+   "steps": {
+    "hs1_2.0": {
+     "tj35": 117.2,
+     "tj60_2s": 187.8,
+     "hottest": "Q405",
+     "hs_die_w60": 6.24
+    },
+    "hs1_2.5": {
+     "tj35": 127.7,
+     "tj60_2s": 201.0,
+     "hottest": "Q405",
+     "hs_die_w60": 6.45
+    },
+    "hs2_2.0": {
+     "tj35": 118.1,
+     "tj60_2s": 189.3,
+     "hottest": "Q503",
+     "hs_die_w60": 6.27
+    },
+    "hs2_2.5": {
+     "tj35": 128.7,
+     "tj60_2s": 202.6,
+     "hottest": "Q503",
+     "hs_die_w60": 6.47
+    }
+   },
+   "mutual": {
+    "Q401": {
+     "self_kw": 16.05,
+     "over_hs_self": 14.24,
+     "neighbours": {
+      "Q405": 1.52,
+      "Q402": 0.36,
+      "Q403": 0.21
+     },
+     "hs": 1.81
+    },
+    "Q403": {
+     "self_kw": 17.95,
+     "over_hs_self": 16.13,
+     "neighbours": {
+      "Q406": 1.16,
+      "Q405": 0.97,
+      "Q404": 0.3
+     },
+     "hs": 1.81
+    }
+   }
+  }
+ },
+ "step": [
+  {
+   "dP": {
+    "hs": 3.8986777363202822,
+    "lssw": 0.45179283870639697,
+    "lson": 2.4382144123661584,
+    "shunt": 2.2562499999999996,
+    "bus": 2.8579166666666667,
+    "drv": 0.0
+   },
+   "hist": [
+    [
+     0.005,
+     {
+      "Q401": 0.46,
+      "Q405": 0.46,
+      "Q403": 0.0,
+      "Q406": 0.0,
+      "Q501": 0.46,
+      "Q505": 0.46,
+      "Q503": 0.0,
+      "Q506": 0.0,
+      "Q402": 0.01,
+      "Q404": 0.05,
+      "Q502": 0.01,
+      "Q504": 0.05
+     },
+     0.0
+    ],
+    [
+     0.0118,
+     {
+      "Q401": 1.03,
+      "Q405": 1.03,
+      "Q403": 0.0,
+      "Q406": 0.0,
+      "Q501": 1.03,
+      "Q505": 1.03,
+      "Q503": 0.0,
+      "Q506": 0.0,
+      "Q402": 0.02,
+      "Q404": 0.11,
+      "Q502": 0.02,
+      "Q504": 0.11
+     },
+     0.0
+    ],
+    [
+     0.0209,
+     {
+      "Q401": 1.76,
+      "Q405": 1.76,
+      "Q403": 0.0,
+      "Q406": 0.0,
+      "Q501": 1.76,
+      "Q505": 1.76,
+      "Q503": 0.0,
+      "Q506": 0.0,
+      "Q402": 0.03,
+      "Q404": 0.19,
+      "Q502": 0.03,
+      "Q504": 0.19
+     },
+     0.0
+    ],
+    [
+     0.0332,
+     {
+      "Q401": 2.69,
+      "Q405": 2.69,
+      "Q403": 0.0,
+      "Q406": 0.0,
+      "Q501": 2.7,
+      "Q505": 2.68,
+      "Q503": 0.0,
+      "Q506": 0.0,
+      "Q402": 0.05,
+      "Q404": 0.29,
+      "Q502": 0.05,
+      "Q504": 0.29
+     },
+     0.0
+    ],
+    [
+     0.0498,
+     {
+      "Q401": 3.87,
+      "Q405": 3.86,
+      "Q403": 0.0,
+      "Q406": 0.0,
+      "Q501": 3.89,
+      "Q505": 3.86,
+      "Q503": 0.0,
+      "Q506": 0.0,
+      "Q402": 0.08,
+      "Q404": 0.42,
+      "Q502": 0.08,
+      "Q504": 0.42
+     },
+     0.0
+    ],
+    [
+     0.0722,
+     {
+      "Q401": 5.35,
+      "Q405": 5.35,
+      "Q403": 0.0,
+      "Q406": 0.0,
+      "Q501": 5.42,
+      "Q505": 5.34,
+      "Q503": 0.0,
+      "Q506": 0.0,
+      "Q402": 0.11,
+      "Q404": 0.6,
+      "Q502": 0.11,
+      "Q504": 0.6
+     },
+     0.0
+    ],
+    [
+     0.1025,
+     {
+      "Q401": 7.21,
+      "Q405": 7.22,
+      "Q403": 0.0,
+      "Q406": 0.0,
+      "Q501": 7.34,
+      "Q505": 7.2,
+      "Q503": 0.0,
+      "Q506": 0.0,
+      "Q402": 0.15,
+      "Q404": 0.83,
+      "Q502": 0.15,
+      "Q504": 0.82
+     },
+     0.0
+    ],
+    [
+     0.1433,
+     {
+      "Q401": 9.51,
+      "Q405": 9.56,
+      "Q403": 0.0,
+      "Q406": 0.0,
+      "Q501": 9.74,
+      "Q505": 9.52,
+      "Q503": 0.0,
+      "Q506": 0.0,
+      "Q402": 0.21,
+      "Q404": 1.12,
+      "Q502": 0.21,
+      "Q504": 1.11
+     },
+     0.0
+    ],
+    [
+     0.1985,
+     {
+      "Q401": 12.28,
+      "Q405": 12.43,
+      "Q403": 0.0,
+      "Q406": 0.0,
+      "Q501": 12.68,
+      "Q505": 12.36,
+      "Q503": 0.0,
+      "Q506": 0.0,
+      "Q402": 0.27,
+      "Q404": 1.49,
+      "Q502": 0.28,
+      "Q504": 1.48
+     },
+     0.0
+    ],
+    [
+     0.273,
+     {
+      "Q401": 15.54,
+      "Q405": 15.89,
+      "Q403": 0.0,
+      "Q406": 0.0,
+      "Q501": 16.19,
+      "Q505": 15.77,
+      "Q503": 0.0,
+      "Q506": 0.0,
+      "Q402": 0.36,
+      "Q404": 1.95,
+      "Q502": 0.36,
+      "Q504": 1.94
+     },
+     0.0
+    ],
+    [
+     0.3735,
+     {
+      "Q401": 19.26,
+      "Q405": 19.96,
+      "Q403": 0.0,
+      "Q406": 0.0,
+      "Q501": 20.29,
+      "Q505": 19.75,
+      "Q503": 0.0,
+      "Q506": 0.0,
+      "Q402": 0.47,
+      "Q404": 2.52,
+      "Q502": 0.47,
+      "Q504": 2.5
+     },
+     0.001
+    ],
+    [
+     0.5092,
+     {
+      "Q401": 23.37,
+      "Q405": 24.61,
+      "Q403": 0.01,
+      "Q406": 0.0,
+      "Q501": 24.92,
+      "Q505": 24.25,
+      "Q503": 0.01,
+      "Q506": 0.0,
+      "Q402": 0.6,
+      "Q404": 3.21,
+      "Q502": 0.61,
+      "Q504": 3.18
+     },
+     0.002
+    ],
+    [
+     0.6924,
+     {
+      "Q401": 27.73,
+      "Q405": 29.73,
+      "Q403": 0.03,
+      "Q406": 0.0,
+      "Q501": 29.97,
+      "Q505": 29.17,
+      "Q503": 0.03,
+      "Q506": 0.0,
+      "Q402": 0.76,
+      "Q404": 4.03,
+      "Q502": 0.79,
+      "Q504": 3.99
+     },
+     0.003
+    ],
+    [
+     0.9398,
+     {
+      "Q401": 32.22,
+      "Q405": 35.17,
+      "Q403": 0.09,
+      "Q406": 0.01,
+      "Q501": 35.26,
+      "Q505": 34.33,
+      "Q503": 0.09,
+      "Q506": 0.01,
+      "Q402": 0.97,
+      "Q404": 4.99,
+      "Q502": 1.01,
+      "Q504": 4.92
+     },
+     0.007
+    ],
+    [
+     1.2737,
+     {
+      "Q401": 36.68,
+      "Q405": 40.72,
+      "Q403": 0.21,
+      "Q406": 0.03,
+      "Q501": 40.62,
+      "Q505": 39.56,
+      "Q503": 0.2,
+      "Q506": 0.03,
+      "Q402": 1.23,
+      "Q404": 6.08,
+      "Q502": 1.3,
+      "Q504": 5.99
+     },
+     0.013
+    ],
+    [
+     1.7245,
+     {
+      "Q401": 41.02,
+      "Q405": 46.16,
+      "Q403": 0.43,
+      "Q406": 0.06,
+      "Q501": 45.84,
+      "Q505": 44.66,
+      "Q503": 0.42,
+      "Q506": 0.06,
+      "Q402": 1.57,
+      "Q404": 7.31,
+      "Q502": 1.69,
+      "Q504": 7.17
+     },
+     0.024
+    ],
+    [
+     2.0,
+     {
+      "Q401": 43.22,
+      "Q405": 48.92,
+      "Q403": 0.59,
+      "Q406": 0.09,
+      "Q501": 48.47,
+      "Q505": 47.24,
+      "Q503": 0.58,
+      "Q506": 0.08,
+      "Q402": 1.77,
+      "Q404": 7.98,
+      "Q502": 1.93,
+      "Q504": 7.81
+     },
+     0.032
+    ]
+   ]
+  }
+ ]
+}

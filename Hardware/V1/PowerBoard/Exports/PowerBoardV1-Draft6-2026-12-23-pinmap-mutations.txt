@@ -1,0 +1,13 @@
+  ok    unbroken netlist passes
+        RESULT: 0 problems
+  ok    G: U201 pad 8 without a net fails
+        ['FAIL G: U201 pad 8 (PowerBoardV1:TI_DGN0008B_Land) has no net (no symbol pin with that number)']
+  ok    G: U201 pad 3 (NC list) on a net fails
+        ['FAIL G: U201 pad 3 is listed as NC (TPS7A4001 NC (SBVS162B p3: leave open or tie to GND)) but is on GND']
+  ok    H: D_Zener K/A swapped fails
+        ["FAIL H: D101 Device:D_Zener pin 1: symbol calls it 'A', audit expects 'K' (datasheet K (cathode, to VBUS))", "FAIL H: D101 Device:D_Zener pin 2: symbol calls it 'K', audit expects 'A' (datasheet A (anode, to GND))"]
+  ok    H: SON land with gate and source pads swapped fails
+        ['FAIL H: Q401 pad 1 (S) at (-2.77, 1.91), datasheet position x -4.00..-2.00, y -2.21..-1.60 (onsemi NTMFS5C628NL/D Rev 3 p1 (S 1,2,3; G 4; D 5) and p6 (488AA land); TI SLPS488B p1 (Top View: S 1-3, G 4, D 5-8 and pad) and p9 (land))', 'FAIL H: Q401 pad 4 (G) at (-2.77, -1.91), datasheet position x -4.00..-2.00, y 1.60..2.21 (onsemi NTMFS5C628NL/D Rev 3 p1 (S 1,2,3; G 4; D 5) and p6 (488AA land); TI SLPS488B p1 (Top View: S 1-3, G 4, D 5-8 and pad) and p9 (land))']
+  ok    H: TOLL symbol S/D swapped fails
+        ["FAIL H: Q402 Transistor_FET:Q_NMOS_GSD pin 2: symbol calls it 'D', audit expects 'S' (datasheet S (pins 2-8))", "FAIL H: Q402 Transistor_FET:Q_NMOS_GSD pin 3: symbol calls it 'S', audit expects 'D' (datasheet D (tab))"]
+PASS

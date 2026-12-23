@@ -1,4 +1,4 @@
-"""Power board V1 Draft5: losses, thresholds, VREF range, gate timing, charge pump, rails.
+"""Power board V1 Draft6: losses, thresholds, VREF range, gate timing, charge pump, rails, NTC curve, heat.
 
 Run: python3 Hardware/V1/PowerBoard/Scripts/design_calcs.py
 Every input is tagged with its source: a datasheet page (files in Jobs/2026-12-RobotBoard/Datasheets/) or
@@ -12,11 +12,15 @@ Draft3 (lead decisions): bulk = 8 x EEHZS1H221V vibration-proof per wheel; regen
 Draft4 (checker re-check + lead): REF_SENSE source matched to REGEN_I (10.00k), with the residual; the VM filter's
 bus-rise limit (N1); SHORT_N and REGEN_N buffered (two more pull-ups and buffers on 3V3_PB).
 Draft5 / Layout1: section 9, copper widths and rise per IPC-2221 (proxy for IPC-2152), terminals, heat path.
+Draft6 / Layout2 (ASSUMED H2b, pending the Owner): each high side is TWO NTMFS5C628NL in parallel (N_HS); the
+CSD18540Q5B stays as the same-land fallback (HS_ALT). Section 10: the TEMP NTC curve (1.2k re-bias). Section 11: the
+bus drive-overcurrent comparator. Section 12: the Layout2 thermal model results (ThermalLayout2.json).
 """
+import math
 
-# ------------------------------------------------------------------ operating point (ASSUMED A5, report sect. 1)
-I_CONT = 40.0          # A per wheel, long spin (ASSUMED A5)
-I_LIM = 60.0           # A per wheel, current limit (ASSUMED A5)
+# ------------------------------------------------------------------ operating point (A5 DECIDED, Owner, 2026-12-23)
+I_CONT = 35.0          # A per wheel continuous (Owner: about 30-35 A; design point 35 A at 95 % duty, 40 C air)
+I_LIM = 60.0           # A per wheel peak, for up to about 2 s (Owner); also the current limit (VREF)
 F_PWM = 20e3           # Hz (addendum D: stay at 20 kHz)
 DUTY = 0.5             # worst-ish case for switching + conduction split (addendum D, notes sect. 6)
 V_BUS = (24.0, 29.4)   # V, nominal to full charge (report sect. 3)
@@ -34,10 +38,16 @@ T_OFF, T_BLANK = 25e-6, 2e-6  # s (p8)
 I_DRV_SUPPLY = 9.5e-3         # A, VM supply current max (p7, as quoted in the datasheet-check note)
 
 # ------------------------------------------------------------------ FETs
-# High side CSD18540Q5B (TI SLPS488B p3)
-HS = dict(rds25=2.2e-3, hot=1.5, qg10=(41e-9, 53e-9), qgs=8.8e-9, qgth=6.3e-9, qgd=6.7e-9, qoss=83e-9,
-          qrr=145e-9, rthjc=0.8)
-# hot factor 1.5 at Tj ~ 125 C: EST (the datasheet gives it only as a curve, not read here)
+# High side, Draft6 (ASSUMED H2b): onsemi NTMFS5C628NL, N_HS in parallel per switch. RDS(on) 2.4 mOhm max / 2.0 typ at
+# 10 V, Qg(tot) 52 nC typ (no max given), Qg(th) 6.0, Qgs 12, Qgd 4.5 nC, Qrr 60 nC (onsemi NTMFS5C628NL p2), RthJC
+# 1.3 K/W (p1). hot 1.61 at 125 C: the FET package report's reading of the normalised RDS(on) curve (p3, EST).
+# Qoss 50 nC: EST (the report's; the datasheet gives Coss only). Qg max: none given, typ x 1.25 used (EST).
+N_HS = 2
+HS = dict(rds25=2.4e-3, rds_typ=2.0e-3, hot=1.61, qg10=(52e-9, 65e-9), qgs=12e-9, qgth=6.0e-9, qgd=4.5e-9,
+          qoss=50e-9, qrr=60e-9, rthjc=1.3, name="NTMFS5C628NL")
+# The same-land fallback (A4): CSD18540Q5B (TI SLPS488B p3); hot 1.5 at Tj ~ 125 C EST
+HS_ALT = dict(rds25=2.2e-3, rds_typ=1.8e-3, hot=1.5, qg10=(41e-9, 53e-9), qgs=8.8e-9, qgth=6.3e-9, qgd=6.7e-9,
+              qoss=83e-9, qrr=145e-9, rthjc=0.8, name="CSD18540Q5B")
 # Low side IPT007N06N (Infineon Rev 2.3 p4, Diagram 9 p8)
 LS = dict(rds25=0.75e-3, hot=1.33, qg10=(216e-9, 287e-9), qg95=(207e-9, 274e-9), qgs=67e-9, qgth=47e-9,
           qgd=39e-9, qoss=227e-9, qrr=144e-9, rthjc=0.4)
@@ -57,6 +67,7 @@ VREF_MAX = 2.15      # V, main board VREF gain 0.625 (0.618-0.632) on its DAC: a
 
 
 def hs_rds():
+    """One die, hot."""
     return HS["rds25"] * HS["hot"]
 
 
@@ -65,24 +76,27 @@ def ls_rds():
 
 
 def losses(I, V, f=F_PWM, D=DUTY, r_shunt=R_SHUNT, qgs2=None):
-    """Per-wheel loss breakdown, sign-magnitude PH/EN, slow decay, one high-side FET hard-switched."""
-    qgs2 = HS["qgs"] - HS["qgth"] if qgs2 is None else qgs2       # 2.5 nC from SLPS488B p3 (the note assumed 5 nC)
-    qsw = qgs2 + HS["qgd"]                                         # Qgs2 + Qgd = 9.2 nC
-    p_sw = 0.5 * V * I * f * qsw * (1 / I_SRC + 1 / I_SNK)        # in the HS FET
-    p_rec = (LS["qrr"] + LS["qoss"]) * V * f                       # LS Qrr + Qoss, dumped in the HS FET
-    p_hs_cond = D * I * I * hs_rds()
+    """Per-wheel loss breakdown, sign-magnitude PH/EN, slow decay, one high-side SWITCH (N_HS dies) hard-switched.
+    Paralleled dies: the driver moves N_HS x the switching charge at the same IDRIVE, so the transition and the total
+    switching loss double (shared by the dies); conduction is N_HS x (I / N_HS)^2 R (the FET package report, sect. 2)."""
+    qgs2 = HS["qgs"] - HS["qgth"] if qgs2 is None else qgs2       # NTMFS: 12 - 6 = 6 nC (p2)
+    qsw = N_HS * (qgs2 + HS["qgd"])                                # 2 x 10.5 nC
+    p_sw = 0.5 * V * I * f * qsw * (1 / I_SRC + 1 / I_SNK)        # in the HS dies
+    p_rec = (LS["qrr"] + LS["qoss"]) * V * f                       # LS Qrr + Qoss, dumped in the HS dies
+    p_hs_cond = D * I * I * hs_rds() / N_HS
     p_ls_sw_leg = (1 - D) * I * I * ls_rds()                       # switching leg's LS, synchronous
     p_ls_on_leg = I * I * ls_rds()                                 # other leg's LS, always on
     # dead time per PWM period (EST, constant-current gate model):
     # edge 1, HS off -> LS on: HS gate falls from Qg(th) to 0, + 150 ns, + LS rises to Vth
-    t1 = HS["qgth"] / I_SNK + T_DEAD_DIG + LS["qgth"] / I_SRC
+    t1 = N_HS * HS["qgth"] / I_SNK + T_DEAD_DIG + LS["qgth"] / I_SRC
     # edge 2, LS off -> HS on: LS channel lets go near its plateau, gate still falls to 0, + 150 ns, + HS to plateau
-    t2 = (LS["qgs"] - 0) / I_SNK * (VPLAT_LS / 9.5) + T_DEAD_DIG + (HS["qgs"]) / I_SRC
+    t2 = (LS["qgs"] - 0) / I_SNK * (VPLAT_LS / 9.5) + T_DEAD_DIG + N_HS * HS["qgs"] / I_SRC
     p_diode = VSD * I * (t1 + t2) * f                              # in the switching leg's LS
     p_shunt = D * I * I * r_shunt                                  # shunt carries current only while driving
     fets = p_sw + p_rec + p_hs_cond + p_ls_sw_leg + p_ls_on_leg + p_diode
     return dict(sw=p_sw, rec=p_rec, hs_cond=p_hs_cond, ls_sw=p_ls_sw_leg + p_diode, ls_on=p_ls_on_leg,
-                diode=p_diode, t_dead=t1 + t2, hs_total=p_sw + p_rec + p_hs_cond, fets=fets, shunt=p_shunt,
+                diode=p_diode, t_dead=t1 + t2, hs_total=p_sw + p_rec + p_hs_cond,
+                hs_die=(p_sw + p_rec + p_hs_cond) / N_HS, fets=fets, shunt=p_shunt,
                 total=fets + p_shunt)
 
 
@@ -94,8 +108,9 @@ def main():
     out = []
     p = out.append
     p("== 1. Losses per wheel (EST), mixed bridge, %.0f kHz, %.0f %% duty" % (F_PWM / 1e3, DUTY * 100))
-    p("   HS CSD18540Q5B Rds hot %.2f mOhm (2.2 max x 1.5 EST); LS IPT007N06N %.2f mOhm (0.75 x 1.33, Diagram 9)"
-      % (hs_rds() * 1e3, ls_rds() * 1e3))
+    p("   HS %d x %s, each Rds hot %.2f mOhm (%.1f max x %.2f EST); LS IPT007N06N %.2f mOhm (0.75 x 1.33, Diagram 9)"
+      % (N_HS, HS["name"], hs_rds() * 1e3, HS["rds25"] * 1e3, HS["hot"], ls_rds() * 1e3))
+    p("   HS figures below are per SWITCH (both dies); each die takes half.")
     for I in (I_CONT, I_LIM):
         for V in V_BUS:
             L = losses(I, V)
@@ -104,20 +119,17 @@ def main():
               % (I, V, L["sw"], L["rec"], L["hs_cond"], L["hs_total"], L["ls_sw"], L["diode"], L["t_dead"] * 1e6,
                  L["ls_on"], L["fets"], L["shunt"], L["total"]))
     a = losses(I_CONT, V_BUS[0]); b = losses(I_CONT, V_BUS[1])
-    a5 = losses(I_CONT, V_BUS[0], qgs2=5e-9); b5 = losses(I_CONT, V_BUS[1], qgs2=5e-9)
-    p("   vs the addendum: its 7.3-7.6 W per wheel already includes a 0.4 W shunt at 0.5 mOhm (datasheet-check note")
-    p("   sect. 6); appendix D's 'the 1 mOhm shunt adds about 0.4 W' is the increment. So the addendum at 1 mOhm is")
-    p("   7.7-8.0 W per wheel. Here: %.1f-%.1f W, about %.1f W lower. The gap is the switching charge: the note assumed"
-      % (a["total"], b["total"], 7.85 - (a["total"] + b["total"]) / 2))
-    p("   Qgs2 ~ 5 nC; the CSD datasheet gives Qgs - Qg(th) = 8.8 - 6.3 = 2.5 nC (SLPS488B p3). Re-run with 5 nC:")
-    p("   %.1f-%.1f W (switching +%.2f-%.2f W). No addendum figure is wrong; only appendix D's wording could read"
-      % (a5["total"], b5["total"], a5["sw"] - a["sw"], b5["sw"] - b["sw"]))
-    p("   'raises the shunt to 0.8 W'.")
-    p("   Hottest FET (HS) %.1f W at 40 A -> junction %.1f K over its case (RthJC 0.8 K/W max, SLPS488B p3)" %
-      (b["hs_total"], b["hs_total"] * HS["rthjc"]))
+    p("   Draft5's single CSD18540Q5B gave 7.2-7.5 W per wheel here; paired NTMFS: %.1f-%.1f W (more switching loss,"
+      % (a["total"], b["total"]))
+    p("   twice the charge at the same IDRIVE; less conduction loss per die). The FET package report's model iterates")
+    p("   RDS(on) with each die's temperature; this section uses a fixed hot factor.")
+    for D_ in (0.5, 0.95):
+        L_ = losses(I_CONT, V_BUS[1], D=D_)
+        p("   %2.0f %% duty, %.0f A, 29.4 V: each HS die %.2f W -> %.1f K over its case (RthJC %.1f K/W, p1); LS(on) %.2f W"
+          % (D_ * 100, I_CONT, L_["hs_die"], L_["hs_die"] * HS["rthjc"], HS["rthjc"], L_["ls_on"]))
     i_bus = 2 * DUTY * I_CONT    # board bus current: each wheel draws D x I from the bus (caps are board-side)
-    p("   Per board (2 wheels) at 40 A: %.1f-%.1f W + drivers 1-1.6 W (addendum A) + bus shunt %.2f W at a %.0f A bus"
-      % (2 * a["total"], 2 * b["total"], i_bus ** 2 * R_BUS, i_bus))
+    p("   Per board (2 wheels) at %.0f A: %.1f-%.1f W + drivers 1-1.6 W (addendum A) + bus shunt %.2f W at a %.0f A bus"
+      % (I_CONT, 2 * a["total"], 2 * b["total"], i_bus ** 2 * R_BUS, i_bus))
     p("   (%.1f W at an 80 A bus) = %.1f-%.1f W." % (80 ** 2 * R_BUS, 2 * a["total"] + 1.0 + i_bus ** 2 * R_BUS,
                                                   2 * b["total"] + 1.6 + i_bus ** 2 * R_BUS))
     p("   Wheel shunt at 60 A: %.1f W at 100 %% duty (%.1f W at 50 %%). Bourns derating (CSS2H-2512 p3, read by eye):"
@@ -126,7 +138,9 @@ def main():
         p("     terminal %3d C -> %.1f W allowed (100 %% at 70 C falling linearly to 0 at ~170 C)" %
           (tt, P_SHUNT_RATED * max(0.0, min(1.0, (170 - tt) / 100))))
     p("   So 60 A at full duty with a 100 C terminal is marginal (3.6 W vs 3.5 W), for seconds only; the 5-second")
-    p("   overload test is 5 x rated power for 5 s (p1). At 40 A (1.6 W full duty) there's margin up to ~140 C.")
+    p("   overload test is 5 x rated power for 5 s (p1). At %.0f A (%.1f W full duty) there's margin up to ~%.0f C."
+      % (I_CONT, I_CONT ** 2 * R_SHUNT, 170 - 100 * I_CONT ** 2 * R_SHUNT / P_SHUNT_RATED))
+    p("   A5 (Owner): 60 A peaks last up to about 2 s, so the 60 A shunt case is a 2 s event, inside the 5 s test.")
 
     p("")
     p("== 2. Current limit (DRV8701 p16 eq.1: I = (VREF - VOFF) / (AV x R))")
@@ -230,7 +244,8 @@ def main():
 
     p("")
     p("== 5. Gate timing (constant-current model, typical charges; DRV8701 150/300 mA)")
-    for name, f, q in (("HS CSD18540Q5B", HS, HS["qg10"]), ("LS IPT007N06N", LS, LS["qg95"])):
+    for name, f, q in (("HS %d x %s" % (N_HS, HS["name"][:8]), HS, tuple(N_HS * x for x in HS["qg10"])),
+                       ("LS IPT007N06N", LS, LS["qg95"])):
         p("   %-15s turn-on to ~10 V: %.2f us (max Qg %.2f us), turn-off: %.2f us (%.2f us); tDRIVE 2.5 us: %s"
           % (name, q[0] / I_SRC * 1e6, q[1] / I_SRC * 1e6, q[0] / I_SNK * 1e6, q[1] / I_SNK * 1e6,
              "OK" if q[1] / I_SRC < T_DRIVE else "TOO SLOW"))
@@ -239,16 +254,16 @@ def main():
 
     p("")
     p("== 6. Charge pump (only the high side draws on it; low sides use VGLS from VM, p18)")
-    qhs = HS["qg10"]
+    qhs = tuple(N_HS * x for x in HS["qg10"])          # both dies of a switch
     for f, label in ((F_PWM, "20 kHz PWM"), (1 / (T_OFF + T_BLANK), "38 kHz max chop rate")):
         p("   %-21s one HS per bridge: %.2f-%.2f mA against 12 mA -> margin x%.0f-x%.0f"
           % (label, qhs[0] * f * 1e3, qhs[1] * f * 1e3, I_VCP / (qhs[1] * f), I_VCP / (qhs[0] * f)))
-    p("   TI's rule Qg < 12 mA / 38 kHz = %.0f nC (p29 eq.5): CSD 53 nC max passes with wide margin" %
-      (I_VCP / (1 / (T_OFF + T_BLANK)) * 1e9))
+    p("   Pump capacity: I_VCP %.0f mA at VM > 12 V (DRV8701 p7) against Qg x f above (checker N6: no page rule cited)."
+      % (I_VCP * 1e3))
 
     p("")
     p("== 7. Rails and small parts")
-    i_vm = I_DRV_SUPPLY + LS["qg95"][0] * F_PWM + 2 * HS["qg10"][0] * F_PWM
+    i_vm = I_DRV_SUPPLY + LS["qg95"][0] * F_PWM + 2 * N_HS * HS["qg10"][0] * F_PWM
     p("   VM current ~%.0f mA (supply 9.5 mA max + LS gate %.1f mA + pump ~2x HS gate); keep VM within a few hundred"
       " mV of the bridge rail (datasheet-check 1.10)" % (i_vm * 1e3, LS["qg95"][0] * F_PWM * 1e3))
     # D2 (checker B1): 2.2 ohm and 3 x 4.7 uF (+ 0.1 uF) on VM
@@ -279,14 +294,14 @@ def main():
     ripple = I_CONT * (DUTY * (1 - DUTY)) ** 0.5
     zu = 5.2 * 0.85; zs = 3.7 * 0.85
     n_zs = 8
-    p("   Bulk ripple per wheel ~I x sqrt(D(1-D)) = %.0f A rms at 40 A, %.0f A rms at 60 A (fundamental at 20 kHz)."
-      % (ripple, I_LIM * 0.5))
+    p("   Bulk ripple per wheel ~I x sqrt(D(1-D)) = %.0f A rms at %.0f A, %.0f A rms at 60 A (fundamental at 20 kHz)."
+      % (ripple, I_CONT, I_LIM * 0.5))
     p("   D3 LEAD CHANGE (vibration): EEHZS1H221V, vibration-proof (test: 30 G vs 9.1 G standard, ZU p4;")
     p("   the ZS sheet does not repeat the table; its supportive terminals are drawn on ZS p1).")
     p("   3.7 A rms at 100 kHz / 125 C (2.6 A at 135 C), x 0.85 at 20-30 kHz (Panasonic ZS p2) = %.2f A each;"
       % zs)
-    p("   %d per wheel = %.1f A: x%.2f margin at 40 A; %.0f %% over at 60 A (seconds only). ESR 13 mOhm each (p2)."
-      % (n_zs, n_zs * zs, n_zs * zs / ripple, (I_LIM * 0.5 / (n_zs * zs) - 1) * 100))
+    p("   %d per wheel = %.1f A: x%.2f margin at %.0f A; %.0f %% over at 60 A (2 s peaks, A5). ESR 13 mOhm each (p2)."
+      % (n_zs, n_zs * zs, n_zs * zs / ripple, I_CONT, (I_LIM * 0.5 / (n_zs * zs) - 1) * 100))
     p("   Noted alternative EEH-ZU1H221P (standard, not vibration-proof): 5.2 x 0.85 = %.2f A each (ZU p2); 6 would do"
       % zu)
     p("   (%.1f A). Ceramics take almost none of the ripple at 20 kHz (2 x 4.7 uF = %.1f ohm vs 10-13 mOhm ESR)."
@@ -316,11 +331,15 @@ def main():
 
     p("")
     p("== 8. Protection layers (thresholds; the README's table says what each catches)")
-    for name, r_lo, r_hi in (("HS VDS OCP, CSD18540Q5B", 1.8e-3, 2.2e-3 * HS["hot"]),
+    for name, r_lo, r_hi in (("HS VDS OCP, 2 x NTMFS", HS["rds_typ"] / N_HS, HS["rds25"] * HS["hot"] / N_HS),
+                             ("(fallback 2 x CSD18540)", HS_ALT["rds_typ"] / N_HS, HS_ALT["rds25"] * HS_ALT["hot"] / N_HS),
+                             ("(Draft5: 1 x CSD18540)", HS_ALT["rds_typ"], HS_ALT["rds25"] * HS_ALT["hot"]),
                              ("LS VDS OCP, IPT007N06N", 0.66e-3, LS["rds25"] * LS["hot"])):
         p("   %-26s 0.8-1.0 V (p8) / %.2f-%.2f mOhm = %.0f-%.0f A, after tOCP 4.5 us; retry 3 ms; pulls nFAULT"
           % (name, r_lo * 1e3, r_hi * 1e3, 0.8 / r_hi, 1.0 / r_lo))
-    p("     (low ends: typical at 25 C, CSD 1.8 mOhm SLPS488B p3, IPT 0.66 mOhm Infineon p4; high ends: hot, EST)")
+    p("     (low ends: typical at 25 C, NTMFS 2.0 mOhm p2, CSD 1.8 mOhm SLPS488B p3, IPT 0.66 mOhm Infineon p4;")
+    p("     high ends: max x hot factor, EST). Paired high sides halve the VDS monitor's sensitivity (checker S2):")
+    p("     a motor lead shorted to BUS- is seen only there, and only at the currents above.")
     p("   SP OCP                     0.8-1.0 V on 1 mOhm = 800-1000 A (p8)")
     p("   Sleep after nSLEEP low: tSLEEP up to 100 us (p7); wake tWAKE 1 ms")
     p("   Back-feed into a parked main board (D2, 10k outputs): TEMP/REGEN_I/REF_SENSE at ~1.6 V -> <= %.2f mA each;"
@@ -330,6 +349,9 @@ def main():
       % (1 / (2 * 3.1416 * 10e3 * 82e-9)))
     p("   there adds). ADS7828 sample cap 25 pF vs 82 nF: %.3f %% kickback (SBAS181C p3)." % (25e-12 / 82e-9 * 100))
     section9(p)
+    section10(p)
+    section11(p)
+    section12(p)
     print("\n".join(out))
 
 
@@ -341,7 +363,8 @@ BOARD_T = 1.6          # mm (lead decision 1)
 GAP_PAD = (1.0, 3.0)   # mm, W/m.K: the addendum's HeatPath gap pad (ASSUMED H1)
 R_HEATSINK = 2.0       # K/W, whole board (ASSUMED H1)
 # Narrowest copper cross-section on each high-current path, measured from the zone coordinates in build_layout.py
-# (Layout1): (layer, width mm, oz). Phase nodes: per wheel. Bus: per board.
+# (Layout1): (layer, width mm, oz). Phase nodes: per wheel. Bus: per board. Layout2 moved the FET columns: these are
+# Layout1's necks, to be re-measured with the routing (stage 2); they stay as the reference until then.
 PATHS = {
     "SH1 (LS1 tab + HS1 source -> M+), at the corner hole's keep-out, y 80.6":
         [("top", 11.2, 2), ("bottom", 6.3, 2)],
@@ -394,16 +417,18 @@ def section9(p):
     p("   No single outer pour carries these at a modest rise, so every path below uses both outer layers (plus the")
     p("   inner planes where they share the net), as pours, not traces.")
     p("   Narrowest cross-section on each path (from build_layout.py's zone coordinates) and the rise there:")
-    cases = {"SH1": (40, 60), "SH2": (40, 60), "VBUS": (80, 120, 160), "BUS-": (80, 120, 160)}
+    cases = {"SH1": (35, 60), "SH2": (35, 60), "VBUS": (70, 120, 160), "BUS-": (70, 120, 160)}
     for name, layers in PATHS.items():
         key = name.split()[0]
         p("     %s" % name)
         p("       layers: %s" % ", ".join("%s %.1f mm %d oz" % (lay, w, oz) for lay, w, oz in layers))
         p("       " + " | ".join("%d A: dT %.0f C" % (I, rise_for(I, layers)) for I in cases[key]))
     p("   Reading it: these are steady-state rises for a long trace of the neck's width; each neck is a few mm long")
-    p("   inside a wider pour, so the real rise there is lower (EST). 60 A per wheel is the current LIMIT (A5), and")
-    p("   160 A is the lead's terminal peak (seconds at most): the steady-state figures overstate both.")
-    p("   80 A on the bus is both wheels at 40 A and 100 %% duty. Stage 2 must not cut these pours with tracks.")
+    p("   inside a wider pour, so the real rise there is lower (EST). A5 DECIDED (Owner): 35 A continuous and 60 A")
+    p("   peaks for ~2 s per wheel, so the bus sees ~70 A continuous and ~120 A for ~2 s (160 A was the earlier")
+    p("   terminal peak). The necks' copper settles in well under a second, the board around them in ~1-3 s (EST),")
+    p("   so a 2 s peak reaches most of its steady rise: 120 A is the case to watch (~53 C over the board). Widths are")
+    p("   Layout1's necks (Layout2 kept them; re-measure at stage 2). Stage 2 must not cut these pours with tracks.")
 
     p("   Bolt terminals (plated holes, lead change): the lug clamps the TOP pad and the nut + locking washer the")
     p("   BOTTOM pad, so each outer layer takes current straight from the hardware. Stitching vias and the plated")
@@ -421,45 +446,93 @@ def section9(p):
         p("     Nord-Lock %s contact annulus %.0f mm^2 (OD %.1f mm EST, hole %.1f mm)"
           % (k, math.pi / 4 * (o * o - i * i), o, i))
 
-    p("   Heat path (ASSUMED H1): FET -> top copper -> thermal vias -> bare bottom pad -> %.0f mm %.0f W/m.K gap pad ->"
-      % GAP_PAD)
-    p("   %.0f K/W heatsink. Vias 0.3 mm hole, barrel %.0f um (CAP average), %.1f mm long:" % (R_HEATSINK, PLATING * 1e3, BOARD_T))
-    r_via = BOARD_T * 1e-3 / (K_CU * math.pi * 0.3e-3 * PLATING * 1e-3)
-    p("     one via %.0f K/W (unfilled; tented on top, open on the bottom pad)" % r_via)
-    stats = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "LayoutStats.json")
-    if not os.path.exists(stats):
-        p("     LayoutStats.json missing: run Scripts/build_layout.py first.")
-        return
-    st = json.load(open(stats))
-    hot = losses(I_CONT, V_BUS[1])
-    p_of = {"VBUS": hot["hs_total"], "SH1": hot["ls_on"], "SH2": hot["ls_on"]}
-    who = {"VBUS": "switching HS FET (TDSON drain pad)", "SH1": "always-on LS FET (TOLL drain tab)",
-           "SH2": "always-on LS FET (TOLL drain tab)"}
-    r_spread = 1.5e-3 / (K_CU * 2 * CU_OZ_UM * 1e-6 * 15e-3)
-    p("     lateral spreading in the top 2 oz copper from the FET's pad out to the vias (no via-in-pad): about")
-    p("     %.1f K/W (EST: 1.5 mm path, 15 mm wide)" % r_spread)
-    # left wheel's pads (the right mirrors it): VBUS pads one per HS FET; each phase pad is two boxes, summed
-    left = [hp for hp in st["heatsink_pads"] if not hp["net"].endswith("_R")][:len(st["heatsink_pads"]) // 2]
-    groups = [("VBUS, HS1", [left[0]]), ("VBUS, HS2", [left[1]]), ("SH1, LS1", left[2:4]), ("SH2, LS2", left[4:6])]
-    for label, hps in groups:
-        key = label.split(",")[0]
-        n = sum(h["vias"] for h in hps)
-        a = sum(h["bare_mm2"] for h in hps)
-        r_v = r_via / max(n, 1)
-        r_g = GAP_PAD[0] * 1e-3 / (GAP_PAD[1] * a * 1e-6)
-        pw = p_of[key]
-        rc = HS["rthjc"] if key == "VBUS" else LS["rthjc"]
-        p("     %-9s pad %4.0f mm^2, %3d vias: vias %.2f K/W, gap pad %.2f K/W; %s %.1f W (40 A, 29.4 V)"
-          % (label, a, n, r_v, r_g, who[key], pw))
-        p("          -> junction ~%.0f C over the heatsink (RthJC %.1f + spreading + vias + gap pad; own pad only, EST)"
-          % (pw * (rc + r_spread + r_v + r_g), rc))
-    tot = 2 * hot["total"] + 1.6 + 80 ** 2 * R_BUS
-    p("     Heatsink: whole board up to %.1f W (section 1 at 40 A per wheel, drivers, bus shunt at 80 A) x %.0f K/W"
-      % (tot, R_HEATSINK))
-    p("     = %.0f C over ambient." % (tot * R_HEATSINK))
-    p("   Via-in-pad (filled and capped, a paid JLCPCB option on 4 layers) under the TDSON drain pads would remove most")
-    p("   of the spreading term: an option for the Owner's quote, not assumed here.")
+    p("   Heat path: Draft6 replaces Layout1's per-pad estimate (RthJC + spreading + vias + gap pad) with the")
+    p("   board model on the Layout2 copper: section 12.")
 
+
+# ------------------------------------------------------------------ 10. TEMP: NTC curve (Draft6 re-bias)
+NTC_R25, NTC_B = 10e3, 3435.0     # NTCG163JF103FT1S: 10k, B25/85 3435 K (TDK part listing via DigiKey; TO VERIFY on
+                                  # TDK's datasheet, not in our set). Beta model: EST between the B points.
+R_NTC_TOP = 1.2e3                 # Draft6 pull-up (design.py R_NTC_TOP, LCSC C22765)
+R_TEMP_OUT = 10e3                 # series R to the port (R205)
+MB_DIV = (1e6, 1e6)               # main board TEMP input: 1M / 1M divider + 100 nF (main board's design data)
+ADC_REF, ADC_BITS = 2.5, 12       # ADS7828 internal reference (TI-ADS7828.pdf p1)
+
+
+def ntc_r(tc):
+    return NTC_R25 * math.exp(NTC_B * (1 / (tc + 273.15) - 1 / 298.15))
+
+
+def temp_point(tc, v3=3.284):
+    rn = ntc_r(tc)
+    v_loc = v3 * rn / (R_NTC_TOP + rn)
+    r_src = R_TEMP_OUT + R_NTC_TOP * rn / (R_NTC_TOP + rn)
+    v_port = v_loc * (MB_DIV[0] + MB_DIV[1]) / (MB_DIV[0] + MB_DIV[1] + r_src)
+    v_adc = v_port * MB_DIV[1] / (MB_DIV[0] + MB_DIV[1])
+    return rn, v_loc, v_port, v_adc, v_adc / ADC_REF * 2 ** ADC_BITS
+
+
+def section10(p):
+    p("")
+    p("== 10. TEMP: NTC beside the hottest high-side die, 1.2k pull-up from 3V3_PB (Draft6 re-bias)")
+    p("   NTC %.0fk B %.0f (TO VERIFY); TEMP_LOC = 3V3_PB x Rntc / (1.2k + Rntc); port through 10k into the main board's"
+      % (NTC_R25 / 1e3, NTC_B))
+    p("   1M/1M divider (gain ~0.498); ADS7828 2.5 V ref, 12 bit (0.61 mV/count). 3V3_PB 3.284 V nominal.")
+    p("    T C   Rntc ohm  TEMP_LOC V  port V   ADC V   counts  slope mV/K (port)")
+    for tc in range(20, 151, 10):
+        rn, vl, vp, va, n = temp_point(tc)
+        sl = (temp_point(tc - 1)[2] - temp_point(tc + 1)[2]) / 2 * 1e3
+        p("   %4d %9.0f %10.3f %8.3f %7.3f %8.0f %8.1f" % (tc, rn, vl, vp, va, n, sl))
+    rn60, rn120 = temp_point(60), temp_point(120)
+    p("   60-120 C spans %.2f-%.2f V at the port: mid-scale (Draft5's 10k pull-up put 100 C at ~0.3 V)."
+      % (rn120[2], rn60[2]))
+    p("   Faults: NTC open -> TEMP_LOC = 3V3_PB (port ~%.2f V, above 0 C's %.2f V); NTC shorted -> 0 V (below 150 C's"
+      % (3.284 * 2e6 / (2e6 + R_TEMP_OUT + R_NTC_TOP), temp_point(0)[2]))
+    p("   %.2f V); 3V3_PB dead -> 0 V too." % temp_point(150)[2])
+    v3 = 3.284
+    p("   As a fraction of 3V3_PB (firmware can divide by 2 x REF_SENSE, which is 3V3_PB / 2): 150 C %.3f, 0 C %.3f,"
+      % (temp_point(150)[1] / v3, temp_point(0)[1] / v3))
+    p("   -20 C %.3f, open %.3f, short 0. Valid window 0-150 C = %.2f-%.2f; open > 0.98 and short < 0.05 sit clearly"
+      % (temp_point(-20)[1] / v3, 1.0, temp_point(150)[1] / v3, temp_point(0)[1] / v3))
+    p("   outside it. Below about -10 C a cold board and an open NTC read alike: firmware treats 'above 0.98' as")
+    p("   'sensor open or very cold', never as safe-to-run-hot (TO AGREE with Firmware).")
+    p("   Ratiometric error: TEMP_LOC scales with 3V3_PB (+-2 % EST) but the ADC reference doesn't: +-2 % of reading,")
+    p("   about +-%.1f K at 100 C. Self-heating: %.1f mW at 100 C (EST ~1-2 K on a bare 0603; less on copper)."
+      % (0.02 * temp_point(100)[2] / ((temp_point(99)[2] - temp_point(101)[2]) / 2), 1e3 * temp_point(100)[1] ** 2 / ntc_r(100)))
+
+
+# ------------------------------------------------------------------ 11. bus drive-overcurrent comparator (Draft6)
+def section11(p):
+    p("")
+    p("== 11. Bus drive overcurrent (U_BUSOC, Draft6, checker's FET-package S2): TLV7021 on RG_IN into SHORT_LOC")
+    v3 = V3[1]
+    for r_top, r_bot, lab in ((10e3, 100e3, "nominal"), (10.1e3, 99e3, "low (1 % parts)"), (9.9e3, 101e3, "high")):
+        th = v3 * r_bot / (r_top + r_bot)
+        i_trip = (th - v3 / 2) / (INA_GAIN * R_BUS)
+        p("   OC_TH %s: %.3f V -> trip at %.0f A drive (INA240 output = VS/2 + 20 x I x 0.333 mOhm; ratiometric)"
+          % (lab, th, i_trip))
+    p("   + comparator offset 8 mV max (SLVSDM5F p7) = +-%.1f A; INA240 gain error 0.20 %% max (SBOS662C p5)." %
+      (CMP_VOS / (INA_GAIN * R_BUS)))
+    p("   Headroom: the INA240 swings to VS - 0.2 V max (SBOS662C p5) = %.0f A: the trip sits below saturation." %
+      ((v3 - 0.2 - v3 / 2) / (INA_GAIN * R_BUS)))
+    p("   Filter: RG_IN 1k / 10 nF = 10 us (shared with the regen flag) + 260 ns comparator + buffer.")
+    p("   Above Firmware's 160 A x ~2 s bus peaks (S5) with ~40 A margin. It catches high-side faults returning")
+    p("   through the board's GND that miss both wheel shunts; it can't see a motor lead shorted to the battery's BUS-")
+    p("   (that current never crosses the bus shunt): only the drivers' VDS monitor does (section 8).")
+
+
+# ------------------------------------------------------------------ 12. Layout2 thermal model results
+def section12(p):
+    import json
+    import os
+    p("")
+    p("== 12. Layout2 heat (board model: Scripts/thermal_model.py on the Layout2 copper; thermal_cases.py)")
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ThermalLayout2.json")
+    if not os.path.exists(path):
+        p("   ThermalLayout2.json missing: run thermal_model.py (basis=1) and thermal_cases.py.")
+        return
+    for line in json.load(open(path))["summary"]:
+        p("   " + line)
 
 if __name__ == "__main__":
     main()
