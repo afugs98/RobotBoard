@@ -22,7 +22,7 @@ if len(sys.argv) != 3:
     sys.exit(__doc__)
 
 ROLE = {p["role"]: p["ref"] for p in design.PARTS if p.get("role")}
-REV = "Draft7"
+REV = "Draft8"
 # timing text (min-max or min/typ/max), from Scripts/design_calcs.py
 T_CON = "0.63-0.79 s"
 T_PD = "1.25 s"
@@ -118,10 +118,10 @@ wire([(320, 110), (350, 110)], "SAFETY_24V", ["F_SAFETY", "J_STOP"], P, 3)
 wire([(580, 110), (640, 110)], "STOP_RET", ["J_STOP", "Q_START", "K1"], P, 3)
 label(583, 128, "STOP_RET", 11, P)
 box(640, 70, 170, 50, r("Q_START") + " Q_START", ["P-FET, gate from " + r("Q_START_DRV") + " (below)"], fill="#fde")
-box(640, 130, 170, 40, "K1 pole A (4-8) hold", fill="#fde")
+box(640, 130, 170, 40, "K1 pole A (4-8) hold", ["-> K1_HOLD -> " + r("R_K1_HOLD") + " 330R (Draft8)"], fill="#fde")
 wire([(620, 110), (620, 150), (640, 150)], "STOP_RET", ["K1"], P, 3)
 wire([(620, 95), (640, 95)], "STOP_RET", ["Q_START"], P, 3)
-wire([(810, 95), (840, 95), (840, 150), (810, 150)], "K1_COIL_HI", ["Q_START", "K1"], P, 3)
+wire([(810, 95), (840, 95), (840, 150), (810, 150)], "K1_COIL_HI", ["Q_START", "R_K1_HOLD"], P, 3)
 label(812, 178, "K1_COIL_HI", 11, P)
 box(880, 80, 190, 70, "K1 coil (G5V-2)", [r("D_K1_FLY") + " flyback", r("U_K1_COIL") + "+" + r("U_K1_ON") +
                                            " optos: P7, K1_ON"], fill="#fde", bold=True)
@@ -200,7 +200,7 @@ box(470, 570, 240, 70, "Precharge switch", [r("Q_PRE_DRV") + " (PRE_WIN) AND " +
                                              "-> " + r("Q_PRE") + " P-FET from PACK_PROT"], fill="#fde")
 wire([(440, 605), (470, 605)], "PRE_WIN", ["Q_PW_INV", "Q_PRE_DRV"], L, 2, arrow=True)
 box(740, 570, 250, 70, "Precharge resistor", [r("F_PRE") + " 2 A, " + r("TCO_PRE") + " thermal cutoff",
-                                               r("R_PRE") + " 33R 5W, " + r("D_PRE") + " + " + r("D_PRE2") + " -> MOTOR_BUS"],
+                                               r("R_PRE") + " 27R 5W, " + r("D_PRE") + " + " + r("D_PRE2") + " -> MOTOR_BUS"],
     fill="#fde")
 wire([(710, 605), (740, 605)], "PRE_SW", ["Q_PRE", "TCO_PRE"], P, 3)
 wire([(990, 605), (1040, 605), (1040, 700)], "MOTOR_BUS", ["D_PRE2", "R_MB_TOP"], P, 3)
@@ -250,8 +250,9 @@ box(480, 940, 230, 80, "Ideal diode " + r("U_IDEAL") + " + " + r("Q_IDEAL"), ["p
     fill="#fde")
 box(740, 940, 200, 80, "SW_24V", ["budget <= 12 A", "sense -> TCA P6 + " + r("U_SW24_BUF")], fill="#fde", bold=True)
 box(970, 930, 320, 110, "Brakes (sheet 9)", [r("U_BRK") + ": BRAKE_GATE =", "(BRAKE_RELEASE [" + r("U_EXP2") + " P03] OR " + r("J_BRAKE_BYPASS") + ")",
-                                             "AND SW24_BUF -> " + r("Q_BRK_LS") + "/" + r("Q_BRK_HS") + " -> 12 V gates",
-                                             ", ".join(r("Q_BRAKE%d" % n) for n in range(1, 5)) + " (100 V)",
+                                             "AND " + r("U_BRK_OK") + " (SW24_BUF AND SHORT_OK AND BUS_GOOD, Draft8)",
+                                             "-> " + r("Q_BRK_LS") + "/" + r("Q_BRK_HS") + " -> 12 V gates -> " +
+                                             ", ".join(r("Q_BRAKE%d" % n) for n in range(1, 5)),
                                              "coil dumps into its own zener when off"], fill="#fde")
 box(1320, 940, 170, 80, "Pump (sheet 10)", [r("F_PUMP") + " 10 A", r("Q_PUMP")], fill="#fde")
 wire([(450, 980), (480, 980)], "SW_PRE", ["Q_SW24", "U_IDEAL", "Q_IDEAL"], P, 3)
@@ -302,7 +303,7 @@ box(20, 1240, 230, 85, r("U_LOWBUS") + " low bus", ["BUS_GOOD up 13.0 V, down 12
                                                     "-> " + r("U_EXP2") + " P11 (LOW_BUS)"], fill="#e8f0ff")
 wire([(135, 1240), (135, 1225), (860, 1225), (860, 1210)], "BUS_GOOD", ["U_LOWBUS", "U_DSE", "U_RUN", "U_EXP2"],
      L, 2, arrow=True)
-box(280, 1240, 250, 95, r("U_TRIP") + " short-trip latch", ["set: any SHORT_N, or NFAULT_N (" + r("U_SET") + ", " + r("U_NF") + ")",
+box(280, 1240, 250, 95, r("U_TRIP") + " short-trip latch", ["set: SHORT_N, NFAULT_N (" + r("U_SET") + "), power-up (" + r("U_PRE_AND") + ")",
                                                           "NFAULT blanked 2.5-7 ms (" + r("U_BLANK") + ")",
                                                           "clear: " + r("U_CLR") + " = (K_BUF OR DRV_HELD)",
                                                           "AND MB_GT5 (" + r("U_MB5") + "); Q -> TCA9535 P10"], fill="#e8f0ff")
@@ -317,7 +318,7 @@ wire([(1220, 1290), (1500, 1290), (1500, 1210)], "PF_PWM_L", ["J_PORT_F"], L, 2,
 box(20, 1345, 330, 60, "Bus bleed waits out the hold", [r("Q_DIS_HOLD") + " holds " + r("Q_DIS") + " off while DRV_HELD",
                                                          "then the bleed runs as Draft6"], fill="#fde")
 box(1100, 1345, 330, 65, "NRST stretcher (mode B) " + r("U_STR"), ["H7 NRST falls (" + r("LNK_STR_B") + ", DNP) ->",
-                                                                   "0.24-0.41 s, " + r("U_STR_INV") + " -> STR_OK -> Q_STR"],
+                                                                   "0.29-0.50 s, " + r("U_STR_INV") + " -> STR_OK -> Q_STR"],
     fill="#e8f0ff")
 wire([(1430, 1378), (1692, 1378), (1692, 160), (1305, 160), (1305, 140)], "STR_OK", ["U_STR_INV", "Q_STR", "R_STR_PD"],
      L, 1.5, dash="4,3", arrow=True)
@@ -330,8 +331,8 @@ label(20, 1445, "Sequence: Start -> K1 latches -> CHAIN_K up -> precharge for PR
 label(20, 1465, "Trip (stop loop, watchdog or charger): K1 coil drops -> K_BUF falls (even with pole B welded) -> Q_CON off at once, precharge off (PRE_WIN = 0), "
                 "PRE_DONE cleared, SW_24V off (Q_SW_K) -> brakes engage (U_BRK) -> bleed on. All delays reset fully.", 13)
 label(20, 1505, "Driver enable: a trip brakes at once (PWM AND DRV_RUN), then DRV_SLEEP_EN falls after the ~1 s hold "
-                "(coast); LOW_BUS or SHORT_TRIP coast at once. After the coast, firmware withholds the heartbeat -> "
-                "the contactor opens -> the brakes engage.", 13)
+                "(coast); LOW_BUS or SHORT_TRIP coast at once AND engage the brakes (" + r("U_BRK_OK") + ", Draft8). After a "
+                "chain trip's coast, firmware withholds the heartbeat -> the contactor opens -> the brakes engage.", 13)
 label(20, 1485, "Timings: C0G ratio timers, estimates TO VERIFY (README 'Timing'). Short or endless PRE_WIN -> PRE_DONE stays 0 -> SW_24V never on. "
                 "Once on, SW_24V drops on bus sag only below ~60 % of CHAIN_K.", 13)
 

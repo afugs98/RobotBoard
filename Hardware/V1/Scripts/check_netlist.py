@@ -139,7 +139,7 @@ check(lnk["dnp"] and {got.get((lnk["ref"], "1")), got.get((lnk["ref"], "2"))} ==
       "LNK_STR_B must be DNP between H7_NRST and STR_IN")
 
 # 4. short-trip latch: S-R from the AUP1G74 (7 ~PRE, 6 ~CLR, 5 Q, 3 ~Q; CLK and D low)
-for pn, want in (("7", "TRIP_SET_N"), ("6", "TRIP_CLR_N"), ("5", "SHORT_TRIP"), ("3", "SHORT_OK"),
+for pn, want in (("7", "TRIP_PRE_N"), ("6", "TRIP_CLR_N"), ("5", "SHORT_TRIP"), ("3", "SHORT_OK"),
                  ("1", "GND"), ("2", "GND"), ("8", "3V3_PERIPH")):
     check(pin_net("U_TRIP", pn) == want, "U_TRIP pin %s: want %s, got %s" % (pn, want, pin_net("U_TRIP", pn)))
 check({pin_net("U_SET", k) for k in ("1", "3", "6")} == {"SHF_S", "SHR_S", "NF_OK"}, "U_SET inputs wrong")
@@ -190,6 +190,73 @@ for node in ("ISF_L_A", "ISF_R_A", "ISR_L_A", "ISR_R_A", "TEMP_F_A", "TEMP_R_A",
 for port, a, b in (("PF", "1", "2"), ("PR", "3", "4")):
     check(pin_net("U_ADC2", a) == "REGEN_%s_A" % port[1] and pin_net("U_ADC2", b) == "REFS_%s_A" % port[1],
           "U_ADC2 pair CH%d/CH%d is not REGEN_I / REF_SENSE %s" % (int(a) - 1, int(b) - 1, port))
+# ---------------------------------------------------------------- Draft8
+# S1: the latch powers up tripped: ~PRE = TRIP_SET_N AND POR_OK, POR_OK a Schmitt on an RC from 3V3_PERIPH
+check({pin_net("U_PRE_AND", "1"), pin_net("U_PRE_AND", "2")} == {"TRIP_SET_N", "POR_OK"}
+      and pin_net("U_PRE_AND", "4") == "TRIP_PRE_N", "U_PRE_AND is not TRIP_SET_N AND POR_OK -> ~PRE")
+check(pin_net("U_POR", "2") == "POR_RC" and pin_net("U_POR", "4") == "POR_OK", "U_POR wrong")
+check(bool(res("3V3_PERIPH", "POR_RC")) and bool(two_terminal("Device:C", "POR_RC", "GND")), "POR RC missing")
+# lead change: brakes need SW_24V-on AND SHORT_OK AND BUS_GOOD; the bypass is inside the AND
+check(pin_net("U_BRK", "6") == "BRK_OK" and {pin_net("U_BRK", "1"), pin_net("U_BRK", "3")} == {"BRAKE_RELEASE", "BRK_BYP"},
+      "U_BRK is not (BRAKE_RELEASE OR bypass) AND BRK_OK")
+check({pin_net("U_BRK_OK", k) for k in ("1", "3", "6")} == {"SW24_BUF", "SHORT_OK", "BUS_GOOD"}
+      and pin_net("U_BRK_OK", "4") == "BRK_OK", "U_BRK_OK is not SW24_BUF AND SHORT_OK AND BUS_GOOD")
+check(bool(res("SHORT_OK", "GND")), "SHORT_OK has no pull-down (brakes must stay engaged with PERIPH off)")
+# B2: K1's self-hold branch goes through the hold resistor; Q_START feeds the coil directly
+check(pin_net("K1", "8") == "K1_HOLD" and pin_net("K1", "4") == "STOP_RET", "K1 pole A not STOP_RET -> K1_HOLD")
+check(BYROLE["R_K1_HOLD"]["value"].startswith("330R") and bool(res("K1_HOLD", "K1_COIL_HI")), "R_K1_HOLD missing")
+check(pin_net("Q_START", "3") == "K1_COIL_HI" and pin_net("Q_START", "2") == "STOP_RET", "Q_START not STOP_RET -> coil")
+check({r for r, _ in members.get("K1_HOLD", ())} == {BYROLE["K1"]["ref"], BYROLE["R_K1_HOLD"]["ref"]}, "K1_HOLD extra members")
+# B1: I2C address map from the address pins. Mode A joins both segments, so check them as one bus.
+def a(role, pn):
+    return 1 if pin_net(role, pn) == "3V3" else 0 if pin_net(role, pn) == "GND" else None
+addr = {
+    "U_EXP": 0x20 + a("U_EXP", "1") + 2 * a("U_EXP", "2") + 4 * a("U_EXP", "3"),
+    "U_EXP3": 0x20 + a("U_EXP3", "1") + 2 * a("U_EXP3", "2") + 4 * a("U_EXP3", "3"),
+    "U_EXP2": 0x20 + a("U_EXP2", "21") + 2 * a("U_EXP2", "2") + 4 * a("U_EXP2", "3"),
+    "U_ADC1": 0x48 + a("U_ADC1", "12") + 2 * a("U_ADC1", "13"),
+    "U_ADC2": 0x48 + a("U_ADC2", "12") + 2 * a("U_ADC2", "13"),
+    "U_DAC": 0x4C + a("U_DAC", "9") + 2 * a("U_DAC", "10"),
+    "OLED": 0x3C,
+}
+want_addr = {"U_EXP": 0x20, "U_EXP2": 0x21, "U_EXP3": 0x22, "U_ADC1": 0x4A, "U_ADC2": 0x4B, "U_DAC": 0x4C, "OLED": 0x3C}
+check(addr == want_addr, "I2C addresses %s" % {k: hex(v) for k, v in addr.items()})
+check(len(set(addr.values())) == len(addr), "I2C address clash")
+check(0x48 not in addr.values(), "a device sits at 0x48, the DAC7574's broadcast address")
+# S2: no pull-up from the DAC side of U_DAC_SW to 3V3_PERIPH
+for n in ("DAC_SDA", "DAC_SCL"):
+    check(not res(n, "3V3_PERIPH"), n + " has a pull-up to 3V3_PERIPH (feeds a dead module in mode B)")
+# S3 and item 2: every line INTO the module leaves a buffer powered from MOD_3V3, then a series R
+for mnet in ("M_SCK", "M_MOSI", "M_CS", "M_RB_L", "M_RB_R", "M_START", "M_CHG", "M_MODE", "M_BOOT0"):
+    rs = [r for r, _ in members.get(mnet, ()) if BYREF[r]["lib"] == "Device:R"]
+    ok = False
+    for r in rs:
+        other = ({got.get((r, "1")), got.get((r, "2"))} - {mnet}).pop()
+        for ref, pn in members.get(other, ()):
+            p = BYREF[ref]
+            if p["lib"].startswith(("74xx:", "74xGxx:")) and "MOD_3V3" in [got.get((ref, k)) for k in p["pins"]]:
+                ok = True
+    check(ok, mnet + " is not driven by an Ioff buffer on MOD_3V3")
+# S8: the mode-B stretcher pull-up is from MOD_3V3
+lb = BYROLE["LNK_STRPU_B"]
+check(lb["dnp"] and {got.get((lb["ref"], "1")), got.get((lb["ref"], "2"))} == {"MOD_3V3", "STR_IN"}, "LNK_STRPU_B wrong")
+# nit 3: MDDS_OE_N is pulled down only, through a diode, by the PERIPH gate
+check(pin_net("U_MDDS_OE", "4") == "MDDS_OE_DRV" and pin_net("D_MDDS_OE", "1") == "MDDS_OE_DRV"
+      and pin_net("D_MDDS_OE", "2") == "MDDS_OE_N", "MDDS_OE_N diode wrong")
+# lead (power board Draft4): REGEN_I and REF_SENSE get identical dividers and filter caps, pair by pair
+def front_end(src, node):
+    top = res(src, node)
+    bot = res(node, "GND")
+    cap = two_terminal("Device:C", node, "GND")
+    others = sorted(r for r, _ in members.get(node, ()) if r not in top + bot + cap and BYREF[r]["role"] != "U_ADC2")
+    sig = lambda refs: sorted((BYREF[r]["value"], BYREF[r]["fp"]) for r in refs)
+    return sig(top), sig(bot), sig(cap), others
+for port, a_, b_ in (("PF", "REGEN_F_A", "REFS_F_A"), ("PR", "REGEN_R_A", "REFS_R_A")):
+    fa = front_end(port + "_REGEN_I", a_)
+    fb = front_end(port + "_REF_SENSE", b_)
+    check(fa == fb, "%s REGEN_I and REF_SENSE front ends differ: %s vs %s" % (port, fa, fb))
+    check(len(fa[0]) == len(fa[1]) == len(fa[2]) == 1 and not fa[3], "%s REGEN_I front end is not one R / R / C" % port)
+    check(all("0.1%" in v for v, _ in fa[0] + fa[1]), "%s REGEN_I/REF_SENSE dividers are not 0.1 %%" % port)
 print("structure: %d checks" % nstruct)
 print("checked %d parts, %d nets: %d problems" % (len(design.PARTS), len(nets_design), bad))
 sys.exit(1 if bad else 0)

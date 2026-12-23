@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft7")
+		(rev "Draft8")
 		(company "ElectricalTeam")
 		(comment 1 "18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -1872,7 +1872,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft7 (8): 1-2 = 'On-board', 2-3 = 'MDDS30', none = both dead. CHANGE ONLY WITH POWER OFF"
+		(property "Notes" "Draft7 (8): 1-2 = 'On-board', 2-3 = 'MDDS30', none = both dead. CHANGE ONLY WITH POWER OFF. Draft8 (nit 10): an intermittent shunt coasts the robot with the brakes released until firmware reacts: field units use a retained (latching) shunt or a solder jumper (layout)"
 			(at 19.05 99 0)
 			(hide yes)
 			(effects
