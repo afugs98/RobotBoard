@@ -1,0 +1,328 @@
+section,board,assembled_N,item,lcsc_code,class,qty_per_board,need,buy_qty,unit_usd,cost_usd,left_over_at_JLCPCB,source,estimate
+part,main,2,J_PACK,C98732,Extended,1,2,2,0.5828,1.17,0,JLCPCB page C98732; through-hole,no
+part,main,2,15A ATO,C352820,Extended,1,2,11,0.8904,9.79,9,JLCPCB page C352820; PRE-ORDER (JLCPCB stock 0): buy = pre-order minimum; through-hole,no
+part,main,2,"P-FET 60V >=30A low Rds(on) (e.g. SQD50P06-15L, TBD)",,?,2,4,5,0.5,2.5,1,ESTIMATE: Power FET TO-252/LFPAK (EST),yes
+part,main,2,4.7M,,?,2,4,20,0.0017,0.03,16,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,BZT52C15,,?,8,16,20,0.03,0.6,4,ESTIMATE: SOD/LED (as C15127),yes
+part,main,2,SMCJ33A (TVS),C332239,Extended,1,2,3,0.107,0.32,1,JLCPCB page C332239,no
+part,main,2,100uF 63V,,?,1,2,3,0.3,0.9,1,ESTIMATE: Alu electrolytic SMD (EST),yes
+part,main,2,100nF 100V,,?,4,8,20,0.022,0.44,12,ESTIMATE: C0805 (as C15850),yes
+part,main,2,2A,,?,3,6,7,0.1,0.7,1,ESTIMATE: Fuse/PTC 1812 (EST),yes
+part,main,2,J_MOTOR_BUS,,?,1,2,2,1.2,2.4,0,"ESTIMATE: Micro-Fit 1-row (EST, THT); through-hole",yes
+part,main,2,SMBJ33A (TVS),,?,2,4,5,0.107,0.54,1,ESTIMATE: SMA/SMB diode/TVS (as C332239),yes
+part,main,2,LMR36520ADDAR,C1858395,Extended,2,4,14,0.6658,9.32,10,JLCPCB page C1858395; PRE-ORDER (JLCPCB stock 0): buy = pre-order minimum,no
+part,main,2,4.7uF 100V,,?,3,6,6,0.58,3.48,0,ESTIMATE: C1206/1210 (as C694475),yes
+part,main,2,100nF,C14663,Basic,91,182,197,0.0044,0.87,15,JLCPCB page C14663,no
+part,main,2,1uF,,?,10,20,35,0.0044,0.15,15,ESTIMATE: C0603 (as C14663),yes
+part,main,2,10uH 3A,,?,1,2,3,0.3,0.9,1,ESTIMATE: Power inductor (EST),yes
+part,main,2,22uF 10V,,?,6,12,12,0.58,6.96,0,ESTIMATE: C1206/1210 (as C694475),yes
+part,main,2,1M 1% + 1M,C22935,Basic,31,62,72,0.0015,0.11,10,JLCPCB page C22935,no
+part,main,2,432k 1%,,?,1,2,20,0.0017,0.03,18,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,22pF (TBD),,?,1,2,20,0.0044,0.09,18,ESTIMATE: C0603 (as C14663),yes
+part,main,2,TPS2116DRL,C3235557,Extended,1,2,2,0.3744,0.75,0,JLCPCB page C3235557,no
+part,main,2,470uF 6.3V low-ESR,,?,1,2,3,0.3,0.9,1,ESTIMATE: Alu electrolytic SMD (EST),yes
+part,main,2,TPS22917DBVR,,?,1,2,2,0.6,1.2,0,ESTIMATE: Small IC (EST),yes
+part,main,2,100R,C22775,Basic,20,40,50,0.0016,0.08,10,JLCPCB page C22775,no
+part,main,2,1nF,C1588,Basic,15,30,40,0.0055,0.22,10,JLCPCB page C1588,no
+part,main,2,100k,C25803,Basic,73,146,156,0.002,0.31,10,JLCPCB page C25803,no
+part,main,2,USB-C 16P,,?,1,2,3,0.25,0.75,1,ESTIMATE: USB-C receptacle (EST),yes
+part,main,2,5.1k,,?,2,4,20,0.0017,0.03,16,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,USBLC6-2SC6,,?,1,2,2,0.6,1.2,0,ESTIMATE: Small IC (EST),yes
+part,main,2,AP2112K-3.3,,?,2,4,4,0.6,2.4,0,ESTIMATE: Small IC (EST),yes
+part,main,2,CH340C,C84681,Extended,1,2,2,0.5421,1.08,0,JLCPCB page C84681,no
+part,main,2,1k,C21190,Basic,13,26,36,0.0015,0.05,10,JLCPCB page C21190,no
+part,main,2,MMBT3904,,?,2,4,8,0.0788,0.63,4,ESTIMATE: SOT-23 discrete (as C15127),yes
+part,main,2,10k,C25804,Basic,26,52,62,0.0017,0.11,10,JLCPCB page C25804,no
+part,main,2,SN74LVC1G125DCKR,C7833,Extended,6,12,16,0.1701,2.72,4,JLCPCB page C7833,no
+part,main,2,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",,?,25,50,54,0.0788,4.26,4,ESTIMATE: SOT-23 discrete (as C15127),yes
+part,main,2,ESP32-WROOM-32E-N4,C701341,Extended,1,2,2,3.7389,7.48,0,JLCPCB page C701341,no
+part,main,2,RESET (EN),,?,1,2,3,0.2,0.6,1,ESTIMATE: Tact switch (EST),yes
+part,main,2,BOOT (IO0),,?,1,2,3,0.2,0.6,1,ESTIMATE: Tact switch (EST),yes
+part,main,2,J_UART0,,?,1,2,2,0.1,0.2,0,"ESTIMATE: Pin header (EST, THT); through-hole",yes
+part,main,2,4.7k,C23162,Basic,13,26,36,0.0016,0.06,10,JLCPCB page C23162,no
+part,main,2,J_START_SENSE,,?,1,2,2,1.2,2.4,0,"ESTIMATE: Micro-Fit 1-row (EST, THT); through-hole",yes
+part,main,2,140k 0.1%,,?,2,4,20,0.0251,0.5,16,ESTIMATE: R0603 0.1% (as C95204),yes
+part,main,2,10k 0.1%,,?,2,4,20,0.0251,0.5,16,ESTIMATE: R0603 0.1% (as C95204),yes
+part,main,2,BAT54S,,?,5,10,14,0.0788,1.1,4,ESTIMATE: SOT-23 discrete (as C15127),yes
+part,main,2,P-FET 60V SOT-23 (e.g. ZXMP6A13F),,?,3,6,10,0.0788,0.79,4,ESTIMATE: SOT-23 discrete (as C15127),yes
+part,main,2,TCA9534PWR,C783615,Extended,2,4,4,0.8888,3.56,0,JLCPCB page C783615,no
+part,main,2,SN74LVC2G66DCTR,C2651913,Extended,2,4,6,0.3171,1.9,2,JLCPCB page C2651913,no
+part,main,2,TCA4307,,?,1,2,2,0.6,1.2,0,ESTIMATE: Small IC (EST),yes
+part,main,2,J_OLED,,?,1,2,2,0.1,0.2,0,"ESTIMATE: Pin header (EST, THT); through-hole",yes
+part,main,2,0R,C21189,Basic,8,16,26,0.002,0.05,10,JLCPCB page C21189,no
+part,main,2,10nF,C1589,Extended,11,22,38,0.0066,0.25,16,JLCPCB page C1589,no
+part,main,2,SN74LVC1G123DCUR,C352969,Extended,3,6,6,1.8622,11.17,0,JLCPCB page C352969,no
+part,main,2,1uF C0G 25V 5%,,?,8,16,18,0.35,6.3,2,ESTIMATE: 1 uF C0G 1206 (EST),yes
+part,main,2,165k 1%,,?,2,4,20,0.0017,0.03,16,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,71.5k 1%,,?,1,2,20,0.0017,0.03,18,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,JP_WDT,,?,1,2,2,0.1,0.2,0,"ESTIMATE: Pin header (EST, THT); through-hole",yes
+part,main,2,2.2uF X7R 10V,,?,1,2,20,0.022,0.44,18,ESTIMATE: C0805 (as C15850),yes
+part,main,2,180k 1%,,?,1,2,20,0.0017,0.03,18,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,SN74LVC1G14DBVR,C7835,Extended,6,12,16,0.056,0.9,4,JLCPCB page C7835,no
+part,main,2,J_STOP,,?,1,2,2,1.2,2.4,0,"ESTIMATE: Micro-Fit 1-row (EST, THT); through-hole",yes
+part,main,2,2.2uF,,?,1,2,20,0.0044,0.09,18,ESTIMATE: C0603 (as C14663),yes
+part,main,2,1uF X7R,,?,1,2,20,0.022,0.44,18,ESTIMATE: C0805 (as C15850),yes
+part,main,2,49.9k 1%,,?,1,2,20,0.0017,0.03,18,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,SN74LVC1G11DBVR,C22046,Extended,7,14,16,0.1192,1.91,2,JLCPCB page C22046,no
+part,main,2,47k,C25819,Basic,9,18,28,0.0033,0.09,10,JLCPCB page C25819,no
+part,main,2,G5V-2 DC24,,?,1,2,2,2.5,5.0,0,"ESTIMATE: Relay G5V-2 (EST, THT); through-hole",yes
+part,main,2,1N4148W,,?,2,4,8,0.03,0.24,4,ESTIMATE: SOD/LED (as C15127),yes
+part,main,2,BSS138 (Vth 0.8-1.5 V: TO VERIFY),,?,1,2,6,0.0788,0.47,4,ESTIMATE: SOT-23 discrete (as C15127),yes
+part,main,2,10M,,?,3,6,20,0.0017,0.03,14,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,22k,,?,2,4,20,0.0017,0.03,16,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,J_CONTACTOR,,?,1,2,2,1.2,2.4,0,"ESTIMATE: Micro-Fit 1-row (EST, THT); through-hole",yes
+part,main,2,ES1D,,?,5,10,11,0.107,1.18,1,ESTIMATE: SMA/SMB diode/TVS (as C332239),yes
+part,main,2,SMBJ24A (TVS),,?,1,2,3,0.107,0.32,1,ESTIMATE: SMA/SMB diode/TVS (as C332239),yes
+part,main,2,DMN10H220L (candidate),,?,1,2,6,0.0788,0.47,4,ESTIMATE: SOT-23 discrete (as C15127),yes
+part,main,2,P-FET 60V >=5A (TBD),,?,1,2,3,0.5,1.5,1,ESTIMATE: Power FET TO-252/LFPAK (EST),yes
+part,main,2,"27R 5W wirewound (e.g. Vishay AC05, TBD)",,?,1,2,2,0.4,0.8,0,"ESTIMATE: 5 W axial (EST, THT); through-hole",yes
+part,main,2,S2M,,?,2,4,5,0.107,0.54,1,ESTIMATE: SMA/SMB diode/TVS (as C332239),yes
+part,main,2,2N7002,,?,4,8,12,0.0788,0.95,4,ESTIMATE: SOT-23 discrete (as C15127),yes
+part,main,2,PTC 0.1A 35V (TO SIZE),,?,1,2,3,0.1,0.3,1,ESTIMATE: Fuse/PTC 1812 (EST),yes
+part,main,2,470R 5W,,?,1,2,2,0.4,0.8,0,"ESTIMATE: 5 W axial (EST, THT); through-hole",yes
+part,main,2,"N-FET 60V >=0.5A, Rds(on) spec'd at Vgs 2.5V (TBD)",,?,1,2,6,0.0788,0.47,4,ESTIMATE: SOT-23 discrete (as C15127),yes
+part,main,2,15k,,?,2,4,15,0.05,0.75,11,ESTIMATE: R 0805-2010 (as C17947),yes
+part,main,2,ARMED (green),,?,1,2,6,0.03,0.18,4,ESTIMATE: SOD/LED (as C15127),yes
+part,main,2,TRIPPED (red),,?,1,2,6,0.03,0.18,4,ESTIMATE: SOD/LED (as C15127),yes
+part,main,2,"Schottky 1A 60V (e.g. SS16, TBD)",,?,1,2,3,0.107,0.32,1,ESTIMATE: SMA/SMB diode/TVS (as C332239),yes
+part,main,2,SN74LVC2G17DBVR,C10429,Extended,3,6,10,0.1789,1.79,4,JLCPCB page C10429,no
+part,main,2,74LVC1G17W5-7,C151394,Extended,3,6,10,0.1159,1.16,4,JLCPCB page C151394,no
+part,main,2,SN74LVC2G08DCUR,C91875,Extended,5,10,10,0.474,4.74,0,JLCPCB page C91875,no
+part,main,2,"BAS416 (low-leakage Si, SOD-323)",,?,11,22,26,0.03,0.78,4,ESTIMATE: SOD/LED (as C15127),yes
+part,main,2,TLV7031DBVR,C2869832,Extended,9,18,18,0.378,6.8,0,JLCPCB page C2869832,no
+part,main,2,1uF X7R 25V,,?,1,2,20,0.022,0.44,18,ESTIMATE: C0805 (as C15850),yes
+part,main,2,1M 0.1%,,?,4,8,20,0.0251,0.5,12,ESTIMATE: R0603 0.1% (as C95204),yes
+part,main,2,64.9k 0.1%,,?,2,4,20,0.0251,0.5,16,ESTIMATE: R0603 0.1% (as C95204),yes
+part,main,2,24.3k 0.1%,,?,1,2,20,0.0251,0.5,18,ESTIMATE: R0603 0.1% (as C95204),yes
+part,main,2,39.2k 0.1%,,?,1,2,20,0.0251,0.5,18,ESTIMATE: R0603 0.1% (as C95204),yes
+part,main,2,LM74700-Q1 (DBV),,?,1,2,2,0.6,1.2,0,ESTIMATE: Small IC (EST),yes
+part,main,2,220nF 25V X7R,,?,1,2,20,0.022,0.44,18,ESTIMATE: C0805 (as C15850),yes
+part,main,2,HYG025N06LS1C2,C2827231,Extended,2,4,4,0.643,2.57,0,JLCPCB page C2827231,no
+part,main,2,BZT52C5V1 (IR at 3.3 V TO VERIFY),,?,1,2,6,0.03,0.18,4,ESTIMATE: SOD/LED (as C15127),yes
+part,main,2,10k 1%,,?,1,2,15,0.05,0.75,13,ESTIMATE: R 0805-2010 (as C17947),yes
+part,main,2,LTV-817S,,?,2,4,4,0.6,2.4,0,ESTIMATE: Small IC (EST),yes
+part,main,2,SN74LVC1G175DBVR,C128412,Extended,1,2,5,0.1809,0.9,3,JLCPCB page C128412,no
+part,main,2,"Thermal cutoff, Tf ~130 C, >= 1 A at 50 VDC (TBD)",,?,1,2,2,1.0,0.0,0,ESTIMATE: Thermal cutoff (we fit; EST); we fit it ourselves; through-hole,yes
+part,main,2,BZT52C12,,?,1,2,6,0.03,0.18,4,ESTIMATE: SOD/LED (as C15127),yes
+part,main,2,SN74LVC1G0832DBVR,C206101,Extended,2,4,5,0.2746,1.37,1,JLCPCB page C206101,no
+part,main,2,ES2D (2A 200V fast Si),,?,1,2,3,0.107,0.32,1,ESTIMATE: SMA/SMB diode/TVS (as C332239),yes
+part,main,2,1.96M 0.1%,,?,1,2,20,0.0251,0.5,18,ESTIMATE: R0603 0.1% (as C95204),yes
+part,main,2,825k 0.1%,,?,1,2,20,0.0251,0.5,18,ESTIMATE: R0603 0.1% (as C95204),yes
+part,main,2,1.18M 0.1%,,?,1,2,20,0.0251,0.5,18,ESTIMATE: R0603 0.1% (as C95204),yes
+part,main,2,1.00M 0.1%,,?,1,2,20,0.0251,0.5,18,ESTIMATE: R0603 0.1% (as C95204),yes
+part,main,2,1.65M 0.1%,,?,1,2,20,0.0251,0.5,18,ESTIMATE: R0603 0.1% (as C95204),yes
+part,main,2,10nF C0G,,?,2,4,20,0.022,0.44,16,ESTIMATE: C0805 (as C15850),yes
+part,main,2,1nF C0G,,?,1,2,20,0.022,0.44,18,ESTIMATE: C0805 (as C15850),yes
+part,main,2,SN74AUP1G74DCUR,C140267,Extended,2,4,5,0.4916,2.46,1,JLCPCB page C140267,no
+part,main,2,220nF 100V X7R,,?,2,4,5,0.58,2.9,1,ESTIMATE: C1206/1210 (as C694475),yes
+part,main,2,330R 1% 0.5W,,?,1,2,15,0.05,0.75,13,ESTIMATE: R 0805-2010 (as C17947),yes
+part,main,2,54.2k 0.1%,,?,1,2,20,0.0251,0.5,18,ESTIMATE: R0603 0.1% (as C95204),yes
+part,main,2,SN74LVC1G32DBVR,C10096,Extended,3,6,10,0.0626,0.63,4,JLCPCB page C10096,no
+part,main,2,SN74LVC1G08DBVR,C7666,Extended,8,16,20,0.0486,0.97,4,JLCPCB page C7666,no
+part,main,2,J_CHG_INH,,?,1,2,2,1.2,2.4,0,"ESTIMATE: Micro-Fit 1-row (EST, THT); through-hole",yes
+part,main,2,68k,,?,2,4,20,0.0017,0.03,16,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,BZT52C5V6 (IR at 3.3 V TO VERIFY),,?,1,2,6,0.03,0.18,4,ESTIMATE: SOD/LED (as C15127),yes
+part,main,2,5A mini blade,,?,1,2,2,1.0,2.0,0,"ESTIMATE: Fuse holder (EST, THT); through-hole",yes
+part,main,2,BUK9M120-100EX (candidate),,?,4,8,9,0.5,4.5,1,ESTIMATE: Power FET TO-252/LFPAK (EST),yes
+part,main,2,J_BRAKE1,,?,1,2,2,1.2,2.4,0,"ESTIMATE: Micro-Fit 1-row (EST, THT); through-hole",yes
+part,main,2,SMAZ24 (24V 1W),,?,4,8,9,0.107,0.96,1,ESTIMATE: SMA/SMB diode/TVS (as C332239),yes
+part,main,2,J_BRAKE2,,?,1,2,2,1.2,2.4,0,"ESTIMATE: Micro-Fit 1-row (EST, THT); through-hole",yes
+part,main,2,J_BRAKE3,,?,1,2,2,1.2,2.4,0,"ESTIMATE: Micro-Fit 1-row (EST, THT); through-hole",yes
+part,main,2,J_BRAKE4,,?,1,2,2,1.2,2.4,0,"ESTIMATE: Micro-Fit 1-row (EST, THT); through-hole",yes
+part,main,2,J_BRAKE_BYPASS,,?,1,2,2,0.1,0.2,0,"ESTIMATE: Pin header (EST, THT); through-hole",yes
+part,main,2,BSS84,,?,1,2,6,0.0788,0.47,4,ESTIMATE: SOT-23 discrete (as C15127),yes
+part,main,2,BZT52C8V2,,?,2,4,8,0.03,0.24,4,ESTIMATE: SOD/LED (as C15127),yes
+part,main,2,10k 0.25W,,?,1,2,15,0.05,0.75,13,ESTIMATE: R 0805-2010 (as C17947),yes
+part,main,2,680k,,?,4,8,20,0.0017,0.03,12,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,27k 1%,C22967,Basic,1,2,20,0.0018,0.04,18,JLCPCB page C22967,no
+part,main,2,1uF 16V X7R,,?,1,2,20,0.022,0.44,18,ESTIMATE: C0805 (as C15850),yes
+part,main,2,10A ATO,,?,1,2,2,1.0,2.0,0,"ESTIMATE: Fuse holder (EST, THT); through-hole",yes
+part,main,2,J_PUMP,,?,1,2,2,0.8,1.6,0,"ESTIMATE: Mini-Fit Jr (EST, THT); through-hole",yes
+part,main,2,UCC27511ADBVR,,?,1,2,2,0.6,1.2,0,ESTIMATE: Small IC (EST),yes
+part,main,2,10R,,?,1,2,20,0.0017,0.03,18,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,4.7R,,?,1,2,20,0.0017,0.03,18,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,680R 0.75W,,?,1,2,15,0.05,0.75,13,ESTIMATE: R 0805-2010 (as C17947),yes
+part,main,2,SMAZ12 (12V 1W),,?,1,2,3,0.107,0.32,1,ESTIMATE: SMA/SMB diode/TVS (as C332239),yes
+part,main,2,4.7uF 25V,,?,1,2,20,0.022,0.44,18,ESTIMATE: C0805 (as C15850),yes
+part,main,2,"V10P10 (10A 100V, TBD)",,?,1,2,3,0.3,0.9,1,ESTIMATE: Schottky TO-277 (EST),yes
+part,main,2,3A,,?,1,2,3,0.1,0.3,1,ESTIMATE: Fuse/PTC 1812 (EST),yes
+part,main,2,15uH 3A,,?,1,2,3,0.3,0.9,1,ESTIMATE: Power inductor (EST),yes
+part,main,2,249k 1%,,?,1,2,20,0.0017,0.03,18,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,1k 0.25W,,?,1,2,15,0.05,0.75,13,ESTIMATE: R 0805-2010 (as C17947),yes
+part,main,2,J_TRACKER,,?,1,2,2,0.1,0.2,0,"ESTIMATE: Pin header (EST, THT); through-hole",yes
+part,main,2,P-FET 60V >=3A (TBD),,?,1,2,3,0.5,1.5,1,ESTIMATE: Power FET TO-252/LFPAK (EST),yes
+part,main,2,100k 0.25W,,?,1,2,15,0.05,0.75,13,ESTIMATE: R 0805-2010 (as C17947),yes
+part,main,2,LM2936MP-3.3,,?,1,2,2,0.6,1.2,0,ESTIMATE: Small IC (EST),yes
+part,main,2,10uF,,?,3,6,20,0.022,0.44,14,ESTIMATE: C0805 (as C15850),yes
+part,main,2,SN74LVC1G240DBVR,C7837,Extended,2,4,5,0.1872,0.94,1,JLCPCB page C7837,no
+part,main,2,"2x20 2.54 mm socket, gold (H7 module)",,?,1,2,2,1.0,2.0,0,"ESTIMATE: 2x20 socket (EST, THT); through-hole",yes
+part,main,2,1A,,?,1,2,3,0.1,0.3,1,ESTIMATE: Fuse/PTC 1812 (EST),yes
+part,main,2,P-FET -60V >=1.5A SOT-23 (TBD),,?,1,2,6,0.0788,0.47,4,ESTIMATE: SOT-23 discrete (as C15127),yes
+part,main,2,1uF 100V,,?,1,2,5,0.58,2.9,3,ESTIMATE: C1206/1210 (as C694475),yes
+part,main,2,330R,C23138,Basic,19,38,48,0.0014,0.07,10,JLCPCB page C23138,no
+part,main,2,SN74LVC125APWR,C7813,Extended,3,6,6,0.3484,2.09,0,JLCPCB page C7813,no
+part,main,2,TCA9535PWR,C130204,Extended,1,2,2,1.2746,2.55,0,JLCPCB page C130204,no
+part,main,2,ADS7828E/2K5,C701649,Extended,2,4,4,5.0085,20.03,0,JLCPCB page C701649,no
+part,main,2,100k 1%,,?,8,16,26,0.0017,0.04,10,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,15nF C0G,,?,4,8,23,0.0044,0.1,15,ESTIMATE: C0603 (as C14663),yes
+part,main,2,100k 0.1%,,?,8,16,26,0.0251,0.65,10,ESTIMATE: R0603 0.1% (as C95204),yes
+part,main,2,15nF C0G 1%,,?,4,8,23,0.0044,0.1,15,ESTIMATE: C0603 (as C14663),yes
+part,main,2,10M 1%,,?,1,2,20,0.0017,0.03,18,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,820k 1%,,?,1,2,20,0.0017,0.03,18,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,DAC7574IDGSR,C181233,Extended,1,2,2,9.9731,19.95,0,JLCPCB page C181233,no
+part,main,2,10k 1%,,?,4,8,20,0.0017,0.03,12,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,20k 1%,,?,4,8,20,0.0017,0.03,12,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,2.7M 1%,,?,1,2,20,0.0017,0.03,18,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,SN74AUP1G14DBVR,C2682131,Extended,1,2,5,0.2608,1.3,3,JLCPCB page C2682131,no
+part,main,2,75k 1%,,?,1,2,20,0.0017,0.03,18,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,3.3M 1%,,?,1,2,20,0.0017,0.03,18,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,220k 1%,,?,1,2,20,0.0017,0.03,18,ESTIMATE: R0603 1%/5% (as C25804),yes
+part,main,2,"74LVC2G14GW,125",C6085,Extended,1,2,6,0.1239,0.74,4,JLCPCB page C6085,no
+part,main,2,SN74LVC1G00DBVR,C7826,Extended,1,2,6,0.1645,0.99,4,JLCPCB page C7826,no
+part,main,2,100nF X7R,,?,1,2,20,0.0044,0.09,18,ESTIMATE: C0603 (as C14663),yes
+part,main,2,TPS3808G30DBVR,C189211,Extended,1,2,2,1.0353,2.07,0,JLCPCB page C189211,no
+part,main,2,BAT54 (Schottky),,?,1,2,6,0.03,0.18,4,ESTIMATE: SOD/LED (as C15127),yes
+part,main,2,J_MODE,,?,1,2,2,0.1,0.2,0,"ESTIMATE: Pin header (EST, THT); through-hole",yes
+part,main,2,Micro-Fit 3.0 2x12 (43045-2400),C277384,Extended,2,4,4,2.0982,8.39,0,JLCPCB page C277384; through-hole,no
+part,main,2,AO3401A (Rds spec'd at Vgs -2.5 V),C15127,Basic,1,2,6,0.0788,0.47,4,JLCPCB page C15127,no
+part,main,2,J_TFT,,?,1,2,2,0.1,0.2,0,"ESTIMATE: Pin header (EST, THT); through-hole",yes
+fee,main,2,setup,,,,,,,25.56,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,main,2,stencil,,,,,,,8.21,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,main,2,fixtures,,,,,,,16.42,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,main,2,loading,,,,,,,244.8,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,main,2,smt_joints,,,,,,,6.44,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",counts estimated
+fee,main,2,tht,,,,,,,9.25,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",counts estimated
+fee,main,2,xray,,,,,,,13.12,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",counts estimated
+fee,main,2,confirm,,,,,,,0.45,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,main,2,packing,,,,,,,0.52,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+pcb,main,2,"bare PCB, 5 pcs (central; low-high 40-75)",,,,,,,55,,ESTIMATE: JLCPCB publishes no price for this size/spec,yes
+part,power,2,4.7uF 100V X7S,C694475,Extended,19,38,38,0.5649,21.47,0,JLCPCB page C694475,no
+part,power,2,100nF 100V,C15725,Extended,20,40,56,0.007,0.39,16,JLCPCB page C15725,no
+part,power,2,10nF,C1589,Extended,2,4,20,0.0066,0.13,16,JLCPCB page C1589,no
+part,power,2,10uF 25V,C15850,Basic,2,4,20,0.022,0.44,16,JLCPCB page C15850,no
+part,power,2,1uF 50V,C15849,Basic,8,16,26,0.0087,0.23,10,JLCPCB page C15849,no
+part,power,2,100pF C0G,C14858,Basic,2,4,20,0.0049,0.1,16,JLCPCB page C14858,no
+part,power,2,1nF,C1588,Basic,2,4,20,0.0055,0.11,16,JLCPCB page C1588,no
+part,power,2,220uF 50V hybrid vib-proof (EEHZS1H221V),C454279,Extended,16,32,32,1.3657,43.7,0,JLCPCB page C454279,no
+part,power,2,"SMDJ30A JKSEMI (TVS, 48.4 V clamp at 62 A)",C5267378,Extended,1,2,2,0.1216,0.24,0,JLCPCB page C5267378,no
+part,power,2,J_PORT Micro-Fit 3.0 2x12 (43045-2412),C503479,Extended,1,2,2,1.9842,3.97,0,JLCPCB page C503479; through-hole,no
+part,power,2,NTMFS5C628NLT1G (lead: 2 per high side),C145537,Extended,8,16,16,0.5356,8.57,0,JLCPCB page C145537,no
+part,power,2,IPT007N06N (ASSUMED A2),C122552,Extended,4,8,8,3.5241,28.19,0,JLCPCB page C122552,no
+part,power,2,1m 1% 5W (CSS2H-2512R-1L00F),C4175647,Extended,5,10,10,0.4444,4.44,0,JLCPCB page C4175647,no
+part,power,2,10k 0.1%,C95204,Extended,3,6,20,0.0251,0.5,14,JLCPCB page C95204,no
+part,power,2,39k 1%,C23153,Basic,1,2,20,0.0017,0.03,18,JLCPCB page C23153,no
+part,power,2,10k 1% + 10k,C25804,Basic,18,36,46,0.0017,0.08,10,JLCPCB page C25804,no
+part,power,2,10R 1%,C22859,Basic,6,12,22,0.0013,0.03,10,JLCPCB page C22859,no
+part,power,2,1k,C21190,Basic,6,12,22,0.0015,0.03,10,JLCPCB page C21190,no
+part,power,2,5k 0.1%,C862232,Extended,1,2,20,0.0318,0.64,18,JLCPCB page C862232,no
+part,power,2,100R,C22775,Basic,1,2,20,0.0016,0.03,18,JLCPCB page C22775,no
+part,power,2,180k 1%,C22827,Extended,1,2,20,0.0015,0.03,18,JLCPCB page C22827,no
+part,power,2,100k 1% + 100k,C25803,Basic,3,6,20,0.002,0.04,14,JLCPCB page C25803,no
+part,power,2,22k 1%,C31850,Basic,1,2,20,0.002,0.04,18,JLCPCB page C31850,no
+part,power,2,2R2 1206,C17947,Extended,2,4,15,0.0463,0.69,11,JLCPCB page C17947,no
+part,power,2,68k,C23231,Basic,2,4,20,0.0016,0.03,16,JLCPCB page C23231,no
+part,power,2,4.7k 1%,C23162,Basic,4,8,20,0.0016,0.03,12,JLCPCB page C23162,no
+part,power,2,0R,C21189,Basic,8,16,26,0.002,0.05,10,JLCPCB page C21189,no
+part,power,2,NTC 10k B3435 (NTCG163JF103FT1S),C406719,Extended,1,2,6,0.2178,1.31,4,JLCPCB page C406719,no
+part,power,2,INA240A1PWR (20 V/V),C93965,Extended,1,2,2,3.1334,6.27,0,JLCPCB page C93965,no
+part,power,2,TLV7021DBVR,C2860939,Extended,3,6,6,0.3793,2.28,0,JLCPCB page C2860939,no
+part,power,2,SN74LVC1G07DBVR,C7829,Extended,3,6,10,0.0891,0.89,4,JLCPCB page C7829,no
+part,power,2,"TPS7A4001DGNR (100 V LDO, adj.)",C55006,Extended,1,2,2,3.2246,6.45,0,JLCPCB page C55006,no
+part,power,2,DRV8701ERGER,C90964,Extended,2,4,4,1.0841,4.34,0,JLCPCB page C90964,no
+fee,power,2,setup,,,,,,,25.56,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,power,2,stencil,,,,,,,8.21,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,power,2,fixtures,,,,,,,16.42,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,power,2,loading,,,,,,,48.96,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,power,2,smt_joints,,,,,,,2.28,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",counts estimated
+fee,power,2,tht,,,,,,,4.37,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",counts estimated
+fee,power,2,xray,,,,,,,22.96,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",counts estimated
+fee,power,2,confirm,,,,,,,0.45,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,power,2,packing,,,,,,,0.51,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+pcb,power,2,"bare PCB, 5 pcs (central; low-high 60-150)",,,,,,,98,,ESTIMATE: JLCPCB publishes no price for this size/spec,yes
+part,power,3,4.7uF 100V X7S,C694475,Extended,19,57,57,0.5649,32.2,0,JLCPCB page C694475,no
+part,power,3,100nF 100V,C15725,Extended,20,60,76,0.007,0.53,16,JLCPCB page C15725,no
+part,power,3,10nF,C1589,Extended,2,6,22,0.0066,0.15,16,JLCPCB page C1589,no
+part,power,3,10uF 25V,C15850,Basic,2,6,20,0.022,0.44,14,JLCPCB page C15850,no
+part,power,3,1uF 50V,C15849,Basic,8,24,34,0.0087,0.3,10,JLCPCB page C15849,no
+part,power,3,100pF C0G,C14858,Basic,2,6,20,0.0049,0.1,14,JLCPCB page C14858,no
+part,power,3,1nF,C1588,Basic,2,6,20,0.0055,0.11,14,JLCPCB page C1588,no
+part,power,3,220uF 50V hybrid vib-proof (EEHZS1H221V),C454279,Extended,16,48,48,1.3657,65.55,0,JLCPCB page C454279,no
+part,power,3,"SMDJ30A JKSEMI (TVS, 48.4 V clamp at 62 A)",C5267378,Extended,1,3,3,0.1216,0.36,0,JLCPCB page C5267378,no
+part,power,3,J_PORT Micro-Fit 3.0 2x12 (43045-2412),C503479,Extended,1,3,3,1.9842,5.95,0,JLCPCB page C503479; through-hole,no
+part,power,3,NTMFS5C628NLT1G (lead: 2 per high side),C145537,Extended,8,24,24,0.5356,12.85,0,JLCPCB page C145537,no
+part,power,3,IPT007N06N (ASSUMED A2),C122552,Extended,4,12,12,3.039,36.47,0,JLCPCB page C122552,no
+part,power,3,1m 1% 5W (CSS2H-2512R-1L00F),C4175647,Extended,5,15,15,0.4444,6.67,0,JLCPCB page C4175647,no
+part,power,3,10k 0.1%,C95204,Extended,3,9,20,0.0251,0.5,11,JLCPCB page C95204,no
+part,power,3,39k 1%,C23153,Basic,1,3,20,0.0017,0.03,17,JLCPCB page C23153,no
+part,power,3,10k 1% + 10k,C25804,Basic,18,54,64,0.0017,0.11,10,JLCPCB page C25804,no
+part,power,3,10R 1%,C22859,Basic,6,18,28,0.0013,0.04,10,JLCPCB page C22859,no
+part,power,3,1k,C21190,Basic,6,18,28,0.0015,0.04,10,JLCPCB page C21190,no
+part,power,3,5k 0.1%,C862232,Extended,1,3,20,0.0318,0.64,17,JLCPCB page C862232,no
+part,power,3,100R,C22775,Basic,1,3,20,0.0016,0.03,17,JLCPCB page C22775,no
+part,power,3,180k 1%,C22827,Extended,1,3,20,0.0015,0.03,17,JLCPCB page C22827,no
+part,power,3,100k 1% + 100k,C25803,Basic,3,9,20,0.002,0.04,11,JLCPCB page C25803,no
+part,power,3,22k 1%,C31850,Basic,1,3,20,0.002,0.04,17,JLCPCB page C31850,no
+part,power,3,2R2 1206,C17947,Extended,2,6,15,0.0463,0.69,9,JLCPCB page C17947,no
+part,power,3,68k,C23231,Basic,2,6,20,0.0016,0.03,14,JLCPCB page C23231,no
+part,power,3,4.7k 1%,C23162,Basic,4,12,22,0.0016,0.04,10,JLCPCB page C23162,no
+part,power,3,0R,C21189,Basic,8,24,34,0.002,0.07,10,JLCPCB page C21189,no
+part,power,3,NTC 10k B3435 (NTCG163JF103FT1S),C406719,Extended,1,3,7,0.2178,1.52,4,JLCPCB page C406719,no
+part,power,3,INA240A1PWR (20 V/V),C93965,Extended,1,3,3,3.1334,9.4,0,JLCPCB page C93965,no
+part,power,3,TLV7021DBVR,C2860939,Extended,3,9,9,0.3793,3.41,0,JLCPCB page C2860939,no
+part,power,3,SN74LVC1G07DBVR,C7829,Extended,3,9,13,0.0891,1.16,4,JLCPCB page C7829,no
+part,power,3,"TPS7A4001DGNR (100 V LDO, adj.)",C55006,Extended,1,3,3,3.2246,9.67,0,JLCPCB page C55006,no
+part,power,3,DRV8701ERGER,C90964,Extended,2,6,6,1.0841,6.5,0,JLCPCB page C90964,no
+fee,power,3,setup,,,,,,,25.56,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,power,3,stencil,,,,,,,8.21,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,power,3,fixtures,,,,,,,16.42,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,power,3,loading,,,,,,,48.96,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,power,3,smt_joints,,,,,,,3.42,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",counts estimated
+fee,power,3,tht,,,,,,,4.76,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",counts estimated
+fee,power,3,xray,,,,,,,34.44,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",counts estimated
+fee,power,3,confirm,,,,,,,0.45,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,power,3,packing,,,,,,,0.51,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+pcb,power,3,"bare PCB, 5 pcs (central; low-high 60-150)",,,,,,,98,,ESTIMATE: JLCPCB publishes no price for this size/spec,yes
+part,power,4,4.7uF 100V X7S,C694475,Extended,19,76,76,0.5649,42.93,0,JLCPCB page C694475,no
+part,power,4,100nF 100V,C15725,Extended,20,80,96,0.007,0.67,16,JLCPCB page C15725,no
+part,power,4,10nF,C1589,Extended,2,8,24,0.0066,0.16,16,JLCPCB page C1589,no
+part,power,4,10uF 25V,C15850,Basic,2,8,20,0.022,0.44,12,JLCPCB page C15850,no
+part,power,4,1uF 50V,C15849,Basic,8,32,42,0.0087,0.37,10,JLCPCB page C15849,no
+part,power,4,100pF C0G,C14858,Basic,2,8,20,0.0049,0.1,12,JLCPCB page C14858,no
+part,power,4,1nF,C1588,Basic,2,8,20,0.0055,0.11,12,JLCPCB page C1588,no
+part,power,4,220uF 50V hybrid vib-proof (EEHZS1H221V),C454279,Extended,16,64,64,1.3657,87.4,0,JLCPCB page C454279,no
+part,power,4,"SMDJ30A JKSEMI (TVS, 48.4 V clamp at 62 A)",C5267378,Extended,1,4,4,0.1216,0.49,0,JLCPCB page C5267378,no
+part,power,4,J_PORT Micro-Fit 3.0 2x12 (43045-2412),C503479,Extended,1,4,4,1.9842,7.94,0,JLCPCB page C503479; through-hole,no
+part,power,4,NTMFS5C628NLT1G (lead: 2 per high side),C145537,Extended,8,32,32,0.4688,15.0,0,JLCPCB page C145537,no
+part,power,4,IPT007N06N (ASSUMED A2),C122552,Extended,4,16,16,3.039,48.62,0,JLCPCB page C122552,no
+part,power,4,1m 1% 5W (CSS2H-2512R-1L00F),C4175647,Extended,5,20,20,0.4444,8.89,0,JLCPCB page C4175647,no
+part,power,4,10k 0.1%,C95204,Extended,3,12,22,0.0251,0.55,10,JLCPCB page C95204,no
+part,power,4,39k 1%,C23153,Basic,1,4,20,0.0017,0.03,16,JLCPCB page C23153,no
+part,power,4,10k 1% + 10k,C25804,Basic,18,72,82,0.0017,0.14,10,JLCPCB page C25804,no
+part,power,4,10R 1%,C22859,Basic,6,24,34,0.0013,0.04,10,JLCPCB page C22859,no
+part,power,4,1k,C21190,Basic,6,24,34,0.0015,0.05,10,JLCPCB page C21190,no
+part,power,4,5k 0.1%,C862232,Extended,1,4,20,0.0318,0.64,16,JLCPCB page C862232,no
+part,power,4,100R,C22775,Basic,1,4,20,0.0016,0.03,16,JLCPCB page C22775,no
+part,power,4,180k 1%,C22827,Extended,1,4,20,0.0015,0.03,16,JLCPCB page C22827,no
+part,power,4,100k 1% + 100k,C25803,Basic,3,12,22,0.002,0.04,10,JLCPCB page C25803,no
+part,power,4,22k 1%,C31850,Basic,1,4,20,0.002,0.04,16,JLCPCB page C31850,no
+part,power,4,2R2 1206,C17947,Extended,2,8,15,0.0463,0.69,7,JLCPCB page C17947,no
+part,power,4,68k,C23231,Basic,2,8,20,0.0016,0.03,12,JLCPCB page C23231,no
+part,power,4,4.7k 1%,C23162,Basic,4,16,26,0.0016,0.04,10,JLCPCB page C23162,no
+part,power,4,0R,C21189,Basic,8,32,42,0.002,0.08,10,JLCPCB page C21189,no
+part,power,4,NTC 10k B3435 (NTCG163JF103FT1S),C406719,Extended,1,4,8,0.2178,1.74,4,JLCPCB page C406719,no
+part,power,4,INA240A1PWR (20 V/V),C93965,Extended,1,4,4,3.1334,12.53,0,JLCPCB page C93965,no
+part,power,4,TLV7021DBVR,C2860939,Extended,3,12,12,0.2995,3.59,0,JLCPCB page C2860939,no
+part,power,4,SN74LVC1G07DBVR,C7829,Extended,3,12,16,0.0891,1.43,4,JLCPCB page C7829,no
+part,power,4,"TPS7A4001DGNR (100 V LDO, adj.)",C55006,Extended,1,4,4,3.2246,12.9,0,JLCPCB page C55006,no
+part,power,4,DRV8701ERGER,C90964,Extended,2,8,8,1.0841,8.67,0,JLCPCB page C90964,no
+fee,power,4,setup,,,,,,,25.56,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,power,4,stencil,,,,,,,8.21,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,power,4,fixtures,,,,,,,16.42,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,power,4,loading,,,,,,,48.96,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,power,4,smt_joints,,,,,,,4.56,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",counts estimated
+fee,power,4,tht,,,,,,,5.15,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",counts estimated
+fee,power,4,xray,,,,,,,27.44,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",counts estimated
+fee,power,4,confirm,,,,,,,0.45,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+fee,power,4,packing,,,,,,,0.51,,"JLCPCB PCBA price page (PRICE), Oct 22 2026; counts from the layout files",no
+pcb,power,4,"bare PCB, 5 pcs (central; low-high 60-150)",,,,,,,98,,ESTIMATE: JLCPCB publishes no price for this size/spec,yes
+shipping,both,,"one shipment, DHL-class (central; low-high 20-60)",,,,,,,35,,ESTIMATE,yes
