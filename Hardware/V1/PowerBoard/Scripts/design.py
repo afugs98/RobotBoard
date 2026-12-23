@@ -1,4 +1,4 @@
-"""Robot power board V1 -- DRAFT design data (source of truth for the schematic).
+"""Robot power board V1 -- DRAFT design data (Draft2, after the checker review of Draft1) (source of truth for the schematic).
 
 Two identical boards are fitted (front and rear). Each drives one axle's two brushed 24 V wheel
 motors (L and R) through two H-bridges (DRV8701E + 4 FETs each).
@@ -10,6 +10,7 @@ build_schematic.py turns this into KiCad sheets.  Net "NC" = no-connect flag.
 Spec: Hardware/V1/PowerBoard/DesignSpec-PowerBoard-Draft.md at 6dad423 (ElectricalTeam lead, 2026-12-23),
 drive-port pinout from Hardware/V1/DesignSpec-V1-Draft.md "Draft 7 changes" (3b02481).
 Sources and numbers: see design_calcs.py and the README. Stock: LCSC product API, 2026-12-23.
+Draft2 changes are marked "D2"; new parts are appended at the end of each sheet so Draft1 refs stay put.
 """
 
 # ---------------------------------------------------------------- footprints
@@ -19,7 +20,7 @@ R2512 = "Resistor_SMD:R_2512_6332Metric"
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"
 C1210 = "Capacitor_SMD:C_1210_3225Metric"
-CP_HYB = "Capacitor_SMD:CP_Elec_10x14.3"   # placeholder land: the ZU part is D10 x L16.8 (TO VERIFY)
+CP_HYB = "Capacitor_SMD:CP_Elec_10x14.3"   # pads cover the ZU G16 terminals (I 3.2, W 1.2, P 4.6 mm, ZU p1); body 16.8 mm tall
 SOT23_5 = "Package_TO_SOT_SMD:SOT-23-5"
 SMC = "Diode_SMD:D_SMC"
 SON5X6 = "Package_TO_SOT_SMD:TDSON-8-1"      # CSD18540Q5B: TI Q5B land TO VERIFY vs this Infineon SuperSO8 land
@@ -29,6 +30,7 @@ DGN8 = "Package_SO:Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.9
 NETTIE = "NetTie:NetTie-2_SMD_Pad0.5mm"
 TP = "TestPoint:TestPoint_Pad_D1.5mm"
 TERM = "MountingHole:MountingHole_5.3mm_M5_Pad_Via"  # PLACEHOLDER for the REDCUBE press-fit land
+TERM_M6 = "MountingHole:MountingHole_6.4mm_M6_Pad_Via"  # D2: BUS+ a different bolt size from BUS- (placeholder)
 HOLE = "MountingHole:MountingHole_3.2mm_M3"
 PORT_FP = "Connector_Molex:Molex_Micro-Fit_3.0_43045-2412_2x12_P3.00mm_Vertical"
 
@@ -43,7 +45,9 @@ L_R68K = "C23231"
 L_R22K = "C31850"
 L_R39K = "C23153"
 L_R180K = "C22827"
-L_R1R = "C17928"
+L_R2R2 = "C17947"      # D2: 2.2 ohm 1% 1206 (was 1 ohm C17928)
+L_R10R = "C22859"      # D2: 10 ohm 1% 0603, bus-shunt Kelvin averaging
+L_R10K_01 = "C95204"   # D2: 10k 0.1% 25 ppm thin film (Yageo RT0603BRD0710KL), REF_SENSE divider
 L_C100N = "C15725"     # 100 nF 100 V X7R 0603
 L_C1U = "C15849"       # 1 uF 50 V X5R 0603
 L_C10U = "C15850"      # 10 uF 25 V X5R 0805
@@ -51,7 +55,7 @@ L_C1N = "C1588"        # 1 nF 50 V X7R 0603
 L_C100P = "C14858"     # 100 pF C0G 0603
 L_C10N = "C1589"       # 10 nF 50 V X7R 0603
 L_C4U7 = "C694475"     # 4.7 uF 100 V X7S 1210 (alt C329955)
-L_HYB = "C6843593"     # EEH-ZU1H221P (alt EEHZS1H221V C454279: lower ripple, see README)
+L_HYB = "C6843593"     # EEH-ZU1H221P (alt EEHZS1H221V C454279: lower ripple RATING, 8 per wheel needed; README)
 L_SHUNT = "C4175647"   # CSS2H-2512R-1L00F
 L_DRV = "C90964"
 L_HS = "C86513"
@@ -60,7 +64,7 @@ L_CMP = "C2860939"     # TLV7021DBVR
 L_INA = "C93965"
 L_LDO = "C55006"
 L_BUF = "C7829"
-L_TVS = "C2994125"     # MDD SMDJ33A (Littelfuse C224074 out of stock)
+L_TVS = "C5267378"     # D2: JKSEMI SMDJ30A (MDD SMDJ30A C2994123 out of stock; Draft1 had MDD SMDJ33A C2994125)
 L_NTC = "C406719"
 L_PORT = "C503479"
 
@@ -116,9 +120,8 @@ def TIE(s, a, b, **kw):
     return part(s, "NT", "Device:NetTie_2", "NetTie", NETTIE, {"1": a, "2": b}, lcsc="n/a (copper)", **kw)
 
 
-def TERMINAL(s, net, role, note):
-    return part(s, "J", "Connector_Generic:Conn_01x01", role, TERM, {"1": net}, role=role,
-                lcsc="not found at LCSC (Wurth 7460305)", note=note)
+def TERMINAL(s, net, role, note, fp=TERM, lcsc="not found at LCSC (Wurth 7460305)"):
+    return part(s, "J", "Connector_Generic:Conn_01x01", role, fp, {"1": net}, role=role, lcsc=lcsc, note=note)
 
 
 def CMP(s, out, inp, inn, role, note=""):
@@ -134,36 +137,56 @@ def CMP(s, out, inp, inn, role, note=""):
 
 # ===================================================================== 1. bus input
 s = "p1"
-TERMINAL(s, "VBUS", "J_BUS+", "BUS+ bolt-on terminal: Wurth REDCUBE WP-BUTR M5 press-fit 7460305 (160 A, Wurth catalog). "
-         "JLCPCB fitting TO CONFIRM. Footprint is a PLACEHOLDER (M5 plated hole)")
+TERMINAL(s, "VBUS", "J_BUS+", "BUS+ bolt-on terminal: Wurth REDCUBE M6 press-fit, part number TO PICK (M6, so a reversed "
+         "bus lead can't be bolted on; D2). JLCPCB fitting TO CONFIRM. Footprint is a PLACEHOLDER (M6 plated hole)", fp=TERM_M6,
+         lcsc="not found at LCSC (Wurth REDCUBE M6, TO PICK)")
 TERMINAL(s, "BUS_NEG", "J_BUS-", "BUS- bolt-on terminal: Wurth REDCUBE WP-BUTR M5 7460305. JLCPCB fitting TO CONFIRM. "
          "Footprint PLACEHOLDER")
-DZ(s, "SMDJ33A (TVS, 53.3 V clamp at 56.3 A)", "GND", "VBUS", lcsc=L_TVS, role="TVS_BUS",
-   note="Littelfuse SMDJ datasheet (via Farnell) p2: VR 33 V, VBR 36.7 V min, VC 53.3 V at 56.3 A, 3 kW. "
-        "Below the FETs' 60 V, ABOVE the DRV8701's 47 V abs max")
-DZ(s, "Lower clamp: SMDJ30A-class or active clamp (TO DECIDE)", "GND", "VBUS", dnp=True, role="TVS_LOW", lcsc="TO DECIDE",
-   note="DNP footprint. SMDJ30A still clamps at 48.4 V at 62 A (Littelfuse p2): not enough on its own")
+DZ(s, "SMDJ30A JKSEMI (TVS, 48.4 V clamp at 62 A)", "GND", "VBUS", lcsc=L_TVS, role="TVS_BUS",
+   note="D2. JKSEMI SMDJ datasheet (2021-10-21) p2: VR 30 V (above 29.4 V full charge), IR 2 uA at VR, VBR 33.3-36.8 V "
+        "at 1 mA, VC 48.4 V max at 62 A (10/1000 us); p1: 3 kW, 8 W steady at TL 75 C. Below the hybrids' 50 V; "
+        "ABOVE the DRV8701's 47 V abs max at full pulse current")
+DZ(s, "Lower clamp or brake-chopper tap (TO DECIDE)", "GND", "VBUS", dnp=True, role="TVS_LOW", lcsc="TO DECIDE",
+   note="DNP footprint. No SMDJ with VR >= 29.4 V clamps under 47 V at full pulse current; a brake chopper "
+        "or active clamp is the likely answer")
 for _ in range(4):
     C(s, "4.7uF 100V X7S", "VBUS", "GND", fp=C1210, lcsc=L_C4U7, note="Input ceramics at the terminals")
 C(s, "100nF 100V", "VBUS", "GND", lcsc=L_C100N)
 # bus-current shunt: three 1 mOhm in parallel = 0.333 mOhm (BUILDER CHANGE from a single 0.1-0.25 mOhm part)
 for i in range(3):
     R(s, "1m 1% 5W (CSS2H-2512R-1L00F)", "GND", "BUS_NEG", fp=R2512, lcsc=L_SHUNT, role="RS_BUS%d" % (i + 1),
-      note="Bus-current shunt, 3 in parallel = 0.333 mOhm. Kelvin taps on the MIDDLE one (RS_BUS2)")
-TIE(s, "GND", "BSNS_P", role="NT_BUS_P", note="Kelvin tap, board side of RS_BUS2")
-TIE(s, "BUS_NEG", "BSNS_N", role="NT_BUS_N", note="Kelvin tap, terminal side of RS_BUS2")
+      note="Bus-current shunt in BUS-, 3 in parallel = 0.333 mOhm. Kelvin taps averaged over all three (R_KP/R_KN, D2)")
 part(s, "U", "Amplifier_Current:INA240A1PW", "INA240A1PWR (20 V/V)", TSSOP8,
      {"1": "GND", "2": "BSNS_P", "3": "BSNS_N", "4": "GND", "5": "3V3_PB", "6": "GND", "7": "3V3_PB",
       "8": "REGEN_I_LOC"}, lcsc=L_INA, role="U_BUSI",
      note="REF1 to VS, REF2 to GND: output at VS/2 for 0 A (INA240 SBOS662C sect. 8.4.3.2 p14). Drive current "
           "(GND above BUS_NEG) reads above mid, regen below. Pin 1 is NC, tied to GND (p3)")
 C(s, "100nF 100V", "3V3_PB", "GND", lcsc=L_C100N)
-R(s, "1k", "REGEN_I_LOC", "REGEN_I", lcsc=L_R1K, role="R_REGEN_I", note="Analog output to the port through a series R")
-CMP(s, "REGEN_N", "REGEN_I_LOC", "RG_TH", role="U_REGEN",
+R(s, "10k", "REGEN_I_LOC", "REGEN_I", lcsc=L_R10K, role="R_REGEN_I",
+  note="D2: 10k (was 1k): limits back-feed into a parked main board's ADC to ~0.1 mA")
+CMP(s, "REGEN_N", "RG_IN", "RG_TH", role="U_REGEN",
     note="REGEN_N low when INA240 output < RG_TH: regen above ~146 A board total (TO SET)")
 R(s, "39k 1%", "3V3_PB", "RG_TH", lcsc=L_R39K, role="R_RG_TOP", note="Regen threshold TO SET (design_calcs.py)")
 R(s, "10k 1%", "RG_TH", "GND", lcsc=L_R10K, role="R_RG_BOT")
 C(s, "100nF 100V", "RG_TH", "GND", lcsc=L_C100N)
+# D2 (checker S3): average the Kelvin taps over all three shunts. One 10 ohm per pad, placed AT that pad.
+for i in range(3):
+    R(s, "10R 1%", "GND", "BSNS_P", lcsc=L_R10R, role="R_KP%d" % (i + 1),
+      note="Kelvin averaging: from RS_BUS%d's board-side pad to BSNS_P (place at the pad)" % (i + 1))
+for i in range(3):
+    R(s, "10R 1%", "BUS_NEG", "BSNS_N", lcsc=L_R10R, role="R_KN%d" % (i + 1),
+      note="Kelvin averaging: from RS_BUS%d's terminal-side pad to BSNS_N (place at the pad)" % (i + 1))
+# D2 (checker nit 4): RC into the regen comparator so INA240 ripple can't make REGEN_N chatter
+R(s, "1k", "REGEN_I_LOC", "RG_IN", lcsc=L_R1K, role="R_RG_F", note="Regen comparator input filter, 1k / 10 nF = 10 us")
+C(s, "10nF", "RG_IN", "GND", lcsc=L_C10N)
+# D2 (lead + Firmware): REF_SENSE on port pin 24 = the INA240's mid-rail reference, so the main board reads
+# REGEN_I - REF_SENSE (cancels the board-to-board ground shift) and REF_SENSE alone shows the shift.
+R(s, "10k 0.1%", "3V3_PB", "REF_MID", lcsc=L_R10K_01, role="R_REF_TOP",
+  note="Copies the INA240's internal VS/2 divider (0.1 % max, SBOS662C p5). Take 3V3_PB at U101 pin 5")
+R(s, "10k 0.1%", "REF_MID", "GND", lcsc=L_R10K_01, role="R_REF_BOT", note="Take GND at U101 pin 4 (same point as the INA)")
+C(s, "100nF 100V", "REF_MID", "GND", lcsc=L_C100N)
+R(s, "4.7k 1%", "REF_MID", "REF_SENSE", lcsc=L_R4K7, role="R_REF_S",
+  note="Series R: 5k divider + 4.7k = 9.7k source, matching REGEN_I's 10k into the main board's RC")
 
 # ===================================================================== 2. local rail
 s = "p2"
@@ -184,7 +207,8 @@ part(s, "TH", "Device:Thermistor_NTC", "NTC 10k B3435 (NTCG163JF103FT1S)", R0603
      "TDK datasheet not downloaded (TO VERIFY)")
 R(s, "10k 1%", "3V3_PB", "TEMP_LOC", lcsc=L_R10K, role="R_NTC_TOP")
 C(s, "100nF 100V", "TEMP_LOC", "GND", lcsc=L_C100N)
-R(s, "1k", "TEMP_LOC", "TEMP", lcsc=L_R1K, role="R_TEMP", note="Analog output to the port through a series R")
+R(s, "10k", "TEMP_LOC", "TEMP", lcsc=L_R10K, role="R_TEMP",
+  note="D2: 10k (was 1k): limits back-feed into a parked main board's ADC")
 R(s, "10k", "NFAULT_LOC", "3V3_PB", lcsc=L_R10K, role="R_NFAULT_PU",
   note="Local pull-up for both drivers' nFAULT (>= 10k, DRV8701 p4)")
 part(s, "U", "74xGxx:74LVC1G07", "SN74LVC1G07DBVR", SOT23_5,
@@ -195,6 +219,8 @@ C(s, "100nF 100V", "3V3_PB", "GND", lcsc=L_C100N)
 R(s, "22k 1%", "3V3_PB", "SC_TH", lcsc=L_R22K, role="R_SC_TOP", note="Short threshold TO SET: 1.03 V here = 2.05 V on SO")
 R(s, "10k 1%", "SC_TH", "GND", lcsc=L_R10K, role="R_SC_BOT")
 C(s, "100nF 100V", "SC_TH", "GND", lcsc=L_C100N)
+C(s, "10uF 25V", "3V3_PB", "GND", fp=C0805, lcsc=L_C10U,
+  note="D2 (checker nit 1): second 10 uF so COUT stays > 4.7 uF after DC-bias loss (TPS7A4001 p3)")
 
 # ===================================================================== 3. drive port
 s = "p3"
@@ -204,12 +230,13 @@ PORT = {
     "15": "TEMP", "16": "REGEN_I", "17": "GND", "18": "NFAULT_N", "19": "SHORT_N", "20": "REGEN_N", "21": "GND",
     "22": "NC",       # MDDS_TX: NC on the power board
     "23": "GND",      # BOARD_PRESENT_N: tied to GND on the power board
-    "24": "GND",
+    "24": "REF_SENSE",  # D2 (lead + Firmware): was GND
 }
 part(s, "J", "Connector_Generic:Conn_02x12_Top_Bottom", "J_PORT Micro-Fit 3.0 2x12 (43045-2412)", PORT_FP, PORT,
      lcsc=L_PORT, role="J_PORT",
      note="Pin numbers are Molex circuit numbers (row 1 = 1-12, row 2 = 13-24), as KiCad's footprint. The main "
-          "board must use the same numbering. Pin 22 MDDS_TX = NC; pin 23 BOARD_PRESENT_N = GND")
+          "board must use the same numbering. Pin 22 MDDS_TX = NC; pin 23 BOARD_PRESENT_N = GND; "
+          "pin 24 REF_SENSE (D2, was GND)")
 R(s, "1k", "DRV_SLEEP_EN", "SLEEP_IN", lcsc=L_R1K, role="R_SLEEP_S", note="Series R on the port input")
 R(s, "10k", "SLEEP_IN", "GND", lcsc=L_R10K, role="R_SLEEP_PD",
   note="10k pull-down: a loose cable = both drivers asleep (plus the DRV8701's internal 64-173k, p7)")
@@ -228,9 +255,10 @@ def wheel(s, X):
           "23": n("SH2"), "24": n("GH2"), "25": "GND"},
          lcsc=L_DRV, role="U_DRV" + sfx,
          note="EN = PWM, PH = DIR, nSLEEP shared. SNSOUT ('at limit') to a test point: no spare port pin")
-    R(s, "1R 1206", "VBUS", n("VM"), fp=R1206, lcsc=L_R1R, role="R_VM" + sfx,
-      note="VM tied to the bus through 1 ohm, not an RC filter (addendum F; DRV8701 p5 SHx <= VM + 2 V)")
-    C(s, "4.7uF 100V X7S", n("VM"), "GND", fp=C1210, lcsc=L_C4U7, note="VM bulk >= 10 uF total with the next (DRV8701 p3)")
+    R(s, "2R2 1206", "VBUS", n("VM"), fp=R1206, lcsc=L_R2R2, role="R_VM" + sfx,
+      note="D2: 2.2 ohm (was 1 ohm; spec allows 1-2.2). Slows a hard bus step on VM below 2 V/us (p5)")
+    C(s, "4.7uF 100V X7S", n("VM"), "GND", fp=C1210, lcsc=L_C4U7,
+      note="VM >= 10 uF (DRV8701 p3): three 4.7 uF (third added in D2) so it holds after DC bias")
     C(s, "4.7uF 100V X7S", n("VM"), "GND", fp=C1210, lcsc=L_C4U7)
     C(s, "100nF 100V", n("VM"), "GND", lcsc=L_C100N, note="0.1 uF at the VM pin (p3)")
     C(s, "1uF 50V", n("VCP"), n("VM"), lcsc=L_C1U, note="VCP to VM, 16 V 1 uF min (p3)")
@@ -250,7 +278,9 @@ def wheel(s, X):
     R(s, "10k", "VREF" + sfx, n("VREF_F"), lcsc=L_R10K, role="R_VREF_S" + sfx, note="VREF RC: 10k / 1 uF = 10 ms")
     C(s, "1uF 50V", n("VREF_F"), "GND", lcsc=L_C1U)
     # SO: to the port, and to the short comparator
-    R(s, "1k", n("SO"), "ISENSE" + sfx, lcsc=L_R1K, role="R_ISENSE" + sfx, note="SO to the port through 1k")
+    R(s, "10k", n("SO"), "ISENSE" + sfx, lcsc=L_R10K, role="R_ISENSE" + sfx,
+      note="D2: 10k (was 1k): limits back-feed and a 4.8 V fault level into the main board; it can be the R of the "
+           "main board's 200 Hz RC (82 nF there gives ~190 Hz)")
     R(s, "4.7k 1%", n("SO"), n("SC_IN"), lcsc=L_R4K7, role="R_SC_A" + sfx,
       note="Halves SO for the comparator, so its input stays inside its 3.3 V common-mode range")
     R(s, "4.7k 1%", n("SC_IN"), "GND", lcsc=L_R4K7, role="R_SC_B" + sfx)
@@ -277,17 +307,28 @@ def wheel(s, X):
         C(s, "100nF 100V", "VBUS", "GND", lcsc=L_C100N)
     R(s, "1m 1% 5W (CSS2H-2512R-1L00F)", n("LSS"), "GND", fp=R2512, lcsc=L_SHUNT, role="RS" + sfx,
       note="Low-side return shunt into the 20 V/V amplifier (Bourns CSS2H-2512 p1: 1 mOhm, 5 W at 70 C terminal)")
-    TIE(s, n("LSS"), n("SP"), role="NT_SP" + sfx, note="Kelvin tap to SP at the shunt pad")
-    TIE(s, "GND", n("SN"), role="NT_SN" + sfx, note="Kelvin tap to SN at the shunt pad")
+    TIE(s, n("LSS"), n("SPK"), role="NT_SP" + sfx, note="Kelvin tap at the shunt pad (then 0 ohm to SP, D2)")
+    TIE(s, "GND", n("SNK"), role="NT_SN" + sfx, note="Kelvin tap at the shunt pad (then 0 ohm to SN, D2)")
     C(s, "1nF", n("SP"), n("SN"), lcsc=L_C1N, note="1 nF across SP-SN, as TIDA-00620 C14 (TIDUAW3 p12)")
     for _ in range(6):
         CP(s, "220uF 50V hybrid (EEH-ZU1H221P)", "VBUS", "GND", lcsc=L_HYB,
-           note="Bulk, about 6 per wheel (report sect. 3). Land TO VERIFY (D10 x L16.8)")
+           note="Bulk, 6 per wheel: 4.42 A rms each at 20 kHz / 125 C (5.2 A x 0.85, Panasonic ZU p2) = 26.5 A "
+                "against ~20 A rms at 40 A")
     part(s, "J", "Connector_Generic:Conn_01x01", "J_M+" + sfx, TERM, {"1": n("SH1")}, role="J_MP" + sfx,
          lcsc="not found at LCSC (Wurth 7460305)",
-         note="Motor + terminal, REDCUBE M5. Red, keyed. A WHEEL WIRED BACKWARDS MAKES A SIDE FIGHT")
+         note="Motor + terminal, REDCUBE M5. Red mark (colored, not keyed). A WHEEL WIRED BACKWARDS MAKES A SIDE FIGHT")
     part(s, "J", "Connector_Generic:Conn_01x01", "J_M-" + sfx, TERM, {"1": n("SH2")}, role="J_MN" + sfx,
-         lcsc="not found at LCSC (Wurth 7460305)", note="Motor - terminal, REDCUBE M5. Black, keyed")
+         lcsc="not found at LCSC (Wurth 7460305)", note="Motor - terminal, REDCUBE M5. Black mark (colored, not keyed)")
+    # ---- D2 additions (appended so Draft1 refs stay put)
+    C(s, "4.7uF 100V X7S", n("VM"), "GND", fp=C1210, lcsc=L_C4U7,
+      note="D2 (checker B1): third VM capacitor; 14.1 uF nominal, >= 10 uF after DC bias (DRV8701 p3-4)")
+    R(s, "0R", n("SPK"), n("SP"), lcsc=L_R0, role="R_SP" + sfx,
+      note="D2 (checker nit 6): 0 ohm footprint in SP, so a small RC can be fitted if the bench shows spikes (SP +-1 V, p5)")
+    R(s, "0R", n("SNK"), n("SN"), lcsc=L_R0, role="R_SN" + sfx, note="D2: 0 ohm footprint in SN (as R_SP)")
+    for _ in range(2):
+        CP(s, "220uF 50V hybrid (EEH-ZU1H221P)", "VBUS", "GND", lcsc=L_HYB, dnp=True,
+           note="D2 (checker S5): DNP footprints. Fit them if the ZS alternate is used (3.15 A each: 8 needed) "
+                "or if the bench shows the bulk running hot")
 
 
 wheel("p4", "L")
@@ -301,7 +342,7 @@ for i in range(2):
     part(s, "H", "Mechanical:MountingHole", "M3 beside FET row (no copper within 3 mm)", HOLE, {},
          role="H_FET%d" % (i + 1), lcsc="n/a (drilled)")
 for net in ("3V3_PB", "GND", "SO_L", "SO_R", "SNSOUT_L", "SNSOUT_R", "VREF_F_L", "VREF_F_R", "SC_TH", "RG_TH",
-            "REGEN_I_LOC", "NFAULT_LOC", "SLEEP_IN", "VBUS"):
+            "REGEN_I_LOC", "NFAULT_LOC", "SLEEP_IN", "VBUS", "REF_MID"):
     part(s, "TP", "Connector:TestPoint", "TP " + net, TP, {"1": net}, role="TP_" + net, lcsc="n/a (copper)")
 
 # ---------------------------------------------------------------- power flags
@@ -316,51 +357,58 @@ PWR_FLAGS = {
 # ---------------------------------------------------------------- sheet notes
 NOTES = {
     "root": [
-        "ROBOT POWER BOARD V1 -- DRAFT, NOT FOR FAB. Draft1, 2026-12-23. Generated from Hardware/V1/PowerBoard/Scripts/design.py.",
+        "ROBOT POWER BOARD V1 -- DRAFT, NOT FOR FAB. Draft2, 2026-12-23 (after the checker review of Draft1). Generated from Hardware/V1/PowerBoard/Scripts/design.py.",
         "TWO IDENTICAL BOARDS (FRONT, REAR). EACH DRIVES ONE AXLE'S LEFT AND RIGHT WHEELS. LOCKING CABLE TO THE MAIN BOARD.",
         "ASSUMED A1: split (main board + two power boards). ASSUMED A2: CSD18540Q5B high side, IPT007N06N low side.",
         "ASSUMED A3: bought finned heatsink ~100x100x25 mm under each board. ASSUMED A5: 40 A continuous, 60 A limit per wheel.",
-        "THE DRIVE PORT USES EXACTLY THE MAIN SPEC'S DRAFT 7 TABLE. A loose cable = both drivers asleep (pull-downs).",
-        "Every port input: series R + pull-down. Every output: open-drain (Ioff-safe) or analog through a series R.",
+        "THE DRIVE PORT USES THE MAIN SPEC'S DRAFT 7 TABLE, WITH PIN 24 = REF_SENSE (D2, agreed by the lead with Firmware). A loose cable = both drivers asleep.",
+        "Every port input: series R + pull-down. Every output: open-drain (Ioff-safe; TLV7021 inferred) or analog through >= 4.7k (about 10k source).",
+        "A LOOSE BUS- LEAD SENDS MOTOR CURRENT THROUGH THE SIGNAL CABLE: locking lug hardware + firmware cross-check (README).",
         "(DNP) = not fitted. TO SET / TO DECIDE / TO VERIFY are open items: see Hardware/V1/PowerBoard/README.md.",
     ],
     "p1": [
         "ASSUMED A5: bus sized for 2 x 40 A continuous (160 A peaks). ASSUMED A1: this is one of two power boards.",
-        "KEEPING THE BUS UNDER THE DRIVER'S 47 V NEEDS A MEANS NOT YET CHOSEN (A LOWER CLAMP OR A BRAKE CHOPPER); TO DECIDE AFTER THE BENCH.",
-        "TVS_BUS SMDJ33A clamps at about 53 V: below the FETs' 60 V, above the DRV8701's 47 V. TVS_LOW is a DNP footprint for that means.",
-        "REDCUBE M5 press-fit terminals: JLCPCB FITTING TO CONFIRM. Footprints are placeholders until the Wurth drawing is in.",
-        "BUILDER CHANGE: bus shunt = 3 x 1 mOhm in parallel (0.333 mOhm); no 0.1-0.25 mOhm 2512 part was in stock at LCSC.",
+        "KEEPING THE BUS UNDER THE DRIVER'S 47 V NEEDS A MEANS NOT YET CHOSEN (A BRAKE CHOPPER OR ACTIVE CLAMP); TO DECIDE AFTER THE BENCH.",
+        "TVS_BUS SMDJ30A (JKSEMI): VR 30 V > 29.4 V; clamps at 48.4 V max at 62 A: below the hybrids' 50 V and the FETs' 60 V, ABOVE the DRV8701's 47 V.",
+        "BUS+ IS M6, BUS- IS M5 (placeholders): a reversed bus lead can't be bolted on. JLCPCB FITTING TO CONFIRM.",
+        "BUILDER CHANGE: bus shunt = 3 x 1 mOhm in parallel (0.333 mOhm), in BUS-. Kelvin taps averaged: 10 ohm from every pad (D2).",
         "REGEN_I: mid-scale (VS/2) = 0 A, 6.67 mV/A, regen reads below mid. REGEN_N: regen above ~146 A board total, TO SET.",
+        "REF_SENSE (port pin 24) = a copy of the INA240's VS/2 reference: the main board reads REGEN_I - REF_SENSE.",
         "A pump-up detect for rolling downhill; firmware's response is to brake.",
     ],
     "p2": [
         "3V3_PB comes from the bus only: it is off whenever the contactor is open. Nothing on the main board's always-on 3V3 feeds it.",
-        "SHORT threshold SC_TH: about 100 A equivalent (2.05 V on SO at 1 mOhm x 20 V/V), TO SET; well above the 60 A limit.",
+        "IF 3V3_PB DIES WITH THE BUS UP, NFAULT_N / SHORT_N / REGEN_N READ HEALTHY. Firmware: TEMP or REGEN_I or REF_SENSE near 0 V = fault.",
+        "SHORT threshold SC_TH: about 100 A equivalent (2.05 V on SO at 1 mOhm x 20 V/V), TO SET; >= 1.56 x the chop level.",
         "NFAULT: both drivers' nFAULT wire-ORed locally, then an Ioff-safe open-drain buffer to NFAULT_N (BUILDER ADDITION).",
         "TH_FET goes beside the hottest FET pair (the high sides).",
     ],
     "p3": [
-        "PINOUT = Hardware/V1/DesignSpec-V1-Draft.md, 'Draft 7 changes', drive-port table, exactly. Pin 22 MDDS_TX = NC. Pin 23 BOARD_PRESENT_N = GND.",
+        "PINOUT = Hardware/V1/DesignSpec-V1-Draft.md, 'Draft 7 changes', drive-port table. Pin 22 MDDS_TX = NC. Pin 23 BOARD_PRESENT_N = GND. Pin 24 = REF_SENSE (D2).",
         "Pin numbers are Molex circuit numbers (row 1 = 1-12, row 2 = 13-24). The main board must number its header the same way.",
         "DRV_SLEEP_EN is shared by both drivers: 1k series, 10k pull-down. A loose cable means asleep.",
         "Pins: 1 PWM_L | 2 GND | 3 PWM_R | 4 GND | 5 DIR_L | 6 DIR_R | 7 DRV_SLEEP_EN | 8 GND | 9 VREF_L | 10 VREF_R | 11 GND | 12 ISENSE_L",
-        "      13 ISENSE_R | 14 GND | 15 TEMP | 16 REGEN_I | 17 GND | 18 NFAULT_N | 19 SHORT_N | 20 REGEN_N | 21 GND | 22 MDDS_TX (NC) | 23 BOARD_PRESENT_N (=GND) | 24 GND",
-        "Inputs (PWM, DIR, VREF): series R + pull-down on the wheel sheets. Outputs: NFAULT_N (sheet 2), SHORT_N (sheets 4-5), REGEN_N and REGEN_I (sheet 1), TEMP (sheet 2), ISENSE (sheets 4-5).",
+        "      13 ISENSE_R | 14 GND | 15 TEMP | 16 REGEN_I | 17 GND | 18 NFAULT_N | 19 SHORT_N | 20 REGEN_N | 21 GND | 22 MDDS_TX (NC) | 23 BOARD_PRESENT_N (=GND) | 24 REF_SENSE",
+        "Inputs (PWM, DIR, VREF): series R + pull-down on the wheel sheets. Outputs: NFAULT_N (sheet 2), SHORT_N (sheets 4-5), REGEN_N, REGEN_I, REF_SENSE (sheet 1), TEMP (sheet 2), ISENSE (sheets 4-5).",
+        "Analog outputs leave through about 10k: the main board's 200 Hz RC can use it as its R. NOTE FOR V2: pin 1 PWM_L faces 13 ISENSE_R, pin 3 PWM_R faces 15 TEMP.",
     ],
     "p4": [
         "ASSUMED A2: CSD18540Q5B high side (0 ohm gate footprint), IPT007N06N low side (DNP gate-source C, no gate R).",
         "ASSUMED A5: 40 A continuous, 60 A limit. VREF 1.25 V = 60 A typ (45-69 A worst case); set by the main board's DAC.",
-        "THE MAIN BOARD'S DAC STARTS AT 0 V; PWM 0 AND SLEEP HOLD THE MOTORS AT POWER-UP.",
-        "A WHEEL WIRED BACKWARDS MAKES A SIDE FIGHT. M+ red, M- black, keyed.",
-        "BUILDER CHANGE: SO is not wired to VREF (it would make the limit track the current). SO goes to ISENSE (1k) and the short comparator.",
+        "PWM 0 AND SLEEP HOLD THE MOTORS (THE DAC STARTS AT 0 V). VREF = 0 V IS NOT AN OFF SWITCH: 2 us blanking still drives ~7 % of each cycle.",
+        "BRIDGE: VBUS - Q401 (HS1) - SH1_L = M+ - Q402 (LS1) - LSS_L;  VBUS - Q403 (HS2) - SH2_L = M- - Q404 (LS2) - LSS_L;  LSS_L - R415 (1 mOhm) - GND.",
+        "A WHEEL WIRED BACKWARDS MAKES A SIDE FIGHT. M+ red, M- black (colored marks; M5 terminals can't be keyed).",
+        "BUILDER CHANGE: SO is not wired to VREF (it would make the limit track the current). SO goes to ISENSE (10k) and the short comparator.",
     ],
     "p5": [
         "Same circuit as the left wheel. ASSUMED A2 and A5 as on sheet 4.",
-        "THE MAIN BOARD'S DAC STARTS AT 0 V; PWM 0 AND SLEEP HOLD THE MOTORS AT POWER-UP.",
-        "A WHEEL WIRED BACKWARDS MAKES A SIDE FIGHT. M+ red, M- black, keyed.",
+        "PWM 0 AND SLEEP HOLD THE MOTORS (THE DAC STARTS AT 0 V). VREF = 0 V IS NOT AN OFF SWITCH: 2 us blanking still drives ~7 % of each cycle.",
+        "BRIDGE: VBUS - Q501 (HS1) - SH1_R = M+ - Q502 (LS1) - LSS_R;  VBUS - Q503 (HS2) - SH2_R = M- - Q504 (LS2) - LSS_R;  LSS_R - R515 (1 mOhm) - GND.",
+        "A WHEEL WIRED BACKWARDS MAKES A SIDE FIGHT. M+ red, M- black (colored marks).",
     ],
     "p6": [
         "ASSUMED A3: board about 100 x 100 mm to match the heatsink. 4 x M3 corners + 2 x M3 beside the FET row, no copper within 3 mm.",
         "FETs on top with thermal vias; heatsink underneath on an insulating 1 mm gap pad. 2 oz outer copper, 4 layers.",
+        "GROUND STAR: port GND pins, logic GND and driver GND join power GND at one point, beside the bus shunt's board-side pads.",
     ],
 }

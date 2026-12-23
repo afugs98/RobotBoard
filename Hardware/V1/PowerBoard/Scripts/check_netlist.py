@@ -12,7 +12,12 @@ Checks (exit 0 only if all pass):
   D. every DRV8701 nSLEEP, EN and PH pin has a pull-down resistor to GND (10k for nSLEEP and EN);
   E. every open-drain port output (NFAULT_N, SHORT_N, REGEN_N) connects only to open-drain output pins of
      Ioff-safe parts, with no pull-up on this board; every analog port output connects only through one
-     series resistor.
+     series resistor of at least 4.7k, and its source impedance (series R plus the resistors behind it; an NTC is not counted, so this is the
+     cold-NTC maximum) is 9-20k
+     (Draft2, checker S7: a powered power board can't push more than ~0.2 mA into a parked main board's ADC);
+  F. (Draft2) the bus-shunt Kelvin taps are averaged: BSNS_P sees three equal resistors from GND, BSNS_N three from
+     BUS_NEG, and nothing else but the INA240; REF_SENSE (port pin 24) comes from a divider of two equal resistors
+     across the INA240's own supply (3V3_PB to GND).
 Adapted from Hardware/V1/Scripts/check_netlist.py (main board).
 """
 import os
@@ -24,7 +29,9 @@ from sexpr import parse, find, findall  # noqa: E402
 import design  # noqa: E402
 
 SPEC = os.path.join(HERE, "..", "..", "DesignSpec-V1-Draft.md")
-IOFF_SAFE = ("TLV7021", "SN74LVC1G07")   # TLV7021 SLVSDM5F p5: OUT to 6 V regardless of VCC; LVC1G07 p6: Ioff
+# LVC1G07: Ioff is specified (SN74LVC1G07 p1, p6). TLV7021: INFERRED, not specified as Ioff: OUT may sit at 6 V
+# regardless of VCC (SLVSDM5F p5 abs max) and the output is high-Z at power-on (sect. 7.4, p15).
+IOFF_SAFE = ("TLV7021", "SN74LVC1G07")
 
 root = parse(open(sys.argv[1]).read())[0]
 got = {}        # (ref, pin) -> net
@@ -83,6 +90,14 @@ for pin, (net, d) in sorted(table.items(), key=lambda t: int(t[0])):
     if g != want:
         fail("B: pin %s (%s): expected net %s, netlist %s" % (pin, net, want, g))
 print("B. port table: %d pins from %s" % (len(table), os.path.relpath(SPEC, HERE)))
+
+
+def ohms(v):
+    m = re.match(r"([0-9.]+)\s*([kRmM]?)", v)
+    if not m:
+        return None
+    x, u = float(m.group(1)), m.group(2)
+    return x * {"k": 1e3, "M": 1e6, "R": 1.0, "": 1.0, "m": 1e-3}[u]
 
 
 def other(ref, pin):
@@ -170,7 +185,37 @@ for pin, (net, d) in table.items():
             fail("E: analog %s must connect through exactly one series R, has %s" % (net, nodes))
         else:
             r = nodes[0][0]
-            print("E. %-9s analog via %s %s from %s" % (net, r, parts[r]["value"], other(r, nodes[0][1])))
+            src = other(r, nodes[0][1])
+            rs = ohms(parts[r]["value"])
+            # resistors from the source node to rails form a divider: add their parallel value (Thevenin)
+            div = [ohms(parts[x]["value"]) for (x, pn) in nets.get(src, []) if x != r and is_r(x)
+                   and other(x, pn) in ("GND", "3V3_PB")]
+            th = rs + (1 / sum(1 / d for d in div) if div else 0)
+            if rs < 4.7e3 or not (9e3 <= th <= 20e3):
+                fail("E: analog %s: series %s, source about %.1fk (want >= 4.7k series, 9-20k source)" %
+                     (net, parts[r]["value"], th / 1e3))
+            print("E. %-9s analog via %s %s from %s (source about %.1fk)" % (net, r, parts[r]["value"], src, th / 1e3))
+
+# ---------------------------------------------------------------- F. bus-shunt Kelvin averaging, REF_SENSE
+for tap, rail in (("BSNS_P", "GND"), ("BSNS_N", "BUS_NEG")):
+    rs = [(r, pn) for (r, pn) in nets.get(tap, []) if is_r(r)]
+    others = [(r, pn) for (r, pn) in nets.get(tap, []) if not is_r(r)]
+    vals = {parts[r]["value"] for r, _ in rs}
+    if len(rs) != 3 or len(vals) != 1 or any(other(r, pn) != rail for r, pn in rs):
+        fail("F: %s must see three equal resistors from %s, has %s" % (tap, rail, rs))
+    if [parts[r]["value"].split()[0] for r, _ in others] != ["INA240A1PWR"]:
+        fail("F: %s must otherwise reach only the INA240, has %s" % (tap, others))
+    print("F. %s averaged: %s from %s" % (tap, ", ".join("%s %s" % (r, parts[r]["value"]) for r, _ in rs), rail))
+rsrc = [(r, pn) for (r, pn) in nets.get("REF_SENSE", []) if r != port]
+if len(rsrc) == 1:
+    mid = other(*rsrc[0])
+    legs = {other(r, pn): parts[r]["value"] for (r, pn) in nets.get(mid, []) if is_r(r) and r != rsrc[0][0]}
+    if set(legs) != {"3V3_PB", "GND"} or len(set(legs.values())) != 1:
+        fail("F: REF_SENSE source %s must be an equal divider 3V3_PB/GND, has %s" % (mid, legs))
+    else:
+        print("F. REF_SENSE = %s, equal divider %s from 3V3_PB and GND (the INA240's VS/2)" % (mid, legs["GND"]))
+else:
+    fail("F: REF_SENSE source not found: %s" % rsrc)
 
 print("RESULT: %d problems" % len(bad))
 sys.exit(1 if bad else 0)

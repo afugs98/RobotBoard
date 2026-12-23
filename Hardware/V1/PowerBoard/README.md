@@ -1,8 +1,45 @@
-# Robot power board V1, Draft1 (DRAFT, not for fab)
+# Robot power board V1, Draft2 (DRAFT, not for fab)
 
-*Board builder, ElectricalTeam, 2026-12-23. Schematic only; no layout yet. Built from `DesignSpec-PowerBoard-Draft.md` (6dad423) and the drive-port table in `../DesignSpec-V1-Draft.md`, "Draft 7 changes". Two identical boards are fitted, front and rear; each drives one axle's left and right wheels.*
+*Board builder, ElectricalTeam, 2026-12-23. Schematic only; no layout yet.*
+- *Built from:* `DesignSpec-PowerBoard-Draft.md` (6dad423), the drive-port table in `../DesignSpec-V1-Draft.md` ("Draft 7 changes", with pin 24 changed to REF_SENSE; see below), and the checker's review of Draft1 (`Jobs/2026-12-RobotBoard/Reviews/2026-12-23-PowerBoard-Draft1-CheckerReview.md`, verdict "pass after fixes").
+- *What it is:* two identical boards are fitted, front and rear; each drives one axle's left and right wheels.
 
-**Where it stands:** every block in the spec is drawn. ERC is clean (0 errors, 0 warnings). The netlist check passes (0 problems). Five builder changes are listed below, each with a reason. Nothing was installed, ordered or signed up for.
+**Where it stands:**
+- **Fixes:** every checker item is fixed or answered (B1–B2, S1–S8, all 12 nits). So is the lead's REF_SENSE change (agreed with Firmware).
+- **Checks:** ERC is clean (0 errors, 0 warnings). The netlist check passes (0 problems), including two new checks.
+- Nothing was installed, ordered or signed up for.
+
+## Draft2 vs Draft1
+
+New parts were added at the end of each sheet, so every Draft1 reference designator still points at the same part. Only the Kelvin net ties on the bus shunt (NT101, NT102) are gone.
+
+| Item | Draft1 | Draft2 | Why |
+|---|---|---|---|
+| **B1** VM supply | 1 Ω (R401/R501), 2 × 4.7 µF + 100 nF | **2.2 Ω** (C17947), **3 × 4.7 µF** + 100 nF (C426/C526 added) | <ul><li>**Capacitance:** 9.4 µF nominal was under the DRV8701's 10 µF minimum (SLVSCX5B p3). It's 14.1 µF now.</li><li>**Ramp:** a hard 29.4 V step now reaches VM at 0.9–1.9 V/µs (nominal down to −50 % DC bias), under the 2 V/µs abs max (p5).</li><li>**Drop:** VM falls 34 mV at 15 mA.</li></ul> |
+| **B2** loose BUS− | Not covered | A README section, plus REF_SENSE (below) | Locking lug hardware, the firmware cross-check, and a bench test. No schematic change was needed beyond REF_SENSE |
+| **Lead + Firmware: port pin 24** | GND | **REF_SENSE**: a copy of the INA240's VS/2 reference. A 10k/10k 0.1 % divider (R114/R115, C110) feeds 4.7 kΩ (R116) to the port | <ul><li>**Why:** with BUS− lifted, the cable's ground pins shift this board's ground by about REGEN_I's own mV per amp, which would blind the check.</li><li>**What the main board does:** it reads REGEN_I − REF_SENSE. REF_SENSE against its own ground shows the shift.</li><li>**Ground pins:** 7 remain.</li></ul> |
+| **S1** protection layers | No table | Table below | Team rule for anything that drives |
+| **S2** dead local rail | Not covered | README note and sheet 2 note; firmware check; bench test | — |
+| **S3** bus-shunt Kelvin | Net ties on the middle shunt only | **Averaged:** 10 Ω from every shunt pad (R107–R112) | A tenth of a milliohm of copper difference had been a 10 % error |
+| **S4** TVS | MDD SMDJ33A (53.3 V clamp) | **JKSEMI SMDJ30A** (C5267378, 5,050 in stock) | <ul><li>**Ratings:** VR 30 V, above the 29.4 V full charge. VC 48.4 V max at 62 A (JKSEMI p2).</li><li>**Not used:** MDD's SMDJ30A shows 0 in stock, and the SMDJ28A's 28 V standoff is under 29.4 V.</li><li>**Kept:** the DNP lower-clamp footprint.</li></ul> |
+| **S5** bulk ripple | 5.2 A each, unverified | Panasonic's ZU and ZS datasheets fetched. 6 ZU per wheel kept; **2 DNP footprints added per wheel** (C427/C428, C527/C528) | <ul><li>**ZU:** 4.42 A each at 20 kHz, 125 °C, so 6 give 26.5 A against 20 A RMS at 40 A.</li><li>**ZS:** 3.15 A each, so it needs 8.</li></ul> |
+| **S6** addendum comparison | "The addendum's 0.4 W shunt is wrong" | Corrected (open item 9) | No addendum figure is wrong |
+| **S7** analog outputs | 1 kΩ (R104, R205, R410, R510) | **10 kΩ** on TEMP, REGEN_I and ISENSE; REF_SENSE is 9.7 kΩ | <ul><li>**Back-feed** into a parked main board is ≤ 0.17 mA (≤ 0.48 mA from ISENSE at a 4.8 V fault level).</li><li>**Filtering:** the 10 kΩ can be the R of the main board's 200 Hz RC.</li></ul> |
+| **S8** "VREF 0 V = no drive" | Wrong | Corrected in design_calcs §2, on sheets 4–5 and here | — |
+| Nit 1 | C203 alone | C208, a second 10 µF on 3V3_PB | Keeps COUT above 4.7 µF after DC bias |
+| Nit 3 | TLV7021 called Ioff-safe | Marked **inferred** (check_netlist and here) | — |
+| Nit 4 | Regen comparator unfiltered | R113 1k / C109 10 nF into U102 IN+ (10 µs) | Stops REGEN_N chatter |
+| Nit 5 | BUS+ and BUS− both M5; motor terminals "keyed" | **BUS+ M6, BUS− M5** (placeholders). Motor terminals are "colored", not keyed | A reversed bus lead can't be bolted on |
+| Nit 6 | SP/SN straight from the net ties | 0 Ω footprints R416/R417, R516/R517 | Room for an RC if the bench shows spikes |
+| Nits 2, 7–12 | — | Fixed in this README and on the sheets (see "The 12 nits") | — |
+
+**Also changed:**
+- `../DesignSpec-V1-Draft.md`: the pin-24 row only, in this worktree. The main-board builder makes the identical change on their branch.
+- `check_netlist.py`:
+  - **E:** analog outputs now need ≥ 4.7 kΩ in series and a source impedance of 9–20 kΩ.
+  - **F (new):** the bus-shunt taps must be averaged by three equal resistors each, and REF_SENSE must come from an equal divider across the INA240's own supply.
+
+  We broke a copy of the netlist (REF_SENSE renamed) and it failed 5 ways.
 
 ## How to regenerate and check
 
@@ -14,235 +51,351 @@ python3 Scripts/build_schematic.py                      # writes PowerBoardV1.ki
 K=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
 $K sch erc --severity-all -o <out>-erc.rpt PowerBoardV1.kicad_sch
 $K sch export netlist --format kicadsexpr -o <out>.net PowerBoardV1.kicad_sch
-python3 Scripts/check_netlist.py <out>.net              # design vs netlist, port table, pulls, series R, open drain
-python3 Scripts/design_calcs.py                         # losses, thresholds, VREF, gate timing, charge pump
+python3 Scripts/check_netlist.py <out>.net              # design vs netlist, port table, pulls, series R, open drain, Kelvin, REF_SENSE
+python3 Scripts/design_calcs.py                         # losses, thresholds, VREF, gate timing, charge pump, rails, protection
 python3 Scripts/bom_stock.py <out>-bom-lcsc-stock.tsv   # grouped BOM + live LCSC stock
 $K sch export pdf -o <out>-schematic.pdf PowerBoardV1.kicad_sch
 ```
 
-- `Scripts/` holds copies of the main board's `sexpr.py`, `libquery.py`, `build_schematic.py` and `check_netlist.py`, adapted here. The main board's files are untouched.
-- The DRV8701E isn't in KiCad's stock libraries. The builder draws it as a project symbol (`PowerBoardV1.kicad_sym`), with pins from TI's datasheet (SLVSCX5B p3–4).
+- `Scripts/` holds copies of the main board's `sexpr.py`, `libquery.py`, `build_schematic.py` and `check_netlist.py`, adapted here.
+- The DRV8701E is a project symbol (`PowerBoardV1.kicad_sym`), with pins from SLVSCX5B p3–4.
 
-**Exports** (`Exports/`, dated, never overwritten):
+**Exports** (`Exports/`, dated, never overwritten). The Draft1 set stays as it was.
 
 | File | What |
 |---|---|
-| `PowerBoardV1-Draft1-2026-12-23-schematic.pdf` | All 7 pages |
-| `PowerBoardV1-Draft1-2026-12-23-erc.rpt` | ERC report |
-| `PowerBoardV1-Draft1-2026-12-23.net` | Netlist |
-| `PowerBoardV1-Draft1-2026-12-23-netcheck.txt` | `check_netlist.py` output |
-| `PowerBoardV1-Draft1-2026-12-23-calcs.txt` | `design_calcs.py` output |
-| `PowerBoardV1-Draft1-2026-12-23-bom-lcsc-stock.tsv` | BOM with LCSC stock on the day |
+| `PowerBoardV1-Draft2-2026-12-23-schematic.pdf` | All 7 pages |
+| `PowerBoardV1-Draft2-2026-12-23-erc.rpt` | ERC: 0 errors, 0 warnings |
+| `PowerBoardV1-Draft2-2026-12-23.net` | Netlist |
+| `PowerBoardV1-Draft2-2026-12-23-netcheck.txt` | `check_netlist.py`: 0 problems |
+| `PowerBoardV1-Draft2-2026-12-23-calcs.txt` | `design_calcs.py` |
+| `PowerBoardV1-Draft2-2026-12-23-bom-lcsc-stock.tsv` | BOM with LCSC stock on the day |
 
 ## The blocks
 
 Reference designators are numbered by sheet: R4xx is on sheet 4, and so on. The `Role` field on each symbol is the name used here.
 
-| # | Block (spec) | Sheet | What's drawn |
+| # | Block | Sheet | What's drawn |
 |---|---|---|---|
-| 1 | Bus input | 1 | <ul><li>**Terminals:** BUS+ and BUS− (J101, J102), Würth REDCUBE M5 press-fit 7460305; footprint is a placeholder.</li><li>**Ceramics:** 4 × 4.7 µF 100 V plus 100 nF.</li><li>**Clamps:** SMDJ33A TVS (D101), and a DNP footprint for a lower clamp (D102).</li><li>**On the sheet:** the 47 V "TO DECIDE" note.</li></ul> |
-| 2 | Bulk | 4, 5 | <ul><li>**Bulk:** 6 × 220 µF 50 V hybrid per wheel (EEH-ZU1H221P).</li><li>**Ceramics:** 2 × 4.7 µF 100 V plus 100 nF at each half-bridge.</li></ul> |
-| 3 | Driver | 4, 5 | <ul><li>**The part:** a DRV8701ERGER per wheel.</li><li>**VM:** 1 Ω (1206) from the bus, with 2 × 4.7 µF plus 100 nF.</li><li>**IDRIVE:** 68 kΩ to AVDD (150/300 mA).</li><li>**The datasheet's own caps:** VCP 1 µF to VM, CPH–CPL 100 nF 100 V, AVDD 1 µF, DVDD 1 µF.</li><li>**Inputs:** EN = PWM_x and PH = DIR_x, each through 1 kΩ with a 10 kΩ pull-down. nSLEEP = DRV_SLEEP_EN, shared, 1 kΩ plus 10 kΩ pull-down (sheet 3).</li><li>**nFAULT:** both wire-ORed locally (10 kΩ pull-up to the local rail), then an Ioff open-drain buffer to NFAULT_N.</li><li>**SNSOUT ("at limit"):** 10 kΩ pull-up and a test point. The port has no spare pin.</li></ul> |
-| 4 | FETs | 4, 5 | <ul><li>**High side:** 2 × CSD18540Q5B per wheel, each with a 0 Ω gate footprint.</li><li>**Low side:** 2 × IPT007N06N, each with a DNP gate–source C (≤ 10 nF) and no gate resistor.</li></ul> |
-| 5 | Current sense | 4, 5 | <ul><li>**The shunt:** 1 mΩ CSS2H-2512R-1L00F in the low-side return.</li><li>**Kelvin sensing:** net ties to SP and SN, plus 1 nF across SP–SN (as TIDA-00620).</li><li>**SO:** to ISENSE_x through 1 kΩ, and to the short comparator.</li><li>**VREF_x:** a 100 kΩ pull-down on the port side, then 10 kΩ / 1 µF at the driver.</li><li>**On the sheet:** the "DAC starts at 0 V" note.</li></ul> |
-| 6 | Short comparator | 4, 5 | <ul><li>**The part:** one TLV7021 per wheel (260 ns, open drain), reading SO halved (4.7k/4.7k, 100 pF).</li><li>**Threshold:** SC_TH, about 1.03 V (sheet 2), which is SO = 2.05 V, about 100 A. TO SET.</li><li>**Output:** wire-ORed to SHORT_N.</li></ul> |
-| 7 | Bus-current sense | 1 | <ul><li>**The shunt:** 3 × 1 mΩ in parallel in BUS− (0.333 mΩ), with Kelvin taps on the middle one.</li><li>**The amplifier:** INA240A1 (20 V/V), reference at VS/2 (REF1 to VS, REF2 to GND). Its output goes through 1 kΩ to REGEN_I.</li><li>**The flag:** a TLV7021 at about 146 A of regen (TO SET), open drain to REGEN_N.</li><li>**On the sheet:** the pump-up note.</li></ul> |
-| 8 | Local logic rail | 2 | <ul><li>**The part:** a TPS7A4001 (100 V input), giving 3.28 V. Bus → 100 Ω → 4.7 µF → LDO → 10 µF.</li><li>**What it feeds:** only what's on this board; it comes from the bus and nothing else.</li><li>**The rule it serves:** every port input has a series R and a pull-down; every output is open drain (Ioff-safe parts) or analog through 1 kΩ.</li></ul> |
-| 9 | Temperature | 2 | <ul><li>**The NTC:** 10 kΩ NTCG163JF103FT1S to GND, with 10 kΩ from the local rail and 100 nF.</li><li>**Output:** 1 kΩ to TEMP.</li><li>**Placement:** beside the high-side FETs.</li></ul> |
-| 10 | Motor terminals | 4, 5 | <ul><li>**Per wheel:** M+ (SH1) and M− (SH2), REDCUBE M5, labeled J_M+_L, J_M−_L, J_M+_R and J_M−_R.</li><li>**On the sheet:** "A wheel wired backwards makes a side fight".</li></ul> |
-| 11 | Drive port | 3 | <ul><li>**The part:** Micro-Fit 3.0, 2×12, 43045-2412.</li><li>**The pinout:** exactly the table; `check_netlist.py` reads it from the main spec file itself.</li><li>**Special pins:** BOARD_PRESENT_N (23) is tied to GND; MDDS_TX (22) is NC.</li></ul> |
-| 12 | Mechanical | 6 | <ul><li>**Holes:** 4 × M3 at the corners and 2 × M3 beside the FET row, all non-plated.</li><li>**Test points:** 14, on the key nets.</li></ul> |
+| 1 | Bus input | 1 | <ul><li>**Terminals:** BUS+ (J101, Würth REDCUBE M6, part TO PICK) and BUS− (J102, REDCUBE M5 7460305). Footprints are placeholders.</li><li>**Ceramics:** 4 × 4.7 µF 100 V plus 100 nF.</li><li>**TVS:** SMDJ30A (D101).</li><li>**DNP footprint** for a lower clamp or brake-chopper tap (D102).</li></ul> |
+| 2 | Bulk | 4, 5 | <ul><li>**Bulk:** 6 × 220 µF 50 V hybrid per wheel (EEH-ZU1H221P), plus 2 DNP footprints.</li><li>**Ceramics:** 2 × 4.7 µF 100 V plus 100 nF at each half-bridge.</li></ul> |
+| 3 | Driver | 4, 5 | <ul><li>**The part:** a DRV8701ERGER per wheel.</li><li>**VM:** 2.2 Ω from the bus, with 3 × 4.7 µF plus 100 nF.</li><li>**IDRIVE:** 68 kΩ to AVDD (150/300 mA, HS OCP on; Table 5 p20).</li><li>**Datasheet caps:** VCP 1 µF to VM, CPH–CPL 100 nF 100 V, AVDD and DVDD 1 µF each.</li><li>**Inputs:**<ul><li>EN = PWM_x and PH = DIR_x, each through 1 kΩ with a 10 kΩ pull-down.</li><li>nSLEEP = DRV_SLEEP_EN, shared: 1 kΩ plus 10 kΩ pull-down (sheet 3).</li></ul></li><li>**nFAULT:** both wire-ORed locally (10 kΩ pull-up), then an Ioff buffer (SN74LVC1G07) to NFAULT_N.</li><li>**SNSOUT:** pull-up and a test point.</li></ul> |
+| 4 | FETs | 4, 5 | <ul><li>**High side:** 2 × CSD18540Q5B per wheel, each with a 0 Ω gate footprint.</li><li>**Low side:** 2 × IPT007N06N, each with a DNP gate–source C.</li><li>The bridge is written out as text on each wheel sheet (nit 8).</li></ul> |
+| 5 | Current sense | 4, 5 | <ul><li>**The shunt:** 1 mΩ in the low-side return.</li><li>**Kelvin taps:** net ties, then 0 Ω to SP and SN, with 1 nF across SP–SN.</li><li>**SO:** to ISENSE_x through 10 kΩ, and to the short comparator.</li><li>**VREF:** a 100 kΩ pull-down on the port side, then 10 kΩ / 1 µF at the driver.</li></ul> |
+| 6 | Short comparator | 4, 5 | <ul><li>**The part:** a TLV7021 reading SO halved (4.7k/4.7k, 100 pF).</li><li>**Threshold:** SC_TH 1.03 V (sheet 2), which is SO = 2.05 V, about 100 A (TO SET).</li><li>**Output:** wire-ORed to SHORT_N.</li></ul> |
+| 7 | Bus-current sense | 1 | <ul><li>**The shunt:** 3 × 1 mΩ in parallel **in BUS−** (0.333 mΩ), with Kelvin taps averaged through six 10 Ω resistors.</li><li>**The amplifier:** INA240A1 (20 V/V), reference VS/2. Its output goes through 10 kΩ to REGEN_I.</li><li>**REF_SENSE:** a matched 0.1 % divider, then 4.7 kΩ.</li><li>**The flag:** a TLV7021 with a 10 µs input RC, at about 146 A of regen (TO SET), to REGEN_N.</li></ul> |
+| 8 | Local logic rail | 2 | <ul><li>**The part:** a TPS7A4001 (100 V input), giving 3.28 V.</li><li>**The path:** bus → 100 Ω → 4.7 µF → LDO → 2 × 10 µF.</li><li>**What it feeds:** only this board.</li></ul> |
+| 9 | Temperature | 2 | <ul><li>**The NTC:** 10 kΩ to GND, with 10 kΩ from the rail and 100 nF.</li><li>**Output:** 10 kΩ to TEMP.</li></ul> |
+| 10 | Motor terminals | 4, 5 | <ul><li>**Per wheel:** M+ (SH1) and M− (SH2), REDCUBE M5, with red and black colored marks.</li></ul> |
+| 11 | Drive port | 3 | <ul><li>**The part:** Micro-Fit 3.0, 2×12.</li><li>**The pinout:** the Draft 7 table, with pin 24 = REF_SENSE; `check_netlist.py` reads it from the spec file.</li><li>**Special pins:** pin 22 NC, pin 23 tied to GND.</li></ul> |
+| 12 | Mechanical | 6 | <ul><li>**Holes:** 4 + 2 M3.</li><li>**Test points:** 15 (REF_MID added).</li><li>**On the sheet:** the ground-star note.</li></ul> |
 
 ## Assumptions (marked "ASSUMED A<n>" on the sheets)
 
-| Id | Assumed | Where | If the Owner answers differently |
-|---|---|---|---|
-| **A1** (N1) | Split: main board plus two identical power boards, on locking cables | Root, sheet 1 | **One board:** these sheets drop into the main board almost as they are. The port, its series resistors and pull-downs go; the main board drives EN, PH, nSLEEP and VREF directly. The local LDO can go if the main board has a bus-derived rail. Both bus shunts and the INA240 stay. |
-| **A2** (H2) | CSD18540Q5B high side, IPT007N06N low side | Sheets 4, 5 (Q4xx, Q5xx) | <ul><li>**All IPT007N06N:** swap the high-side part; same 0 Ω footprints. About 3–4 W more per wheel (addendum D); 68 kΩ IDRIVE still needed. The charge-pump margin falls to about ×1.2 at the 38 kHz chop rate (datasheet-check note §1.5).</li><li>**TO-220:** a different board; through-hole footprints and a bigger heatsink.</li></ul> |
-| **A3** (H1) | Bought finned heatsink about 100×100×25 mm under each board | Sheet 6 | **A plate, or a bigger heatsink:** the board outline and hole pattern follow the heatsink, and a bigger one means a bigger board. The schematic doesn't change. |
-| **A5** (N2) | 40 A continuous, 60 A limit per wheel | Sheets 1, 4, 5 | <ul><li>**A higher limit:** VREF is set by the main board's DAC, up to about 72 A typical at 1.5 V. The short threshold (SC_TH, R207/R208) and the regen flag (R105/R106) are then re-set.</li><li>**Lower currents:** the 1 mΩ shunts could rise toward 2 mΩ for better limit accuracy.</li></ul> |
-
-The Owner's H1 answer also decides the hot-day temperature that the shunt and capacitor derating are checked against (open items 6 and 7).
+| Id | Assumed | If the Owner answers differently |
+|---|---|---|
+| **A1** (N1) | Split: main board plus two identical power boards, on locking cables | **One board:**<ul><li>these sheets drop into the main board;</li><li>the port, its series resistors, pull-downs and REF_SENSE go;</li><li>the loose-BUS− cable problem (B2) goes away;</li><li>both bus shunts and the INA240 stay.</li></ul> |
+| **A2** (H2) | CSD18540Q5B high side, IPT007N06N low side | **All IPT007N06N:**<ul><li>about 3–4 W more per wheel;</li><li>charge-pump margin about ×1.2 at the 38 kHz chop rate;</li><li>the HS VDS-OCP trip moves to about 800–1,500 A;</li><li>same footprints.</li></ul>**TO-220:** a different board. |
+| **A3** (H1) | Bought finned heatsink, about 100×100×25 mm | The outline and hole pattern follow the heatsink. It also sets the hot-day temperature for the shunt and capacitor derating. |
+| **A5** (N2) | 40 A continuous, 60 A limit per wheel | <ul><li>**Higher limit:** VREF up to 72 A typ at the DAC's 1.5 V; re-set the short trip (R207/R208) and the regen flag (R105/R106).</li><li>**Higher continuous current:** the bulk ripple (6 ZU give 26.5 A) needs the DNP footprints fitted.</li></ul> |
 
 ## Builder changes from the spec (BUILDER CHANGE)
 
-1. **The bus-current shunt is three 1 mΩ CSS2H-2512R-1L00F in parallel (0.333 mΩ), not a single 0.1–0.25 mΩ part.**
-   - **Why:** the 0.3 mΩ CSS2H-2512R-L300F has no LCSC listing we could find, and the 0.5 mΩ L500F (C2073667) shows 0 in stock. The same 1 mΩ part as the wheel shunts is in stock (2,011), so the BOM shrinks.
-   - **Loss:** 0.71 W per resistor at 80 A, and 2.8 W each at 160 A peaks; each is rated 5 W.
-   - **Sensing:** the Kelvin taps sit on the middle resistor, so the layout must keep the three symmetric.
-2. **SO is not wired to the VREF network.**
-   - **The spec says:** "SO output: to the port as ISENSE …, to the short comparator, and to the VREF network."
-   - **Why not:** tying the amplifier output into VREF would make the chopping threshold follow the motor current, which defeats the limit.
-   - **What it does instead:** SO goes to ISENSE (1 kΩ) and the comparator. VREF comes only from the port through its RC.
-   - *If the spec meant something else (for example, a test point near the VREF RC), it's a one-line change.*
-3. **The short comparator reads SO halved (4.7k/4.7k) against about 1.03 V, rather than SO against 2.0 V.**
-   - **Why:** the comparator runs from the local 3.3 V rail, and its common-mode range ends at VCC + 0.1 V (TLV7021 p7). SO can swing to AVDD (about 4.8 V) in a fault, which would leave the comparator's input range. Halved, it stays at 2.6 V or below.
-   - The trip point is still SO = 2.05 V, which is about 100 A (TO SET).
-4. **nFAULT goes out through an SN74LVC1G07 open-drain buffer (Ioff-specified) instead of straight from the two driver pins.**
-   - **Why:** the DRV8701 doesn't specify how nFAULT behaves unpowered. The main board's pull-up on NFAULT_N must never load a power board whose bus is off. The buffer's Ioff spec covers that (SN74LVC1G07 p1, p6).
-   - The buffer adds about 4 ns of delay. It's a builder addition, not a deviation from any stated value.
-5. **The VREF pull-down (100 kΩ) sits on the port side of the 10 kΩ RC, not at the driver pin.**
-   - **Why:** at the driver pin, a pull-down would divide the DAC's voltage (10k against 100k is 9 %). On the port side it loads only the DAC (15 µA at 1.5 V).
-   - A loose cable still pulls VREF to 0 V through 110 kΩ.
+1. **The bus shunt is three 1 mΩ CSS2H-2512R-1L00F in parallel** (0.333 mΩ, in BUS−), not one 0.1–0.25 mΩ part.
+   - **Why:** the L500F shows 0 in stock and the L300F isn't at LCSC.
+   - **Draft2:** the Kelvin taps are averaged over all three (S3).
+2. **SO is not wired to the VREF network.** That would make the limit follow the current. The checker agrees; the spec line needs correcting by the lead.
+3. **The short comparator reads SO halved (4.7k/4.7k)** against about 1.03 V, so its input stays inside the TLV7021's 3.3 V common-mode range (p7).
+4. **nFAULT goes out through an SN74LVC1G07** (Ioff specified, p1 and p6). It adds a blind spot when the rail is dead; see "Dead local rail".
+5. **The VREF pull-down sits on the port side,** so it doesn't divide the DAC's voltage.
 
-**Choices the spec left open:**
-- **The local rail is 3.3 V,** not 5 V, so TEMP and REGEN_I stay inside a 3.3 V ADC on the main board.
-- **The regen threshold is about 146 A for the board.** The firmware deceleration limit is "about 60 A", which we read as per wheel: two wheels make 120 A, and 146 A is 21 % above it. If it's 60 A per board, change R105 from 39k to 22k (about 92 A).
-- **The SMDJ33A is MDD's (C2994125),** because Littelfuse's (C224074) shows 0 in stock.
+**Other choices:**
+- **The local rail is 3.3 V.**
+- **The regen threshold** reads the ~60 A decel limit as per wheel (146 A board total; 22k for R105 gives 92 A). The lead or Firmware to confirm.
+- **The TVS** is JKSEMI's SMDJ30A (MDD's is out of stock); Jingdao's C438162 (2,885) is a second source.
+
+## Protection layers: what each catches and misses
+
+All figures are from `design_calcs.py` §2–§4 and §8.
+
+| Layer | Trips at (this board) | Speed | Catches | Misses |
+|---|---|---|---|---|
+| Driver current chopper (VREF) | VREF 1.25 V = 60 A typ, 45–69 A worst | Each cycle: 2 µs blank, 25 µs off (p8) | Overloads and stalls; terminal-to-terminal shorts with some wiring inductance | <ul><li>Current that doesn't flow through the low-side shunt: braking and recirculation, and a lead to BUS−.</li><li>A bolted short with about 1 µH of wiring ratchets toward 400–500 A (datasheet-check note §1.9).</li><li>**VREF = 0 V is not off:** about 7 % drive remains (S8).</li></ul> |
+| Short comparator (SHORT_N) | SO 2.05 V = 100 A typ, 77–120 A worst; always ≥ 1.56 × the chop level | About 0.5 µs to SHORT_N; then the main board's latch drops DRV_SLEEP_EN, and **sleep takes up to 100 µs** (tSLEEP, p7) | Motor terminals shorted together; a motor lead to BUS+; shoot-through. Drive phase only | **A motor lead to BUS−, or to a frame bonded to it:** that current bypasses both the wheel shunt and the bus shunt |
+| Driver VDS OCP, high side | 0.8–1.0 V (p8) across a CSD at 1.8–3.3 mΩ = **about 240–560 A** | After tOCP 4.5 µs. The bridge goes off, nFAULT pulls low (so the main board latches), and it retries every 3 ms (p8, p21) | **A motor lead shorted to BUS−**, eventually; any high-side overcurrent above about 240 A | Anything below about 240 A |
+| Driver VDS OCP, low side | 0.8–1.0 V across an IPT at 0.66–1.0 mΩ = about 800–1,500 A | 4.5 µs | Bolted faults only | Practically everything else |
+| Driver SP OCP | 0.8–1.0 V on 1 mΩ = 800–1,000 A (p8) | — | Nothing useful | Everything |
+| Regen flag (REGEN_N) | 146 A board total (TO SET) | 10 µs RC + 260 ns | Pump-up while rolling downhill; firmware brakes | One wheel regenerating while the other drives (the total masks it) |
+| Bus-current sense (REGEN_I − REF_SENSE) | — | Main board's 200 Hz RC | Total board current from the bus | <ul><li>Current that doesn't return through BUS−: a loose BUS− (next row).</li><li>A motor lead to the frame, if the frame isn't BUS−.</li></ul> |
+| Firmware loose-BUS− cross-check (to agree with Firmware) | See "A loose BUS− lead" | About 100 ms | A lifted or loose BUS− | Small partial loosening below its threshold. It relies on firmware |
+| Firmware dead-rail check (to agree with Firmware) | TEMP, REGEN_I or REF_SENSE under about 0.1 V | ADC rate | A dead LDO, an open R201, a loose BUS+ | — |
+| TVS D101 SMDJ30A | 33.3–36.8 V starts; 48.4 V max at 62 A | Instant | Short transients | <ul><li>Sustained pump-up: 8 W steady at most (JKSEMI p1).</li><li>It keeps VM below 47 V only up to about 55 A of clamp current (estimate).</li></ul> |
+| Pack fuse / breaker (system) | Per the main spec | Slow | Sustained overcurrent on the pack lead | The loose-BUS− case: total current looks normal |
+
+**For the lead:** the H-bridge report's §4 table says a motor lead shorted to the negative is caught only by the fuse. The high-side VDS OCP does catch it, at about 240 A and up. That report is outside this folder, so I haven't edited it.
+
+## A loose BUS− lead (checker B2)
+
+**What happens:**
+- Board GND reaches the pack two ways: through the bus shunt and BUS−, and through the drive cable's **7 GND pins** (2, 4, 8, 11, 14, 17, 21) to the main board's own pack lead.
+- If BUS− loosens or lifts, all of this board's motor current comes back through the signal cable: 40 A per wheel continuous, 160 A peak.
+  - That's about 11 A per pin at 80 A, against the header's 8.5 A per position (LCSC's listing, as quoted in the checker's review; less with all 24 loaded). The cable, the header and the main board's ground copper overheat.
+  - The ground shift between the boards rises to tenths of a volt (estimate: 7 contacts plus wire at about 25 mΩ each give about 3.6 mΩ, so about 0.3 V at 80 A).
+- With BUS− intact, about 10 % of the bus current still shares the cable (estimate from guessed lead resistances).
+
+**What the signals show (Draft2, with REF_SENSE):**
+
+| Signal | Normal | BUS− lifted |
+|---|---|---|
+| REGEN_I − REF_SENSE (bus current; ground shift cancelled) | Matches the wheels' drive current | **About 0 A**: the bus shunt carries nothing |
+| REF_SENSE against the main board's ground | 1.64 V ± tens of mV | **1.64 V + hundreds of mV** |
+| ISENSE_x | Motor current × duty | Reads high by the ground shift; firmware can correct it with (REF_SENSE − 1.64 V) |
+| Flags | Quiet | Still quiet |
+| Pack fuse | — | Sees normal current |
+
+**The fix has three parts. The lead is taking the firmware part to Firmware.**
+
+1. **Firmware cross-check, latched as a fault.**
+   - When the averaged ISENSE_L + ISENSE_R shows drive current but REGEN_I − REF_SENSE sits near 0 A for more than about 100 ms, drop DRV_SLEEP_EN and open the contactor.
+   - Also trip if REF_SENSE sits more than about 0.1–0.15 V from its nominal (set from bench data).
+   - **Why the comparison works:** averaged ISENSE is motor current × duty, which is the bus current each wheel draws. So with BUS− intact the two should roughly agree.
+2. **Mechanical rules:**
+   - bus lugs with locking hardware (wedge-lock or serrated washers, or a nut with a locking insert) on the REDCUBE terminals;
+   - a torque stripe;
+   - a "BUS− tight and marked" line in the bring-up checklist.
+3. **Bench test** (bring-up step 5, current-limited supply): lift BUS−.
+   - **Record:** REGEN_I, REF_SENSE and the ground offset (main-board GND to power-board GND).
+   - **Confirm:** the cross-check trips.
+
+## Dead local rail (checker S2)
+
+**What goes wrong:**
+- **The cause:** a failed LDO, an open R201 or a loose BUS+ (on the main board's side) leaves VM alive but 3V3_PB dead.
+- **What still runs:** the drivers keep driving on PWM and DRV_SLEEP_EN.
+- **What goes quiet:** U102, U402, U502 and U202 are unpowered, so their outputs go high-Z. The main board's pull-ups then make **NFAULT_N, SHORT_N and REGEN_N read healthy**. The fault buffer (builder change 4) is what puts NFAULT_N in this set.
+- **What protection is left:** short protection on that board is down to the driver's VDS OCP.
+
+**The signature is on the port:**
+- TEMP falls to 0 V (it reads as very hot);
+- REGEN_I falls to about 0 V (about −246 A, off the scale);
+- REF_SENSE falls to 0 V.
+
+**Firmware requirement (with Firmware):** TEMP, REGEN_I or REF_SENSE under about 0.1 V on a board means a fault: drop DRV_SLEEP_EN.
+
+**Bench test:** lift R201 with the bus up and confirm the check trips.
+
+## Back-feed and the main board's inputs (checker S7)
+
+**The resistors:**
+- TEMP (R205), REGEN_I (R104) and ISENSE (R410/R510) now leave through 10 kΩ.
+- REF_SENSE leaves through 4.7 kΩ after a 5 kΩ divider (9.7 kΩ).
+
+**What a parked main board sees** (power board powered, main board not):
+- **TEMP, REGEN_I and REF_SENSE** (about 1.6 V) push ≤ 0.17 mA each into its unpowered ADS7828 inputs, down from about 1 mA.
+- **An ISENSE fault level of 4.8 V** pushes ≤ 0.48 mA, down from 4.8 mA.
+
+**The ADC side:**
+- **Source impedance:** fine as long as the main board's 200 Hz RC has its capacitor at the ADC. The ADS7828 samples onto 25 pF (SBAS181C p3); against 82 nF that's 0.03 % kickback.
+- **Leakage:** ±1 µA (p3) through 10 kΩ is up to 10 mV, or 0.5 A on ISENSE. It's mostly common to REGEN_I and REF_SENSE.
+- **ISENSE filter:**
+  - The 10 kΩ here can be the R of the main board's 200 Hz RC: 82 nF there gives about 194 Hz.
+  - If the main board keeps its own R, the corner just drops.
+  - Agree this with the main-board builder; it doesn't hurt the filter either way.
+- **TEMP:** its source is 11–20 kΩ, depending on the NTC.
 
 ## Open items
 
 1. **TO DECIDE: keeping the bus under the DRV8701's 47 V.**
-   - SMDJ33A clamps at 53.3 V at 56.3 A (Littelfuse SMDJ p2). An SMDJ30A still reaches 48.4 V at 62 A.
-   - D102 is a DNP footprint only. A brake chopper or an active clamp is the likely answer; decide after the bench.
-   - Until then, bench step 5 stops at 40 V on the bus.
-2. **REDCUBE terminals.**
-   - The footprint is a placeholder (an M5 plated hole with vias). The press-fit land for 7460305 needs Würth's drawing, and **we.online's datasheet server refused the download** ("Access Denied"); we didn't work around it.
-   - The part isn't on LCSC either, so JLCPCB's fitting is TO CONFIRM (global sourcing, or the Owner supplies them).
-3. **Ground loop through the drive cable (a system item for the lead; estimate).**
-   - The main board's GND reaches the pack on its own lead. Each power board's GND also reaches the pack, through BUS−. So the 8 cable GND pins sit in parallel with each power board's BUS− lead.
-   - **With guessed lead resistances** (BUS− lead 1.5 mΩ, the cable's 8 GND contacts about 6.6 mΩ together, the main board's pack lead about 5 mΩ), about 10 % of the bus current returns through the signal cable: roughly 9 A at 80 A. That's about 1.1 A per contact, within Micro-Fit ratings.
-   - **What it costs:** a ground offset of tens of mV between the boards, and REGEN_I reading about 10 % low, because that current bypasses the bus shunt.
-   - **Options:**
-     - a star point at the pack for all negative leads, with short, heavy BUS− leads;
-     - measure the offset at the bench;
-     - for V2, differential or isolated signalling.
+   - **The fitted SMDJ30A:** 48.4 V max at 62 A. That's under the hybrids' 50 V (surge 62.5 V, ZU p1) and the FETs' 60 V, but **over 47 V at full pulse current**. By a straight-line estimate it stays under 47 V up to about 55 A of clamp current.
+   - **SMDJ28A** (45.4 V at 66.1 A) has a 28 V standoff, below 29.4 V, so it isn't fitted.
+   - **What a TVS can't do:** take sustained pump-up (8 W steady).
+   - **The real answer:** a brake chopper, an active clamp or firmware braking on REGEN_N. D102 is a DNP footprint for that.
+   - **Bench:** step 5 stops at 40 V until this is decided. Also measure D101's leakage at 29.4 V (spec: 2 µA at 30 V).
+2. **The loose-BUS− cross-check and dead-rail check** need Firmware's agreement (sections above). The lead has these.
+3. **REDCUBE terminals:**
+   - The press-fit lands need Würth's drawings; we.online refused the download ("Access Denied").
+   - The M6 part number for BUS+ is TO PICK.
+   - The parts aren't at LCSC, so JLCPCB fitting is TO CONFIRM.
+4. **Footprints TO VERIFY:**
+   - **The DRV8701's RGE exposed pad:** our datasheet copy has only TI's generic RGE view (p39).
+   - **The CSD18540Q5B land:** SLPS488B §7.2 (p9) gives no land pattern; it points to SLPA005, and §7.3 has only the stencil. Check KiCad's TDSON-8-1 against TI's Q5B land drawing (not in our set). Its pads (1–3 S, 4 G, 5 drain pad) do match the pin map (p1).
+   - **The hybrid land:** the pads (4.4 × 2.5 mm at ±4.2 mm) cover the ZU G16 terminals (I 3.2, W 1.2, P 4.6 mm; ZU p1). Confirm the courtyard for the 10.3 mm base plate, and 16.8 mm of height clearance.
+5. **The main-board builder must match:**
+   - Molex numbering (row 1 = 1–12, 13 opposite 1);
+   - **pin 24 = REF_SENSE**;
+   - the analog RC (section above).
+6. **Inputs while unpowered:**
+   - The main board can hold DIR high while the bus is off: up to about 3.3 mA through 1 kΩ into an unpowered PH pin.
+   - Ask Firmware and the main board to idle DIR low, or raise the DIR series R to 4.7 kΩ.
+7. **The VM ramp** is under 2 V/µs on a hard step even at −50 % DC bias (calcs §7). TDK's DC-bias curve for C3225X7S2A475K wasn't fetched. Scope VM at bench step 5.
+8. **Estimates:**
+   - the CSD hot RDS(on) factor (×1.5);
+   - the dead-time model;
+   - **IDRIVE has no min or max** in the datasheet (p7–8), so all gate-timing margin rests on typical 150/300 mA;
+   - the IPT's 0.66 mΩ is typical (Infineon p4).
+9. **The addendum comparison (corrected, S6).**
+   - **What the addendum says:** its 7.3–7.6 W per wheel already includes 0.4 W for a 0.5 mΩ shunt (datasheet-check note §6). Appendix D's "the 1 mΩ shunt adds about 0.4 W" is the increment. So the addendum's figure at 1 mΩ is **7.7–8.0 W**.
+   - **Ours:** 7.4–7.7 W, about 0.3 W lower.
+   - **The gap:** the CSD's real switching charge, Qgs − Qg(th) = 2.5 nC (SLPS488B p3), against the note's assumed 5 nC. Re-running with 5 nC gives 7.7–8.0 W, matching (calcs §1).
+   - **No addendum figure is wrong.** A wording fix only: appendix D could say "raises the shunt to 0.8 W".
+   - **Per board** at 40 A: 16.4–17.5 W, including drivers and the bus shunt (0.5 W at a 40 A bus, 2.1 W at 80 A).
+10. **Thresholds TO SET on the bench:**
+    - the short trip (R207/R208) and its filter (C409/C509);
+    - the regen flag (R105/R106);
+    - REGEN_I − REF_SENSE zero, calibrated at PWM 0;
+    - the VREF/DAC trim.
+11. **Datasheets not obtained:**
+    - Würth REDCUBE (access denied);
+    - TDK's NTC (B value from DigiKey, TO VERIFY);
+    - TDK's DC-bias curve for the 4.7 µF.
+12. **SNSOUT ("at limit")** has no port pin; it goes to test points only.
+13. **Vibration-proof capacitors (the spec's "…221V" suffix).**
+    - The spec named EEH-ZU1H221**V**, Panasonic's vibration-proof version: 30 G against 9.1 G (ZU p4), with its own mounting land.
+    - It shows **0 at LCSC** (C7182696), so the BOM uses the standard **…221P** (185 in stock).
+    - **The vibration-proof alternative in stock** is EEHZS1H221V (1,250). It needs 8 per wheel (the DNP footprints) and the vibration-proof land.
+    - **Lead to decide.**
+14. **Hybrid stock:** 120 ZU for 10 boards against 185 in stock. Fitting the DNP footprints needs 160.
+15. **For a V2 port table:** PWM_L (1) faces ISENSE_R (13), and PWM_R (3) faces TEMP (15). That's fine with the 200 Hz filters; note it for V2.
 
-   Nothing on this board is changed for it yet.
-4. **Footprints TO VERIFY before layout:**
-   - the DRV8701's RGE exposed pad (we used KiCad's RGE0024H, 2.7 mm; TI's mechanical page didn't extract);
-   - the CSD18540Q5B on KiCad's TDSON-8-1 (Infineon SuperSO8) land, against TI's "Q5B recommended PCB pattern" (SLPS488B p9);
-   - the hybrid capacitors on a 10×14.3 land; the ZU part is 10 × 16.8 mm.
-5. **Molex pin numbering.**
-   - KiCad's footprint numbers row 1 as 1–12 and row 2 as 13–24, which is Molex's circuit numbering. The table is applied by pin number.
-   - **The main board's builder must use the same footprint family and numbering**, or the cable swaps pins. To agree with them.
-6. **Shunt derating.**
-   - At 60 A for seconds, each wheel shunt takes 3.6 W at 100 % duty (1.8 W at 50 %) against 5 W at a 70 °C terminal.
-   - On a board running at 86–104 °C (addendum A), the derating curve may cut that rating; check it with Bourns' curve before layout.
-7. **Bulk ripple.**
-   - 6 × EEH-ZU1H221P per wheel at about 5.2 A each (report §3; we didn't get Panasonic's datasheet) against about 20 A RMS of ripple.
-   - **The stocked alternate EEHZS1H221V** (1,250 in stock) is a lower-ripple series. Using it may need 8 per wheel; that needs its datasheet.
-8. **A figure to correct in the addendum.**
-   - Appendices A and D give about 0.4 W per wheel in the 1 mΩ shunt. At 40 A and 50 % duty it's 0.8 W (1.6 W at 100 %); 0.4 W was the 0.5 mΩ figure.
-   - With our datasheet-based re-run, the per-wheel total is **7.4–7.7 W** against the addendum's 7.3–7.6 W, so the conclusion doesn't move (design_calcs §1).
-9. **Thresholds TO SET on the bench:**
-   - the short trip (R207/R208), and the comparator filter (C409/C509, 100 pF);
-   - the regen flag (R105/R106);
-   - the VREF/DAC trim, which firmware does against the measured VOFF.
-10. **Inputs while this board is unpowered.**
-    - **DIR:** the main board can hold DIR high from the TCA9535 while the bus is off, so up to about 3.3 mA flows through 1 kΩ into an unpowered driver's PH pin. The DRV8701 rates its control pins −0.3 to 5.75 V referenced to GND (p5) but doesn't say whether unpowered pins clamp.
-    - **The other lines:** PWM and DRV_SLEEP_EN are low whenever the contactor is open (main spec item 9).
-    - **Fix:** ask Firmware and the main board to idle DIR low while the bus is down. Otherwise accept the 3.3 mA, or raise the series R to 4.7 kΩ (PH still sees 2.1 V).
-11. **ISENSE can reach about AVDD (4.8 V) in a fault.** The 1 kΩ limits the current; the main board's ADC input must clamp or tolerate it (main spec item 12).
-12. **VM ramp.**
-    - The DRV8701 allows 2 V/µs at most on VM (p5). The 1 Ω and 9.5 µF filter (9.5 µs) would let a hard 29 V step through at about 3 V/µs.
-    - The precharge makes the bus rise over seconds, so this holds only with the precharge working. Scope it at bench step 5.
-13. **Estimates in the loss sums.**
-    - The CSD18540Q5B's hot RDS(on) factor (×1.5) is ours; the datasheet gives it only as a curve.
-    - The dead-time model (0.79 µs per period) is a constant-current estimate.
-    - The real handshake threshold isn't specified (datasheet-check note §1.3). Bench.
-14. **Datasheets not obtained:**
-    - **Würth REDCUBE 7460305:** access denied by we-online.com.
-    - **Littelfuse's own SMDJ PDF:** access denied; we used Farnell's copy of the same Littelfuse datasheet.
-    - **Panasonic EEH-ZU:** only a product-introduction PDF turned up; it isn't a datasheet, so we didn't keep it.
-    - **TDK NTCG163JF103FT1S:** not found as a direct PDF. Its B25/85 = 3435 K is from DigiKey's listing; LCSC lists 3380 K, which is B25/50.
-15. **Spec item not possible as written:** SNSOUT ("at limit") can't reach the main board, because all 24 port pins are allocated. It goes to test points TP605/TP606. Adding it needs a port change on both boards.
+**Closed: shunt derating.** Bourns' curve (p3, read by eye): 100 % at a 70 °C terminal, falling linearly to 0 at about 170 °C.
+
+| Terminal | Allowed | Against |
+|---|---|---|
+| 100 °C | About 3.5 W | 3.6 W at 60 A, full duty: marginal, and seconds only |
+| 140 °C | — | 40 A (1.6 W) still has margin |
+
+The short-time overload test is 5 × rated power for 5 s (p1).
+
+## Notes for Firmware (via the lead)
+
+- **ISENSE:**
+  - Averaged on the main board, it's motor current × duty (drive phase only, p16), not motor current.
+  - At PWM 0 it reads VOFF: use that to trim.
+  - REF_SENSE − 1.64 V gives the ground shift to subtract.
+- **VREF = 0 V is not an off switch.** The 2 µs blanking still drives about 7 % of each cycle with EN high. PWM 0 and DRV_SLEEP_EN low are what hold the motors.
+- **REGEN_I:** read it as REGEN_I − REF_SENSE (0 A = 0 V; 6.67 mV/A; regen negative).
+- **The two checks above:** the loose-BUS− cross-check and the dead-rail check.
 
 ## DRV8701E supply
 
-- **Stock today:** the DRV8701E is **in stock: DRV8701ERGER C90964, 8,985** (2026-12-23). The H-bridge report's "out of stock" came from a search snippet; it isn't true today.
-- **Stocked equivalent: the DRV8701PRGER (C114178, 7,842 in stock).** It's the same die and the same pinout; only pins 14 and 15 change, from EN/PH to IN2/IN1. What would change:
-  - **Gates:** keeping our PWM/DIR port needs two gates per wheel, IN1 = NAND(PWM, ¬DIR) and IN2 = NAND(PWM, DIR): a 74LVC2G00 plus an inverter, from the local rail.
-  - **With PWM low:** (1, 1) brakes, the same as the E with EN low.
-  - **A loose cable** still means asleep (nSLEEP pull-down).
-  - **No other changes:** gain, current limit, IDRIVE and charge pump are identical (datasheet-check note §1.2).
-- **No other part** is a near equivalent. The DRV8706-Q1 has a 40 V abs max and no built-in chopper.
+- **In stock:** DRV8701ERGER, C90964, 8,985 (2026-12-23).
+- **Stocked equivalent:** DRV8701PRGER (C114178, 7,842). Same pinout; pins 14/15 become IN2/IN1.
+  - **What changes:** keeping the PWM/DIR port needs IN1 = NAND(PWM, ¬DIR) and IN2 = NAND(PWM, DIR): a 74LVC2G00 plus an inverter. The checker confirmed this against Table 2 (p14).
+  - **What doesn't:** with PWM low, (1, 1) still brakes.
 
-## BOM per board (LCSC stock read 2026-12-23 from LCSC's product API)
+## BOM per board
 
-Quantities are per board. Five robots take 10 boards. Nothing is out of stock for 10 boards except the REDCUBE terminals (not at LCSC) and the parts we replaced. The full list with designators is in `Exports/PowerBoardV1-Draft1-2026-12-23-bom-lcsc-stock.tsv`.
+Stock is quoted from `Exports/PowerBoardV1-Draft2-2026-12-23-bom-lcsc-stock.tsv` (read 2026-12-23 from LCSC's product API). Five robots take 10 boards.
 
 | Part | LCSC | Stock | Qty | Note |
 |---|---|---|---|---|
 | DRV8701ERGER | C90964 | 8,985 | 2 | Alternative: DRV8701PRGER C114178 (7,842) |
-| CSD18540Q5B (high side, A2) | C86513 | 445 | 4 | 40 for 10 boards: fine, but the thinnest stock of the semiconductors |
-| IPT007N06N (low side, A2) | C122552 | 2,016 | 4 | |
-| CSS2H-2512R-1L00F, 1 mΩ 5 W | C4175647 | 2,011 | 5 | 2 wheel shunts plus 3 bus shunts |
-| INA240A1PWR | C93965 | 1,468 | 1 | |
-| TLV7021DBVR | C2860939 | 16,914 | 3 | |
-| TPS7A4001DGNR | C55006 | 3,867 | 1 | |
-| SN74LVC1G07DBVR | C7829 | 38,360 | 1 | |
-| SMDJ33A (MDD) | C2994125 | 520 | 1 | **Littelfuse C224074: 0 in stock** |
-| EEH-ZU1H221P, 220 µF 50 V hybrid | C6843593 | 185 | 12 | 120 for 10 boards: just covered. Alternative: EEHZS1H221V C454279 (1,250; see open item 7) |
-| 4.7 µF 100 V X7S 1210 | C694475 | 998 | 17 | Alternative: C329955 (403) |
-| 100 nF 100 V X7R 0603 | C15725 | 345,650 | 18 | |
-| 1 µF 50 V 0603 | C15849 | 340,200 | 8 | |
-| 10 µF 25 V 0805 | C15850 | 1,811,100 | 1 | |
-| 10 nF / 1 nF / 100 pF 0603 | C1589 / C1588 / C14858 | 705,000 / 57,150 / 1,806,100 | 1 / 2 / 2 | |
-| NTCG163JF103FT1S, 10 kΩ NTC | C406719 | 40,890 | 1 | |
-| Micro-Fit 3.0, 2×12 vertical, 43045-2412 | C503479 | 261 | 1 | Right-angle 43045-2400: C277384 (686) |
-| Resistors, 0603 1 % (0 Ω, 100 Ω, 1k, 4.7k, 10k, 22k, 39k, 68k, 100k, 180k) | C21189, C22775, C21190, C23162, C25804, C31850, C23153, C23231, C25803, C22827 | all ≥ 23,400 | 39 | |
-| 1 Ω 1206 | C17928 | 39,500 | 2 | |
-| REDCUBE WP-BUTR M5 press-fit, Würth 7460305 | not found at LCSC | — | 6 | JLCPCB fitting TO CONFIRM |
-| **DNP:** 4 × gate–source C (≤ 10 nF), 1 × lower clamp | — | — | 0 | Footprints only |
+| CSD18540Q5B (high side, A2) | C86513 | 445 | 4 | — |
+| IPT007N06N (low side, A2) | C122552 | 2,016 | 4 | — |
+| CSS2H-2512R-1L00F, 1 mΩ 5 W | C4175647 | 2,007 | 5 | 2 wheel shunts plus 3 bus shunts |
+| INA240A1PWR | C93965 | 1,468 | 1 | — |
+| TLV7021DBVR | C2860939 | 16,914 | 3 | — |
+| TPS7A4001DGNR | C55006 | 3,857 | 1 | — |
+| SN74LVC1G07DBVR | C7829 | 38,360 | 1 | — |
+| **SMDJ30A (JKSEMI)** | C5267378 | 5,050 | 1 | Second source: Jingdao C438162 (2,885). MDD C2994123: **0** |
+| EEH-ZU1H221P, 220 µF 50 V hybrid | C6843593 | 185 | 12 (+4 DNP) | **ZU …221V: 0** (C7182696). ZS alternative EEHZS1H221V C454279 (1,250) |
+| 4.7 µF 100 V X7S 1210 | C694475 | 998 | 19 | 190 for 10 boards. Alternative: C329955 (403) |
+| 100 nF 100 V 0603 | C15725 | 345,150 | 19 | — |
+| 1 µF 50 V 0603 | C15849 | 340,150 | 8 | — |
+| 10 µF 25 V 0805 | C15850 | 1,811,040 | 2 | — |
+| 10 nF / 1 nF / 100 pF 0603 | C1589 / C1588 / C14858 | 704,950 / 57,150 / 1,806,000 | 2 / 2 / 2 | — |
+| NTCG163JF103FT1S | C406719 | 40,890 | 1 | — |
+| Micro-Fit 3.0 2×12, 43045-2412 | C503479 | 261 | 1 | Right-angle 43045-2400: C277384 |
+| **10k 0.1 % 25 ppm thin film** (REF_SENSE divider) | C95204 | 368,120 | 2 | — |
+| **2.2 Ω 1206** (VM) | C17947 | 1,600 | 2 | — |
+| **10 Ω 0603 1 %** (Kelvin averaging) | C22859 | 174,120 | 6 | — |
+| Other 0603 resistors (0 Ω, 100 Ω, 1k, 4.7k, 10k, 22k, 39k, 68k, 100k, 180k) | C21189, C22775, C21190, C23162, C25804, C31850, C23153, C23231, C25803, C22827 | all ≥ 23,400 | 45 | — |
+| REDCUBE M5 (7460305) ×5, M6 (TO PICK) ×1 | not at LCSC | — | 6 | JLCPCB fitting TO CONFIRM |
+| **DNP** | — | — | 0 | 4 × gate–source C, 4 × hybrid, 1 × lower clamp |
 
-- **Out of stock at LCSC today:** Littelfuse SMDJ33A (C224074, 0; replaced by MDD's), CSS2H-2512R-L500F (C2073667, 0; not used), CSS2H-2512R-1L00FE (C2093666, 0; not used; the F suffix is used).
-- **How stock was read:** with LCSC's public product-detail endpoint. Their search endpoint answered 403 to automated requests, so the C-numbers came from web search and were confirmed by model name on each detail page.
+**Out of stock today, none of them fitted:**
+- MDD SMDJ30A (C2994123);
+- EEH-ZU1H221V (C7182696);
+- Littelfuse SMDJ33A (C224074);
+- CSS2H-2512R-L500F (C2073667).
 
-## Layout rules (for the next step)
+## Layout rules
 
-**Start point:** TI's TIDA-00620 reference design and its layout notes (design guide TIDUAW3 §9.5 and §4, p9, p14, p53) are the starting point. It's a reference, not proof: it ran only 10 s bursts, from cold, without a heatsink.
-
-1. **Stack-up and copper:**
-   - 4 layers with 2 oz outer copper (JLCPCB's multilayer limit).
-   - VBUS, GND and each SH node as wide pours, repeated on the inner layers with many vias. 40 A needs about 16 mm of 2 oz copper for a 20 °C rise (report §3, IPC-2221 estimate).
-   - Soldered bus bars stay an option.
-2. **Power loops:**
-   - Each half-bridge's ceramics (2 × 4.7 µF plus 100 nF) go right at the high-side drain and the low-side source, keeping the high-frequency loop small.
-   - The bulk hybrids go as close to the bridges as they fit, on the high-side drain side (TIDA-00620 p9, p14).
-3. **Gate loops tight:**
-   - Route GHx and SHx as a pair, from the driver to each high-side FET, through its 0 Ω.
-   - Route GLx with its return (LSS, the low-side source) as a pair.
-   - Keep the low-side source-to-driver ground loop short: SHx may only swing to −2 V for 10 µs (DRV8701 p5), and the body diode already takes about 1 V of that.
-4. **Kelvin sensing:**
-   - SP and SN leave each 1 mΩ shunt's pads through the net ties (NT4xx, NT5xx), run as a pair to the driver, with the 1 nF at the driver pins.
-   - The bus shunt's taps come off RS_BUS2 (the middle one, NT101/NT102) as a pair to the INA240.
-   - Lay the three bus shunts out symmetrically, so they share current.
-   - Keep the shunts in a large GND pour, away from the switch nodes (TIDA-00620 §4).
-5. **The driver:**
+1. **Start point:** TI's TIDA-00620 layout notes (design guide TIDUAW3 §9.5 and §4, p9, p14, p53). It's a reference, not proof.
+2. **Stack-up:**
+   - 4 layers with 2 oz outer copper.
+   - Wide pours for VBUS, GND and SHx, repeated on inner layers with many vias.
+3. **Power loops:**
+   - Half-bridge ceramics right at the high-side drain and the low-side source.
+   - Hybrids as close to the bridges as they fit (TIDA-00620 p9, p14).
+4. **Gate loops:**
+   - GHx with SHx as a pair through the 0 Ω.
+   - GLx with LSS as a pair.
+   - A short low-side source loop: SHx may swing to only −2 V for 10 µs (p5).
+5. **Wheel Kelvin sensing:** SP and SN leave each shunt's pads through the net ties, then the 0 Ω (R416/R417, R516/R517). Run them as a pair to the driver, with the 1 nF at the driver pins.
+6. **Bus-shunt Kelvin averaging (D2):**
+   - Each 10 Ω (R107–R112) sits **at its own shunt pad**: R107–R109 on the board-side (GND) pads, R110–R112 on the terminal-side (BUS−) pads.
+   - Join them into BSNS_P and BSNS_N, and run those as a pair to the INA240.
+   - Keep the three shunts symmetric.
+7. **REF_SENSE divider:** take R114 from 3V3_PB **at U101 pin 5**, and R115 to GND **at U101 pin 4**, so it copies the INA240's own reference.
+8. **Ground star (nit 9):** join the port's GND pins, the logic ground and the driver GND to power GND **at one point, beside the bus shunt's board-side pads**. Keep motor return current out of the port and logic area.
+9. **The driver:**
    - PowerPAD to the GND plane with vias.
-   - The VM 1 Ω and its caps, the VCP, CPH–CPL, AVDD and DVDD caps, and the IDRIVE resistor all at their pins.
-   - Keep the driver out of the FETs' hot copper: at about 0.5–0.8 W it already runs 20–28 K above its board (datasheet-check note §1.10).
-6. **Analog:**
-   - Keep SO, VREF_F, SC_IN, REGEN_I_LOC and the thresholds away from SHx and the gate traces.
-   - The VREF 1 µF and the comparators go next to their driver.
-7. **Bus input:** the TVS and the four 4.7 µF go at the BUS+/BUS− terminals. The LDO's 100 Ω and 4.7 µF go there too.
-8. **The port and its logic:** the Micro-Fit and the local 3.3 V parts go on the quiet edge, away from the switch nodes.
-9. **Thermal:**
-   - The FETs sit on top, with many thermal vias under each, filled or tented (addendum A).
-   - The heatsink (A3) sits underneath on a 1 mm insulating gap pad, so the bottom copper under it carries drain potential.
-   - After assembly, meter from the heatsink to the bus and to each motor terminal.
-   - The NTC (TH201) goes beside the high-side FETs.
-10. **Mechanical:**
-    - About 100 × 100 mm (A3).
-    - 4 × M3 at the corners, plus 2 × M3 beside the FET row to clamp the pad evenly.
-    - No copper within 3 mm of any hole.
-11. **Terminals:**
-    - The REDCUBE M5 lands follow Würth's press-fit guide (still to get).
-    - Silkscreen each wheel's pair as "L M+ / L M−" and "R M+ / R M−".
-    - Color dots (red +, black −) and a key, because a wheel wired backwards makes a side fight.
-12. **Test points:** the 14 test points stay reachable with the heatsink fitted.
+   - VM 2.2 Ω and its three caps, VCP, CPH–CPL, AVDD, DVDD and the IDRIVE resistor all at their pins.
+   - Keep it out of the FETs' hot copper.
+10. **Analog:**
+    - Keep SO, VREF_F, SC_IN, RG_IN, REF_MID and the thresholds away from SHx and the gates.
+    - The VREF 1 µF and the comparators go by their driver.
+11. **Bus input:** the TVS and the four 4.7 µF at the terminals.
+12. **Thermal:**
+    - FETs on top with thermal vias.
+    - The heatsink underneath on a 1 mm insulating gap pad. After assembly, meter from the heatsink to the bus and to each motor terminal.
+    - The NTC goes beside the high sides.
+13. **Mechanical:**
+    - About 100 × 100 mm.
+    - 4 + 2 M3 holes, with no copper within 3 mm.
+14. **Terminals:**
+    - **BUS+ is M6 and BUS− is M5**, so they can't be swapped.
+    - Motor pairs silkscreened "L M+ / L M−" and "R M+ / R M−", with red and black dots (colored, not keyed).
+15. **Test points:** all 15 reachable with the heatsink fitted.
+
+## Bench list (additions in Draft2)
+
+- **Step 5, lift BUS−** (current-limited):
+  - record REGEN_I, REF_SENSE and the ground offset (main-board GND to power-board GND), plus the cable's GND current if possible;
+  - confirm the firmware cross-check trips.
+- **Bus up, lift R201:** confirm the dead-rail check trips (TEMP, REGEN_I and REF_SENSE near 0 V).
+- **D101 leakage** at 29.4 V.
+- **Scope VM** on a bus step.
+- **Zero** REGEN_I − REF_SENSE at PWM 0.
+- **The short trip, the regen flag and the comparator filters** (open item 10).
+
+## The 12 nits
+
+| # | What was done |
+|---|---|
+| 1 | Second 10 µF on 3V3_PB (C208) |
+| 2 | Land citation corrected (open item 4) |
+| 3 | TLV7021's Ioff-safety marked **inferred** in check_netlist and here. The evidence: OUT may sit at 6 V regardless of VCC (SLVSDM5F p5), and its power-on state is high-Z (§7.4, p15) |
+| 4 | Regen comparator RC (R113/C109) |
+| 5 | BUS+ M6 / BUS− M5; motor terminals "colored" |
+| 6 | SP/SN 0 Ω footprints |
+| 7 | BOM stock quoted from the dated TSV |
+| 8 | Each wheel sheet now has a one-line bridge map (HS/LS FET → node → terminal → shunt). **Not done: a drawn bridge sketch.** The generator places parts in a grid, so a drawn H needs hand placement, which belongs with the layout review. Flagged for that review |
+| 9 | Ground-star rule (layout rule 8 and sheet 6) |
+| 10 | Crosstalk noted (sheet 3 and open item 15) |
+| 11 | Derating numbers given; open item closed |
+| 12 | IDRIVE (open item 8) and the ISENSE × duty note for Firmware |
 
 ## What's checked
 
-- **ERC:** 0 errors, 0 warnings, with KiCad 10.0.6 headless and every severity on (`-erc.rpt`).
-  - The builder's ignored-check list is KiCad's default (single global labels, four-way joins, SPICE, footprint filters), as on the main board.
-  - Power-only nets fed through resistors or terminals carry PWR_FLAGs: VBUS, GND, BUS_NEG, LDO_IN, VM_L and VM_R.
-- **Netlist check** (`-netcheck.txt`): 0 problems.
-  - **Pin by pin:** all 163 parts, against design.py.
-  - **The port:** the 24-pin table, read from `../DesignSpec-V1-Draft.md` itself.
-  - **The inputs:** PWM, DIR, DRV_SLEEP_EN and VREF each go through exactly one series R to a pull-down and the right DRV8701 pin.
-  - **The drivers:** every nSLEEP, EN and PH has a pull-down, 10k on nSLEEP and EN.
-  - **The outputs:** NFAULT_N, SHORT_N and REGEN_N touch only open-drain output pins of Ioff-safe parts, with no pull-up here. ISENSE, TEMP and REGEN_I each pass through exactly one series R.
-  - **The checker itself:** we broke a copied netlist twice (renamed PWM_L; changed the buffer's output pin type) and it failed both times.
-- **Not yet checked:** an independent checker review (the team's checker reads it next), and anything at the bench.
+- **ERC:** 0 errors, 0 warnings, with KiCad 10.0.6 headless and every severity on.
+- **Netlist check:** 0 problems.
+  - **Design vs netlist:** all 185 parts (9 DNP).
+  - **The port:** the 24-pin table, read from the spec file (pin 24 REF_SENSE).
+  - **Inputs and drivers:** each input has a series R and a pull-down; the DRV8701 pins have their pull-downs.
+  - **Open-drain outputs:** they touch only Ioff-safe open-drain pins.
+  - **Analog outputs:** ≥ 4.7k in series and a 9–20k source.
+  - **Bus-shunt taps:** averaged.
+  - **REF_SENSE:** from an equal divider across the INA240's supply.
+- **Not yet checked:** a checker re-read of the Draft2 changes, layout, and the bench.

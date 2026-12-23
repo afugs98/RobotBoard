@@ -425,7 +425,7 @@ Mark each on the schematic as a text note, "ASSUMED A<n>: …", on the sheet it 
 | 21 | GND | | |
 | 22 | MDDS_TX | out | MDDS30 mode only (adapter cable); NC on the power board |
 | 23 | BOARD_PRESENT_N | in | tied to GND on the power board; pull-up on the main board (3V3_PERIPH) |
-| 24 | GND | | |
+| 24 | REF_SENSE | in | the power board's INA240 mid-rail reference (VS/2), through about 10 kΩ; the main board reads REGEN_I − REF_SENSE, and REF_SENSE against its own ground shows the ground offset (lead with Firmware, 2026-12-23; was GND) |
 
 **Keep everything else from Draft6.** Then:
 - regenerate, and run ERC, `check_netlist.py`, `safety_diagram.py` (update it for the driver enable) and the input audit;

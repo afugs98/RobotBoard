@@ -22,6 +22,10 @@ ALTERNATES = {  # stocked alternates named in the README (checked the same way)
     "C114178": "DRV8701PRGER (P variant, pin-compatible, IN1/IN2 interface)",
     "C329955": "4.7uF 100V X7S 1210, TDK CGA6M3X7S2A475KT0Y0N (alt for C694475)",
     "C454279": "EEHZS1H221V (ZS series, same size, lower ripple: alt for C6843593)",
+    "C2994123": "MDD SMDJ30A (out of stock: JKSEMI fitted)",
+    "C438162": "Jingdao SMDJ30A (second source for the fitted TVS)",
+    "C2994125": "MDD SMDJ33A (Draft1's TVS)",
+    "C7182696": "EEH-ZU1H221V (the spec's vibration-proof suffix)",
     "C224074": "Littelfuse SMDJ33A (the spec's maker)",
     "C2073667": "CSS2H-2512R-L500F 0.5 mOhm (for a 2-part bus shunt)",
 }

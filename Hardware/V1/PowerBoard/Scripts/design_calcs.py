@@ -1,4 +1,4 @@
-"""Power board V1 Draft1: losses, thresholds, VREF range, gate timing, charge pump, rails.
+"""Power board V1 Draft2: losses, thresholds, VREF range, gate timing, charge pump, rails.
 
 Run: python3 Hardware/V1/PowerBoard/Scripts/design_calcs.py
 Every input is tagged with its source: a datasheet page (files in Jobs/2026-12-RobotBoard/Datasheets/) or
@@ -6,6 +6,8 @@ EST (estimate, stated). Values must match design.py; the script prints them so a
 
 Loss method: the same as Research/PowerStageDatasheetChecks-2026-12-23.md section 6 (the addendum's appendix D),
 re-run with the CSD18540Q5B datasheet's own Qgs and Qg(th) (that note had to assume Qgs2 ~ 5 nC).
+Draft2 (after the checker review): VM 2.2 ohm + 3 x 4.7 uF, SMDJ30A, hybrid ripple from Panasonic's datasheet, 10k
+analog outputs and REF_SENSE, protection layers (section 8), addendum comparison corrected.
 """
 
 # ------------------------------------------------------------------ operating point (ASSUMED A5, report sect. 1)
@@ -57,9 +59,10 @@ def ls_rds():
     return LS["rds25"] * LS["hot"]
 
 
-def losses(I, V, f=F_PWM, D=DUTY, r_shunt=R_SHUNT):
+def losses(I, V, f=F_PWM, D=DUTY, r_shunt=R_SHUNT, qgs2=None):
     """Per-wheel loss breakdown, sign-magnitude PH/EN, slow decay, one high-side FET hard-switched."""
-    qsw = (HS["qgs"] - HS["qgth"]) + HS["qgd"]                    # Qgs2 + Qgd = 9.2 nC (datasheet now)
+    qgs2 = HS["qgs"] - HS["qgth"] if qgs2 is None else qgs2       # 2.5 nC from SLPS488B p3 (the note assumed 5 nC)
+    qsw = qgs2 + HS["qgd"]                                         # Qgs2 + Qgd = 9.2 nC
     p_sw = 0.5 * V * I * f * qsw * (1 / I_SRC + 1 / I_SNK)        # in the HS FET
     p_rec = (LS["qrr"] + LS["qoss"]) * V * f                       # LS Qrr + Qoss, dumped in the HS FET
     p_hs_cond = D * I * I * hs_rds()
@@ -96,17 +99,29 @@ def main():
               % (I, V, L["sw"], L["rec"], L["hs_cond"], L["hs_total"], L["ls_sw"], L["diode"], L["t_dead"] * 1e6,
                  L["ls_on"], L["fets"], L["shunt"], L["total"]))
     a = losses(I_CONT, V_BUS[0]); b = losses(I_CONT, V_BUS[1])
-    p("   vs addendum appendix D (7.3-7.6 W per wheel incl. a 0.4 W shunt -> 6.9-7.2 W in the FETs):")
-    p("   FETs here %.1f-%.1f W. The shunt at 1 mOhm is %.1f W at 50 %% duty (%.1f W at 100 %%), not 0.4 W:"
-      % (a["fets"], b["fets"], a["shunt"], I_CONT ** 2 * R_SHUNT))
-    p("   the 0.4 W in appendix A/D is the 0.5 mOhm figure carried over. Total %.1f-%.1f W per wheel." %
-      (a["total"], b["total"]))
+    a5 = losses(I_CONT, V_BUS[0], qgs2=5e-9); b5 = losses(I_CONT, V_BUS[1], qgs2=5e-9)
+    p("   vs the addendum: its 7.3-7.6 W per wheel already includes a 0.4 W shunt at 0.5 mOhm (datasheet-check note")
+    p("   sect. 6); appendix D's 'the 1 mOhm shunt adds about 0.4 W' is the increment. So the addendum at 1 mOhm is")
+    p("   7.7-8.0 W per wheel. Here: %.1f-%.1f W, about %.1f W lower. The gap is the switching charge: the note assumed"
+      % (a["total"], b["total"], 7.85 - (a["total"] + b["total"]) / 2))
+    p("   Qgs2 ~ 5 nC; the CSD datasheet gives Qgs - Qg(th) = 8.8 - 6.3 = 2.5 nC (SLPS488B p3). Re-run with 5 nC:")
+    p("   %.1f-%.1f W (switching +%.2f-%.2f W). No addendum figure is wrong; only appendix D's wording could read"
+      % (a5["total"], b5["total"], a5["sw"] - a["sw"], b5["sw"] - b["sw"]))
+    p("   'raises the shunt to 0.8 W'.")
     p("   Hottest FET (HS) %.1f W at 40 A -> junction %.1f K over its case (RthJC 0.8 K/W max, SLPS488B p3)" %
       (b["hs_total"], b["hs_total"] * HS["rthjc"]))
-    p("   Per board (2 wheels) at 40 A: %.1f-%.1f W + drivers 1-1.6 W (addendum A) + bus shunt (below)." %
-      (2 * a["total"], 2 * b["total"]))
-    p("   Shunt %.1f W against its 5 W rating at a 70 C terminal: derate on the hot board (Bourns curve, TO VERIFY)"
-      % (I_LIM ** 2 * R_SHUNT))
+    i_bus = 2 * DUTY * I_CONT    # board bus current: each wheel draws D x I from the bus (caps are board-side)
+    p("   Per board (2 wheels) at 40 A: %.1f-%.1f W + drivers 1-1.6 W (addendum A) + bus shunt %.2f W at a %.0f A bus"
+      % (2 * a["total"], 2 * b["total"], i_bus ** 2 * R_BUS, i_bus))
+    p("   (%.1f W at an 80 A bus) = %.1f-%.1f W." % (80 ** 2 * R_BUS, 2 * a["total"] + 1.0 + i_bus ** 2 * R_BUS,
+                                                  2 * b["total"] + 1.6 + i_bus ** 2 * R_BUS))
+    p("   Wheel shunt at 60 A: %.1f W at 100 %% duty (%.1f W at 50 %%). Bourns derating (CSS2H-2512 p3, read by eye):"
+      % (I_LIM ** 2 * R_SHUNT, DUTY * I_LIM ** 2 * R_SHUNT))
+    for tt in (70, 100, 130):
+        p("     terminal %3d C -> %.1f W allowed (100 %% at 70 C falling linearly to 0 at ~170 C)" %
+          (tt, P_SHUNT_RATED * max(0.0, min(1.0, (170 - tt) / 100))))
+    p("   So 60 A at full duty with a 100 C terminal is marginal (3.6 W vs 3.5 W), for seconds only; the 5-second")
+    p("   overload test is 5 x rated power for 5 s (p1). At 40 A (1.6 W full duty) there's margin up to ~140 C.")
 
     p("")
     p("== 2. Current limit (DRV8701 p16 eq.1: I = (VREF - VOFF) / (AV x R))")
@@ -116,8 +131,11 @@ def main():
     p("   With firmware cancelling VOFF (it reads SO at PWM 0): %.1f-%.1f A" % (I_LIM * 20 / 22, I_LIM * 20 / 18))
     p("   DAC range 0-1.5 V (main spec item 13): max limit %.1f A typ, %.1f A worst high" %
       (ichop(1.5, AV[1], VOFF[1]), ichop(1.5, AV[0], VOFF[0])))
-    p("   VREF below %.1f V is outside the operating range (p5): the chopper limits at ~0 A, so 0 V = no drive." %
-      VREF_MIN_OP)
+    p("   VREF below %.1f V is outside the operating range (p5). VREF = 0 V is NOT an off switch: after each enable"
+      % VREF_MIN_OP)
+    p("   the driver ignores SP for tBLANK = 2 us (p8, p16), then chops off for tOFF = 25 us, so with EN high it still")
+    p("   drives about %.0f %% of the time (2 / 27 us). PWM 0 and sleep are what hold the motors." %
+      (100 * T_BLANK / (T_BLANK + T_OFF)))
     p("   VREF RC 10k x 1 uF = 10 ms (settles to 1 %% in %.0f ms). 100k port-side pull-down loads the DAC "
       "%.0f uA at 1.5 V, no divider error." % (10e3 * 1e-6 * 4.6 * 1e3, 1.5 / 100e3 * 1e6))
 
@@ -160,7 +178,18 @@ def main():
       % (i_rg, (i_rg / 120 - 1) * 100, (mid - V3[1] * 10 / 32) / k))
     for I in (80, 160):
         p("   Bus shunt at %3d A: %.2f W total, %.2f W each (rated 5 W)" % (I, I * I * R_BUS, I * I * R_BUS / 3))
-    p("   INA240 input bias %.0f uA through ~1 mOhm of Kelvin copper: negligible offset" % (INA_IB * 1e6))
+    p("   Kelvin taps averaged (D2): three 10 ohm per input = 3.3 ohm; INA240 bias %.0f uA -> %.2f mV common to both"
+      % (INA_IB * 1e6, INA_IB * 10 / 3 * 1e3))
+    p("   inputs; a 1 %% mismatch is %.1f uV = %.3f A. Copper to each pad now averages instead of one resistor's share."
+      % (INA_IB * 10 / 3 * 0.01 * 1e6, INA_IB * 10 / 3 * 0.01 / R_BUS))
+    p("   Regen comparator input RC 1k / 10 nF = 10 us (D2): INA240 ripple can't make REGEN_N chatter.")
+    p("   REF_SENSE (port pin 24, D2): 10k/10k 0.1 %% from 3V3_PB at the INA's VS pin = %.3f V, against the INA240's"
+      % mid)
+    p("   own VS/2 (divider accuracy 0.1 %% max, SBOS662C p5). Mismatch <= %.1f mV = %.2f A; firmware zeroes it at PWM 0."
+      % ((0.001 + 0.001) * mid * 1e3, (0.002 * mid) / k))
+    p("   The main board reads REGEN_I - REF_SENSE: a ground shift between the boards appears on both and cancels.")
+    p("   Source impedances: REGEN_I 10k, REF_SENSE 5k + 4.7k = 9.7k; ADS7828 leakage +-1 uA (SBAS181C p3) -> up to")
+    p("   %.0f mV each, %.1f A, mostly common to both." % (1e-6 * 10e3 * 1e3, 1e-6 * 10e3 / k))
 
     p("")
     p("== 5. Gate timing (constant-current model, typical charges; DRV8701 150/300 mA)")
@@ -183,23 +212,64 @@ def main():
     p("")
     p("== 7. Rails and small parts")
     i_vm = I_DRV_SUPPLY + LS["qg95"][0] * F_PWM + 2 * HS["qg10"][0] * F_PWM
-    p("   VM current ~%.0f mA (supply 9.5 mA max + LS gate %.1f mA + pump ~2x HS gate) -> 1 ohm drops %.0f mV "
-      "(keep VM within a few hundred mV of the bridge rail, datasheet-check 1.10)" %
-      (i_vm * 1e3, LS["qg95"][0] * F_PWM * 1e3, i_vm * 1e3))
-    p("   VM filter 1 ohm x 9.5 uF = %.1f us. A hard 29 V step would ramp VM at ~%.0f V/us > 2 V/us abs max (p5):"
-      " the precharge must make the bus rise slowly (it does: seconds)" % (9.5, 29 / 9.5))
+    p("   VM current ~%.0f mA (supply 9.5 mA max + LS gate %.1f mA + pump ~2x HS gate); keep VM within a few hundred"
+      " mV of the bridge rail (datasheet-check 1.10)" % (i_vm * 1e3, LS["qg95"][0] * F_PWM * 1e3))
+    # D2 (checker B1): 2.2 ohm and 3 x 4.7 uF (+ 0.1 uF) on VM
+    r_vm, c_nom = 2.2, 3 * 4.7e-6 + 0.1e-6
+    for frac, label in ((1.0, "nominal"), (0.7, "-30 % DC bias, EST"), (0.5, "-50 % DC bias, EST")):
+        tau = r_vm * c_nom * frac
+        p("   VM %s: C %.1f uF, tau %.0f us -> a hard 29.4 V step ramps VM at %.2f V/us (abs max 2 V/us, p5): %s"
+          % (label, c_nom * frac * 1e6, tau * 1e6, 29.4 / (tau * 1e6), "OK" if 29.4 / (tau * 1e6) < 2 else "OVER"))
+    p("   VM capacitance: 14.1 uF nominal against the '0.1 uF + 10 uF minimum rated for VM' (p3); after DC bias at")
+    p("   24-29 V about 7-10 uF (EST; TDK's curve for C3225X7S2A475K not fetched). The precharge (seconds) is the")
+    p("   real protection; the RC covers a hard step. VM drop at %.0f mA: %.0f mV." % (i_vm * 1e3, i_vm * r_vm * 1e3))
     i_local = 1.8e-3 + 3 * 5e-6 + 10e-6 + 3.3 / 20e3 + 3 * 0.33e-3 + 3.3 / 32e3 + 3.3 / 49e3 + 11.7e-6
+    i_local += 3.3 / 20e3          # D2: REF_SENSE divider
     p("   3V3_PB load ~%.1f mA worst (INA240 1.8 mA max, three pull-ups asserted, dividers); LDO dissipation "
-      "%.2f W at 29.4 V, %.2f W at a 53 V clamp" % (i_local * 1e3, (29.4 - 3.3) * i_local, (53 - 3.3) * i_local))
+      "%.2f W at 29.4 V, %.2f W at a 48.4 V clamp" % (i_local * 1e3, (29.4 - 3.3) * i_local, (48.4 - 3.3) * i_local))
+    p("   COUT: 2 x 10 uF 25 V X5R 0805 (D2); even at -50 % DC bias each, 10 uF > 4.7 uF (SBVS162B p3).")
     p("   TPS7A4001: 100 V input (SBVS162B p1), VOUT = 1.173 x 2.8 = %.3f V" % (1.173 * 2.8))
     ripple = I_CONT * (DUTY * (1 - DUTY)) ** 0.5
-    p("   Bulk ripple per wheel ~I x sqrt(D(1-D)) = %.0f A rms; 6 x EEH-ZU1H221P at ~5.2 A each (report sect. 3, "
-      "not re-checked) = 31 A" % ripple)
+    zu = 5.2 * 0.85; zs = 3.7 * 0.85
+    p("   Bulk ripple per wheel ~I x sqrt(D(1-D)) = %.0f A rms at 40 A, %.0f A rms at 60 A (fundamental at 20 kHz)."
+      % (ripple, I_LIM * 0.5))
+    p("   EEH-ZU1H221P: 5.2 A rms at 100 kHz / 125 C (3.6 A at 135 C), x 0.85 at 20-30 kHz (Panasonic ZU p2)")
+    p("   = %.2f A each; 6 per wheel = %.1f A (x%.2f margin at 40 A; %.0f %% over at 60 A, seconds only)."
+      % (zu, 6 * zu, 6 * zu / ripple, (I_LIM * 0.5 / (6 * zu) - 1) * 100))
+    p("   LCSC's '780 mA @ 100 Hz' is the same rating x 0.15 (the 100 Hz factor, p2). EEHZS1H221V (alternate):")
+    p("   3.7 A x 0.85 = %.2f A each (Panasonic ZS p2): 6 = %.1f A, short of 20 A; 8 = %.1f A. Two DNP footprints per"
+      % (zs, 6 * zs, 8 * zs))
+    p("   wheel (D2) allow 8. Ceramics take almost none of it at 20 kHz (2 x 4.7 uF = %.1f ohm vs 10 mOhm ESR)."
+      % (1 / (2 * 3.1416 * F_PWM * 9.4e-6)))
+    p("   ZU surge voltage = rated x 1.25 = 62.5 V at 15-35 C (Panasonic ZU p1); rated 50 V.")
     c_board = 12 * 220e-6
     p("   Bulk per board %.2f mF (+20 %% tol.), two boards %.2f mF: matches the main spec's 5.3 mF precharge figure"
       % (c_board * 1e3, 2 * c_board * 1e3))
-    p("   TVS SMDJ33A: VBR 36.7 V min (> 29.4 V full charge), VC 53.3 V at 56.3 A (Littelfuse p2) -> above the "
-      "DRV8701's 47 V. SMDJ30A: 48.4 V at 62 A, still above. TO DECIDE.")
+    vbr_max, vc, ipp = 36.8, 48.4, 62.0       # JKSEMI SMDJ30A, p2
+    i47 = (47 - vbr_max) / ((vc - vbr_max) / ipp)
+    p("   TVS (D2) JKSEMI SMDJ30A: VR 30 V > 29.4 V full charge (IR 2 uA at 30 V), VBR 33.3-36.8 V, VC 48.4 V max")
+    p("   at 62 A (JKSEMI SMDJ p2). Against the limits: hybrids 50 V rated (surge 62.5 V): under, at full pulse current.")
+    p("   DRV8701 VM 47 V abs max (p5): OVER at full pulse current. Straight-line estimate from VBR max to VC: under")
+    p("   47 V up to about %.0f A of clamp current (EST). FETs 60 V: under. SMDJ28A would clamp at 45.4 V (66.1 A) but"
+      % i47)
+    p("   its VR 28 V is below 29.4 V: not fitted. Steady power 8 W at TL 75 C (p1): no TVS absorbs sustained")
+    p("   pump-up; a brake chopper or firmware braking on REGEN_N does. Lower clamp means: TO DECIDE.")
+
+    p("")
+    p("== 8. Protection layers (thresholds; the README's table says what each catches)")
+    for name, r_lo, r_hi in (("HS VDS OCP, CSD18540Q5B", 1.8e-3, 2.2e-3 * HS["hot"]),
+                             ("LS VDS OCP, IPT007N06N", 0.66e-3, LS["rds25"] * LS["hot"])):
+        p("   %-26s 0.8-1.0 V (p8) / %.2f-%.2f mOhm = %.0f-%.0f A, after tOCP 4.5 us; retry 3 ms; pulls nFAULT"
+          % (name, r_lo * 1e3, r_hi * 1e3, 0.8 / r_hi, 1.0 / r_lo))
+    p("     (low ends: typical at 25 C, CSD 1.8 mOhm SLPS488B p3, IPT 0.66 mOhm Infineon p4; high ends: hot, EST)")
+    p("   SP OCP                     0.8-1.0 V on 1 mOhm = 800-1000 A (p8)")
+    p("   Sleep after nSLEEP low: tSLEEP up to 100 us (p7); wake tWAKE 1 ms")
+    p("   Back-feed into a parked main board (D2, 10k outputs): TEMP/REGEN_I/REF_SENSE at ~1.6 V -> <= %.2f mA each;"
+      % (1.64 / 9.7e3 * 1e3))
+    p("   ISENSE at a 4.8 V fault level -> <= %.2f mA (was %.1f mA through 1k)." % (4.8 / 10e3 * 1e3, 4.8 / 1e3 * 1e3))
+    p("   ISENSE filter: with 10k here, the main board's 200 Hz RC needs only its C: 82 nF -> %.0f Hz (C alone; any R"
+      % (1 / (2 * 3.1416 * 10e3 * 82e-9)))
+    p("   there adds). ADS7828 sample cap 25 pF vs 82 nF: %.3f %% kickback (SBAS181C p3)." % (25e-12 / 82e-9 * 100))
     print("\n".join(out))
 
 
