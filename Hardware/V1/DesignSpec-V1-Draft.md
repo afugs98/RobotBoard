@@ -273,3 +273,162 @@ N1, the Draft4 nits, the filters and the timer reset FETs are done. One should-f
 4. **Stale text.** README open item 21: the earliest SW_24V is now 1.76 s. design.py's R_PRE note: ≤ 2.21 s / 36 J.
 
 Keep everything else. Regenerate; re-run ERC, `check_netlist.py`, `safety_diagram.py` and the item-12 input audit; update the README ("Draft6 vs Draft5", timing, open items); name exports `RobotBoardV1-Draft6-<date>-…`; commit and push.
+
+## Draft 7 changes (lead, 2026-12-23: the Owner's direction plus the three checked reports)
+
+**Sources, all on RobotBoard master:**
+- `Reports/2026-12-23-HBridgeOptions.md` (§3–7), plus `Reports/2026-12-23-HBridgeAddendum.md` (appendices D–F);
+- `Reports/2026-12-23-ControllerArchitecture.md` (appendices B, D, E, H);
+- `Reports/2026-12-23-EstopOptions.md`.
+
+In the team folder (`~/Initiatives/Projects/ElectricalTeam/Jobs/2026-12-RobotBoard/Research/`):
+- `PinPlanFromFirmware.md`, every section dated 2026-12-23, for the agreed pins and rules;
+- `DatasheetChecks-2026-12-23.md` and `PowerStageDatasheetChecks-2026-12-23.md`, for the part fixes.
+
+The datasheets are in `../Datasheets/`. Read them as needed. Draft7 is still schematic only (no layout) and still "DRAFT, not for fab".
+
+### Assumptions: the Owner hasn't answered yet (Wags: build on our recommendation)
+Mark each on the schematic as a text note, "ASSUMED A<n>: …", on the sheet it affects. List them in the README with what changes if the Owner answers differently, so an answer becomes a quick edit.
+
+| Id | Question | Assumed |
+|---|---|---|
+| A1 | N1 split or one board | Split: this main board plus two identical power boards (front, rear), each driving one axle's two wheels, on locking cables |
+| A2 | H2 FETs | Mixed surface-mount: CSD18540Q5B high side, IPT007N06N low side (power board) |
+| A3 | H1 heatsink | Bought finned heatsink about 100×100×25 mm, about 2 °C/W, under each power board (power board's mounting holes) |
+| A4 | Q8 H7 | The H7 lives on a plug-in module (not designed in Draft7). This board carries its socket and mode links. The on-board STM32 block goes |
+| A5 | N2 motor currents | Design point 40 A continuous per wheel, 60 A limit, bursts above. Contactor and fuse sizing TO SIZE |
+| A6 | N5 B stop | Firmware's choice; no board effect |
+| A7 | Brake GPIO / earlier pin questions | BRAKE_RELEASE moves to the TCA9535 (GPIO23 is now TFT MOSI). The other Draft6 pin assumptions stand |
+| A8 | E-stop option | As Draft6 (motor-line e-stop with an auxiliary NC contact), per the e-stop one-pager's pick |
+| A9 | TFT | The Owner's 2.5" SPI TFT on the ESP32: SCK GPIO2, CS GPIO15, DC GPIO5, MOSI GPIO23 (Firmware's pick); its reset and backlight on the third expander. Never GPIO12 |
+
+### Changes
+1. **Remove the STM32 block** (sheet 13) and J_POWERSTAGE.
+2. **Add the H7 module socket.**
+   - **The header:** 2×20 2.54 mm, plus two M3 standoffs.
+   - **Pin budget:** about 18 signals, 4 power and 8 grounds spread along it, leaving about 10 spare for V2.
+   - **Every line into the module** goes through a small series resistor (100–330 Ω), sized against the 10 kΩ pull-downs on the bridge side. A powered main board mustn't back-feed an unpowered module.
+   - **Module power:**
+     - a high-side load switch from PACK_PROT, before the contactor, about 1 A, with its own fuse;
+     - enabled from the third expander (item 4), with a pull-down to off;
+     - it adds only leakage when parked.
+   - Note on the sheet: "module optional; the board runs fully in mode A without it".
+3. **The mode links (one set of zero-ohm links, mode A fitted).**
+   - **What switches:** PWM left and right, the heartbeat, the safety I²C pair, the Start / charger / bus-sense / pack / mode inputs to the M4, ESP pins 25/33/4/14 (PWM and jumper sense in mode A; SPI to the H7 in mode B), and the NRST stretcher's mode-B enable.
+   - **Mode straps:** the ESP32 reads its own on GPIO13 (board ID, as Draft6); the M4 reads its own through the socket.
+   - **ESP32–H7 SPI (mode B):** ESP32 as master on 25 (SCK), 33 (MOSI), 4 (MISO) and 14 (CS), with a 10 kΩ CS pull-up on the H7 side.
+   - **PWM read-back:** two lines from the bridge side of the PWM fan-out to the socket, for the M4 in mode B.
+   - **GPIO14 is shared:** it's the drive-mode jumper's native sense in mode A and SPI CS in mode B. In mode B the jumper is read by the M4 and the expander. Flag it for Firmware.
+4. **The third expander,** on the ESP32's own I²C segment (the ESP32 side of the mode links), on always-on 3V3.
+   - **The part:** an 8-bit part at a free address, with no reset pin tied to the ESP32 and no internal pull-ups, that holds its outputs through an ESP32 reset.
+   - **Outputs:**
+     - MODULE_PWR_EN (pull-down);
+     - H7_NRST (open-drain, low only: a FET or an open-drain buffer, never driven high);
+     - H7_BOOT0 (pull-down);
+     - TFT_RST;
+     - TFT_BL.
+   - The rest are spares, pulled down.
+5. **The NRST one-shot stretcher.**
+   - **Input:** the H7's NRST, through a high-impedance Schmitt input.
+   - **Behavior:** on a falling edge it holds the chain's watchdog gate (WDT_OK) low for a fixed time, longer than K1's drop-out (G5V-2) and shorter than 1.2 s (aim for about 0.3–0.5 s). The chain's own latch then holds the stop until Start.
+   - **Mode B only,** enabled through the mode link. In mode A, or with no module, a weak pull-up (about 100 kΩ, checked for back-feed into an unpowered module) keeps its input idle.
+   - Note "10 nF on NRST on the module; scope a software reset".
+6. **The I²C buses.**
+   - **The safety bus** (TCA9534 0x20, the new TCA9535, ADS7828, the DAC) goes to the ESP32 in mode A and the M4 in mode B, through the mode links.
+   - **The ESP32's own segment** (the third expander, and the OLED buffer if the OLED header stays) is ESP32-only in both modes.
+   - Check addresses for clashes, and keep Draft6's TCA4307 rules for the OLED.
+7. **The TCA9535** (16-bit, safety bus).
+   - **Outputs:** DIR_L, DIR_R, DRIVE_EN and BRAKE_RELEASE, all with pull-downs (off).
+   - **Inputs:**
+     - the drive-mode jumper's two bits;
+     - NFAULT front and rear;
+     - SHORT_TRIP (latched);
+     - LOW_BUS;
+     - REGEN front and rear;
+     - the four brake senses;
+     - "at limit" if there are pins.
+
+   If it's short of pins, the brake senses go to the ADC or a fourth expander; say which.
+8. **The drive ports: two, front and rear, identical.**
+   - Micro-Fit 3.0 dual-row, 24 pins, with the pinout in the table below.
+   - **The power board must use exactly the same table.** Each port gets its own buffered copy of PWM_L and PWM_R (fan-out), so a short on one cable doesn't pull the other.
+   - **Main-board side:** every output has a series resistor, idles low when parked, and drives nothing into an unpowered power board. The open-drain flags pull up to 3V3_PERIPH, so nothing pulls up while parked.
+   - **The MDDS30 fallback,** per H-bridge §5:
+     - a 3-pin jumper ("On-board" / "MDDS30"; no jumper = both dead), "change only with power off";
+     - an inverting 74LVC1G125-class buffer from 3V3_MOTOR for the MDDS30 TX line on each port;
+     - 4.7 kΩ pull-downs on 25 and 33;
+     - the jumper's MDDS30 position holds our drivers asleep in hardware.
+9. **The driver enable and brake-then-coast** (H-bridge §4), on the main board.
+   - **DRV_SLEEP_EN** to both ports is the AND of: the latched chain (CHAIN_K), "contactor closed" (MOTOR_BUS up), DRIVE_EN (the TCA9535), the jumper in "On-board", the e-stop sense path directly, NOT SHORT_TRIP and NOT LOW_BUS.
+   - **The hold:** on the way down only, a hold of about 1 s (at least 0.5 s) for the chain, contactor-closed and e-stop inputs. SHORT_TRIP and LOW_BUS act at once and override the hold. No added delay on the way up.
+   - **On a trip,** each side's PWM is ANDed with the chain, so the brake applies at once.
+   - Draft6's MOTOR_BUS drain waits out the same hold.
+10. **The short trip latch.**
+    - **Set by:** any port's SHORT_N (the power boards' comparators), or any port's NFAULT_N.
+    - **Blanking:** NFAULT is ignored until the bus is good (not LOW_BUS) and for about 5 ms after DRV_SLEEP_EN rises.
+    - **Holds:** until motor power is cut (MOTOR_BUS below about 5 V or CHAIN_K dead).
+    - It forces DRV_SLEEP_EN low on both ports, so all four wheels coast, and reports on the TCA9535.
+    - **On the sheet:** "after the coast, firmware withholds the heartbeat → the contactor opens → the brakes engage".
+11. **The low-bus comparator:** MOTOR_BUS below about 12 V (with hysteresis) forces DRV_SLEEP_EN low at once, and reports LOW_BUS on the TCA9535.
+12. **The ADS7828** (8-ch, safety bus).
+    - **Channels:** ISENSE ×4 (from the ports, each RC-filtered to about 200 Hz), TEMP front and rear, the charger's third pin, and REGEN_I (front; the rear's goes to a spare or the second ADC).
+    - Choose and state it. The reference is internal 2.5 V or 3V3, with the scale set to the power board's outputs.
+13. **The DAC:** 4-channel I²C, safety bus, giving VREF_FL / FR / RL / RR to the ports.
+    - **It must power up and reset to zero scale.** Not a part that restores a stored value, unless that value is zero: a TI DAC5574/DAC6574/DAC7574 class, for example. Check LCSC.
+    - Output range: 0 to about 1.5 V (the 1 mΩ shunt plus the 20 V/V amp gives about 1.2 V at 60 A).
+14. **The TFT header:** 3V3, GND, SCK (2), MOSI (23), CS (15), DC (5), RST and BL (the third expander). The backlight goes through a small FET if the panel needs more than a pin's current.
+    - **Note the GPIO2 and GPIO15 strap rules:** GPIO2 must be low or floating at boot for download mode; GPIO15 high at boot is normal. Pull them so a flashing ESP32 is unaffected, and tell Firmware.
+    - BRAKE_RELEASE leaves GPIO23 for the TCA9535.
+15. **Precharge** for about 5.3 mF on the power boards plus electrolytics.
+    - Re-size R_PRE (about 33 Ω; check its power, energy and thermal cutoff), and re-run the timing in `design_calcs.py`.
+    - The bus drain waits for the hold (item 9).
+16. **Contactor:** one LEV100 assumed. Keep Draft6's second-contactor footprint (DNP). Mark the sizing "TO SIZE after N2 (160 A design point against 100 A continuous)".
+17. **Datasheet fixes** from `DatasheetChecks-2026-12-23.md`. Apply every change it lists. For example:
+    - a low-leakage 5.1 V zener where the MMSZ4689 was;
+    - a replacement for the DMN10H220L, which has no 3.3 V gate spec;
+    - the BUK9M120's ±10 V gate;
+    - the G5V-2 coil at 1152 Ω, must-operate 18 V;
+    - the LMR36520 DDA is adjustable only;
+    - the SN74AUP1G74 isn't 5 V tolerant;
+    - the LM74700's 4 V minimum;
+    - the TCA9534's VIH is 2.31 V.
+
+    Close the README's TO-VERIFY items it settles. The LEV100 and LTV-817S sheets are still unread; leave those TO VERIFY.
+18. **The remote Start line** (H-bridge §6): from TCA9534 P4, with a pull-down, into the Start circuit through the same edge-only one-shot and AND gate as the button. Make sure a stuck-high line makes no second pulse.
+19. **ESP-Prog 2×3 header footprint** (DNP) if it fits. No ESP32 JTAG.
+20. **The parked budget.** Re-audit every new pull and leak (the third expander, the module switch, the stretcher pull-up, the drive-port lines). Target: still under 0.06 mA from the pack.
+
+**Drive-port pinout (Micro-Fit 3.0, 2×12; "out" = from the main board).** The power-board builder uses this exact table.
+
+| Pin | Net | Dir | Notes |
+|---|---|---|---|
+| 1 | PWM_L | out | this board's left wheel; 10 k pull-down at the power board |
+| 2 | GND | | |
+| 3 | PWM_R | out | right wheel; 10 k pull-down at the power board |
+| 4 | GND | | |
+| 5 | DIR_L | out | pull-down at the power board |
+| 6 | DIR_R | out | pull-down at the power board |
+| 7 | DRV_SLEEP_EN | out | high = drivers may wake; 10 k pull-down at the power board, so a loose cable = asleep |
+| 8 | GND | | |
+| 9 | VREF_L | out | analog 0–1.5 V, RC at the power board |
+| 10 | VREF_R | out | analog |
+| 11 | GND | | |
+| 12 | ISENSE_L | in | the driver amp's output, buffered or with series R at the power board |
+| 13 | ISENSE_R | in | |
+| 14 | GND | | |
+| 15 | TEMP | in | NTC divider at the power board (the power board's local rail) |
+| 16 | REGEN_I | in | bidirectional bus-current sense, analog, mid-scale = 0 A |
+| 17 | GND | | |
+| 18 | NFAULT_N | in | open-drain, both drivers wire-ORed; pull-up on the main board to 3V3_PERIPH |
+| 19 | SHORT_N | in | open-drain, from the power board's short comparator(s) |
+| 20 | REGEN_N | in | open-drain, regen above the threshold (TO SET, clearly above what the decel limit allows) |
+| 21 | GND | | |
+| 22 | MDDS_TX | out | MDDS30 mode only (adapter cable); NC on the power board |
+| 23 | BOARD_PRESENT_N | in | tied to GND on the power board; pull-up on the main board (3V3_PERIPH) |
+| 24 | GND | | |
+
+**Keep everything else from Draft6.** Then:
+- regenerate, and run ERC, `check_netlist.py`, `safety_diagram.py` (update it for the driver enable) and the input audit;
+- update the README ("Draft7 vs Draft6", the assumptions table, timing, open items, idle budget);
+- name the exports `RobotBoardV1-Draft7-<date>-…`;
+- commit, and push branch V1SchematicDraft.
