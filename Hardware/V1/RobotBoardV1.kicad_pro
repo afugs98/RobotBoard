@@ -64,12 +64,24 @@
       "MotorPorts"
     ],
     [
-      "b563a594-c07c-5404-bbf6-e893f7311506",
-      "Stm32"
+      "b35e8831-d64b-5a6a-adde-fc1bf149d039",
+      "H7Module"
     ],
     [
-      "3611c889-7aed-597a-87b2-ed3b7a63a073",
-      "MotorStage"
+      "966acda7-1c35-53c1-ba5f-904b031a6ed6",
+      "SafetyBus"
+    ],
+    [
+      "59d57ff2-9c19-5028-ba07-5d3234009672",
+      "DriveEnable"
+    ],
+    [
+      "2dea140a-a9ae-5283-a9aa-1086de70897f",
+      "DrivePorts"
+    ],
+    [
+      "a5ba5790-821a-59f3-b13b-d015184d5d55",
+      "TftProg"
     ]
   ],
   "text_variables": {}

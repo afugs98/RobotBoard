@@ -25,8 +25,8 @@ PROJECT = "RobotBoardV1"
 SYMDIR = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"
 FPDIR = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
 TITLE = "Robot main board V1 \u2014 DRAFT, not for fab"
-DATE = "2026-12-22"
-REV = "Draft6"
+DATE = "2026-12-23"
+REV = "Draft7"
 GRID = 1.27
 STUB = 2.54
 FONT = 1.27
@@ -175,7 +175,8 @@ def make_ic_symbol(name, value, desc, datasheet, fp, pins, width=15.24):
 
 
 def write_project_library():
-    """Project symbols: LMR36520ADDAR (copy of stock LMR36510ADDA, PINOUT TO VERIFY) and TCA4307."""
+    """Project symbols: LMR36520ADDAR (copy of stock LMR36510ADDA, pin order confirmed Draft7), TCA4307 and
+    (Draft7) DAC7574."""
     stock = flatten("Regulator_Switching:LMR36510ADDA")
     lmr = [Sym("symbol"), "LMR36520ADDAR"]
     for e in stock[2:]:
@@ -184,9 +185,9 @@ def write_project_library():
             if e[1] == "Value":
                 e[2] = "LMR36520ADDAR"
             elif e[1] == "Description":
-                e[2] = ("65 V 2 A synchronous buck, HSOIC-8. PINOUT TO VERIFY: pin order copied from KiCad's "
-                        "LMR36510ADDA (same family/package), not yet checked against the LMR36520 datasheet "
-                        "Pin Configuration and Functions table.")
+                e[2] = ("65 V 2 A synchronous buck, HSOIC-8. Pin order copied from KiCad's LMR36510ADDA (same "
+                        "family/package); Draft7: confirmed against the LMR36520 datasheet (1 PGND, 2 VIN, 3 EN, "
+                        "4 PG, 5 FB, 6 VCC, 7 BOOT, 8 SW).")
             elif e[1] == "Datasheet":
                 e[2] = "https://www.ti.com/lit/ds/symlink/lmr36520.pdf"
         elif isinstance(e, list) and e[0] == "symbol":
@@ -194,15 +195,23 @@ def write_project_library():
         lmr.append(e)
     tca = make_ic_symbol(
         "TCA4307", "TCA4307",
-        "Hot-swap I2C buffer with stuck-bus recovery. PINOUT TO VERIFY: assumed LTC4307-compatible "
-        "(1 EN, 2 SCLOUT, 3 SCLIN, 4 GND, 5 READY, 6 SDAIN, 7 SDAOUT, 8 VCC); check the TCA4307 datasheet "
-        "Pin Configuration and Functions table before layout.",
+        "Hot-swap I2C buffer with stuck-bus recovery. Draft7: pinout confirmed against the TCA4307 datasheet "
+        "(DGK: 1 EN, 2 SCLOUT, 3 SCLIN, 4 GND, 5 READY, 6 SDAIN, 7 SDAOUT, 8 VCC).",
         "https://www.ti.com/lit/ds/symlink/tca4307.pdf", "Package_SO:VSSOP-8_3x3mm_P0.65mm",
         [("1", "EN", "input", "L"), ("3", "SCLIN", "bidirectional", "L"), ("6", "SDAIN", "bidirectional", "L"),
          ("2", "SCLOUT", "bidirectional", "R"), ("7", "SDAOUT", "bidirectional", "R"),
          ("5", "READY", "open_collector", "R"), ("8", "VCC", "power_in", "T"), ("4", "GND", "power_in", "B")])
+    dac = make_ic_symbol(
+        "DAC7574", "DAC7574",
+        "Quad 12-bit I2C DAC, power-on reset to zero scale, 2.7-5.5 V, MSOP-10. Pins from TI SLAS375 "
+        "(1 VOUTA, 2 VOUTB, 3 GND, 4 VOUTC, 5 VOUTD, 6 SCL, 7 SDA, 8 VDD, 9 A0, 10 A1).",
+        "https://www.ti.com/lit/ds/symlink/dac7574.pdf", "Package_SO:MSOP-10_3x3mm_P0.5mm",
+        [("7", "SDA", "bidirectional", "L"), ("6", "SCL", "input", "L"), ("9", "A0", "input", "L"),
+         ("10", "A1", "input", "L"), ("1", "VOUTA", "output", "R"), ("2", "VOUTB", "output", "R"),
+         ("4", "VOUTC", "output", "R"), ("5", "VOUTD", "output", "R"), ("8", "VDD", "power_in", "T"),
+         ("3", "GND", "power_in", "B")])
     libtxt = dump([Sym("kicad_symbol_lib"), [Sym("version"), 20251024], [Sym("generator"), "robotboard_build"],
-                   [Sym("generator_version"), "10.0"], lmr, tca]) + "\n"
+                   [Sym("generator_version"), "10.0"], lmr, tca, dac]) + "\n"
     open(os.path.join(OUT, PROJECT + ".kicad_sym"), "w").write(libtxt)
     _libcache.pop(PROJECT, None)
     open(os.path.join(OUT, "sym-lib-table"), "w").write(
@@ -442,13 +451,9 @@ def build_sheet(sm, parts, net_sheets, root_uuid, pwr_count):
     PW, PH = dict((a, (b, c)) for a, b, c in PAPERS)[paper]
     items.append(text(sm["title"], margin_l, 22, 3.0, uid(key, "title"), bold=True))
     for i, n in enumerate(notes):
-        items.append(text(n, margin_l, 29 + 5.5 * i, 2.0, uid(key, "note", i), bold=n.isupper() or "UNCONFIRMED" in n
+        items.append(text(n, margin_l, 29 + 5.5 * i, 2.0, uid(key, "note", i), bold=n.isupper() or "UNCONFIRMED" in n or n.startswith("ASSUMED")
                           or "PRECONDITION" in n or "BENCH ONLY" in n))
     items.append(rect(margin_l - 2, 14, PW - margin_r + 2, max(frame_bottom + 3, head_h + 10), uid(key, "frame")))
-    if key == "p14":  # placeholder: big empty framed block
-        items.append(rect(margin_l + 10, head_h + 5, PW - margin_r - 10, PH - margin_b - 5, uid(key, "ph")))
-        items.append(text("MOTOR POWER STAGE \u2014 placeholder, nothing drawn yet", margin_l + 20, head_h + 20, 4.0,
-                          uid(key, "ph_t"), bold=True))
 
     lib_syms = [flatten(l) for l in lib_ids]
     sch = [Sym("kicad_sch"), [Sym("version"), 20250114], [Sym("generator"), "eeschema"],
@@ -498,7 +503,7 @@ def title_block(sheet_title):
     return [Sym("title_block"), [Sym("title"), TITLE], [Sym("date"), DATE], [Sym("rev"), REV],
             [Sym("company"), "ElectricalTeam"],
             [Sym("comment"), 1, sheet_title],
-            [Sym("comment"), 2, "Pins: Firmware's proposal, pending the Owner. GPIO23 brakes UNCONFIRMED."],
+            [Sym("comment"), 2, "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README)."],
             [Sym("comment"), 3, "Generated by Hardware/V1/Scripts/build_schematic.py from Scripts/design.py"]]
 
 
