@@ -1,33 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 534" font-family="Helvetica, Arial, sans-serif" font-size="13">
-<rect width="1110" height="534" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 554" font-family="Helvetica, Arial, sans-serif" font-size="13">
+<rect width="1110" height="554" fill="#fff"/>
 <text x="20" y="26" font-size="16" font-weight="bold">Bring-up, one step at a time (each step passes before the next)</text>
 <rect x="20" y="45" width="1070" height="52" rx="6" fill="#2c6fbb" fill-opacity="0.10" stroke="#2c6fbb" stroke-width="2"/>
 <circle cx="44" cy="71" r="15" fill="#2c6fbb"/><text x="44" y="76" text-anchor="middle" fill="#fff" font-weight="bold">1</text>
-<text x="70" y="66" font-weight="bold">USB only</text><text x="70" y="85" font-size="12" fill="#444">no 24 V at all</text>
-<text x="390" y="76" font-size="12">checks: ESP32 flashes, screen, logs</text>
+<text x="70" y="66" font-weight="bold">USB only</text><text x="70" y="85" font-size="14" fill="#444">no 24 V at all</text>
+<text x="390" y="76" font-size="14">checks: ESP32 flashes, screen, logs</text>
 <rect x="60" y="107" width="1030" height="52" rx="6" fill="#2c6fbb" fill-opacity="0.10" stroke="#2c6fbb" stroke-width="2"/>
 <circle cx="84" cy="133" r="15" fill="#2c6fbb"/><text x="84" y="138" text-anchor="middle" fill="#fff" font-weight="bold">2</text>
-<text x="110" y="128" font-weight="bold">Main board on the 30 V rail</text><text x="110" y="147" font-size="12" fill="#444">set to 24 V, limit 0.2 A; no contactor</text>
-<text x="430" y="138" font-size="12">checks: regulators, idle current, safety chain, heartbeat</text>
+<text x="110" y="128" font-weight="bold">Main board on the 30 V rail</text><text x="110" y="147" font-size="14" fill="#444">set to 24 V, limit 0.2 A; no contactor</text>
+<text x="430" y="138" font-size="14">checks: regulators, idle current, safety chain, heartbeat</text>
 <rect x="100" y="169" width="990" height="52" rx="6" fill="#1e8449" fill-opacity="0.10" stroke="#1e8449" stroke-width="2"/>
 <circle cx="124" cy="195" r="15" fill="#1e8449"/><text x="124" y="200" text-anchor="middle" fill="#fff" font-weight="bold">3</text>
-<text x="150" y="190" font-weight="bold">Power board, no motor</text><text x="150" y="209" font-size="12" fill="#444">bus from the bench supply, limit 0.3 A</text>
-<text x="470" y="200" font-size="12">checks: drivers wake; gates and dead time on the scope</text>
+<text x="150" y="190" font-weight="bold">Power board, no motor</text><text x="150" y="209" font-size="14" fill="#444">bench supply, 0.3 A; jumper for contactor</text>
+<text x="470" y="200" font-size="14">checks: drivers wake; gates and dead time on the scope</text>
 <rect x="140" y="231" width="950" height="52" rx="6" fill="#1e8449" fill-opacity="0.10" stroke="#1e8449" stroke-width="2"/>
 <circle cx="164" cy="257" r="15" fill="#1e8449"/><text x="164" y="262" text-anchor="middle" fill="#fff" font-weight="bold">4</text>
-<text x="190" y="252" font-weight="bold">Power board + 10 Ω resistor load</text><text x="190" y="271" font-size="12" fill="#444">still the bench supply; never a motor</text>
-<text x="510" y="262" font-size="12">checks: direction, current reading (sign, offset), comparator</text>
+<text x="190" y="252" font-weight="bold">Power board + 10 Ω resistor load</text><text x="190" y="271" font-size="14" fill="#444">still the bench supply; never a motor</text>
+<text x="510" y="262" font-size="14">checks: direction, current reading (sign, offset), comparators</text>
 <rect x="180" y="293" width="910" height="52" rx="6" fill="#c0392b" fill-opacity="0.10" stroke="#c0392b" stroke-width="2"/>
 <circle cx="204" cy="319" r="15" fill="#c0392b"/><text x="204" y="324" text-anchor="middle" fill="#fff" font-weight="bold">5</text>
-<text x="230" y="314" font-weight="bold">Battery, 20 A DC fuse, one motor</text><text x="230" y="333" font-size="12" fill="#444">wheel off the ground, low duty</text>
-<text x="550" y="324" font-size="12">checks: current reading, heat, e-stop, Start, regen</text>
+<text x="230" y="314" font-weight="bold">Battery via breaker, precharge, contactor</text><text x="230" y="333" font-size="14" fill="#444">jumper out; 20 A DC fuse; one motor, wheel up</text>
+<text x="550" y="324" font-size="14">checks: bus on the scope (stop above 40 V), e-stop, Start</text>
 <rect x="220" y="355" width="870" height="52" rx="6" fill="#c0392b" fill-opacity="0.10" stroke="#c0392b" stroke-width="2"/>
 <circle cx="244" cy="381" r="15" fill="#c0392b"/><text x="244" y="386" text-anchor="middle" fill="#fff" font-weight="bold">6</text>
-<text x="270" y="376" font-weight="bold">All four wheels off the ground</text><text x="270" y="395" font-size="12" fill="#444">normal fuses</text>
-<text x="590" y="386" font-size="12">checks: directions, e-stop at speed, 60 A limit on a chocked wheel</text>
+<text x="270" y="376" font-weight="bold">All four wheels off the ground</text><text x="270" y="395" font-size="14" fill="#444">robot strapped to stands</text>
+<text x="590" y="386" font-size="14">checks: directions, e-stop at speed, 60 A on a chocked wheel (2 s max)</text>
 <rect x="260" y="417" width="830" height="52" rx="6" fill="#c0392b" fill-opacity="0.10" stroke="#c0392b" stroke-width="2"/>
 <circle cx="284" cy="443" r="15" fill="#c0392b"/><text x="284" y="448" text-anchor="middle" fill="#fff" font-weight="bold">7</text>
-<text x="310" y="438" font-weight="bold">On the ground</text><text x="310" y="457" font-size="12" fill="#444">slow first</text>
-<text x="630" y="448" font-size="12">checks: the robot drives</text>
-<text x="20" y="520" font-size="12" fill="#444">Steps 1–4 use only your HP supply and scope, with no motor: a turning motor pushes energy back, which a bench supply cannot take. Scope ground clips go only to the board ground.</text>
+<text x="310" y="438" font-weight="bold">On the ground</text><text x="310" y="457" font-size="14" fill="#444">stop by brake or e-stop at first</text>
+<text x="630" y="448" font-size="14">checks: decel ramp raised in steps; 40 A heat run</text>
+<text x="20" y="520" font-size="14" fill="#444">Steps 1–4 use only your HP supply and scope, with no motor: a turning motor pushes energy back,</text>
+<text x="20" y="540" font-size="14" fill="#444">which a bench supply cannot take. Scope ground clips go only to the board ground.</text>
 </svg>

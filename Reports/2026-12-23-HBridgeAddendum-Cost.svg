@@ -1,26 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 330" font-family="Helvetica, Arial, sans-serif" font-size="13">
 <rect width="1110" height="330" fill="#fff"/>
 <text x="20" y="26" font-size="16" font-weight="bold">JLCPCB cost for 5 robots (estimates, US$, parts not included)</text>
-<line x1="330.0" y1="45" x2="330.0" y2="270" stroke="#e5e5e5"/><text x="330.0" y="285" text-anchor="middle" fill="#666" font-size="12">$0</text>
-<line x1="440.0" y1="45" x2="440.0" y2="270" stroke="#e5e5e5"/><text x="440.0" y="285" text-anchor="middle" fill="#666" font-size="12">$200</text>
-<line x1="550.0" y1="45" x2="550.0" y2="270" stroke="#e5e5e5"/><text x="550.0" y="285" text-anchor="middle" fill="#666" font-size="12">$400</text>
-<line x1="660.0" y1="45" x2="660.0" y2="270" stroke="#e5e5e5"/><text x="660.0" y="285" text-anchor="middle" fill="#666" font-size="12">$600</text>
-<line x1="770.0" y1="45" x2="770.0" y2="270" stroke="#e5e5e5"/><text x="770.0" y="285" text-anchor="middle" fill="#666" font-size="12">$800</text>
-<line x1="880.0" y1="45" x2="880.0" y2="270" stroke="#e5e5e5"/><text x="880.0" y="285" text-anchor="middle" fill="#666" font-size="12">$1000</text>
-<line x1="990.0" y1="45" x2="990.0" y2="270" stroke="#e5e5e5"/><text x="990.0" y="285" text-anchor="middle" fill="#666" font-size="12">$1200</text>
+<line x1="330.0" y1="45" x2="330.0" y2="270" stroke="#e5e5e5"/><text x="330.0" y="285" text-anchor="middle" fill="#666" font-size="14">$0</text>
+<line x1="440.0" y1="45" x2="440.0" y2="270" stroke="#e5e5e5"/><text x="440.0" y="285" text-anchor="middle" fill="#666" font-size="14">$200</text>
+<line x1="550.0" y1="45" x2="550.0" y2="270" stroke="#e5e5e5"/><text x="550.0" y="285" text-anchor="middle" fill="#666" font-size="14">$400</text>
+<line x1="660.0" y1="45" x2="660.0" y2="270" stroke="#e5e5e5"/><text x="660.0" y="285" text-anchor="middle" fill="#666" font-size="14">$600</text>
+<line x1="770.0" y1="45" x2="770.0" y2="270" stroke="#e5e5e5"/><text x="770.0" y="285" text-anchor="middle" fill="#666" font-size="14">$800</text>
+<line x1="880.0" y1="45" x2="880.0" y2="270" stroke="#e5e5e5"/><text x="880.0" y="285" text-anchor="middle" fill="#666" font-size="14">$1000</text>
+<line x1="990.0" y1="45" x2="990.0" y2="270" stroke="#e5e5e5"/><text x="990.0" y="285" text-anchor="middle" fill="#666" font-size="14">$1200</text>
 <text x="20" y="62" font-weight="bold">First order</text>
 <text x="20" y="89">Split: main + 2 power boards + cables</text>
 <rect x="577.5" y="72" width="264.0" height="24" rx="4" fill="#1e8449"/>
-<text x="849.5" y="89" font-size="12">$450–930</text>
+<text x="849.5" y="89" font-size="14">$450–930</text>
 <text x="20" y="123">One big board</text>
 <rect x="583.0" y="106" width="242.00000000000003" height="24" rx="4" fill="#2c6fbb"/>
-<text x="833.0" y="123" font-size="12">$460–900</text>
+<text x="833.0" y="123" font-size="14">$460–900</text>
 <text x="20" y="170" font-weight="bold">Power-stage respin</text>
 <text x="20" y="197">Split: power boards only</text>
 <rect x="451.0" y="180" width="104.50000000000001" height="24" rx="4" fill="#1e8449"/>
-<text x="563.5" y="197" font-size="12">$220–410, plus power-board parts</text>
+<text x="563.5" y="197" font-size="14">$220–410, plus power-board parts</text>
 <text x="20" y="231">One big board: everything again</text>
 <rect x="583.0" y="214" width="242.00000000000003" height="24" rx="4" fill="#2c6fbb"/>
-<text x="833.0" y="231" font-size="12">$460–900, plus all parts</text>
-<text x="20" y="312" font-size="12" fill="#444">Parts: about $700–1,750 for 5 sets either way. Shipping and duties not included. Board prices are our estimates; a live quote needs your JLCPCB account.</text>
+<text x="833.0" y="231" font-size="14">$460–900, plus all parts</text>
+<text x="20" y="312" font-size="14" fill="#444">Parts: about $700–1,750 for 5 sets either way. Shipping and duties not included. Board prices are our estimates; a live quote needs your JLCPCB account.</text>
 </svg>
