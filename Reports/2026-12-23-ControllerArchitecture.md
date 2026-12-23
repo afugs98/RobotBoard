@@ -18,7 +18,11 @@
 
 **Your condition, that an M7 crash can't do anything stupid:**
 - **In hardware:** motor commands never pass through the M7. The controller's data goes straight from the ESP32 to the M4. If the M4 stops, or the H7 resets for any reason, the safety chain trips and the wheels brake.
-- **Not in hardware:** one case is left. A runaway M7 could, in principle, scribble on the M4's settings while the M4 keeps its heartbeat going, because nothing in this chip walls the cores apart. Firmware's guards cover it: memory fences, the M4 re-checking itself every tick, and write-protected M4 code. Only two separate chips (E) would close it in hardware. We don't think that's needed, but it's your call.
+- **Not in hardware:**
+  - **A runaway M7 could, in principle, scribble on the M4's settings while the M4 keeps its heartbeat going,** because nothing in this chip walls the cores apart. Firmware's guards cover it: memory fences, the M4 re-checking itself every tick, and write-protected M4 code. Only two separate chips (E) would close it in hardware. We don't think that's needed, but it's your call.
+  - **One loose PWM pin on the module** brakes one side while the other drives. We propose two read-back lines so the M4 catches it.
+
+  Appendix D has every case.
 
 **Questions for you:**
 1. **Which H7 demo board do you have?** The model is printed on it (for example STM32H745I-DISCO).
