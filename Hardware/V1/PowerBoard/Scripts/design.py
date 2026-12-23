@@ -113,7 +113,7 @@ def DZ(s, val, anode, cathode, fp=SMC, **kw):
 
 def TIE(s, a, b, **kw):
     """Net tie: a Kelvin sense connection that stays a separate net."""
-    return part(s, "NT", "Device:NetTie_2", "NetTie", NETTIE, {"1": a, "2": b}, **kw)
+    return part(s, "NT", "Device:NetTie_2", "NetTie", NETTIE, {"1": a, "2": b}, lcsc="n/a (copper)", **kw)
 
 
 def TERMINAL(s, net, role, note):
@@ -141,7 +141,7 @@ TERMINAL(s, "BUS_NEG", "J_BUS-", "BUS- bolt-on terminal: Wurth REDCUBE WP-BUTR M
 DZ(s, "SMDJ33A (TVS, 53.3 V clamp at 56.3 A)", "GND", "VBUS", lcsc=L_TVS, role="TVS_BUS",
    note="Littelfuse SMDJ datasheet (via Farnell) p2: VR 33 V, VBR 36.7 V min, VC 53.3 V at 56.3 A, 3 kW. "
         "Below the FETs' 60 V, ABOVE the DRV8701's 47 V abs max")
-DZ(s, "Lower clamp: SMDJ30A-class or active clamp (DNP, TO DECIDE)", "GND", "VBUS", dnp=True, role="TVS_LOW",
+DZ(s, "Lower clamp: SMDJ30A-class or active clamp (TO DECIDE)", "GND", "VBUS", dnp=True, role="TVS_LOW", lcsc="TO DECIDE",
    note="DNP footprint. SMDJ30A still clamps at 48.4 V at 62 A (Littelfuse p2): not enough on its own")
 for _ in range(4):
     C(s, "4.7uF 100V X7S", "VBUS", "GND", fp=C1210, lcsc=L_C4U7, note="Input ceramics at the terminals")
@@ -270,7 +270,7 @@ def wheel(s, X):
              {"1": n("GL" + leg), "2": n("LSS"), "3": n("SH" + leg)}, lcsc=L_LS, role="Q_LS%s%s" % (leg, sfx),
              note="Low side, 60 V 0.75 mOhm max (Infineon p4). No series gate resistor (addendum D). "
                   "HSOF-8-1 pads: 1 gate, 2 sources, 3 drain tab")
-        C(s, "<=10nF (DNP)", n("GL" + leg), n("LSS"), dnp=True, role="C_GS%s%s" % (leg, sfx),
+        C(s, "<=10nF", n("GL" + leg), n("LSS"), dnp=True, role="C_GS%s%s" % (leg, sfx), lcsc="TO SET (DNP)",
           note="DNP gate-source footprint against false turn-on (addendum D)")
         C(s, "4.7uF 100V X7S", "VBUS", "GND", fp=C1210, lcsc=L_C4U7, note="Half-bridge ceramics, at the FETs")
         C(s, "4.7uF 100V X7S", "VBUS", "GND", fp=C1210, lcsc=L_C4U7)
@@ -296,13 +296,13 @@ wheel("p5", "R")
 # ===================================================================== 6. mechanical and test points
 s = "p6"
 for i in range(4):
-    part(s, "H", "Mechanical:MountingHole", "M3 corner (no copper within 3 mm)", HOLE, {}, role="H_CORNER%d" % (i + 1))
+    part(s, "H", "Mechanical:MountingHole", "M3 corner (no copper within 3 mm)", HOLE, {}, role="H_CORNER%d" % (i + 1), lcsc="n/a (drilled)")
 for i in range(2):
     part(s, "H", "Mechanical:MountingHole", "M3 beside FET row (no copper within 3 mm)", HOLE, {},
-         role="H_FET%d" % (i + 1))
+         role="H_FET%d" % (i + 1), lcsc="n/a (drilled)")
 for net in ("3V3_PB", "GND", "SO_L", "SO_R", "SNSOUT_L", "SNSOUT_R", "VREF_F_L", "VREF_F_R", "SC_TH", "RG_TH",
             "REGEN_I_LOC", "NFAULT_LOC", "SLEEP_IN", "VBUS"):
-    part(s, "TP", "Connector:TestPoint", "TP " + net, TP, {"1": net}, role="TP_" + net)
+    part(s, "TP", "Connector:TestPoint", "TP " + net, TP, {"1": net}, role="TP_" + net, lcsc="n/a (copper)")
 
 # ---------------------------------------------------------------- power flags
 # Nets fed only through passive parts (terminals, resistors) get a PWR_FLAG.
@@ -343,6 +343,9 @@ NOTES = {
         "PINOUT = Hardware/V1/DesignSpec-V1-Draft.md, 'Draft 7 changes', drive-port table, exactly. Pin 22 MDDS_TX = NC. Pin 23 BOARD_PRESENT_N = GND.",
         "Pin numbers are Molex circuit numbers (row 1 = 1-12, row 2 = 13-24). The main board must number its header the same way.",
         "DRV_SLEEP_EN is shared by both drivers: 1k series, 10k pull-down. A loose cable means asleep.",
+        "Pins: 1 PWM_L | 2 GND | 3 PWM_R | 4 GND | 5 DIR_L | 6 DIR_R | 7 DRV_SLEEP_EN | 8 GND | 9 VREF_L | 10 VREF_R | 11 GND | 12 ISENSE_L",
+        "      13 ISENSE_R | 14 GND | 15 TEMP | 16 REGEN_I | 17 GND | 18 NFAULT_N | 19 SHORT_N | 20 REGEN_N | 21 GND | 22 MDDS_TX (NC) | 23 BOARD_PRESENT_N (=GND) | 24 GND",
+        "Inputs (PWM, DIR, VREF): series R + pull-down on the wheel sheets. Outputs: NFAULT_N (sheet 2), SHORT_N (sheets 4-5), REGEN_N and REGEN_I (sheet 1), TEMP (sheet 2), ISENSE (sheets 4-5).",
     ],
     "p4": [
         "ASSUMED A2: CSD18540Q5B high side (0 ohm gate footprint), IPT007N06N low side (DNP gate-source C, no gate R).",
