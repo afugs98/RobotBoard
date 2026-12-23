@@ -9,7 +9,7 @@
 - **It needs a heatsink.** Our parts lose about 6–10 W per wheel in a long spin (estimate), and about twice that at the current limit. That's more than a bare circuit board can shed. The Jazzy's own controller uses its aluminum case as the heatsink, so we'd mount the power boards on an aluminum plate or the frame.
 - **Safety gains a layer.** Any trip now also stops every driver driving, in well under a millisecond, before the contactor opens (an electrical brake then sleep, or straight to sleep; §4). On our drivers the loose-signal-wire gap goes away; in MDDS30 fallback mode it stays as before. The contactor, the precharge and the e-stop plug stay. A welded contactor is still a real fault (§4).
 - **The honest cost:** more design time, more risk and more money than the stepping stone. It isn't cheaper than buying MDDS30s; it buys control, current sensing and the safety tie-in. The main board can drive the robot with today's MDDS30s while the power boards are being proven (§8).
-- **Firmware:** motor commands become PWM and direction (MCPWM). Most of the interface is agreed with Firmware's lead; two points are still with them (§7). Your yes to 5a and 5b applies to these redone versions once we've finished agreeing them.
+- **Firmware:** motor commands become PWM and direction (MCPWM). The interface is agreed with Firmware's lead (§7). Your yes to 5a and 5b applies to these redone versions once we've finished agreeing them.
 
 ## 1. What we're sizing for (per motor)
 
@@ -81,18 +81,20 @@ If either is tight, we'd use a smaller FET or drop the PWM to about 16 kHz.
   - Firmware's "drive enable".
 
   The e-stop's own sense contact also goes straight to the enable, as a second path that doesn't depend on the latch relay.
-- **What a trip does:** e-stop, stop loop open, watchdog, charger lockout or latch relay drop stops all four drivers driving in well under a millisecond, long before the contactor opens. Either it forces an electrical brake and the drivers sleep about 1 s later (our proposal, below, pending Firmware), or the drivers go straight to sleep (the datasheet gives 100 µs to enter sleep).
+- **What a trip does:** e-stop, stop loop open, watchdog, charger lockout or latch relay drop stops all four drivers driving in well under a millisecond, long before the contactor opens. Our joint recommendation with Firmware is that it forces an electrical brake and the drivers sleep up to about 1 s later (below). If you prefer plain coast, the drivers go straight to sleep (the datasheet gives 100 µs to enter sleep).
 - **With a welded contactor,** an e-stop press still switches every FET off, so the motors stop being driven. But the power stays on, and stopping the wheels now depends on the electronics working. A failed logic part, a driver chip failed on, or two shorted FETs on opposite corners of a bridge could still let a wheel run, and the fuse wouldn't catch it, because a running motor draws normal current. The faults can share a cause, too: a big fault current is one way a contactor welds. **Only a mechanical break covers that:** a second contactor or a motor-line e-stop (one-pager options B and C).
 - **The loose-signal-wire gap closes on our drivers.** On one board there's no driver wire. On power boards, a missing cable leaves the drivers asleep. In MDDS30 fallback mode the gap is as before.
 - **Faults:** each DRV8701 reports overcurrent, undervoltage and overheating, plus an "at the limit" signal, to Firmware.
-- **Brake or coast on a trip** (proposed to Firmware; their answer is pending):
+- **Brake or coast on a trip** (our joint recommendation with Firmware's lead, for your yes):
   - Firmware's zero command brakes electrically: both low-side FETs on.
   - For a trip, we propose **brake, then coast**, in hardware:
     - Each side's PWM passes through an AND gate with the chain, and the e-stop's sense path feeds the same gate. Any trip, an e-stop press included, forces an electrical brake at once.
-    - Every input to the drivers' sleep pins (the chain, "contactor closed" and the e-stop sense) goes through a hold of about 1 s on its way down, so the drivers stay awake to brake. Then they sleep and the wheels coast.
+    - Every input to the drivers' sleep pins (the chain, "contactor closed" and the e-stop sense) goes through a hold on its way down only, so the drivers stay awake to brake. Then they sleep and the wheels coast. The hold aims for about 1 s, and is at least 0.5 s. On the way up there's no added delay: firmware waits about 5 ms after motor power returns.
+    - The bus capacitors power the drivers during the hold. Draft6's bus drain switches on at the trip and would sag the bus to the drivers' 5.8 V cut-out in about a second, so in Draft7 the drain waits out the same hold. If the bus sags early anyway, the drivers simply let go and the wheels coast.
     - While the brakes aren't wired, that's the only thing that actively slows the robot on an e-stop at speed.
     - If the brake part fails, the robot coasts, no worse than plain coast. If the AND gate failed stuck on, the drive would carry on for up to that 1 s, on whatever charge is left in the bus capacitors once the contactor opens.
-  - If Firmware or you prefer plain coast, the hold goes and the drivers sleep at once.
+  - If you prefer plain coast, the hold goes and the drivers sleep at once.
+  - **Pushing the robot** after a trip, with the contactor open and the breaker closed: the motors charge the bus through the FETs, and the contactor's regen diode passes anything above the pack voltage back into the pack. So the bus can't rise much above the pack, even rolling downhill. With the breaker open, only the bus drain and the TVS hold it down. So the old rule stays: don't push the robot with the breaker open.
   - Braking current skips the shunt, so the current limit doesn't see it. From top speed it starts near 80 A per wheel and falls as the robot slows. How long it lasts depends on the robot's weight and speed. On grass, a hard brake on all four wheels will likely skid, and it jolts the gearboxes and a full tank. (Estimates; the FETs' rating to confirm.)
   - The same goes for Firmware's B stop. Whether B stops at once or ramps over about 0.3 s is your call (question N5).
 
@@ -123,11 +125,11 @@ If either is tight, we'd use a smaller FET or drop the PWM to about 16 kHz.
   - "On-board": only our drivers can wake.
   - "MDDS30": the jumper itself holds our drivers asleep, and only the MDDS30 outputs work.
   - No jumper: both are dead in hardware.
-  - Firmware reads the jumper twice: on a native pin (GPIO14, through a series resistor, since that pin may toggle at boot) and on the I/O expander. If the two disagree, or the jumper moves while powered, firmware stops the heartbeat so the contactor drops. It then refuses to arm until a reboot.
+  - Firmware reads the jumper twice: on a native pin (GPIO14, through 47 kΩ and a small filter capacitor, since that pin may toggle at boot) and on the I/O expander. If the two disagree, or the jumper moves while powered, firmware stops the heartbeat so the contactor drops. It then refuses to arm until a reboot.
   - It drives our bridges only after both copies read "on-board" and its PWM runs at 0 %.
 - **Why not zero-ohm links:** changing them needs a soldering iron.
 - **Why not firmware alone:** running in the wrong mode is dangerous either way. Serial's idle-high looks like full speed to our bridges, and PWM looks like random commands to an MDDS30. The jumper makes the hardware refuse the wrong one.
-- **Pin pulls** (proposed to Firmware; their answer is pending): pins 25 and 33 get a pull-down, so a floating pin is 0 % on our bridges. The MDDS30 path goes through an inverting buffer, so a resting pin still looks like serial idle to an MDDS30, and firmware sends inverted serial.
+- **Pin pulls** (agreed with Firmware): pins 25 and 33 get a 4.7 kΩ pull-down, strong enough to beat the ESP32's own internal pull-up, so a floating pin is 0 % on our bridges. The MDDS30 path goes through an inverting buffer, so a resting pin still looks like serial idle to an MDDS30, and firmware sends inverted serial. Firmware sets the invert from the board-ID strap, so the same firmware still runs today's robot. A side benefit: serial reaching our bridges by mistake now idles at 0 %, not full speed.
 - **Switching over** also means moving the motor wires and the contactor's output from our power stage to the MDDS30s: a few bolts on the frame. The MDDS30s' motor power comes from after the contactor, as today.
 
 ## 6. Re-arming from the controller (your answer to question 3)
@@ -183,7 +185,7 @@ Agreed with Firmware's lead; the sequence and lists are theirs, for you to confi
   - Firmware can spot a charger that has stopped supplying from the pack voltage (their call what to do).
 - **Unchanged:** "motor power lost" handled like B; the latch; the heartbeat; the weld rules.
 
-**Still with Firmware's lead:** the pin pulls with an inverting MDDS30 buffer (§5), and brake-then-coast on a trip (§4).
+Also agreed: the pin pulls with an inverting MDDS30 buffer (§5), and brake-then-coast on a trip (§4) as our joint recommendation.
 
 ## 8. Risk, cost, board size and schedule, honestly
 
@@ -223,7 +225,7 @@ This is our first Claude-made PCB, and the power stage is where first boards usu
 | 2. E-stop | **Deferred** to a later talk; the one-pager is ready. It changes our earlier joint pick with Firmware (see the one-pager). |
 | 3. Reset | Answered: the controller sequence plus the button (§6) |
 | 4. Brakes | Answered: keep the feed, add per-brake sensing; you'll test first |
-| 5a. Pin plan, 5b. RMT | Yes from you, once redone. The redone plan is mostly agreed with Firmware (§7); two points are pending. RMT now serves MDDS30 mode only. |
+| 5a. Pin plan, 5b. RMT | Yes from you, once redone. The redone plan is now agreed with Firmware (§7). RMT now serves MDDS30 mode only. |
 | 6. Pump | Answered: the board's existing electronic switch (not a relay) feeds your 24-to-12 V converter, about 4.6 A at 100 W, within its 10 A fuse. We'll size it for the converter's switch-on surge. |
 | 7a, 7d. Charger pin | Answered: the third pin comes in on a 2-way screw terminal from your terminal strip. The board reads it both as a wake input and as a voltage, so the bench can show what it does. The hardware lockout gets a link, fitted with the lockout active, so it can be bypassed if the pin isn't an inhibit. The backup voltage check stays. Drive-away with the cable attached stays possible if that pin isn't an inhibit; noted, not designed around. |
 | 7b, 7c. Awake while charging | Answered: fully awake at the normal 2 s rhythm, for a day or two at a time (§7) |
@@ -264,5 +266,5 @@ This is our first Claude-made PCB, and the power stage is where first boards usu
 - **From search snippets only (unverified):** the Jazzy controller's MOSFETs; the DRV8701's off-time and overcurrent figures and its LCSC stock; several shunt and TVS figures. The notes mark each one.
 - **Estimates:** every motor current, all losses and temperatures, the braking current, costs, board sizes and the schedule.
 - **Needs the datasheets (N3):** the current-limit formula; the FET's thermal resistance, hot resistance and gate-charge split; the gate-drive timing and dead time; the FETs' rating for braking current.
-- **With Firmware's lead:** the two pending points in §7, and their view on the e-stop change.
+- **Firmware's view** on the e-stop change is quoted in the one-pager.
 - A separate checker read this report before it reached you; its findings are fixed.
