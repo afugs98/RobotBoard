@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "PowerBoardV1") (type "KiCad") (uri "${KIPRJMOD}/PowerBoardV1.pretty") (options "") (descr "Robot power board V1 project footprints"))
+)

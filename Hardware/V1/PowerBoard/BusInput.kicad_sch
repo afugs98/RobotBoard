@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot power board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft2")
+		(rev "Draft3")
 		(company "ElectricalTeam")
 		(comment 1 "1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag")
 		(comment 2 "ASSUMED A1-A3, A5 (N1, H1, H2 unanswered). Port = Draft 7 table, pin 24 REF_SENSE.")
@@ -6639,7 +6639,7 @@
 		)
 		(uuid "4babd3e0-9385-529d-b187-59d0a732ba1f")
 	)
-	(text "REGEN_I: mid-scale (VS/2) = 0 A, 6.67 mV/A, regen reads below mid. REGEN_N: regen above ~146 A board total, TO SET."
+	(text "REGEN_I: mid-scale (VS/2) = 0 A, 6.67 mV/A, regen below mid. REGEN_N above ~146 A board total: ~20 % over Firmware's 2 x 60 A decel limit (confirmed per wheel). Bench checks the margin."
 		(exclude_from_sim no)
 		(at 16 56.5 0)
 		(effects

@@ -1,4 +1,4 @@
-"""Power board V1 Draft2: losses, thresholds, VREF range, gate timing, charge pump, rails.
+"""Power board V1 Draft3: losses, thresholds, VREF range, gate timing, charge pump, rails.
 
 Run: python3 Hardware/V1/PowerBoard/Scripts/design_calcs.py
 Every input is tagged with its source: a datasheet page (files in Jobs/2026-12-RobotBoard/Datasheets/) or
@@ -8,6 +8,7 @@ Loss method: the same as Research/PowerStageDatasheetChecks-2026-12-23.md sectio
 re-run with the CSD18540Q5B datasheet's own Qgs and Qg(th) (that note had to assume Qgs2 ~ 5 nC).
 Draft2 (after the checker review): VM 2.2 ohm + 3 x 4.7 uF, SMDJ30A, hybrid ripple from Panasonic's datasheet, 10k
 analog outputs and REF_SENSE, protection layers (section 8), addendum comparison corrected.
+Draft3 (lead decisions): bulk = 8 x EEHZS1H221V vibration-proof per wheel; regen threshold basis confirmed.
 """
 
 # ------------------------------------------------------------------ operating point (ASSUMED A5, report sect. 1)
@@ -173,9 +174,9 @@ def main():
       % (rg[1], i_rg))
     spread = (RTOL * 2 * rg[1] + CMP_VOS) / k
     p("   Spread from 1 %% resistors and 8 mV offset: about +-%.0f A; shunt 1 %%: +-%.0f A" % (spread, i_rg * 0.01))
-    p("   vs the firmware deceleration limit (~60 A per wheel, addendum D): 2 wheels x 60 A = 120 A total; "
-      "flag at %.0f A is %.0f %% above it. If the 60 A is per board, lower it (R_RG_TOP 39k -> 22k gives %.0f A)."
-      % (i_rg, (i_rg / 120 - 1) * 100, (mid - V3[1] * 10 / 32) / k))
+    p("   vs the firmware deceleration limit: ~60 A PER WHEEL (Firmware confirmed via the lead, 2026-12-23), so 120 A")
+    p("   per board; the flag at %.0f A is %.0f %% above it. The bench checks the margin once REGEN_I is calibrated."
+      % (i_rg, (i_rg / 120 - 1) * 100))
     for I in (80, 160):
         p("   Bus shunt at %3d A: %.2f W total, %.2f W each (rated 5 W)" % (I, I * I * R_BUS, I * I * R_BUS / 3))
     p("   Kelvin taps averaged (D2): three 10 ohm per input = 3.3 ohm; INA240 bias %.0f uA -> %.2f mV common to both"
@@ -231,20 +232,32 @@ def main():
     p("   TPS7A4001: 100 V input (SBVS162B p1), VOUT = 1.173 x 2.8 = %.3f V" % (1.173 * 2.8))
     ripple = I_CONT * (DUTY * (1 - DUTY)) ** 0.5
     zu = 5.2 * 0.85; zs = 3.7 * 0.85
+    n_zs = 8
     p("   Bulk ripple per wheel ~I x sqrt(D(1-D)) = %.0f A rms at 40 A, %.0f A rms at 60 A (fundamental at 20 kHz)."
       % (ripple, I_LIM * 0.5))
-    p("   EEH-ZU1H221P: 5.2 A rms at 100 kHz / 125 C (3.6 A at 135 C), x 0.85 at 20-30 kHz (Panasonic ZU p2)")
-    p("   = %.2f A each; 6 per wheel = %.1f A (x%.2f margin at 40 A; %.0f %% over at 60 A, seconds only)."
-      % (zu, 6 * zu, 6 * zu / ripple, (I_LIM * 0.5 / (6 * zu) - 1) * 100))
-    p("   LCSC's '780 mA @ 100 Hz' is the same rating x 0.15 (the 100 Hz factor, p2). EEHZS1H221V (alternate):")
-    p("   3.7 A x 0.85 = %.2f A each (Panasonic ZS p2): 6 = %.1f A, short of 20 A; 8 = %.1f A. Two DNP footprints per"
-      % (zs, 6 * zs, 8 * zs))
-    p("   wheel (D2) allow 8. Ceramics take almost none of it at 20 kHz (2 x 4.7 uF = %.1f ohm vs 10 mOhm ESR)."
-      % (1 / (2 * 3.1416 * F_PWM * 9.4e-6)))
-    p("   ZU surge voltage = rated x 1.25 = 62.5 V at 15-35 C (Panasonic ZU p1); rated 50 V.")
-    c_board = 12 * 220e-6
-    p("   Bulk per board %.2f mF (+20 %% tol.), two boards %.2f mF: matches the main spec's 5.3 mF precharge figure"
+    p("   D3 LEAD CHANGE (vibration): EEHZS1H221V, vibration-proof (test: 30 G vs 9.1 G standard, ZU p4;")
+    p("   the ZS sheet does not repeat the table; its supportive terminals are drawn on ZS p1).")
+    p("   3.7 A rms at 100 kHz / 125 C (2.6 A at 135 C), x 0.85 at 20-30 kHz (Panasonic ZS p2) = %.2f A each;"
+      % zs)
+    p("   %d per wheel = %.1f A: x%.2f margin at 40 A; %.0f %% over at 60 A (seconds only). ESR 13 mOhm each (p2)."
+      % (n_zs, n_zs * zs, n_zs * zs / ripple, (I_LIM * 0.5 / (n_zs * zs) - 1) * 100))
+    p("   Noted alternative EEH-ZU1H221P (standard, not vibration-proof): 5.2 x 0.85 = %.2f A each (ZU p2); 6 would do"
+      % zu)
+    p("   (%.1f A). Ceramics take almost none of the ripple at 20 kHz (2 x 4.7 uF = %.1f ohm vs 10-13 mOhm ESR)."
+      % (6 * zu, 1 / (2 * 3.1416 * F_PWM * 9.4e-6)))
+    p("   Stock for 10 boards: %d needed against 1,250 (C454279, 2026-12-23)." % (2 * n_zs * 10))
+    p("   Board area (EST): the G16 vibration-proof part is 10.3 mm square at the base, 11 mm across the terminals and")
+    p("   16.8 mm tall (ZS p1). At ~12 x 12 mm each with spacing, 16 per board take ~%.0f cm2, ~%.0f %% of a 100 x 100 mm"
+      % (16 * 1.44, 16 * 1.44))
+    p("   board (Draft2: 12, ~17 %), all on top (the heatsink is underneath).")
+    p("   ZS (and ZU) surge voltage = rated x 1.25 = 62.5 V at 15-35 C (Panasonic ZS p1, ZU p1); rated 50 V.")
+    c_board = 16 * 220e-6
+    p("   Bulk per board %.2f mF (+20 %% tol.), two boards %.2f mF. THE MAIN SPEC'S PRECHARGE IS SIZED FOR 5.3 mF:"
       % (c_board * 1e3, 2 * c_board * 1e3))
+    p("   x%.2f, so the precharge time constant grows by that much and its resistor takes %.1f J instead of %.1f J"
+      % (2 * c_board / 5.28e-3, 0.5 * 2 * c_board * 29.4 ** 2, 0.5 * 5.28e-3 * 29.4 ** 2))
+    p("   per charge to 29.4 V (1/2 C V^2; +20 %% tolerance: %.1f J). Main-board builder to re-check." %
+      (0.5 * 2 * c_board * 1.2 * 29.4 ** 2))
     vbr_max, vc, ipp = 36.8, 48.4, 62.0       # JKSEMI SMDJ30A, p2
     i47 = (47 - vbr_max) / ((vc - vbr_max) / ipp)
     p("   TVS (D2) JKSEMI SMDJ30A: VR 30 V > 29.4 V full charge (IR 2 uA at 30 V), VBR 33.3-36.8 V, VC 48.4 V max")

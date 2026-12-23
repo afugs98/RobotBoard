@@ -43,7 +43,7 @@
    - **High side:** two CSD18540Q5B (ASSUMED A2), with a 0 Ω footprint in series with each high-side gate.
    - **Low side:** two IPT007N06N, each with a DNP gate-to-source capacitor footprint (10 nF or less), and no series gate resistor.
 5. **Current sense:** a 1 mΩ shunt (Bourns CSS2H-2512R-1L00, 5 W) in each bridge's low-side return, into the driver's amplifier (20 V/V).
-   - **SO output:** to the port as ISENSE through a series resistor (about 1 kΩ), to the short comparator, and to the VREF network.
+   - **SO output:** to the port as ISENSE through a series resistor (about 1 kΩ), and to the short comparator only. VREF comes from the port (corrected 2026-12-23; the Draft1 builder caught it).
    - **VREF:** from the port, through an RC filter (about 10 kΩ / 1 µF) at the driver. Note: "the main board's DAC starts at 0 V; PWM 0 and sleep hold the motors at power-up".
 6. **Short comparator:** one fast comparator per wheel.
    - It watches SO against a fixed threshold: about 100 A equivalent, or 2.0 V at 1 mΩ × 20 V/V. Mark it TO SET; it must sit well above the 60 A limit.

@@ -1,4 +1,4 @@
-"""Robot power board V1 -- DRAFT design data (Draft2, after the checker review of Draft1) (source of truth for the schematic).
+"""Robot power board V1 -- DRAFT design data (Draft3: lead decisions on Draft2) (source of truth for the schematic).
 
 Two identical boards are fitted (front and rear). Each drives one axle's two brushed 24 V wheel
 motors (L and R) through two H-bridges (DRV8701E + 4 FETs each).
@@ -20,6 +20,7 @@ R2512 = "Resistor_SMD:R_2512_6332Metric"
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"
 C1210 = "Capacitor_SMD:C_1210_3225Metric"
+CP_HYB_VP = "PowerBoardV1:CP_Panasonic_G16_VibrationProof"  # D3 LEAD CHANGE (vibration): own land, supportive pads TO DRAW
 CP_HYB = "Capacitor_SMD:CP_Elec_10x14.3"   # pads cover the ZU G16 terminals (I 3.2, W 1.2, P 4.6 mm, ZU p1); body 16.8 mm tall
 SOT23_5 = "Package_TO_SOT_SMD:SOT-23-5"
 SMC = "Diode_SMD:D_SMC"
@@ -55,7 +56,8 @@ L_C1N = "C1588"        # 1 nF 50 V X7R 0603
 L_C100P = "C14858"     # 100 pF C0G 0603
 L_C10N = "C1589"       # 10 nF 50 V X7R 0603
 L_C4U7 = "C694475"     # 4.7 uF 100 V X7S 1210 (alt C329955)
-L_HYB = "C6843593"     # EEH-ZU1H221P (alt EEHZS1H221V C454279: lower ripple RATING, 8 per wheel needed; README)
+L_HYB = "C454279"      # D3 LEAD CHANGE (vibration): EEHZS1H221V, vibration-proof ZS, 8 per wheel
+L_HYB_ZU = "C6843593"  # noted alternative: EEH-ZU1H221P (standard, not vibration-proof; 6 per wheel would do)
 L_SHUNT = "C4175647"   # CSS2H-2512R-1L00F
 L_DRV = "C90964"
 L_HS = "C86513"
@@ -243,6 +245,10 @@ R(s, "10k", "SLEEP_IN", "GND", lcsc=L_R10K, role="R_SLEEP_PD",
 
 
 # ===================================================================== 4-5. wheels
+HYB_VAL = "220uF 50V hybrid vib-proof (EEHZS1H221V)"
+HYB_NOTE = ("LEAD CHANGE (vibration), D3: 8 per wheel, Panasonic ZS vibration-proof (30 G test vs 9.1 G, ZU p4). 3.7 A rms at 100 kHz / "
+            "125 C x 0.85 at 20 kHz = 3.15 A each (ZS p2); 8 = 25.2 A against ~20 A rms at 40 A. "
+            "Land PLACEHOLDER: supportive-terminal pads TO DRAW")
 def wheel(s, X):
     sfx = "_" + X
     n = lambda base: base + sfx  # noqa: E731
@@ -311,9 +317,7 @@ def wheel(s, X):
     TIE(s, "GND", n("SNK"), role="NT_SN" + sfx, note="Kelvin tap at the shunt pad (then 0 ohm to SN, D2)")
     C(s, "1nF", n("SP"), n("SN"), lcsc=L_C1N, note="1 nF across SP-SN, as TIDA-00620 C14 (TIDUAW3 p12)")
     for _ in range(6):
-        CP(s, "220uF 50V hybrid (EEH-ZU1H221P)", "VBUS", "GND", lcsc=L_HYB,
-           note="Bulk, 6 per wheel: 4.42 A rms each at 20 kHz / 125 C (5.2 A x 0.85, Panasonic ZU p2) = 26.5 A "
-                "against ~20 A rms at 40 A")
+        CP(s, HYB_VAL, "VBUS", "GND", fp=CP_HYB_VP, lcsc=L_HYB, note=HYB_NOTE)
     part(s, "J", "Connector_Generic:Conn_01x01", "J_M+" + sfx, TERM, {"1": n("SH1")}, role="J_MP" + sfx,
          lcsc="not found at LCSC (Wurth 7460305)",
          note="Motor + terminal, REDCUBE M5. Red mark (colored, not keyed). A WHEEL WIRED BACKWARDS MAKES A SIDE FIGHT")
@@ -325,10 +329,8 @@ def wheel(s, X):
     R(s, "0R", n("SPK"), n("SP"), lcsc=L_R0, role="R_SP" + sfx,
       note="D2 (checker nit 6): 0 ohm footprint in SP, so a small RC can be fitted if the bench shows spikes (SP +-1 V, p5)")
     R(s, "0R", n("SNK"), n("SN"), lcsc=L_R0, role="R_SN" + sfx, note="D2: 0 ohm footprint in SN (as R_SP)")
-    for _ in range(2):
-        CP(s, "220uF 50V hybrid (EEH-ZU1H221P)", "VBUS", "GND", lcsc=L_HYB, dnp=True,
-           note="D2 (checker S5): DNP footprints. Fit them if the ZS alternate is used (3.15 A each: 8 needed) "
-                "or if the bench shows the bulk running hot")
+    for _ in range(2):   # D2 DNP footprints, fitted in D3 (LEAD CHANGE, vibration): 8 per wheel
+        CP(s, HYB_VAL, "VBUS", "GND", fp=CP_HYB_VP, lcsc=L_HYB, note=HYB_NOTE)
 
 
 wheel("p4", "L")
@@ -357,7 +359,7 @@ PWR_FLAGS = {
 # ---------------------------------------------------------------- sheet notes
 NOTES = {
     "root": [
-        "ROBOT POWER BOARD V1 -- DRAFT, NOT FOR FAB. Draft2, 2026-12-23 (after the checker review of Draft1). Generated from Hardware/V1/PowerBoard/Scripts/design.py.",
+        "ROBOT POWER BOARD V1 -- DRAFT, NOT FOR FAB. Draft3, 2026-12-23 (lead decisions on Draft2). Generated from Hardware/V1/PowerBoard/Scripts/design.py.",
         "TWO IDENTICAL BOARDS (FRONT, REAR). EACH DRIVES ONE AXLE'S LEFT AND RIGHT WHEELS. LOCKING CABLE TO THE MAIN BOARD.",
         "ASSUMED A1: split (main board + two power boards). ASSUMED A2: CSD18540Q5B high side, IPT007N06N low side.",
         "ASSUMED A3: bought finned heatsink ~100x100x25 mm under each board. ASSUMED A5: 40 A continuous, 60 A limit per wheel.",
@@ -372,7 +374,7 @@ NOTES = {
         "TVS_BUS SMDJ30A (JKSEMI): VR 30 V > 29.4 V; clamps at 48.4 V max at 62 A: below the hybrids' 50 V and the FETs' 60 V, ABOVE the DRV8701's 47 V.",
         "BUS+ IS M6, BUS- IS M5 (placeholders): a reversed bus lead can't be bolted on. JLCPCB FITTING TO CONFIRM.",
         "BUILDER CHANGE: bus shunt = 3 x 1 mOhm in parallel (0.333 mOhm), in BUS-. Kelvin taps averaged: 10 ohm from every pad (D2).",
-        "REGEN_I: mid-scale (VS/2) = 0 A, 6.67 mV/A, regen reads below mid. REGEN_N: regen above ~146 A board total, TO SET.",
+        "REGEN_I: mid-scale (VS/2) = 0 A, 6.67 mV/A, regen below mid. REGEN_N above ~146 A board total: ~20 % over Firmware's 2 x 60 A decel limit (confirmed per wheel). Bench checks the margin.",
         "REF_SENSE (port pin 24) = a copy of the INA240's VS/2 reference: the main board reads REGEN_I - REF_SENSE.",
         "A pump-up detect for rolling downhill; firmware's response is to brake.",
     ],
@@ -399,12 +401,14 @@ NOTES = {
         "BRIDGE: VBUS - Q401 (HS1) - SH1_L = M+ - Q402 (LS1) - LSS_L;  VBUS - Q403 (HS2) - SH2_L = M- - Q404 (LS2) - LSS_L;  LSS_L - R415 (1 mOhm) - GND.",
         "A WHEEL WIRED BACKWARDS MAKES A SIDE FIGHT. M+ red, M- black (colored marks; M5 terminals can't be keyed).",
         "BUILDER CHANGE: SO is not wired to VREF (it would make the limit track the current). SO goes to ISENSE (10k) and the short comparator.",
+        "LEAD CHANGE (vibration): bulk = 8 x EEHZS1H221V vibration-proof hybrids per wheel (own land; supportive pads TO DRAW).",
     ],
     "p5": [
         "Same circuit as the left wheel. ASSUMED A2 and A5 as on sheet 4.",
         "PWM 0 AND SLEEP HOLD THE MOTORS (THE DAC STARTS AT 0 V). VREF = 0 V IS NOT AN OFF SWITCH: 2 us blanking still drives ~7 % of each cycle.",
         "BRIDGE: VBUS - Q501 (HS1) - SH1_R = M+ - Q502 (LS1) - LSS_R;  VBUS - Q503 (HS2) - SH2_R = M- - Q504 (LS2) - LSS_R;  LSS_R - R515 (1 mOhm) - GND.",
         "A WHEEL WIRED BACKWARDS MAKES A SIDE FIGHT. M+ red, M- black (colored marks).",
+        "LEAD CHANGE (vibration): bulk = 8 x EEHZS1H221V vibration-proof hybrids per wheel, as sheet 4.",
     ],
     "p6": [
         "ASSUMED A3: board about 100 x 100 mm to match the heatsink. 4 x M3 corners + 2 x M3 beside the FET row, no copper within 3 mm.",

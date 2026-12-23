@@ -1,13 +1,28 @@
-# Robot power board V1, Draft2 (DRAFT, not for fab)
+# Robot power board V1, Draft3 (DRAFT, not for fab)
 
 *Board builder, ElectricalTeam, 2026-12-23. Schematic only; no layout yet.*
-- *Built from:* `DesignSpec-PowerBoard-Draft.md` (6dad423), the drive-port table in `../DesignSpec-V1-Draft.md` ("Draft 7 changes", with pin 24 changed to REF_SENSE; see below), and the checker's review of Draft1 (`Jobs/2026-12-RobotBoard/Reviews/2026-12-23-PowerBoard-Draft1-CheckerReview.md`, verdict "pass after fixes").
+- *Built from:* `DesignSpec-PowerBoard-Draft.md` (6dad423), the drive-port table in `../DesignSpec-V1-Draft.md` ("Draft 7 changes", with pin 24 changed to REF_SENSE; see below), the checker's review of Draft1 (`Jobs/2026-12-RobotBoard/Reviews/2026-12-23-PowerBoard-Draft1-CheckerReview.md`, verdict "pass after fixes"), and the lead's decisions on Draft2.
 - *What it is:* two identical boards are fitted, front and rear; each drives one axle's left and right wheels.
 
 **Where it stands:**
-- **Fixes:** every checker item is fixed or answered (B1–B2, S1–S8, all 12 nits). So is the lead's REF_SENSE change (agreed with Firmware).
-- **Checks:** ERC is clean (0 errors, 0 warnings). The netlist check passes (0 problems), including two new checks.
+- **Draft3:** the lead's five decisions on Draft2 are in (next section).
+- **Draft2:** every checker item is fixed or answered (B1–B2, S1–S8, all 12 nits), and so is the lead's REF_SENSE change (agreed with Firmware).
+- **Checks:** ERC is clean (0 errors, 0 warnings). The netlist check passes (0 problems).
 - Nothing was installed, ordered or signed up for.
+
+## Draft3 vs Draft2
+
+| Item | Draft2 | Draft3 | Notes |
+|---|---|---|---|
+| **LEAD CHANGE (vibration):** bulk hybrids | 6 × EEH-ZU1H221P per wheel (standard), plus 2 DNP footprints | **8 × EEHZS1H221V per wheel, all fitted** (C454279): Panasonic ZS, vibration-proof. Refs C420–C425 and C427/C428 (C520–C525, C527/C528) | <ul><li>**Why:** this is a mower. Panasonic's vibration test is 30 G for the vibration-proof parts against 9.1 G for standard ones (ZU p4).</li><li>**Ripple:** 3.7 A at 100 kHz / 125 °C × 0.85 at 20 kHz = 3.15 A each (ZS p2). 8 give **25.2 A against about 20 A RMS at 40 A (×1.26)**; 19 % over at 60 A, for seconds.</li><li>**Stock:** 160 for 10 boards, against 1,250 on 2026-12-23.</li><li>**Kept as the noted alternative:** the ZU (EEH-ZU1H221P, standard, 185 in stock; 6 per wheel would do).</li></ul> |
+| Hybrid land | KiCad CP_Elec_10x14.3 | **Its own land:** project footprint `PowerBoardV1:CP_Panasonic_G16_VibrationProof` (`PowerBoardV1.pretty`, written by build_schematic.py, with an `fp-lib-table`) | <ul><li>**Main pads:** copied from CP_Elec_10x14.3; they cover the G16 terminals (I 3.2, W 1.2, P 4.6 mm, ZS p1).</li><li>**Not drawn: the supportive-terminal pads.** ZS p1 gives only their sizes (R 0.70, S 6.9, T 1.3 mm), not a land drawing. They're **TO DRAW before layout**, from Panasonic's mounting spec or land drawing (not in our set).</li></ul> |
+| Bulk capacitance | 12 × 220 µF = 2.64 mF per board; 5.28 mF for two | **16 × 220 µF = 3.52 mF per board; 7.04 mF for two** | **For the main-board builder:** the main spec's precharge is sized for 5.3 mF. This is ×1.33: a longer precharge time, and 3.0 J per charge in its resistor instead of 2.3 J (3.7 J at +20 % tolerance; calcs §7). It needs re-checking. |
+| Board area | 12 hybrids, about 17 % of 100 × 100 mm | 16 hybrids at about 12 × 12 mm each, **about 23 % of the board**, all on top (the heatsink is underneath), 16.8 mm tall | Layout rule 13. If it doesn't fit, the board grows or some hybrids sit beyond the heatsink's footprint |
+| **Regen threshold** | Basis "to confirm" | **Closed.** Firmware confirmed the ~60 A decel limit is per wheel, so 120 A per board. The ~146 A flag stands, about 20 % above it | The bench checks the margin once REGEN_I is calibrated |
+| **Spec line** for SO | "…and to the VREF network" | `DesignSpec-PowerBoard-Draft.md` now reads: SO goes to the port (ISENSE) and the short comparator only, and VREF comes from the port. Marked "(corrected 2026-12-23; the Draft1 builder caught it)" | The only edit to that spec |
+| **DIR idling low** | Open item | **Closed on this side.** Per the lead, the main board's Draft7 ANDs DIR, DRV_SLEEP_EN and PWM with BUS_GOOD, and clamps VREF when the bus is low | Pointer: the main board's Draft7 (main-board builder's branch). It isn't in the `DesignSpec-V1-Draft.md` copy here |
+| H-bridge report §4 | Flagged | The lead carries the correction | No edit here |
+| DNP count | 9 | 5 (4 gate–source C, 1 lower clamp) | — |
 
 ## Draft2 vs Draft1
 
@@ -60,16 +75,16 @@ $K sch export pdf -o <out>-schematic.pdf PowerBoardV1.kicad_sch
 - `Scripts/` holds copies of the main board's `sexpr.py`, `libquery.py`, `build_schematic.py` and `check_netlist.py`, adapted here.
 - The DRV8701E is a project symbol (`PowerBoardV1.kicad_sym`), with pins from SLVSCX5B p3–4.
 
-**Exports** (`Exports/`, dated, never overwritten). The Draft1 set stays as it was.
+**Exports** (`Exports/`, dated, never overwritten). The Draft1 and Draft2 sets stay as they were.
 
 | File | What |
 |---|---|
-| `PowerBoardV1-Draft2-2026-12-23-schematic.pdf` | All 7 pages |
-| `PowerBoardV1-Draft2-2026-12-23-erc.rpt` | ERC: 0 errors, 0 warnings |
-| `PowerBoardV1-Draft2-2026-12-23.net` | Netlist |
-| `PowerBoardV1-Draft2-2026-12-23-netcheck.txt` | `check_netlist.py`: 0 problems |
-| `PowerBoardV1-Draft2-2026-12-23-calcs.txt` | `design_calcs.py` |
-| `PowerBoardV1-Draft2-2026-12-23-bom-lcsc-stock.tsv` | BOM with LCSC stock on the day |
+| `PowerBoardV1-Draft3-2026-12-23-schematic.pdf` | All 7 pages |
+| `PowerBoardV1-Draft3-2026-12-23-erc.rpt` | ERC: 0 errors, 0 warnings |
+| `PowerBoardV1-Draft3-2026-12-23.net` | Netlist |
+| `PowerBoardV1-Draft3-2026-12-23-netcheck.txt` | `check_netlist.py`: 0 problems |
+| `PowerBoardV1-Draft3-2026-12-23-calcs.txt` | `design_calcs.py` |
+| `PowerBoardV1-Draft3-2026-12-23-bom-lcsc-stock.tsv` | BOM with LCSC stock on the day |
 
 ## The blocks
 
@@ -78,7 +93,7 @@ Reference designators are numbered by sheet: R4xx is on sheet 4, and so on. The 
 | # | Block | Sheet | What's drawn |
 |---|---|---|---|
 | 1 | Bus input | 1 | <ul><li>**Terminals:** BUS+ (J101, Würth REDCUBE M6, part TO PICK) and BUS− (J102, REDCUBE M5 7460305). Footprints are placeholders.</li><li>**Ceramics:** 4 × 4.7 µF 100 V plus 100 nF.</li><li>**TVS:** SMDJ30A (D101).</li><li>**DNP footprint** for a lower clamp or brake-chopper tap (D102).</li></ul> |
-| 2 | Bulk | 4, 5 | <ul><li>**Bulk:** 6 × 220 µF 50 V hybrid per wheel (EEH-ZU1H221P), plus 2 DNP footprints.</li><li>**Ceramics:** 2 × 4.7 µF 100 V plus 100 nF at each half-bridge.</li></ul> |
+| 2 | Bulk | 4, 5 | <ul><li>**Bulk:** 8 × 220 µF 50 V vibration-proof hybrid per wheel (EEHZS1H221V; LEAD CHANGE, vibration), on its own land (supportive pads TO DRAW).</li><li>**Ceramics:** 2 × 4.7 µF 100 V plus 100 nF at each half-bridge.</li></ul> |
 | 3 | Driver | 4, 5 | <ul><li>**The part:** a DRV8701ERGER per wheel.</li><li>**VM:** 2.2 Ω from the bus, with 3 × 4.7 µF plus 100 nF.</li><li>**IDRIVE:** 68 kΩ to AVDD (150/300 mA, HS OCP on; Table 5 p20).</li><li>**Datasheet caps:** VCP 1 µF to VM, CPH–CPL 100 nF 100 V, AVDD and DVDD 1 µF each.</li><li>**Inputs:**<ul><li>EN = PWM_x and PH = DIR_x, each through 1 kΩ with a 10 kΩ pull-down.</li><li>nSLEEP = DRV_SLEEP_EN, shared: 1 kΩ plus 10 kΩ pull-down (sheet 3).</li></ul></li><li>**nFAULT:** both wire-ORed locally (10 kΩ pull-up), then an Ioff buffer (SN74LVC1G07) to NFAULT_N.</li><li>**SNSOUT:** pull-up and a test point.</li></ul> |
 | 4 | FETs | 4, 5 | <ul><li>**High side:** 2 × CSD18540Q5B per wheel, each with a 0 Ω gate footprint.</li><li>**Low side:** 2 × IPT007N06N, each with a DNP gate–source C.</li><li>The bridge is written out as text on each wheel sheet (nit 8).</li></ul> |
 | 5 | Current sense | 4, 5 | <ul><li>**The shunt:** 1 mΩ in the low-side return.</li><li>**Kelvin taps:** net ties, then 0 Ω to SP and SN, with 1 nF across SP–SN.</li><li>**SO:** to ISENSE_x through 10 kΩ, and to the short comparator.</li><li>**VREF:** a 100 kΩ pull-down on the port side, then 10 kΩ / 1 µF at the driver.</li></ul> |
@@ -97,21 +112,21 @@ Reference designators are numbered by sheet: R4xx is on sheet 4, and so on. The 
 | **A1** (N1) | Split: main board plus two identical power boards, on locking cables | **One board:**<ul><li>these sheets drop into the main board;</li><li>the port, its series resistors, pull-downs and REF_SENSE go;</li><li>the loose-BUS− cable problem (B2) goes away;</li><li>both bus shunts and the INA240 stay.</li></ul> |
 | **A2** (H2) | CSD18540Q5B high side, IPT007N06N low side | **All IPT007N06N:**<ul><li>about 3–4 W more per wheel;</li><li>charge-pump margin about ×1.2 at the 38 kHz chop rate;</li><li>the HS VDS-OCP trip moves to about 800–1,500 A;</li><li>same footprints.</li></ul>**TO-220:** a different board. |
 | **A3** (H1) | Bought finned heatsink, about 100×100×25 mm | The outline and hole pattern follow the heatsink. It also sets the hot-day temperature for the shunt and capacitor derating. |
-| **A5** (N2) | 40 A continuous, 60 A limit per wheel | <ul><li>**Higher limit:** VREF up to 72 A typ at the DAC's 1.5 V; re-set the short trip (R207/R208) and the regen flag (R105/R106).</li><li>**Higher continuous current:** the bulk ripple (6 ZU give 26.5 A) needs the DNP footprints fitted.</li></ul> |
+| **A5** (N2) | 40 A continuous, 60 A limit per wheel | <ul><li>**Higher limit:** VREF up to 72 A typ at the DAC's 1.5 V; re-set the short trip (R207/R208) and the regen flag (R105/R106).</li><li>**Higher continuous current:** the bulk ripple margin is ×1.26 at 40 A (8 ZS give 25.2 A), so it needs more hybrids.</li></ul> |
 
 ## Builder changes from the spec (BUILDER CHANGE)
 
 1. **The bus shunt is three 1 mΩ CSS2H-2512R-1L00F in parallel** (0.333 mΩ, in BUS−), not one 0.1–0.25 mΩ part.
    - **Why:** the L500F shows 0 in stock and the L300F isn't at LCSC.
    - **Draft2:** the Kelvin taps are averaged over all three (S3).
-2. **SO is not wired to the VREF network.** That would make the limit follow the current. The checker agrees; the spec line needs correcting by the lead.
+2. **SO is not wired to the VREF network.** That would make the limit follow the current. The checker agreed, and the spec line was corrected in Draft3.
 3. **The short comparator reads SO halved (4.7k/4.7k)** against about 1.03 V, so its input stays inside the TLV7021's 3.3 V common-mode range (p7).
 4. **nFAULT goes out through an SN74LVC1G07** (Ioff specified, p1 and p6). It adds a blind spot when the rail is dead; see "Dead local rail".
 5. **The VREF pull-down sits on the port side,** so it doesn't divide the DAC's voltage.
 
 **Other choices:**
 - **The local rail is 3.3 V.**
-- **The regen threshold** reads the ~60 A decel limit as per wheel (146 A board total; 22k for R105 gives 92 A). The lead or Firmware to confirm.
+- **The regen threshold:** about 146 A board total. Firmware confirmed the ~60 A decel limit is per wheel (120 A per board), so the flag sits about 20 % above it. The bench checks the margin.
 - **The TVS** is JKSEMI's SMDJ30A (MDD's is out of stock); Jingdao's C438162 (2,885) is a second source.
 
 ## Protection layers: what each catches and misses
@@ -206,7 +221,7 @@ All figures are from `design_calcs.py` §2–§4 and §8.
 ## Open items
 
 1. **TO DECIDE: keeping the bus under the DRV8701's 47 V.**
-   - **The fitted SMDJ30A:** 48.4 V max at 62 A. That's under the hybrids' 50 V (surge 62.5 V, ZU p1) and the FETs' 60 V, but **over 47 V at full pulse current**. By a straight-line estimate it stays under 47 V up to about 55 A of clamp current.
+   - **The fitted SMDJ30A:** 48.4 V max at 62 A. That's under the hybrids' 50 V (surge 62.5 V, ZS p1) and the FETs' 60 V, but **over 47 V at full pulse current**. By a straight-line estimate it stays under 47 V up to about 55 A of clamp current.
    - **SMDJ28A** (45.4 V at 66.1 A) has a 28 V standoff, below 29.4 V, so it isn't fitted.
    - **What a TVS can't do:** take sustained pump-up (8 W steady).
    - **The real answer:** a brake chopper, an active clamp or firmware braking on REGEN_N. D102 is a DNP footprint for that.
@@ -219,14 +234,15 @@ All figures are from `design_calcs.py` §2–§4 and §8.
 4. **Footprints TO VERIFY:**
    - **The DRV8701's RGE exposed pad:** our datasheet copy has only TI's generic RGE view (p39).
    - **The CSD18540Q5B land:** SLPS488B §7.2 (p9) gives no land pattern; it points to SLPA005, and §7.3 has only the stencil. Check KiCad's TDSON-8-1 against TI's Q5B land drawing (not in our set). Its pads (1–3 S, 4 G, 5 drain pad) do match the pin map (p1).
-   - **The hybrid land:** the pads (4.4 × 2.5 mm at ±4.2 mm) cover the ZU G16 terminals (I 3.2, W 1.2, P 4.6 mm; ZU p1). Confirm the courtyard for the 10.3 mm base plate, and 16.8 mm of height clearance.
+   - **The vibration-proof hybrid land (Draft3):** `PowerBoardV1:CP_Panasonic_G16_VibrationProof`.
+     - Its main pads (4.4 × 2.5 mm at ±4.2 mm) cover the G16 terminals (I 3.2, W 1.2, P 4.6 mm; ZS p1).
+     - **The supportive-terminal pads are TO DRAW,** from Panasonic's mounting spec. ZS p1 gives only R 0.70, S 6.9 and T 1.3 mm.
+     - Also confirm the courtyard for the 10.3 mm base, and 16.8 mm of height clearance.
 5. **The main-board builder must match:**
    - Molex numbering (row 1 = 1–12, 13 opposite 1);
    - **pin 24 = REF_SENSE**;
    - the analog RC (section above).
-6. **Inputs while unpowered:**
-   - The main board can hold DIR high while the bus is off: up to about 3.3 mA through 1 kΩ into an unpowered PH pin.
-   - Ask Firmware and the main board to idle DIR low, or raise the DIR series R to 4.7 kΩ.
+6. **Inputs while unpowered: CLOSED (Draft3).** Per the lead, the main board's Draft7 ANDs DIR, DRV_SLEEP_EN and PWM with BUS_GOOD, and clamps VREF while the bus is low. So no port input sits high into an unpowered power board. Pointer: the main board's Draft7, on the main-board builder's branch.
 7. **The VM ramp** is under 2 V/µs on a hard step even at −50 % DC bias (calcs §7). TDK's DC-bias curve for C3225X7S2A475K wasn't fetched. Scope VM at bench step 5.
 8. **Estimates:**
    - the CSD hot RDS(on) factor (×1.5);
@@ -249,12 +265,11 @@ All figures are from `design_calcs.py` §2–§4 and §8.
     - TDK's NTC (B value from DigiKey, TO VERIFY);
     - TDK's DC-bias curve for the 4.7 µF.
 12. **SNSOUT ("at limit")** has no port pin; it goes to test points only.
-13. **Vibration-proof capacitors (the spec's "…221V" suffix).**
-    - The spec named EEH-ZU1H221**V**, Panasonic's vibration-proof version: 30 G against 9.1 G (ZU p4), with its own mounting land.
-    - It shows **0 at LCSC** (C7182696), so the BOM uses the standard **…221P** (185 in stock).
-    - **The vibration-proof alternative in stock** is EEHZS1H221V (1,250). It needs 8 per wheel (the DNP footprints) and the vibration-proof land.
-    - **Lead to decide.**
-14. **Hybrid stock:** 120 ZU for 10 boards against 185 in stock. Fitting the DNP footprints needs 160.
+13. **Vibration-proof capacitors: DECIDED (LEAD CHANGE, Draft3).**
+    - The fit is 8 × EEHZS1H221V per wheel (1,250 in stock; 160 for 10 boards).
+    - The spec's own EEH-ZU1H221V shows 0 at LCSC (C7182696).
+    - What's left is the land (item 4) and the main board's precharge for 7.04 mF (item 14).
+14. **The main board's precharge** was sized for 5.3 mF; the two power boards now hold 7.04 mF nominal. **Main-board builder to re-check** the precharge time and resistor energy (calcs §7).
 15. **For a V2 port table:** PWM_L (1) faces ISENSE_R (13), and PWM_R (3) faces TEMP (15). That's fine with the 200 Hz filters; note it for V2.
 
 **Closed: shunt derating.** Bourns' curve (p3, read by eye): 100 % at a 70 °C terminal, falling linearly to 0 at about 170 °C.
@@ -285,7 +300,7 @@ The short-time overload test is 5 × rated power for 5 s (p1).
 
 ## BOM per board
 
-Stock is quoted from `Exports/PowerBoardV1-Draft2-2026-12-23-bom-lcsc-stock.tsv` (read 2026-12-23 from LCSC's product API). Five robots take 10 boards.
+Stock is quoted from `Exports/PowerBoardV1-Draft3-2026-12-23-bom-lcsc-stock.tsv` (read 2026-12-23 from LCSC's product API). Five robots take 10 boards.
 
 | Part | LCSC | Stock | Qty | Note |
 |---|---|---|---|---|
@@ -298,7 +313,7 @@ Stock is quoted from `Exports/PowerBoardV1-Draft2-2026-12-23-bom-lcsc-stock.tsv`
 | TPS7A4001DGNR | C55006 | 3,857 | 1 | — |
 | SN74LVC1G07DBVR | C7829 | 38,360 | 1 | — |
 | **SMDJ30A (JKSEMI)** | C5267378 | 5,050 | 1 | Second source: Jingdao C438162 (2,885). MDD C2994123: **0** |
-| EEH-ZU1H221P, 220 µF 50 V hybrid | C6843593 | 185 | 12 (+4 DNP) | **ZU …221V: 0** (C7182696). ZS alternative EEHZS1H221V C454279 (1,250) |
+| **EEHZS1H221V, 220 µF 50 V hybrid, vibration-proof** (LEAD CHANGE) | C454279 | 1,250 | 16 | 160 for 10 boards. Noted alternative: EEH-ZU1H221P C6843593 (185; standard). ZU …221V: **0** (C7182696) |
 | 4.7 µF 100 V X7S 1210 | C694475 | 998 | 19 | 190 for 10 boards. Alternative: C329955 (403) |
 | 100 nF 100 V 0603 | C15725 | 345,150 | 19 | — |
 | 1 µF 50 V 0603 | C15849 | 340,150 | 8 | — |
@@ -311,7 +326,7 @@ Stock is quoted from `Exports/PowerBoardV1-Draft2-2026-12-23-bom-lcsc-stock.tsv`
 | **10 Ω 0603 1 %** (Kelvin averaging) | C22859 | 174,120 | 6 | — |
 | Other 0603 resistors (0 Ω, 100 Ω, 1k, 4.7k, 10k, 22k, 39k, 68k, 100k, 180k) | C21189, C22775, C21190, C23162, C25804, C31850, C23153, C23231, C25803, C22827 | all ≥ 23,400 | 45 | — |
 | REDCUBE M5 (7460305) ×5, M6 (TO PICK) ×1 | not at LCSC | — | 6 | JLCPCB fitting TO CONFIRM |
-| **DNP** | — | — | 0 | 4 × gate–source C, 4 × hybrid, 1 × lower clamp |
+| **DNP** | — | — | 0 | 4 × gate–source C, 1 × lower clamp |
 
 **Out of stock today, none of them fitted:**
 - MDD SMDJ30A (C2994123);
@@ -353,6 +368,10 @@ Stock is quoted from `Exports/PowerBoardV1-Draft2-2026-12-23-bom-lcsc-stock.tsv`
     - The NTC goes beside the high sides.
 13. **Mechanical:**
     - About 100 × 100 mm.
+    - **Draft3:** the 16 vibration-proof hybrids (about 12 × 12 mm each with spacing, 16.8 mm tall) take about 23 % of the board, all on top.
+      - Check the fit early.
+      - If they don't fit, grow the board or place some beyond the heatsink's footprint.
+      - Draw the supportive-terminal pads before placing them.
     - 4 + 2 M3 holes, with no copper within 3 mm.
 14. **Terminals:**
     - **BUS+ is M6 and BUS− is M5**, so they can't be swapped.
@@ -391,11 +410,11 @@ Stock is quoted from `Exports/PowerBoardV1-Draft2-2026-12-23-bom-lcsc-stock.tsv`
 
 - **ERC:** 0 errors, 0 warnings, with KiCad 10.0.6 headless and every severity on.
 - **Netlist check:** 0 problems.
-  - **Design vs netlist:** all 185 parts (9 DNP).
+  - **Design vs netlist:** all 185 parts (5 DNP).
   - **The port:** the 24-pin table, read from the spec file (pin 24 REF_SENSE).
   - **Inputs and drivers:** each input has a series R and a pull-down; the DRV8701 pins have their pull-downs.
   - **Open-drain outputs:** they touch only Ioff-safe open-drain pins.
   - **Analog outputs:** ≥ 4.7k in series and a 9–20k source.
   - **Bus-shunt taps:** averaged.
   - **REF_SENSE:** from an equal divider across the INA240's supply.
-- **Not yet checked:** a checker re-read of the Draft2 changes, layout, and the bench.
+- **Not yet checked:** a checker re-read of the Draft2 and Draft3 changes, layout, and the bench.
