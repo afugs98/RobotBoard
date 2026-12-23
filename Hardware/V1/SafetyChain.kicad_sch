@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft9")
+		(rev "Draft10")
 		(company "ElectricalTeam")
 		(comment 1 "7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -41681,7 +41681,7 @@
 		)
 		(uuid "48710e72-3680-57c4-ab52-b66fe6b4386e")
 	)
-	(text "  (1.76 / 2.02 / 2.33 s after CHAIN_K, min > 1.2 s). R_PRE 33R: ~95 % of 6.5 mF by 0.63 s."
+	(text "  (1.76 / 2.02 / 2.33 s after CHAIN_K, min > 1.2 s). Draft10: R_PRE 27R: >= 93.7 % of 8.45 mF at 0.63 s; Draft9 bus-ready gate."
 		(exclude_from_sim no)
 		(at 16 117 0)
 		(effects

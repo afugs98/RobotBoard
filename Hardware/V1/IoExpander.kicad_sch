@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft9")
+		(rev "Draft10")
 		(company "ElectricalTeam")
 		(comment 1 "5. I/O expanders: TCA9534 0x20 (safety bus), TCA9534 0x22 (ESP32 segment); OLED isolator")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -5743,7 +5743,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft9 (Firmware): PERIPH_OK on U504 P5 (was a spare's pull-down): HIGH (3.0 V) with PERIPH on"
+		(property "Notes" "Draft9 (Firmware): PERIPH_OK on U504 P5 (was a spare's pull-down): HIGH (2.91 V min) with PERIPH on"
 			(at 19.05 193.234 0)
 			(hide yes)
 			(effects
@@ -6181,7 +6181,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft9 (Firmware): with R_PERIPH_OK, U504 P5 reads a clean LOW with PERIPH off, HIGH (3.0 V) with it on. 3 uA from PERIPH only: 0 parked"
+		(property "Notes" "Draft9 (Firmware): with R_PERIPH_OK, U504 P5 reads a clean LOW with PERIPH off, HIGH (2.91 V min) with it on. 3 uA from PERIPH only: 0 parked"
 			(at 130.81 193.234 0)
 			(hide yes)
 			(effects

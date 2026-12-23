@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft9")
+		(rev "Draft10")
 		(company "ElectricalTeam")
 		(comment 1 "9. Brake coil switches")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -13012,7 +13012,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft9 (D8-S2): 27k x 1 uF X7R into a Schmitt buffer: engage 18-44 ms (typ 31), release 12-30 ms after the bus is back (design_calcs.py). 27k keeps the buffer's +-5 uA input current to <= 0.14 V"
+		(property "Notes" "Draft9 (D8-S2): 27k x 1 uF X7R into a Schmitt buffer: engage 17-42 ms (typ 29, Draft10 with R_BG_PD), release 12-30 ms after the bus is back (design_calcs.py). 27k keeps the buffer's +-5 uA input current to <= 0.14 V"
 			(at 381 268.164 0)
 			(hide yes)
 			(effects
@@ -13751,6 +13751,158 @@
 			)
 		)
 	)
+	(symbol
+		(lib_id "Device:R")
+		(at 69.85 332.74 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "279ad189-06c5-5d3a-9b9f-02f5693dd011")
+		(property "Reference" "R926"
+			(at 58.42 324.524 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "1M"
+			(at 58.42 326.924 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 58.42 329.124 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 58.42 329.124 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 58.42 329.124 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "R_BG_PD"
+			(at 58.42 329.124 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)"
+			(at 58.42 329.124 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "Draft10 (checker nit 1): R_BG_F open now fails with the brakes ON (BG_RC discharges, ~1 s) instead of frozen at its last state. High level 3.12 V min (VT+ 2.0 V max); timing moves < 1 ms"
+			(at 58.42 329.124 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6e02cd7b-ca47-592a-be2b-bac53e06a2ef")
+		)
+		(pin "2"
+			(uuid "b3295c01-6994-5e90-9fe8-7a7089a6158d")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/d5550954-a24f-57bd-a3a4-ea8da5b33a95"
+					(reference "R926")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 66.04 332.74)
+			(xy 63.5 332.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a02dd458-0fdd-5923-8497-54e84260838d")
+	)
+	(label "BG_RC"
+		(at 63.5 332.74 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e17a86fa-89c8-5c1e-8c3c-53dd3623ea7d")
+	)
+	(wire
+		(pts
+			(xy 73.66 332.74)
+			(xy 76.2 332.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1639fe5e-28fa-5937-926f-85109750e1ba")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 76.2 332.74 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "fd7fc2c8-6c0f-5cdb-99bd-a9c50110da2b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 76.2 332.74 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
 	(text "9. Brake coil switches"
 		(exclude_from_sim no)
 		(at 16 22 0)
@@ -13819,7 +13971,7 @@
 		)
 		(uuid "0c8f1b36-f96b-5437-bba2-60bd88cc7fab")
 	)
-	(text "  drops or a short trips, and ~30 ms (18-44) after the bus falls below ~12 V; the bypass can't override any of them."
+	(text "  drops or a short trips, and ~30 ms (17-42) after the bus falls below ~12 V; the bypass can't override any of them."
 		(exclude_from_sim no)
 		(at 16 56.5 0)
 		(effects

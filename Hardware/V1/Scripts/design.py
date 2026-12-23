@@ -414,13 +414,13 @@ R(s, "100k", "NRST_PULL", "GND", role="R_NRST_PD", note="Q_NRST gate pull-down: 
 R(s, "100k", "H7_BOOT0", "GND", role="R_BOOT0_PD", note="BOOT0 low (boot from flash) by default")
 R(s, "100k", "TFT_RST_E", "GND", note="TFT held in reset until firmware writes P3")
 R(s, "100k", "3V3_PERIPH", "PERIPH_OK", role="R_PERIPH_OK",
-  note="Draft9 (Firmware): PERIPH_OK on U504 P5 (was a spare's pull-down): HIGH (3.0 V) with PERIPH on")
+  note="Draft9 (Firmware): PERIPH_OK on U504 P5 (was a spare's pull-down): HIGH (2.91 V min) with PERIPH on")
 R(s, "100k", "EXP3_P6", "GND", note="Spare, pulled down")
 R(s, "100k", "EXP3_P7", "GND", note="Spare, pulled down")
 
 # ---------------- Draft9 additions
 R(s, "1M", "PERIPH_OK", "GND", role="R_PERIPH_OK_PD",
-  note="Draft9 (Firmware): with R_PERIPH_OK, U504 P5 reads a clean LOW with PERIPH off, HIGH (3.0 V) with it on. "
+  note="Draft9 (Firmware): with R_PERIPH_OK, U504 P5 reads a clean LOW with PERIPH off, HIGH (2.91 V min) with it on. "
        "3 uA from PERIPH only: 0 parked")
 
 # ===================================================================== 6. watchdog
@@ -994,7 +994,7 @@ part(s, "U", "74xGxx:74LVC1G08", "SN74LVC1G08DBVR", SOT23_5,
      note="Draft9: BRK_SB = SHORT_OK AND BUS_GOOD_BRK (with U_BRK this replaces the out-of-stock 1G3208)")
 C(s, "100nF", "3V3", "GND")
 R(s, "27k 1%", "BUS_GOOD_FAST", "BG_RC", role="R_BG_F",
-  note="Draft9 (D8-S2): 27k x 1 uF X7R into a Schmitt buffer: engage 18-44 ms (typ 31), release 12-30 ms after the bus "
+  note="Draft9 (D8-S2): 27k x 1 uF X7R into a Schmitt buffer: engage 17-42 ms (typ 29, Draft10 with R_BG_PD), release 12-30 ms after the bus "
        "is back (design_calcs.py). 27k keeps the buffer's +-5 uA input current to <= 0.14 V")
 C(s, "1uF 16V X7R", "BG_RC", "GND", fp=C0805, role="C_BG_F")
 part(s, "U", "74xGxx:74LVC1G17", "74LVC1G17W5-7", SOT23_5,
@@ -1003,6 +1003,10 @@ part(s, "U", "74xGxx:74LVC1G17", "74LVC1G17W5-7", SOT23_5,
           "zero parked")
 C(s, "100nF", "3V3_PERIPH", "GND")
 R(s, "1M", "BUS_GOOD_BRK", "GND", role="R_BGB_PD", note="Draft9: BUS_GOOD_BRK low (brakes on) with PERIPH off")
+# ---------------- Draft10 additions
+R(s, "1M", "BG_RC", "GND", role="R_BG_PD",
+  note="Draft10 (checker nit 1): R_BG_F open now fails with the brakes ON (BG_RC discharges, ~1 s) instead of frozen "
+       "at its last state. High level 3.12 V min (VT+ 2.0 V max); timing moves < 1 ms")
 
 # ===================================================================== 10. pump
 s = "p10"
@@ -1279,7 +1283,7 @@ R(s, "10M 1%", "CHG_INH_RAW", "CHG3_A", role="R_CHG3_TOP",
 R(s, "820k 1%", "CHG3_A", "GND", role="R_CHG3_BOT")
 C(s, "100nF", "CHG3_A", "GND")
 # DAC7574: powers up and resets to zero scale. On 3V3_PERIPH (550 uA when on), behind an I2C switch so the
-# unpowered DAC isn't back-fed by the always-on bus. Outputs /2: 0-1.65 V full scale
+# unpowered DAC isn't back-fed by the always-on bus. Draft9: outputs x 0.625 (10k / 20k || the power board's 100k): 0-2.15 V
 part(s, "U", "RobotBoardV1:DAC7574", "DAC7574IDGSR", MSOP10,
      {"1": "DAC_FL", "2": "DAC_FR", "3": "GND", "4": "DAC_RL", "5": "DAC_RR", "6": "DAC_SCL", "7": "DAC_SDA",
       "8": "3V3_PERIPH", "9": "GND", "10": "GND"},
@@ -1295,7 +1299,7 @@ part(s, "U", "74xGxx:74LVC2G66", "SN74LVC2G66DCUR", VSSOP8,
 C(s, "100nF", "3V3", "GND")
 skip(s, "R", 2)   # Draft8 (S2): R1628/R1629 (DAC-side 10k pull-ups to 3V3_PERIPH) deleted: they fed a dead module in mode B
 for dac, port, side in (("DAC_FL", "PF", "L"), ("DAC_FR", "PF", "R"), ("DAC_RL", "PR", "L"), ("DAC_RR", "PR", "R")):
-    R(s, "10k 1%", dac, "%s_VREF_%s" % (port, side), note="Draft7 (13): /2 and series R: VREF 0-1.65 V")
+    R(s, "10k 1%", dac, "%s_VREF_%s" % (port, side), note="Draft9: top leg and series R; x 0.625 with the 20k leg: VREF 0-2.15 V")
     R(s, "20k 1%", "%s_VREF_%s" % (port, side), "GND",
       note="Draft9 (lead, VREF headroom): 20k (was 10k): gain 0.625 with the power board's 100k, 0.618 worst: "
            ">= 78 A at the DRV8701's worst corner. Also the pull-down: VREF 0 V with the DAC unpowered")
@@ -1647,7 +1651,7 @@ NOTES = {
         "cleared whenever K1_ON is low): a welded K1 can't arm, nor re-arm after a trip without a real Start.",
         "SEQUENCE: K_BUF up -> precharge for PRE_WIN (1.72-2.21 s, then OFF whatever happens) -> contactor after 0.63-0.79 s ->",
         "  PRE_WIN ends -> PRE_DONE = PD_OK (independent timer, >= 1.25 s) -> SW delay 0.04-0.11 s -> SW_24V",
-        "  (1.76 / 2.02 / 2.33 s after CHAIN_K, min > 1.2 s). R_PRE 33R: ~95 % of 6.5 mF by 0.63 s.",
+        "  (1.76 / 2.02 / 2.33 s after CHAIN_K, min > 1.2 s). Draft10: R_PRE 27R: >= 93.7 % of 8.45 mF at 0.63 s; Draft9 bus-ready gate.",
         "  only while MOTOR_BUS is within ~0.5 V of CHAIN_K (comparator) [or AUX contact, DNP]. Once on, OFF only below ~60 % (25 V).",
         "PRE_WIN too short (timer part open) or never ending: PRE_DONE latches 0 / never sets, so SW_24V never comes on.",
         "Timers: C0G ratio timers read by TLV7031 comparators against taps of K_BUF (no '123 on this chain since Draft4).",
@@ -1668,7 +1672,7 @@ NOTES = {
            "LEAD CHANGE (Draft8): BRAKE_GATE also needs SHORT_OK AND the bus good (U_BRK_OK): a short trip engages the brakes in hardware",
            "  at once. Cost: brakes release only with 3V3_PERIPH on and the bus >= ~13 V; the bypass shunt is inside it.",
            "BRAKE_GATE = (BRAKE_RELEASE OR J_BRAKE_BYPASS) AND SW_24V on AND SHORT_OK AND BUS_GOOD_BRK: brakes engage the moment SW_24V",
-           "  drops or a short trips, and ~30 ms (18-44) after the bus falls below ~12 V; the bypass can't override any of them.",
+           "  drops or a short trips, and ~30 ms (17-42) after the bus falls below ~12 V; the bypass can't override any of them.",
            "Draft9 (D8-S2): BUS_GOOD_BRK = BUS_GOOD_FAST through 27k / 1 uF + Schmitt U_BG_SCH: brief sags don't chatter the brakes.",
            "  The drivers keep the fast copy (BUS_GOOD_FAST, also TCA9535 P11). Draft9 (stock): U_BRK 1G32 + U_BRK_SB 1G08 replace the 1G3208.",
            "Draft3: BRAKE_GATE is level-shifted to GATE_12V (BRAKE_G12), which exists only while SW_24V is on.",

@@ -22,7 +22,7 @@ if len(sys.argv) != 3:
     sys.exit(__doc__)
 
 ROLE = {p["role"]: p["ref"] for p in design.PARTS if p.get("role")}
-REV = "Draft9"
+REV = "Draft10"
 # timing text (min-max or min/typ/max), from Scripts/design_calcs.py
 T_CON = "0.63-0.79 s"
 T_PD = "1.25 s"

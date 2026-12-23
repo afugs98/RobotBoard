@@ -275,6 +275,10 @@ check(pin_net("U_BG_SCH", "2") == "BG_RC" and pin_net("U_BG_SCH", "4") == "BUS_G
 check(BYROLE["R_BG_F"]["value"].startswith("27k") and BYROLE["C_BG_F"]["value"].startswith("1uF") and bool(res("BUS_GOOD_FAST", "BG_RC"))
       and bool(two_terminal("Device:C", "BG_RC", "GND")), "brake BUS_GOOD RC missing")
 check(bool(res("BUS_GOOD_BRK", "GND")), "BUS_GOOD_BRK has no pull-down")
+# Draft10 (checker nit 1): BG_RC has its own 1M to GND, so R_BG_F open fails with the brakes on
+bgpd = [r_ for r_ in res("BG_RC", "GND")]
+check(len(bgpd) == 1 and BYREF[bgpd[0]]["value"] == "1M" and BYREF[bgpd[0]]["role"] == "R_BG_PD",
+      "BG_RC has no 1M pull-down (R924 open would freeze the brake filter)")
 check(pin_net("U_EXP2", "14") == "BUS_GOOD_FAST", "TCA9535 P11 is not BUS_GOOD_FAST")
 for r_, _ in members.get("BUS_GOOD_BRK", ()):
     check(r_ in {BYROLE[x]["ref"] for x in ("U_BG_SCH", "U_BRK_SB", "R_BGB_PD")}, "BUS_GOOD_BRK reaches %s" % r_)

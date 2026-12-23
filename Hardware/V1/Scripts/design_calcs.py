@@ -309,11 +309,15 @@ def draft9():
           "5 max with PERIPH on, plus 33 uA through R_POR_PU only while POR_OK is low)")
     # D8-S2 brake filter
     VTp, VTm = (1.50, 2.00), (0.80, 1.30)          # SRC Diodes DS35124 at VCC 3 V, -40..85 C
-    r, c = 27e3, 1e-6
-    eng = (r * RES[0] * c * X7R[0] * log(V33[0] / VTm[1]), r * c * log(V33[1] / 1.05),
-           r * RES[2] * c * X7R[2] * log(V33[2] / VTm[0]))
-    rel = (r * RES[0] * c * X7R[0] * log(V33[2] / (V33[2] - VTp[0])), r * c * log(V33[1] / (V33[1] - 1.75)),
-           r * RES[2] * c * X7R[2] * log(V33[0] / (V33[0] - VTp[1])))
+    r, c = 27e3 * 1e6 / 1.027e6, 1e-6           # Draft10: R_BG_PD 1M across C_BG_F: Thevenin 26.3k, high = 0.974 x
+    k = 1e6 / 1.027e6
+    eng = (r * RES[0] * c * X7R[0] * log(k * V33[0] / VTm[1]), r * c * log(k * V33[1] / 1.05),
+           r * RES[2] * c * X7R[2] * log(k * V33[2] / VTm[0]))
+    rel = (r * RES[0] * c * X7R[0] * log(k * V33[2] / (k * V33[2] - VTp[0])), r * c * log(k * V33[1] / (k * V33[1] - 1.75)),
+           r * RES[2] * c * X7R[2] * log(k * V33[0] / (k * V33[0] - VTp[1])))
+    print("  Draft10 (nit 1): R_BG_PD 1M from BG_RC to GND: high level %.2f V min (VT+ 2.00 V max); R_BG_F open -> BG_RC "
+          "decays through 1M x 1 uF to VT- in %.1f-%.1f s and the brakes engage (was: frozen at the last state)"
+          % (k * V33[0], 1e6 * 0.75e-6 * log(k * V33[0] / 1.30), 1e6 * 1.1e-6 * log(k * V33[2] / 0.80)))
     print("  Brake BUS_GOOD filter (D8-S2): 27k x 1 uF X7R into a 74LVC1G17W5-7 (VT+ 1.50-2.00 V, VT- 0.80-1.30 V at "
           "3 V, SRC Diodes DS35124): brakes engage %.0f / %.0f / %.0f ms after BUS_GOOD_FAST falls, may release %.0f / "
           "%.0f / %.0f ms after it rises" % tuple(x * 1e3 for x in eng + rel))
@@ -371,8 +375,13 @@ def draft9():
     print("    The contactor closes at max(CON_DLY 0.63-0.79 s, bus-ready) + pull-in 0.05 s: worst %.2f s vs PRE_WIN "
           "min 1.72 s: margin %.2f s (need >= 0.20). TO MEASURE: the power boards' standby bus load during precharge "
           "(the 16 V row allows only the mA shown)" % (max(0.79, worst_t) + 0.05, 1.72 - max(0.79, worst_t) - 0.05))
+    t30 = R_PRE * 1.05 * 8.45e-3
+    print("    Draft10 firmware checks from K_BUF high (MOTOR_POWER_SENSE vs PACK_SENSE, same /15 ratio): slowest healthy "
+          "charge (27R +5 %%, 8.45 mF, 0.9 V diodes) at 16 V: %.0f %% of the pack at 0.3 s (check >= 40 %%); at 1.0 s "
+          "%.0f %% on precharge alone, ~100 %% once the contactor has closed (<= 0.90 s) (check >= 85 %%)"
+          % (100 * 14.2 / 16 * (1 - exp(-0.3 / t30)), 100 * 14.2 / 16 * (1 - exp(-1.0 / t30))))
     print("    If precharge fails (open R_PRE, F703 open, a shorted bus): BUS_RDY never rises, K-main never closes, "
-          "PRE_WIN ends, PRE_DONE latches 0, SW_24V stays off. Firmware's 0.3 s check is the backup")
+          "PRE_WIN ends, PRE_DONE latches 0, SW_24V stays off. Firmware's two checks from K_BUF high (0.3 s, 1.0 s) are the backup")
     print("    Parked: 0 (comparator on K_BUF; MOTOR_BUS and CHAIN_K dead). With a welded contactor the 1M divider "
           "draws ~28 uA from the bus, as R_MB_TOP already does. Cost: 1 comparator + 2 gates + 9 passives")
     # Firmware's PERIPH_OK
