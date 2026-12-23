@@ -21,7 +21,7 @@ You're right that it's four motors. Every figure below is **per motor**. The 160
 | Spin in place on grass | 20–40 A | 80–160 A | low: measure |
 | Stalled (curb, stuck) | about 100 A (60–120 A) | up to about 400 A | low-medium |
 
-- **With our own drivers, we choose the stall figure.** Each wheel's driver limits its own current, cycle by cycle, in hardware. We'd start at **about 60 A per wheel**, adjustable by a resistor, so a stall burst is at most about 240 A in total. We also propose that firmware cuts a side that sits at its limit for about 2 s (our number; Firmware will set it). For comparison, the MDDS30 allows 80 A per channel for about a second.
+- **With our own drivers, we choose the stall figure.** Each wheel's driver limits its own current, cycle by cycle, in hardware. We'd start at **about 60 A per wheel**, adjustable by a resistor, so a stall burst is at most about 240 A in total. We also propose that firmware cuts a side that sits at its limit for about 2 s (Firmware's starting setting). For comparison, the MDDS30 allows 80 A per channel for about a second.
 - **Our design point:** 40 A per wheel continuous (a long spin) and 60 A for a few seconds. We'd raise the limit only after thermal tests on the built board.
 - **The Jazzy's own controller,** as a reference: a PG Drives GC2 or GC3, rated 40 A. We couldn't confirm whether that's per motor or in total.
   - One forum post (unverified, about a related PG model) says the 40 A unit uses eight 40 V TO-220 MOSFETs (likely Infineon IRF1404Z, 3.7 mΩ), clamped to the finned aluminum case.
@@ -84,7 +84,7 @@ If either is tight, we'd use a smaller FET or drop the PWM to about 16 kHz.
 - **What a trip does:** e-stop, stop loop open, watchdog, charger lockout or latch relay drop stops all four drivers driving in well under a millisecond, long before the contactor opens. Our joint recommendation with Firmware is that it forces an electrical brake and the drivers sleep up to about 1 s later (below). If you prefer plain coast, the drivers go straight to sleep (the datasheet gives 100 µs to enter sleep).
 - **With a welded contactor,** an e-stop press still switches every FET off, so the motors stop being driven. But the power stays on, and stopping the wheels now depends on the electronics working. A failed logic part, a driver chip failed on, or two shorted FETs on opposite corners of a bridge could still let a wheel run, and the fuse wouldn't catch it, because a running motor draws normal current. The faults can share a cause, too: a big fault current is one way a contactor welds. **Only a mechanical break covers that:** a second contactor or a motor-line e-stop (one-pager options B and C).
 - **The loose-signal-wire gap closes on our drivers.** On one board there's no driver wire. On power boards, a missing cable leaves the drivers asleep. In MDDS30 fallback mode the gap is as before.
-- **Faults:** each DRV8701 reports overcurrent, undervoltage and overheating, plus an "at the limit" signal, to Firmware.
+- **Faults:** each DRV8701 reports overcurrent, undervoltage and overheating, plus (we believe) an "at the limit" signal, to Firmware.
 - **Brake or coast on a trip** (our joint recommendation with Firmware's lead, for your yes):
   - Firmware's zero command brakes electrically: both low-side FETs on.
   - For a trip, we propose **brake, then coast**, in hardware:
@@ -149,7 +149,7 @@ Agreed with Firmware's lead; the sequence and lists are theirs, for you to confi
   - The screen says which re-arm is allowed: "HOLD VIEW+MENU 2s" or "PRESS START AT ROBOT".
 - **Button only** (Firmware's list):
   - the first arm after any reset, power-on or wake from parking;
-  - any latched fault (a weld, precharge, the brake and pump feed, an arming timeout);
+  - any latched fault (a weld, precharge, the brake and pump feed, an arming timeout), the latch relay pulling in with no Start seen, or a stuck Start;
   - an e-stop press (needs the e-stop's own sense contact, option A);
   - a charger unplug;
   - a second trip within 10 s of a controller re-arm;
