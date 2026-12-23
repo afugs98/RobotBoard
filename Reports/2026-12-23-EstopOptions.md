@@ -21,6 +21,8 @@ Each option plugs into it, and they can be combined. On our own drivers, any pre
 
 **This changes our earlier pick.** On 2026-12-22, Firmware and we jointly picked B: an e-stop in the motor power line. We now suggest A for V1, and C later if you want a mechanical break for a weld plus a failed driver. The reason is that no B switch is confirmed to break the current. Firmware's lead's view, in their words, for you to decide: "in on-board mode, (A) meets our motor rule (a hardware e-stop contactor on the pack, with no firmware in the path), on four conditions: the contactor's datasheet rates it to break about 320 A DC at 35 V; the MDDS30 connector's motor power also comes from after the contactor; a detected contactor weld latches and blocks every arm, Start included, until it's fixed; and the main breaker stays within reach. In MDDS30 mode a weld leaves only firmware's stop command, so we'd want (C) fitted before V1 drives on the floor in that mode."
 
+**Their first condition isn't met yet:** the LEV100's pages publish no breaking rating. Checking it needs the LEV100 datasheet (a download, for your yes) or a different contactor that has one.
+
 **For the talk:**
 - Is there an e-stop on the robot today?
 - Where should the button go?

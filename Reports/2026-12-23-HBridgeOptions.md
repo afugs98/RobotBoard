@@ -8,8 +8,8 @@
 - **We recommend splitting it:** the main board, plus two identical two-wheel power boards (front and rear), each doing one MDDS30's job. The same plug on the main board takes either our power board or an MDDS30, so the main board is never a loss. Everything on one board also works; it's question N1.
 - **It needs a heatsink.** Our parts lose about 6–10 W per wheel in a long spin (estimate), and about twice that at the current limit. That's more than a bare circuit board can shed. The Jazzy's own controller uses its aluminum case as the heatsink, so we'd mount the power boards on an aluminum plate or the frame.
 - **Safety gains a layer.** Any trip now also stops every driver driving, in well under a millisecond, before the contactor opens (an electrical brake then sleep, or straight to sleep; §4). On our drivers the loose-signal-wire gap goes away; in MDDS30 fallback mode it stays as before. The contactor, the precharge and the e-stop plug stay. A welded contactor is still a real fault (§4).
-- **The honest cost:** more design time, more risk and more money than the stepping stone. It isn't cheaper than buying MDDS30s; it buys control, current sensing and the safety tie-in. The main board can drive the robot with today's MDDS30s while the power boards are being proven (§8).
-- **Firmware:** motor commands become PWM and direction (MCPWM). The interface is agreed with Firmware's lead (§7). Your yes to 5a and 5b applies to these redone versions once we've finished agreeing them.
+- **The honest cost:** more design time, more risk and more money than the stepping stone. It isn't cheaper than buying MDDS30s; it buys control, current sensing and the safety tie-in. The main board can drive the robot with today's MDDS30s while the power boards are being proven, but Firmware wants a second contactor fitted first in that mode (§8).
+- **Firmware:** motor commands become PWM and direction (MCPWM). The interface is agreed with Firmware's lead (§7). Your yes to 5a and 5b covers these redone versions.
 
 ## 1. What we're sizing for (per motor)
 
@@ -216,6 +216,7 @@ This is our first Claude-made PCB, and the power stage is where first boards usu
   | A likely second spin | 2–3 weeks |
 
   So the robot driving on our own drivers is about **5–9 weeks** out. The main board driving today's MDDS30s is about **2–4 weeks** out, and it can do that in the meantime.
+  - **One condition from Firmware:** in MDDS30 mode, a welded contactor leaves only firmware's stop command, so they want a second contactor (one-pager option C) fitted before V1 drives in that mode. That's about US$115–155, plus a button contact or a small pilot relay, unless you decide otherwise.
 
 ## 9. Your answers, and what they reopen
 
