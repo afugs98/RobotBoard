@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot power board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft4")
+		(rev "Draft5")
 		(company "ElectricalTeam")
 		(comment 1 "1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag")
 		(comment 2 "ASSUMED A1-A3, A5 (N1, H1, H2 unanswered). Port = Draft 7 table, pin 24 REF_SENSE.")
@@ -1593,7 +1593,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_6.4mm_M6_Pad_Via"
+		(property "Footprint" "PowerBoardV1:BoltTerminal_M6_Plated"
 			(at 19.05 87.57 0)
 			(hide yes)
 			(effects
@@ -1630,7 +1630,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "not found at LCSC (Wurth REDCUBE M6, TO PICK)"
+		(property "LCSC" "n/a (plated hole; bolt, nut and locking washer bought separately)"
 			(at 19.05 87.57 0)
 			(hide yes)
 			(effects
@@ -1639,7 +1639,7 @@
 				)
 			)
 		)
-		(property "Notes" "BUS+ bolt-on terminal: Wurth REDCUBE M6 press-fit, part number TO PICK (M6, so a reversed bus lead can't be bolted on; D2). JLCPCB fitting TO CONFIRM. Footprint is a PLACEHOLDER (M6 plated hole)"
+		(property "Notes" "BUS+ bolt-through plated hole, M6 (LEAD CHANGE, JLCPCB fit, D5; was REDCUBE M6). M6 so a reversed bus lead can't be bolted on (its M5 lug won't pass an M6 bolt). M6 bolt, ring lug, Nord-Lock or serrated washer and nut, torque stripe (B2)"
 			(at 19.05 87.57 0)
 			(hide yes)
 			(effects
@@ -1720,7 +1720,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_5.3mm_M5_Pad_Via"
+		(property "Footprint" "PowerBoardV1:BoltTerminal_M5_Plated"
 			(at 41.91 87.57 0)
 			(hide yes)
 			(effects
@@ -1757,7 +1757,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "not found at LCSC (Wurth 7460305)"
+		(property "LCSC" "n/a (plated hole; bolt, nut and locking washer bought separately)"
 			(at 41.91 87.57 0)
 			(hide yes)
 			(effects
@@ -1766,7 +1766,7 @@
 				)
 			)
 		)
-		(property "Notes" "BUS- bolt-on terminal: Wurth REDCUBE WP-BUTR M5 7460305. JLCPCB fitting TO CONFIRM. Footprint PLACEHOLDER"
+		(property "Notes" "BUS- bolt-through plated hole, M5 (LEAD CHANGE, JLCPCB fit, D5; was REDCUBE M5 7460305). M5 bolt, ring lug, Nord-Lock or serrated washer and nut, torque stripe (B2)"
 			(at 41.91 87.57 0)
 			(hide yes)
 			(effects
@@ -8361,7 +8361,7 @@
 		)
 		(uuid "688148f5-64da-526a-bfb0-ff5a1f94217e")
 	)
-	(text "BUS+ IS M6, BUS- IS M5 (placeholders): a reversed bus lead can't be bolted on. JLCPCB FITTING TO CONFIRM."
+	(text "BUS+ IS M6, BUS- IS M5: bolt-through plated holes (LEAD CHANGE, JLCPCB fit, D5). A reversed bus lead can't be bolted on."
 		(exclude_from_sim no)
 		(at 16 45.5 0)
 		(effects

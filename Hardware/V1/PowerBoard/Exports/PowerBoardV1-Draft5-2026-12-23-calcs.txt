@@ -1,0 +1,185 @@
+== 1. Losses per wheel (EST), mixed bridge, 20 kHz, 50 % duty
+   HS CSD18540Q5B Rds hot 3.30 mOhm (2.2 max x 1.5 EST); LS IPT007N06N 1.00 mOhm (0.75 x 1.33, Diagram 9)
+   40 A 24.0 V: HS sw 0.88 + rec 0.18 + cond 2.64 = 3.70 W | LS(sw leg) 1.34 (diode 0.54, dead 0.79 us) | LS(on) 1.60 | FETs 6.63 W | shunt 0.80 W | TOTAL 7.43 W
+   40 A 29.4 V: HS sw 1.08 + rec 0.22 + cond 2.64 = 3.94 W | LS(sw leg) 1.34 (diode 0.54, dead 0.79 us) | LS(on) 1.60 | FETs 6.87 W | shunt 0.80 W | TOTAL 7.67 W
+   60 A 24.0 V: HS sw 1.32 + rec 0.18 + cond 5.94 = 7.44 W | LS(sw leg) 2.60 (diode 0.81, dead 0.79 us) | LS(on) 3.59 | FETs 13.64 W | shunt 1.80 W | TOTAL 15.44 W
+   60 A 29.4 V: HS sw 1.62 + rec 0.22 + cond 5.94 = 7.78 W | LS(sw leg) 2.60 (diode 0.81, dead 0.79 us) | LS(on) 3.59 | FETs 13.98 W | shunt 1.80 W | TOTAL 15.78 W
+   vs the addendum: its 7.3-7.6 W per wheel already includes a 0.4 W shunt at 0.5 mOhm (datasheet-check note
+   sect. 6); appendix D's 'the 1 mOhm shunt adds about 0.4 W' is the increment. So the addendum at 1 mOhm is
+   7.7-8.0 W per wheel. Here: 7.4-7.7 W, about 0.3 W lower. The gap is the switching charge: the note assumed
+   Qgs2 ~ 5 nC; the CSD datasheet gives Qgs - Qg(th) = 8.8 - 6.3 = 2.5 nC (SLPS488B p3). Re-run with 5 nC:
+   7.7-8.0 W (switching +0.24-0.29 W). No addendum figure is wrong; only appendix D's wording could read
+   'raises the shunt to 0.8 W'.
+   Hottest FET (HS) 3.9 W at 40 A -> junction 3.2 K over its case (RthJC 0.8 K/W max, SLPS488B p3)
+   Per board (2 wheels) at 40 A: 14.9-15.3 W + drivers 1-1.6 W (addendum A) + bus shunt 0.53 W at a 40 A bus
+   (2.1 W at an 80 A bus) = 16.4-17.5 W.
+   Wheel shunt at 60 A: 3.6 W at 100 % duty (1.8 W at 50 %). Bourns derating (CSS2H-2512 p3, read by eye):
+     terminal  70 C -> 5.0 W allowed (100 % at 70 C falling linearly to 0 at ~170 C)
+     terminal 100 C -> 3.5 W allowed (100 % at 70 C falling linearly to 0 at ~170 C)
+     terminal 130 C -> 2.0 W allowed (100 % at 70 C falling linearly to 0 at ~170 C)
+   So 60 A at full duty with a 100 C terminal is marginal (3.6 W vs 3.5 W), for seconds only; the 5-second
+   overload test is 5 x rated power for 5 s (p1). At 40 A (1.6 W full duty) there's margin up to ~140 C.
+
+== 2. Current limit (DRV8701 p16 eq.1: I = (VREF - VOFF) / (AV x R))
+   VREF for 60 A typ = 1.250 V; same VREF gives 45.5-69.4 A worst case (AV 18-22, VOFF 0-250 mV)
+   With firmware cancelling VOFF (it reads SO at PWM 0): 54.5-66.7 A
+   VREF max ~2.15 V (main board gain 0.625, lead 2026-12-23): uncapped chop level 105 A typ, 86-119 A
+   (AV, VOFF spread only; the lead's figures with the main board's VREF tolerance: ~78 A worst, ~121 A best).
+   Firmware caps each wheel at a calibrated 60 A: VREF = 60 A x AV x R + VOFF = 1.08-1.57 V across parts.
+   VREF below 0.3 V is outside the operating range (p5). VREF = 0 V is NOT an off switch: after each enable
+   the driver ignores SP for tBLANK = 2 us (p8, p16), then chops off for tOFF = 25 us, so with EN high it still
+   drives about 7 % of the time (2 / 27 us). PWM 0 and sleep are what hold the motors.
+   VREF RC 10k x 1 uF = 10 ms (settles to 1 % in 46 ms). 100k port-side pull-down loads the DAC 21 uA at 2.15 V, no divider error.
+
+== 3. Short comparator (one per wheel; threshold shared)
+   SC_TH = 3V3_PB x 10k/(22k+10k) = 1.026 V typ; SO is halved (4.7k/4.7k), so SO trip = 2.052 V
+   = 100 A typ. Worst case (rail +-2 %, R 1 %, offset 8 mV, AV, VOFF): 77-120 A
+   Taken alone, the lowest trip (77 A) is only 8 A above the limit's worst-case high (69 A). But the chop
+   limit and this trip both read the same SO (same AV, same VOFF), so what matters is SO trip against VREF:
+   SO trip 1.95-2.16 V. At firmware's calibrated 60 A cap VREF is at most 1.57 V, so the trip is >= x1.24 the
+   chop level: at least 77 A against 60 A. Uncapped, VREF can reach 2.15 V, ABOVE the lowest trip (1.95 V):
+   SHORT_N would then fire in ordinary chopping. So the firmware cap is required, not just a margin: keep VREF
+   <= 1.57 V (the 60 A calibration); above ~1.62 V (20 % under the lowest trip) the margin is gone.
+   Filter 2.35k || 100 pF = 0.23 us + TLV7021 260 ns (SLVSDM5F p1). The motor-short ratchet adds about 70 A per 2.5 us (datasheet-check note 1.9, EST).
+   SO max swing ~AVDD (4.4-5.2 V): the divider keeps the comparator input <= 2.6 V, inside its 3.3 V common-mode range; the input itself tolerates 6 V unpowered (p5).
+
+== 4. Bus-current sense and regen flag
+   Shunt 3 x 1 mOhm parallel = 0.333 mOhm; INA240A1 20 V/V -> 6.67 mV/A; mid = VS/2 = 1.642 V
+   Linear range +-216 A (output swing GND+10 mV to VS-0.2 V, SBOS662C p5)
+   RG_TH = 3V3_PB x 10k/49k = 0.670 V -> REGEN_N at 146 A regen, board total (ratiometric: the rail cancels)
+   Spread from 1 % resistors and 8 mV offset: about +-3 A; shunt 1 %: +-1 A
+   vs the firmware deceleration limit: ~60 A PER WHEEL (Firmware confirmed via the lead, 2026-12-23), so 120 A
+   per board; the flag at 146 A is 21 % above it. The bench checks the margin once REGEN_I is calibrated.
+   Bus shunt at  80 A: 2.13 W total, 0.71 W each (rated 5 W)
+   Bus shunt at 160 A: 8.53 W total, 2.84 W each (rated 5 W)
+   Kelvin taps averaged (D2): three 10 ohm per input = 3.3 ohm; INA240 bias 90 uA -> 0.30 mV common to both
+   inputs; a 1 % mismatch is 3.0 uV = 0.009 A. Copper to each pad now averages instead of one resistor's share.
+   Regen comparator input RC 1k / 10 nF = 10 us (D2): INA240 ripple can't make REGEN_N chatter.
+   REF_SENSE (port pin 24, D2): 10k/10k 0.1 % from 3V3_PB at the INA's VS pin = 1.642 V, against the INA240's
+   own VS/2 (divider accuracy 0.1 % max, SBOS662C p5). Mismatch <= 3.3 mV = 0.49 A; firmware zeroes it at PWM 0.
+   The main board reads REGEN_I - REF_SENSE: a ground shift between the boards appears on both and cancels.
+   ADS7828 leakage +-1 uA (SBAS181C p3) through 10k -> up to 10 mV each, 1.5 A, mostly common to both;
+   static, so the zero calibration at PWM 0 removes it (checker: essential, not optional).
+   Source match (D4): REGEN_I = R104 10.0k 0.1 %; REF_SENSE = R116 5.00k 0.1 % + R114||R115 (10k 0.1 %) 5.00k = 10.00k.
+     Nominal mismatch 0 ohm (Draft3: 9.7k vs 10k, -300 ohm). Tolerance worst case +-20 ohm (R104 +-10, Thevenin +-5, series +-5);
+     tempco over +-50 K (EST) +-31 ohm worst case (25/25/50 ppm, opposite drift; thin films of one family usually track). Total +-51 ohm = +-0.51 %.
+     The INA240's closed-loop output impedance adds to REGEN_I's side; small at DC (EST, no DC figure in SBOS662C).
+     Effect: if the main board loads each line with R_L to its ground, the gain is R_L/(R_S+R_L); a mismatch dR
+     changes it by dR/(R_S+R_L), so a ground shift Vg leaves Vg x dR/(R_S+R_L) in REGEN_I - REF_SENSE:
+       R_L  10k, Vg  55 mV (normal share, checker's high figure): 0.14 mV = 0.021 A (Draft3's 300 ohm: 0.82 mV = 0.12 A)
+       R_L  10k, Vg 300 mV (BUS- lifted at 80 A): 0.77 mV = 0.115 A (Draft3's 300 ohm: 4.50 mV = 0.68 A)
+       R_L 100k, Vg  55 mV (normal share, checker's high figure): 0.03 mV = 0.004 A (Draft3's 300 ohm: 0.15 mV = 0.02 A)
+       R_L 100k, Vg 300 mV (BUS- lifted at 80 A): 0.14 mV = 0.021 A (Draft3's 300 ohm: 0.82 mV = 0.12 A)
+     With no R_L (a plain RC into the ADC) the gain is 1 at DC and the mismatch drops out. The 1.64 V common
+     level times the tolerance part is static (zeroed at PWM 0); the drift part changes slowly with temperature.
+   C110 (REF_MID) is DNP (D4): fitted, REF_SENSE is a 5k source at PWM frequencies against REGEN_I's 10k.
+
+== 5. Gate timing (constant-current model, typical charges; DRV8701 150/300 mA)
+   HS CSD18540Q5B  turn-on to ~10 V: 0.27 us (max Qg 0.35 us), turn-off: 0.14 us (0.18 us); tDRIVE 2.5 us: OK
+   LS IPT007N06N   turn-on to ~10 V: 1.38 us (max Qg 1.83 us), turn-off: 0.69 us (0.91 us); tDRIVE 2.5 us: OK
+   Dead time per PWM period (both edges, EST): 0.79 us; the handshake waits for each gate (p19)
+
+== 6. Charge pump (only the high side draws on it; low sides use VGLS from VM, p18)
+   20 kHz PWM            one HS per bridge: 0.82-1.06 mA against 12 mA -> margin x11-x15
+   38 kHz max chop rate  one HS per bridge: 1.52-1.96 mA against 12 mA -> margin x6-x8
+   TI's rule Qg < 12 mA / 38 kHz = 324 nC (p29 eq.5): CSD 53 nC max passes with wide margin
+
+== 7. Rails and small parts
+   VM current ~15 mA (supply 9.5 mA max + LS gate 4.1 mA + pump ~2x HS gate); keep VM within a few hundred mV of the bridge rail (datasheet-check 1.10)
+   VM nominal: C 14.2 uF, tau 31 us -> a hard 29.4 V step ramps VM at 0.94 V/us (abs max 2 V/us, p5): OK
+   VM -30 % DC bias, EST: C 9.9 uF, tau 22 us -> a hard 29.4 V step ramps VM at 1.34 V/us (abs max 2 V/us, p5): OK
+   VM -50 % DC bias, EST: C 7.1 uF, tau 16 us -> a hard 29.4 V step ramps VM at 1.88 V/us (abs max 2 V/us, p5): OK
+   Bus rise limit (N1): VM lags a rising bus by rate x tau. SHx <= VM + 1.2 V continuous (p5; VM + 2 V for 10 us pulses)
+     needs the bus to rise slower than 1.2 V / 31 us = 38 V/ms nominal (35 V/ms at +10 % C, EST) while a high side is on.
+     Losing the battery during heavy regen: 140 A into 3.52 mF per board rises at 40 V/ms. Rare (contactor diode, brake-on-trip);
+     bench: scope VM against VBUS during the regen test. If it fails, 1.5 ohm trades it against the ramp limit.
+   VM capacitance: 14.1 uF nominal against the '0.1 uF + 10 uF minimum rated for VM' (p3); after DC bias at
+   24-29 V about 7-10 uF (EST; TDK's curve for C3225X7S2A475K not fetched). The precharge (seconds) is the
+   real protection; the RC covers a hard step. VM drop at 15 mA: 34 mV.
+   3V3_PB load ~4.0 mA worst (INA240 1.8 mA max, five pull-ups asserted, dividers); LDO dissipation 0.10 W at 29.4 V, 0.18 W at a 48.4 V clamp
+   COUT: 2 x 10 uF 25 V X5R 0805 (D2); even at -50 % DC bias each, 10 uF > 4.7 uF (SBVS162B p3).
+   TPS7A4001: 100 V input (SBVS162B p1), VOUT = 1.173 x 2.8 = 3.284 V
+   Bulk ripple per wheel ~I x sqrt(D(1-D)) = 20 A rms at 40 A, 30 A rms at 60 A (fundamental at 20 kHz).
+   D3 LEAD CHANGE (vibration): EEHZS1H221V, vibration-proof (test: 30 G vs 9.1 G standard, ZU p4;
+   the ZS sheet does not repeat the table; its supportive terminals are drawn on ZS p1).
+   3.7 A rms at 100 kHz / 125 C (2.6 A at 135 C), x 0.85 at 20-30 kHz (Panasonic ZS p2) = 3.15 A each;
+   8 per wheel = 25.2 A: x1.26 margin at 40 A; 19 % over at 60 A (seconds only). ESR 13 mOhm each (p2).
+   Noted alternative EEH-ZU1H221P (standard, not vibration-proof): 5.2 x 0.85 = 4.42 A each (ZU p2); 6 would do
+   (26.5 A). Ceramics take almost none of the ripple at 20 kHz (2 x 4.7 uF = 0.8 ohm vs 10-13 mOhm ESR).
+   Stock for 10 boards: 160 needed against 1,250 (C454279, 2026-12-23).
+   Board area (EST): the G16 vibration-proof part is 10.3 mm square at the base, 11 mm across the terminals and
+   16.8 mm tall (ZS p1). At ~12 x 12 mm each with spacing, 16 per board take ~23 cm2, ~23 % of a 100 x 100 mm
+   board (Draft2: 12, ~17 %), all on top (the heatsink is underneath).
+   ZS (and ZU) surge voltage = rated x 1.25 = 62.5 V at 15-35 C (Panasonic ZS p1, ZU p1); rated 50 V.
+   Bulk per board 3.52 mF (+20 % tol.), two boards 7.04 mF. THE MAIN SPEC'S PRECHARGE IS SIZED FOR 5.3 mF:
+   x1.33, so the precharge time constant grows by that much and its resistor takes 3.0 J instead of 2.3 J
+   per charge to 29.4 V (1/2 C V^2; +20 % tolerance: 3.7 J). Main-board builder to re-check.
+   TVS (D2) JKSEMI SMDJ30A: VR 30 V > 29.4 V full charge (IR 2 uA at 30 V), VBR 33.3-36.8 V, VC 48.4 V max
+   at 62 A (JKSEMI SMDJ p2). Against the limits: hybrids 50 V rated (surge 62.5 V): under, at full pulse current.
+   DRV8701 VM 47 V abs max (p5): OVER at full pulse current. Straight-line estimate from VBR max to VC: under
+   47 V up to about 55 A of clamp current (EST). FETs 60 V: under. SMDJ28A would clamp at 45.4 V (66.1 A) but
+   its VR 28 V is below 29.4 V: not fitted. Steady power 8 W at TL 75 C (p1): no TVS absorbs sustained
+   pump-up; a brake chopper or firmware braking on REGEN_N does. Lower clamp means: TO DECIDE.
+
+== 8. Protection layers (thresholds; the README's table says what each catches)
+   HS VDS OCP, CSD18540Q5B    0.8-1.0 V (p8) / 1.80-3.30 mOhm = 242-556 A, after tOCP 4.5 us; retry 3 ms; pulls nFAULT
+   LS VDS OCP, IPT007N06N     0.8-1.0 V (p8) / 0.66-1.00 mOhm = 802-1515 A, after tOCP 4.5 us; retry 3 ms; pulls nFAULT
+     (low ends: typical at 25 C, CSD 1.8 mOhm SLPS488B p3, IPT 0.66 mOhm Infineon p4; high ends: hot, EST)
+   SP OCP                     0.8-1.0 V on 1 mOhm = 800-1000 A (p8)
+   Sleep after nSLEEP low: tSLEEP up to 100 us (p7); wake tWAKE 1 ms
+   Back-feed into a parked main board (D2, 10k outputs): TEMP/REGEN_I/REF_SENSE at ~1.6 V -> <= 0.16 mA each;
+   ISENSE at a 4.8 V fault level -> <= 0.48 mA (was 4.8 mA through 1k).
+   ISENSE filter: with 10k here, the main board's 200 Hz RC needs only its C: 82 nF -> 194 Hz (C alone; any R
+   there adds). ADS7828 sample cap 25 pF vs 82 nF: 0.030 % kickback (SBAS181C p3).
+
+== 9. Layout stage 1: copper widths and rise (IPC-2221 as a conservative proxy for IPC-2152), heat path
+   Copper 2 oz outer / 1 oz inner (lead decision 1), 35 um per oz (EST). One 2 oz OUTER pour, width needed:
+      40 A: dT 20 C  16.0 mm | dT 30 C  12.5 mm | dT 45 C   9.8 mm
+      60 A: dT 20 C  28.0 mm | dT 30 C  21.9 mm | dT 45 C  17.1 mm
+      80 A: dT 20 C  41.6 mm | dT 30 C  32.5 mm | dT 45 C  25.4 mm
+     160 A: dT 20 C 108.2 mm | dT 30 C  84.6 mm | dT 45 C  66.1 mm
+   No single outer pour carries these at a modest rise, so every path below uses both outer layers (plus the
+   inner planes where they share the net), as pours, not traces.
+   Narrowest cross-section on each path (from build_layout.py's zone coordinates) and the rise there:
+     SH1 (LS1 tab + HS1 source -> M+), at the corner hole's keep-out, y 80.6
+       layers: top 11.2 mm 2 oz, bottom 6.3 mm 2 oz
+       40 A: dT 11 C | 60 A: dT 29 C
+     SH2 (LS2 tab + HS2 source -> M-), at the clamp hole's keep-out, y 66-67.6
+       layers: top 9.7 mm 2 oz, bottom 9.6 mm 2 oz
+       40 A: dT 10 C | 60 A: dT 24 C
+     VBUS (BUS+ terminal -> In2 plane and top pours), neck at y 74-80
+       layers: top 10.6 mm 2 oz, bottom 14.2 mm 2 oz, In2 14.2 mm 1 oz
+       80 A: dT 21 C | 120 A: dT 54 C | 160 A: dT 104 C
+     BUS- (BUS- terminal -> the three shunts), neck at y 74.6-77
+       layers: top 10.8 mm 2 oz, bottom 10.8 mm 2 oz, In1 10.8 mm 1 oz, In2 10.8 mm 1 oz
+       80 A: dT 21 C | 120 A: dT 53 C | 160 A: dT 101 C
+   Reading it: these are steady-state rises for a long trace of the neck's width; each neck is a few mm long
+   inside a wider pour, so the real rise there is lower (EST). 60 A per wheel is the current LIMIT (A5), and
+   160 A is the lead's terminal peak (seconds at most): the steady-state figures overstate both.
+   80 A on the bus is both wheels at 40 A and 100 %% duty. Stage 2 must not cut these pours with tracks.
+   Bolt terminals (plated holes, lead change): the lug clamps the TOP pad and the nut + locking washer the
+   BOTTOM pad, so each outer layer takes current straight from the hardware. Stitching vias and the plated
+   barrel carry only the inner planes' share:
+     M5 (BUS-, motors)  pad 12.0 mm, edge 38 mm per outer layer; barrel 0.30 mm^2 (~18 A at dT 30, EST);
+                        12 stitching vias (0.4 mm hole) ~2.8 A each at dT 30 -> ~34 A to the inner planes (EST)
+     M6 (BUS+)          pad 14.0 mm, edge 44 mm per outer layer; barrel 0.36 mm^2 (~21 A at dT 30, EST);
+                        16 stitching vias (0.4 mm hole) ~2.8 A each at dT 30 -> ~45 A to the inner planes (EST)
+     Nord-Lock NL5 contact annulus 43 mm^2 (OD 9.1 mm EST, hole 5.3 mm)
+     Nord-Lock NL6 contact annulus 59 mm^2 (OD 10.8 mm EST, hole 6.4 mm)
+   Heat path (ASSUMED H1): FET -> top copper -> thermal vias -> bare bottom pad -> 1 mm 3 W/m.K gap pad ->
+   2 K/W heatsink. Vias 0.3 mm hole, barrel 18 um (CAP average), 1.6 mm long:
+     one via 245 K/W (unfilled; tented on top, open on the bottom pad)
+     lateral spreading in the top 2 oz copper from the FET's pad out to the vias (no via-in-pad): about
+     3.7 K/W (EST: 1.5 mm path, 15 mm wide)
+     VBUS, HS1 pad   72 mm^2,  35 vias: vias 7.00 K/W, gap pad 4.60 K/W; switching HS FET (TDSON drain pad) 3.9 W (40 A, 29.4 V)
+          -> junction ~63 C over the heatsink (RthJC 0.8 + spreading + vias + gap pad; own pad only, EST)
+     VBUS, HS2 pad   77 mm^2,  32 vias: vias 7.66 K/W, gap pad 4.31 K/W; switching HS FET (TDSON drain pad) 3.9 W (40 A, 29.4 V)
+          -> junction ~65 C over the heatsink (RthJC 0.8 + spreading + vias + gap pad; own pad only, EST)
+     SH1, LS1  pad  211 mm^2,  27 vias: vias 9.07 K/W, gap pad 1.58 K/W; always-on LS FET (TOLL drain tab) 1.6 W (40 A, 29.4 V)
+          -> junction ~24 C over the heatsink (RthJC 0.4 + spreading + vias + gap pad; own pad only, EST)
+     SH2, LS2  pad  209 mm^2,  38 vias: vias 6.45 K/W, gap pad 1.60 K/W; always-on LS FET (TOLL drain tab) 1.6 W (40 A, 29.4 V)
+          -> junction ~19 C over the heatsink (RthJC 0.4 + spreading + vias + gap pad; own pad only, EST)
+     Heatsink: whole board up to 19.1 W (section 1 at 40 A per wheel, drivers, bus shunt at 80 A) x 2 K/W
+     = 38 C over ambient.
+   Via-in-pad (filled and capped, a paid JLCPCB option on 4 layers) under the TDSON drain pads would remove most
+   of the spreading term: an option for the Owner's quote, not assumed here.

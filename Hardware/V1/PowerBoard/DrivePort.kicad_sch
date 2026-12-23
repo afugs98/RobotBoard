@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot power board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft4")
+		(rev "Draft5")
 		(company "ElectricalTeam")
 		(comment 1 "3. Drive port (Micro-Fit 3.0, 2x12): exactly the main spec's Draft 7 table")
 		(comment 2 "ASSUMED A1-A3, A5 (N1, H1, H2 unanswered). Port = Draft 7 table, pin 24 REF_SENSE.")
@@ -978,7 +978,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Molex:Molex_Micro-Fit_3.0_43045-2412_2x12_P3.00mm_Vertical"
+		(property "Footprint" "PowerBoardV1:MicroFit3_43045-2412_2x12_JLC2oz"
 			(at 19.05 77.41 0)
 			(hide yes)
 			(effects

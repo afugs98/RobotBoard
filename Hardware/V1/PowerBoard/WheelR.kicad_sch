@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot power board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft4")
+		(rev "Draft5")
 		(company "ElectricalTeam")
 		(comment 1 "5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk")
 		(comment 2 "ASSUMED A1-A3, A5 (N1, H1, H2 unanswered). Port = Draft 7 table, pin 24 REF_SENSE.")
@@ -34,7 +34,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Package_DFN_QFN:Texas_RGE0024H_VQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm_ThermalVias"
+			(property "Footprint" "Package_DFN_QFN:Texas_RGE0024H_VQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm"
 				(at 0 0 0)
 				(hide yes)
 				(effects
@@ -2332,7 +2332,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_DFN_QFN:Texas_RGE0024H_VQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm_ThermalVias"
+		(property "Footprint" "Package_DFN_QFN:Texas_RGE0024H_VQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm"
 			(at 19.05 65.98 0)
 			(hide yes)
 			(effects
@@ -9356,7 +9356,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "PowerBoardV1:CP_Panasonic_G16_VibrationProof"
+		(property "Footprint" "PowerBoardV1:CP_HybridG16_VibrationProof"
 			(at 388.62 219.864 0)
 			(hide yes)
 			(effects
@@ -9510,7 +9510,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "PowerBoardV1:CP_Panasonic_G16_VibrationProof"
+		(property "Footprint" "PowerBoardV1:CP_HybridG16_VibrationProof"
 			(at 448.31 219.864 0)
 			(hide yes)
 			(effects
@@ -9664,7 +9664,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "PowerBoardV1:CP_Panasonic_G16_VibrationProof"
+		(property "Footprint" "PowerBoardV1:CP_HybridG16_VibrationProof"
 			(at 508 219.864 0)
 			(hide yes)
 			(effects
@@ -9818,7 +9818,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "PowerBoardV1:CP_Panasonic_G16_VibrationProof"
+		(property "Footprint" "PowerBoardV1:CP_HybridG16_VibrationProof"
 			(at 19.05 263.044 0)
 			(hide yes)
 			(effects
@@ -9972,7 +9972,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "PowerBoardV1:CP_Panasonic_G16_VibrationProof"
+		(property "Footprint" "PowerBoardV1:CP_HybridG16_VibrationProof"
 			(at 80.01 263.044 0)
 			(hide yes)
 			(effects
@@ -10126,7 +10126,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "PowerBoardV1:CP_Panasonic_G16_VibrationProof"
+		(property "Footprint" "PowerBoardV1:CP_HybridG16_VibrationProof"
 			(at 139.7 263.044 0)
 			(hide yes)
 			(effects
@@ -10280,7 +10280,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_5.3mm_M5_Pad_Via"
+		(property "Footprint" "PowerBoardV1:BoltTerminal_M5_Plated"
 			(at 199.39 262.83 0)
 			(hide yes)
 			(effects
@@ -10317,7 +10317,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "not found at LCSC (Wurth 7460305)"
+		(property "LCSC" "n/a (plated hole; bolt, nut and locking washer bought separately)"
 			(at 199.39 262.83 0)
 			(hide yes)
 			(effects
@@ -10326,7 +10326,7 @@
 				)
 			)
 		)
-		(property "Notes" "Motor + terminal, REDCUBE M5. Red mark (colored, not keyed). A WHEEL WIRED BACKWARDS MAKES A SIDE FIGHT"
+		(property "Notes" "Motor + terminal, bolt-through plated hole M5 (LEAD CHANGE, JLCPCB fit, D5). Red mark (colored, not keyed). A WHEEL WIRED BACKWARDS MAKES A SIDE FIGHT"
 			(at 199.39 262.83 0)
 			(hide yes)
 			(effects
@@ -10396,7 +10396,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_5.3mm_M5_Pad_Via"
+		(property "Footprint" "PowerBoardV1:BoltTerminal_M5_Plated"
 			(at 220.98 262.83 0)
 			(hide yes)
 			(effects
@@ -10433,7 +10433,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "not found at LCSC (Wurth 7460305)"
+		(property "LCSC" "n/a (plated hole; bolt, nut and locking washer bought separately)"
 			(at 220.98 262.83 0)
 			(hide yes)
 			(effects
@@ -10442,7 +10442,7 @@
 				)
 			)
 		)
-		(property "Notes" "Motor - terminal, REDCUBE M5. Black mark (colored, not keyed)"
+		(property "Notes" "Motor - terminal, bolt-through plated hole M5 (LEAD CHANGE, JLCPCB fit, D5). Black mark (colored, not keyed)"
 			(at 220.98 262.83 0)
 			(hide yes)
 			(effects
@@ -10937,7 +10937,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "PowerBoardV1:CP_Panasonic_G16_VibrationProof"
+		(property "Footprint" "PowerBoardV1:CP_HybridG16_VibrationProof"
 			(at 331.47 263.044 0)
 			(hide yes)
 			(effects
@@ -11091,7 +11091,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "PowerBoardV1:CP_Panasonic_G16_VibrationProof"
+		(property "Footprint" "PowerBoardV1:CP_HybridG16_VibrationProof"
 			(at 391.16 263.044 0)
 			(hide yes)
 			(effects

@@ -1,4 +1,4 @@
-"""Power board V1 Draft4: losses, thresholds, VREF range, gate timing, charge pump, rails.
+"""Power board V1 Draft5: losses, thresholds, VREF range, gate timing, charge pump, rails.
 
 Run: python3 Hardware/V1/PowerBoard/Scripts/design_calcs.py
 Every input is tagged with its source: a datasheet page (files in Jobs/2026-12-RobotBoard/Datasheets/) or
@@ -11,6 +11,7 @@ analog outputs and REF_SENSE, protection layers (section 8), addendum comparison
 Draft3 (lead decisions): bulk = 8 x EEHZS1H221V vibration-proof per wheel; regen threshold basis confirmed.
 Draft4 (checker re-check + lead): REF_SENSE source matched to REGEN_I (10.00k), with the residual; the VM filter's
 bus-rise limit (N1); SHORT_N and REGEN_N buffered (two more pull-ups and buffers on 3V3_PB).
+Draft5 / Layout1: section 9, copper widths and rise per IPC-2221 (proxy for IPC-2152), terminals, heat path.
 """
 
 # ------------------------------------------------------------------ operating point (ASSUMED A5, report sect. 1)
@@ -52,6 +53,7 @@ INA_IB = 90e-6        # A typ input bias (p5)
 V3 = (3.284 * 0.98, 3.284, 3.284 * 1.02)  # 3V3_PB: 1.173 V x (1 + 180k/100k); +-2 % EST (VREF 1.161-1.185, p5)
 CMP_VOS = 0.008       # TLV7021 input offset 8 mV max, hysteresis 4.2 typ / 14 max mV (SLVSDM5F sect. 6.6, p7)
 RTOL = 0.01
+VREF_MAX = 2.15      # V, main board VREF gain 0.625 (0.618-0.632) on its DAC: about 2.15 V max (lead, 2026-12-23)
 
 
 def hs_rds():
@@ -132,15 +134,18 @@ def main():
     lo, hi = ichop(v60, AV[2], VOFF[2]), ichop(v60, AV[0], VOFF[0])
     p("   VREF for 60 A typ = %.3f V; same VREF gives %.1f-%.1f A worst case (AV 18-22, VOFF 0-250 mV)" % (v60, lo, hi))
     p("   With firmware cancelling VOFF (it reads SO at PWM 0): %.1f-%.1f A" % (I_LIM * 20 / 22, I_LIM * 20 / 18))
-    p("   DAC range 0-1.5 V (main spec item 13): max limit %.1f A typ, %.1f A worst high" %
-      (ichop(1.5, AV[1], VOFF[1]), ichop(1.5, AV[0], VOFF[0])))
+    p("   VREF max ~%.2f V (main board gain 0.625, lead 2026-12-23): uncapped chop level %.0f A typ, %.0f-%.0f A"
+      % (VREF_MAX, ichop(VREF_MAX, AV[1], VOFF[1]), ichop(VREF_MAX, AV[2], VOFF[2]), ichop(VREF_MAX, AV[0], VOFF[0])))
+    p("   (AV, VOFF spread only; the lead's figures with the main board's VREF tolerance: ~78 A worst, ~121 A best).")
+    p("   Firmware caps each wheel at a calibrated 60 A: VREF = 60 A x AV x R + VOFF = %.2f-%.2f V across parts."
+      % (I_LIM * AV[0] * R_SHUNT + VOFF[0], I_LIM * AV[2] * R_SHUNT + VOFF[2]))
     p("   VREF below %.1f V is outside the operating range (p5). VREF = 0 V is NOT an off switch: after each enable"
       % VREF_MIN_OP)
     p("   the driver ignores SP for tBLANK = 2 us (p8, p16), then chops off for tOFF = 25 us, so with EN high it still")
     p("   drives about %.0f %% of the time (2 / 27 us). PWM 0 and sleep are what hold the motors." %
       (100 * T_BLANK / (T_BLANK + T_OFF)))
     p("   VREF RC 10k x 1 uF = 10 ms (settles to 1 %% in %.0f ms). 100k port-side pull-down loads the DAC "
-      "%.0f uA at 1.5 V, no divider error." % (10e3 * 1e-6 * 4.6 * 1e3, 1.5 / 100e3 * 1e6))
+      "%.0f uA at %.2f V, no divider error." % (10e3 * 1e-6 * 4.6 * 1e3, VREF_MAX / 100e3 * 1e6, VREF_MAX))
 
     p("")
     p("== 3. Short comparator (one per wheel; threshold shared)")
@@ -154,10 +159,15 @@ def main():
       % (ichop(so_typ, AV[1], VOFF[1]), ichop(2 * th_lo * 0.99, AV[2], VOFF[2]), ichop(2 * th_hi * 1.01, AV[0], VOFF[0])))
     p("   Taken alone, the lowest trip (%.0f A) is only %.0f A above the limit's worst-case high (69 A). But the chop"
       % (ichop(2 * th_lo * 0.99, AV[2], VOFF[2]), ichop(2 * th_lo * 0.99, AV[2], VOFF[2]) - ichop(v60, AV[0], VOFF[0])))
-    p("   limit and this trip both read the same SO (same AV, same VOFF), so what matters is SO trip / VREF:")
-    p("   %.2f-%.2f V against VREF 1.25 V = x%.2f-x%.2f, i.e. the trip is always >= %.0f %% above the chop level."
-      % (2 * th_lo * 0.99, 2 * th_hi * 1.01, 2 * th_lo * 0.99 / 1.25, 2 * th_hi * 1.01 / 1.25,
-         (2 * th_lo * 0.99 / 1.25 - 1) * 100))
+    p("   limit and this trip both read the same SO (same AV, same VOFF), so what matters is SO trip against VREF:")
+    vcap = I_LIM * AV[2] * R_SHUNT + VOFF[2]
+    p("   SO trip %.2f-%.2f V. At firmware's calibrated 60 A cap VREF is at most %.2f V, so the trip is >= x%.2f the"
+      % (2 * th_lo * 0.99, 2 * th_hi * 1.01, vcap, 2 * th_lo * 0.99 / vcap))
+    p("   chop level: at least %.0f A against 60 A. Uncapped, VREF can reach %.2f V, ABOVE the lowest trip (%.2f V):"
+      % (ichop(2 * th_lo * 0.99, AV[2], VOFF[2]), VREF_MAX, 2 * th_lo * 0.99))
+    p("   SHORT_N would then fire in ordinary chopping. So the firmware cap is required, not just a margin: keep VREF")
+    p("   <= %.2f V (the 60 A calibration); above ~%.2f V (20 %% under the lowest trip) the margin is gone."
+      % (vcap, 2 * th_lo * 0.99 / 1.2))
     p("   Filter 2.35k || 100 pF = %.2f us + TLV7021 260 ns (SLVSDM5F p1). The motor-short ratchet adds about 70 A per "
       "2.5 us (datasheet-check note 1.9, EST)." % (2.35e3 * 100e-12 * 1e6))
     p("   SO max swing ~AVDD (4.4-5.2 V): the divider keeps the comparator input <= 2.6 V, inside its 3.3 V "
@@ -319,7 +329,136 @@ def main():
     p("   ISENSE filter: with 10k here, the main board's 200 Hz RC needs only its C: 82 nF -> %.0f Hz (C alone; any R"
       % (1 / (2 * 3.1416 * 10e3 * 82e-9)))
     p("   there adds). ADS7828 sample cap 25 pF vs 82 nF: %.3f %% kickback (SBAS181C p3)." % (25e-12 / 82e-9 * 100))
+    section9(p)
     print("\n".join(out))
+
+
+# ------------------------------------------------------------------ 9. layout stage 1 copper and heat path
+CU_OZ_UM = 35.0        # um of copper per oz (EST: the usual 1 oz = 35 um; finished thickness not quoted)
+K_CU = 385.0           # W/m.K, copper (EST, handbook value)
+PLATING = 0.018        # mm hole-wall copper, 18 um average (JlcpcbCapabilities-2026-12-23.md 1.4, CAP)
+BOARD_T = 1.6          # mm (lead decision 1)
+GAP_PAD = (1.0, 3.0)   # mm, W/m.K: the addendum's HeatPath gap pad (ASSUMED H1)
+R_HEATSINK = 2.0       # K/W, whole board (ASSUMED H1)
+# Narrowest copper cross-section on each high-current path, measured from the zone coordinates in build_layout.py
+# (Layout1): (layer, width mm, oz). Phase nodes: per wheel. Bus: per board.
+PATHS = {
+    "SH1 (LS1 tab + HS1 source -> M+), at the corner hole's keep-out, y 80.6":
+        [("top", 11.2, 2), ("bottom", 6.3, 2)],
+    "SH2 (LS2 tab + HS2 source -> M-), at the clamp hole's keep-out, y 66-67.6":
+        [("top", 9.7, 2), ("bottom", 9.6, 2)],
+    "VBUS (BUS+ terminal -> In2 plane and top pours), neck at y 74-80":
+        [("top", 10.6, 2), ("bottom", 14.2, 2), ("In2", 14.2, 1)],
+    "BUS- (BUS- terminal -> the three shunts), neck at y 74.6-77":
+        [("top", 10.8, 2), ("bottom", 10.8, 2), ("In1", 10.8, 1), ("In2", 10.8, 1)],
+}
+
+
+def ipc_amps_area(area_mil2, dT, internal=False):
+    """IPC-2221 (sect. 6.2, fig. 6-4 curve fit): I = k dT^0.44 A^0.725, A in mil^2; k 0.048 outer, 0.024 inner.
+    IPC-2221's charts stop at 35 A and 400 mil, so above that this is an extrapolation. IPC-2152 (the replacement,
+    which mostly allows MORE current for the same rise) is not in our document set: this is the conservative proxy."""
+    return (0.024 if internal else 0.048) * dT ** 0.44 * area_mil2 ** 0.725
+
+
+def ipc2221_amps(width_mm, oz, dT, internal):
+    return ipc_amps_area(width_mm / 0.0254 * oz * CU_OZ_UM / 25.4, dT, internal)
+
+
+def ipc2221_width(I, oz, dT, internal=False):
+    k = 0.024 if internal else 0.048
+    return (I / (k * dT ** 0.44)) ** (1 / 0.725) / (oz * CU_OZ_UM / 25.4) * 0.0254
+
+
+def rise_for(I, layers):
+    """Rise at which the parallel layers carry I between them (bisection on the IPC-2221 fit)."""
+    lo, hi = 0.1, 1000.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        cap = sum(ipc2221_amps(w, oz, mid, lay.startswith("In")) for lay, w, oz in layers)
+        lo, hi = (mid, hi) if cap < I else (lo, mid)
+    return hi
+
+
+def section9(p):
+    import json
+    import math
+    import os
+    p("")
+    p("== 9. Layout stage 1: copper widths and rise (IPC-2221 as a conservative proxy for IPC-2152), heat path")
+    p("   Copper 2 oz outer / 1 oz inner (lead decision 1), %.0f um per oz (EST). One 2 oz OUTER pour, width needed:"
+      % CU_OZ_UM)
+    for I in (40, 60, 80, 160):
+        p("     %3d A: dT 20 C %5.1f mm | dT 30 C %5.1f mm | dT 45 C %5.1f mm"
+          % (I, ipc2221_width(I, 2, 20), ipc2221_width(I, 2, 30), ipc2221_width(I, 2, 45)))
+    p("   No single outer pour carries these at a modest rise, so every path below uses both outer layers (plus the")
+    p("   inner planes where they share the net), as pours, not traces.")
+    p("   Narrowest cross-section on each path (from build_layout.py's zone coordinates) and the rise there:")
+    cases = {"SH1": (40, 60), "SH2": (40, 60), "VBUS": (80, 120, 160), "BUS-": (80, 120, 160)}
+    for name, layers in PATHS.items():
+        key = name.split()[0]
+        p("     %s" % name)
+        p("       layers: %s" % ", ".join("%s %.1f mm %d oz" % (lay, w, oz) for lay, w, oz in layers))
+        p("       " + " | ".join("%d A: dT %.0f C" % (I, rise_for(I, layers)) for I in cases[key]))
+    p("   Reading it: these are steady-state rises for a long trace of the neck's width; each neck is a few mm long")
+    p("   inside a wider pour, so the real rise there is lower (EST). 60 A per wheel is the current LIMIT (A5), and")
+    p("   160 A is the lead's terminal peak (seconds at most): the steady-state figures overstate both.")
+    p("   80 A on the bus is both wheels at 40 A and 100 %% duty. Stage 2 must not cut these pours with tracks.")
+
+    p("   Bolt terminals (plated holes, lead change): the lug clamps the TOP pad and the nut + locking washer the")
+    p("   BOTTOM pad, so each outer layer takes current straight from the hardware. Stitching vias and the plated")
+    p("   barrel carry only the inner planes' share:")
+    for name, hole, pad, nv, vh in (("M5 (BUS-, motors)", 5.3, 12.0, 12, 0.4), ("M6 (BUS+)", 6.4, 14.0, 16, 0.4)):
+        barrel = math.pi * hole * PLATING
+        via_b = math.pi * vh * PLATING
+        i_v = ipc_amps_area(via_b / 0.0254 ** 2, 30)
+        i_b = ipc_amps_area(barrel / 0.0254 ** 2, 30)
+        p("     %-18s pad %4.1f mm, edge %.0f mm per outer layer; barrel %.2f mm^2 (~%.0f A at dT 30, EST);"
+          % (name, pad, math.pi * pad, barrel, i_b))
+        p("     %-18s %d stitching vias (%.1f mm hole) ~%.1f A each at dT 30 -> ~%.0f A to the inner planes (EST)"
+          % ("", nv, vh, i_v, nv * i_v))
+    for k, (i, o) in {"NL5": (5.3, 9.1), "NL6": (6.4, 10.8)}.items():
+        p("     Nord-Lock %s contact annulus %.0f mm^2 (OD %.1f mm EST, hole %.1f mm)"
+          % (k, math.pi / 4 * (o * o - i * i), o, i))
+
+    p("   Heat path (ASSUMED H1): FET -> top copper -> thermal vias -> bare bottom pad -> %.0f mm %.0f W/m.K gap pad ->"
+      % GAP_PAD)
+    p("   %.0f K/W heatsink. Vias 0.3 mm hole, barrel %.0f um (CAP average), %.1f mm long:" % (R_HEATSINK, PLATING * 1e3, BOARD_T))
+    r_via = BOARD_T * 1e-3 / (K_CU * math.pi * 0.3e-3 * PLATING * 1e-3)
+    p("     one via %.0f K/W (unfilled; tented on top, open on the bottom pad)" % r_via)
+    stats = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "LayoutStats.json")
+    if not os.path.exists(stats):
+        p("     LayoutStats.json missing: run Scripts/build_layout.py first.")
+        return
+    st = json.load(open(stats))
+    hot = losses(I_CONT, V_BUS[1])
+    p_of = {"VBUS": hot["hs_total"], "SH1": hot["ls_on"], "SH2": hot["ls_on"]}
+    who = {"VBUS": "switching HS FET (TDSON drain pad)", "SH1": "always-on LS FET (TOLL drain tab)",
+           "SH2": "always-on LS FET (TOLL drain tab)"}
+    r_spread = 1.5e-3 / (K_CU * 2 * CU_OZ_UM * 1e-6 * 15e-3)
+    p("     lateral spreading in the top 2 oz copper from the FET's pad out to the vias (no via-in-pad): about")
+    p("     %.1f K/W (EST: 1.5 mm path, 15 mm wide)" % r_spread)
+    # left wheel's pads (the right mirrors it): VBUS pads one per HS FET; each phase pad is two boxes, summed
+    left = [hp for hp in st["heatsink_pads"] if not hp["net"].endswith("_R")][:len(st["heatsink_pads"]) // 2]
+    groups = [("VBUS, HS1", [left[0]]), ("VBUS, HS2", [left[1]]), ("SH1, LS1", left[2:4]), ("SH2, LS2", left[4:6])]
+    for label, hps in groups:
+        key = label.split(",")[0]
+        n = sum(h["vias"] for h in hps)
+        a = sum(h["bare_mm2"] for h in hps)
+        r_v = r_via / max(n, 1)
+        r_g = GAP_PAD[0] * 1e-3 / (GAP_PAD[1] * a * 1e-6)
+        pw = p_of[key]
+        rc = HS["rthjc"] if key == "VBUS" else LS["rthjc"]
+        p("     %-9s pad %4.0f mm^2, %3d vias: vias %.2f K/W, gap pad %.2f K/W; %s %.1f W (40 A, 29.4 V)"
+          % (label, a, n, r_v, r_g, who[key], pw))
+        p("          -> junction ~%.0f C over the heatsink (RthJC %.1f + spreading + vias + gap pad; own pad only, EST)"
+          % (pw * (rc + r_spread + r_v + r_g), rc))
+    tot = 2 * hot["total"] + 1.6 + 80 ** 2 * R_BUS
+    p("     Heatsink: whole board up to %.1f W (section 1 at 40 A per wheel, drivers, bus shunt at 80 A) x %.0f K/W"
+      % (tot, R_HEATSINK))
+    p("     = %.0f C over ambient." % (tot * R_HEATSINK))
+    p("   Via-in-pad (filled and capped, a paid JLCPCB option on 4 layers) under the TDSON drain pads would remove most")
+    p("   of the spreading term: an option for the Owner's quote, not assumed here.")
 
 
 if __name__ == "__main__":

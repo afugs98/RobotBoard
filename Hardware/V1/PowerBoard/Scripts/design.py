@@ -1,4 +1,4 @@
-"""Robot power board V1 -- DRAFT design data (Draft4: checker re-check and lead items on Draft3) (source of truth for the schematic).
+"""Robot power board V1 -- DRAFT design data (Draft5: bolt-through terminals for JLCPCB; layout stage 1) (source of truth for the schematic).
 
 Two identical boards are fitted (front and rear). Each drives one axle's two brushed 24 V wheel
 motors (L and R) through two H-bridges (DRV8701E + 4 FETs each).
@@ -20,20 +20,22 @@ R2512 = "Resistor_SMD:R_2512_6332Metric"
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"
 C1210 = "Capacitor_SMD:C_1210_3225Metric"
-CP_HYB_VP = "PowerBoardV1:CP_Panasonic_G16_VibrationProof"  # D3 LEAD CHANGE (vibration): own land; D4: supportive pads drawn (Panasonic land sheet, size G)
+CP_HYB_VP = "PowerBoardV1:CP_HybridG16_VibrationProof"  # D3 LEAD CHANGE (vibration): own land; D4: supportive pads drawn (Panasonic land sheet, size G)
 CP_HYB = "Capacitor_SMD:CP_Elec_10x14.3"   # pads cover the ZU G16 terminals (I 3.2, W 1.2, P 4.6 mm, ZU p1); body 16.8 mm tall
 SOT23_5 = "Package_TO_SOT_SMD:SOT-23-5"
 SMC = "Diode_SMD:D_SMC"
 SON5X6 = "Package_TO_SOT_SMD:TDSON-8-1"      # CSD18540Q5B: TI Q5B land TO VERIFY vs this Infineon SuperSO8 land
 TOLL = "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1"
 TSSOP8 = "Package_SO:TSSOP-8_4.4x3mm_P0.65mm"
-DGN8 = "Package_SO:Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias"
+DGN8 = "PowerBoardV1:TI_DGN0008B_Land"  # D5: TI's land (0.45 mm pins, SBVS162B p22) so 2 oz pads keep 0.2 mm; EP vias at routing
 NETTIE = "NetTie:NetTie-2_SMD_Pad0.5mm"
 TP = "TestPoint:TestPoint_Pad_D1.5mm"
-TERM = "MountingHole:MountingHole_5.3mm_M5_Pad_Via"  # PLACEHOLDER for the REDCUBE press-fit land
-TERM_M6 = "MountingHole:MountingHole_6.4mm_M6_Pad_Via"  # D2: BUS+ a different bolt size from BUS- (placeholder)
+# D5 LEAD CHANGE (JLCPCB fit): JLCPCB can't fit REDCUBE press-fit terminals, so every bus and motor terminal is a
+# bolt-through plated hole with a large pad on every copper layer and a ring of stitching vias (build_schematic.py).
+TERM = "PowerBoardV1:BoltTerminal_M5_Plated"     # 5.3 mm plated hole, 12 mm pads
+TERM_M6 = "PowerBoardV1:BoltTerminal_M6_Plated"  # 6.4 mm routed plated hole (JLCPCB drills to 6.3 mm), 14 mm pads: BUS+ only
 HOLE = "MountingHole:MountingHole_3.2mm_M3"
-PORT_FP = "Connector_Molex:Molex_Micro-Fit_3.0_43045-2412_2x12_P3.00mm_Vertical"
+PORT_FP = "PowerBoardV1:MicroFit3_43045-2412_2x12_JLC2oz"  # D5: KiCad's land, pads 1.5 -> 1.6 mm (JLC PTH ring 0.254 mm on 2 oz)
 
 # ---------------------------------------------------------------- LCSC numbers (checked 2026-12-23)
 L_R10K = "C25804"
@@ -123,7 +125,10 @@ def TIE(s, a, b, **kw):
     return part(s, "NT", "Device:NetTie_2", "NetTie", NETTIE, {"1": a, "2": b}, lcsc="n/a (copper)", **kw)
 
 
-def TERMINAL(s, net, role, note, fp=TERM, lcsc="not found at LCSC (Wurth 7460305)"):
+L_TERM = "n/a (plated hole; bolt, nut and locking washer bought separately)"
+
+
+def TERMINAL(s, net, role, note, fp=TERM, lcsc=L_TERM):
     return part(s, "J", "Connector_Generic:Conn_01x01", role, fp, {"1": net}, role=role, lcsc=lcsc, note=note)
 
 
@@ -140,11 +145,11 @@ def CMP(s, out, inp, inn, role, note=""):
 
 # ===================================================================== 1. bus input
 s = "p1"
-TERMINAL(s, "VBUS", "J_BUS+", "BUS+ bolt-on terminal: Wurth REDCUBE M6 press-fit, part number TO PICK (M6, so a reversed "
-         "bus lead can't be bolted on; D2). JLCPCB fitting TO CONFIRM. Footprint is a PLACEHOLDER (M6 plated hole)", fp=TERM_M6,
-         lcsc="not found at LCSC (Wurth REDCUBE M6, TO PICK)")
-TERMINAL(s, "BUS_NEG", "J_BUS-", "BUS- bolt-on terminal: Wurth REDCUBE WP-BUTR M5 7460305. JLCPCB fitting TO CONFIRM. "
-         "Footprint PLACEHOLDER")
+TERMINAL(s, "VBUS", "J_BUS+", "BUS+ bolt-through plated hole, M6 (LEAD CHANGE, JLCPCB fit, D5; was REDCUBE M6). M6 so a "
+         "reversed bus lead can't be bolted on (its M5 lug won't pass an M6 bolt). M6 bolt, ring lug, Nord-Lock or serrated "
+         "washer and nut, torque stripe (B2)", fp=TERM_M6)
+TERMINAL(s, "BUS_NEG", "J_BUS-", "BUS- bolt-through plated hole, M5 (LEAD CHANGE, JLCPCB fit, D5; was REDCUBE M5 "
+         "7460305). M5 bolt, ring lug, Nord-Lock or serrated washer and nut, torque stripe (B2)")
 DZ(s, "SMDJ30A JKSEMI (TVS, 48.4 V clamp at 62 A)", "GND", "VBUS", lcsc=L_TVS, role="TVS_BUS",
    note="D2. JKSEMI SMDJ datasheet (2021-10-21) p2: VR 30 V (above 29.4 V full charge), IR 2 uA at VR, VBR 33.3-36.8 V "
         "at 1 mA, VC 48.4 V max at 62 A (10/1000 us); p1: 3 kW, 8 W steady at TL 75 C. Below the hybrids' 50 V; "
@@ -276,7 +281,7 @@ def wheel(s, X):
     sfx = "_" + X
     n = lambda base: base + sfx  # noqa: E731
     part(s, "U", "PowerBoardV1:DRV8701E", "DRV8701ERGER", "Package_DFN_QFN:"
-         "Texas_RGE0024H_VQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm_ThermalVias",
+         "Texas_RGE0024H_VQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm",  # D5: no 0.2 mm EP vias (2 oz ring); vias at routing
          {"1": n("VM"), "2": n("VCP"), "3": n("CPH"), "4": n("CPL"), "5": "GND", "6": n("VREF_F"),
           "7": n("AVDD"), "8": n("DVDD"), "9": "NFAULT_LOC", "10": n("SNSOUT"), "11": n("SO"),
           "12": n("IDRIVE"), "13": "SLEEP_IN", "14": n("PWM_IN"), "15": n("DIR_IN"), "16": "GND",
@@ -342,10 +347,10 @@ def wheel(s, X):
     for _ in range(6):
         CP(s, HYB_VAL, "VBUS", "GND", fp=CP_HYB_VP, lcsc=L_HYB, note=HYB_NOTE)
     part(s, "J", "Connector_Generic:Conn_01x01", "J_M+" + sfx, TERM, {"1": n("SH1")}, role="J_MP" + sfx,
-         lcsc="not found at LCSC (Wurth 7460305)",
-         note="Motor + terminal, REDCUBE M5. Red mark (colored, not keyed). A WHEEL WIRED BACKWARDS MAKES A SIDE FIGHT")
+         lcsc=L_TERM,
+         note="Motor + terminal, bolt-through plated hole M5 (LEAD CHANGE, JLCPCB fit, D5). Red mark (colored, not keyed). A WHEEL WIRED BACKWARDS MAKES A SIDE FIGHT")
     part(s, "J", "Connector_Generic:Conn_01x01", "J_M-" + sfx, TERM, {"1": n("SH2")}, role="J_MN" + sfx,
-         lcsc="not found at LCSC (Wurth 7460305)", note="Motor - terminal, REDCUBE M5. Black mark (colored, not keyed)")
+         lcsc=L_TERM, note="Motor - terminal, bolt-through plated hole M5 (LEAD CHANGE, JLCPCB fit, D5). Black mark (colored, not keyed)")
     # ---- D2 additions (appended so Draft1 refs stay put)
     C(s, "4.7uF 100V X7S", n("VM"), "GND", fp=C1210, lcsc=L_C4U7,
       note="D2 (checker B1): third VM capacitor; 14.1 uF nominal, >= 10 uF after DC bias (DRV8701 p3-4)")
@@ -369,6 +374,10 @@ for i in range(2):
 for net in ("3V3_PB", "GND", "SO_L", "SO_R", "SNSOUT_L", "SNSOUT_R", "VREF_F_L", "VREF_F_R", "SC_TH", "RG_TH",
             "REGEN_I_LOC", "NFAULT_LOC", "SLEEP_IN", "VBUS", "REF_MID"):
     part(s, "TP", "Connector:TestPoint", "TP " + net, TP, {"1": net}, role="TP_" + net, lcsc="n/a (copper)")
+# D5 (layout stage 1, lead): heatsink clamp screws around the FET field, 4 in all with H_FET1/2 (ASSUMED H1)
+for i in range(2):
+    part(s, "H", "Mechanical:MountingHole", "M3 heatsink clamp by the FET field (ASSUMED H1)", HOLE, {},
+         role="H_FET%d" % (i + 3), lcsc="n/a (drilled)")
 
 # ---------------------------------------------------------------- power flags
 # Nets fed only through passive parts (terminals, resistors) get a PWR_FLAG.
@@ -382,7 +391,7 @@ PWR_FLAGS = {
 # ---------------------------------------------------------------- sheet notes
 NOTES = {
     "root": [
-        "ROBOT POWER BOARD V1 -- DRAFT, NOT FOR FAB. Draft4, 2026-12-23 (checker re-check + lead items on Draft3). Generated from Hardware/V1/PowerBoard/Scripts/design.py.",
+        "ROBOT POWER BOARD V1 -- DRAFT, NOT FOR FAB. Draft5, 2026-12-23 (LEAD CHANGE, JLCPCB fit: bolt-through terminals; layout stage 1). Generated from Hardware/V1/PowerBoard/Scripts/design.py.",
         "TWO IDENTICAL BOARDS (FRONT, REAR). EACH DRIVES ONE AXLE'S LEFT AND RIGHT WHEELS. LOCKING CABLE TO THE MAIN BOARD.",
         "ASSUMED A1: split (main board + two power boards). ASSUMED A2: CSD18540Q5B high side, IPT007N06N low side.",
         "ASSUMED A3: bought finned heatsink ~100x100x25 mm under each board. ASSUMED A5: 40 A continuous, 60 A limit per wheel.",
@@ -395,7 +404,7 @@ NOTES = {
         "ASSUMED A5: bus sized for 2 x 40 A continuous (160 A peaks). ASSUMED A1: this is one of two power boards.",
         "KEEPING THE BUS UNDER THE DRIVER'S 47 V NEEDS A MEANS NOT YET CHOSEN (A BRAKE CHOPPER OR ACTIVE CLAMP); TO DECIDE AFTER THE BENCH.",
         "TVS_BUS SMDJ30A (JKSEMI): VR 30 V > 29.4 V; clamps at 48.4 V max at 62 A: below the hybrids' 50 V and the FETs' 60 V, ABOVE the DRV8701's 47 V.",
-        "BUS+ IS M6, BUS- IS M5 (placeholders): a reversed bus lead can't be bolted on. JLCPCB FITTING TO CONFIRM.",
+        "BUS+ IS M6, BUS- IS M5: bolt-through plated holes (LEAD CHANGE, JLCPCB fit, D5). A reversed bus lead can't be bolted on.",
         "BUILDER CHANGE: bus shunt = 3 x 1 mOhm in parallel (0.333 mOhm), in BUS-. Kelvin taps averaged: 10 ohm from every pad (D2), each pad behind a net tie (D4).",
         "REGEN_I: mid-scale (VS/2) = 0 A, 6.67 mV/A, regen below mid. REGEN_N above ~146 A board total: ~20 % over Firmware's 2 x 60 A decel limit (confirmed per wheel). Bench checks the margin.",
         "REF_SENSE (port pin 24) = a copy of the INA240's VS/2 reference: the main board reads REGEN_I - REF_SENSE. Both are 10.0k sources (0.1 % parts, D4).",
@@ -424,7 +433,7 @@ NOTES = {
         "ASSUMED A5: 40 A continuous, 60 A limit. VREF 1.25 V = 60 A typ (45-69 A worst case); set by the main board's DAC.",
         "PWM 0 AND SLEEP HOLD THE MOTORS (THE DAC STARTS AT 0 V). VREF = 0 V IS NOT AN OFF SWITCH: 2 us blanking still drives ~7 % of each cycle.",
         "BRIDGE: VBUS - Q401 (HS1) - SH1_L = M+ - Q402 (LS1) - LSS_L;  VBUS - Q403 (HS2) - SH2_L = M- - Q404 (LS2) - LSS_L;  LSS_L - R415 (1 mOhm) - GND.",
-        "A WHEEL WIRED BACKWARDS MAKES A SIDE FIGHT. M+ red, M- black (colored marks; M5 terminals can't be keyed).",
+        "A WHEEL WIRED BACKWARDS MAKES A SIDE FIGHT. M+ red, M- black (colored marks; bolt-through M5 terminals can't be keyed).",
         "BUILDER CHANGE: SO is not wired to VREF (it would make the limit track the current). SO goes to ISENSE (10k) and the short comparator.",
         "LEAD CHANGE (vibration): bulk = 8 x EEHZS1H221V vibration-proof hybrids per wheel (own land, Panasonic vibration-proof size G; G vs G16 TO CONFIRM).",
     ],

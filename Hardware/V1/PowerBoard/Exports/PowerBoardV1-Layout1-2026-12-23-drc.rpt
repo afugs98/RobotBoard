@@ -1,0 +1,994 @@
+** Drc report for PowerBoardV1.kicad_pcb **
+** Created on 2026-12-23T14:51:27 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 25 DRC violations **
+[starved_thermal]: Thermal relief connection to zone incomplete (layer F.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+    @(19.6700 mm, 2.2950 mm): Pad 2 [GND] of C201 on F.Cu
+[starved_thermal]: Thermal relief connection to zone incomplete (layer F.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+    @(21.8075 mm, 3.3450 mm): Pad 3 [GND] of U202 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(72.1475 mm, 6.9462 mm): Circle of TP611 on F.Silkscreen
+    @(72.1475 mm, 6.9462 mm): Pad 1 [REGEN_I_LOC] of TP611 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(17.5600 mm, 64.5500 mm): Segment of Q402 on F.Silkscreen
+    @(12.5000 mm, 73.5500 mm): Pad 3 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_L] of Q402 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(18.4400 mm, 64.5500 mm): Segment of Q404 on F.Silkscreen
+    @(23.5000 mm, 73.5500 mm): Pad 3 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_L] of Q404 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(7.4400 mm, 64.5500 mm): Segment of Q402 on F.Silkscreen
+    @(12.5000 mm, 73.5500 mm): Pad 3 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_L] of Q402 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(28.5600 mm, 64.5500 mm): Segment of Q404 on F.Silkscreen
+    @(23.5000 mm, 73.5500 mm): Pad 3 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_L] of Q404 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(92.5600 mm, 64.5500 mm): Segment of Q502 on F.Silkscreen
+    @(87.5000 mm, 73.5500 mm): Pad 3 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_R] of Q502 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(71.4400 mm, 64.5500 mm): Segment of Q504 on F.Silkscreen
+    @(76.5000 mm, 73.5500 mm): Pad 3 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_R] of Q504 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(81.5600 mm, 64.5500 mm): Segment of Q504 on F.Silkscreen
+    @(76.5000 mm, 73.5500 mm): Pad 3 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_R] of Q504 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(82.4400 mm, 64.5500 mm): Segment of Q502 on F.Silkscreen
+    @(87.5000 mm, 73.5500 mm): Pad 3 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_R] of Q502 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(84.1475 mm, 7.9462 mm): Circle of TP615 on F.Silkscreen
+    @(84.1475 mm, 7.9462 mm): Pad 1 [REF_MID] of TP615 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(81.1475 mm, 7.9462 mm): Circle of TP614 on F.Silkscreen
+    @(81.1475 mm, 7.9462 mm): Pad 1 [VBUS] of TP614 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(84.1475 mm, 4.9462 mm): Circle of TP609 on F.Silkscreen
+    @(84.1475 mm, 4.9462 mm): Pad 1 [SC_TH] of TP609 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(88.1475 mm, 1.9462 mm): Circle of TP604 on F.Silkscreen
+    @(88.1475 mm, 1.9462 mm): Pad 1 [SO_R] of TP604 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(87.1475 mm, 4.9462 mm): Circle of TP610 on F.Silkscreen
+    @(87.1475 mm, 4.9462 mm): Pad 1 [RG_TH] of TP610 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(81.1475 mm, 4.9462 mm): Circle of TP608 on F.Silkscreen
+    @(81.1475 mm, 4.9462 mm): Pad 1 [VREF_F_R] of TP608 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(82.1475 mm, 1.9462 mm): Circle of TP602 on F.Silkscreen
+    @(82.1475 mm, 1.9462 mm): Pad 1 [GND] of TP602 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(85.1475 mm, 1.9462 mm): Circle of TP603 on F.Silkscreen
+    @(85.1475 mm, 1.9462 mm): Pad 1 [SO_L] of TP603 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(79.1475 mm, 1.9462 mm): Circle of TP601 on F.Silkscreen
+    @(79.1475 mm, 1.9462 mm): Pad 1 [3V3_PB] of TP601 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(78.1475 mm, 4.9462 mm): Circle of TP607 on F.Silkscreen
+    @(78.1475 mm, 4.9462 mm): Pad 1 [VREF_F_L] of TP607 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(75.1475 mm, 6.9462 mm): Circle of TP612 on F.Silkscreen
+    @(75.1475 mm, 6.9462 mm): Pad 1 [NFAULT_LOC] of TP612 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(78.1475 mm, 7.9462 mm): Circle of TP613 on F.Silkscreen
+    @(78.1475 mm, 7.9462 mm): Pad 1 [SLEEP_IN] of TP613 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(75.1475 mm, 3.9462 mm): Circle of TP606 on F.Silkscreen
+    @(75.1475 mm, 3.9462 mm): Pad 1 [SNSOUT_R] of TP606 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(72.1475 mm, 3.9462 mm): Circle of TP605 on F.Silkscreen
+    @(72.1475 mm, 3.9462 mm): Pad 1 [SNSOUT_L] of TP605 on F.Cu
+
+** Found 219 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(14.9000 mm, 13.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VCP_L] of C404 on F.Cu
+    @(18.7375 mm, 50.2500 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VCP_L] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(9.4375 mm, 13.8250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_L] of R401 on F.Cu
+    @(11.4000 mm, 13.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_L] of C403 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(9.4375 mm, 13.8250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_L] of R401 on F.Cu
+    @(1.5200 mm, 14.2950 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_L] of C426 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(15.3200 mm, 55.9950 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_L] of C401 on F.Cu
+    @(20.3200 mm, 55.9950 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_L] of C402 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(16.4500 mm, 13.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_L] of C404 on F.Cu
+    @(11.4000 mm, 13.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_L] of C403 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(16.4500 mm, 13.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_L] of C404 on F.Cu
+    @(18.7375 mm, 49.7500 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_L] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(20.3200 mm, 55.9950 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_L] of C402 on F.Cu
+    @(18.7375 mm, 49.7500 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_L] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(8.4000 mm, 19.4250 mm): Pad 1 [VBUS] of C414 on F.Cu
+    @(11.9000 mm, 19.4250 mm): Pad 1 [VBUS] of C418 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(8.4000 mm, 19.4250 mm): Pad 1 [VBUS] of C414 on F.Cu
+    @(6.5125 mm, 13.8250 mm): Pad 1 [VBUS] of R401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(9.5500 mm, 5.4250 mm): Pad 1 [VBUS] of R201 on F.Cu
+    @(6.5125 mm, 13.8250 mm): Pad 1 [VBUS] of R401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(11.9000 mm, 19.4250 mm): Pad 1 [VBUS] of C418 on F.Cu
+    @(0.5000 mm, 25.4000 mm): Zone 'Top VBUS L' [VBUS] on F.Cu, priority 1
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 25.4000 mm): Zone 'Top VBUS L' [VBUS] on F.Cu, priority 1
+    @(0.5000 mm, 25.4000 mm): Zone 'Top VBUS L' [VBUS] on F.Cu, priority 1
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 25.4000 mm): Zone 'Top VBUS L' [VBUS] on F.Cu, priority 1
+    @(45.2000 mm, 56.0000 mm): Pad 1 [VBUS] of D102 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(47.0200 mm, 45.6950 mm): Pad 1 [VBUS] of C102 on F.Cu
+    @(42.0200 mm, 45.6950 mm): Pad 1 [VBUS] of C101 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(50.0200 mm, 49.1950 mm): Pad 1 [VBUS] of C104 on F.Cu
+    @(52.0200 mm, 45.6950 mm): Pad 1 [VBUS] of C103 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(50.0200 mm, 49.1950 mm): Pad 1 [VBUS] of C104 on F.Cu
+    @(47.0200 mm, 45.6950 mm): Pad 1 [VBUS] of C102 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(50.0200 mm, 49.1950 mm): Pad 1 [VBUS] of C104 on F.Cu
+    @(45.2000 mm, 56.0000 mm): Pad 1 [VBUS] of D102 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(54.4000 mm, 52.3250 mm): Pad 1 [VBUS] of C105 on F.Cu
+    @(50.0200 mm, 49.1950 mm): Pad 1 [VBUS] of C104 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(67.0000 mm, 19.4250 mm): Pad 1 [VBUS] of C514 on F.Cu
+    @(65.1125 mm, 13.8250 mm): Pad 1 [VBUS] of R501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(70.5000 mm, 19.4250 mm): Pad 1 [VBUS] of C518 on F.Cu
+    @(67.0000 mm, 19.4250 mm): Pad 1 [VBUS] of C514 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(70.5000 mm, 19.4250 mm): Pad 1 [VBUS] of C518 on F.Cu
+    @(81.1475 mm, 7.9462 mm): Pad 1 [VBUS] of TP614 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(99.5000 mm, 25.4000 mm): Zone 'Top VBUS R' [VBUS] on F.Cu, priority 1
+    @(70.5000 mm, 19.4250 mm): Pad 1 [VBUS] of C518 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(99.5000 mm, 25.4000 mm): Zone 'Top VBUS R' [VBUS] on F.Cu, priority 1
+    @(99.5000 mm, 25.4000 mm): Zone 'Top VBUS R' [VBUS] on F.Cu, priority 1
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+    @(18.7375 mm, 51.7500 mm): Pad 5 [GND] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+    @(18.7375 mm, 51.7500 mm): Pad 5 [GND] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(19.6700 mm, 2.2950 mm): Pad 2 [GND] of C201 on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(22.6625 mm, 50.7500 mm): Pad 16 [GND] of U401 on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+    @(50.3250 mm, 60.1375 mm): Pad 6 [GND] of U101 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(52.5000 mm, 76.7500 mm): Zone 'GND patch' [GND] on F.Cu, priority 5
+    @(0.5000 mm, 0.5000 mm): Zone 'In1 GND plane' [GND] on In1.Cu, priority 0
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'In1 GND plane' [GND] on In1.Cu, priority 0
+    @(56.9000 mm, 76.7500 mm): Zone 'GND patch' [GND] on F.Cu, priority 5
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+    @(77.3375 mm, 51.2500 mm): Pad 16 [GND] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+    @(77.3375 mm, 51.2500 mm): Pad 16 [GND] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+    @(81.2625 mm, 50.2500 mm): Pad 5 [GND] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(59.6000 mm, 67.1375 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/KP3_PAD] of NT103 on F.Cu
+    @(86.3500 mm, 9.4250 mm): Pad 1 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/KP3_PAD] of R109 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(73.5000 mm, 9.4250 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_P] of R108 on F.Cu
+    @(88.0000 mm, 9.4250 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_P] of R109 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(73.5000 mm, 9.4250 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_P] of R108 on F.Cu
+    @(49.6750 mm, 65.8625 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_P] of U101 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(88.0000 mm, 9.4250 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_P] of R109 on F.Cu
+    @(88.0000 mm, 7.4250 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_P] of R107 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(49.8500 mm, 55.8250 mm): Pad 1 [REGEN_I_LOC] of R104 on F.Cu
+    @(49.0250 mm, 60.1375 mm): Pad 8 [REGEN_I_LOC] of U101 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(72.1475 mm, 6.9462 mm): Pad 1 [REGEN_I_LOC] of TP611 on F.Cu
+    @(49.8500 mm, 55.8250 mm): Pad 1 [REGEN_I_LOC] of R104 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(93.3500 mm, 9.9250 mm): Pad 1 [REGEN_I_LOC] of R113 on F.Cu
+    @(72.1475 mm, 6.9462 mm): Pad 1 [REGEN_I_LOC] of TP611 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(95.0000 mm, 9.9250 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/RG_IN] of R113 on F.Cu
+    @(55.1075 mm, 50.2450 mm): Pad 3 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/RG_IN] of U102 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(96.9000 mm, 9.9250 mm): Pad 1 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/RG_IN] of C109 on F.Cu
+    @(95.0000 mm, 9.9250 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/RG_IN] of R113 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(92.7000 mm, 62.9000 mm): Zone 'Top LSS_R' [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/LSS_R] on F.Cu, priority 3
+    @(92.7000 mm, 62.9000 mm): Zone 'Top LSS_R' [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/LSS_R] on F.Cu, priority 3
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(82.1625 mm, 59.0500 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/LSS_R] of NT501 on F.Cu
+    @(75.0500 mm, 15.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/LSS_R] of C515 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(96.0500 mm, 13.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/LSS_R] of C511 on F.Cu
+    @(75.0500 mm, 15.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/LSS_R] of C515 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(80.4500 mm, 15.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SPK_R] of R516 on F.Cu
+    @(82.1625 mm, 58.0500 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SPK_R] of NT501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(18.2000 mm, 66.4000 mm): Zone 'Top SH2_L' [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_L] on F.Cu, priority 3
+    @(19.9500 mm, 49.0375 mm): Pad 23 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_L] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(68.0375 mm, 13.8250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_R] of R501 on F.Cu
+    @(70.0000 mm, 13.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_R] of C503 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(68.0375 mm, 13.8250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_R] of R501 on F.Cu
+    @(60.1200 mm, 14.2950 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_R] of C526 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(73.9200 mm, 55.9950 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_R] of C501 on F.Cu
+    @(78.9200 mm, 55.9950 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_R] of C502 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(75.0500 mm, 13.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_R] of C504 on F.Cu
+    @(70.0000 mm, 13.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_R] of C503 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(78.9200 mm, 55.9950 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_R] of C502 on F.Cu
+    @(81.2625 mm, 52.2500 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(81.2625 mm, 52.2500 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_R] of U501 on F.Cu
+    @(75.0500 mm, 13.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VM_R] of C504 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(13.0500 mm, 7.4250 mm): Pad 1 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/TEMP_LOC] of TH201 on F.Cu
+    @(16.5500 mm, 8.9250 mm): Pad 1 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/TEMP_LOC] of R205 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(16.5500 mm, 8.9250 mm): Pad 1 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/TEMP_LOC] of R205 on F.Cu
+    @(22.7000 mm, 7.4250 mm): Pad 2 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/TEMP_LOC] of R204 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(24.6000 mm, 8.4250 mm): Pad 1 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/TEMP_LOC] of C205 on F.Cu
+    @(22.7000 mm, 7.4250 mm): Pad 2 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/TEMP_LOC] of R204 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(18.2000 mm, 8.9250 mm): Pad 2 [TEMP] of R205 on F.Cu
+    @(39.5000 mm, 6.6150 mm): PTH pad 15 [TEMP] of J301
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(80.5000 mm, 13.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/AVDD_R] of C506 on F.Cu
+    @(80.5500 mm, 49.0375 mm): Pad 7 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/AVDD_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(89.1000 mm, 13.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/AVDD_R] of R502 on F.Cu
+    @(80.5000 mm, 13.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/AVDD_R] of C506 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(7.3000 mm, 62.9000 mm): Zone 'Top LSS_L' [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/LSS_L] on F.Cu, priority 3
+    @(7.3000 mm, 62.9000 mm): Zone 'Top LSS_L' [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/LSS_L] on F.Cu, priority 3
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(17.8375 mm, 59.0500 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/LSS_L] of NT401 on F.Cu
+    @(16.4500 mm, 15.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/LSS_L] of C415 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(37.4500 mm, 13.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/LSS_L] of C411 on F.Cu
+    @(16.4500 mm, 15.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/LSS_L] of C415 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(9.6000 mm, 7.4250 mm): Pad 1 [3V3_PB] of C204 on F.Cu
+    @(11.2000 mm, 9.4250 mm): Pad 2 [3V3_PB] of R206 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(9.6000 mm, 7.4250 mm): Pad 1 [3V3_PB] of C204 on F.Cu
+    @(13.0500 mm, 5.4250 mm): Pad 1 [3V3_PB] of R202 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(11.2000 mm, 9.4250 mm): Pad 2 [3V3_PB] of R206 on F.Cu
+    @(13.1000 mm, 9.4250 mm): Pad 1 [3V3_PB] of C206 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(11.2000 mm, 11.4250 mm): Pad 2 [3V3_PB] of R209 on F.Cu
+    @(13.1000 mm, 11.4250 mm): Pad 1 [3V3_PB] of C209 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(11.2000 mm, 11.4250 mm): Pad 2 [3V3_PB] of R209 on F.Cu
+    @(1.4000 mm, 18.9250 mm): Pad 1 [3V3_PB] of C410 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(13.0500 mm, 5.4250 mm): Pad 1 [3V3_PB] of R202 on F.Cu
+    @(9.8750 mm, 1.4700 mm): Pad 1 [3V3_PB] of U201 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(13.0500 mm, 5.4250 mm): Pad 1 [3V3_PB] of R202 on F.Cu
+    @(19.0825 mm, 4.9450 mm): Pad 5 [3V3_PB] of U203 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(13.1000 mm, 9.4250 mm): Pad 1 [3V3_PB] of C206 on F.Cu
+    @(13.1000 mm, 11.4250 mm): Pad 1 [3V3_PB] of C209 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(20.0500 mm, 9.4250 mm): Pad 1 [3V3_PB] of R207 on F.Cu
+    @(21.0500 mm, 7.4250 mm): Pad 1 [3V3_PB] of R204 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.0500 mm, 7.4250 mm): Pad 1 [3V3_PB] of R204 on F.Cu
+    @(19.0825 mm, 4.9450 mm): Pad 5 [3V3_PB] of U203 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.5000 mm, 11.4250 mm): Pad 2 [3V3_PB] of R117 on F.Cu
+    @(20.0500 mm, 9.4250 mm): Pad 1 [3V3_PB] of R207 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(24.0825 mm, 1.4450 mm): Pad 5 [3V3_PB] of U202 on F.Cu
+    @(26.1450 mm, 1.6750 mm): Pad 1 [3V3_PB] of C203 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(24.6000 mm, 6.4250 mm): Pad 1 [3V3_PB] of C202 on F.Cu
+    @(21.0500 mm, 7.4250 mm): Pad 1 [3V3_PB] of R204 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(26.1450 mm, 1.6750 mm): Pad 1 [3V3_PB] of C203 on F.Cu
+    @(26.1450 mm, 4.1750 mm): Pad 1 [3V3_PB] of C208 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(26.1450 mm, 4.1750 mm): Pad 1 [3V3_PB] of C208 on F.Cu
+    @(24.6000 mm, 6.4250 mm): Pad 1 [3V3_PB] of C202 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(26.8500 mm, 10.4250 mm): Pad 1 [3V3_PB] of R114 on F.Cu
+    @(24.6000 mm, 6.4250 mm): Pad 1 [3V3_PB] of C202 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(26.8500 mm, 10.4250 mm): Pad 1 [3V3_PB] of R114 on F.Cu
+    @(31.3825 mm, 15.4450 mm): Pad 5 [3V3_PB] of U402 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(31.3825 mm, 15.4450 mm): Pad 5 [3V3_PB] of U402 on F.Cu
+    @(35.0000 mm, 15.4250 mm): Pad 2 [3V3_PB] of R403 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(49.6750 mm, 60.1375 mm): Pad 7 [3V3_PB] of U101 on F.Cu
+    @(50.9750 mm, 60.1375 mm): Pad 5 [3V3_PB] of U101 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(49.6750 mm, 60.1375 mm): Pad 7 [3V3_PB] of U101 on F.Cu
+    @(49.8500 mm, 57.8250 mm): Pad 1 [3V3_PB] of R105 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(49.8500 mm, 57.8250 mm): Pad 1 [3V3_PB] of R105 on F.Cu
+    @(53.4000 mm, 56.3250 mm): Pad 1 [3V3_PB] of C107 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(52.3825 mm, 51.8450 mm): Pad 5 [3V3_PB] of U103 on F.Cu
+    @(57.3825 mm, 48.3450 mm): Pad 5 [3V3_PB] of U102 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(53.4000 mm, 56.3250 mm): Pad 1 [3V3_PB] of C107 on F.Cu
+    @(54.4000 mm, 54.3250 mm): Pad 1 [3V3_PB] of C106 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(54.4000 mm, 54.3250 mm): Pad 1 [3V3_PB] of C106 on F.Cu
+    @(52.3825 mm, 51.8450 mm): Pad 5 [3V3_PB] of U103 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(57.3825 mm, 48.3450 mm): Pad 5 [3V3_PB] of U102 on F.Cu
+    @(60.0000 mm, 18.9250 mm): Pad 1 [3V3_PB] of C510 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(60.0000 mm, 18.9250 mm): Pad 1 [3V3_PB] of C510 on F.Cu
+    @(35.0000 mm, 15.4250 mm): Pad 2 [3V3_PB] of R403 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(71.9000 mm, 11.4250 mm): Pad 1 [3V3_PB] of C111 on F.Cu
+    @(60.0000 mm, 18.9250 mm): Pad 1 [3V3_PB] of C510 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(79.1475 mm, 1.9462 mm): Pad 1 [3V3_PB] of TP601 on F.Cu
+    @(71.9000 mm, 11.4250 mm): Pad 1 [3V3_PB] of C111 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(79.1475 mm, 1.9462 mm): Pad 1 [3V3_PB] of TP601 on F.Cu
+    @(89.9825 mm, 15.4450 mm): Pad 5 [3V3_PB] of U502 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(93.6000 mm, 15.4250 mm): Pad 2 [3V3_PB] of R503 on F.Cu
+    @(89.9825 mm, 15.4450 mm): Pad 5 [3V3_PB] of U502 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(77.3375 mm, 51.7500 mm): Pad 17 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH1_R] of U501 on F.Cu
+    @(90.9500 mm, 13.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH1_R] of R513 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(92.6000 mm, 13.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH1G_R] of R513 on F.Cu
+    @(98.2050 mm, 73.1000 mm): Pad 4 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH1G_R] of Q501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(1.3500 mm, 9.9250 mm): Pad 1 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/KN1_PAD] of R110 on F.Cu
+    @(50.4000 mm, 77.8625 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/KN1_PAD] of NT104 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(6.5000 mm, 9.9250 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_N] of R111 on F.Cu
+    @(3.0000 mm, 9.9250 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_N] of R110 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(6.5000 mm, 9.9250 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_N] of R111 on F.Cu
+    @(50.3250 mm, 65.8625 mm): Pad 3 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_N] of U101 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(50.3250 mm, 65.8625 mm): Pad 3 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_N] of U101 on F.Cu
+    @(91.5000 mm, 9.9250 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_N] of R112 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(99.5000 mm, 72.2000 mm): Zone 'Top SH1_R' [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_R] on F.Cu, priority 3
+    @(77.3375 mm, 52.2500 mm): Pad 18 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.7000 mm, 9.4250 mm): Pad 2 [SC_TH] of R207 on F.Cu
+    @(16.6000 mm, 10.9250 mm): Pad 1 [SC_TH] of C207 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(23.5500 mm, 10.4250 mm): Pad 1 [SC_TH] of R208 on F.Cu
+    @(21.7000 mm, 9.4250 mm): Pad 2 [SC_TH] of R207 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.1075 mm, 17.3450 mm): Pad 3 [SC_TH] of U402 on F.Cu
+    @(23.5500 mm, 10.4250 mm): Pad 1 [SC_TH] of R208 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(84.1475 mm, 4.9462 mm): Pad 1 [SC_TH] of TP609 on F.Cu
+    @(29.1075 mm, 17.3450 mm): Pad 3 [SC_TH] of U402 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(87.7075 mm, 17.3450 mm): Pad 3 [SC_TH] of U502 on F.Cu
+    @(84.1475 mm, 4.9462 mm): Pad 1 [SC_TH] of TP609 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(89.9825 mm, 17.3450 mm): Pad 4 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SC_IN_R] of U502 on F.Cu
+    @(93.6000 mm, 17.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SC_IN_R] of R511 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(89.9825 mm, 17.3450 mm): Pad 4 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SC_IN_R] of U502 on F.Cu
+    @(63.5000 mm, 18.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SC_IN_R] of C509 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(93.6000 mm, 17.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SC_IN_R] of R511 on F.Cu
+    @(95.4500 mm, 17.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SC_IN_R] of R512 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(50.4000 mm, 67.1375 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/KP1_PAD] of NT101 on F.Cu
+    @(86.3500 mm, 7.4250 mm): Pad 1 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/KP1_PAD] of R107 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(59.6000 mm, 77.8625 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/KN3_PAD] of NT106 on F.Cu
+    @(89.8500 mm, 9.9250 mm): Pad 1 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/KN3_PAD] of R112 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(69.9500 mm, 15.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH2_R] of R514 on F.Cu
+    @(80.5500 mm, 52.9625 mm): Pad 24 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH2_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(69.5050 mm, 73.1000 mm): Pad 4 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH2G_R] of Q503 on F.Cu
+    @(71.6000 mm, 15.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH2G_R] of R514 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(28.5000 mm, 10.4250 mm): Pad 2 [REF_MID] of R114 on F.Cu
+    @(75.3500 mm, 10.4250 mm): Pad 1 [REF_MID] of R115 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(75.3500 mm, 10.4250 mm): Pad 1 [REF_MID] of R115 on F.Cu
+    @(78.9000 mm, 10.4250 mm): Pad 1 [REF_MID] of C110 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(78.9000 mm, 10.4250 mm): Pad 1 [REF_MID] of C110 on F.Cu
+    @(82.3500 mm, 10.4250 mm): Pad 1 [REF_MID] of R116 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(82.3500 mm, 10.4250 mm): Pad 1 [REF_MID] of R116 on F.Cu
+    @(84.1475 mm, 7.9462 mm): Pad 1 [REF_MID] of TP615 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(20.9500 mm, 49.0375 mm): Pad 21 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SP_L] of U401 on F.Cu
+    @(23.5000 mm, 15.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SP_L] of R416 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(23.5000 mm, 15.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SP_L] of R416 on F.Cu
+    @(18.4000 mm, 15.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SP_L] of C419 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(19.9500 mm, 15.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SN_L] of C419 on F.Cu
+    @(21.4500 mm, 49.0375 mm): Pad 20 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SN_L] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(27.0000 mm, 15.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SN_L] of R417 on F.Cu
+    @(19.9500 mm, 15.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SN_L] of C419 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(31.3825 mm, 17.3450 mm): Pad 4 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SC_IN_L] of U402 on F.Cu
+    @(35.0000 mm, 17.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SC_IN_L] of R411 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(31.3825 mm, 17.3450 mm): Pad 4 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SC_IN_L] of U402 on F.Cu
+    @(4.9000 mm, 18.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SC_IN_L] of C409 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(35.0000 mm, 17.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SC_IN_L] of R411 on F.Cu
+    @(36.8500 mm, 17.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SC_IN_L] of R412 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(39.5000 mm, 3.6150 mm): PTH pad 3 [PWM_R] of J301
+    @(95.4500 mm, 15.4250 mm): Pad 1 [PWM_R] of R504 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(64.9500 mm, 16.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] of R505 on F.Cu
+    @(77.3375 mm, 50.2500 mm): Pad 14 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(97.1000 mm, 15.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] of R504 on F.Cu
+    @(64.9500 mm, 16.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] of R505 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(77.0000 mm, 15.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SP_R] of C519 on F.Cu
+    @(79.0500 mm, 52.9625 mm): Pad 21 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SP_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(82.1000 mm, 15.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SP_R] of R516 on F.Cu
+    @(77.0000 mm, 15.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SP_R] of C519 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(78.5500 mm, 15.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SN_R] of C519 on F.Cu
+    @(78.5500 mm, 52.9625 mm): Pad 20 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SN_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(85.6000 mm, 15.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SN_R] of R517 on F.Cu
+    @(78.5500 mm, 15.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SN_R] of C519 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(68.4500 mm, 17.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DIR_IN_R] of R507 on F.Cu
+    @(61.6000 mm, 16.9250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DIR_IN_R] of R506 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(77.3375 mm, 50.7500 mm): Pad 15 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DIR_IN_R] of U501 on F.Cu
+    @(68.4500 mm, 17.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DIR_IN_R] of R507 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(50.1075 mm, 52.7950 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/REGEN_LOC] of U103 on F.Cu
+    @(55.1075 mm, 48.3450 mm): Pad 1 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/REGEN_LOC] of U102 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(55.1075 mm, 48.3450 mm): Pad 1 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/REGEN_LOC] of U102 on F.Cu
+    @(19.8500 mm, 11.4250 mm): Pad 1 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/REGEN_LOC] of R117 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(23.8500 mm, 17.4250 mm): Pad 1 [SO_L] of R410 on F.Cu
+    @(21.4500 mm, 52.9625 mm): Pad 11 [SO_L] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(33.3500 mm, 17.4250 mm): Pad 1 [SO_L] of R411 on F.Cu
+    @(23.8500 mm, 17.4250 mm): Pad 1 [SO_L] of R410 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(33.3500 mm, 17.4250 mm): Pad 1 [SO_L] of R411 on F.Cu
+    @(85.1475 mm, 1.9462 mm): Pad 1 [SO_L] of TP603 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(25.5000 mm, 17.4250 mm): Pad 2 [ISENSE_L] of R410 on F.Cu
+    @(66.5000 mm, 3.6150 mm): PTH pad 12 [ISENSE_L] of J301
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(79.5500 mm, 52.9625 mm): Pad 22 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL2_R] of U501 on F.Cu
+    @(73.5000 mm, 15.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL2_R] of C515 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(80.7000 mm, 64.5000 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL2_R] of Q504 on F.Cu
+    @(79.5500 mm, 52.9625 mm): Pad 22 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL2_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(81.8000 mm, 66.4000 mm): Zone 'Top SH2_R' [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_R] on F.Cu, priority 3
+    @(80.0500 mm, 52.9625 mm): Pad 23 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(78.0500 mm, 52.9625 mm): Pad 19 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL1_R] of U501 on F.Cu
+    @(91.7000 mm, 64.5000 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL1_R] of Q502 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(94.5000 mm, 13.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL1_R] of C511 on F.Cu
+    @(78.0500 mm, 52.9625 mm): Pad 19 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL1_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.9500 mm, 49.0375 mm): Pad 19 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL1_L] of U401 on F.Cu
+    @(16.7000 mm, 64.5000 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL1_L] of Q402 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(35.9000 mm, 13.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL1_L] of C411 on F.Cu
+    @(21.9500 mm, 49.0375 mm): Pad 19 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL1_L] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(22.6625 mm, 49.7500 mm): Pad 18 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_L] of U401 on F.Cu
+    @(0.5000 mm, 72.2000 mm): Zone 'Top SH1_L' [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_L] on F.Cu, priority 3
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(14.9000 mm, 15.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL2_L] of C415 on F.Cu
+    @(20.4500 mm, 49.0375 mm): Pad 22 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL2_L] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(20.4500 mm, 49.0375 mm): Pad 22 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL2_L] of U401 on F.Cu
+    @(27.7000 mm, 64.5000 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL2_L] of Q404 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(82.4500 mm, 17.4250 mm): Pad 1 [SO_R] of R510 on F.Cu
+    @(91.9500 mm, 17.4250 mm): Pad 1 [SO_R] of R511 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(82.4500 mm, 17.4250 mm): Pad 1 [SO_R] of R510 on F.Cu
+    @(78.5500 mm, 49.0375 mm): Pad 11 [SO_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(91.9500 mm, 17.4250 mm): Pad 1 [SO_R] of R511 on F.Cu
+    @(88.1475 mm, 1.9462 mm): Pad 1 [SO_R] of TP604 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(33.5000 mm, 6.6150 mm): PTH pad 13 [ISENSE_R] of J301
+    @(84.1000 mm, 17.4250 mm): Pad 2 [ISENSE_R] of R510 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(51.5000 mm, 57.8250 mm): Pad 2 [RG_TH] of R105 on F.Cu
+    @(51.8500 mm, 77.8250 mm): Pad 1 [RG_TH] of R106 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(51.8500 mm, 77.8250 mm): Pad 1 [RG_TH] of R106 on F.Cu
+    @(56.4000 mm, 77.8250 mm): Pad 1 [RG_TH] of C108 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(57.3825 mm, 50.2450 mm): Pad 4 [RG_TH] of U102 on F.Cu
+    @(51.5000 mm, 57.8250 mm): Pad 2 [RG_TH] of R105 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(57.3825 mm, 50.2450 mm): Pad 4 [RG_TH] of U102 on F.Cu
+    @(87.1475 mm, 4.9462 mm): Pad 1 [RG_TH] of TP610 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.9000 mm, 13.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/AVDD_L] of C406 on F.Cu
+    @(19.4500 mm, 52.9625 mm): Pad 7 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/AVDD_L] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(30.5000 mm, 13.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/AVDD_L] of R402 on F.Cu
+    @(21.9000 mm, 13.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/AVDD_L] of C406 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(23.7625 mm, 58.0500 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SNK_L] of NT402 on F.Cu
+    @(25.3500 mm, 15.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SNK_L] of R417 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(9.8750 mm, 2.1200 mm): Pad 2 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/LDO_FB] of U201 on F.Cu
+    @(14.7000 mm, 5.4250 mm): Pad 2 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/LDO_FB] of R202 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.0500 mm, 5.4250 mm): Pad 1 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/LDO_FB] of R203 on F.Cu
+    @(14.7000 mm, 5.4250 mm): Pad 2 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/LDO_FB] of R202 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(26.1500 mm, 6.4250 mm): Pad 2 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/LDO_FB] of C202 on F.Cu
+    @(21.0500 mm, 5.4250 mm): Pad 1 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/LDO_FB] of R203 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(51.5000 mm, 3.6150 mm): PTH pad 7 [/3. Drive port (Micro-Fit 3.0, 2x12): exactly the main spec's Draft 7 table/DRV_SLEEP_EN] of J301
+    @(71.5500 mm, 1.4250 mm): Pad 1 [/3. Drive port (Micro-Fit 3.0, 2x12): exactly the main spec's Draft 7 table/DRV_SLEEP_EN] of R301 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(22.6625 mm, 52.2500 mm): Pad 13 [SLEEP_IN] of U401 on F.Cu
+    @(77.3375 mm, 49.7500 mm): Pad 13 [SLEEP_IN] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(75.0500 mm, 1.4250 mm): Pad 1 [SLEEP_IN] of R302 on F.Cu
+    @(73.2000 mm, 1.4250 mm): Pad 2 [SLEEP_IN] of R301 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(77.3375 mm, 49.7500 mm): Pad 13 [SLEEP_IN] of U501 on F.Cu
+    @(78.1475 mm, 7.9462 mm): Pad 1 [SLEEP_IN] of TP613 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(78.1475 mm, 7.9462 mm): Pad 1 [SLEEP_IN] of TP613 on F.Cu
+    @(75.0500 mm, 1.4250 mm): Pad 1 [SLEEP_IN] of R302 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(79.0500 mm, 49.0375 mm): Pad 10 [SNSOUT_R] of U501 on F.Cu
+    @(91.9500 mm, 15.4250 mm): Pad 1 [SNSOUT_R] of R503 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(91.9500 mm, 15.4250 mm): Pad 1 [SNSOUT_R] of R503 on F.Cu
+    @(75.1475 mm, 3.9462 mm): Pad 1 [SNSOUT_R] of TP606 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(4.8500 mm, 9.9250 mm): Pad 1 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/KN2_PAD] of R111 on F.Cu
+    @(55.0000 mm, 77.8625 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/KN2_PAD] of NT105 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(13.3500 mm, 17.4250 mm): Pad 1 [VREF_L] of R408 on F.Cu
+    @(16.8500 mm, 17.4250 mm): Pad 1 [VREF_L] of R409 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(16.8500 mm, 17.4250 mm): Pad 1 [VREF_L] of R409 on F.Cu
+    @(57.5000 mm, 3.6150 mm): PTH pad 9 [VREF_L] of J301
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(18.5000 mm, 17.4250 mm): Pad 2 [VREF_F_L] of R409 on F.Cu
+    @(18.7375 mm, 52.2500 mm): Pad 6 [VREF_F_L] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(20.4000 mm, 17.4250 mm): Pad 1 [VREF_F_L] of C408 on F.Cu
+    @(18.5000 mm, 17.4250 mm): Pad 2 [VREF_F_L] of R409 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(20.4000 mm, 17.4250 mm): Pad 1 [VREF_F_L] of C408 on F.Cu
+    @(78.1475 mm, 4.9462 mm): Pad 1 [VREF_F_L] of TP607 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(78.0500 mm, 49.0375 mm): Pad 12 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/IDRIVE_R] of U501 on F.Cu
+    @(87.4500 mm, 13.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/IDRIVE_R] of R502 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.9500 mm, 52.9625 mm): Pad 12 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/IDRIVE_L] of U401 on F.Cu
+    @(28.8500 mm, 13.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/IDRIVE_L] of R402 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(11.3500 mm, 15.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH2_L] of R414 on F.Cu
+    @(19.4500 mm, 49.0375 mm): Pad 24 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH2_L] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(13.0000 mm, 15.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH2G_L] of R414 on F.Cu
+    @(34.3050 mm, 73.1000 mm): Pad 4 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH2G_L] of Q403 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(17.8375 mm, 58.0500 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SPK_L] of NT401 on F.Cu
+    @(21.8500 mm, 15.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SPK_L] of R416 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(60.5000 mm, 3.6150 mm): PTH pad 10 [VREF_R] of J301
+    @(71.9500 mm, 17.4250 mm): Pad 1 [VREF_R] of R508 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(71.9500 mm, 17.4250 mm): Pad 1 [VREF_R] of R508 on F.Cu
+    @(75.4500 mm, 17.4250 mm): Pad 1 [VREF_R] of R509 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(1.3500 mm, 16.9250 mm): Pad 1 [DIR_L] of R406 on F.Cu
+    @(45.5000 mm, 3.6150 mm): PTH pad 5 [DIR_L] of J301
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(9.8500 mm, 17.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DIR_IN_L] of R407 on F.Cu
+    @(3.0000 mm, 16.9250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DIR_IN_L] of R406 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(22.6625 mm, 51.2500 mm): Pad 15 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DIR_IN_L] of U401 on F.Cu
+    @(9.8500 mm, 17.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DIR_IN_L] of R407 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(66.5000 mm, 6.6150 mm): PTH pad 24 [REF_SENSE] of J301
+    @(84.0000 mm, 10.4250 mm): Pad 2 [REF_SENSE] of R116 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(55.0000 mm, 67.1375 mm): Pad 2 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/KP2_PAD] of NT102 on F.Cu
+    @(71.8500 mm, 9.4250 mm): Pad 1 [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/KP2_PAD] of R108 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(16.8075 mm, 5.8950 mm): Pad 2 [SHORT_LOC] of U203 on F.Cu
+    @(9.5500 mm, 11.4250 mm): Pad 1 [SHORT_LOC] of R209 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.1075 mm, 15.4450 mm): Pad 1 [SHORT_LOC] of U402 on F.Cu
+    @(16.8075 mm, 5.8950 mm): Pad 2 [SHORT_LOC] of U203 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.1075 mm, 15.4450 mm): Pad 1 [SHORT_LOC] of U402 on F.Cu
+    @(87.7075 mm, 15.4450 mm): Pad 1 [SHORT_LOC] of U502 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(5.6050 mm, 73.1000 mm): Pad 4 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH1G_L] of Q401 on F.Cu
+    @(34.0000 mm, 13.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH1G_L] of R413 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(11.2000 mm, 5.4250 mm): Pad 2 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/LDO_IN] of R201 on F.Cu
+    @(14.2750 mm, 3.4200 mm): Pad 5 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/LDO_IN] of U201 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(14.2750 mm, 1.4700 mm): Pad 8 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/LDO_IN] of U201 on F.Cu
+    @(14.2750 mm, 3.4200 mm): Pad 5 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/LDO_IN] of U201 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(16.7200 mm, 2.2950 mm): Pad 1 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/LDO_IN] of C201 on F.Cu
+    @(14.2750 mm, 1.4700 mm): Pad 8 [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/LDO_IN] of U201 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(80.0500 mm, 49.0375 mm): Pad 8 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DVDD_R] of U501 on F.Cu
+    @(84.0000 mm, 13.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DVDD_R] of C507 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(77.1000 mm, 17.4250 mm): Pad 2 [VREF_F_R] of R509 on F.Cu
+    @(79.0000 mm, 17.4250 mm): Pad 1 [VREF_F_R] of C508 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(79.0000 mm, 17.4250 mm): Pad 1 [VREF_F_R] of C508 on F.Cu
+    @(81.1475 mm, 4.9462 mm): Pad 1 [VREF_F_R] of TP608 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(81.2625 mm, 49.7500 mm): Pad 6 [VREF_F_R] of U501 on F.Cu
+    @(79.0000 mm, 17.4250 mm): Pad 1 [VREF_F_R] of C508 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(33.5000 mm, 3.6150 mm): PTH pad 1 [PWM_L] of J301
+    @(36.8500 mm, 15.4250 mm): Pad 1 [PWM_L] of R404 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(48.5000 mm, 3.6150 mm): PTH pad 6 [DIR_R] of J301
+    @(59.9500 mm, 16.9250 mm): Pad 1 [DIR_R] of R506 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(42.5000 mm, 6.6150 mm): PTH pad 16 [REGEN_I] of J301
+    @(51.5000 mm, 55.8250 mm): Pad 2 [REGEN_I] of R104 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(24.0825 mm, 3.3450 mm): Pad 4 [NFAULT_N] of U202 on F.Cu
+    @(48.5000 mm, 6.6150 mm): PTH pad 18 [NFAULT_N] of J301
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(19.0825 mm, 6.8450 mm): Pad 4 [SHORT_N] of U203 on F.Cu
+    @(51.5000 mm, 6.6150 mm): PTH pad 19 [SHORT_N] of J301
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(52.3825 mm, 53.7450 mm): Pad 4 [REGEN_N] of U103 on F.Cu
+    @(54.5000 mm, 6.6150 mm): PTH pad 20 [REGEN_N] of J301
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(33.3500 mm, 15.4250 mm): Pad 1 [SNSOUT_L] of R403 on F.Cu
+    @(20.9500 mm, 52.9625 mm): Pad 10 [SNSOUT_L] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(72.1475 mm, 3.9462 mm): Pad 1 [SNSOUT_L] of TP605 on F.Cu
+    @(33.3500 mm, 15.4250 mm): Pad 1 [SNSOUT_L] of R403 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(22.6625 mm, 50.2500 mm): Pad 17 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH1_L] of U401 on F.Cu
+    @(32.3500 mm, 13.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH1_L] of R413 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(73.5000 mm, 13.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VCP_R] of C504 on F.Cu
+    @(81.2625 mm, 51.7500 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VCP_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(77.0000 mm, 13.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPH_R] of C505 on F.Cu
+    @(81.2625 mm, 51.2500 mm): Pad 3 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPH_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(78.5500 mm, 13.4250 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_R] of C505 on F.Cu
+    @(81.2625 mm, 50.7500 mm): Pad 4 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(9.5500 mm, 9.4250 mm): Pad 1 [NFAULT_LOC] of R206 on F.Cu
+    @(20.4500 mm, 52.9625 mm): Pad 9 [NFAULT_LOC] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.8075 mm, 2.3950 mm): Pad 2 [NFAULT_LOC] of U202 on F.Cu
+    @(9.5500 mm, 9.4250 mm): Pad 1 [NFAULT_LOC] of R206 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(75.1475 mm, 6.9462 mm): Pad 1 [NFAULT_LOC] of TP612 on F.Cu
+    @(21.8075 mm, 2.3950 mm): Pad 2 [NFAULT_LOC] of U202 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(79.5500 mm, 49.0375 mm): Pad 9 [NFAULT_LOC] of U501 on F.Cu
+    @(75.1475 mm, 6.9462 mm): Pad 1 [NFAULT_LOC] of TP612 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(76.2375 mm, 58.0500 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SNK_R] of NT502 on F.Cu
+    @(83.9500 mm, 15.4250 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SNK_R] of R517 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(19.9500 mm, 52.9625 mm): Pad 8 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DVDD_L] of U401 on F.Cu
+    @(25.4000 mm, 13.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DVDD_L] of C407 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(6.3500 mm, 16.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_L] of R405 on F.Cu
+    @(22.6625 mm, 51.7500 mm): Pad 14 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_L] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(38.5000 mm, 15.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_L] of R404 on F.Cu
+    @(6.3500 mm, 16.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_L] of R405 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(18.4000 mm, 13.4250 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPH_L] of C405 on F.Cu
+    @(18.7375 mm, 50.7500 mm): Pad 3 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPH_L] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(18.7375 mm, 51.2500 mm): Pad 4 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_L] of U401 on F.Cu
+    @(19.9500 mm, 13.4250 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_L] of C405 on F.Cu
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

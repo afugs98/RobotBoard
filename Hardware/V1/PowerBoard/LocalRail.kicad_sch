@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot power board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft4")
+		(rev "Draft5")
 		(company "ElectricalTeam")
 		(comment 1 "2. Local 3.3 V rail, NTC, fault buffer, short threshold")
 		(comment 2 "ASSUMED A1-A3, A5 (N1, H1, H2 unanswered). Port = Draft 7 table, pin 24 REF_SENSE.")
@@ -1523,7 +1523,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias"
+		(property "Footprint" "PowerBoardV1:TI_DGN0008B_Land"
 			(at 86.36 71.06 0)
 			(hide yes)
 			(effects
