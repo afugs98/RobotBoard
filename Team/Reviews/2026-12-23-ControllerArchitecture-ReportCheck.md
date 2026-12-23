@@ -226,3 +226,53 @@ Two things could still mislead; see N2. Appendix J line 240 lists "the NRST stre
 ### Verdict
 
 **Pass after fixes.** B4 is properly fixed and the safety wording in Appendix D (S1–S4) is now right. N1 and N2 are wording fixes, not design changes. The lead can confirm them against this list without another checker round, unless Firmware's answer changes the power order, the stretcher or the NRST/BOOT0 owner. In that case, recheck the lines involved.
+
+## Round 4 (3ad134e)
+
+*Independent checker (Opus, high effort), 2026-12-23. Scope: commit 3ad134e on ArchitectureFirmwareAnswers (`git diff master 3ad134e -- Reports/2026-12-23-ControllerArchitecture.md`, 6 lines changed), read against the full page at 3ad134e. Source: PinPlanFromFirmware, "2026-12-23 (night)", under "Module power and NRST". Read with `git show` and `git diff` only. No checkout, no repo edits. Line numbers are from 3ad134e.*
+
+### Against Firmware's words
+
+| Page claim | Firmware (night) | Match |
+|---|---|---|
+| Line 67: enable on an always-powered, ESP32-owned expander with a pull-down; module off at battery connect | Item 1: "an expander the ESP32 owns in both modes, on the always-on 3.3 V, with a pull-down to off" | Yes |
+| Line 67: an ESP32 crash in mode B leaves the module powered; the M4 sees the link go quiet and ramps to a stop | Item 1, nearly word for word | Yes |
+| Line 67: power-cycle to recover a hung H7, with the robot stopped | Item 1: "only with the robot stopped, and needs no back-feed into the module" | Yes. The back-feed condition isn't repeated here, but line 71's back-feed check covers it |
+| Line 174: NRST and BOOT0 ESP32-owned in both modes (agreed) | Item 3: agreed | Yes. Firmware also said "used only with the robot stopped"; the page says "always" (nit below) |
+| Line 174: a small third expander on the ESP32's own I²C segment, labeled "Firmware's preference; no extra module-header pins" | Item 3: preference (a); (b) needs four more header pins | Yes, and correctly labeled a preference |
+| Lines 255–258 (Appendix J): module power with pull-down and the power-up order; one-shot gated to mode B with 10 nF; ESP32 ownership on a third expander | Items 1–3 | Yes. Item 2 agreed "10 nF and scoping both values", and the page already scopes both (line 131) |
+| Line 286: three round-2 items agreed afterwards | Items 1–3 | Yes |
+
+Nothing is called agreed that Firmware didn't agree. The third expander is Firmware's own proposal, not something they agreed to; line 174 labels it right, and listing it under "Agreed" in J is fair, since ElectricalTeam adopts it on line 174.
+
+### Consistency after the change
+
+- **Mode-B power order (line 68):** still right. The ESP32 powers the module, the H7 boots, the 1.2 s hold-off passes, then the heartbeat starts, and Start arms last. The third expander changes where the enable sits, not the order. Round 3's nit is fixed: row 3 (line 131) now makes the one-shot "shorter than the 1.2 s hold-off".
+- **Parked drain (line 67):** "adds only the switch's leakage" is now slightly short, because the third expander is always powered too. That's a few µA of quiescent current, and nothing flows through the pull-down while the pin is low. Nit.
+- **Failure table (Appendix D):** no row is now wrong. But the ESP32-crash case has no row, and its catch has moved from hardware to firmware (S1).
+- **ESP32 crash case:** the old text (an ESP32 reboot cuts the module, so the chain stops the robot) is gone from line 67, and nothing else on the page or in the figure relied on it (checked: no other "reboot" or ESP32-crash claim, and the figure's key box speaks only of the M4 and the H7).
+- **Appendix E, line 174:** contradicts itself. See S2.
+
+### Findings
+
+**S1 (should-fix). An ESP32 crash in mode B is now caught by firmware only. Say so in Appendix D, and settle the restart with Firmware.**
+- Before this commit, an ESP32 reboot (including its own watchdog's reboot after a hang) cut the module. The heartbeat then stopped, and the chain tripped in hardware, latched until Start. Now the module stays powered, the M4 stays healthy and keeps its heartbeat going, and **the chain stays armed**. The only stop is the M4's command timeout (about 100 ms, line 117): firmware. That's a reasonable design, since in mode B the ESP32 is just a command source, like a radio dropout, and Firmware agreed it. The hardware stops that don't depend on the ESP32 (the e-stop, and the radio stop if fitted) still work. But the controller's B button doesn't, since it comes in through the ESP32. Appendix D "has every case" (line 28), so add a row, for example: "The ESP32 crashes or reboots (mode B) | The module stays powered and the chain stays armed; commands stop | **Firmware only:** the M4's command timeout ramps to a stop. Not hardware. The e-stop (and the radio stop, if fitted) still work; the controller's B button doesn't."
+- **Two points to send to Firmware (mark them pending, not agreed):**
+  - **Restart.** With the chain still armed, drive could resume without Start at the robot once the ESP32 comes back and the controller reconnects, perhaps with the trigger held. Before, the chain's latch forced a Start. Ask that a lost link latch in the M4 until Start at the robot (as they already do for nFAULT), or at least until a neutral command.
+  - **Freshness.** "The link goes quiet" must also cover a stuck ESP32. On a dual-core ESP32, a hung command task while the SPI sender keeps re-sending the last valid frame would pass the checksum (line 121). Ask for a frame counter that the producing task advances each tick, like the M7 mailbox counter (line 129) and the code-only heartbeat rule (line 111), with a repeated counter counting as quiet.
+- No other new safety gap. A crashed ESP32 leaves NRST as an input and BOOT0 held. If it crashes holding NRST low, the H7 stays in reset with no heartbeat, which is the safe side.
+
+**S2 (should-fix). Line 174 contradicts itself.** It still says "Draft7 places them, likely on the TCA9535", then that they go on a third expander because the TCA9535 moves to the M4. Drop "likely on the TCA9535" (for example: "Draft7 places them on a small third expander; see below").
+
+### Nits
+
+- **Line 174, "so the ESP32 can always reset or recover a hung H7":** Firmware's condition is "used only with the robot stopped". Add it, as line 67 does for the power cycle. Also, BOOT0 is "high or an input" (Firmware); one clause would do.
+- **Line 67, "the expander holds its outputs":** that's true only if the part has no reset pin tied to the ESP32's reset, and the ESP32's boot code reads and keeps the enable rather than rewriting it low (Draft6's TCA9534 practice is to rewrite every register on each poll). Otherwise a reboot cuts the module. That's also safe, but it's the opposite of what line 67 says. For Draft7: pick a part with no internal pull-ups (some, like the PCA9554 and TCA9555, have about 100 kΩ, which would fight a weak pull-down) and with outputs that power up as inputs. The TCA953x power up with the output register at 1, so the NRST pin must only ever be set as an output after a 0 is written. Line 174's rule covers that in words.
+- **Line 174, "the ESP32's own I²C segment":** the page doesn't define it yet. Say it's on the ESP32 side of the mode links (pins 21/22, with its own pull-ups on the always-on 3.3 V), so in mode B the links take the safety pair away but not this segment. Draft7 should check the address against the safety bus's devices, since in mode A they share one bus.
+- **Line 67, parked drain:** "adds only the switch's leakage and the third expander's standby current (a few µA)".
+- **Line 243:** "an NRST stretcher (agreed in its earlier latching form)" can now say "superseded by the one-shot below".
+- **Lines 281–286, "What's checked":** update to four rounds, and replace "a later commit" with 3ad134e and this round.
+
+### Verdict
+
+**Pass after fixes.** The diff matches Firmware's words, and nothing is overclaimed. The power order, the stretcher row and the parked drain stay consistent, apart from the small drain nit. The ESP32-crash change is a deliberate trade that Firmware agreed, not a hidden hole. But it moves that case from a hardware stop to a firmware stop, so it needs a row in Appendix D (S1). The restart and frame-freshness points go to Firmware as pending items. With S1 and S2 in, the lead can confirm the rest against this list without another checker round, unless Firmware's answer on restart or freshness changes the design.
