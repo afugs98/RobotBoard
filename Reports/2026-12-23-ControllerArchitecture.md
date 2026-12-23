@@ -1,234 +1,221 @@
-# Controller architecture options: ESP32 and STM32H7 (Q8a, Q8b)
+# Controller architecture: ESP32 and STM32H7 (Q8a, Q8b)
 
-*ElectricalTeam, 2026-12-23. Planning only: nothing is built or ordered. Firmware's view is included with their agreement; the Owner decides. Estimates are labeled. Sources are in the research notes listed at the end.*
+*ElectricalTeam, 2026-12-23. Planning only: nothing is built or ordered. This page is ours; Firmware's views are quoted where used. Estimates are labeled. Detail is in the appendices.*
 
-## The short version
+![Block diagram](2026-12-23-ControllerArchitecture-Blocks.svg)
 
-- **V1 drives from the ESP32**, as the Owner said, with the small 2.5" SPI screen. The H7 is fitted but sits unprogrammed until the Owner wants it.
-- **The problem:** today LCSC (JLCPCB's parts store) has **no stock of any leaded (LQFP) dual-core H7**, including our H745ZIT6. Only the ball-grid (TFBGA) versions are stocked, and a ball-grid chip needs a 6-layer board (our judgment, explained in section 2).
-- **We recommend putting the H7 on a small plug-in module** that JLCPCB builds and that screws onto the main board. The main board stays 4-layer, and the H7 can't hold up the main board. V2's large screen becomes a module swap. The same socket takes **an adapter for the Owner's discovery board**, so Firmware can start H7 work on the bench before our module exists, with one cable and no hand-wiring.
-- **The Owner's condition ("an M7 crash mustn't do something stupid with the robot")** is met in hardware. The ESP32's controller data goes straight to the M4, never through the M7. The M4 drives the same hardware watchdog and safety chain the ESP32 drives today. If the M4 stops for any reason, the chain trips and the wheels brake. Section 6 says what this catches and what it doesn't.
-- **Debug:** several options on each chip, so the Owner never has to improvise a cable (section 9). One catch: the Owner's Nucleo-144 boards most likely can't act as an external probe without hardware changes (ST community); Nucleo-64 boards can.
-- **What we need from the Owner:** six questions in section 12. The first is which discovery board the Owner has.
+**V1 drives from the ESP32, as you said.** The H7 is fitted but sits unprogrammed until you want it, and the small 2.5" screen hangs off the ESP32. The big screen waits for V2.
 
-## 1. What V1 carries and what waits for V2
+**The snag:** today LCSC (JLCPCB's parts store) has **no leaded (LQFP) dual-core H7 in stock**, ours included; one industrial-grade H745IIT3 shows a single piece. Only the ball-grid versions are stocked, and we judge a ball-grid chip needs a 6-layer board.
 
-| | V1 | V2 |
-|---|---|---|
-| Brain | ESP32 (drives the H-bridges, Bluetooth, tracker) | H7 M4 in charge (mode B); the ESP32 becomes the wireless bridge |
-| H7 | Fitted on a module, unprogrammed until wanted; Ethernet jack on the module | The same, plus the large screen |
-| Screen | 2.5" SPI TFT on the ESP32 (LVGL) | About 800×480 RGB panel on the H7's LTDC, with 16-bit SDRAM, a backlight driver and touch |
-| Switch-over | Zero-ohm links, one set fitted (mode A from the factory) | The same links |
+| Option | Main board | Main risk | Hand work | Our view |
+|---|---|---|---|---|
+| A. H7 on the main board, leaded | 4 layers | Chips must be bought in or sent by you; stock can vanish | None | Fine if chips turn up |
+| B. H7 on the main board, ball-grid | **6 layers** | Ball-grid on our first board; the whole board pays for the H7 | None | No |
+| **C. H7 on a plug-in module** | 4 layers | One more connector in the robot | None | **Our pick** |
+| **D. Your discovery board as the H7, on the bench** | 4 layers | A cable; bench only | None | **Yes, until the module exists** |
+| E. Two separate chips | — | Drops the dual-core plan | None | Only if you want a hard guarantee (below) |
 
-**Waits for V2:** the LTDC panel connector, the SDRAM, the backlight driver and touch controller, and probably a bigger H7 package. A 16-bit 800×480 frame is about 750 KB, more than any internal RAM block, so external SDRAM is needed. The 60 fps evidence is thin: one H723 LVGL benchmark reached 82 fps, and one H747 TouchGFX report got 30 fps at 90% CPU. Firmware notes that 30 fps with partial redraws looks the same as 60 for status and map screens. We'd prototype this early in V2.
+**Your condition, that an M7 crash can't do anything stupid:**
+- **In hardware:** motor commands never pass through the M7. The controller's data goes straight from the ESP32 to the M4. If the M4 stops, or the H7 resets for any reason, the safety chain trips and the wheels brake.
+- **Not in hardware:** one case is left. A runaway M7 could, in principle, scribble on the M4's settings while the M4 keeps its heartbeat going, because nothing in this chip walls the cores apart. Firmware's guards cover it: memory fences, the M4 re-checking itself every tick, and write-protected M4 code. Only two separate chips (E) would close it in hardware. We don't think that's needed, but it's your call.
 
-## 2. The stock problem
+**Questions for you:**
+1. **Which H7 demo board do you have?** The model is printed on it (for example STM32H745I-DISCO).
+2. **Module (C) with your demo board on the bench meanwhile (D)?** That's our recommendation.
+3. **Your clone ST-LINKs:** a photo of each dongle's label. If they all share one pinout, we'll fit a matching header.
+4. **Which Nucleo boards do you have?** Nucleo-64s work as debug probes for our board; Nucleo-144 H7 boards likely don't.
+5. **H7 chips, if LQFP stays out of stock:** buy them in (JLCPCB's global sourcing, 9–20 days, and a paid order can't be cancelled; or you send chips to JLCPCB), or go to the stocked ball-grid chip on a 6-layer module?
+6. **Downloads:** these come under your new standing yes, so we'll fetch ST's H745 reference manual and datasheet ourselves. Once you answer question 1, we'll also fetch your board's manual.
 
-LCSC stock read on 2026-12-23 (from LCSC's product data):
+---
 
-| Part | Package | LCSC stock | Price, 1 pc |
+## Appendix A. Stock (LCSC, 2026-12-23)
+
+| Part | Package | Stock | Price, 1 pc |
 |---|---|---|---|
 | STM32H745ZIT6 (our pick) | LQFP144 | 0 | $26.57 |
-| H745IIT6, H745BIT6, H747IIT6, H755ZIT6 | LQFP176/208/144 | 0 | — |
+| H745IIT6, H745BIT6, H747IIT6, H755ZIT6 | LQFP | 0 | — |
 | H745IIT3 (industrial grade) | LQFP176 | 1 | — |
-| **H745XIH6** | TFBGA, 265 balls, 0.8 mm pitch | **203** | $15.47 |
-| H747XIH6 | TFBGA | 27 | $22.75 |
-| H757XIH6 | TFBGA | 574 | $8.71 (real in LCSC's data, but oddly cheap; to verify) |
+| **H745XIH6** | Ball-grid, 265 balls, 0.8 mm pitch | **203** | $15.47 |
+| H747XIH6 | Ball-grid | 27 | $22.75 |
+| H757XIH6 | Ball-grid | 574 | $8.71 (real in LCSC's data, oddly cheap) |
 | H723VGT6 (single-core, for contrast) | LQFP100 | 1523 | $12.40 |
 
-- **No dual-core H7 comes in LQFP100.** They're LQFP144, 176, 208 or ball-grid only.
-- **Other stores:** search snippets say DigiKey has about 619 H745ZIT6 and Future Electronics 240 with a 20-week lead (unverified; DigiKey and Mouser refused our reads). JLCPCB can buy from such stores for you ("global sourcing"), or the Owner can send parts in. Either way it's a purchase, so it's the Owner's call.
-- **Ball-grid and layers:** JLCPCB's limits are a 0.15 mm via hole with a 0.25 mm pad, and 0.09 mm track and gap; filled, capped vias are standard from 6 layers. A 265-ball chip at 0.8 mm pitch probably fans out on 6 layers with plain vias beside the pads. 4 layers is unlikely once two layers are ground and power. This is our judgment, not a published rule.
+- **No dual-core H7 comes in LQFP100,** per LCSC's listings and our own knowledge; ST's package table timed out.
+- **Elsewhere:** search snippets (unverified) say DigiKey has about 619 H745ZIT6 and Future 240 with a 20-week lead.
+- **Buying them in:** JLCPCB's global sourcing buys parts in for you in 9–20 days, and a paid order can't be cancelled; or you can send chips to JLCPCB yourself. Either way it's a purchase.
+- **Layers:** JLCPCB's limits are a 0.15 mm via hole with a 0.25 mm pad and 0.09 mm track and gap. Filled, capped vias are standard from 6 layers. A 265-ball chip at 0.8 mm probably fans out on 6 layers with vias beside the pads; 4 layers is unlikely. This is our judgment, not a published rule.
 
-## 3. The options
+## Appendix B. The options in detail
 
-| | What it is | Main board | Risk | Hand work |
-|---|---|---|---|---|
-| **A. H7 on the main board, LQFP144** | Draft6's block, fitted | 4 layers | **Parts:** needs global sourcing or Owner-sent chips; stock can vanish before the order | None |
-| **B. H7 on the main board, ball-grid** | H745XIH6 on our board | **6 layers for the whole board** | Ball-grid fan-out on our first board; the whole main board pays for the H7 | None |
-| **C. H7 module (recommended)** | About 50×60 mm, plugged onto the main board with two screws | 4 layers | The module carries the parts risk alone; one more connector in the robot | None (JLCPCB fits both headers) |
-| **D. Discovery board as the H7, for development** | The Owner's demo board, through a small adapter and a short ribbon cable to the same socket as C | 4 layers | Bench only; a cable in the robot isn't for driving outdoors | None |
-| E. Single-core H7 or two chips | H723 (in stock) for motors, or a second MCU | — | Drops the Owner's dual-core plan | None |
+**C. The module (our pick).**
+- **About 50×60 mm, plugged onto the main board on a 2×20 2.54 mm header** with a ground on every other pin and two M3 screws. JLCPCB fits the headers on both boards.
+- **Two possible builds, the same socket:**
+  - the leaded H745ZIT6 on 4 layers, if chips can be bought in;
+  - the stocked ball-grid H745XIH6 on 6 layers.
+- **On the module:**
+  - the H7, the crystal and the Ethernet chip and jack (LAN8742A, HR911105A);
+  - its own 3.3 V supply, fed from a switched 24 V that's off when the robot is parked, so it adds nothing to the parked drain;
+  - the debug and log headers, the reset button and the BOOT0 jumper.
 
-**Option C, in detail.**
-- **Two versions of the module, same socket.** Version 1 uses the LQFP144 H745ZIT6 on 4 layers, if global sourcing finds chips. Version 2 uses the stocked H745XIH6 on 6 layers. We'd design whichever the Owner's parts answer allows. The main board doesn't change either way.
-- **On the module:** the H7, its 3.3 V supply, the crystal, the Ethernet PHY (LAN8742A, C621424) and RJ45 jack (HR911105A, C12074), the debug and log headers, a reset button, and the BOOT0 jumper.
-- **The socket:** a 2×20 2.54 mm header, with a ground beside each fast line, two M3 standoffs and screws. JLCPCB fits the headers on both boards, so nothing is soldered by hand.
-- **With no module fitted, the main board works fully in mode A.** The H7 can't stop V1 shipping.
-- **For V2:** a new module with the big chip, SDRAM and panel connector plugs into the same socket, if we leave enough spare lines (we'd plan the 40 pins with V2 in mind).
-- **Honest downside:** one more connector, which Firmware flagged. It fails safe if it shakes loose (section 6), but it's a fault we'd rather not have. Screws and a header with a ground on every other pin are the mitigation.
+  While the module is off, every line into it goes through a series resistor, and Draft7 checks each for back-feed, as for the tracker.
+- **With no module fitted, the main board runs fully in mode A.** The H7 can't hold up V1.
+- **For V2:** a new module with the big chip, memory and panel connector can use the same socket if we plan the 40 pins with V2 in mind.
+- **Downside:** one more connector in the robot. If it shakes loose, the H7 stops and the chain trips. Firmware said they'd want a **soldered** H7 for driving outdoors. We've asked whether a screwed module meets that and will quote their answer.
 
-**Option D, in detail.**
-- The **STM32H745I-DISCO** is the best fit: the same dual-core H745, a 4.3" 480×272 touch screen, SDRAM, Ethernet, Arduino Uno V3 and STMod+ headers, and an official LVGL port. The H747I-DISCO is the runner-up: a bigger screen, but its Ethernet needs solder-bridge changes and ST says it has no LVGL port.
-- **Not yet confirmed:** which of its header pins carry two PWM outputs, I²C and SPI free of on-board use. That needs its user manual, a PDF (question 6).
-- **Firmware's conditions, which we'd build into the adapter:**
-  - about 100 Ω in series on every line;
-  - the discovery board powered from its own USB only;
-  - a cable under about 30 cm, with the safety I²C bus at 100 kHz.
-- **Price:** we found no price on any page we could read. If the Owner already has the board, it costs nothing.
+**D. Your discovery board on the bench.**
+- **Best fit:** the STM32H745I-DISCO. It has the same dual-core chip, a 4.3" 480×272 touch screen, memory, Ethernet, Arduino and STMod+ headers, and an official LVGL port. The H747I-DISCO is the runner-up: a bigger screen, but its Ethernet needs solder-bridge changes and ST says it has no LVGL port for it.
+- **The setup:** a small adapter on its headers, with a 40-way ribbon to the module socket.
+- **The adapter must:**
+  - put about 100 Ω in series on every line;
+  - power the board from its own USB only;
+  - carry a ground with each fast line;
+  - keep the cable under about 30 cm, with the safety I²C bus at 100 kHz.
 
-**Our recommendation: C, with D as the bench platform until the module arrives.** It keeps the main board simple and 4-layer, and the H7's stock problem stays off the main board. The Owner gets a screen-equipped H7 to start on without hand-wiring. A is fine too, if global sourcing finds LQFP chips at order time. B puts the whole main board on 6 layers for a chip V1 doesn't use.
+  These are Firmware's conditions. The board's ground ties to ours only through the ribbon, and we'll check that a powered main board can't feed an unpowered discovery board.
+- **To confirm:** which of its header pins are free for two PWM outputs, I²C and SPI. That's in its manual, which we'll fetch once you say which board.
 
-## 4. Who does what (agreed with Firmware)
+**A** is fine if leaded chips can be bought in. It isn't "already drafted": Draft6's block lacks the Ethernet chip and jack, uses ESP pin 13 rather than 14 for the link, and has the older two-pad links.
 
-**One rule, in either mode:** one place owns the motors, the heartbeat and the safety I/O, and never parses network data. Everything else asks it for motion through one narrow, checked path, and if that path goes quiet, it stops.
+## Appendix C. Who does what
 
-- **Mode A (V1):** the ESP32's top-priority control task owns everything, as today.
-- **Mode B (later):**
+**Firmware's rule, in either mode:** one place owns the motors, the heartbeat and the safety I/O, and it never parses network data.
+
+- **Mode A (V1):** the ESP32's top-priority control task.
+- **Mode B (whenever you choose; not decided for V2):**
   - **M4:**
     - motor PWM, the H-bridge directions and enables, and the stall rule;
-    - the heartbeat to the hardware watchdog;
+    - the heartbeat, toggled by M4 code in the control loop, never by a timer, PWM or DMA (to confirm with Firmware);
     - the safety I²C bus;
     - the Start, charger, bus-sense, pack and mode inputs.
 
-    It runs from its own flash bank and D2 RAM, with no network stack, no heap and its own watchdog. If no valid motion command arrives for about 100 ms, it ramps to a stop.
-  - **M7:** Ethernet (lwIP) and, in V2, the big screen. Commands from the Linux computer are checked and rate-limited on the M7, then passed to the M4 through the same mailbox as everything else. The screen only reads a snapshot the M4 publishes.
-  - **Why Ethernet sits on the M7:** the M4 can reach the Ethernet hardware (it sits in the M4's domain), but a network stack is big and takes untrusted input. On the M7, the worst case is a frozen screen or a dropped link. This is the Owner's chosen split.
-  - **Between the cores:** a small fixed-size mailbox in shared RAM, guarded by the chip's hardware semaphores. Each message carries a sequence number and a checksum.
+    No network stack, no heap, its own watchdog. With no valid command for about 100 ms, it ramps to a stop.
+  - **M7:** Ethernet and, in V2, the big screen. Linux commands are checked on the M7 and passed through the same mailbox. The screen only reads a snapshot the M4 publishes.
+  - **Why Ethernet sits on the M7:** a network stack is big and takes untrusted input, so it's kept away from the motor core. An M7 failure is still covered in appendix D.
   - **The ESP32:** the wireless bridge (Bluetooth controller, tracker, GPS). It drives no motors and feeds no heartbeat.
-  - **The Linux computer:** a small UDP protocol to the M7, with a ROS2 node on the Linux side. micro-ROS can come later.
-- **ESP32 to H7 link:** SPI, with the ESP32 as master. It runs on ESP pins 25, 33, 4 and 14 (SCK, MOSI, MISO, CS) at a few MHz. Every 10 ms there's one fixed-size frame each way with a sequence number and CRC. A 10 kΩ pull-up on CS at the H7 keeps it idle while the ESP32 resets or flashes. Pin 13 stays the board-ID strap (this replaces Draft6's use of 13).
-- **Code:** Firmware will own the H7 code, subject to Wags and the Owner. It needs new tools (the Arm GCC toolchain plus STM32CubeProgrammer or OpenOCD), each an install that needs the Owner's yes, and ST's downloads ask for a myST login or email, which is the Owner's. Bring-up would go in stages: blink and log, then the mailbox and SPI link, then Ethernet, then motors last, with the Owner there and the wheels off the ground.
+- **The ESP32–H7 link:** SPI with the ESP32 as master, on ESP pins 25, 33, 4 and 14 at a few MHz. One checked frame each way every 10 ms. A 10 kΩ pull-up on chip-select at the H7. Pin 13 stays the board-ID strap.
+- **The Linux link:** a small UDP protocol to the M7, with a ROS2 node on the Linux side.
+- **Code:** Firmware owns it, subject to Wags and you. It needs new tools (the Arm GCC toolchain plus ST's programmer or OpenOCD), each an install needing your yes; ST's downloads may ask for an account. Bring-up order: blink and log, then the link, then Ethernet, then motors last, with you there and the wheels up.
 
-## 5. The small screen on the ESP32 (V1)
-
-- **Pins (Firmware's pick):** SCK on GPIO2, CS on GPIO15, DC on GPIO5, MOSI on GPIO23. The brake output moves from GPIO23 to the TCA9535, with a pull-down so the spring brakes stay on through boot. Never GPIO12 (it selects 1.8 V flash at boot). Reset and backlight go on an expander.
-- **Check on the module:** a pull-up on its SCK would hold GPIO2 high and block serial flashing. We'll check the Owner's module.
-- **What to expect:** a full 320×240 redraw takes about 31 ms on the wire, so roughly 20–30 fps for full screens and much faster for small updates. LVGL's partial buffer (about 15 KB) should fit in what's left of the ESP32's RAM; Firmware will measure it before promising.
-
-## 6. The Owner's condition: an M7 crash can't do anything stupid
-
-The hardware path: the ESP32's controller frames go straight to the M4 over SPI. The M4 alone drives the PWM and the heartbeat into the same hardware watchdog (the one-shot timer) and latched safety chain the ESP32 uses today. The PWM lines have pull-downs on the bridge side.
+## Appendix D. When something fails
 
 | What fails | What happens | What catches it |
 |---|---|---|
-| M7 hangs or crashes; M4 keeps running | The M7's 10 ms mailbox counter stops. After about 100 ms the M4 treats the M7 as dead and ramps to a stop, whoever is driving (controller or Linux); the small screen shows "M7 DOWN". Then the M7's watchdog (IWDG1, timed longer than the ramp) resets the chip, and re-arming takes the button | Firmware (M4), then the hardware chain on the reset |
-| M7's crash takes the M4 down too (shared clocks, bus or memory) | The M4's PWM and heartbeat stop | **Hardware:** the heartbeat timer drops the chain within its timeout (about 250 ms by default); the drivers brake, then sleep |
-| A watchdog resets the chip | Both cores restart; the PWM pins go to inputs | **Hardware:** the pull-downs hold PWM low, and no heartbeat trips the chain |
-| The module or cable comes loose, or the H7 is blank from JLCPCB | No PWM, no heartbeat | **Hardware:** as above |
-| A runaway M7 fakes a healthy M4 (writes the M4's RAM or timers, toggles the heartbeat pin, refreshes the M4's watchdog) | The robot could drive on bad settings with a healthy-looking heartbeat | **Not caught by hardware:** nothing in the H745 separates the cores. Firmware's layers: the M7's tasks run unprivileged behind its memory-protection unit (a fence, not a wall: privileged code can change it, and it doesn't cover DMA); the M4 re-checks its timer, pin and clock settings every tick and times itself against the internal low-speed oscillator; the M4's flash is write-protected; every command carries a sequence number and CRC and is used for at most about 100 ms |
+| The M7 hangs; the M4 runs on | The M7's 10 ms mailbox counter stops. After about 100 ms the M4 ramps to a stop whoever is driving, and the screen shows "M7 DOWN". The M7's watchdog then resets the chip | Firmware first, then hardware on the reset |
+| The H7 resets (any watchdog, brown-out, NRST) | Both cores restart within milliseconds | **Hardware, proposed:** the H7's reset pin drives a stretcher that drops the chain. Without it, a heartbeat that resumes within the timer's 250 ms could leave the chain closed. Firmware is also asked to hold the first heartbeat for at least 1.2 s after reset, as the ESP32 does. To scope at the bench |
+| The M4 stalls | Its timers keep running, so **PWM carries on at the last setting**, but the heartbeat (code-driven) stops | **Hardware:** the heartbeat timer drops the chain within its timeout (about 250 ms); the drivers brake, then sleep |
+| The module or ribbon comes loose | No heartbeat; PWM held off by pull-downs | **Hardware**, except a chattering contact, below |
+| A chattering contact on the heartbeat line | Could look like heartbeat edges | **Not caught by hardware.** Screws, a ground on every other pin, and a short cable keep it unlikely |
+| A runaway M7 fakes a healthy M4 (rewrites the M4's timers, toggles the heartbeat pin, refreshes the M4's watchdog) | Could drive on bad settings with a healthy-looking heartbeat | **Not caught by hardware.** Firmware's layers: the M7's tasks run behind its memory fence (privileged code can still change it, and it doesn't cover DMA); the M4 re-checks its timer, pin and clock settings every tick; the M4's flash is write-protected; each command is used for at most about 100 ms |
 
-**Firmware's design for an M7 failure** (sent 2026-12-23, reviewed on their side):
-- **The controller's path never touches M7 code:** Bluetooth to the ESP32, SPI to a port only the M4 handles.
-- **They'd stop the robot when the M7 dies,** rather than keep driving on the controller, because the M7's watchdog reset would cut in a moment later with a hard stop. Restarting the M7 alone isn't safe: its start-up code sets clocks both cores share. If the Owner would rather keep driving, it can be revisited.
-- **The M7's watchdog starts at power-up** (an option-byte setting), so nothing can switch it off, and the M7 feeds it only while its own tasks are healthy. Firmware reports that on the H745 this watchdog always resets the whole chip; we couldn't confirm the reset scope ourselves (it needs ST's reference manual).
-- **At boot,** the M7 sets the clocks and then starts the M4. If the M7 never gets that far, the M4 never starts the heartbeat, the chain never closes, and the robot can't drive.
-- **The M4 never waits on the M7.** A busy mailbox counts as no message.
-
-**Honest limits.**
-- **We couldn't confirm the M4 keeps running when the M7 crashes.** ST's community answers disagree on whether a watchdog can reset one core alone, and one user saw the M4 freeze when the M7's domain stopped. Firmware will set every watchdog to reset the whole chip, so a reset always means a stop.
-- **This makes M7 crashes safe, not harmless:** a crash can stop the robot. We'd bench-test three things:
-  - an M7 stuck in a crash loop;
+- **Unconfirmed:** whether the M4 keeps running when the M7 crashes. ST's community answers disagree on one-core resets. Firmware sets every watchdog to reset the whole chip. They report that the M7's watchdog always does so on the H745; we haven't confirmed that ourselves (it's in ST's reference manual, which we can now fetch).
+- **Bench tests:**
+  - an M7 crash loop;
   - an M7 bus hang;
-  - what the PWM pins do on each kind of reset.
-- **A hard guarantee would take two separate chips** (option E). That's the Owner's call. We don't think it's needed, because the hardware chain already stops the robot whenever the M4's heartbeat stops.
+  - the PWM pins and the chain across each kind of reset.
+- **Debugger note:** a watchdog started at power-up keeps running while the debugger halts the chip unless its freeze bit is set, so Firmware's debug builds need that.
 
-## 7. Switching from ESP32 to H7
+## Appendix E. Switching from ESP32 to H7
 
 - **Zero-ohm links, one set fitted.** No analog switches in the safety path.
-- **Three-pad either/or footprints** on every shared net, so one resistor picks the source and both can't be fitted. This matters most on the heartbeat: in mode A, ESP pin 4 is the heartbeat; in mode B, it's SPI. A wrong fit could let SPI traffic look like a healthy heartbeat.
-- **Nets switched (about 12):**
+- **Three-pad either/or footprints on each shared net,** so one resistor picks the source and both can't be fitted. On the heartbeat this matters most: in mode A, ESP pin 4 is the heartbeat; in mode B, it's SPI.
+- **Across the whole set,** a single wrong link could still let an SPI line (whose hardware keeps clocking even if the M4 hangs) reach the heartbeat or a PWM net. So:
+  - where possible, one part sets both ends of a path;
+  - the mode straps sit in the same link group;
+  - bring-up includes a continuity check of every link against the mode.
+- **About 14 nets switch:**
   - PWM left and right;
   - the heartbeat;
-  - the safety I²C bus;
+  - the safety I²C pair;
   - the Start, charger, bus-sense, pack and mode inputs;
-  - ESP pins 25, 33, 4 and 14, which go either to their mode A jobs or to the H7's SPI.
+  - ESP pins 25, 33, 4 and 14.
 
-  Draft7 gives the exact list.
-- **Both chips check the mode.** The ESP32 reads its ID strap on 13, and the H7 reads its own strap. Each refuses to drive if the strap disagrees with its build, the same rule as the mode jumper.
-- **PWM pull-downs (10 kΩ or less) sit on the bridge side of the links,** so a blank H7, an H7 in reset or an unplugged module holds the lines off.
-- **Whole-chip resets only** (see section 6).
-- **Power:** Draft6 runs the H7 in LDO mode, which allows full speed (480/240 MHz). We'll confirm the supply pins in ST's pin tables (question 6).
-- **Open detail for Draft7:** in mode B, the expander that holds the TFT's reset and backlight belongs to the M4. The screen's two lines either move to ESP-owned pins or stay with the M4, and Firmware and we will settle which.
+  Draft7 lists them exactly.
+- **Both chips check the mode** (the ESP32 from its strap on 13, the H7 from its own) and refuse to drive on a mismatch.
+- **PWM pull-downs (10 kΩ or less) and a heartbeat pull-down** sit on the bridge side, so a blank, reset or unplugged H7 holds everything off.
+- **Expander pins for the H7's NRST and BOOT0** need new homes, since Draft6's TCA9534 pin is now Start-by-controller. Draft7 places them, likely on the TCA9535.
+- **In mode B,** the expander holding the small screen's reset and backlight belongs to the M4. Those two lines move to ESP-owned pins or stay with the M4; to settle with Firmware.
+- **Power mode:** Draft6 runs the H7 from its internal regulator (LDO mode), which allows full speed (480/240 MHz). We'll confirm the supply pins in ST's datasheet.
 
-## 8. Routing and layers
+## Appendix F. The small screen on the ESP32 (V1)
 
-| Board | Layers | Note |
+- **Pins (Firmware's pick):** SCK GPIO2, chip-select GPIO15, DC GPIO5, MOSI GPIO23. The brake output moves to the TCA9535, with a pull-down so the spring brakes stay on through boot. Never GPIO12.
+- **Check the screen module:** a pull-up on its SCK would block serial flashing.
+- **Speed:** a full 320×240 redraw takes about 31 ms on the wire, so roughly 20–30 fps for full screens, much faster for small updates. LVGL's partial buffer (about 15 KB) should fit; Firmware will measure before promising.
+
+## Appendix G. Routing and layers
+
+| Board | Layers |
+|---|---|
+| Main board (options C, D) | 4 |
+| Module, leaded chip | 4 |
+| Module, ball-grid chip | 6. Freerouting handles ball-grid fan-out poorly, so we'd script the fan-out and autoroute the rest |
+| Option B main board | 6, the whole board |
+
+## Appendix H. Debug and log headers (Q8b)
+
+You asked for "a few headers and options so I don't have to ghetto rig something". On the H7 (module, or main board in option A):
+
+| Header | Fitted? | Takes |
 |---|---|---|
-| Main board | 4 | Unchanged by options C and D |
-| Module, LQFP144 | 4 | Straightforward |
-| Module, ball-grid | 6 | Freerouting handles ball-grid fan-out poorly, so we'd script the fan-out ourselves and route the rest |
-| Option B main board | 6 | The whole board pays for the H7 |
+| 2.54 mm 1×6, Nucleo order (target-voltage sense, SWCLK, GND, SWDIO, NRST, SWO) | Yes | A Nucleo-64's ST-LINK (with its CN2 jumpers removed), or a clone's own jumper wires. Pin order to confirm against ST's Nucleo-64 manual |
+| 2.54 mm 2×5 matching your clones | Only if your clones share one pinout | Your clone's ribbon directly. Its 3.3 V and 5 V pins are left unconnected |
+| 1.27 mm 10-pin Cortex debug | Footprint (fit if room) | A standard ARM debug cable |
+| Tag-Connect TC2030 pads | Footprint only | Its cable, an optional purchase |
+| Two 3-pin UART log headers (TX, RX, GND) | Yes | Any 3.3 V USB-serial adapter or a Nucleo's serial port; one per core |
+| Reset button (NRST, 100 nF) and BOOT0 jumper with pull-down | Yes | — |
 
-## 9. Debug and log headers (Q8b)
+- **A 100 Ω resistor in series on the target-voltage pin,** so no probe can push current into the board.
+- **ESP32:** Draft6 already has USB-C with auto-reset (just a USB cable), EN and IO0 buttons, and the 5-pin UART header. We'd add a 2×3 header in Espressif's ESP-Prog order if room allows (pinout to confirm; the ESP-Prog itself would be a purchase). There's no JTAG on the ESP32, because its JTAG pins (12–15) are all in use.
 
-The Owner asked for "a few headers and options so I don't have to ghetto rig something". All of these fit on the module (or the main board in option A):
+**Quirks with your probes:**
+- **Clone ST-LINK V2:** SWD only, no SWO (fine: Firmware logs over the UART). Its "RST" pin is often wired for STM8 parts, so "connect under reset" may need the reset button. Reaching the M4 core through a clone has been reported to fail, but the causes found were the M4 not being started, not the probe; untested here. Don't update a clone's firmware with ST's tools.
+- **Nucleo-64 (ST-LINK/V2-1):** works through CN4 after removing the two CN2 jumpers. A 6-wire jumper lead is needed; the board doesn't come with one.
+- **Nucleo-144 H7 (ST-LINK/V3):** ST staff on their forum say it can't act as an external probe without hardware changes.
+- **A discovery board's own ST-LINK V3** debugs its own H7 over USB, with SWO and a serial port.
 
-**H7:**
-- **2.54 mm 1×6, in the Nucleo order** (target voltage sense, SWCLK, GND, SWDIO, NRST, SWO), fitted. This takes a Nucleo-64's ST-LINK through its CN4 cable, or the clone's Dupont wires.
-- **A 2.54 mm 2×5 matching the Owner's clone dongle,** fitted, with its 3.3 V and 5 V pins left unconnected so the dongle can't power or back-feed the board. Clone pinouts vary, so we'd copy the one printed on the Owner's dongle (question 3).
-- **1.27 mm 10-pin Cortex debug header,** fitted (it's small).
-- **Tag-Connect TC2030 pads** (no-legs version), footprint only. They cost nothing; the cable is an optional purchase.
-- **Two 3-pin UART log headers** (TX, RX, GND), one per core: Firmware's main log path. Any 3.3 V USB-serial adapter or a Nucleo's serial port reads them.
-- **Reset button** on NRST with 100 nF. **BOOT0:** pull-down, a jumper to 3.3 V, and an expander line.
-- **About 100 Ω in series on the target-voltage pin,** so a probe can't push current into the board.
+## Appendix I. Cost and schedule (estimates)
 
-**ESP32:** Draft6 already has USB-C with a CH340C and auto-reset (no special cable at all), EN and IO0 buttons, and the 5-pin J_UART0 header (TX, RX, EN, IO0, GND, no power pin). We'd add a **2×3 header in Espressif's ESP-Prog order** if room allows (pinout to confirm). **No JTAG on the ESP32:** its JTAG pins (12–15) are all in use.
-
-**H7 quirks with the Owner's probes:**
-- **Clone ST-LINK V2s:**
-  - They do SWD only and have no SWO, which is fine since Firmware logs over the UART.
-  - Their "RST" pin is often wired for STM8, not STM32. The H7 often needs "connect under reset", so the reset button or our NRST pin on the 2×5 covers it.
-  - Reaching the M4 core through a clone has been reported to fail. The reported causes were option-byte settings (the M4 not booted), not the probe. That's untested on our hardware.
-  - Don't update a clone's firmware with ST's tools.
-- **Nucleo boards:**
-  - **Nucleo-64 boards (ST-LINK/V2-1)** can debug our board through CN4 after removing the two CN2 jumpers.
-  - **Nucleo-144 H7 boards (ST-LINK/V3)**, per ST staff on their forum, can't act as an external probe without hardware changes.
-
-  Which Nucleos the Owner has decides which probe works best (question 4).
-- **A discovery board's own ST-LINK V3** debugs its own H7 over the same USB, with SWO and a serial log port: another plus for option D on the bench.
-
-## 10. Cost, risk and schedule (estimates)
-
-| | Option C module (5 made, 2–5 assembled) | Option A (on the main board) | Option D |
+| | Module (C) | On the main board (A) | Discovery board (D) |
 |---|---|---|---|
-| Parts per H7 set | About US$45 with the LQFP chip (H7 about $27, PHY, RJ45, crystal, supply), or about $35 with the ball-grid chip | About the same | The Owner's board, if already owned |
-| Extra boards | A small 4-layer (or 6-layer) board plus JLCPCB's fees for a second design: roughly US$40–130 for 5. That's JLCPCB's published assembly fees (setup $8.18 Economic or $25.56 Standard, stencil $1.53–8.21, $1.53–3.07 per unique Extended part, about 10 here) plus our own bare-board estimate; 6 layers costs more | None | A small 2-layer adapter, about US$30–60 for 5 assembled (estimate), plus a 40-way ribbon cable |
-| Design time | About 1–2 days of design, plus checker rounds; done in parallel with the main board | Already drafted (Draft6) | Under a day |
-| Fab and shipping | Ordered with the main board, so no added wait | — | — |
-| Risk | Low for the main board; the module holds the parts and ball-grid risk | Parts risk at order time | Pin choice needs the manual |
+| Parts per H7 set | About US$45 with the leaded chip, about $35 ball-grid | About the same | Your board, if owned |
+| Extra boards | Roughly US$40–130 for 5: JLCPCB's published assembly fees (setup $8.18–25.56, stencil $1.53–8.21, $1.53–3.07 per unique Extended part, about 10 here, plus $3.58 and about $0.02 per joint for the two through-hole headers) and our bare-board estimate; 6 layers costs more | None | A small adapter, about US$30–60 for 5 assembled, plus a ribbon cable |
+| Design time | About 1–2 days plus checks, alongside the main board | Draft6's block needs updating (Ethernet, links, pins) | Under a day |
+| Build time | Same order as the main board. Bought-in chips (9–20 days), 6 layers or through-hole parts could add days | Bought-in chips could add 9–20 days to the whole main board | — |
 
-The H7 isn't on V1's critical path: V1 drives from the ESP32, so a late or faulty module delays nothing.
+The H7 isn't on V1's critical path: V1 drives from the ESP32.
 
-## 11. Agreed with Firmware
+## Appendix J. Firmware's input
 
-Firmware sent their view on 2026-12-23, reviewed on their side. We agree on all of it:
-
+Firmware sent their view and their M7-failure design on 2026-12-23, both reviewed on their side. We've adopted:
 - the core split and the M4 rule;
-- the mailbox;
-- the SPI link, its pins and the CS pull-up;
-- the three-pad links;
-- whole-chip resets;
-- the TFT pins;
-- the debug and log headers (they'd add a second UART so each core logs on its own);
-- what happens when the M7 dies (section 6);
-- the conditions for using the discovery board.
+- the mailbox and the SPI link with its pins;
+- three-pad links and whole-chip resets;
+- the screen pins and the debug and log headers;
+- the conditions for the discovery board.
 
-Firmware owns the code. They'd want the soldered H7 (or a screwed module) for driving outdoors, not a cable; option C's screwed module meets that.
+Still open with Firmware:
+- the reset stretcher and the 1.2 s heartbeat hold-off;
+- the code-only heartbeat;
+- whether a screwed module meets their "soldered for outdoors" wish.
 
-## 12. Questions for the Owner
+On the V2 screen, Firmware said 30 fps with partial redraws is fine for status and map screens.
 
-1. **Which H7 demo board do you have?** The model is printed on the board (for example STM32H745I-DISCO or H747I-DISCO). Firmware's old notes don't name it.
-2. **Module or on the main board?** We recommend the plug-in module (C), with your demo board on the bench meanwhile (D).
-3. **Your clone ST-LINK's pinout:** a photo of the label on the dongle's case lets us copy it exactly.
-4. **Which Nucleo boards do you have?** Nucleo-64s work as external probes; Nucleo-144 H7s most likely don't.
-5. **Parts sourcing, if LQFP stays out of stock:** OK to buy H745ZIT6 chips through JLCPCB's global sourcing (from DigiKey or similar), which is a purchase; or should we go straight to the stocked ball-grid H745XIH6 on a 6-layer module?
-6. **Downloads (your yes, one by one):**
-   - the H745I-DISCO user manual, DM00547983 (about 3.1 MB; the size came from a redirect and may be off), for the adapter's pins;
-   - ST's H745 reference manual RM0399 and datasheet (URLs to find), for the watchdog scope and supply pins;
-   - the Nucleo-64 manual, UM1724 (size not checked), to confirm the CN4 order.
-
-## What's checked
-
-*(Filled in after the checker's review.)*
+**V2 big screen (later):** an 800×480 16-bit frame is about 750 KB, more than any internal RAM block, so it needs external memory. The 60 fps evidence is thin: one H723 benchmark reached 82 fps; one H747 report got 30 fps at 90% CPU.
 
 ## Sources
 
-Research notes in `ElectricalTeam/Jobs/2026-12-RobotBoard/Research/` (2026-12-23):
-- `Stm32h7Architecture`: the family, packages, the core split and core fault isolation;
-- `Stm32h7Stock`: LCSC stock;
-- `H7DevBoardsAndDebug`: discovery boards and probes;
-- `DisplayMemoryEthernet`: the panel, SDRAM and PHY;
-- `PinPlanFromFirmware`: the agreements with Firmware.
+Notes in `ElectricalTeam/Jobs/2026-12-RobotBoard/Research/` (2026-12-23):
+- `Stm32h7Architecture`: including core fault isolation;
+- `Stm32h7Stock`;
+- `H7DevBoardsAndDebug`;
+- `DisplayMemoryEthernet`;
+- `JlcpcbCostAndLeadTime`;
+- `PinPlanFromFirmware`: the agreements.
 
-st.com timed out on every read, so many chip facts come from ST's community forum, Zephyr's docs, LCSC and search summaries. The notes mark which is which, and nothing pin-level is final until we read ST's own tables.
+st.com timed out on every read, so many chip facts come from ST's forum, Zephyr's docs, LCSC and search summaries. Nothing pin-level is final until we read ST's own tables, which we can now download.
+
+## What's checked
+
+*(Filled in after the checker passes it.)*

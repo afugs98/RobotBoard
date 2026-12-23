@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6a3fb5"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+  </defs>
+  <rect width="960" height="590" fill="#fff"/>
+  <text x="20" y="22" font-size="16" font-weight="bold">Robot main board V1: who drives the wheels</text>
+
+  <!-- Controller -->
+  <rect x="20" y="45" width="170" height="44" rx="8" fill="#f4f4f4" stroke="#555"/>
+  <text x="105" y="72" text-anchor="middle">Xbox controller</text>
+  <line x1="105" y1="89" x2="105" y2="158" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="112" y="128">Bluetooth</text>
+
+  <!-- ESP32 -->
+  <rect x="20" y="160" width="170" height="110" rx="8" fill="#e3effc" stroke="#2c6fbb" stroke-width="2"/>
+  <text x="105" y="186" text-anchor="middle" font-weight="bold">ESP32</text>
+  <text x="105" y="206" text-anchor="middle">V1 brain (mode A)</text>
+  <text x="105" y="226" text-anchor="middle" font-size="12">Bluetooth, tracker, GPS</text>
+  <text x="105" y="244" text-anchor="middle" font-size="12">mode B: wireless bridge</text>
+
+  <!-- TFT -->
+  <rect x="20" y="310" width="170" height="44" rx="8" fill="#e3effc" stroke="#2c6fbb"/>
+  <text x="105" y="337" text-anchor="middle">2.5" SPI screen (LVGL)</text>
+  <line x1="105" y1="270" x2="105" y2="308" stroke="#2c6fbb" stroke-width="2"/>
+
+  <!-- Linux -->
+  <rect x="265" y="40" width="200" height="46" rx="8" fill="#fafafa" stroke="#999" stroke-dasharray="6 4"/>
+  <text x="365" y="60" text-anchor="middle" fill="#666">Linux / ROS2 computer</text>
+  <text x="365" y="77" text-anchor="middle" fill="#666" font-size="12">(future)</text>
+  <line x1="335" y1="86" x2="335" y2="150" stroke="#999" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="328" y="114" text-anchor="end" fill="#666" font-size="12">Ethernet</text>
+
+  <!-- H7 module -->
+  <rect x="250" y="118" width="320" height="200" rx="10" fill="#f3eefb" stroke="#6a3fb5" stroke-width="2" stroke-dasharray="8 4"/>
+  <text x="410" y="137" text-anchor="middle" font-weight="bold" fill="#4b2a8a">H7 module (STM32H745), plugs in</text>
+  <rect x="268" y="150" width="130" height="120" rx="8" fill="#fff" stroke="#6a3fb5"/>
+  <text x="333" y="174" text-anchor="middle" font-weight="bold">M7 core</text>
+  <text x="333" y="196" text-anchor="middle" font-size="12">Ethernet</text>
+  <text x="333" y="213" text-anchor="middle" font-size="12">V2 big screen</text>
+  <text x="333" y="240" text-anchor="middle" font-size="11" fill="#666">never touches</text>
+  <text x="333" y="254" text-anchor="middle" font-size="11" fill="#666">the motors</text>
+  <rect x="422" y="150" width="130" height="120" rx="8" fill="#fff" stroke="#6a3fb5" stroke-width="2"/>
+  <text x="487" y="174" text-anchor="middle" font-weight="bold">M4 core</text>
+  <text x="487" y="196" text-anchor="middle" font-size="12">motors</text>
+  <text x="487" y="213" text-anchor="middle" font-size="12">heartbeat</text>
+  <text x="487" y="230" text-anchor="middle" font-size="12">safety I/O</text>
+  <text x="487" y="254" text-anchor="middle" font-size="11" fill="#666">stops if M7 goes quiet</text>
+  <line x1="398" y1="210" x2="420" y2="210" stroke="#6a3fb5" stroke-width="2" marker-end="url(#ab)"/>
+  <text x="333" y="290" text-anchor="middle" font-size="11" fill="#4b2a8a">checked mailbox M7 → M4</text>
+  <text x="333" y="306" text-anchor="middle" font-size="11" fill="#666">debug, log, Ethernet jack</text>
+
+  <!-- ESP -> M4 SPI (mode B) -->
+  <polyline points="190,255 225,255 225,350 487,350 487,272" fill="none" stroke="#6a3fb5" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#ab)"/>
+  <text x="240" y="368" fill="#4b2a8a" font-size="12">mode B: controller frames go straight to the M4 (SPI, every 10 ms)</text>
+
+  <!-- ESP -> links (mode A) -->
+  <polyline points="190,180 232,180 232,102 600,102 600,192 618,192" fill="none" stroke="#2c6fbb" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="480" y="96" fill="#2c6fbb" font-size="12">mode A (V1): PWM + heartbeat</text>
+  <!-- M4 -> links (mode B) -->
+  <line x1="552" y1="228" x2="618" y2="228" stroke="#6a3fb5" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#ab)"/>
+  <text x="576" y="246" fill="#4b2a8a" font-size="11">mode B</text>
+
+  <!-- Links -->
+  <rect x="620" y="170" width="140" height="92" rx="8" fill="#fff8e1" stroke="#b7950b" stroke-width="2"/>
+  <text x="690" y="192" text-anchor="middle" font-weight="bold">Mode links</text>
+  <text x="690" y="211" text-anchor="middle" font-size="12">zero-ohm, one set</text>
+  <text x="690" y="228" text-anchor="middle" font-size="12">A: ESP32 drives</text>
+  <text x="690" y="245" text-anchor="middle" font-size="12">B: M4 drives</text>
+
+  <!-- Power boards -->
+  <rect x="800" y="120" width="145" height="62" rx="8" fill="#e8f6ec" stroke="#1e8449" stroke-width="2"/>
+  <text x="872" y="145" text-anchor="middle" font-weight="bold">Front power board</text>
+  <text x="872" y="164" text-anchor="middle" font-size="12">2 H-bridges</text>
+  <rect x="800" y="200" width="145" height="62" rx="8" fill="#e8f6ec" stroke="#1e8449" stroke-width="2"/>
+  <text x="872" y="225" text-anchor="middle" font-weight="bold">Rear power board</text>
+  <text x="872" y="244" text-anchor="middle" font-size="12">2 H-bridges</text>
+  <line x1="760" y1="200" x2="798" y2="158" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="760" y1="225" x2="798" y2="230" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="775" y="290" font-size="11" fill="#555">PWM pull-downs:</text><text x="775" y="304" font-size="11" fill="#555">no driver = off</text>
+
+  <!-- Safety chain -->
+  <rect x="560" y="400" width="385" height="80" rx="8" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+  <text x="752" y="424" text-anchor="middle" font-weight="bold" fill="#922b21">Hardware safety chain</text>
+  <text x="752" y="445" text-anchor="middle" font-size="12">heartbeat timer → latched chain → contactor + driver enable</text>
+  <text x="752" y="464" text-anchor="middle" font-size="12">e-stop, radio stop, charger lockout, Start button</text>
+  <line x1="690" y1="262" x2="690" y2="398" stroke="#c0392b" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="697" y="330" fill="#922b21" font-size="12">heartbeat</text>
+  <polyline points="900,400 900,264" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="908" y="335" fill="#922b21" font-size="12">enable</text>
+  <text x="908" y="350" fill="#922b21" font-size="12">or brake</text>
+
+  <!-- Key point -->
+  <rect x="560" y="500" width="385" height="70" rx="8" fill="#fff" stroke="#c0392b"/>
+  <text x="575" y="523" font-size="12" font-weight="bold">If the driver goes quiet or the H7 resets:</text>
+  <text x="575" y="542" font-size="12">the chain trips and the wheels brake (hardware).</text>
+  <text x="575" y="560" font-size="12">Motor commands never pass through the M7.</text>
+
+  <!-- Legend -->
+  <text x="20" y="420" font-weight="bold">Key</text>
+  <line x1="20" y1="440" x2="70" y2="440" stroke="#2c6fbb" stroke-width="2.5"/>
+  <text x="80" y="444">V1 path (mode A, from the factory)</text>
+  <line x1="20" y1="465" x2="70" y2="465" stroke="#6a3fb5" stroke-width="2" stroke-dasharray="7 4"/>
+  <text x="80" y="469">later path (mode B, H7 in charge)</text>
+  <line x1="20" y1="490" x2="70" y2="490" stroke="#999" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="80" y="494">future (V2 or later)</text>
+  <line x1="20" y1="515" x2="70" y2="515" stroke="#c0392b" stroke-width="2"/>
+  <text x="80" y="519">hardware safety, works in both modes</text>
+</svg>
