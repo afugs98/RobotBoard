@@ -3685,7 +3685,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft7 (5): NRST stretcher. Triggered by ~A falling (Schmitt input, high impedance) with B and ~CLR high. tw = K x 150k x 2.2 uF X7R = 0.25-0.41 s (K at Cext >= 1 uF not given by TI: measure)"
+		(property "Notes" "Draft7 (5): NRST stretcher. Triggered by ~A falling (Schmitt input, high impedance) with B and ~CLR high. tw = K x 150k x 2.2 uF X7R = 0.24-0.41 s (K at Cext >= 1 uF not given by TI: measure)"
 			(at 252.73 107.89 0)
 			(hide yes)
 			(effects
@@ -3959,7 +3959,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft7 (5): NRST stretcher. Triggered by ~A falling (Schmitt input, high impedance) with B and ~CLR high. tw = K x 150k x 2.2 uF X7R = 0.25-0.41 s (K at Cext >= 1 uF not given by TI: measure)"
+		(property "Notes" "Draft7 (5): NRST stretcher. Triggered by ~A falling (Schmitt input, high impedance) with B and ~CLR high. tw = K x 150k x 2.2 uF X7R = 0.24-0.41 s (K at Cext >= 1 uF not given by TI: measure)"
 			(at 303.53 108.51 0)
 			(hide yes)
 			(effects

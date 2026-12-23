@@ -5505,7 +5505,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft7 (9): DRV_HELD stays high 0.94-1.24 s after HOLD_IN falls (design_calcs.py)"
+		(property "Notes" "Draft7 (9): DRV_HELD stays high 0.91-1.34 s after HOLD_IN falls (design_calcs.py)"
 			(at 558.8 71.03 0)
 			(hide yes)
 			(effects

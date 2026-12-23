@@ -1,4 +1,6 @@
-"""Worst-case numbers for the README (Draft4): timing chain, sense thresholds, comparators, leakage.
+"""Worst-case numbers for the README (Draft4, extended for Draft7): timing chain, sense thresholds, comparators,
+leakage; Draft7 adds precharge for the power boards, the brake-then-coast hold, the NRST stretcher against K1's
+release, the low-bus and 5 V comparators, NFAULT blanking, the DAC/ADC scaling and the parked (idle) budget.
 
 Run: python3 Scripts/design_calcs.py      (was draft3_calcs.py)
 Inputs marked SRC come from Jobs/2026-12-RobotBoard/Research/DatasheetChecks-2026-12-22.md (TI SCES586E for the
@@ -85,7 +87,24 @@ K_CON = TMR_C / (TMR_A + TMR_B + TMR_C)
 K_PD = (TMR_B + TMR_C) / (TMR_A + TMR_B + TMR_C)
 R_SD, C_SD = 100e3, 1e-6           # SW delay R738/C712 (1 uF X7R), charges from PRE_DONE
 CON_PULLIN = 0.05                  # contactor pull-in, s (spec's figure)
+R_PRE = 33.0                       # Draft7 (15): was 47R
 SW_TURNON = 0.002                  # Q712 -> Q710 gate -> LM74700, s
+
+
+def precharge(cd, pw):
+    """Draft7 (15): bus precharge through R_PRE into the power boards' capacitance. The spec says ~5.3 mF on the
+    power boards plus electrolytics; 6.5 mF is the builder's figure with the electrolytics' +20 % (estimate)."""
+    print("\n== Precharge (Draft7 15): R_PRE %.0fR, pack 29.4 V, two diodes 0.9 V each (est)" % R_PRE)
+    for c in (5.3e-3, 6.5e-3, 8.0e-3):
+        tau = R_PRE * c
+        f_min = 1 - pow(2.718281828, -cd[0] / tau)
+        f_typ = 1 - pow(2.718281828, -cd[1] / tau)
+        e = 0.5 * c * (29.4 - 1.8) ** 2
+        print("  C_bus %.1f mF: tau %.2f s; at the contactor (min %.2f s) the bus is %.1f %% charged (typ %.1f %%); "
+              "step at close %.1f V; energy in R_PRE ~ %.1f J (= energy stored)" %
+              (c * 1e3, tau, cd[0], 100 * f_min, 100 * f_typ, (29.4 - 1.8) * (1 - f_min), e))
+    print("  Spec asked ~33R: kept. Pulse: 23 W into a shorted bus for <= %.2f s (51 J): 5 W wirewound TO VERIFY "
+          "(Vishay AC05 class: ~10x for 5 s, est). TCO_PRE opens if it stays hot" % pw[2])
 
 
 def fmt(t):
@@ -116,8 +135,10 @@ def timing():
     print("  Short PRE_WIN (ends before PD_OK >= %.2f s): PRE_DONE latches 0 -> SW_24V never on" % pd[0])
     print("  U706 dead or stuck high: PRE_DONE never sets -> SW_24V never on")
     v = 29.4 - 2 * 0.9
-    p = v * v / 47.0
-    print("  R_PRE: %.1f W peak into a dead bus; %.0f J over the longest window (%.2f s)" % (p, p * pw[2], pw[2]))
+    p = v * v / R_PRE
+    print("  R_PRE %.0fR: %.1f W peak into a dead (shorted) bus; %.0f J over the longest window (%.2f s)"
+          % (R_PRE, p, p * pw[2], pw[2]))
+    precharge(cd, pw)
     print("  sensitivity: reset FET leakage 1 uA instead of %.1f uA -> PRE_WIN max %.2f s, PD_OK max %.2f s"
           % (I_FET_RST * 1e6, ratio_timer(R_PW, C_PW, K_PW, I_BAS416, 1e-6)[2],
              ratio_timer(R_TMR, C_TMR, K_PD, I_BAS416, 1e-6)[2]))
@@ -213,8 +234,9 @@ def leak_inputs():
     # ESTOP_SENSE -> TCA9534 P1 only. Pull-up and VIH share the rail: need I*R <= (1 - 0.7) * VCC
     rpu = 100e3
     allow = (1 - TCA_VIH) * V33[0] / rpu
-    print("  ESTOP_SENSE: 100k to 3V3 (Draft4 fallback); reads high while leakage <= %.1f uA (VCC 3.2 V); TCA II 1 uA "
-          "-> zener IR(3.3 V, hot) must be <= %.1f uA" % (allow * 1e6, allow * 1e6 - 1))
+    print("  ESTOP_SENSE: 100k to 3V3 (Draft4 fallback); reads high while leakage <= %.1f uA (VCC 3.2 V); TCA II 1 uA, "
+          "Draft7 U_ESOK (AUP) 0.5 uA through R_ESOK -> zener IR(3.3 V, hot) must be <= %.1f uA"
+          % (allow * 1e6, allow * 1e6 - 1.5))
     # CHG_INH_N -> U703B, U801 (LVC Schmitt inputs), Q_CHG gate, R708 10M
     rpu = 68e3
     for case, lvc, z in (("real", 0.1e-6, 1e-6), ("dsmax", 5e-6, 3e-6)):
@@ -223,8 +245,123 @@ def leak_inputs():
               % (case, ileak * 1e6, V33[0] - ileak * rpu, V33[2] * 10e3 / (10e3 + rpu)))
 
 
+# ------------------------------------------------------------------ Draft7
+VREF_K = (1e6, 2.7e6)                          # R_REF_BOT, R_REF_TOP: VREF09 = 3V3_PERIPH x 1/3.7
+K1_RELEASE_MAX = 0.003                         # SRC: Omron G5V-2 release time 3 ms max
+K1_COIL = (1152 * 0.9, 1152, 1152 * 1.1)       # SRC: G5V-2 DC24 coil 1152 R +-10 %
+K1_MUST_OP, K1_VMAX = 18.0, 28.8               # SRC: must operate 75 % (18 V), max 120 % (28.8 V)
+VF_BAS416 = (0.45, 0.55, 0.70)                 # BAS416 forward at ~1-3 mA, cold..hot (est)
+VT_AUP = (1.3, 1.65, 2.0)                      # 1G14 / LVC Schmitt VT+ at 3.3 V (est, as VT_POS)
+
+
+def vref09():
+    lo = V33[0] * VREF_K[0] * RES[0] / (VREF_K[0] * RES[0] + VREF_K[1] * RES[2])
+    nom = V33[1] * VREF_K[0] / sum(VREF_K)
+    hi = V33[2] * VREF_K[0] * RES[2] / (VREF_K[0] * RES[2] + VREF_K[1] * RES[0])
+    return lo, nom, hi
+
+
+def draft7():
+    print("\n== Draft7: VREF09 = 3V3_PERIPH x 1M / 3.7M: %.3f / %.3f / %.3f V (3V3 %.1f-%.1f V, 1 %% parts)"
+          % (vref09() + (V33[0], V33[2])))
+    # hold: HOLD_IN (LVC output = 3V3_PERIPH) charges HOLD_RC through 330R + BAS416 (fast), then 1M x 1 uF C0G
+    # discharges it to VREF09 when HOLD_IN falls. The ratio cancels most of the rail; the diode drop doesn't.
+    vr = vref09()
+    t = []
+    for i, sgn in ((0, -1), (1, 0), (2, +1)):
+        v0 = V33[[0, 1, 2][i]] - VF_BAS416[2 - i]             # short: low rail, big drop
+        th = vr[[2, 1, 0][i]] + (-sgn) * CMP_VOS               # short: high threshold
+        if sgn == 0:
+            v0, th = V33[1] - VF_BAS416[1], vr[1]
+        rc = 1e6 * RES[i] * 1e-6 * C0G[i]
+        t.append(rc * log(v0 / th))
+    print("  Hold (U_HOLD_CMP): DRV_HELD stays high %.2f / %.2f / %.2f s after HOLD_IN falls (spec ~1 s, >= 0.5 s). "
+          "Up: 330R x 1 uF = 0.33 ms (no added delay)" % tuple(t))
+    print("    leakage: BAS416 ~0.1 uA hot and TLV7031 bias (pA) on 1M: < 0.1 V: < 3 % on the hold")
+    # stretcher
+    st = oneshot(150e3, 2.2e-6, X7R)
+    print("  NRST stretcher U_STR 150k x 2.2 uF X7R: %s (K1 release <= %.0f ms; must end < 1.2 s; aim 0.3-0.5 s)"
+          % (fmt(st), K1_RELEASE_MAX * 1e3))
+    print("    margin over K1's release: x%.0f at the minimum. '123 K at Cext >= 1 uF is not given by TI: measure"
+          % (st[0] / K1_RELEASE_MAX))
+    # low bus: + = LB_DIV (1M / 75k, 3.3M from BUS_GOOD), - = VREF09
+    print("  Low-bus comparator U_LOWBUS (1M / 75k, 3.3M hysteresis from BUS_GOOD, offset +-%.0f mV):" % (CMP_VOS * 1e3))
+    for label, vout in (("rising (BUS_GOOD low -> high)", 0.0), ("falling (high -> low)", None)):
+        res_ = []
+        for i in range(3):
+            vth = vr[i] + (CMP_VOS * (i - 1))
+            vo = 0.0 if vout == 0.0 else V33[i]
+            rt, rb, rh = 1e6 * RES[2 - i], 75e3 * RES[i], 3.3e6
+            # node: (Vbus - v)/rt + (vo - v)/rh = v/rb  ->  Vbus = rt (v/rb + (v - vo)/rh) + v
+            res_.append(rt * (vth / rb + (vth - vo) / rh) + vth)
+        print("    %-32s %.2f / %.2f / %.2f V at MOTOR_BUS" % (label, res_[0], res_[1], res_[2]))
+    mb5 = [vr[i] * (1e6 * RES[2 - i] + 220e3 * RES[i]) / (220e3 * RES[i]) + CMP_VOS * (i - 1) * 5.5 for i in range(3)]
+    print("  Bus > 5 V comparator U_MB5 (1M / 220k): MB_GT5 above %.2f / %.2f / %.2f V (latch clears below)" % tuple(mb5))
+    print("    with 3V3_PERIPH off, both dividers feed TLV7031 inputs rated to 7 V unpowered: at 29.4 V, LB_DIV %.2f V, "
+          "MB5_DIV %.2f V (SRC TI SLVSE13J)" % (29.4 * 75 / 1075, 29.4 * 220 / 1220))
+    # blanking
+    bl = [68e3 * RES[i] * 100e-9 * X7R[i] * log(V33[1] / (V33[1] - VT_AUP[i])) for i in range(3)]
+    print("  NFAULT blanking (68k x 100 nF X7R into a 1G14): %.1f / %.1f / %.1f ms after DRV_SLEEP_EN rises "
+          "(spec ~5 ms); reset at once through D_BLANK" % tuple(x * 1e3 for x in bl))
+    # K1
+    print("  K1 G5V-2 DC24 coil %.0f-%.0f R: must operate %.0f V -> no pull-in below a pack of ~%.1f V "
+          "(STOP_RET path and FETs ~0.3 V, est); coil max %.1f V vs a full pack of 29.4 V (+%.1f V over: FLAG)"
+          % (K1_COIL[0], K1_COIL[2], K1_MUST_OP, K1_MUST_OP + 0.3, K1_VMAX, 29.4 - 0.1 - K1_VMAX))
+    print("    coil current %.1f mA typ at 24 V; Q_STR adds one LL FET (< 0.1 V) to the coil path" % (24 / 1152 * 1e3))
+    # DAC / ADC
+    lsb = V33[1] / 4096 / 2
+    print("  DAC7574 (VDD = 3V3_PERIPH, /2): VREF 0-%.3f V, %.2f mV/LSB. At 1 mOhm x 20 V/V (20 mV/A, spec): "
+          "full scale %.0f A, 60 A = %.2f V, %.2f A/LSB" % (V33[1] / 2, lsb * 1e3, V33[1] / 2 / 0.02, 60 * 0.02,
+                                                            lsb / 0.02))
+    print("    VREF divider 10k/10k 1 %: gain error <= 1 %; output impedance 5k into the power board's RC")
+    print("  ADS7828 (internal 2.5 V ref): ISENSE direct (8.2k / 100 nF = %.0f Hz): 0-2.5 V = 0-%.0f A at 20 mV/A; "
+          "a 4.8 V fault clamps at ~3.6 V, %.0f uA through 8.2k" % (1 / (2 * 3.14159 * 8.2e3 * 100e-9), 2.5 / 0.02,
+                                                                     (4.8 - 3.6) / 8.2e3 * 1e6))
+    print("    TEMP and REGEN_I /2 (1M/1M): pin 0-4.8 V reads 0-2.4 V; REGEN_I mid-scale (0 A) at the power board's "
+          "mid-rail/2. %.2f mV/LSB at the pin. Regen flag at ~146 A per board: scale TO MATCH the power board" %
+          (2.5 / 4096 * 2 * 1e3))
+    print("    charger pin 3 (10M / 820k): 29.4 V -> %.2f V; 3.3 V parked -> %.2f V" %
+          (29.4 * 0.82 / 10.82, 3.3 * 0.82 / 10.82))
+
+
+def idle():
+    """Parked budget, Draft7. Base = Draft6's totals (README); the deltas are listed item by item."""
+    to_pack = 0.19
+    print("\n== Idle (parked), Draft7 deltas against Draft6 (uA). 3V3 items x %.2f to the pack" % to_pack)
+    on3v3 = [  # (item, typical 25 C, hot ~60 C (est), datasheet max)
+        ("U_EXP2 TCA9535 standby (SRC SCPS201F: 0.9 typ; 4 max with inputs low)", 0.9, 1.5, 4.0),
+        ("U_EXP3 TCA9534 standby (as U_EXP)", 1.0, 1.5, 4.0),
+        ("U_ADC1/U_ADC2 ADS7828 full power-down (SRC SBAS181C: 0.4 typ, 3 max each)", 0.8, 1.5, 6.0),
+        ("U_STR '123, U_STR_INV 1G14, U_DAC_SW 2G66 (LVC, est; DS max ~10 each)", 0.3, 0.6, 30.0),
+        ("4 BAT54S clamps on the ISENSE ADC nodes, reverse 3.3 V (est)", 0.1, 2.0, 8.0),
+        ("CHG3 divider 10M + 820k at 3.3 V (Ohm)", 0.3, 0.3, 0.3),
+        ("BAS416 clamps D_ESOK, D_BRKS1-4 reverse (est)", 0.02, 0.5, 0.5),
+        ("R_STR_PU, R_HB_PD, R_RS_PD, U_EXP3 / PWM pull-downs (nodes idle at their own rail)", 0.0, 0.0, 0.0),
+    ]
+    from_pack = [
+        ("Q_MOD + Q_MOD_DRV off (FET IDSS, est; DS max 1 uA each at 25 C)", 0.1, 1.0, 2.0),
+        ("Q_TRK + Q_TRK_DRV off (est)", 0.1, 1.0, 2.0),
+        ("Tracker LMR36520 shutdown REMOVED: Draft6 assumed 1 uA (real: 5.3 uA typ, SRC TI, no max)", -1.0, -1.0, -1.0),
+    ]
+    tot = []
+    for k in (1, 2, 3):
+        tot.append(sum(x[k] for x in on3v3) * to_pack + sum(x[k] for x in from_pack))
+    print("  %-95s %6s %6s %6s" % ("", "typ", "hot", "DSmax"))
+    for x in on3v3:
+        print("  3V3  %-90s %6.2f %6.2f %6.2f" % x)
+    for x in from_pack:
+        print("  pack %-90s %6.2f %6.2f %6.2f" % x)
+    print("  delta from the pack: %+.2f uA typical, %+.2f uA hot, %+.2f uA at datasheet max" % tuple(tot))
+    print("  Draft6 typical 44 uA -> Draft7 %.0f uA (target < 60). Draft6 hot 50-60 uA -> Draft7 %.0f-%.0f uA. "
+          "Datasheet max: over 60 uA, as Draft6 (C101/C209 leakage alone)" % (44 + tot[0], 50 + tot[1], 60 + tot[1]))
+    print("  (Draft6's typical was really ~48 uA: the tracker buck's shutdown current is 5.3 uA, not 1 uA. Fixed now.)")
+    print("  Zero parked: everything on 3V3_PERIPH (sheets 17-19, the DAC, flag pull-ups), 3V3_MOTOR and MOD_3V3.")
+
+
 if __name__ == "__main__":
     timing()
     thresholds()
     comparator()
     leak_inputs()
+    draft7()
+    idle()

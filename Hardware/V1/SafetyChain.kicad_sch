@@ -38403,7 +38403,7 @@
 		)
 		(uuid "8a045e6f-1afa-5e9b-8cb6-bc7d4ce8ae95")
 	)
-	(text "Draft7: Q_STR opens the coil path for 0.25-0.41 s on an H7 NRST falling edge (mode B, sheet 6)."
+	(text "Draft7: Q_STR opens the coil path for 0.24-0.41 s on an H7 NRST falling edge (mode B, sheet 6)."
 		(exclude_from_sim no)
 		(at 16 45.5 0)
 		(effects

@@ -442,13 +442,13 @@ C(s, "1uF C0G 25V 5%", "WDT_CX", "WDT_RC", fp="Capacitor_SMD:C_1206_3216Metric",
 R(s, "100k", "HEARTBEAT_SEL", "GND", role="R_HB_PD",
   note="Draft7 (Firmware): heartbeat net pulled down (H7 side of the links): a loose or unpowered source gives no edges")
 # 5: H7 NRST one-shot stretcher. A falling edge on STR_IN (the H7's NRST, mode B link LNK_STR_B) opens the K1 coil
-#    path through Q_STR (sheet 7) for 0.25-0.41 s, far longer than K1's 3 ms release time; K1's own latch then holds
+#    path through Q_STR (sheet 7) for 0.24-0.41 s, far longer than K1's 3 ms release time; K1's own latch then holds
 #    the stop until Start.
 part(s, "U", "74xGxx:74LVC1G123", "SN74LVC1G123DCUR", VSSOP8,
      {"1": "STR_IN", "2": "3V3", "3": "3V3", "5": "STR_Q", "6": "STR_CX", "7": "STR_RC",
       "4": "GND", "8": "3V3"}, lcsc="C352969 (LCSC 2774 in stock, 2026-12-23)", role="U_STR",
      note="Draft7 (5): NRST stretcher. Triggered by ~A falling (Schmitt input, high impedance) with B and ~CLR high. "
-          "tw = K x 150k x 2.2 uF X7R = 0.25-0.41 s (K at Cext >= 1 uF not given by TI: measure)")
+          "tw = K x 150k x 2.2 uF X7R = 0.24-0.41 s (K at Cext >= 1 uF not given by TI: measure)")
 C(s, "2.2uF X7R 10V", "STR_CX", "STR_RC", fp=C0805, role="C_STR")
 R(s, "150k 1%", "3V3", "STR_RC", role="R_STR_T", note="Rt inside TI's characterised range (<= 200k)")
 C(s, "100nF", "3V3", "GND")
@@ -813,7 +813,7 @@ part(s, "U", "74xGxx:74AUP1G74", "SN74AUP1G74DCUR", VSSOP8,
           "because ~PRE is still held for the ~50 ms pulse. Inputs max 3.6 V: both are 3.3 V logic. CLK, D low")
 C(s, "100nF", "3V3", "GND")
 # ---------------- Draft7 additions
-# 5: Q_STR, in series in K1's coil path (between Q_WDT and Q_CHG). The NRST stretcher opens it for 0.25-0.41 s.
+# 5: Q_STR, in series in K1's coil path (between Q_WDT and Q_CHG). The NRST stretcher opens it for 0.24-0.41 s.
 #    BUILDER CHANGE: a series FET instead of pulling WDT_OK low (U_WDT's push-pull output would be fought, and a
 #    gate in WDT_OK's path would add a part whose stuck-high failure defeats the watchdog).
 LLFET(s, "STR_OK", "K1_Q2", "K1_Q3", role="Q_STR",
@@ -1227,7 +1227,7 @@ C(s, "1uF C0G 25V 5%", "HOLD_RC", "GND", fp=C1206, role="C_HOLD_T")
 part(s, "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
      {"5": "3V3_PERIPH", "2": "GND", "3": "HOLD_RC", "4": "VREF09", "1": "DRV_HELD"},
      lcsc="C2869832 (LCSC 78985 in stock, 2026-12-23)", role="U_HOLD_CMP",
-     note="Draft7 (9): DRV_HELD stays high 0.94-1.24 s after HOLD_IN falls (design_calcs.py)")
+     note="Draft7 (9): DRV_HELD stays high 0.91-1.34 s after HOLD_IN falls (design_calcs.py)")
 C(s, "100nF", "3V3_PERIPH", "GND")
 R(s, "1M", "DRV_HELD", "GND", role="R_HELD_PD", note="Defined while 3V3_PERIPH is off (Q_DIS_HOLD gate)")
 part(s, "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
@@ -1425,7 +1425,7 @@ NOTES = {
         "K1 self-holding: STOP_RET -> [Q_START || K1 contact A] -> K1 coil -> Q_WDT -> Q_STR -> Q_CHG -> GND. Start pulse ~50 ms.",
         "ASSUMED A8: e-stop as Draft6 (motor-line e-stop with an auxiliary NC contact). ASSUMED A5: 40 A per wheel, 60 A limit.",
         "Draft7: REMOTE_START (TCA9534 P4) joins START_RAW through D_RS: same debounce, edge-only one-shot and AND as the button.",
-        "Draft7: Q_STR opens the coil path for 0.25-0.41 s on an H7 NRST falling edge (mode B, sheet 6).",
+        "Draft7: Q_STR opens the coil path for 0.24-0.41 s on an H7 NRST falling edge (mode B, sheet 6).",
         "Draft7: Q_DIS_HOLD keeps the bus bleed off for the brake-then-coast hold (DRV_HELD, ~1 s, sheet 17).",
         "CONTACTOR: one LEV100 assumed. TO SIZE after N2 (160 A design point against 100 A continuous). J_CONTACTOR2 stays DNP.",
         "A fault always wins over Start: the Start edge pulse is ANDed with WDT_OK and CHG_OK; a press during a fault is spent.",
