@@ -1,3 +1,5 @@
+> **Superseded where it differs from 2026-12-23-FirstBuildCost.md** (the checked one-pager). After the costing check: the total is about $1,115 (range $1,010–1,275); a later spare costs about $330–480, not $250–300, because bare spares likely can't go back for assembly; the 2-board minimum comes from JLCPCB's assembly capabilities page, not a blog; the thermal fuse isn't $0 (it's bought separately). The Data.csv has the same thermal-fuse row at $0.
+
 # Minimum-quantity costing at JLCPCB: one robot plus a spare, 2026-12-23
 
 *ElectricalTeam researcher, 2026-12-23, for the Owner's question via Wags: "5 made and two assembled or something like that".*
