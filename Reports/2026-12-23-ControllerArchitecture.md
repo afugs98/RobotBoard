@@ -132,7 +132,7 @@ No option needs hand wiring. The H7 isn't on V1's critical path, since V1 drives
 | The M4 stalls | Its timers keep running, so PWM carries on at the last setting, but the code-driven heartbeat stops | **The M4's own watchdog (about 100 ms)** resets the chip; PWM falls to its pull-downs, which brakes both sides. **Hardware backstop:** the heartbeat timer drops the chain |
 | The M4 locks up (a fault inside its fault handler) | The core stops dead | **In the chip:** a lockup routed to the PWM timers' break input (set once at boot) turns the outputs off at once, and they stay off until code re-enables them; to bench-test, since ST's timer chapter names only the M7's lockup. Then the watchdog and chain as above |
 | The module or ribbon comes out | No heartbeat; PWM held off by pull-downs | **Hardware** |
-| The ESP32 crashes or reboots (mode B) | The module stays powered and the chain stays armed; controller frames stop | **Firmware only:** the M4's 100 ms command timeout ramps to a stop. The e-stop and the radio stop still work; the controller's B button doesn't, since it comes in through the ESP32. Sent to Firmware, pending: a lost link latches in the M4 until Start at the robot, and each frame carries a counter the command task advances every tick, so a hung task re-sending its last frame counts as quiet |
+| The ESP32 crashes or reboots (mode B) | The module stays powered and the chain stays armed; controller frames stop | **Firmware first, then hardware:** after about 100 ms with no good frame, the M4 ramps to a stop, then withholds the heartbeat, so K1 drops; only Start at the robot re-arms (agreed with Firmware). Each frame's counter is advanced by the ESP32's control task every tick, so a hung task re-sending its last frame, or a rebooted ESP32, counts as quiet (agreed). The e-stop and the radio stop work throughout; the controller's B button doesn't, since it comes in through the ESP32 |
 | One PWM pin loose | That side brakes, the other drives: a hard swerve, with the heartbeat still healthy | **Not caught by the chain.** With the two read-back lines we propose, the M4 sees it and brakes both sides; otherwise the operator presses B |
 | The NRST pin loose | The stretcher can't see a reset | Firmware's 1.2 s hold-off still trips the chain on any reset |
 | A supply pin loose | The module browns out and resets | **Hardware:** the stretcher drops K1 |
@@ -257,6 +257,7 @@ Agreed later the same night (Firmware's answers to our checker's round 2):
 - the module's power from an ESP32-controlled switch before the contactor, with a pull-down to off, and the mode-B power-up order;
 - the stretcher as a one-shot gated to mode B, with 10 nF on NRST;
 - NRST, BOOT0 and the module enable owned by the ESP32 in both modes, on a third small expander.
+- in mode B, a lost ESP32 link latches in the M4 (ramp, then the heartbeat withheld so K1 drops) until Start at the robot, and a per-tick frame counter set by the ESP32's control task.
 
 Optional, our call: the PWM read-back lines (we recommend them).
 
@@ -285,6 +286,6 @@ ElectricalTeam's independent checker (Opus, high effort) reviewed this page in f
 - **Round 3:** pass after fixes. The fixes were applied in 328a116.
 - **Round 4 (3ad134e, Firmware's later answers):** pass after fixes, applied in the next commit. It added the ESP32-crash row.
 
-ST facts were checked against ST's own documents (RM0399, ES0445, UM2840, UM2488, UM1724). Firmware's agreements are quoted from their messages. Three board items raised in round 2 were agreed by Firmware afterwards (appendix J). Two items from round 4 are pending with Firmware (the ESP32-crash row in appendix D).
+ST facts were checked against ST's own documents (RM0399, ES0445, UM2840, UM2488, UM1724). Firmware's agreements are quoted from their messages. Three board items raised in round 2 were agreed by Firmware afterwards (appendix J). Two items from round 4 were then agreed by Firmware (the ESP32-crash row in appendix D).
 
 **Not checked:** anything at the bench, the live stock, and prices beyond JLCPCB's published fees.
