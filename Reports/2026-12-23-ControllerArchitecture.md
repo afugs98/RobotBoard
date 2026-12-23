@@ -121,9 +121,9 @@
 
 | What fails | What happens | What catches it |
 |---|---|---|
-| The M7 core hangs; the M4 runs on | The M7's 10 ms mailbox counter stops. After about 100 ms the M4 ramps to a stop whoever is driving, and the screen shows "M7 DOWN". Then **the M4 resets the chip itself** (ST's safety manual, UM2840 CoU_14, asks the core that feeds the external watchdog to do this; proposed to Firmware), with the M7's watchdog as a backstop | Firmware first, then hardware on the reset |
+| The M7 core hangs; the M4 runs on | The M7's 10 ms mailbox counter stops. After about 100 ms the M4 ramps to a stop whoever is driving, and the screen shows "M7 DOWN". Then **the M4 resets the chip itself** (ST's safety manual, UM2840 CoU_14, asks the core that feeds the external watchdog to do this; agreed with Firmware), with the M7's watchdog as a backstop | Firmware first, then hardware on the reset |
 | The M7 wedges the shared bus, or rewrites clocks, voltage or flash settings | The M4 fetches its code through the M7's domain and shares the clock controller, so it may stall too | **Hardware:** the heartbeat stops and the chain trips |
-| The H7 resets (any watchdog, brown-out, NRST) | Both cores restart within milliseconds | **Hardware:** every chip-wide reset pulses NRST low for at least 20 µs (RM0399). An edge-triggered, latching stretcher with a high-impedance Schmitt input holds the chain's watchdog gate off for longer than K1's drop-out time, so every reset drops K1. Waking from Standby doesn't pulse NRST, so the option bytes that turn an accidental Stop or Standby into a full reset get set (proposed to Firmware). Without it, a heartbeat that resumes within the timer's 250 ms could leave the chain closed. **Firmware, as a second layer (agreed):** no heartbeat edge for at least 1.2 s after any reset, on the ESP32 too. To scope at the bench across each kind of reset |
+| The H7 resets (any watchdog, brown-out, NRST) | Both cores restart within milliseconds | **Hardware:** every chip-wide reset pulses NRST low for at least 20 µs (RM0399). An edge-triggered, latching stretcher with a high-impedance Schmitt input holds the chain's watchdog gate off for longer than K1's drop-out time, so every reset drops K1. Waking from Standby doesn't pulse NRST, so Firmware sets the option bytes that turn a domain's accidental Stop or Standby into a full reset (agreed). A single core stopping while its domain stays awake causes no reset; it just goes silent, which the rows above catch. Without it, a heartbeat that resumes within the timer's 250 ms could leave the chain closed. **Firmware, as a second layer (agreed):** no heartbeat edge for at least 1.2 s after any reset, on the ESP32 too. To scope at the bench across each kind of reset |
 | The M4 stalls | Its timers keep running, so PWM carries on at the last setting, but the code-driven heartbeat stops | **The M4's own watchdog (about 100 ms)** resets the chip; PWM falls to its pull-downs, which brakes both sides. **Hardware backstop:** the heartbeat timer drops the chain |
 | The M4 locks up (a fault inside its fault handler) | The core stops dead | **In the chip:** a lockup routed to the PWM timers' break input (set once at boot) turns the outputs off at once, and they stay off until code re-enables them; to bench-test, since ST's timer chapter names only the M7's lockup. Then the watchdog and chain as above |
 | The module or ribbon comes out | No heartbeat; PWM held off by pull-downs | **Hardware** |
@@ -237,6 +237,13 @@ Also agreed (Firmware's answers to our checker):
 - the code-only heartbeat and a 100 ms M4 watchdog;
 - PWM on TIM1 or TIM8;
 - a screwed module for driving outdoors, on their conditions.
+
+- from ST's documents:
+  - the M4 resets the chip after the ramp when the M7 goes silent;
+  - the Stop/Standby option bytes;
+  - FLITFEN;
+  - clearing the watchdog freeze bits at boot, and a power cycle after any debug session;
+  - the M4's lockup and its fault handler wired to the PWM timers' break input, with the timers' lock level 3.
 
 Optional, our call: the PWM read-back lines (we recommend them).
 
