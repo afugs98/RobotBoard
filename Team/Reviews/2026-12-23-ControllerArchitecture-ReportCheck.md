@@ -276,3 +276,54 @@ Nothing is called agreed that Firmware didn't agree. The third expander is Firmw
 ### Verdict
 
 **Pass after fixes.** The diff matches Firmware's words, and nothing is overclaimed. The power order, the stretcher row and the parked drain stay consistent, apart from the small drain nit. The ESP32-crash change is a deliberate trade that Firmware agreed, not a hidden hole. But it moves that case from a hardware stop to a firmware stop, so it needs a row in Appendix D (S1). The restart and frame-freshness points go to Firmware as pending items. With S1 and S2 in, the lead can confirm the rest against this list without another checker round, unless Firmware's answer on restart or freshness changes the design.
+
+## Round 5 (0b58c1e)
+
+*Independent checker (Opus, high effort), 2026-12-23. Scope: commit 0b58c1e on ArchitectureEsp32Crash (`git diff master...0b58c1e -- Reports/2026-12-23-ControllerArchitecture.md`, 3 lines changed: the ESP32-crash row in appendix D, a line in appendix J, and "What's checked"), read against the full page at 0b58c1e. Source: PinPlanFromFirmware, "2026-12-23 (night, last)". Read with `git show` and `git diff` only. No checkout, no repo edits. Line numbers are from 0b58c1e.*
+
+### Against Firmware's words
+
+| Page claim (line 135, unless noted) | Firmware (night, last) | Match |
+|---|---|---|
+| After about 100 ms with no good frame, the M4 ramps to a stop, then withholds the heartbeat, so K1 drops | Item 1, word for word | Yes |
+| Only Start at the robot re-arms (agreed) | Item 1: "only Start at the robot re-arms" | Yes |
+| Each frame's counter is advanced by the ESP32's control task every tick | Item 2: "advanced by the ESP32's control task each tick, never by the SPI driver or DMA" | Yes |
+| A hung task re-sending its last frame counts as quiet (agreed) | Item 2: "a repeat, a step back or a big jump counts as no frame" | Yes |
+| "...or a rebooted ESP32, counts as quiet" (credited to the counter) | Item 1's backup: after a reboot the frames say "just booted" until the M4 confirms a re-arm, and the M4 treats that like a lost link | **Partly.** The outcome is right, but Firmware's mechanism for a reboot is the 100 ms timeout plus the "just booted" flag, not the counter. See S1 |
+| Line 260 (appendix J): the latch until Start, and a per-tick frame counter set by the control task | Items 1 and 2 | Yes |
+| Line 289: two round-4 items were then agreed by Firmware | "yes to both" | Yes |
+
+Nothing is called agreed that Firmware didn't agree.
+
+### What catches it
+
+The sequence is right: firmware first (the M4's timeout and ramp), then hardware (the heartbeat timer drops K1 and the chain's latch holds the stop until Start), once the M4 withholds the heartbeat. The ramp finishes before the heartbeat is withheld, so K1 drops with the wheels already stopped. One thing the label doesn't say: the hardware step here acts on the M4's decision. Unlike the M4-stall row, there's no hardware path that trips on its own if the M4 is healthy but its link-loss code is wrong. That's the same pattern as the M7-hang row ("Firmware first, then hardware on the reset"), so the page is consistent with itself, but a few words would make it plain (nit below). The e-stop, and the radio stop if fitted, are the only stops independent of the M4 in this case, and the page says so, apart from S2.
+
+### Consistency after the change
+
+- **Line 67** ("the M4 sees the link go quiet and ramps to a stop") and **line 117** ("with no valid command for about 100 ms, it ramps to a stop") are still true but now stop short: in mode B the M4 also drops K1 and latches until Start. Not wrong; nit.
+- **Line 68 (mode-B power-up order):** consistent. After an ESP32 reboot, K1 is already down and the "just booted" frames keep it down until Start, which is the same order as a fresh power-up.
+- **Line 22, line 120:** unaffected. The ESP32 still feeds no heartbeat; the M4 does.
+- **Appendix J, line 256–260:** the new bullet sits under "Firmware's answers to our checker's round 2", but it answers round 4. And the bullet before it ends with a full stop while the new one starts in lower case.
+- **Bluetooth-controller loss** (ESP32 alive, frames marked "controller lost"): Firmware keeps today's rule, ramp to stop and resume after reconnect with the triggers released, no Start. The page has no line on it, so a reader could take row 135's "only Start re-arms" to cover every controller dropout. Nit below.
+- **No other row or the figure** relied on the old "pending" wording (checked: "radio", "Bluetooth", "reboot", "quiet", "counter", "Start at").
+
+### Findings
+
+**S1 (should-fix). Line 135 credits the counter with catching a reboot.** Firmware's reboot catch is the lost link itself (about 100 ms without a good frame) plus the backup flag: frames say "just booted" until the M4 confirms a re-arm, and the M4 treats that as a lost link. Suggested: "Each frame's counter is advanced by the ESP32's control task every tick, so a hung task re-sending its last frame counts as quiet; after a reboot, the ESP32's frames say "just booted" until the M4 confirms a re-arm, which the M4 treats as a lost link (both agreed)."
+
+**S2 (should-fix). Line 135, "the radio stop work throughout":** the radio stop isn't fitted; you deferred it ("Later. The board has the plug either way", OwnerQuestions #12). Say "the radio stop, if fitted", as round 4 suggested.
+
+### Nits
+
+- **Line 135, "Firmware first, then hardware":** say "Firmware, then the chain on the M4's command", so it's clear the hardware step isn't an independent backstop here.
+- **Line 135, "What happens":** "the chain stays armed" reads oddly next to "K1 drops"; "the chain stays armed at first".
+- **Line 135, add one clause on a lost Bluetooth controller (ESP32 alive):** the M4 ramps to a stop and resumes after reconnect with the triggers released, no Start needed (Firmware's existing rule). Firmware also sets the Bluetooth supervision timeout under 1 s, so that case can take up to about 1 s to be noticed.
+- **Lines 67 and 117:** add "then drops the chain until Start (appendix D)" in mode B.
+- **Line 256–260:** move the new bullet under its own lead-in ("Agreed after round 4:"), or change the heading to cover rounds 2 and 4; fix the full stop and capital.
+- **Line 260 wording:** "...until Start at the robot; and a frame counter the ESP32's control task advances every tick, with a repeat, a step back or a big jump counted as no frame."
+- **Lines 283–289, "What's checked":** five rounds; add "Round 5 (0b58c1e): pass after fixes".
+
+### Verdict
+
+**Pass after fixes.** The diff matches Firmware's answer, and nothing is overclaimed except that a reboot is credited to the counter rather than Firmware's "just booted" flag (S1). The stop is described correctly: firmware ramps, then withholds the heartbeat, then the chain drops K1 and latches until Start. S2 is a one-word fix so the page doesn't imply a radio stop is fitted. With S1 and S2 in, the lead can confirm the nits against this list and merge without another checker round.
