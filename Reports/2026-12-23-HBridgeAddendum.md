@@ -19,12 +19,12 @@
 2. **The 60 A limit is loose** with a 0.5 mΩ shunt: anywhere from about 33 to 81 A. We'd use 1 mΩ and a firmware-trimmed setting.
 3. **A dead short at a motor isn't caught fast enough** by the driver alone. We'd add a fast comparator. The report's line "the limit catches shorts across a motor" was wrong.
 4. **The drivers must sleep before the bus sags below about 12 V** during the brake hold.
-5. **Slowing down under drive sends current back through the high-side FETs,** which nothing limits. We've proposed a deceleration rule to Firmware.
+5. **Slowing down under drive sends current back through the high-side FETs,** which nothing on the board limits. Firmware will limit the deceleration rate; rolling downhill is still open.
 
 Firmware agreed the fixes for items 2–5 (a firmware deceleration limit for item 5). Rolling downhill faster than commanded is still open; see appendix D. Appendix F has the detail.
 
 **Questions for you:**
-1. **H1. Heatsink:** OK with a heatsink at about 71–79 °C in a long spin on a hot day? The board copper runs about 15–25 °C above that, under the roughly 125 °C typical for these boards. Holding the heatsink at 60 °C needs a bigger one (about 1.3 °C/W).
+1. **H1. Heatsink:** OK with a heatsink at about 71–79 °C in a long spin on a hot day? The board copper runs about 15–25 °C above that, under the roughly 125 °C typical for these boards. Holding the heatsink at 60 °C needs a bigger one (about 1.2 °C/W).
 2. **H2. FETs:** we recommend the mixed surface-mount bridge. Say if hand repair matters more than heat. TO-220s would need a bigger heatsink and about 80 hand-soldered FETs for 5 robots. If the bench shows the deceleration limit can't keep regen under about 60 A, the high side falls back to the IPT007N06N (about 3–4 W more per wheel, the same heatsink).
 3. **H3. Bench extras:** we recommend the DC clamp meter and the DC-rated fuse holder at least (appendix E, about US$65–130); the load resistor is cheap and makes steps 3–4 easier. And **what's your HP supply's model?** Its current limit is a guess.
 4. **H4. A live JLCPCB quote** needs your account once we have board files. It would firm up every cost here.
@@ -52,12 +52,12 @@ Firmware agreed the fixes for items 2–5 (a firmware deceleration limit for ite
 | Steel frame alone | Steel conducts heat about 1/3.3 as well as aluminum (unverified); paint insulates | — | Free | — |
 
 - **The temperature chain:** heatsink, then the gap pad (small), then the board's back copper and thermal vias (about 15–25 °C up to the top copper, estimate), then the FETs. At about 71–79 °C on the heatsink, the board copper sits at about 86–104 °C, under the roughly 125 °C typical for these boards. We'll measure it at the bench.
-- **Insulation:** the FETs' drain copper runs through the board to its back, so the pad must insulate. A gap pad about 1 mm thick at 3 W/m·K does it (Laird T-flex 600-class, about £10 per 100×100 mm sheet, unverified). Anodizing isn't reliable insulation: SendCutSend notes that scratches expose bare metal.
+- **Insulation:** the FETs' drain copper runs through the board to its back, so the pad must insulate. After assembly, a meter check from the heatsink to the bus and to each motor terminal proves it: a punctured pad would put the bus or a switch node onto the heatsink, and so onto the frame. A gap pad about 1 mm thick at 3 W/m·K does it (Laird T-flex 600-class, about £10 per 100×100 mm sheet, unverified). Anodizing isn't reliable insulation: SendCutSend notes that scratches expose bare metal.
 - **Mounting holes on each power board:**
   - 4 × M3 at the corners, plus 2 × M3 beside the FET row, to clamp the pad evenly;
   - no copper within about 3 mm of each hole;
   - many thermal vias under each FET, filled or tented.
-- **Brackets** fix the heatsink to the frame.
+- **Brackets** fix the heatsink to the frame. The heatsink needs six tapped M3 holes plus the bracket holes: we'd send a drawing and you or a local shop drills them (or a supplier that machines to order; not yet priced).
 
 ## Appendix B. Cost: split against one board (5 robots)
 
@@ -123,7 +123,7 @@ The 1 mΩ shunt adds about 0.4 W per wheel to each row (it's rated 5 W).
   - **The CSD18540Q5B:** 2.2 mΩ max at 10 V and 0.8 °C/W. We re-checked those against TI's datasheet, downloaded after the loss sums were done, and they match the values used. It's a 5×6 mm surface-mount part; LCSC had 445 at about $2–3 on 2026-12-23. Its smaller gate charge also widens the charge pump's margin.
   - **The low side keeps the IPT007N06N,** the coolest part for braking current.
 - **The catch, regeneration:** braking (both low sides on) never passes through the high side. But slowing down under drive, or rolling downhill, sends current back through the high-side FET. The driver's chopper doesn't limit it and the shunt doesn't see it. The CSD is rated 100 A continuous. **Agreed with Firmware:** a deceleration limit in the motor ramp, set from our bench measurement so regen stays under about 60 A on the flat (braking on every trigger release would be an unlimited brake). Stopping with B or the chain still brakes through the low-side IPTs. If the limit can't hold, the high side goes back to the IPT (about 3–4 W more per wheel).
-- **Still open: rolling downhill faster than commanded.** There's no speed sensor, and the driver's amplifier can't see negative current, so firmware can't limit this regen. We're looking at a bidirectional current sense on each power board's bus input, flagging regen above about 50 A. Until then it's a bench test on a slope with the wheels loaded.
+- **Still open: rolling downhill faster than commanded.** There's no speed sensor, and the driver's amplifier can't see negative current, so firmware can't limit this regen. Firmware asked for a current sense that sees it (ADS7828 channel 8 is free). We're looking at a bidirectional sense on each power board's bus input with a flag; its trip point must sit clearly above the regen the deceleration limit allows, so an ordinary trigger release can't trip it. Until it exists: a gentle-slope bench test (step 7), and **no fast steep descents**.
 - **Bench checks:**
   - the driver's dead-time handshake now pairs a fast gate with a slow one;
   - the faster edge raises the risk of falsely turning on the low side, so we'd add a 0 Ω footprint in each high-side gate (to slow its edge if needed) and an unfitted gate-to-source capacitor footprint (10 nF or less) on each low-side FET. A series resistor on the low-side gate would weaken its pull-down and make false turn-on worse.
@@ -133,7 +133,7 @@ The 1 mΩ shunt adds about 0.4 W per wheel to each row (it's rated 5 W).
 - **TO-220s:** only the STP220N6F7 switches with less loss than the IPT, and its higher resistance still costs more overall. The IRFB7530's gate charge (411 nC max) is too big for this driver.
   - **Assembly:** they must be bolted to the heatsink before soldering, so 16 FETs (48 joints) per robot, 80 FETs (240 joints) for 5, by hand.
   - **Their one advantage:** a soldering iron and a screwdriver repair them.
-  - **About the Jazzy:** a forum post on a related Jazzy controller names a TO-220 part (likely the IRF1404Z), which fits your memory. One post, not a confirmed teardown.
+  - **About the Jazzy:** a forum post about a Jazzy controller names a TO-220 part (likely the IRF1404Z), which fits your memory. One post, not a confirmed teardown.
   - **A TO-220 power board** would be a separate small design: about $100–410 more in boards for 5, plus its parts, a bigger heatsink and a few days of design. Best done after the first board's bench test, if you want it.
 - **PWM frequency:** with the mixed bridge, 16 kHz saves under 0.5 W, so we'd stay at 20 kHz, above hearing.
 
@@ -142,16 +142,23 @@ The 1 mΩ shunt adds about 0.4 W per wheel to each row (it's rated 5 W).
 Your HP dual-output supply (about 6 V and 30 V, low current) and scope cover steps 1–4. **No motor ever runs from the bench supply:** a turning motor pushes energy back into the bus, a bench supply can't absorb it, and the bus could pump past the driver's 47 V limit. Motors come in only at step 5, on the battery, which absorbs it.
 
 - **Step 2:** the 30 V rail set to 24 V with about a 0.2 A limit powers the whole main board. The contactor isn't connected yet. A short or wrong part shows as the supply sitting at its limit.
-- **Step 3:** the power board's bus fed from the same supply, no motor. The drivers wake only on the contactor-closed signal, so a marked bench jumper stands in for it; it comes out before step 5. Its bulk capacitors (about 2.6 mF) take a moment to charge at the limit; that's expected. The scope shows the gate waveforms and the dead time.
+- **Step 3:** the power board's bus fed from the same supply at its 0.2 A limit, no motor. The drivers wake only on the contactor-closed signal, so a marked bench jumper stands in for it; it comes out before step 5, and step 5 proves the drivers stay asleep until the real contactor closes. Its bulk capacitors (about 2.6 mF) take a moment to charge at the limit; that's expected. The scope shows the gate waveforms and the dead time.
 - **Step 4:** a 10 Ω, 100 W resistor as the load, at low duty. It checks:
   - direction;
   - the current reading (sign and zero offset only, at about 2 A);
-  - the new short-circuit comparator, with a test signal.
+  - the new safety hardware, with test signals:
+    - the short comparator coasting all four drivers across both boards;
+    - its latch holding until power is cut;
+    - a brief nFAULT pulse being caught;
+    - the low-bus comparator;
+    - the DAC reading zero at power-up.
 - **Step 5:** the battery through the robot's own breaker, precharge and contactor, plus a 20 A DC-rated fuse, with the motor brake feed on. One motor, the wheel off the ground, low duty. **The bus is on the scope from the first contactor close; stop if it goes over 40 V,** since nothing yet keeps the rail under the driver's 47 V limit. It checks the real current reading, the e-stop and Start.
 - **Step 6:** all four wheels off the ground, **the robot strapped to its stands**. It checks directions and an e-stop at speed. The 60 A limit is tested on a wheel **chocked mechanically, never held by hand**: 2 s or less per try, with a minute to cool between tries. Bus transients are scoped.
 - **Step 7:** on the ground, slow first.
   - **Until the deceleration limit is set,** stop only with B (brake) or the e-stop. Then raise the ramp rate in steps, with the clamp meter on a motor lead, and stop above about 60 A.
-  - **The heat run:** about 40 A per wheel for 5 minutes (a slope, or towing a load), logging heatsink and board temperatures; stop if the board passes 100 °C. That run answers H1.
+  - **The heat run, on the flat (towing a load):** 20–30 minutes, until the heatsink temperature levels off (5 minutes reaches only about half the rise). The contactor's size is still open (the LEV100 is rated 100 A continuous), so until it's settled the run stays under 100 A in total (about 25 A per wheel). The heatsink's rise per watt is then scaled to 40 A. Log heatsink and board temperatures; stop if the board passes 100 °C. That run answers H1.
+  - **A gentle slope,** with the clamp meter and the scope on the bus: stop at about 50–60 A or 40 V.
+  - **Fuses:** steps 6 and 7 run on the robot's own main fuse and breaker (sized in Draft7); the 20 A bench fuse is for step 5 only.
 
 **Scope safety:**
 - Ground clips go only to the board's ground, never to a switching node. For the high-side gate, use two channels and the scope's A − B math.
@@ -164,6 +171,7 @@ Your HP dual-output supply (about 6 V and 30 V, low current) and scope cover ste
 | DC clamp meter reading 200–400 A DC (Hall type) | Motor currents (N2) and the stall test, without breaking a wire | US$50–100 |
 | Inline fuse holder with 20 A and 30 A fuses, DC-rated for at least 58 V, with enough interrupting capacity for the battery (not 32 V car blade fuses) | Step 5's battery lead | US$15–30 |
 | One 10 Ω, 100 W aluminum-clad load resistor | A safe load at steps 3–4 (about 58 W at 24 V if the supply could give it) | US$10–20 |
+| USB isolator (if the laptop can't run on battery) | Keeps mains earth off the robot through the scope | US$30–60 |
 | Optional: infrared thermometer | Heatsink and FET temperatures. It reads bare aluminum low, so stick a dot of tape on first | US$20 |
 
 ## Appendix F. What the downloaded datasheets changed
@@ -174,9 +182,9 @@ From TI's DRV8701 and CSD18540Q5B datasheets, Infineon's IPT007N06N datasheet, B
 |---|---|---|---|
 | Loss per wheel at 40 A | 6–10 W (switching 1–4 W) | About 10.4–11.7 W with four IPTs. The driver's strongest gate drive (150 mA on, 300 mA off) against the FET's gate-drain charge gives about 5.7–6.9 W of switching loss in the one PWM'd FET | The mixed bridge: about 7.5 W (appendix D) |
 | The CSD18540Q5B | "Runs about twice as hot" | True as a 4-FET swap, where its resistance counts on the low side too. As the high side only, its fast switching wins | Now the high-side pick |
-| Current limit at 60 A | A 0.5 mΩ shunt into the 20 V/V amplifier | The setting (0.65 V) is in range, but the amplifier's gain (16–24) and offset (up to 250 mV) at our small signal spread the real limit over about 33–81 A | A 1 mΩ shunt (about 45–69 A), plus a per-wheel setting from a 4-channel I²C DAC that starts at zero; firmware trims it against the offset it measures at PWM 0 (agreed) |
-| Shorts | "The limit catches shorts across a motor" | The driver's own trip is far above a motor short (about 400–500 A, estimate) | A fast comparator on the current signals that puts **all four** drivers to sleep (coast, so the robot doesn't swerve), latched in hardware until motor power is cut, overriding the brake hold; flagged to firmware (agreed). The old line was wrong |
-| Fault output | — | It retries after 3 ms rather than latching | Firmware latches it, and it also feeds the hardware latch above so a brief one can't slip between firmware's polls (agreed) |
+| Current limit at 60 A | A 0.5 mΩ shunt into the 20 V/V amplifier | The setting (0.65 V) is in range, but the amplifier's gain (16–24) and offset (up to 250 mV) at our small signal spread the real limit over about 33–81 A | A 1 mΩ shunt (about 45–69 A), plus a per-wheel setting from a 4-channel I²C DAC that starts at zero at power-up and after its own reset; firmware trims it against the offset it measures at PWM 0, and reads the DAC back every poll, latching a mismatch as a fault (agreed) |
+| Shorts | "The limit catches shorts across a motor" | The driver's own trip is about 600–1,300 A low side and 180–550 A high side, against a motor short of about 400–500 A (estimate): it may catch some, but can't be relied on | A fast comparator on the current signals that puts **all four** drivers to sleep (coast, so the robot doesn't swerve), latched in hardware until motor power is cut, overriding the brake hold; flagged to firmware (agreed). **What stops it after the coast:** firmware withholds the heartbeat, the contactor opens and the motor brakes' feed drops, so the brakes engage. Until the brakes are wired, the robot rolls freely on a slope. The old line was wrong |
+| Fault output | — | It retries after 3 ms rather than latching | Firmware latches it (agreed). Our choice, from an option Firmware offered: it also feeds the hardware latch above, so a brief one can't slip between firmware's polls. That input is blanked like firmware's: ignored until the bus is good and for about 5 ms after the drivers wake, so it can't latch at power-up or in the brake hold |
 | Brake hold with a low bus | The drivers hold braking about 1 s, then sleep | Below about 12 V the gate drive sags toward 4 V, and a braking FET could half-turn-on, outside its safe area | A hardware comparator sleeps the drivers at once below about 12 V (agreed) |
 | Regeneration | Not covered | Slowing under drive sends unlimited, unmeasured current through the high-side FET | A firmware deceleration limit (agreed); rolling downhill is still open (appendix D) |
 | Dead time | 380 ns, with a concern about slow turn-off | A handshake: the driver waits for each gate to fall, then adds about 150 ns (about 0.7–0.8 µs in all) | Safe in principle; the bench checks it, now with mixed FETs |
@@ -199,4 +207,13 @@ The datasheets themselves are in `Jobs/2026-12-RobotBoard/Datasheets/`. The H-br
 
 ## What's checked
 
-*(Filled in after the checker passes it.)*
+ElectricalTeam's independent checker (Opus, high effort) reviewed this page in three rounds on 2026-12-23. The review is in `Team/Reviews/2026-12-23-HBridgeAddendum-ReportCheck.md`.
+- **Round 1:** another round (3 blockers: a diode in the bench-supply lead let the bus pump past the driver's limit; regen through the high-side FETs was denied; no scope-grounding rule). All fixed.
+- **Round 2:** pass after fixes (bench safety, the gate-resistor footprint, heat at 16–18 W, an 8–10 week plan).
+- **Round 3:** pass after fixes, after Firmware's answers were folded in. Applied in the merge commit's parent.
+
+The numbers were checked against the research notes and the datasheets. Firmware's agreements are quoted from their messages.
+
+**Not checked:** bare-board and shipping prices (estimates), the heatsink listings (UK only, unverified), anything at the bench, and the motors' real currents.
+
+**Known limit:** the figures are drawn wide, so their text is small on a phone; they read well on a computer.
