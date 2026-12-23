@@ -3337,7 +3337,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 176.53 43.588 0)
 			(hide yes)
 			(effects
@@ -3985,7 +3985,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)"
 			(at 344.17 43.334 0)
 			(hide yes)
 			(effects
@@ -4242,7 +4242,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)"
 			(at 52.07 85.244 0)
 			(hide yes)
 			(effects
@@ -4537,7 +4537,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)"
 			(at 125.73 85.244 0)
 			(hide yes)
 			(effects
@@ -4660,7 +4660,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)"
 			(at 166.37 85.244 0)
 			(hide yes)
 			(effects
@@ -4794,7 +4794,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)"
 			(at 207.01 85.244 0)
 			(hide yes)
 			(effects
@@ -4917,7 +4917,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)"
 			(at 243.84 85.244 0)
 			(hide yes)
 			(effects
@@ -6101,7 +6101,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 115.57 121.058 0)
 			(hide yes)
 			(effects
@@ -6484,7 +6484,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 207.01 121.058 0)
 			(hide yes)
 			(effects
@@ -6784,7 +6784,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 274.32 120.804 0)
 			(hide yes)
 			(effects
@@ -7048,7 +7048,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)"
 			(at 345.44 120.804 0)
 			(hide yes)
 			(effects

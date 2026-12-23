@@ -9440,7 +9440,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)"
 			(at 48.26 186.844 0)
 			(hide yes)
 			(effects
@@ -9583,7 +9583,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 85.09 186.844 0)
 			(hide yes)
 			(effects
@@ -9717,7 +9717,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)"
 			(at 120.65 186.844 0)
 			(hide yes)
 			(effects
@@ -10675,7 +10675,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 340.36 187.098 0)
 			(hide yes)
 			(effects
@@ -11094,7 +11094,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 434.34 187.098 0)
 			(hide yes)
 			(effects
@@ -11248,7 +11248,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 467.36 186.884 0)
 			(hide yes)
 			(effects
@@ -11568,7 +11568,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)"
 			(at 577.85 186.844 0)
 			(hide yes)
 			(effects
@@ -11691,7 +11691,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 610.87 186.844 0)
 			(hide yes)
 			(effects
@@ -13018,7 +13018,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)"
 			(at 967.74 186.844 0)
 			(hide yes)
 			(effects
@@ -13150,7 +13150,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 1005.84 186.844 0)
 			(hide yes)
 			(effects
@@ -13472,7 +13472,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 1122.68 186.884 0)
 			(hide yes)
 			(effects
@@ -13977,7 +13977,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)"
 			(at 96.52 245.304 0)
 			(hide yes)
 			(effects
@@ -14129,7 +14129,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 146.05 245.304 0)
 			(hide yes)
 			(effects
@@ -14283,7 +14283,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 193.04 245.518 0)
 			(hide yes)
 			(effects
@@ -14437,7 +14437,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)"
 			(at 233.68 245.304 0)
 			(hide yes)
 			(effects
@@ -15207,7 +15207,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)"
 			(at 410.21 245.304 0)
 			(hide yes)
 			(effects
@@ -15359,7 +15359,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 445.77 245.304 0)
 			(hide yes)
 			(effects
@@ -16756,7 +16756,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 760.73 245.264 0)
 			(hide yes)
 			(effects
@@ -17002,7 +17002,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)"
 			(at 824.23 245.264 0)
 			(hide yes)
 			(effects
@@ -17291,7 +17291,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 929.64 245.264 0)
 			(hide yes)
 			(effects
@@ -17423,7 +17423,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)"
 			(at 963.93 245.304 0)
 			(hide yes)
 			(effects
@@ -17998,7 +17998,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 19.05 294.794 0)
 			(hide yes)
 			(effects
@@ -18266,7 +18266,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)"
 			(at 92.71 294.794 0)
 			(hide yes)
 			(effects
@@ -18732,7 +18732,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 223.52 294.794 0)
 			(hide yes)
 			(effects
@@ -18864,7 +18864,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)"
 			(at 257.81 294.834 0)
 			(hide yes)
 			(effects
@@ -19468,7 +19468,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)"
 			(at 438.15 294.794 0)
 			(hide yes)
 			(effects
@@ -20477,7 +20477,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 704.85 294.794 0)
 			(hide yes)
 			(effects
@@ -21405,7 +21405,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 966.47 295.048 0)
 			(hide yes)
 			(effects
@@ -21770,7 +21770,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 1046.48 295.048 0)
 			(hide yes)
 			(effects
@@ -22432,7 +22432,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 100.33 348.388 0)
 			(hide yes)
 			(effects
@@ -22586,7 +22586,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)"
 			(at 133.35 348.174 0)
 			(hide yes)
 			(effects
@@ -23247,7 +23247,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)"
 			(at 288.29 348.174 0)
 			(hide yes)
 			(effects
@@ -23390,7 +23390,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 322.58 348.388 0)
 			(hide yes)
 			(effects
@@ -24023,7 +24023,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 452.12 348.174 0)
 			(hide yes)
 			(effects
@@ -24625,7 +24625,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 641.35 348.134 0)
 			(hide yes)
 			(effects
@@ -25006,7 +25006,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 712.47 348.388 0)
 			(hide yes)
 			(effects
@@ -25587,7 +25587,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)"
 			(at 850.9 348.388 0)
 			(hide yes)
 			(effects
@@ -26005,7 +26005,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)"
 			(at 952.5 348.388 0)
 			(hide yes)
 			(effects
@@ -26148,7 +26148,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)"
 			(at 985.52 348.174 0)
 			(hide yes)
 			(effects
@@ -26300,7 +26300,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)"
 			(at 1021.08 348.174 0)
 			(hide yes)
 			(effects
@@ -26738,7 +26738,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 1127.76 348.134 0)
 			(hide yes)
 			(effects
@@ -28269,7 +28269,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 327.66 401.474 0)
 			(hide yes)
 			(effects
@@ -28423,7 +28423,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)"
 			(at 369.57 401.728 0)
 			(hide yes)
 			(effects
@@ -28577,7 +28577,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)"
 			(at 412.75 401.514 0)
 			(hide yes)
 			(effects
@@ -28729,7 +28729,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)"
 			(at 448.31 401.514 0)
 			(hide yes)
 			(effects
@@ -29135,7 +29135,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 537.21 401.728 0)
 			(hide yes)
 			(effects
@@ -29466,7 +29466,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 642.62 401.514 0)
 			(hide yes)
 			(effects
@@ -30079,7 +30079,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)"
 			(at 857.25 401.474 0)
 			(hide yes)
 			(effects
@@ -30202,7 +30202,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 890.27 401.474 0)
 			(hide yes)
 			(effects
@@ -30632,7 +30632,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)"
 			(at 1008.38 401.474 0)
 			(hide yes)
 			(effects
@@ -31154,7 +31154,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 1116.33 401.728 0)
 			(hide yes)
 			(effects
@@ -31562,7 +31562,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 85.09 460.148 0)
 			(hide yes)
 			(effects
@@ -31879,7 +31879,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 152.4 459.934 0)
 			(hide yes)
 			(effects
@@ -32857,7 +32857,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 360.68 460.148 0)
 			(hide yes)
 			(effects
@@ -33240,7 +33240,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 433.07 460.148 0)
 			(hide yes)
 			(effects
@@ -33394,7 +33394,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)"
 			(at 464.82 459.934 0)
 			(hide yes)
 			(effects
@@ -33991,7 +33991,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)"
 			(at 617.22 459.934 0)
 			(hide yes)
 			(effects
@@ -34599,7 +34599,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)"
 			(at 749.3 460.188 0)
 			(hide yes)
 			(effects
@@ -34950,7 +34950,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 861.06 459.934 0)
 			(hide yes)
 			(effects
@@ -35658,7 +35658,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 1084.58 459.934 0)
 			(hide yes)
 			(effects
@@ -35810,7 +35810,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)"
 			(at 1117.6 460.188 0)
 			(hide yes)
 			(effects
@@ -36173,7 +36173,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 72.39 513.488 0)
 			(hide yes)
 			(effects
@@ -36592,7 +36592,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 161.29 513.488 0)
 			(hide yes)
 			(effects
@@ -37145,7 +37145,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 330.2 513.488 0)
 			(hide yes)
 			(effects
@@ -37607,7 +37607,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 415.29 513.488 0)
 			(hide yes)
 			(effects
@@ -37938,7 +37938,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)"
 			(at 520.7 513.274 0)
 			(hide yes)
 			(effects
@@ -39093,7 +39093,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)"
 			(at 830.58 513.274 0)
 			(hide yes)
 			(effects
@@ -39245,7 +39245,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 866.14 513.528 0)
 			(hide yes)
 			(effects
@@ -39674,7 +39674,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)"
 			(at 971.55 513.488 0)
 			(hide yes)
 			(effects
@@ -40092,7 +40092,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)"
 			(at 1070.61 513.488 0)
 			(hide yes)
 			(effects
@@ -40376,7 +40376,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)"
 			(at 1136.65 513.274 0)
 			(hide yes)
 			(effects
@@ -40757,7 +40757,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 73.66 578.258 0)
 			(hide yes)
 			(effects
@@ -41140,7 +41140,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
 			(at 160.02 578.258 0)
 			(hide yes)
 			(effects

@@ -1566,6 +1566,27 @@ for _p in PARTS:
         _p["value"] = _v or _p["value"]
         _p["fp"] = _fp or _p["fp"]
         _p["lcsc"] = _l
+# JLCPCB audit (2026-12-23): LCSC codes for the common 0603 passives (Basic-library parts where JLCPCB has one; on
+# Standard PCBA Basic vs Extended doesn't change the price, fewer unique lines does). Stock read 2026-12-23.
+PASSIVE = {
+    ("100nF", C0603): "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)",
+    ("10nF", C0603): "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)",
+    ("1nF", C0603): "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)",
+    ("0R", R0603): "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)",
+    ("100R", R0603): "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)",
+    ("330R", R0603): "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)",
+    ("1k", R0603): "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)",
+    ("4.7k", R0603): "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)",
+    ("10k", R0603): "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)",
+    ("27k 1%", R0603): "C22967 (UNI-ROYAL 0603WAF2702T5E, 1 %; LCSC 251900, 2026-12-23)",
+    ("47k", R0603): "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)",
+    ("100k", R0603): "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)",
+    ("1M", R0603): "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)",
+    ("1M 1%", R0603): "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)",
+}
+for _p in PARTS:
+    if _p["lib"] in ("Device:R", "Device:C") and str(_p["lcsc"]) == "unknown" and (_p["value"], _p["fp"]) in PASSIVE:
+        _p["lcsc"] = PASSIVE[(_p["value"], _p["fp"])]
 for _p in PARTS:
     if _p["role"] in ("J_PORT_F", "J_PORT_R"):
         _p["lcsc"] = "C277384 (Molex 430452400, LCSC 686 in stock, 2026-12-23; Wave Soldering at JLCPCB)"

@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/private/tmp/claude-501/s/859286711241/scratchpad/RobotBoardV1Draft/Hardware/V1/RobotBoardV1.kicad_sch")
-		(date "2026-12-23T14:28:38")
+		(date "2026-12-23T14:34:19")
 		(tool "Eeschema 10.0.6")
 		(sheet
 			(number "1")
@@ -1883,7 +1883,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -1900,7 +1900,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -2315,7 +2315,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -2332,7 +2332,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -2375,7 +2375,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -2392,7 +2392,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -2615,7 +2615,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "FB divider sized for idle. Draft7: VFB 1.000 V +-1.5 % confirmed (TI SNVSBF0C), adjustable only: 3.31 V")
 				(field
@@ -2634,7 +2634,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -2741,7 +2741,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -2758,7 +2758,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -2801,7 +2801,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -2818,7 +2818,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -2861,7 +2861,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Quick-output-discharge path (sets the discharge rate)")
 				(field
@@ -2880,7 +2880,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -2927,7 +2927,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "PERIPH off by default")
 				(field
@@ -2946,7 +2946,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -3380,7 +3380,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -3397,7 +3397,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -3440,7 +3440,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -3457,7 +3457,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -3500,7 +3500,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -3517,7 +3517,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -4006,7 +4006,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 				(field
 					(name "Notes") "Series into the RX buffer")
 				(field
@@ -4025,7 +4025,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -4072,7 +4072,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 				(field
 					(name "Notes") "Series from the TX buffer")
 				(field
@@ -4091,7 +4091,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -4138,7 +4138,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -4155,7 +4155,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -4198,7 +4198,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -4215,7 +4215,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -4258,7 +4258,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "RX buffer off without USB")
 				(field
@@ -4277,7 +4277,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -4324,7 +4324,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Defines USB_3V3 low (Q_USB_OE gate pull-down)")
 				(field
@@ -4343,7 +4343,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -4392,7 +4392,7 @@
 				(field
 					(name "Role") "R_RXBUF_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft3 (7): U_RXBUF_CH's input can't float without USB. 33 uA only while USB is in and CH_TXD idles high")
 				(field
@@ -4415,7 +4415,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -4464,7 +4464,7 @@
 				(field
 					(name "Role") "R_U0RXD_PU")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft3 (11): GPIO3 defined in every state, deep sleep included (not an RTC pin). Nothing flows while U_RXBUF_CH is high-Z or driving high")
 				(field
@@ -4487,7 +4487,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -5029,7 +5029,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -5046,7 +5046,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -5149,7 +5149,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -5166,7 +5166,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -5209,7 +5209,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -5226,7 +5226,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -5750,7 +5750,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -5767,7 +5767,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -5810,7 +5810,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -5827,7 +5827,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -5870,7 +5870,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Notes") "ESP32-segment I2C pull-ups on always-on 3V3 (third expander, OLED isolator)")
 				(field
@@ -5889,7 +5889,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -5936,7 +5936,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -5953,7 +5953,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -5996,7 +5996,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Notes") "Pump off through boot (HIGH = on)")
 				(field
@@ -6015,7 +6015,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -6064,7 +6064,7 @@
 				(field
 					(name "Role") "R_BRK_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Notes") "HIGH = release. Draft8 (S7): BRAKE_RELEASE is TCA9535 P03 (A7). This pull-down holds the brakes only from a TCA9535 power-on reset until firmware writes P03; the TCA9535 HOLDS P03 through an ESP32 reset, so after an ESP32 crash the brakes engage when the watchdog drops K1 (<= 0.29 s default jumper, <= 0.59 s open). Firmware: write U1601's outputs low first on boot")
 				(field
@@ -6087,7 +6087,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -6134,7 +6134,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "'Not pressed' ASSUMED LOW: verify the tracker's PWRKEY")
 				(field
@@ -6153,7 +6153,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -6200,7 +6200,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Notes") "Tracker off by default. Draft2: 4.7k vs ~45k internal pull-up = ~0.3 V, under the LMR36520 EN wake threshold (VERIFY); firmware: disable GPIO27 pull-up")
 				(field
@@ -6219,7 +6219,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -6268,7 +6268,7 @@
 				(field
 					(name "Role") "LNK_ID_A")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Notes") "Board-ID / mode strap. Mode A (fitted): V1 reads low")
 				(field
@@ -6291,7 +6291,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -6338,7 +6338,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 				(field
 					(name "Notes") "Limits a shorted cable")
 				(field
@@ -6357,7 +6357,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -6404,7 +6404,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -6421,7 +6421,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -6464,7 +6464,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "Series at GPIO39 (active high)")
 				(field
@@ -6483,7 +6483,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -6656,7 +6656,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -6673,7 +6673,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -6716,7 +6716,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -6733,7 +6733,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -6904,7 +6904,7 @@
 				(field
 					(name "Role") "LNK_ID_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (3): mode B strap: GPIO13 reads high. Firmware to confirm it reads this as 'mode B' alongside its board-ID / RMT-invert use of GPIO13 (FLAGGED)")
 				(field
@@ -6927,7 +6927,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -7341,7 +7341,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -7358,7 +7358,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -7401,7 +7401,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -7418,7 +7418,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -7461,7 +7461,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -7478,7 +7478,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -7521,7 +7521,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -7538,7 +7538,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -7655,7 +7655,7 @@
 				(field
 					(name "Role") "R_RS_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (18): REMOTE_START low at power-up (P4 is an input until firmware writes it). Was TCA_P4's pull-down")
 				(field
@@ -7678,7 +7678,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -7725,7 +7725,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -7742,7 +7742,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -7785,7 +7785,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -7802,7 +7802,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -7847,7 +7847,7 @@
 				(field
 					(name "Role") "R_NRST_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Q_NRST gate pull-down: NRST released by default")
 				(field
@@ -7870,7 +7870,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -7919,7 +7919,7 @@
 				(field
 					(name "Role") "R_BOOT0_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "BOOT0 low (boot from flash) by default")
 				(field
@@ -7942,7 +7942,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -7989,7 +7989,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "TFT held in reset until firmware writes P3")
 				(field
@@ -8008,7 +8008,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -8057,7 +8057,7 @@
 				(field
 					(name "Role") "R_PERIPH_OK")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft9 (Firmware): PERIPH_OK on U504 P5 (was a spare's pull-down): HIGH (3.0 V) with PERIPH on")
 				(field
@@ -8080,7 +8080,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -8127,7 +8127,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Spare, pulled down")
 				(field
@@ -8146,7 +8146,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -8193,7 +8193,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Spare, pulled down")
 				(field
@@ -8212,7 +8212,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -8261,7 +8261,7 @@
 				(field
 					(name "Role") "R_PERIPH_OK_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Draft9 (Firmware): with R_PERIPH_OK, U504 P5 reads a clean LOW with PERIPH off, HIGH (3.0 V) with it on. 3 uA from PERIPH only: 0 parked")
 				(field
@@ -8284,7 +8284,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -8808,7 +8808,7 @@
 				(field
 					(name "Role") "C_HB_AC")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 				(field
 					(name "Notes") "AC coupling: a stuck level gives no edges. 6f: 10 nF x R603 100k = 1 ms vs the 10 ms toggle: full-height edges")
 				(field
@@ -8831,7 +8831,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -8950,7 +8950,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -8967,7 +8967,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -9220,7 +9220,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -9237,7 +9237,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -9280,7 +9280,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -9297,7 +9297,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -9417,7 +9417,7 @@
 				(field
 					(name "Role") "R_HB_A")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode A: ESP32 GPIO4 feeds the watchdog. Shares a three-pad either/or footprint with LNK_E4_B (layout)")
 				(field
@@ -9440,7 +9440,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -9489,7 +9489,7 @@
 				(field
 					(name "Role") "R_HB_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B: the H7's M4 feeds the watchdog")
 				(field
@@ -9512,7 +9512,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -9562,7 +9562,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -9579,7 +9579,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -9622,7 +9622,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 				(field
 					(name "Notes") "Limits clamp current on falling edges: <= ~2.6 mA for ~10 us (LVC IIK rating -50 mA: check)")
 				(field
@@ -9641,7 +9641,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -9894,7 +9894,7 @@
 				(field
 					(name "Role") "R_WDT_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Q_WDT gate pull-down")
 				(field
@@ -9917,7 +9917,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -9966,7 +9966,7 @@
 				(field
 					(name "Role") "R_HB_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (Firmware): heartbeat net pulled down (H7 side of the links): a loose or unpowered source gives no edges")
 				(field
@@ -9989,7 +9989,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -10110,7 +10110,7 @@
 				(field
 					(name "Role") "LNK_STRPU_A")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft9: THREE-PAD PAIR with LNK_STRPU_B (one footprint, either/or: both fitted would feed MOD_3V3 from 3V3). Draft8 (S8): mode A link: keeps the stretcher idle in mode A (LNK_STR_B open). In mode B it is NOT fitted (LNK_STRPU_B pulls up to MOD_3V3 instead), so nothing feeds a dead module's NRST")
 				(field
@@ -10133,7 +10133,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -10182,7 +10182,7 @@
 				(field
 					(name "Role") "R_STR_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Q_STR off if U_STR_INV is unpowered or open: K1 can't energise")
 				(field
@@ -10205,7 +10205,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -10254,7 +10254,7 @@
 				(field
 					(name "Role") "LNK_STRPU_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft9: three-pad pair with LNK_STRPU_A. Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. Module power-down: STR_IN falls with MOD_3V3 -> one stretch (K1 drops; the heartbeat source is gone anyway), then STR_IN stays low with no edges; the '123 times out and Q_STR closes again")
 				(field
@@ -10277,7 +10277,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -10718,7 +10718,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -10735,7 +10735,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -10778,7 +10778,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -10795,7 +10795,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -10838,7 +10838,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -10855,7 +10855,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -10970,7 +10970,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -10987,7 +10987,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -11030,7 +11030,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -11047,7 +11047,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -11090,7 +11090,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -11107,7 +11107,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -11222,7 +11222,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Notes") "Draft4: U_PRE_WIN supply decoupling (fed from K_BUF through R_PW_VCC)")
 				(field
@@ -11241,7 +11241,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Notes")
@@ -11360,7 +11360,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -11377,7 +11377,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -11420,7 +11420,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -11437,7 +11437,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -11480,7 +11480,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -11497,7 +11497,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -11612,7 +11612,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -11629,7 +11629,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -11672,7 +11672,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -11689,7 +11689,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -11804,7 +11804,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -11821,7 +11821,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -11864,7 +11864,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -11881,7 +11881,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -11996,7 +11996,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -12013,7 +12013,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -12056,7 +12056,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -12073,7 +12073,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -12334,7 +12334,7 @@
 				(field
 					(name "Role") "C_K1S")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 				(field
 					(name "Notes") "Draft5 (3): with 100k/22k (18k Thevenin): tau 0.18 ms")
 				(field
@@ -12357,7 +12357,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -12406,7 +12406,7 @@
 				(field
 					(name "Role") "C_K1ON")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft5 (5): noise filter, tau 0.1 ms")
 				(field
@@ -12429,7 +12429,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -12476,7 +12476,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -12493,7 +12493,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -12536,7 +12536,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -12553,7 +12553,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -12596,7 +12596,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -12613,7 +12613,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -12656,7 +12656,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -12673,7 +12673,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -12862,7 +12862,7 @@
 				(field
 					(name "Role") "C_RDY_VCC")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -12883,7 +12883,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -12926,7 +12926,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -12943,7 +12943,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -12986,7 +12986,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -13003,7 +13003,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -13046,7 +13046,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -13063,7 +13063,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -13106,7 +13106,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -13123,7 +13123,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -17276,7 +17276,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 				(field
 					(name "Notes") "Start contact on the 3.3 V side")
 				(field
@@ -17295,7 +17295,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -17342,7 +17342,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -17359,7 +17359,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -17402,7 +17402,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "RC debounce ~22 ms")
 				(field
@@ -17421,7 +17421,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -17536,7 +17536,7 @@
 				(field
 					(name "Role") "R_START_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Gate pull-down")
 				(field
@@ -17559,7 +17559,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -17606,7 +17606,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -17623,7 +17623,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -17666,7 +17666,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Q_START off by default")
 				(field
@@ -17685,7 +17685,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -17804,7 +17804,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "OWNER TO WEIGH: reboot on re-arm (conflicts with the watchdog)")
 				(field
@@ -17823,7 +17823,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -17873,7 +17873,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -17890,7 +17890,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -17938,7 +17938,7 @@
 				(field
 					(name "Role") "R_K1S_TOP")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -17959,7 +17959,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -18076,7 +18076,7 @@
 				(field
 					(name "Role") "R_ES_A")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft2: 10k series (24 V on the cable can't reach P1)")
 				(field
@@ -18099,7 +18099,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -18148,7 +18148,7 @@
 				(field
 					(name "Role") "R_ES_PU")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft4 (3): 100k fallback (no zener with IR specified at 3.3 V was found), so zener + TCA leakage up to ~9.6 uA still reads high. Draft8 (BUILDER CHANGE, idle budget): from 3V3_PERIPH (was always-on 3V3): saves 33 uA on 3V3 parked (~6 uA from the pack). P1 is valid only with PERIPH on; parked it reads LOW")
 				(field
@@ -18171,7 +18171,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -18220,7 +18220,7 @@
 				(field
 					(name "Role") "R_ES_B_TOP")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Option B (no 2nd aux contact): divider from STOP_RET, HIGH = loop closed (inverted vs option A); remove R_ES_A/R_ES_PU. Draws ~21 uA idle while the loop is closed")
 				(field
@@ -18243,7 +18243,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -18364,7 +18364,7 @@
 				(field
 					(name "Role") "R_CON_T")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Draft4 (2, 4): shared precision timer (1M x 2 uF C0G, tau 2 s), read by U_CON_TMR and U_PD_TMR against K_BUF taps")
 				(field
@@ -18387,7 +18387,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -18436,7 +18436,7 @@
 				(field
 					(name "Role") "R_CON_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Q_CON gate pull-down")
 				(field
@@ -18459,7 +18459,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -18506,7 +18506,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -18523,7 +18523,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -18566,7 +18566,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -18583,7 +18583,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -18626,7 +18626,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -18643,7 +18643,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -18688,7 +18688,7 @@
 				(field
 					(name "Role") "R_PRE_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -18709,7 +18709,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -18824,7 +18824,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -18841,7 +18841,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -18884,7 +18884,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -18901,7 +18901,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -18944,7 +18944,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -18961,7 +18961,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -19006,7 +19006,7 @@
 				(field
 					(name "Role") "R_SWK_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -19027,7 +19027,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -19142,7 +19142,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Biased on from always-on 3V3: holds a dead bus at 0 V")
 				(field
@@ -19161,7 +19161,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -19328,7 +19328,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "DEVIATION: TRIPPED lit only while awake (idle budget)")
 				(field
@@ -19347,7 +19347,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -19396,7 +19396,7 @@
 				(field
 					(name "Role") "R_CON_EN")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft3: into the Q_CON level shift (was Q_CON's gate)")
 				(field
@@ -19419,7 +19419,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -19468,7 +19468,7 @@
 				(field
 					(name "Role") "R_PW_T")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Draft4: 1M x 2 uF C0G (tau 2 s) from K_BUF")
 				(field
@@ -19491,7 +19491,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -19612,7 +19612,7 @@
 				(field
 					(name "Role") "R_SW_T")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Charges from PRE_DONE (set only when PRE_WIN has run, ended, and PD_OK was high). Draft4: 100k x 1 uF: 0.04/0.07/0.11 s; CHAIN_K -> SW_24V 1.71/1.97/2.15 s")
 				(field
@@ -19635,7 +19635,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -19682,7 +19682,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Gate pull-down")
 				(field
@@ -19701,7 +19701,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -20098,7 +20098,7 @@
 				(field
 					(name "Role") "R_SEL_CMP")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Fitted: the comparators decide 'contactor closed'")
 				(field
@@ -20121,7 +20121,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -20170,7 +20170,7 @@
 				(field
 					(name "Role") "R_SEL_AUX")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Option: contactor AUX contact decides instead")
 				(field
@@ -20193,7 +20193,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -20384,7 +20384,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -20401,7 +20401,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -20582,7 +20582,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Pull-up on ALWAYS-ON 3V3 (6a): 33 uA only while K1 is energised")
 				(field
@@ -20601,7 +20601,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -20650,7 +20650,7 @@
 				(field
 					(name "Role") "R_CON_RST")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft6 (2): 1k (was 100R): backup reset only (Q_TMR_RST does it); limits D_CON_RST's dump to ~2.6 mA")
 				(field
@@ -20673,7 +20673,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -20722,7 +20722,7 @@
 				(field
 					(name "Role") "R_SW_RST")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Limits D_SW_RST's dump to ~27 mA; reset in ~2 ms")
 				(field
@@ -20745,7 +20745,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -20794,7 +20794,7 @@
 				(field
 					(name "Role") "R_PW_PU")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft4: from K_BUF (was 3V3 -> PRE_WIN_N). 33 uA only after the window")
 				(field
@@ -20817,7 +20817,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -20864,7 +20864,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -20881,7 +20881,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -20924,7 +20924,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Q_CON_HS off by default")
 				(field
@@ -20943,7 +20943,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -20990,7 +20990,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "~1.7 mA into DZ_CON_G at 29.4 V, 0.4 mA at 16 V")
 				(field
@@ -21009,7 +21009,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -21058,7 +21058,7 @@
 				(field
 					(name "Role") "R_CON_LS_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft4 (6): Q_CON_LS off if R_CON_EN opens")
 				(field
@@ -21081,7 +21081,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -21346,7 +21346,7 @@
 				(field
 					(name "Role") "R_PW_VCC")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "U_PRE_WIN supply from K_BUF. Draft5 (1): 10k (was 100R): tau 1 ms, so U706 comes up after PD_OK has settled low; input-clamp current on a trip <= 0.33 mA; ~6 mV drop at 0.6 uA Iq (Iq max TO VERIFY)")
 				(field
@@ -21369,7 +21369,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -21562,7 +21562,7 @@
 				(field
 					(name "Role") "R_PW_RST")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft6 (2): 1k (was 100R): backup reset only (Q_PW_RST does it); limits D_PW_RST's dump to ~2.6 mA")
 				(field
@@ -21585,7 +21585,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -21634,7 +21634,7 @@
 				(field
 					(name "Role") "R_KB_PU")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft5: 33 uA only while armed (Q_KB_INV on)")
 				(field
@@ -21657,7 +21657,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -21706,7 +21706,7 @@
 				(field
 					(name "Role") "R_K1ON_PU")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft5 (5): 33 uA only while K1 is energised")
 				(field
@@ -21729,7 +21729,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -21778,7 +21778,7 @@
 				(field
 					(name "Role") "R_RS")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -21799,7 +21799,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -21916,7 +21916,7 @@
 				(field
 					(name "Role") "R_RDY_VCC")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft9: as R_PW_VCC: tau 1 ms, < 10 mV drop at 0.9 uA")
 				(field
@@ -21939,7 +21939,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -22336,7 +22336,7 @@
 				(field
 					(name "Role") "R_RDY_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Draft9: BUS_RDY low while U_BUS_RDY is unpowered")
 				(field
@@ -22359,7 +22359,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -24256,7 +24256,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -24273,7 +24273,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -24316,7 +24316,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -24333,7 +24333,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -24589,7 +24589,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft2: 10k (was 1k) so 29 V on the pin is limited to ~2.4 mA into DZ_CHG")
 				(field
@@ -24608,7 +24608,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -24721,7 +24721,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "GPIO34 active high = charger in")
 				(field
@@ -24740,7 +24740,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -24868,7 +24868,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -24885,7 +24885,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -24928,7 +24928,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -24945,7 +24945,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -24988,7 +24988,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -25005,7 +25005,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -25048,7 +25048,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -25065,7 +25065,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -25108,7 +25108,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -25125,7 +25125,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -25168,7 +25168,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -25185,7 +25185,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -25228,7 +25228,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -25245,7 +25245,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -25288,7 +25288,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -25305,7 +25305,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -25348,7 +25348,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -25365,7 +25365,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -25474,7 +25474,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -25491,7 +25491,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -27381,7 +27381,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -27398,7 +27398,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -27441,7 +27441,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -27458,7 +27458,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -27501,7 +27501,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -27518,7 +27518,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -27561,7 +27561,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -27578,7 +27578,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -27621,7 +27621,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -27638,7 +27638,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -27681,7 +27681,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -27698,7 +27698,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -27741,7 +27741,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -27758,7 +27758,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -27801,7 +27801,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -27818,7 +27818,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -27861,7 +27861,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Jumper out = no bypass")
 				(field
@@ -27880,7 +27880,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -27929,7 +27929,7 @@
 				(field
 					(name "Role") "R_SW24S_TOP")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -27950,7 +27950,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -28065,7 +28065,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Q_BRK_HS off by default; 0.12 mA while the brakes are released")
 				(field
@@ -28084,7 +28084,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -28133,7 +28133,7 @@
 				(field
 					(name "Role") "R_BRK_G12_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Brake gates off by default")
 				(field
@@ -28156,7 +28156,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -28205,7 +28205,7 @@
 				(field
 					(name "Role") "R_BRK_CLAMP")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Notes") "Draft4 (5): feeds DZ_BRK_G. <= ~1 mA from GATE_12V while the brakes are released; gates charge in ~15 us")
 				(field
@@ -28228,7 +28228,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -28349,7 +28349,7 @@
 				(field
 					(name "Role") "R_BRKS1_TOP")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (7): <= 0.26 mA into D_BRKS clamp at 29.4 V (only while SW_24V is on and that brake is engaged)")
 				(field
@@ -28372,7 +28372,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -28493,7 +28493,7 @@
 				(field
 					(name "Role") "R_BRKS2_TOP")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (7): <= 0.26 mA into D_BRKS clamp at 29.4 V (only while SW_24V is on and that brake is engaged)")
 				(field
@@ -28516,7 +28516,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -28637,7 +28637,7 @@
 				(field
 					(name "Role") "R_BRKS3_TOP")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (7): <= 0.26 mA into D_BRKS clamp at 29.4 V (only while SW_24V is on and that brake is engaged)")
 				(field
@@ -28660,7 +28660,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -28781,7 +28781,7 @@
 				(field
 					(name "Role") "R_BRKS4_TOP")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (7): <= 0.26 mA into D_BRKS clamp at 29.4 V (only while SW_24V is on and that brake is engaged)")
 				(field
@@ -28804,7 +28804,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -28925,7 +28925,7 @@
 				(field
 					(name "Role") "R_BG_F")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22967 (UNI-ROYAL 0603WAF2702T5E, 1 %; LCSC 251900, 2026-12-23)")
 				(field
 					(name "Notes") "Draft9 (D8-S2): 27k x 1 uF X7R into a Schmitt buffer: engage 18-44 ms (typ 31), release 12-30 ms after the bus is back (design_calcs.py). 27k keeps the buffer's +-5 uA input current to <= 0.14 V")
 				(field
@@ -28948,7 +28948,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22967 (UNI-ROYAL 0603WAF2702T5E, 1 %; LCSC 251900, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -28997,7 +28997,7 @@
 				(field
 					(name "Role") "R_BGB_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Draft9: BUS_GOOD_BRK low (brakes on) with PERIPH off")
 				(field
@@ -29020,7 +29020,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -29535,7 +29535,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -29552,7 +29552,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -30202,7 +30202,7 @@
 				(field
 					(name "Role") "R_PUMP_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -30223,7 +30223,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -30536,7 +30536,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -30553,7 +30553,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -30896,7 +30896,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -30913,7 +30913,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -30956,7 +30956,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -30973,7 +30973,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -31440,7 +31440,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -31457,7 +31457,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -31560,7 +31560,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7: drives Q_TRK_DRV's gate (was the buck's EN, now tied to TRK_VIN). Pulled OFF at GPIO27 (4.7k)")
 				(field
@@ -31579,7 +31579,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -31698,7 +31698,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -31715,7 +31715,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -31758,7 +31758,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -31775,7 +31775,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -31818,7 +31818,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -31835,7 +31835,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -31878,7 +31878,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -31895,7 +31895,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -31938,7 +31938,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Q_TRK off by default")
 				(field
@@ -31957,7 +31957,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -32004,7 +32004,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -32021,7 +32021,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -32592,7 +32592,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -32609,7 +32609,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -32652,7 +32652,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -32669,7 +32669,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -32712,7 +32712,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "UART idle-high while the buffer is disabled (bus up only)")
 				(field
@@ -32731,7 +32731,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -32778,7 +32778,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "UART idle-high while the buffer is disabled (bus up only)")
 				(field
@@ -32797,7 +32797,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -32846,7 +32846,7 @@
 				(field
 					(name "Role") "R_MDDS_F")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): series R to front port pin 22")
 				(field
@@ -32869,7 +32869,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -32918,7 +32918,7 @@
 				(field
 					(name "Role") "R_MDDS_R")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): series R to rear port pin 22")
 				(field
@@ -32941,7 +32941,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -32990,7 +32990,7 @@
 				(field
 					(name "Role") "R_MDDS_OE_PU")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): buffers disabled while U_MDDS_OE (3V3_PERIPH) is unpowered")
 				(field
@@ -33013,7 +33013,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -33417,7 +33417,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -33434,7 +33434,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -33477,7 +33477,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -33494,7 +33494,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -33537,7 +33537,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -33554,7 +33554,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -34254,7 +34254,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Q_MOD off by default")
 				(field
@@ -34273,7 +34273,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -34320,7 +34320,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -34337,7 +34337,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -34382,7 +34382,7 @@
 				(field
 					(name "Role") "R_MODPWR_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2, 4): module power off by default")
 				(field
@@ -34405,7 +34405,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -34452,7 +34452,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -34471,7 +34471,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -34518,7 +34518,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -34537,7 +34537,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -34584,7 +34584,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -34603,7 +34603,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -34650,7 +34650,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -34669,7 +34669,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -34716,7 +34716,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -34735,7 +34735,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -34782,7 +34782,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -34801,7 +34801,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -34848,7 +34848,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -34867,7 +34867,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -34916,7 +34916,7 @@
 				(field
 					(name "Role") "R_NRST_S")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (4): NRST line; Q_NRST pulls it low through this")
 				(field
@@ -34939,7 +34939,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -34988,7 +34988,7 @@
 				(field
 					(name "Role") "R_BOOT0_S")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (4): BOOT0 from U_EXP3 P2 (pull-down R_BOOT0_PD). Draft8 (S3): through U_BOOT0_BUF (Ioff, MOD_3V3)")
 				(field
@@ -35011,7 +35011,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -35058,7 +35058,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -35077,7 +35077,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -35124,7 +35124,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -35143,7 +35143,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -35190,7 +35190,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -35209,7 +35209,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -35256,7 +35256,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -35275,7 +35275,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -35322,7 +35322,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -35341,7 +35341,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -35388,7 +35388,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -35407,7 +35407,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -35454,7 +35454,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -35473,7 +35473,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -35520,7 +35520,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -35539,7 +35539,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -35586,7 +35586,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -35605,7 +35605,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -35652,7 +35652,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (2): series R on every module line")
 				(field
@@ -35671,7 +35671,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -35718,7 +35718,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7: buffer input defined while its B link is open (mode A) or the ESP32 resets")
 				(field
@@ -35737,7 +35737,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -35784,7 +35784,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7: buffer input defined while its B link is open (mode A) or the ESP32 resets")
 				(field
@@ -35803,7 +35803,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -35850,7 +35850,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7: buffer input defined while its B link is open (mode A) or the ESP32 resets")
 				(field
@@ -35869,7 +35869,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -35916,7 +35916,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7: buffer input defined while its B link is open (mode A) or the ESP32 resets")
 				(field
@@ -35935,7 +35935,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -35982,7 +35982,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7: buffer input defined while its B link is open (mode A) or the ESP32 resets")
 				(field
@@ -36001,7 +36001,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -36048,7 +36048,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7: buffer input defined while its B link is open (mode A) or the ESP32 resets")
 				(field
@@ -36067,7 +36067,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -36114,7 +36114,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7: buffer input defined while its B link is open (mode A) or the ESP32 resets")
 				(field
@@ -36133,7 +36133,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -36180,7 +36180,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7: analog line defined while LNK_MB_B is open")
 				(field
@@ -36199,7 +36199,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -36246,7 +36246,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7: analog line defined while LNK_PACK_B is open")
 				(field
@@ -36265,7 +36265,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -36314,7 +36314,7 @@
 				(field
 					(name "Role") "LNK_PWML_A")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode A link. GPIO25 -> left PWM. Three-pad with LNK_PWML_B")
 				(field
@@ -36337,7 +36337,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -36386,7 +36386,7 @@
 				(field
 					(name "Role") "LNK_PWML_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. H7 -> left PWM")
 				(field
@@ -36409,7 +36409,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -36461,7 +36461,7 @@
 				(field
 					(name "Role") "LNK_PWMR_A")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode A link. GPIO33 -> right PWM. Three-pad with LNK_PWMR_B")
 				(field
@@ -36484,7 +36484,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -36533,7 +36533,7 @@
 				(field
 					(name "Role") "LNK_PWMR_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. H7 -> right PWM")
 				(field
@@ -36556,7 +36556,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -36608,7 +36608,7 @@
 				(field
 					(name "Role") "LNK_SDA_A")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode A link. safety bus SDA from the ESP32 segment")
 				(field
@@ -36631,7 +36631,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -36680,7 +36680,7 @@
 				(field
 					(name "Role") "LNK_SDA_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. safety bus SDA from the M4")
 				(field
@@ -36703,7 +36703,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -36755,7 +36755,7 @@
 				(field
 					(name "Role") "LNK_SCL_A")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode A link. ")
 				(field
@@ -36778,7 +36778,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -36827,7 +36827,7 @@
 				(field
 					(name "Role") "LNK_SCL_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. ")
 				(field
@@ -36850,7 +36850,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -36902,7 +36902,7 @@
 				(field
 					(name "Role") "LNK_SDAPU_A")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Notes") "Mode A link. safety-bus pull-up to always-on 3V3")
 				(field
@@ -36925,7 +36925,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -36974,7 +36974,7 @@
 				(field
 					(name "Role") "LNK_SDAPU_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. safety-bus pull-up to the module's 3.3 V (no back-feed)")
 				(field
@@ -36997,7 +36997,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -37049,7 +37049,7 @@
 				(field
 					(name "Role") "LNK_SCLPU_A")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Notes") "Mode A link. ")
 				(field
@@ -37072,7 +37072,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -37121,7 +37121,7 @@
 				(field
 					(name "Role") "LNK_SCLPU_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. ")
 				(field
@@ -37144,7 +37144,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -37196,7 +37196,7 @@
 				(field
 					(name "Role") "LNK_E25_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. GPIO25 = SPI SCK to the H7")
 				(field
@@ -37219,7 +37219,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -37271,7 +37271,7 @@
 				(field
 					(name "Role") "LNK_E33_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. GPIO33 = SPI MOSI")
 				(field
@@ -37294,7 +37294,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -37346,7 +37346,7 @@
 				(field
 					(name "Role") "LNK_E4_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. H7 MISO -> GPIO4. Three-pad with R_HB_A (sheet 6)")
 				(field
@@ -37369,7 +37369,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -37421,7 +37421,7 @@
 				(field
 					(name "Role") "LNK_E14_A")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode A link. GPIO14 reads ONB_N (47k + 1 nF on the sense side). Three-pad with LNK_E14_B")
 				(field
@@ -37444,7 +37444,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -37493,7 +37493,7 @@
 				(field
 					(name "Role") "LNK_E14_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. GPIO14 = SPI CS. FLAG for Firmware: GPIO14 is shared")
 				(field
@@ -37516,7 +37516,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -37568,7 +37568,7 @@
 				(field
 					(name "Role") "LNK_CSPU_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. 10k CS pull-up (Firmware) on the ESP32 side of U_MODBUF1, to always-on 3V3: holds CS high through an ESP32 reset. Not a back-feed path: the Ioff buffer isolates the module")
 				(field
@@ -37591,7 +37591,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -37643,7 +37643,7 @@
 				(field
 					(name "Role") "LNK_MODE_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. mode sense to the M4")
 				(field
@@ -37666,7 +37666,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -37718,7 +37718,7 @@
 				(field
 					(name "Role") "LNK_START_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. Start sense to the M4")
 				(field
@@ -37741,7 +37741,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -37793,7 +37793,7 @@
 				(field
 					(name "Role") "LNK_CHG_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. charger present to the M4")
 				(field
@@ -37816,7 +37816,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -37868,7 +37868,7 @@
 				(field
 					(name "Role") "LNK_MB_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. bus sense (analog, /15) to the M4: <= 0.25 mA into an unpowered module. Draft8 (nit 4): with the module off this loads GPIO35 to ~0.5 V: in mode B, weld detection on GPIO35 needs the module powered")
 				(field
@@ -37891,7 +37891,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -37943,7 +37943,7 @@
 				(field
 					(name "Role") "LNK_PACK_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. pack sense (analog, /15; only while PERIPH_EN is on) to the M4")
 				(field
@@ -37966,7 +37966,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -38018,7 +38018,7 @@
 				(field
 					(name "Role") "LNK_RBL_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. PWM read-back, bridge side of the links (Firmware: loose-pin check)")
 				(field
@@ -38041,7 +38041,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -38093,7 +38093,7 @@
 				(field
 					(name "Role") "LNK_RBR_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. ")
 				(field
@@ -38116,7 +38116,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -38168,7 +38168,7 @@
 				(field
 					(name "Role") "LNK_STR_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. enables the NRST stretcher (sheet 6)")
 				(field
@@ -38191,7 +38191,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -38243,7 +38243,7 @@
 				(field
 					(name "Role") "LNK_STRAP_A")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
 					(name "Notes") "Mode A link. the M4's own strap reads low = mode A")
 				(field
@@ -38266,7 +38266,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -38315,7 +38315,7 @@
 				(field
 					(name "Role") "LNK_STRAP_B")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "Mode B link. the M4's strap reads high = mode B")
 				(field
@@ -38338,7 +38338,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -38725,7 +38725,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -38742,7 +38742,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -38785,7 +38785,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -38802,7 +38802,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -38845,7 +38845,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Notes") "REFIN/REFOUT bypass (TI typical application)")
 				(field
@@ -38864,7 +38864,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Notes")
@@ -38911,7 +38911,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -38928,7 +38928,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -38971,7 +38971,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -38988,7 +38988,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -39295,7 +39295,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -39312,7 +39312,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -39355,7 +39355,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -39372,7 +39372,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -39655,7 +39655,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -39672,7 +39672,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -39715,7 +39715,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -39732,7 +39732,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -39835,7 +39835,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -39852,7 +39852,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -39895,7 +39895,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -39912,7 +39912,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -40239,7 +40239,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "DIR low by default")
 				(field
@@ -40258,7 +40258,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -40305,7 +40305,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -40322,7 +40322,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -40367,7 +40367,7 @@
 				(field
 					(name "Role") "R_DRIVE_EN_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "DRIVE_EN off by default")
 				(field
@@ -40390,7 +40390,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -40437,7 +40437,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Defined while sheet 17 (3V3_PERIPH) is off")
 				(field
@@ -40456,7 +40456,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -40503,7 +40503,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Defined while sheet 17 (3V3_PERIPH) is off")
 				(field
@@ -40522,7 +40522,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -41073,7 +41073,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (12, lead): /2 (scale TO MATCH the power board); a 4.8 V fault reads <= 2.4 V")
 				(field
@@ -41092,7 +41092,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -41139,7 +41139,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -41156,7 +41156,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -41199,7 +41199,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (12, lead): /2 (scale TO MATCH the power board); a 4.8 V fault reads <= 2.4 V")
 				(field
@@ -41218,7 +41218,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -41265,7 +41265,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -41282,7 +41282,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -42495,7 +42495,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "VREF clamps off while 3V3_PERIPH is off (the DAC is off too)")
 				(field
@@ -42514,7 +42514,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -43198,7 +43198,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -43215,7 +43215,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -43258,7 +43258,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -43275,7 +43275,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -43318,7 +43318,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -43335,7 +43335,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -43444,7 +43444,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -43461,7 +43461,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -43504,7 +43504,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -43521,7 +43521,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -43564,7 +43564,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -43581,7 +43581,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -43624,7 +43624,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -43641,7 +43641,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -43684,7 +43684,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -43701,7 +43701,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -43744,7 +43744,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -43761,7 +43761,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -43804,7 +43804,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -43821,7 +43821,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -43864,7 +43864,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -43881,7 +43881,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -43924,7 +43924,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -43941,7 +43941,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -43984,7 +43984,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -44001,7 +44001,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -44044,7 +44044,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -44061,7 +44061,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -44170,7 +44170,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -44187,7 +44187,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -44230,7 +44230,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -44247,7 +44247,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -44290,7 +44290,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -44307,7 +44307,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -44350,7 +44350,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -44367,7 +44367,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -44410,7 +44410,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -44427,7 +44427,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -44470,7 +44470,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -44487,7 +44487,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -44530,7 +44530,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -44547,7 +44547,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -44590,7 +44590,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -44607,7 +44607,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -44650,7 +44650,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -44667,7 +44667,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -44710,7 +44710,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -44727,7 +44727,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -45126,7 +45126,7 @@
 				(field
 					(name "Role") "R_REF_BOT")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -45147,7 +45147,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -45192,7 +45192,7 @@
 				(field
 					(name "Role") "R_ESOK")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (9): ESTOP_SENSE can sit at the 5.1 V zener in a cable fault; U_ESOK (AUP, inputs 4.6 V abs max) sees it through 100k with D_ESOK to always-on 3V3 (<= 3.9 V, ~15 uA in that fault)")
 				(field
@@ -45215,7 +45215,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -45264,7 +45264,7 @@
 				(field
 					(name "Role") "R_HOLD_CH")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (9): fast charge (tau 0.33 ms): no added delay up")
 				(field
@@ -45287,7 +45287,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -45336,7 +45336,7 @@
 				(field
 					(name "Role") "R_HOLD_T")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (9): discharge, tau 1 s")
 				(field
@@ -45359,7 +45359,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -45408,7 +45408,7 @@
 				(field
 					(name "Role") "R_HELD_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Defined while 3V3_PERIPH is off (Q_DIS_HOLD gate)")
 				(field
@@ -45431,7 +45431,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -45480,7 +45480,7 @@
 				(field
 					(name "Role") "R_LB_TOP")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -45501,7 +45501,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -45684,7 +45684,7 @@
 				(field
 					(name "Role") "R_MB5_TOP")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -45705,7 +45705,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -45814,7 +45814,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Defined while 3V3_PERIPH is off")
 				(field
@@ -45833,7 +45833,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -45880,7 +45880,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -45897,7 +45897,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -45942,7 +45942,7 @@
 				(field
 					(name "Role") "R_DSE_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (9): DRV_SLEEP_EN path pull-down")
 				(field
@@ -45965,7 +45965,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -46080,7 +46080,7 @@
 				(field
 					(name "Role") "R_POR_PU")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft9: open-drain pull-up for U_POR (was R_POR, the Draft8 RC's resistor)")
 				(field
@@ -46103,7 +46103,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -46152,7 +46152,7 @@
 				(field
 					(name "Role") "R_SHORTOK_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Draft8 (lead change): SHORT_OK low while 3V3_PERIPH is off, for U_BRK_OK on always-on 3V3")
 				(field
@@ -46175,7 +46175,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -47995,7 +47995,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -48012,7 +48012,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -48055,7 +48055,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -48072,7 +48072,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -48115,7 +48115,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -48132,7 +48132,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -48175,7 +48175,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -48192,7 +48192,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -48235,7 +48235,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -48252,7 +48252,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -48295,7 +48295,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -48312,7 +48312,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -48355,7 +48355,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -48372,7 +48372,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -48415,7 +48415,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -48432,7 +48432,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -48475,7 +48475,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -48492,7 +48492,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -48535,7 +48535,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -48552,7 +48552,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -48595,7 +48595,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -48612,7 +48612,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -48655,7 +48655,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -48672,7 +48672,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -48715,7 +48715,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -48732,7 +48732,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -48775,7 +48775,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -48792,7 +48792,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -48835,7 +48835,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -48852,7 +48852,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -49246,7 +49246,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): pulled up from 3V3_PERIPH: nothing parked")
 				(field
@@ -49265,7 +49265,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -49312,7 +49312,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -49329,7 +49329,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -49374,7 +49374,7 @@
 				(field
 					(name "Role") "R_ONB_SNS")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (Firmware): GPIO14's sense, 47k + 1 nF, link side")
 				(field
@@ -49397,7 +49397,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25819 (UNI-ROYAL 0603WAF4702T5E, 1 %; LCSC 2073700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -49446,7 +49446,7 @@
 				(field
 					(name "Role") "R_PWML_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (3, 8): bridge side of the links: PWM low = brake/stop")
 				(field
@@ -49469,7 +49469,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -49518,7 +49518,7 @@
 				(field
 					(name "Role") "R_PWMR_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -49539,7 +49539,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -49582,7 +49582,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): series R on every output")
 				(field
@@ -49601,7 +49601,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -49648,7 +49648,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): series R on every output")
 				(field
@@ -49667,7 +49667,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -49714,7 +49714,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): series R on every output")
 				(field
@@ -49733,7 +49733,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -49780,7 +49780,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): series R on every output")
 				(field
@@ -49799,7 +49799,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -49846,7 +49846,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): series R on every output")
 				(field
@@ -49865,7 +49865,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -49914,7 +49914,7 @@
 				(field
 					(name "Role") "R_PF_DSE_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): DRV_SLEEP_EN path pull-down (the power board adds 10k)")
 				(field
@@ -49937,7 +49937,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -49984,7 +49984,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): open-drain flag pull-up, awake only")
 				(field
@@ -50003,7 +50003,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -50050,7 +50050,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): open-drain flag pull-up, awake only")
 				(field
@@ -50069,7 +50069,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -50116,7 +50116,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): open-drain flag pull-up, awake only")
 				(field
@@ -50135,7 +50135,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -50182,7 +50182,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): open-drain flag pull-up, awake only")
 				(field
@@ -50201,7 +50201,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -50248,7 +50248,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): series R on every output")
 				(field
@@ -50267,7 +50267,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -50314,7 +50314,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): series R on every output")
 				(field
@@ -50333,7 +50333,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -50380,7 +50380,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): series R on every output")
 				(field
@@ -50399,7 +50399,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -50446,7 +50446,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): series R on every output")
 				(field
@@ -50465,7 +50465,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -50512,7 +50512,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): series R on every output")
 				(field
@@ -50531,7 +50531,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -50580,7 +50580,7 @@
 				(field
 					(name "Role") "R_PR_DSE_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): DRV_SLEEP_EN path pull-down (the power board adds 10k)")
 				(field
@@ -50603,7 +50603,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -50650,7 +50650,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): open-drain flag pull-up, awake only")
 				(field
@@ -50669,7 +50669,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -50716,7 +50716,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): open-drain flag pull-up, awake only")
 				(field
@@ -50735,7 +50735,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -50782,7 +50782,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): open-drain flag pull-up, awake only")
 				(field
@@ -50801,7 +50801,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -50848,7 +50848,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (8): open-drain flag pull-up, awake only")
 				(field
@@ -50867,7 +50867,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -50916,7 +50916,7 @@
 				(field
 					(name "Role") "R_ONB_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Notes") "Draft9 (Firmware): with PERIPH off the jumper bits' 10k pull-ups are unpowered: these hold P04/P05 low (not floating). They still can't show PERIPH is up: use PERIPH_OK (U504 P5)")
 				(field
@@ -50939,7 +50939,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -50988,7 +50988,7 @@
 				(field
 					(name "Role") "R_MDD_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -51009,7 +51009,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
@@ -51622,7 +51622,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -51639,7 +51639,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -51682,7 +51682,7 @@
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
@@ -51699,7 +51699,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)")
 			)
 			(property
 				(name "Sheetname")
@@ -52117,7 +52117,7 @@
 				(field
 					(name "Role") "R_GPIO2_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7 (14): GPIO2 strap: must be low or floating at boot for download mode. Pull-down only")
 				(field
@@ -52140,7 +52140,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -52187,7 +52187,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Draft7: GPIO23 defined through reset. GPIO15 and GPIO5: internal pulls only")
 				(field
@@ -52206,7 +52206,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -52255,7 +52255,7 @@
 				(field
 					(name "Role") "R_BL_PD")
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Notes") "Backlight off by default")
 				(field
@@ -52278,7 +52278,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Notes")
@@ -52325,7 +52325,7 @@
 			(footprint "Resistor_SMD:R_0603_1608Metric")
 			(fields
 				(field
-					(name "LCSC") "unknown")
+					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -52342,7 +52342,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "unknown")
+				(value "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 			)
 			(property
 				(name "Sheetname")
