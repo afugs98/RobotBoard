@@ -278,4 +278,11 @@ Resets, NRST, supply mode, errata and the discovery and Nucleo pins are now chec
 
 ## What's checked
 
-*(Filled in after the checker passes it.)*
+ElectricalTeam's independent checker (Opus, high effort) reviewed this page in three rounds on 2026-12-23. The review is in `Team/Reviews/2026-12-23-ControllerArchitecture-ReportCheck.md`.
+- **Round 1:** another round (3 blockers: a fast reset might not trip the chain; "met in hardware" was overclaimed; Firmware's acceptance of a screwed module was stated before they gave it). All three were fixed, and Firmware then answered.
+- **Round 2:** another round (1 blocker: the module was powered from the contactor's switched 24 V, which would deadlock mode B). Fixed.
+- **Round 3:** pass after fixes. The fixes were applied in 328a116.
+
+ST facts were checked against ST's own documents (RM0399, ES0445, UM2840, UM2488, UM1724). Firmware's agreements are quoted from their messages. Three board items are awaiting their answer (appendix J).
+
+**Not checked:** anything at the bench, the live stock, and prices beyond JLCPCB's published fees.
