@@ -587,10 +587,10 @@ Reference designators are numbered by sheet: R4xx is on sheet 4, and so on. The 
 | 6 | Short comparator | 4, 5 | <ul><li>**The part:** a TLV7021 reading SO halved (4.7k/4.7k, 100 pF).</li><li>**Threshold:** SC_TH 1.03 V (sheet 2), which is SO = 2.05 V, about 100 A (TO SET).</li><li>**Output:** both wheels wire-ORed on SHORT_LOC (10k pull-up), then an SN74LVC1G07 to SHORT_N (D4).</li></ul> |
 | 7 | Bus-current sense | 1 | <ul><li>**The shunt:** 3 × 1 mΩ in parallel **in BUS−** (0.333 mΩ), with Kelvin taps averaged through six 10 Ω resistors, each behind its own net tie at its pad (D4).</li><li>**The amplifier:** INA240A1 (20 V/V), reference VS/2. Its output goes through 10.0 kΩ 0.1 % to REGEN_I.</li><li>**REF_SENSE:** a matched 0.1 % divider, then 5.00 kΩ 0.1 %: a 10.00 kΩ source like REGEN_I's.</li><li>**The flag:** a TLV7021 with a 10 µs input RC, at about 146 A of regen (TO SET), then an SN74LVC1G07 to REGEN_N (D4).</li></ul> |
 | 8 | Local logic rail | 2 | <ul><li>**The part:** a TPS7A4001 (100 V input), giving 3.28 V.</li><li>**The path:** bus → 100 Ω → 4.7 µF → LDO → 2 × 10 µF.</li><li>**What it feeds:** only this board.</li></ul> |
-| 9 | Temperature | 2 | <ul><li>**The NTC:** 10 kΩ to GND, with 10 kΩ from the rail and 100 nF.</li><li>**Output:** 10 kΩ to TEMP.</li></ul> |
+| 9 | Temperature | 2 | <ul><li>**The NTC:** NTCG163JF103FT1S, 10 kΩ to GND, on the drain copper of the hottest high-side pair (TH201), with **1.2 kΩ** from the rail (Draft6 re-bias) and 100 nF.</li><li>**Output:** 10 kΩ to TEMP.</li></ul> |
 | 10 | Motor terminals | 4, 5 | <ul><li>**Per wheel:** M+ (SH1) and M− (SH2), M5 bolt-through plated holes (Draft5), with red and black colored marks.</li></ul> |
-| 11 | Drive port | 3 | <ul><li>**The part:** Micro-Fit 3.0, 2×12.</li><li>**The pinout:** the Draft 7 table, with pin 24 = REF_SENSE; `check_netlist.py` reads it from the spec file.</li><li>**Special pins:** pin 22 NC, pin 23 tied to GND.</li></ul> |
-| 12 | Mechanical | 6 | <ul><li>**Holes:** 4 + 2 M3.</li><li>**Test points:** 15 (REF_MID added).</li><li>**On the sheet:** the ground-star note.</li></ul> |
+| 11 | Drive port | 3 | <ul><li>**The part:** Micro-Fit 3.0, 2×12.</li><li>**The pinout:** the Draft 7 table, with pin 24 = REF_SENSE; `check_netlist.py` reads it from the spec file.</li><li>**Special pins:** pin 22 = AT_LIMIT_N (Draft6; our copy, `DrivePortTable.md`), pin 23 tied to GND.</li></ul> |
+| 12 | Mechanical | 6 | <ul><li>**Holes:** 8 M3: 4 corners and 4 heatsink clamps (Layout2).</li><li>**Test points:** 15 (REF_MID added).</li><li>**On the sheet:** the ground-star note.</li></ul> |
 
 ## Assumptions (marked "ASSUMED A<n>" on the sheets)
 
@@ -598,7 +598,7 @@ Reference designators are numbered by sheet: R4xx is on sheet 4, and so on. The 
 |---|---|---|
 | **A1** (N1) | Split: main board plus two identical power boards, on locking cables | **One board:**<ul><li>these sheets drop into the main board;</li><li>the port, its series resistors, pull-downs and REF_SENSE go;</li><li>the loose-BUS− cable problem (B2) goes away;</li><li>both bus shunts and the INA240 stay.</li></ul> |
 | **A2** (H2, now **H2b**, lead) | **2 × NTMFS5C628NL per high side on a dual land (CSD18540Q5B fallback)**, IPT007N06N low side. Pending the Owner | **All IPT007N06N:**<ul><li>about 3–4 W more per wheel;</li><li>charge-pump margin about ×1.2 at the 38 kHz chop rate;</li><li>the HS VDS-OCP trip moves to about 800–1,500 A;</li><li>same footprints.</li></ul>**TO-220:** a different board. |
-| **A3** (H1) | Bought finned heatsink, about 100×100×25 mm | The outline and hole pattern follow the heatsink. It also sets the hot-day temperature for the shunt and capacitor derating. |
+| **A3** (H1) | Bought finned heatsink, 2.0 °C/W, with a **100 × 74 mm** contact area under the board (Layout2: HeatPath's 100×100×25 mm must be 100 × 74 or relieved under the terminal strip) | The outline and hole pattern follow the heatsink. It also sets the hot-day temperature for the shunt and capacitor derating. |
 | **A5** (N2) — **DECIDED (Owner, 2026-12-23)** | **30–35 A continuous (35 A design point at 95 % duty, 40 °C air), 60 A peaks for up to ~2 s per wheel** | <ul><li>**Higher limit:** VREF now reaches ~2.15 V (main board gain 0.625), so the hardware allows a chop level of ~78 A worst-case, ~121 A best-case; above the 60 A cap, re-set the short trip (R207/R208) and the regen flag (R105/R106) first.</li><li>**Higher continuous current:** the bulk ripple margin is ×1.44 at 35 A (8 ZS give 25.2 A); 60 A peaks run 19 % over for 2 s (calcs §7). Above 35 A continuous it needs more hybrids, and the FETs (Thermal section) are already at their limit.</li></ul> |
 
 ## Builder changes from the spec (BUILDER CHANGE)
@@ -755,11 +755,11 @@ REF_SENSE cancels the ground shift between the boards at DC and low frequency. T
 7. **The VM ramp** is under 2 V/µs on a hard step even at −50 % DC bias (calcs §7). TDK's DC-bias curve for C3225X7S2A475K wasn't fetched. Scope VM at bench step 5.
    - **The cost (checker N1):** VM now tracks the bus with τ ≈ 31 µs, so SHx ≤ VM + 1.2 V (p5) needs the bus to rise slower than about 38 V/ms while a high side is on. Losing the battery during 140 A of regen into 3.52 mF is about 40 V/ms. That's rare (the contactor's regen diode and brake-on-trip stop it). Scope VM against VBUS during the regen test; if it fails, 1.5 Ω fails the ramp limit at −50 % bias, so the trade-off is real either way.
 8. **Estimates:**
-   - the CSD hot RDS(on) factor (×1.5);
+   - the high side's hot RDS(on) factor (NTMFS5C628NL ×1.61 at 125 °C, read from its curve, calcs §1; the CSD18540Q5B fallback ×1.5);
    - the dead-time model;
    - **IDRIVE has no min or max** in the datasheet (p7–8), so all gate-timing margin rests on typical 150/300 mA;
    - the IPT's 0.66 mΩ is typical (Infineon p4).
-9. **The addendum comparison (corrected, S6).**
+9. **The addendum comparison (corrected, S6; Draft5 figures with the single CSD18540Q5B, kept for the record).** With the paired NTMFS5C628NL (Draft6), calcs §1 gives 6.1–6.6 W per wheel and 13.6–15.1 W per board at 35 A.
    - **What the addendum says:** its 7.3–7.6 W per wheel already includes 0.4 W for a 0.5 mΩ shunt (datasheet-check note §6). Appendix D's "the 1 mΩ shunt adds about 0.4 W" is the increment. So the addendum's figure at 1 mΩ is **7.7–8.0 W**.
    - **Ours:** 7.4–7.7 W, about 0.3 W lower.
    - **The gap:** the CSD's real switching charge, Qgs − Qg(th) = 2.5 nC (SLPS488B p3), against the note's assumed 5 nC. Re-running with 5 nC gives 7.7–8.0 W, matching (calcs §1).
@@ -843,36 +843,42 @@ The short-time overload test is 5 × rated power for 5 s (p1).
 
 ## BOM per board
 
-Stock is quoted from `Exports/PowerBoardV1-Draft4-2026-12-23-bom-lcsc-stock.tsv` (Draft5's TSV, same day: nothing out of stock; tightest is the 4.7 µF 1210, 998 for 190) (read 2026-12-23 from LCSC's product API). Five robots take 10 boards.
+Stock is quoted from `Exports/PowerBoardV1-Draft8-2026-12-23-bom-lcsc-stock.tsv` (read 2026-12-23 from LCSC's product API by `Scripts/bom_stock.py`): nothing fitted is out of stock. The tightest are J301's Micro-Fit (261 for 10 boards) and the 4.7 µF 1210 (998 for 190). Five robots take 10 boards. Quantities are per board.
 
 | Part | LCSC | Stock | Qty | Note |
 |---|---|---|---|---|
-| DRV8701ERGER | C90964 | 8,985 | 2 | Alternative: DRV8701PRGER C114178 (7,842) |
-| CSD18540Q5B (high side, A2) | C86513 | 445 | 4 | — |
-| IPT007N06N (low side, A2) | C122552 | 2,016 | 4 | — |
+| DRV8701ERGER | C90964 | 8,945 | 2 | Alternative: DRV8701PRGER C114178 (7,842) |
+| **NTMFS5C628NL (high side, ASSUMED H2b)** | C145537 | 5,836 | 8 | 2 per high side on the dual land (Q401/Q405, Q403/Q406, Q501/Q505, Q503/Q506), each with its own 2.2 Ω gate resistor. Fallback on the same land: 1 × CSD18540Q5B per high side (C86513; not in the TSV, stock not re-read this round) |
+| IPT007N06N (low side, ASSUMED A2) | C122552 | 2,016 | 4 | Q402, Q404, Q502, Q504; each with a DNP gate–source C |
 | CSS2H-2512R-1L00F, 1 mΩ 5 W | C4175647 | 2,007 | 5 | 2 wheel shunts plus 3 bus shunts |
-| INA240A1PWR | C93965 | 1,468 | 1 | — |
-| TLV7021DBVR | C2860939 | 16,914 | 3 | — |
-| TPS7A4001DGNR | C55006 | 3,857 | 1 | — |
-| SN74LVC1G07DBVR | C7829 | 38,360 | 3 | NFAULT_N, SHORT_N, REGEN_N (D4: 2 more) |
+| INA240A1PWR | C93965 | 1,382 | 1 | — |
+| TLV7021DBVR | C2860939 | 16,904 | 4 | U102 (regen), U204 (bus overcurrent), U402/U502 (short comparators) |
+| TPS7A4001DGNR | C55006 | 3,852 | 1 | — |
+| SN74LVC1G07DBVR | C7829 | 38,250 | 3 | NFAULT_N, SHORT_N, REGEN_N |
+| SN74LVC1G123DCUR | C352969 | 2,749 | 1 | U205, the AT_LIMIT_N monostable (Draft6) |
+| SN74LVC1G06DBVR | C840103 | 4,545 | 1 | U206, drives AT_LIMIT_N (Draft6) |
 | **SMDJ30A (JKSEMI)** | C5267378 | 5,050 | 1 | Second source: Jingdao C438162 (2,885). MDD C2994123: **0** |
 | **EEHZS1H221V, 220 µF 50 V hybrid, vibration-proof** (LEAD CHANGE) | C454279 | 1,250 | 16 | 160 for 10 boards. Noted alternative: EEH-ZU1H221P C6843593 (185; standard). ZU …221V: **0** (C7182696) |
 | 4.7 µF 100 V X7S 1210 | C694475 | 998 | 19 | 190 for 10 boards. Alternative: C329955 (403) |
-| 100 nF 100 V 0603 | C15725 | 345,150 | 20 | Plus C110 DNP |
-| 1 µF 50 V 0603 | C15849 | 340,150 | 8 | — |
-| 10 µF 25 V 0805 | C15850 | 1,811,040 | 2 | — |
-| 10 nF / 1 nF / 100 pF 0603 | C1589 / C1588 / C14858 | 704,950 / 57,150 / 1,806,000 | 2 / 2 / 2 | — |
-| NTCG163JF103FT1S | C406719 | 40,890 | 1 | — |
+| 100 nF 100 V 0603 | C15725 | 343,750 | 24 | Plus C110 DNP |
+| 1 µF 50 V 0603 | C15849 | 318,000 | 8 | — |
+| 10 µF 25 V 0805 | C15850 | 1,799,820 | 2 | — |
+| 470 nF 25 V 0603 | C1623 | 97,350 | 1 | C212, the monostable's Cext |
+| 10 nF / 1 nF / 100 pF C0G 0603 | C1589 / C1588 / C14858 | 703,900 / 48,800 / 1,790,000 | 2 / 2 / 2 | Plus C215 (1 nF) DNP |
+| NTCG163JF103FT1S | C406719 | 40,885 | 1 | — |
 | Micro-Fit 3.0 2×12, 43045-2412 | C503479 | 261 | 1 | Right-angle 43045-2400: C277384 |
-| **10k 0.1 % 25 ppm thin film** (REF_SENSE divider, R104) | C95204 | 368,120 | 3 | — |
-| **5k 0.1 % 50 ppm thin film** (R116, D4) | C862232 | 159,000 | 1 | Yageo RT0603BRE075KL |
-| **2.2 Ω 1206** (VM) | C17947 | 1,600 | 2 | — |
-| **10 Ω 0603 1 %** (Kelvin averaging) | C22859 | 174,120 | 6 | — |
-| Other 0603 resistors (0 Ω, 100 Ω, 1k, 4.7k, 10k, 22k, 39k, 68k, 100k, 180k) | C21189, C22775, C21190, C23162, C25804, C31850, C23153, C23231, C25803, C22827 | all ≥ 23,400 | 45 | — |
+| **10k 0.1 % 25 ppm thin film** (REF_SENSE divider and R104) | C95204 | 336,040 | 3 | — |
+| **5k 0.1 % 50 ppm thin film** (R116, D4) | C862232 | 158,980 | 1 | Yageo RT0603BRE075KL |
+| **2.2 Ω 1206** (VM) | C137327 | 53,520 | 2 | Yageo RC1206FR-072R2L (Draft6; C17947 was out of stock) |
+| **2.2 Ω 0603** (one per high-side die, Draft6) | C112307 | 468,400 | 8 | — |
+| **10 Ω 0603 1 %** (Kelvin averaging) | C22859 | 166,500 | 6 | — |
+| Other 0603 resistors (0 Ω, 100 Ω, 1k, 1.2k, 4.7k, 10k, 22k, 39k, 68k, 100k, 180k) | C21189, C22775, C21190, C22765, C23162, C25804, C31850, C23153, C23231, C25803, C22827 | all ≥ 23,100 | 44 | — |
 | **Bolt-through terminals (Draft5, LEAD CHANGE):** plated holes, M6 ×1 (6.4 mm, routed) and M5 ×5 (5.3 mm) | n/a (PCB feature) | — | 6 | Bought separately, not at LCSC: M6 ×1 and M5 ×5 bolts, ring lugs, Nord-Lock or serrated washers and nuts |
 | M3 holes | n/a | — | 8 | 4 corners, 4 heatsink clamps (ASSUMED H1) |
 | Net ties | copper | — | 10 | NT101–NT106 (D4), NT401/402, NT501/502 |
-| **DNP** | — | — | 0 | 4 × gate–source C, 1 × lower clamp, C110 (D4) |
+| Test points | copper | — | 15 | TP601–TP615 |
+| **Gap pad (off-board, Layout3)** | not LCSC | — | 1 | 0.5 mm, ≥ 5 W/m·K, insulating, 100 × 74 mm. **Part number still to pick, before ordering** |
+| **DNP** | — | — | 0 | 15 parts: 4 × gate–source C, 4 × snubber R and 4 × C (bench), 1 × lower clamp (D102), C110 (D4), C215 (Draft8) |
 
 **Out of stock today, none of them fitted:**
 - MDD SMDJ30A (C2994123);
@@ -890,7 +896,7 @@ Stock is quoted from `Exports/PowerBoardV1-Draft4-2026-12-23-bom-lcsc-stock.tsv`
    - Half-bridge ceramics right at the high-side drain and the low-side source.
    - Hybrids as close to the bridges as they fit (TIDA-00620 p9, p14).
 4. **Gate loops:**
-   - GHx with SHx as a pair through the 0 Ω.
+   - GHx with SHx as a pair through each die's 2.2 Ω gate resistor (Draft6; Draft5 had a 0 Ω).
    - GLx with LSS as a pair.
    - A short low-side source loop: SHx may swing to only −2 V for 10 µs (p5).
 5. **Wheel Kelvin sensing:** SP and SN leave each shunt's pads through the net ties, then the 0 Ω (R416/R417, R516/R517). Run them as a pair to the driver, with the 1 nF at the driver pins.
@@ -973,7 +979,7 @@ Stock is quoted from `Exports/PowerBoardV1-Draft4-2026-12-23-bom-lcsc-stock.tsv`
   - **Draft6, B:** the port is checked against `DrivePortTable.md`; pin 22 differs from the main spec (printed as a NOTE).
   - **The port:** the 24-pin table, read from the spec file (pin 24 REF_SENSE).
   - **Inputs and drivers:** each input has a series R and a pull-down; the DRV8701 pins have their pull-downs.
-  - **Open-drain outputs:** they touch only open-drain pins of parts with a specified Ioff (the SN74LVC1G07; D4).
+  - **Open-drain outputs:** they touch only open-drain pins of parts with a specified Ioff (the SN74LVC1G07, D4; the SN74LVC1G06, Draft6).
   - **Analog outputs:** ≥ 4.7k in series and a 9–20k source.
   - **Bus-shunt taps:** averaged, each 10 Ω reaching its rail through its own net tie (D4).
   - **REF_SENSE:** from an equal divider across the INA240's supply, with a source equal to REGEN_I's within 0.1 %, all 0.1 % parts (D4).
