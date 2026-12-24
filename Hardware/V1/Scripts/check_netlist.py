@@ -417,8 +417,13 @@ for role_ in ("Q_SW_K", "Q_DIS_OFF", "Q_TRIP_OFF", "Q_PRE_K"):
           "%s must be a 2N7002 (VGS +-20 V; its gate sees up to ~17 V)" % role_)
 for pn_ in ("14", "23", "24", "25", "29"):            # GPIO12, 15, 2, 0, 5: strapping pins
     check(not str(got.get((ESP, pn_))).startswith("WS"), "a wheel sensor on a strapping pin (module pin %s)" % pn_)
-for k_, m_ in ((29, "M_WS1"), (30, "M_WS2"), (32, "M_WS3"), (33, "M_WS4"), (34, "M_ATL_F"), (35, "M_ATL_R")):
+for k_, m_ in ((29, "M_WS1"), (30, "M_WS2"), (32, "M_WS3"), (33, "M_WS4"), (34, "M_ATL_F"), (35, "M_ATL_R"),
+               (37, "M_KBUF")):
     check(pin_net("J_MODULE", str(k_)) == m_, "J1501 pin %d is not %s" % (k_, m_))
+# Draft12c: the H7 break line is K_BUF through an Ioff buffer on MOD_3V3 (enabled) and 330R
+check(pin_net("U_MODBUF4", "9") == "K_BUF" and pin_net("U_MODBUF4", "10") == "GND"
+      and pin_net("U_MODBUF4", "8") == "KBUF_B" and pin_net("R_MOD_KBUF", "1") == "KBUF_B"
+      and pin_net("R_MOD_KBUF", "2") == "M_KBUF", "M_KBUF: K_BUF -> U_MODBUF4 ch3 (OE low) -> 330R -> J1501 37")
 print("structure: %d checks" % nstruct)
 
 # ---------------------------------------------------------------- Draft11: every pad on a net; pin-map audit

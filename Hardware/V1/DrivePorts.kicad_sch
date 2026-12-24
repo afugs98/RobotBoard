@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft12b")
+		(rev "Draft12c")
 		(company "ElectricalTeam")
 		(comment 1 "18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -11547,7 +11547,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft7 (8): REAR power board. Molex numbering: row 1 = pins 1-12, row 2 = 13-24, as the power board (43045-2412 there). Pinout = the spec's drive-port table"
+		(property "Notes" "Draft7 (8): REAR power board. Molex numbering: row 1 = pins 1-12, row 2 = 13-24, as the power board (43045-2412 there). Pinout = the spec's drive-port table. HARNESS (Draft12c): L means the robot's left on both power boards. The rear board is mounted turned 180 deg, so its L terminals sit on the robot's right; the harness crosses: rear L to the robot's left rear motor. Motor leads aren't reversed on either side; forward DIR is a per-side firmware setting fixed at the first wheels-off test"
 			(at 161.29 302.2 0)
 			(hide yes)
 			(effects

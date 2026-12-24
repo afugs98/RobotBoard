@@ -1262,10 +1262,10 @@ part(s, "U", "74xx:74LVC125", "SN74LVC125APWR", TSSOP14,
 C(s, "100nF", "MOD_3V3", "GND")
 part(s, "U", "74xx:74LVC125", "SN74LVC125APWR", TSSOP14,
      {"1": "GND", "2": "PF_ATL", "3": "ATLF_B", "4": "GND", "5": "PR_ATL", "6": "ATLR_B",
-      "10": "MOD_3V3", "9": "GND", "8": "NC", "13": "MOD_3V3", "12": "GND", "11": "NC", "7": "GND", "14": "MOD_3V3"},
+      "10": "GND", "9": "K_BUF", "8": "KBUF_B", "13": "MOD_3V3", "12": "GND", "11": "NC", "7": "GND", "14": "MOD_3V3"},
      lcsc="C7813 (LCSC 36100 in stock, 2026-12-23)", role="U_MODBUF4",
-     note="Draft11: AT_LIMIT_N front/rear into the module, Ioff, MOD_3V3. Channels 3-4 spare: OE high (off), "
-          "inputs low, outputs open")
+     note="Draft11: AT_LIMIT_N front/rear into the module, Ioff, MOD_3V3. Draft12c: channel 3 = K_BUF (chain closed) "
+          "to J1501 pin 37, for the H7's TIM1/TIM8 hardware breaks. Channel 4 spare: OE high (off), input low, output open")
 C(s, "100nF", "MOD_3V3", "GND")
 for b_, m_ in (("WS1_B", "M_WS1"), ("WS2_B", "M_WS2"), ("WS3_B", "M_WS3"), ("WS4_B", "M_WS4"),
                ("ATLF_B", "M_ATL_F"), ("ATLR_B", "M_ATL_R")):
@@ -1690,19 +1690,36 @@ for n in (1, 2, 3, 4):
     # turns off and SENS_VIN falls faster than the 4.7 uF output: a Schottky dumps it into SENS_VIN
     D(s, "BAT41ZFILM (100V Schottky)", w + "_LDO", "SENS_VIN", role="D_%s_RV" % w,
       lcsc="C222251 (ST BAT41ZFILM: 100 V, IR 0.1 uA at 50 V 25 C, VF ~0.30 V at 0.1 mA: ST-BAT41.pdf p2-p3; 4,327 in stock)",
-      note="Draft12: holds OUT <= IN + ~0.3 V at power-down. Reverse-biased ~18-24 V when on: <= ~1 uA hot (ST p3)")
+      note="Draft12: holds OUT <= IN + ~0.3 V at power-down. Reverse-biased ~18-24 V when on: 0.1 uA at 25 C, "
+           "20 uA max at 100 C (ST-BAT41.pdf Table 3, VR 50 V; Draft12c), vs ~59 uA of feedback-divider load")
     # Draft12 (checker S2, lead): a PTC per channel between the LDO and the port
-    part(s, "F", "Device:Polyfuse", "PTC 30mA hold 36V (hold TO VERIFY)", F0603, {"1": w + "_LDO", "2": w + "_PWR"},
+    part(s, "F", "Device:Polyfuse", "PTC 30mA hold 36V", F0603, {"1": w + "_LDO", "2": w + "_PWR"},
          role="F_%s" % w,
          lcsc="C3762327 (Littelfuse 0603L003/36YR: Ihold 30 mA, Itrip 90 mA at 20 C, 36 V, 1.0 s max at 0.20 A; "
               "Ihold 23.4 mA at 50 C, 14.8 mA at 85 C: Littelfuse-0603L-viaLCSC.pdf p1-p2; 3,508 in stock)",
-         note="Draft12: carries <= 20 mA (ZF GS100502, the likely sensor; TO VERIFY against the final pick) and trips "
+         note="Draft12c: carries <= ~7 mA (ZF GS100502: 3 mA typ, 6 mA max supply, ZF-GS1005-GS1007-viaFarnell.pdf "
+              "p1, + 1.1 mA pull-up sink) or ~12 mA with the 2.2k fitted: under the 14.8 mA hold at 85 C. Trips "
               "into a cable short when the LDO limits at >= 90 mA. Placed on the LDO's OUT copper so the LDO's own heat "
               "trips it below 90 mA (bench-verify). Tripped it sees <= 11 V")
     R(s, "2.2k", w + "_SIG", w + "_PWR", dnp=True, role="R_%s_PU2" % w,
       note="Draft12 (lead): bench option in parallel with R_%s_PU, for a sensor that wants ~1.8-2.2k (ZF GS100502). "
-           "24 V on SIG with it fitted: (24 - 11) / 1.8k = 7.2 mA back into %s_PWR (11 V setting)" % (w, w))
+           "Fit only if the bench needs it, and then fit DZ_%s_PWR too: 24 V on SIG with it fitted pushes "
+           "(24 - 11) / 1.8k = 7.2 mA back into %s_PWR, more than the ZF's 6 mA can absorb" % (w, w, w))
 
+# Draft12c (checker nit, lead): a DNP 15 V clamp per port, fitted with the 2.2k bench pull-up
+for n in (1, 2, 3, 4):
+    w = "WS%d" % n
+    DZ("p20", "BZT52C15", "GND", w + "_PWR", dnp=True, role="DZ_%s_PWR" % w,
+       lcsc="C177014 (Diodes BZT52C15-7-F, as D101)",
+       note="Draft12c: fit with R_%s_PU2 (2.2k), on the 11 V setting only. Holds %s_PWR at ~15 V if 24 V reaches "
+            "SIG: LDO FB then sees 15 x 20k / 188k = 1.6 V (< 2 V abs max); ~60 mW. On the 5 V setting it would not "
+            "protect FB (15 x 20k / 88k = 3.4 V): don't fit the 2.2k there" % (w, w))
+# Draft12c (lead): the chain-closed signal into the module for the H7's TIM1/TIM8 hardware breaks
+R("p15", "330R", "KBUF_B", "M_KBUF", role="R_MOD_KBUF",
+  note="Draft12c: series R on the module line, like every other (K_BUF via U_MODBUF4 channel 3 to J1501 pin 37)")
+for _p in PARTS:
+    if _p["role"] == "J_MODULE":
+        _p["pins"]["37"] = "M_KBUF"
 # Draft12b (lead, S4): the second half of 1.65M, added here so every earlier designator keeps its part
 R("p7", "150k 0.1%", "PW_TAP_M", "GND", role="R_PW_TAP_B2",
   lcsc="C326734 (YAGEO RT0603BRD07150KL, 25 ppm; 134,540 in stock, 2026-12-23)",
@@ -1886,6 +1903,11 @@ for _p in PARTS:
     if str(_p["lcsc"]).startswith("unknown") and (_p["value"], _p["fp"]) in _SAME:
         _p["lcsc"] = _SAME[(_p["value"], _p["fp"])]
 for _p in PARTS:
+    if _p["role"] == "J_PORT_R":
+        _p["note"] += (". HARNESS (Draft12c): L means the robot's left on both power boards. The rear board is mounted "
+                       "turned 180 deg, so its L terminals sit on the robot's right; the harness crosses: rear L to the "
+                       "robot's left rear motor. Motor leads aren't reversed on either side; forward DIR is a per-side "
+                       "firmware setting fixed at the first wheels-off test")
     if _p["role"] in ("J_PORT_F", "J_PORT_R"):
         _p["lcsc"] = "C277384 (Molex 430452400, LCSC 686 in stock, 2026-12-23; Wave Soldering at JLCPCB)"
 
@@ -1997,7 +2019,8 @@ NOTES = {
             "H7 NRST: open-drain only (Q_NRST from U_EXP3 P1), never driven high. BOOT0 from U_EXP3 P2.",
             "GPIO14 IS SHARED: wheel sensor 4 in mode A (Draft11, LNK_E14_A), SPI CS in mode B (the H7 then counts all four).",
             "Draft11: J1501 29/30/32/33 = wheel sensors 1-4, 34/35 = AT_LIMIT_N front/rear: the module must put H7 timer",
-            "  inputs (ETR or CH1) on 29-33. 37-39 spare."],
+            "  inputs (ETR or CH1) on 29-33. Draft12c: 37 = M_KBUF (K_BUF, chain closed: low = break) for the H7's TIM1_BKIN2 (PE6)",
+            "  and TIM8_BKIN2 (PA8); the module pulls it down so an open line means break. 38-39 spare. H7 pin table: README."],
     "p16": ["ASSUMED A1: two power boards (front, rear). ISENSE, TEMP, REGEN_I and REF_SENSE are DIVIDED to <= 2.4 V (4.8 V worst case): NO clamp",
             "  diodes to 3V3, so a power board's live bus (robot pushed while parked) can't push current into this board's 3V3.",
             "ADCs on always-on 3V3. Inputs sized for ~10k series R at the power board: ISENSE/REGEN_I 100k/100k + 15 nF (~200 Hz), TEMP 1M/1M + 100 nF.",

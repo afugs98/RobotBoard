@@ -236,14 +236,14 @@ NC = {
     ("Regulator_Linear:TPS7A4101DGN", "6"): "NC: not internally connected, left open (TI-TPS7A4001.pdf p3)",
     ("Regulator_Linear:TPS7A4101DGN", "7"): "NC: not internally connected, left open (TI-TPS7A4001.pdf p3)",
     # Draft11: (role, pad) entries, for one part only
-    ("U_MODBUF4", "8"): "spare channel 3 output (OE high = off)", ("U_MODBUF4", "11"): "spare channel 4 output (OE high = off)",
+    ("U_MODBUF4", "11"): "spare channel 4 output (OE high = off)",   # Draft12c: channel 3 now carries K_BUF
     ("U_SW_SCHMITT", "4"): "2Y: spare half of the 2G17 (2A tied low; line merge, was a 74LVC1G17)",
     ("U_SW24_BUF", "4"): "2Y: spare half of the 2G17 (2A tied low; line merge)",
     ("U_BG_SCH", "4"): "2Y: spare half of the 2G17 (2A tied low; line merge)",
 }
 for _w in ("WS1", "WS2", "WS3", "WS4"):
     NC[("J_" + _w, "3")] = "wheel port spare pin: room for a second sensor (direction) later"
-for _p in ("37", "38", "39"):
+for _p in ("38", "39"):                               # Draft12c: 37 is M_KBUF
     NC[("Connector_Generic:Conn_02x20_Odd_Even", _p)] = "spare H7 module pin (module pinout ASSUMED, A4)"
 
 

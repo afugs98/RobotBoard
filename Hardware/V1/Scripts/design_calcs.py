@@ -755,11 +755,15 @@ def draft11():
               else "NOT guaranteed to trip electrically: below Itrip 90 mA")))
     print("  -> above ~90 mA the PTC ends the short. In the 51-90 mA band only the LDO's own heat can trip it: the PTC "
           "sits on the LDO's OUT copper, and at 85 C its hold is already 14.8 mA (well under 51 mA). Bench-verify; "
-          "firmware backstop: a channel that reads dead while the others count -> PERIPH off after a few seconds")
-    print("  Sensor load vs hold: ZF GS100502 20 mA max (lead's figure) <= 23.4 mA hold at 50 C: OK to 50 C ambient, "
-          "not at 85 C (14.8 mA). ATS667 12 mA max (Allegro p3), LJ12A3 < 15 mA (reseller table). TO VERIFY with the pick")
+          "firmware backstop (rule 17): dead and low for 2 s -> controlled stop (<= ~1 s) -> PERIPH off (Draft12c)")
+    zf = 6e-3 + 11.0 / 10e3                  # Draft12c: ZF supply 6 mA max (ZF-GS1005-GS1007-viaFarnell.pdf p1) + sink
+    zf22 = 6e-3 + 11.0 / 1.8e3                #   through the pull-up (10k, or 10k || 2.2k = 1.8k), 11 V setting
+    print("  Sensor load vs hold (Draft12c): ZF GS100502 3 mA typ / 6 mA max supply (its 20 mA is output sink) + pull-up "
+          "sink = %.1f mA (10k) or %.1f mA (2.2k fitted) vs hold 14.8 mA at 85 C: OK. ATS667 12 mA max (Allegro p3), "
+          "LJ12A3 < 15 mA (reseller table)" % (zf * 1e3, zf22 * 1e3))
     print("  OUT-to-IN Schottky (BAT41ZFILM, ST-BAT41.pdf p2-p3): VF ~0.30 V at 0.1 mA, 0.40 V typ at 1 mA, so OUT stays "
-          "within ~0.3 V of IN while the 4.7 uF discharges (~0.1-0.3 mA of SENS_VIN load). IR 0.1 uA at 50 V, 25 C")
+          "within ~0.3 V of IN while the 4.7 uF discharges (~0.1-0.3 mA of SENS_VIN load). IR 0.1 uA at 50 V, 25 C; "
+          "20 uA max at 100 C (ST Table 3, Draft12c)")
     for vs, label in ((5.16, "5 V setting"), (11.0, "11 V setting")):
         print("  2.2k bench pull-up fitted (10k || 2.2k = 1.80k), 24 V on SIG, %s: %.1f mA back into WSn_PWR "
               "(10k alone: %.1f mA). The sensor must draw more than that, or the rail rises (LDO can't sink; FB abs max "

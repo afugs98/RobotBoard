@@ -23,7 +23,7 @@ import design  # noqa: E402
 PROJECT = "RobotBoardV1"
 KCLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 FPLIB = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
-LAYOUT_REV = "Layout1d-2026-12-23"       # export name for this stage's proximity report: change it each stage
+LAYOUT_REV = "Layout1e-2026-12-23"       # export name for this stage's proximity report: change it each stage
 DRU_MASTER = "/Users/afuglem/Initiatives/Projects/ElectricalTeam/Tools/JlcpcbRules/JLCPCB-2026-12-23-V3.kicad_dru"
 
 p.KIID.SeedGenerator(20261223)          # deterministic UUIDs: same inputs, same board file

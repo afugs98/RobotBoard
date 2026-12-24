@@ -141,6 +141,12 @@ PROX_LIMIT = {
     "D1003": 13.0,  # Draft11: pump-node TVS (SMBJ33A, PUMP_LO-GND) on the PUMP_LO pour at Q1001's drain; it is counted
                     # against D1002 (the 3-pin anchor on PUMP_LO since the V10P10 fix), 10-13 mm along the same pour
 }
+# Draft12c: DZ_WSn_PWR (D2010-D2013, DNP BZT52C15 on WSn_PWR, fitted only with the 2.2k) is a DC clamp that keeps
+# the LDO's FB pin safe, not the ESD part (DZ_WSn sits at the connector for that). Anywhere on the WSn_PWR copper does
+# the job, and the right-edge ports are crowded, so it gets 20 mm from its port pin. Stage 2: tidy onto the PTC side.
+for _r, _q in PART.items():
+    if _q.get("role", "").startswith("DZ_WS") and _q["role"].endswith("_PWR"):
+        PROX_LIMIT[_r] = 20.0
 # By class (a part in PROX_LIMIT above wins):
 CLASS_LIMIT = {
     "connector": 8.0,   # on a cable line (serves a connector pin): THT pad rows (2.54-3.0 mm pitch) and the body
@@ -244,7 +250,7 @@ POWER_NETS = ["PACK_IN", "PACK_FUSED", "PACK_PROT", "SW_PRE", "SW_24V", "PUMP_PW
 
 # ---------------------------------------------------------------- notes
 FAB_NOTES = [
-    "ROBOT MAIN BOARD V1 - LAYOUT STAGE 1d on schematic Draft12b (placement, planes, outline, holes; no tracks) - NOT FOR FAB - 2026-12-23",
+    "ROBOT MAIN BOARD V1 - LAYOUT STAGE 1e on schematic Draft12c (placement, planes, outline, holes; no tracks) - NOT FOR FAB - 2026-12-23",
     "4 layers, 1.6 mm, 1 oz outer / 0.5 oz inner, JLC04161H-7628 (JLCPCB default). Rules: JLCPCB V3 1 oz (RobotBoardV1.kicad_dru).",
     "Standard PCBA, every SMT part on top. JLCPCB fits the THT parts except F703 (hand-fit, bonded to R723). JLCPCB adds the panel rails.",
     "ASSUMED A1: two power boards, J1802 front / J1803 rear. One board: delete J1803 and the rear parts (bottom right).",
@@ -267,6 +273,9 @@ FAB_NOTES = [
 # Draft12b (Layout1d): the seed is now Layout1c's board (layout1c_seed.json, read at commit 840522f). Only R762 and
 # R765 (0603 -> 0805) and the new R778 move. layout1b_seed.json is kept for history.
 SEED_FILE = os.path.join(HERE, "layout1c_seed.json")
+# Draft12c (Layout1e): seeded from Layout1d's board (layout1d_seed.json, commit 90f9448); only the four new DNP
+# zeners D2010-D2013 and R1566 (330R, the new M_KBUF line to J1501 pin 37) are placed; U1505 keeps its spot
+SEED_FILE = os.path.join(HERE, "layout1d_seed.json")
 _matched_cells = {r for r, q in PART.items() if r != "U1603"
                   and set(q["pins"].values()) & {"REGEN_F_A", "REFS_F_A", "REGEN_R_A", "REFS_R_A"}}
 # Parts whose pins moved to a new net in Draft12 serve a different pin now, so the placer re-places them:
@@ -292,7 +301,7 @@ for _r, (_x, _y, _rot, _fp) in sorted(json.load(open(SEED_FILE)).items()):
     PGAP[_r] = gap_of(_r)
     mark(_box, PGAP[_r])
     (SEEDED if PART[_r]["fp"].split(":")[-1] == _fp else SAME_SPOT).append(_r)
-print("Layout1d seed (from Layout1c): %d parts at their seed spots; new footprint on the same centre: %s; re-placed: %s; "
+print("Layout1e seed (from Layout1d): %d parts at their seed spots; new footprint on the same centre: %s; re-placed: %s; "
       "new parts: %s" % (len(SEEDED), SAME_SPOT, sorted(RESEATED + list(SEED_SKIP)),
       sorted(r for r in PART if r not in PLACED and r not in RESEATED and r not in SEED_SKIP
              and r not in _matched_cells)))
