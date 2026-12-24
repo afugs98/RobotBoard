@@ -363,6 +363,7 @@ class Model:
         """R3: per outer layer, the cells within HV_CLR of a Power-class pour. R2: the cells where In2 is one net, not
         a void, for a B.Cu track's full width plus SPLIT_GUARD."""
         self.split = {nc for nc, s in self.nets.items() if ANALOG_RE.match(s) or s in FAST_CLK or SPI_RE.match(s)}
+        self.onelayer = {nc for nc, s in self.nets.items() if re.match(r"^WS[1-4]_PWR$", s)}
         self.highz = {nc for nc, f in self.full.items() if wclass(f) == "hz"}
         pw = np.array(sorted(self.powercls), dtype=np.int16)
         self.hv = []
@@ -461,6 +462,8 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
             f &= ~M.hv[li][sl] | esc
         if net in M.split and LAYS[li] == p.B_Cu:         # R2, hard: no B.Cu over an In2 split or void
             f &= M.in2ok[sl]
+        if net in M.onelayer and LAYS[li] == p.B_Cu:      # WSn_PWR: PTC to connector on F.Cu only (ESD, no vias)
+            f[...] = False
         free.append(f)
         c = np.zeros((h, w), np.uint8)
         if net in M.analog or group(M.full[net]) == 2:
@@ -479,6 +482,8 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
             vf &= ~M.hv[li][sl] | esc
     if net in M.split:
         vf &= M.in2ok[sl]
+    if net in M.onelayer:
+        vf[...] = False
     cheap = None
     if partner is not None:
         cheap = np.zeros((NL, h, w), bool)

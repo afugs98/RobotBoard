@@ -557,7 +557,7 @@ if failed:
 FIXED_REFS = set(FIXED_AT_START)
 # Stage 2: the parts re-placed against a named pad (SERVE_OVERRIDE) may evict seeded support parts that have
 # slack and sit within 9 mm of that pad; every evicted part must land back within its own limit, or nothing moves.
-_OV_T = [pad_xy(A_, pads_[0]) for (_n, A_, pads_) in SERVE_OVERRIDE.values() if A_ in PLACED]
+_OV_T = [pad_xy(A_, pads_[0]) for (_n, A_, pads_) in SERVE_OVERRIDE.values() if A_ in PLACED and A_.startswith("J")]   # connector side only
 OV_MOVABLE = {r for r in FIXED_REFS if r in SUPPORT and r in SERVE and r in PLACED and not r.startswith("F") and
               any(math.hypot((PLACED[r][0] + PLACED[r][2]) / 2 - x_, (PLACED[r][1] + PLACED[r][3]) / 2 - y_) < 9.0
                   for x_, y_ in _OV_T)}
@@ -777,6 +777,34 @@ o = kj.Outline(); o.NewOutline()
 for x, y in ((_jx0, _jy0), (_jx1, _jy0), (_jx1, _jy1), (_jx0, _jy1)): o.Append(mm(x), mm(y))
 kj.SetZoneName("No In2 fill over J1501's pins")
 board.Add(kj)
+
+# Stage 2 (checker R4, lead 2026-12-23): each wheel PTC sits next to its LDO (S2's thermal coupling), its LDO-side pad on a
+# short F.Cu WSn_LDO pour joined to the LDO's OUT pin: the convex hull of the two pads, grown by 0.2 mm
+def _hull(pts):
+    pts = sorted(set(pts))
+    def half(ps):
+        h = []
+        for q in ps:
+            while len(h) >= 2 and (h[-1][0] - h[-2][0]) * (q[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (q[0] - h[-2][0]) <= 0:
+                h.pop()
+            h.append(q)
+        return h
+    lo, hi = half(pts), half(pts[::-1])
+    return lo[:-1] + hi[:-1]
+LDO_POURS = {}
+for n_ in (1, 2, 3, 4):
+    w_ = "WS%d" % n_
+    U_, F_ = _BYROLE["U_%s_LDO" % w_], _BYROLE["F_" + w_]
+    corners = []
+    for r_ in (U_, F_):
+        for pd in FPS[r_].Pads():
+            if pd.GetNetname().split("/")[-1] != w_ + "_LDO":
+                continue
+            bb = pd.GetBoundingBox()
+            x0, y0 = p.ToMM(bb.GetX()) - OX - 0.2, p.ToMM(bb.GetY()) - OY - 0.2
+            x1, y1 = x0 + p.ToMM(bb.GetWidth()) + 0.4, y0 + p.ToMM(bb.GetHeight()) + 0.4
+            corners += [(round(x0, 4), round(y0, 4)), (round(x1, 4), round(y0, 4)), (round(x1, 4), round(y1, 4)), (round(x0, 4), round(y1, 4))]
+    LDO_POURS[w_] = zone(w_ + "_LDO", p.F_Cu, [_hull(corners)], 5, w_ + "_LDO pour (LDO OUT to PTC)", 0.25)
 
 # ------------------------------------------------------------------ notes
 for i, s in enumerate(FAB_NOTES):

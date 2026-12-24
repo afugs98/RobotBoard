@@ -542,13 +542,13 @@
  "C1902": {
   "kind": "decoupler",
   "limit": 5.0,
-  "mm": 2.31,
+  "mm": 3.28,
   "serves": "U1902"
  },
  "C1903": {
   "kind": "decoupler",
   "limit": 5.0,
-  "mm": 1.98,
+  "mm": 4.96,
   "serves": "U1902"
  },
  "C2001": {
@@ -572,7 +572,7 @@
  "C2004": {
   "kind": "direct",
   "limit": 8.0,
-  "mm": 5.95,
+  "mm": 4.7,
   "serves": "J2001"
  },
  "C2005": {
@@ -596,7 +596,7 @@
  "C2008": {
   "kind": "direct",
   "limit": 8.0,
-  "mm": 4.82,
+  "mm": 3.68,
   "serves": "J2002"
  },
  "C2009": {
@@ -626,7 +626,7 @@
  "C2012": {
   "kind": "direct",
   "limit": 8.0,
-  "mm": 6.61,
+  "mm": 4.82,
   "serves": "J2003"
  },
  "C2013": {
@@ -650,7 +650,7 @@
  "C2016": {
   "kind": "direct",
   "limit": 8.0,
-  "mm": 6.71,
+  "mm": 7.17,
   "serves": "J2004"
  },
  "C2017": {
@@ -1256,7 +1256,7 @@
  "D2002": {
   "kind": "direct",
   "limit": 8.0,
-  "mm": 6.39,
+  "mm": 5.52,
   "serves": "J2001"
  },
  "D2003": {
@@ -1273,8 +1273,8 @@
  },
  "D2005": {
   "kind": "direct",
-  "limit": 20.0,
-  "mm": 19.47,
+  "limit": 8.0,
+  "mm": 2.85,
   "serves": "J2004"
  },
  "D2006": {
@@ -1304,7 +1304,7 @@
  "D2010": {
   "kind": "direct",
   "limit": 8.0,
-  "mm": 5.35,
+  "mm": 5.72,
   "serves": "J2001"
  },
  "D2011": {
@@ -1315,14 +1315,14 @@
  },
  "D2012": {
   "kind": "direct",
-  "limit": 12.0,
-  "mm": 11.2,
+  "limit": 8.0,
+  "mm": 3.19,
   "serves": "J2003"
  },
  "D2013": {
   "kind": "direct",
-  "limit": 23.0,
-  "mm": 22.13,
+  "limit": 18.0,
+  "mm": 17.41,
   "serves": "J2004"
  },
  "D402": {
@@ -1555,26 +1555,26 @@
  },
  "F2002": {
   "kind": "direct",
-  "limit": 8.0,
-  "mm": 2.62,
+  "limit": 5.0,
+  "mm": 4.47,
   "serves": "U2001"
  },
  "F2003": {
   "kind": "direct",
-  "limit": 8.0,
-  "mm": 2.82,
+  "limit": 5.0,
+  "mm": 4.4,
   "serves": "U2003"
  },
  "F2004": {
   "kind": "direct",
-  "limit": 8.0,
-  "mm": 2.82,
+  "limit": 5.0,
+  "mm": 4.44,
   "serves": "U2005"
  },
  "F2005": {
   "kind": "direct",
-  "limit": 8.0,
-  "mm": 2.95,
+  "limit": 5.0,
+  "mm": 4.4,
   "serves": "U2007"
  },
  "L1101": {
@@ -2678,7 +2678,7 @@
  "R2008": {
   "kind": "direct",
   "limit": 8.0,
-  "mm": 4.66,
+  "mm": 3.49,
   "serves": "J2001"
  },
  "R2009": {
@@ -2792,19 +2792,19 @@
  "R2025": {
   "kind": "direct",
   "limit": 8.0,
-  "mm": 2.81,
+  "mm": 5.86,
   "serves": "J2003"
  },
  "R2026": {
   "kind": "direct",
   "limit": 8.0,
-  "mm": 4.78,
+  "mm": 5.78,
   "serves": "J2003"
  },
  "R2027": {
   "kind": "direct",
   "limit": 5.0,
-  "mm": 2.33,
+  "mm": 2.27,
   "serves": "U2006"
  },
  "R2028": {
@@ -2852,13 +2852,13 @@
  "R2034": {
   "kind": "direct",
   "limit": 8.0,
-  "mm": 7.35,
+  "mm": 7.61,
   "serves": "J2004"
  },
  "R2035": {
   "kind": "direct",
   "limit": 8.0,
-  "mm": 7.58,
+  "mm": 3.98,
   "serves": "J2004"
  },
  "R2036": {
@@ -2894,19 +2894,19 @@
  "R2040": {
   "kind": "direct",
   "limit": 8.0,
-  "mm": 3.64,
+  "mm": 3.21,
   "serves": "J2002"
  },
  "R2041": {
   "kind": "direct",
   "limit": 8.0,
-  "mm": 3.24,
+  "mm": 6.44,
   "serves": "J2003"
  },
  "R2042": {
   "kind": "direct",
   "limit": 8.0,
-  "mm": 5.91,
+  "mm": 6.34,
   "serves": "J2004"
  },
  "R205": {
