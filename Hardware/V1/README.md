@@ -392,7 +392,8 @@ The lead's decisions on the checker's Draft11 review (`Jobs/2026-12-RobotBoard/R
 ### Draft12c review fixes (2026-12-23, on branch MainBoardRouting; text only, no netlist change)
 
 The checker passed Draft12c with no blockers ("Draft12c review" in the review file). Fixed here:
-- **S12c-1:** a firmware rule for the H7 break (BK2E, active low, BK2F filter, OISx = 0, AOE = 0; MOE only after M_KBUF reads high and the flag is cleared), and the break's scope in the pin table: chain and K1 trips and not-armed only; short trips and low bus stay with DRV_RUN / DRV_SLEEP_EN.
+- **S12c-1:** a firmware rule for the H7 break, and the break's scope in the pin table: chain and K1 trips and not-armed only; short trips and low bus stay with DRV_RUN / DRV_SLEEP_EN. **Since replaced by Firmware's own rule** (OSSR = OSSI = 1, BK2F = 0, LOCK level 3, a stuck-high check; see the H7 pin table).
+- **Firmware's reply on the pin table:** the link moves from SPI1 to **SPI4 (PE11–PE14)**, because PA7 is Ethernet's CRS_DV. The bootloader note is corrected (PB6 and PA8 are bootloader pins; pull-ups only; PA11). There is a module requirements list and DISCO adapter rules. Each cited fact was checked against DS12923, RM0399 or AN2606; the PA4 pull-up and LD8's load are TO VERIFY.
 - **S12c-2:** the bootloader pins, now verified in ST AN2606 Rev 71 (downloaded from st.com, logged in `Downloads.tsv`). The address is **0x4E**, and I2C1's SDA is **PB9**, not PB7, which corrects the review's from-memory version. See "Bootloader pins" under the H7 pin table.
 - **Nits:** the PWM read-back stays plain GPIO (nit 1); PE6 can time K_BUF's edge in mode B (nit 2); the zener's dissipation is up to ~90 mW (nit 3, also in D2010–D2013's schematic note); the module's unused bootloader pins get defined levels (nit 4).
 
@@ -512,16 +513,16 @@ Model: 0.1 % thin film = ±0.2 % (0.1 % + 25 ppm/K × 50 K); 1 % thick film = ±
 
 ### H7 pin table for the plug-in module, J1501 (Draft12c; TO AGREE with Firmware)
 
-The module isn't designed yet (A4): J1501's pin numbers are fixed here; which H7 pin each one reaches is the module's job. The table below is the proposed clash-free set for an **STM32H745ZIT6 (LQFP144)**. Pins and AF numbers are from ST DS12923 Rev 3 (Table 8 pin numbers, LQFP144 column; Table 9 alternate functions). The break behaviour is from RM0399 §40.3.16 (via `Research/Stm32h7DocsChecked-2026-12-23.md`), and the SPI bootloader pins from AN4938 Table 3 (via `Research/Stm32h7.md`).
+The module isn't designed yet (A4): J1501's pin numbers are fixed here; which H7 pin each one reaches is the module's job. The table below is the proposed clash-free set for an **STM32H745ZIT6 (LQFP144)**. Pins and AF numbers are from ST DS12923 Rev 3 (Table 8 pin numbers, LQFP144 column; Table 9 alternate functions). The break behaviour is from RM0399 Rev 5 (§40.3.16 and TIMx_BDTR, read from `Datasheets/`), and the bootloader pins from ST AN2606 Rev 71, Table 145 (`Datasheets/ST-AN2606.pdf`). **Firmware's reply (2026-12-23) is folded in below. Every fact it cited was checked against those documents; what couldn't be checked is marked TO VERIFY.**
 
 **Firmware's requirements:** PWM on TIM1 and TIM8; a hardware break on each (BKIN or BKIN2) from the chain-open signal; input capture on CH1 for each wheel; WS4 on PE5 TIM15 (agreed).
 
 | Function | J1501 pin (net) | H7 pin (LQFP144 pin) | AF | Notes |
 |---|---|---|---|---|
-| SPI link SCK (ESP32 master) | 7 (M_SCK) | PA5 (44) | AF5 SPI1_SCK | **Also the SPI bootloader** (SPI1 on PA4–PA7, AN4938) |
-| SPI link MISO | 8 (M_MISO) | **PA6 (45)** | AF5 SPI1_MISO | Fixed by the bootloader. **So PA6 can't also be WS2 or a break** |
-| SPI link MOSI | 9 (M_MOSI) | PA7 (46) | AF5 SPI1_MOSI | |
-| SPI link CS | 10 (M_CS) | PA4 (43) | AF5 SPI1_NSS | |
+| SPI link SCK (ESP32 master) | 7 (M_SCK) | **PE12 (62)** | AF5 SPI4_SCK | **SPI4, also a bootloader SPI** (AN2606 Table 145: SPI4 on PE11–PE14). **Moved from SPI1 (Firmware):** PA7 is ETH_RMII_CRS_DV, its only pin on the H745 (DS12923 Table 8: CRS_DV appears only on PA7), and Ethernet is planned on the M7. Fallback: SPI3 (PA15 NSS, PC10 SCK, PC11 MISO, PC12 MOSI; also a bootloader SPI) |
+| SPI link MISO | 8 (M_MISO) | **PE13 (63)** | AF5 SPI4_MISO | |
+| SPI link MOSI | 9 (M_MOSI) | **PE14 (64)** | AF5 SPI4_MOSI | |
+| SPI link CS | 10 (M_CS) | **PE11 (61)** | AF5 SPI4_NSS | J1501 pins 7–10 don't change: only the module's routing does |
 | Heartbeat out | 11 (M_HB) | PD10 (78) | GPIO | |
 | PWM left | 13 (M_PWM_L) | PE9 (59) | AF1 TIM1_CH1 | |
 | PWM right | 14 (M_PWM_R) | PC6 (93) | AF3 TIM8_CH1 | |
@@ -537,38 +538,78 @@ The module isn't designed yet (A4): J1501's pin numbers are fixed here; which H7
 | MODE | 26 (M_MODE) | PD3 (115) | GPIO | |
 | PWM read-back L / R | 27 / 28 (M_RB_L / M_RB_R) | PD14 (84) / PD15 (85) | GPIO / EXTI | **Plain GPIO, not TIM4_CH3/CH4** (checker nit 1): TIM4 is WS3's capture timer, and slow wheel capture and 20 kHz duty want different prescalers |
 | WS1 (front-left) | 29 (M_WS1) | PA0 (37) | AF1 TIM2_CH1 | |
-| **WS2 (front-right)** | 30 (M_WS2) | **PB4 (131)** | **AF2 TIM3_CH1** | **Moved from PA6.** PB4 is NJTRST after reset: fine with SWD-only debug (PA13/PA14, PB3 SWO); no JTAG. TIM3_CH1's only other LQFP144 pins are PA6 (SPI1) and PC6 (PWM right) |
+| **WS2 (front-right)** | 30 (M_WS2) | **PB4 (131)** | **AF2 TIM3_CH1** | **Moved from PA6.** PB4 is NJTRST after reset: fine with SWD-only debug (PA13/PA14, PB3 SWO); no JTAG. TIM3_CH1's only other LQFP144 pins are PA6 and PC6 (PWM right). PA6 is free again now the link is on SPI4, but WS2 stays on PB4, as Firmware has it |
 | WS3 (rear-left) | 32 (M_WS3) | PD12 (82) | AF2 TIM4_CH1 | |
 | WS4 (rear-right) | 33 (M_WS4) | PE5 (4) | AF4 TIM15_CH1 | Agreed. TRACED2 is unused (no trace port) |
 | AT_LIMIT_N front / rear | 34 / 35 (M_ATL_F / M_ATL_R) | PD8 (76) / PD9 (77) | GPIO | |
-| **Chain closed (new, Draft12c)** | **37 (M_KBUF)** | **PE6 (5) and PA8 (97)**, joined on the module | **AF1 TIM1_BKIN2** and **AF3 TIM8_BKIN2** | K_BUF: high = chain closed, K1 on and armed (U717). **Scope: chain and K1 trips, and not-armed, only.** A short trip (SHORT_OK) and low bus (BUS_GOOD_FAST) are **not** on this line; they stay with the board's DRV_RUN / DRV_SLEEP_EN and the brakes. Firmware rule below (S12c-1). In mode B the H7 can also read the line's level on PE6 (GPIOE IDR) to time rule 9 from K_BUF's edge with no expander poll (checker nit 2). Break active low (BKP = 0). The module pulls the line down, so an open line or an unpowered buffer means break. Low also when parked, which is fine: no drive then |
+| **Chain closed (new, Draft12c)** | **37 (M_KBUF)** | **PE6 (5) and PA8 (97)**, joined on the module | **AF1 TIM1_BKIN2** and **AF3 TIM8_BKIN2** | K_BUF: high = chain closed, K1 on and armed (U717). **Scope: chain and K1 trips, and not-armed, only.** A short trip (SHORT_OK) and low bus (BUS_GOOD_FAST) are **not** on this line; they stay with the board's DRV_RUN / DRV_SLEEP_EN and the brakes. Firmware rule below. In mode B the H7 can also read the line's level on PE6 (GPIOE IDR) to time rule 9 from K_BUF's edge with no expander poll (checker nit 2). Break active low (BKP = 0). The module pulls the line down, so an open line or an unpowered buffer means break. Low also when parked, which is fine: no drive then |
 | Spare | 38, 39 | – | – | |
 
 **Clashes found, and the fixes:**
 
-1. **PA6 had three jobs:** WS2 (TIM3_CH1, AF2), SPI1_MISO (AF5: the link, and the bootloader, whose pins are fixed), and the TIM1/TIM8 break (AF1/AF3, from the DISCO plan). A pin carries one function. **Fix:** PA6 = SPI1_MISO; WS2 → **PB4 TIM3_CH1**; the breaks → PE6 / PA8.
-2. **PA8:** TIM8_BKIN2 (AF3) against I2C3_SCL (AF4, the DISCO's safety I²C) and TIM1_CH1. **On the LQFP144, PA8 is the only TIM8 break pin left** once PA6 is SPI1: the other TIM8 break pins (PG2, PG3, PK2 and port I) aren't on the LQFP144 (Table 8 shows "–"). **Fix:** TIM8_BKIN2 on PA8; the safety I²C on **I2C1 (PB6/PB7)**.
+1. **PA6 had three jobs:** WS2 (TIM3_CH1, AF2), SPI1_MISO (AF5) and the TIM1/TIM8 break (AF1/AF3, from the DISCO plan). A pin carries one function. **Fix:** WS2 → **PB4 TIM3_CH1**; the breaks → PE6 / PA8. Since Firmware's reply the link is on **SPI4 (PE11–PE14)**, because PA7 is Ethernet's CRS_DV, so PA6 is now unused.
+2. **PA8:** TIM8_BKIN2 (AF3) against I2C3_SCL (AF4, the DISCO's safety I²C) and TIM1_CH1. **On the LQFP144, PA8 is the only TIM8 break pin besides PA6:** the other TIM8 break pins (PG2, PG3, PK2 and port I) aren't on the LQFP144 (Table 8 shows "–"). **Fix:** TIM8_BKIN2 on PA8; the safety I²C on **I2C1 (PB6/PB7)**.
 3. **There was no chain-open signal on J1501.** Firmware's break needs one. **Fix (netlist change):** J1501 pin 37 = **M_KBUF**: K_BUF through U_MODBUF4's spare channel 3 (now enabled; Ioff, on MOD_3V3) and a new 330R, R1566, as every other module input. K_BUF is U717's gate output, so one more CMOS input adds a negligible load.
 4. **PG3 (the DISCO's TIM8_BKIN2) isn't on the LQFP144.** It works only on the DISCO.
 5. **Smaller:** PB4 needs SWD-only debug (no JTAG). PE5's TRACED2 needs the trace port left off. PD12 is I2C4_SCL on the DISCO (its touch-panel bus), but not on the module.
 
-**Firmware rule for the H7 break (Draft12c review, S12c-1; TO AGREE with Firmware).** On TIM1 and TIM8 alike (RM0399, the advanced-control timer's break and BDTR):
-- **BK2E = 1** (break 2 on), **BK2P = 0** (active low: M_KBUF low = break), and a short **BK2F** digital filter (a few µs) against cable noise;
-- **OISx = 0** (outputs idle low: EN low = brake, the same as DRV_RUN low), and **AOE = 0** (no automatic output enable);
-- **set MOE only after M_KBUF reads high and the break flag (B2IF) is cleared;** never re-enable it automatically;
-- BKIN (break 1) is left for the internal system breaks (lockup, ECC, PVD) that RM0399 routes there.
+**Firmware rule for the H7 break (Firmware's reply, replacing S12c-1; TO AGREE with Firmware).** On TIM1 and TIM8 alike:
+- **BK2E = 1, BK2P = 0** (active low: M_KBUF low = break).
+- **OSSR = OSSI = 1.** RM0399 requires it: "BRK2 must only be used with OSSR = OSSI = 1" (§40.3.16; also the BK2E bit in TIMx_BDTR).
+- **BK2F = 0: no digital filter.** RM0399's BK2F field reads "0000: No filter, BRK2 acts asynchronously". §40.3.16 adds that a break clears MOE asynchronously, "even if the MCU oscillator is off". If glitches show on the bench, add an RC on the module instead of the filter.
+- **OISx = 0** (outputs idle low: EN low = brake, as with DRV_RUN low). **AOE = 0:** MOE is set only by software.
+- **When MOE is set:** only once M_KBUF reads high, B2IF is cleared, rule 9's bus checks have passed and both compare registers are at zero. It is never re-enabled automatically.
+- **BKE = 1 with BKINE = 0** (TIMx_AF1), so break 1 takes only the internal system breaks. RM0399 §40.3.16 lists those sources: the CM7 lockup, PVD, the SRAM/TCM/flash ECC double errors and CSS.
+- **SYSCFG_CFGR lock bits set at boot** (AXISRAML, ITCML, DTCML, SRAM1L–SRAM4L, BKRAML, CM7L, FLASHL, PVDL and CM4L; RM0399 §13.3.6). They connect those sources to the TIM1/8 break inputs.
+- **LOCK = level 3 in the first TIMx_BDTR write.** RM0399 says the LOCK bits "can be written only once after the reset". Level 3 freezes BDTR's break bits, OSSR/OSSI, the polarities and the output modes. So all of BDTR is set in that first write, as RM0399's note under TIMx_BDTR advises.
+- **Stuck-high check:** with K1 off (K_BUF low), PE6 must read low and B2IF must be set, or arming is blocked.
+- **Debug freeze:** set DBG_TIM1 and DBG_TIM8 in both **DBGMCU_APB2FZ1** (CPU1, the M7) and **DBGMCU_APB2FZ2** (CPU2, the M4). In RM0399's DBGMCU registers, this means the timer "is frozen and TIM1 outputs are disabled" while that core is in debug. Firmware will scope it on the DISCO.
 
-**Bootloader pins (S12c-2), verified in ST AN2606 Rev 71, Table 145 (STM32H74xxx/75xxx), `Datasheets/ST-AN2606.pdf`.** While BOOT0 is high, the system bootloader listens on USART1 (PA9/PA10 and PB14/PB15), USART2 (PA2/PA3), USART3 (PB10/PB11), **I2C1 (SCL PB6, SDA PB9)**, I2C2 (PF1/PF0), **I2C3 (SCL PA8, SDA PC9)**, SPI1 (PA4–PA7), SPI2 (PI0–PI3), SPI3 (PA15, PC10–PC12), SPI4 (PE11–PE14), USB DFU (PA11/PA12) and FDCAN1 (PH13/PH14). Each I²C is a 400 kHz target at **7-bit address 0b1001110 = 0x4E**, open-drain, no pull.
-- **Two corrections to the review's from-memory version:** the address is **0x4E**, not 0x5E; and the bootloader's I2C1 SDA is **PB9**, not PB7. So only our safety bus's SCL (PB6) reaches the bootloader's I2C1, and with PB9 held high it can never see a START. PA8 (our TIM8 break) is the bootloader's I2C3 SCL, an open-drain input; it can only drive low to stretch the clock after an address match on PC9.
-- **Rules that follow:** no safety-bus device may use **0x4E**. The bus holds 0x20, 0x21, 0x22, 0x3C, 0x4A, 0x4B and 0x4C, so it's free today, but 0x4E is one of the DAC7574's own straps (A1 = 1, A0 = 0), so U1604 must stay at 0x4C. The ESP32 must never address 0x4E. **The module pulls PB9 and PC9 up** and ties or pulls its other bootloader pins (USART1–3, I2C2, SPI2–4, USB, FDCAN, wherever unused) to defined levels, as ST advises (checker nit 4; module design).
-- SPI1 (our link, PA4–PA7) is the intended bootloader interface; nothing else in our table is a bootloader pin.
+**Bootloader pins (verified in ST AN2606 Rev 71, Table 145, STM32H74xxx/75xxx; `Datasheets/ST-AN2606.pdf`).**
+- **Firmware's reasoning, in one line:** the bootloader runs only with BOOT0 high, and only the ESP32 raises BOOT0, with the robot stopped.
+- **What the bootloader listens on while BOOT0 is high:**
+  - USART1 (PA9/PA10 and PB14/PB15), USART2 (PA2/PA3) and USART3 (PB10/PB11);
+  - **I2C1 (SCL PB6, SDA PB9)**, I2C2 (PF1/PF0) and **I2C3 (SCL PA8, SDA PC9)**. Each is a 400 kHz target at **7-bit address 0b1001110 = 0x4E**, open-drain, no pull;
+  - SPI1 (PA4–PA7), SPI2 (PI0–PI3), SPI3 (PA15, PC10–PC12) and **SPI4 (PE11–PE14)**;
+  - USB DFU (PA11/PA12) and FDCAN1 (PH13/PH14).
+- **Two corrections to the review's from-memory version:** the address is **0x4E**, not 0x5E; and the bootloader's I2C1 SDA is **PB9**, not PB7.
+- **Three of our pin groups are bootloader pins:**
+  - **PB6** (safety I²C SCL) is the bootloader's I2C1 SCL. With PB9 held high, it can never see a START.
+  - **PA8** (the TIM8 break) is the bootloader's I2C3 SCL, an open-drain input. It can only drive low to stretch the clock after an address match on PC9.
+  - **PE11–PE14** (the link) are the bootloader's SPI4: this is the interface we mean to update through.
+- **What follows from that:**
+  - No safety-bus device may use **0x4E**. The bus holds 0x20, 0x21, 0x22, 0x3C, 0x4A, 0x4B and 0x4C, so it's free today. But 0x4E is one of the DAC7574's own straps (A1 = 1, A0 = 0), so U1604 must stay at 0x4C.
+  - The ESP32 must never address 0x4E.
+  - **The module pulls up PB9 and PC9.**
+  - **Unused bootloader inputs get pull-ups, never a tie to GND.** AN2606 Table 146 lists, for bootloaders V13.3 and V9.1: "If PB15 is set to GND, user cannot connect to BL interfaces" (USB still works). AN2606 §4 also asks for the RX pins of unused interfaces to be held at a known level.
+  - **A pull-up on PA11.** AN2606 Table 146 says V9.0 needs an "additional reset … after power off/on", and gives the workaround "add a pull up on PA11 pin".
+  - **A pull-up on PA4:** Firmware asks for it alongside PA11. **TO VERIFY:** AN2606 Table 146 names only PA11 for the V9.0 workaround. A PA4 pull-up is harmless either way: it holds the bootloader's SPI1 NSS high (deselected) while the PHY drives PA7 (CRS_DV, which is SPI1's MOSI pin).
+
+**Module requirements (A4; from Firmware's reply, for the module's design):**
+- **Ethernet (RMII on the M7):**
+  - PA7 is CRS_DV.
+  - For the TX set, use **PG11 TX_EN, PG13 TXD0 and PG12 TXD1** (DS12923 Table 9, AF11; LQFP144 pins 124–126). **Not PB11:** the bootloader runs PB11 as USART3_RX with a pull-up (AN2606 Table 145).
+  - Clock the PHY from its own crystal, **not MCO1:** MCO1 is PA8, our TIM8 break.
+- **SWD header:** PA13 SWDIO, PA14 SWCLK, PB3 SWO. Whether it's fitted (Q8b) is still the Owner's question.
+- **A 3-pin UART log on USART1: PA9 TX, PA10 RX** (AF7; LQFP144 pins 98 and 99). It's also a bootloader UART, so its RX keeps a pull-up.
+- **One LED per core,** on free pins outside the RMII and bootloader sets, if there's room.
+- **No SDRAM on V1:** our table uses PD0/PD1 (FMC_D2/D3), PD8–PD10 (FMC_D13–D15) and PD14/PD15 (FMC_D0/D1), which are FMC data pins (DS12923 Table 9). That's fine for V1.
+- **PD14/PD15 stay plain GPIO** (the PWM read-back; checker nit 1).
 
 **The DISCO path (H745I-DISCO, TFBGA240; bench only, through an adapter):** the DISCO exposes different pins, so it gets its own map (from `Stm32h7DocsChecked-2026-12-23.md`, DISCO Table 8/17).
 - PWM: PK1 TIM1_CH1 (D4) and PH15 TIM8_CH3N (D9).
 - Breaks: PE6 TIM1_BKIN2 (D6) and **PG3 TIM8_BKIN2 (D2)**. Not PA8: on the DISCO, PA8 is the safety I²C's SCL (I2C3 on D5 PA8 + STMod+ 20 PH8). Both fed from M_KBUF through the adapter.
-- SPI link: SPI2 (D10–D13), not SPI1. SPI2 isn't a bootloader SPI, so the DISCO is flashed through its own ST-LINK.
-- Wheel capture: PA0 is "PA0_C" on the DISCO, analog only (DISCO Table 17), and PE5 isn't in our list of the DISCO's header pins. With the breaks on PE6/PG3 and the link on SPI2, these four CH1 inputs are free: **D3 PA6 TIM3_CH1 (AF2), A1 PF8 TIM13_CH1 (AF9), STMod+ 9 PB14 TIM12_CH1 (AF2) and STMod+ 12 PH10 TIM5_CH1 (AF2)** (DS12923 Table 9). So the DISCO's wheel map differs from the module's (TO AGREE with Firmware).
-- Don't fit an STMod+ module at the same time (it shares SPI2 and the I²C).
+- SPI link: SPI2 (D10–D13: PD3 SCK, PI2 MISO, PB15 MOSI, PB4 NSS), not SPI4. AN2606 lists the bootloader's SPI2 on **PI0–PI3**, which isn't this set (only PI2 is shared), so the conclusion stands: the DISCO is flashed through its own ST-LINK.
+- Wheel capture: PA0 is "PA0_C" on the DISCO, analog only (DISCO Table 17), and PE5 isn't in our list of the DISCO's header pins. With the breaks on PE6/PG3 and the link on SPI2, these four CH1 inputs are free (DS12923 Table 9). In WS1–WS4 order (TO AGREE with Firmware):
+  - **WS1:** D3, PA6 TIM3_CH1 (AF2);
+  - **WS2:** A1, PF8 TIM13_CH1 (AF9);
+  - **WS3:** STMod+ 9, PB14 TIM12_CH1 (AF2);
+  - **WS4:** STMod+ 12, PH10 TIM5_CH1 (AF2). PH10 is the STMod+ RESET line, so no STMod+ module may be fitted.
+- Don't fit an STMod+ module at the same time (it shares SPI2 and the I²C, and PH10 is its RESET).
+- **Adapter rules (Firmware's reply):**
+  - M_KBUF gets the same pull-down as on the module, and **no jumper that could force it high**.
+  - **Keep PB10/PB11 free:** they carry the ST-LINK virtual COM port.
+  - **LD8 on PD3 (SPI2_SCK):** UM2488 Table 7 confirms LD8, green, "ARDUINO", on PD3. But the manual gives neither its resistor nor whether it's buffered, and the DISCO schematic isn't on file. So whether it loads SCK behind the adapter's series resistor is **TO VERIFY**, from the DISCO schematic or by scoping SCK on the bench. If it's a bare LED and resistor on the pin, lift that resistor for SPI work.
 
 
 ### The ZF GS100502 (lead's sensor check)
@@ -2198,7 +2239,7 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 | 61 | **Deferred audit rows (checker nit 7, kept on the list):** TCA9534/TCA9535, ADS7828, DAC7574, CH340C, TCA4307 and J1501's mapping. Next pass. | Audit |
 | 62 | **Draft12c: the WS1–WS4 wheel-position map** (front-left, front-right, rear-left, rear-right by J2001–J2004). | Closed: agreed with Firmware (via the lead) |
 | 63 | **Harness note on the silkscreen** beside J1802/J1803 (stage 2, at routing) and in the power board README. It is in J1803's schematic note since Draft12c. | Stage 2 |
-| 64 | **Draft12c: the H7 pin table for J1501** ("Draft12 vs Draft11"): WS2 moved to PB4 TIM3_CH1; the safety I²C on I2C1 PB6/PB7; breaks TIM1_BKIN2 PE6 + TIM8_BKIN2 PA8 from the new M_KBUF (J1501 pin 37); SWD-only debug. Plus the separate DISCO map. | TO AGREE with Firmware |
+| 64 | **Draft12c: the H7 pin table for J1501** ("Draft12 vs Draft11"): WS2 moved to PB4 TIM3_CH1; the safety I²C on I2C1 PB6/PB7; breaks TIM1_BKIN2 PE6 + TIM8_BKIN2 PA8 from the new M_KBUF (J1501 pin 37); SWD-only debug; the link on SPI4 (PE11–PE14, Firmware's reply). Plus the separate DISCO map. | TO AGREE with Firmware |
 
 ## Idle-current audit
 
