@@ -1,0 +1,637 @@
+** Drc report for PowerBoardV1.kicad_pcb **
+** Created on 2026-12-23T23:35:45 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 147 DRC violations **
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0500 mm)
+    Local override; error
+    @(19.0250 mm, 48.8250 mm): Track [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DVDD_L] on F.Cu, length 1.0000 mm
+    @(18.5750 mm, 48.3750 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1000 mm)
+    Local override; error
+    @(21.0750 mm, 51.3750 mm): Via [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPH_L] on F.Cu - B.Cu
+    @(20.6250 mm, 51.8750 mm): Track [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VCP_L] on F.Cu, length 1.0000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1825 mm)
+    Local override; error
+    @(16.9750 mm, 65.1250 mm): Via [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_L] on F.Cu - B.Cu
+    @(17.5750 mm, 64.9250 mm): Track [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH1_L] on B.Cu, length 1.3000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1201 mm)
+    Local override; error
+    @(17.5250 mm, 64.9750 mm): Track [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH1_L] on B.Cu, length 0.0707 mm
+    @(16.9750 mm, 65.1250 mm): Via [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_L] on F.Cu - B.Cu
+[shorting_items]: Items shorting two nets (nets /4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH1_L and /4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_L)
+    Local override; error
+    @(13.7250 mm, 65.1250 mm): Track [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH1_L] on B.Cu, length 3.8030 mm
+    @(16.9750 mm, 65.1250 mm): Via [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_L] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1500 mm)
+    Local override; error
+    @(17.5250 mm, 48.3750 mm): Via [SO_L] on F.Cu - B.Cu
+    @(16.9750 mm, 48.8250 mm): Track [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/IDRIVE_L] on F.Cu, length 1.4000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0244 mm)
+    Local override; error
+    @(77.4250 mm, 7.1250 mm): Track [SO_L] on F.Cu, length 14.9260 mm
+    @(75.3250 mm, 8.5250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1000 mm)
+    Local override; error
+    @(20.6250 mm, 50.8750 mm): Track [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_L] on F.Cu, length 0.7000 mm
+    @(21.0750 mm, 51.3750 mm): Via [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPH_L] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1590 mm)
+    Local override; error
+    @(21.0750 mm, 51.3750 mm): Via [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPH_L] on F.Cu - B.Cu
+    @(21.3250 mm, 50.8750 mm): Track [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_L] on In2.Cu, length 0.4950 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1000 mm)
+    Local override; error
+    @(18.0250 mm, 53.4750 mm): Track [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SP_L] on F.Cu, length 1.3000 mm
+    @(17.5250 mm, 54.2750 mm): Via [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SN_L] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1261 mm)
+    Local override; error
+    @(18.5750 mm, 48.3750 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+    @(20.1750 mm, 49.7250 mm): Track [VREF_F_L] on B.Cu, length 2.6613 mm
+[shorting_items]: Items shorting two nets (nets SO_L and VREF_F_L)
+    Local override; error
+    @(17.5250 mm, 48.3750 mm): Via [SO_L] on F.Cu - B.Cu
+    @(17.4750 mm, 48.3250 mm): Track [VREF_F_L] on B.Cu, length 2.1024 mm
+[shorting_items]: Items shorting two nets (nets SO_L and VREF_F_L)
+    Local override; error
+    @(17.5250 mm, 48.3750 mm): Via [SO_L] on F.Cu - B.Cu
+    @(17.7750 mm, 48.5750 mm): Track [VREF_F_L] on B.Cu, length 0.1803 mm
+[shorting_items]: Items shorting two nets (nets VREF_F_L and SO_L)
+    Local override; error
+    @(17.6250 mm, 48.4750 mm): Track [VREF_F_L] on B.Cu, length 0.2121 mm
+    @(17.5250 mm, 48.3750 mm): Via [SO_L] on F.Cu - B.Cu
+[shorting_items]: Items shorting two nets (nets NFAULT_LOC and /2. Local 3.3 V rail, NTC, fault buffer, short threshold/TEMP_LOC)
+    Local override; error
+    @(15.7250 mm, 9.9250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+    @(6.4250 mm, 18.8750 mm): Track [/2. Local 3.3 V rail, NTC, fault buffer, short threshold/TEMP_LOC] on B.Cu, length 16.5817 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0110 mm)
+    Local override; error
+    @(75.8250 mm, 57.4250 mm): Via [VREF_R] on F.Cu - B.Cu
+    @(76.1250 mm, 57.7750 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_R] on F.Cu, length 1.3435 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1415 mm)
+    Local override; error
+    @(76.4750 mm, 57.3250 mm): Track [VREF_R] on F.Cu, length 0.6576 mm
+    @(76.1250 mm, 57.7750 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_R] on F.Cu, length 1.3435 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0472 mm)
+    Local override; error
+    @(15.7250 mm, 9.9250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+    @(15.8250 mm, 10.4750 mm): Track [VREF_L] on F.Cu, length 0.1803 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1566 mm)
+    Local override; error
+    @(77.5750 mm, 54.6750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SN_R] on F.Cu - B.Cu
+    @(77.6750 mm, 53.9250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_R] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1566 mm)
+    Local override; error
+    @(77.5750 mm, 54.6750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SN_R] on F.Cu - B.Cu
+    @(77.6750 mm, 53.9250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_R] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1566 mm)
+    Local override; error
+    @(77.5750 mm, 54.6750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SN_R] on F.Cu - B.Cu
+    @(77.6750 mm, 53.9250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_R] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1566 mm)
+    Local override; error
+    @(77.5750 mm, 54.6750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SN_R] on F.Cu - B.Cu
+    @(77.6750 mm, 53.9250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_R] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1000 mm)
+    Local override; error
+    @(74.1250 mm, 50.8750 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DIR_IN_R] on F.Cu, length 0.4000 mm
+    @(74.1250 mm, 50.3750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0500 mm)
+    Local override; error
+    @(81.4750 mm, 39.7750 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DIR_IN_R] on F.Cu, length 4.4000 mm
+    @(77.8250 mm, 39.3250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] on F.Cu - B.Cu
+[shorting_items]: Items shorting two nets (nets /5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R and SLEEP_IN)
+    Local override; error
+    @(74.1250 mm, 50.3750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] on F.Cu - B.Cu
+    @(74.6250 mm, 49.8250 mm): Track [SLEEP_IN] on In2.Cu, length 0.3536 mm
+[shorting_items]: Items shorting two nets (nets SLEEP_IN and /5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R)
+    Local override; error
+    @(74.3750 mm, 50.0750 mm): Track [SLEEP_IN] on In2.Cu, length 0.4924 mm
+    @(74.1250 mm, 50.3750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1220 mm)
+    Local override; error
+    @(74.5750 mm, 46.2750 mm): Track [SLEEP_IN] on In2.Cu, length 1.8668 mm
+    @(75.7250 mm, 48.1750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0610 mm)
+    Local override; error
+    @(75.7250 mm, 48.1750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] on F.Cu - B.Cu
+    @(75.2250 mm, 48.0250 mm): Track [SLEEP_IN] on B.Cu, length 0.0707 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0743 mm)
+    Local override; error
+    @(75.4250 mm, 49.0750 mm): Track [SLEEP_IN] on B.Cu, length 0.3000 mm
+    @(74.9750 mm, 48.9250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0228 mm)
+    Local override; error
+    @(75.2750 mm, 48.0750 mm): Track [SLEEP_IN] on B.Cu, length 1.0112 mm
+    @(74.9750 mm, 48.9250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1625 mm)
+    Local override; error
+    @(74.5250 mm, 46.1750 mm): Via [SLEEP_IN] on F.Cu - B.Cu
+    @(73.7750 mm, 48.8750 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DIR_IN_R] on F.Cu, length 4.3603 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0964 mm)
+    Local override; error
+    @(21.8750 mm, 36.9250 mm): Via [PWM_L] on F.Cu - B.Cu
+    @(22.5250 mm, 36.6750 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0964 mm)
+    Local override; error
+    @(21.8750 mm, 36.9250 mm): Via [PWM_L] on F.Cu - B.Cu
+    @(22.5250 mm, 36.6750 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0964 mm)
+    Local override; error
+    @(21.8750 mm, 36.9250 mm): Via [PWM_L] on F.Cu - B.Cu
+    @(22.5250 mm, 36.6750 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0964 mm)
+    Local override; error
+    @(21.8750 mm, 36.9250 mm): Via [PWM_L] on F.Cu - B.Cu
+    @(22.5250 mm, 36.6750 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0243 mm)
+    Local override; error
+    @(15.9250 mm, 10.3250 mm): Track [VREF_L] on F.Cu, length 1.4142 mm
+    @(15.7250 mm, 9.9250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[tracks_crossing]: Tracks crossing
+    Local override; error
+    @(81.4750 mm, 39.7750 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DIR_IN_R] on F.Cu, length 4.4000 mm
+    @(77.1750 mm, 39.3250 mm): Track [NFAULT_LOC] on F.Cu, length 3.4500 mm
+[shorting_items]: Items shorting two nets (nets SLEEP_IN and VREF_F_R)
+    Local override; error
+    @(76.4250 mm, 39.3750 mm): Via [SLEEP_IN] on F.Cu - B.Cu
+    @(76.2250 mm, 39.5250 mm): Track [VREF_F_R] on F.Cu, length 3.8000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1852 mm)
+    Local override; error
+    @(76.4250 mm, 39.3750 mm): Via [SLEEP_IN] on F.Cu - B.Cu
+    @(75.4750 mm, 39.1750 mm): Track [VREF_F_R] on F.Cu, length 0.4000 mm
+[shorting_items]: Items shorting two nets (nets SLEEP_IN and VREF_F_R)
+    Local override; error
+    @(76.4250 mm, 39.3750 mm): Via [SLEEP_IN] on F.Cu - B.Cu
+    @(75.9750 mm, 39.2250 mm): Track [VREF_F_R] on F.Cu, length 0.2121 mm
+[shorting_items]: Items shorting two nets (nets SLEEP_IN and VREF_F_R)
+    Local override; error
+    @(76.4250 mm, 39.3750 mm): Via [SLEEP_IN] on F.Cu - B.Cu
+    @(76.1250 mm, 39.3750 mm): Track [VREF_F_R] on F.Cu, length 0.1803 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0743 mm)
+    Local override; error
+    @(76.4250 mm, 39.3750 mm): Via [SLEEP_IN] on F.Cu - B.Cu
+    @(75.8750 mm, 39.1750 mm): Track [VREF_F_R] on F.Cu, length 0.1118 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1500 mm)
+    Local override; error
+    @(79.6750 mm, 51.4250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPH_R] on F.Cu - B.Cu
+    @(79.8250 mm, 50.8750 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_R] on F.Cu, length 0.6000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0801 mm)
+    Local override; error
+    @(79.6750 mm, 51.4250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPH_R] on F.Cu - B.Cu
+    @(79.8750 mm, 50.7750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_R] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0801 mm)
+    Local override; error
+    @(79.6750 mm, 51.4250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPH_R] on F.Cu - B.Cu
+    @(79.8750 mm, 50.7750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_R] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0500 mm)
+    Local override; error
+    @(79.6750 mm, 51.4250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPH_R] on F.Cu - B.Cu
+    @(80.3750 mm, 51.8750 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/VCP_R] on F.Cu, length 1.1500 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0801 mm)
+    Local override; error
+    @(79.6750 mm, 51.4250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPH_R] on F.Cu - B.Cu
+    @(79.8750 mm, 50.7750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_R] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0243 mm)
+    Local override; error
+    @(78.9750 mm, 8.6750 mm): Track [VREF_F_R] on F.Cu, length 7.6368 mm
+    @(78.3250 mm, 8.7250 mm): Via [SLEEP_IN] on F.Cu - B.Cu
+[shorting_items]: Items shorting two nets (nets /5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/IDRIVE_R and /5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R)
+    Local override; error
+    @(75.5750 mm, 48.8250 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/IDRIVE_R] on F.Cu, length 1.4000 mm
+    @(75.7250 mm, 48.1750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] on F.Cu - B.Cu
+[shorting_items]: Items shorting two nets (nets /4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/AVDD_L and NFAULT_LOC)
+    Local override; error
+    @(19.6250 mm, 48.8250 mm): Track [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/AVDD_L] on F.Cu, length 1.4080 mm
+    @(19.9250 mm, 47.9750 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[tracks_crossing]: Tracks crossing
+    Local override; error
+    @(54.4250 mm, 19.9750 mm): Track [SHORT_N] on F.Cu, length 11.2071 mm
+    @(54.4250 mm, 30.7250 mm): Track [3V3_PB] on F.Cu, length 0.9000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1000 mm)
+    Local override; error
+    @(54.8250 mm, 31.1750 mm): Track [SHORT_N] on F.Cu, length 0.1000 mm
+    @(54.4250 mm, 30.7250 mm): Track [3V3_PB] on F.Cu, length 0.9000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0576 mm)
+    Local override; error
+    @(77.1250 mm, 25.2250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+    @(77.0250 mm, 24.5750 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0576 mm)
+    Local override; error
+    @(77.1250 mm, 25.2250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+    @(77.0250 mm, 24.5750 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0576 mm)
+    Local override; error
+    @(77.1250 mm, 25.2250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+    @(77.0250 mm, 24.5750 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0576 mm)
+    Local override; error
+    @(77.1250 mm, 25.2250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+    @(77.0250 mm, 24.5750 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0500 mm)
+    Local override; error
+    @(79.0250 mm, 23.7750 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+    @(78.5750 mm, 19.5250 mm): Track [SLEEP_IN] on B.Cu, length 5.7000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0964 mm)
+    Local override; error
+    @(16.7250 mm, 11.3750 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+    @(17.3750 mm, 11.6250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[shorting_items]: Items shorting two nets (nets RG_TH and SHORT_LOC)
+    Local override; error
+    @(59.6250 mm, 23.4250 mm): Track [RG_TH] on F.Cu, length 6.5299 mm
+    @(58.6250 mm, 25.3750 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0964 mm)
+    Local override; error
+    @(16.7250 mm, 11.3750 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+    @(17.3750 mm, 11.6250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1000 mm)
+    Local override; error
+    @(58.6250 mm, 25.3750 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+    @(59.2250 mm, 25.3750 mm): Track [REGEN_I_LOC] on B.Cu, length 0.1000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1166 mm)
+    Local override; error
+    @(89.1250 mm, 13.6750 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+    @(88.6250 mm, 14.0750 mm): Track [SC_TH] on F.Cu, length 9.4085 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0964 mm)
+    Local override; error
+    @(16.7250 mm, 11.3750 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+    @(17.3750 mm, 11.6250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0964 mm)
+    Local override; error
+    @(16.7250 mm, 11.3750 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+    @(17.3750 mm, 11.6250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1000 mm)
+    Local override; error
+    @(76.1250 mm, 54.1250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SN_R] on F.Cu - B.Cu
+    @(76.6250 mm, 53.4750 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SP_R] on F.Cu, length 1.3000 mm
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0717 mm)
+    Local override; error
+    @(76.3250 mm, 48.3750 mm): Track [SNSOUT] on B.Cu, length 0.2062 mm
+    @(75.7250 mm, 48.1750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0801 mm)
+    Local override; error
+    @(18.0250 mm, 47.9750 mm): Via [SNSOUT] on F.Cu - B.Cu
+    @(18.5750 mm, 48.3750 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0364 mm)
+    Local override; error
+    @(60.7750 mm, 24.7750 mm): Via [SNSOUT] on F.Cu - B.Cu
+    @(61.2250 mm, 25.2250 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0364 mm)
+    Local override; error
+    @(60.7750 mm, 24.7750 mm): Via [SNSOUT] on F.Cu - B.Cu
+    @(61.2250 mm, 25.2250 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0801 mm)
+    Local override; error
+    @(18.0250 mm, 47.9750 mm): Via [SNSOUT] on F.Cu - B.Cu
+    @(18.5750 mm, 48.3750 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0403 mm)
+    Local override; error
+    @(17.5250 mm, 48.3750 mm): Via [SO_L] on F.Cu - B.Cu
+    @(18.0250 mm, 47.9750 mm): Via [SNSOUT] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0403 mm)
+    Local override; error
+    @(17.5250 mm, 48.3750 mm): Via [SO_L] on F.Cu - B.Cu
+    @(18.0250 mm, 47.9750 mm): Via [SNSOUT] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0364 mm)
+    Local override; error
+    @(60.7750 mm, 24.7750 mm): Via [SNSOUT] on F.Cu - B.Cu
+    @(61.2250 mm, 25.2250 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0364 mm)
+    Local override; error
+    @(60.7750 mm, 24.7750 mm): Via [SNSOUT] on F.Cu - B.Cu
+    @(61.2250 mm, 25.2250 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+[shorting_items]: Items shorting two nets (nets SNSOUT and NFAULT_LOC)
+    Local override; error
+    @(17.0250 mm, 11.6750 mm): Track [SNSOUT] on F.Cu, length 0.2121 mm
+    @(17.3750 mm, 11.6250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[shorting_items]: Items shorting two nets (nets SNSOUT and NFAULT_LOC)
+    Local override; error
+    @(17.1750 mm, 11.5250 mm): Track [SNSOUT] on F.Cu, length 0.5000 mm
+    @(17.3750 mm, 11.6250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[shorting_items]: Items shorting two nets (nets SNSOUT and SHORT_LOC)
+    Local override; error
+    @(61.7250 mm, 25.5750 mm): Track [SNSOUT] on F.Cu, length 1.2420 mm
+    @(61.2250 mm, 25.2250 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+[shorting_items]: Items shorting two nets (nets SNSOUT and NFAULT_LOC)
+    Local override; error
+    @(14.0250 mm, 14.1750 mm): Track [SNSOUT] on F.Cu, length 3.9051 mm
+    @(17.3750 mm, 11.6250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1500 mm)
+    Local override; error
+    @(18.0250 mm, 48.8250 mm): Track [SNSOUT] on F.Cu, length 0.8500 mm
+    @(18.5750 mm, 48.3750 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1099 mm)
+    Local override; error
+    @(17.4750 mm, 11.1250 mm): Track [SNSOUT] on F.Cu, length 0.6000 mm
+    @(17.3750 mm, 11.6250 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[shorting_items]: Items shorting two nets (nets /5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH1_R and /5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_R)
+    Local override; error
+    @(71.1250 mm, 65.1250 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GH1_R] on B.Cu, length 3.8030 mm
+    @(74.3750 mm, 65.1250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_R] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.0465 mm)
+    Local override; error
+    @(20.5250 mm, 49.1750 mm): Track [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DIR_IN_L] on B.Cu, length 2.8218 mm
+    @(19.9250 mm, 47.9750 mm): Via [NFAULT_LOC] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1000 mm)
+    Local override; error
+    @(61.4250 mm, 77.0750 mm): Track [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_N] on B.Cu, length 0.1000 mm
+    @(61.4250 mm, 76.4750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL1_R] on F.Cu - B.Cu
+[clearance]: Clearance violation ( clearance 0.2000 mm; actual 0.1000 mm)
+    Local override; error
+    @(61.3250 mm, 78.7250 mm): Track [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_N] on B.Cu, length 0.0500 mm
+    @(61.6750 mm, 79.1250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL1_R] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (rule 'JLC hole to hole, vias' min 0.2000 mm; actual 0.0000 mm)
+    Rule: JLC hole to hole, vias; error
+    @(74.9750 mm, 24.7250 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+    @(75.1250 mm, 24.7250 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (rule 'JLC hole to hole, vias' min 0.2000 mm; actual 0.1301 mm)
+    Rule: JLC hole to hole, vias; error
+    @(74.2250 mm, 24.7250 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+    @(73.8750 mm, 24.9750 mm): Via [SHORT_LOC] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (rule 'JLC hole to hole, vias' min 0.2000 mm; actual 0.0536 mm)
+    Rule: JLC hole to hole, vias; error
+    @(79.8750 mm, 50.7750 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_R] on F.Cu - B.Cu
+    @(80.1250 mm, 50.5250 mm): Via [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_R] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (rule 'JLC hole to hole, vias' min 0.2000 mm; actual 0.0000 mm)
+    Rule: JLC hole to hole, vias; error
+    @(74.5750 mm, 46.2750 mm): Via [SLEEP_IN] on F.Cu - B.Cu
+    @(74.5250 mm, 46.1750 mm): Via [SLEEP_IN] on F.Cu - B.Cu
+[starved_thermal]: Thermal relief connection to zone incomplete (layer F.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(72.6000 mm, 36.6500 mm): Zone 'Top GND, driver column R' [GND] on F.Cu, priority 2
+    @(75.5000 mm, 41.9750 mm): Pad 2 [GND] of R508 on F.Cu
+[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Bottom GND fill' [GND] on B.Cu, priority 0
+    @(42.5000 mm, 3.6150 mm): PTH pad 4 [GND] of J301
+[starved_thermal]: Thermal relief connection to zone incomplete (layer F.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(14.0000 mm, 36.6500 mm): Zone 'Top GND, driver column L' [GND] on F.Cu, priority 2
+    @(16.9000 mm, 41.9750 mm): Pad 2 [GND] of R407 on F.Cu
+[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Bottom GND fill' [GND] on B.Cu, priority 0
+    @(45.5000 mm, 6.6150 mm): PTH pad 17 [GND] of J301
+[starved_thermal]: Thermal relief connection to zone incomplete (layer F.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(14.0000 mm, 36.6500 mm): Zone 'Top GND, driver column L' [GND] on F.Cu, priority 2
+    @(15.0125 mm, 45.4750 mm): Pad 2 [GND] of C408 on F.Cu
+[starved_thermal]: Thermal relief connection to zone incomplete (layer F.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(14.0000 mm, 36.6500 mm): Zone 'Top GND, driver column L' [GND] on F.Cu, priority 2
+    @(25.8700 mm, 38.8450 mm): Pad 2 [GND] of C413 on F.Cu
+[starved_thermal]: Thermal relief connection to zone incomplete (layer F.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+    @(63.5000 mm, 6.6150 mm): PTH pad 23 [GND] of J301
+[starved_thermal]: Thermal relief connection to zone incomplete (layer F.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+    @(28.1500 mm, 5.9250 mm): Pad 2 [GND] of C205 on F.Cu
+[starved_thermal]: Thermal relief connection to zone incomplete (layer F.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+    @(76.7000 mm, 1.4250 mm): Pad 2 [GND] of R302 on F.Cu
+[starved_thermal]: Thermal relief connection to zone incomplete (layer F.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+    @(14.7000 mm, 10.9250 mm): Pad 2 [GND] of R208 on F.Cu
+[starved_thermal]: Thermal relief connection to zone incomplete (layer F.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+    @(51.9500 mm, 49.8250 mm): Pad 2 [GND] of C110 on F.Cu
+[starved_thermal]: Thermal relief connection to zone incomplete (layer F.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+    @(4.4700 mm, 19.7950 mm): Pad 2 [GND] of C417 on F.Cu
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(72.1750 mm, 78.6750 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SNK_R] on F.Cu, length 0.0707 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(61.2750 mm, 67.8750 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SNK_R] on F.Cu, length 3.2388 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(48.3750 mm, 64.2250 mm): Track [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_P] on F.Cu, length 0.2121 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(51.5250 mm, 66.2250 mm): Track [/1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag/BSNS_P] on F.Cu, length 0.1803 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(73.3750 mm, 51.3750 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL1_R] on F.Cu, length 3.0923 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(75.0750 mm, 53.0750 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL1_R] on B.Cu, length 2.4042 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(75.5750 mm, 47.5250 mm): Track [SNSOUT] on B.Cu, length 0.5657 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(76.3250 mm, 48.3750 mm): Track [SNSOUT] on B.Cu, length 0.2062 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(59.2250 mm, 25.3750 mm): Track [REGEN_I_LOC] on B.Cu, length 0.1000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(77.1750 mm, 48.3750 mm): Track [NFAULT_LOC] on F.Cu, length 0.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(77.2750 mm, 48.1250 mm): Track [NFAULT_LOC] on B.Cu, length 0.2693 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(75.1250 mm, 49.7750 mm): Track [SLEEP_IN] on B.Cu, length 0.1118 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(75.2250 mm, 48.0250 mm): Track [SLEEP_IN] on B.Cu, length 0.0707 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(74.5750 mm, 46.2750 mm): Track [SLEEP_IN] on In2.Cu, length 1.8668 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(74.7750 mm, 49.6250 mm): Track [SLEEP_IN] on In2.Cu, length 0.2500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(76.0250 mm, 47.7750 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] on In2.Cu, length 0.0500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(73.4250 mm, 50.4250 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/PWM_IN_R] on In2.Cu, length 1.2000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(77.0750 mm, 39.7750 mm): Track [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/DIR_IN_R] on F.Cu, length 0.2062 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(75.1250 mm, 27.5750 mm): Track [PWM_R] on F.Cu, length 2.4135 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(78.5250 mm, 30.1250 mm): Track [PWM_R] on F.Cu, length 0.0707 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(20.6250 mm, 50.8750 mm): Track [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_L] on F.Cu, length 0.7000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(21.3250 mm, 50.8750 mm): Track [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_L] on In2.Cu, length 0.4950 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(21.1250 mm, 38.3750 mm): Track [SO_L] on F.Cu, length 4.0153 mm
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(14.4650 mm, 80.5060 mm): Segment of Q402 on F.Silkscreen
+    @(9.4050 mm, 71.5060 mm): Pad 3 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_L] of Q402 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(36.1450 mm, 80.5060 mm): Segment of Q404 on F.Silkscreen
+    @(31.0850 mm, 71.5060 mm): Pad 3 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_L] of Q404 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(83.4350 mm, 80.5060 mm): Segment of Q504 on F.Silkscreen
+    @(88.4950 mm, 71.5060 mm): Pad 3 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_R] of Q504 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(93.5550 mm, 80.5060 mm): Segment of Q504 on F.Silkscreen
+    @(88.4950 mm, 71.5060 mm): Pad 3 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_R] of Q504 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(61.7550 mm, 80.5060 mm): Segment of Q502 on F.Silkscreen
+    @(66.8150 mm, 71.5060 mm): Pad 3 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_R] of Q502 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(71.8750 mm, 80.5060 mm): Segment of Q502 on F.Silkscreen
+    @(66.8150 mm, 71.5060 mm): Pad 3 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_R] of Q502 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(84.1475 mm, 4.9462 mm): Circle of TP609 on F.Silkscreen
+    @(84.1475 mm, 4.9462 mm): Pad 1 [SC_TH] of TP609 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(88.1475 mm, 1.9462 mm): Circle of TP604 on F.Silkscreen
+    @(88.1475 mm, 1.9462 mm): Pad 1 [SO_R] of TP604 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(87.1475 mm, 4.9462 mm): Circle of TP610 on F.Silkscreen
+    @(87.1475 mm, 4.9462 mm): Pad 1 [RG_TH] of TP610 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(85.1475 mm, 1.9462 mm): Circle of TP603 on F.Silkscreen
+    @(85.1475 mm, 1.9462 mm): Pad 1 [SO_L] of TP603 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(72.1475 mm, 3.9462 mm): Circle of TP605 on F.Silkscreen
+    @(72.1475 mm, 3.9462 mm): Pad 1 [SNSOUT] of TP605 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(72.1475 mm, 6.9462 mm): Circle of TP611 on F.Silkscreen
+    @(72.1475 mm, 6.9462 mm): Pad 1 [REGEN_I_LOC] of TP611 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(78.1475 mm, 7.9462 mm): Circle of TP613 on F.Silkscreen
+    @(78.1475 mm, 7.9462 mm): Pad 1 [SLEEP_IN] of TP613 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(78.1475 mm, 4.9462 mm): Circle of TP607 on F.Silkscreen
+    @(78.1475 mm, 4.9462 mm): Pad 1 [VREF_F_L] of TP607 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(75.1475 mm, 3.9462 mm): Circle of TP606 on F.Silkscreen
+    @(75.1475 mm, 3.9462 mm): Pad 1 [AT_LIMIT_LOC] of TP606 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(75.1475 mm, 6.9462 mm): Circle of TP612 on F.Silkscreen
+    @(75.1475 mm, 6.9462 mm): Pad 1 [NFAULT_LOC] of TP612 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(81.1475 mm, 4.9462 mm): Circle of TP608 on F.Silkscreen
+    @(81.1475 mm, 4.9462 mm): Pad 1 [VREF_F_R] of TP608 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(81.1475 mm, 7.9462 mm): Circle of TP614 on F.Silkscreen
+    @(81.1475 mm, 7.9462 mm): Pad 1 [VBUS] of TP614 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(79.1475 mm, 1.9462 mm): Circle of TP601 on F.Silkscreen
+    @(79.1475 mm, 1.9462 mm): Pad 1 [3V3_PB] of TP601 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(82.1475 mm, 1.9462 mm): Circle of TP602 on F.Silkscreen
+    @(82.1475 mm, 1.9462 mm): Pad 1 [GND] of TP602 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1400 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(84.1475 mm, 7.9462 mm): Circle of TP615 on F.Silkscreen
+    @(84.1475 mm, 7.9462 mm): Pad 1 [REF_MID] of TP615 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(26.0250 mm, 80.5060 mm): Segment of Q404 on F.Silkscreen
+    @(31.0850 mm, 71.5060 mm): Pad 3 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH2_L] of Q404 on F.Cu
+[silk_over_copper]: Silkscreen clipped by solder mask (rule 'JLC silkscreen to pads' clearance 0.1500 mm; actual 0.1203 mm)
+    Rule: JLC silkscreen to pads; warning
+    @(4.3450 mm, 80.5060 mm): Segment of Q402 on F.Silkscreen
+    @(9.4050 mm, 71.5060 mm): Pad 3 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SH1_L] of Q402 on F.Cu
+[copper_sliver]: Copper sliver (F.Cu)
+    Local override; warning
+
+** Found 14 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone 'In2 GND fill' [GND] on In2.Cu, priority 0
+    @(0.5000 mm, 0.5000 mm): Zone 'Top GND fill' [GND] on F.Cu, priority 0
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(26.8850 mm, 80.5560 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL2_L] of Q404 on F.Cu
+    @(18.5500 mm, 53.1125 mm): Pad 22 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL2_L] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(90.6325 mm, 17.0950 mm): Pad 1 [SO_R] of R511 on F.Cu
+    @(76.1500 mm, 49.1875 mm): Pad 11 [SO_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(18.0700 mm, 82.5875 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SPK_L] of NT401 on F.Cu
+    @(19.7000 mm, 56.9875 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SPK_L] of R416 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(77.2750 mm, 48.1250 mm): Track [NFAULT_LOC] on B.Cu, length 0.2693 mm
+    @(77.1750 mm, 48.3750 mm): Track [NFAULT_LOC] on F.Cu, length 0.4500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(74.5750 mm, 49.8250 mm): Track [SLEEP_IN] on F.Cu, length 0.8382 mm
+    @(74.7750 mm, 49.6250 mm): Track [SLEEP_IN] on In2.Cu, length 0.2500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(75.0250 mm, 49.7250 mm): Track [SLEEP_IN] on F.Cu, length 0.0707 mm
+    @(75.1250 mm, 49.7750 mm): Track [SLEEP_IN] on B.Cu, length 0.1118 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(83.8700 mm, 83.0810 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL2_R] of C515 on F.Cu
+    @(84.2950 mm, 80.5560 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL2_R] of Q504 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(84.2950 mm, 80.5560 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL2_R] of Q504 on F.Cu
+    @(77.1500 mm, 53.1125 mm): Pad 22 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/GL2_R] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(78.5750 mm, 30.0750 mm): Track [PWM_R] on F.Cu, length 0.4000 mm
+    @(79.4750 mm, 30.6250 mm): Track [PWM_R] on F.Cu, length 5.4000 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(78.1475 mm, 4.9462 mm): Pad 1 [VREF_F_L] of TP607 on F.Cu
+    @(12.0000 mm, 17.4250 mm): Pad 2 [VREF_F_L] of R409 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(16.4250 mm, 56.8875 mm): Pad 1 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SNK_L] of R417 on F.Cu
+    @(18.0700 mm, 79.5875 mm): Pad 2 [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SNK_L] of NT402 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(20.6250 mm, 50.8750 mm): Track [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_L] on F.Cu, length 0.7000 mm
+    @(21.3250 mm, 50.8750 mm): Track [/4. Left wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/CPL_L] on In2.Cu, length 0.4950 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(79.8300 mm, 82.5875 mm): Pad 2 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SPK_R] of NT501 on F.Cu
+    @(81.4250 mm, 55.2375 mm): Pad 1 [/5. Right wheel: DRV8701E, H-bridge, shunt, short comparator, bulk/SPK_R] of R516 on F.Cu
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

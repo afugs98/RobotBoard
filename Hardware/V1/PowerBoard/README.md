@@ -1,10 +1,11 @@
-# Robot power board V1, Draft8 + Layout3b (DRAFT, not for fab)
+# Robot power board V1, Draft8 + Layout3b, Routing1 paused (DRAFT, not for fab)
 
 *Board builder, ElectricalTeam, 2026-12-23. Schematic Draft8 (one DNP footprint added to Draft7) and layout stage 2 placement (Layout3b = Layout3 plus that footprint): placement, planes, outline, holes, vias. Not routed.*
 - *Built from:* `DesignSpec-PowerBoard-Draft.md` (6dad423), the drive-port table (**our copy**, `DrivePortTable.md`), the checker's Layout2 and Layout3 reviews (`Jobs/2026-12-RobotBoard/Reviews/2026-12-23-PowerBoard-Layout2-CheckerReview.md`, "Layout3 review" section) and the lead's messages. Earlier: the Layout1 review, the FET package check and the lead's Draft6 messages.
 - *What it is:* two identical boards are fitted, front and rear; each drives one axle's left and right wheels.
 
 **Where it stands:**
+- **Routing1 is paused for the Owner's review and is NOT CLEAN: 14 unconnected, 147 DRC violations.** See "Routing1" below, which also has the cost notes.
 - **Layout3 passed the checker's review with no blockers: ready for stage-2 routing.** Draft8 / Layout3b make the review's small fixes (see "Draft8 vs Draft7").
 - **Heat (the checker's runs on the Layout3 copper; the builder ran no model, per the lead's CPU rule):**
   - 35 A per wheel continuous at 95 % duty, 40 °C air: hottest junction **96–107 °C** (2.0–2.5 °C/W heatsink). Firmware's limit is 125 °C.
@@ -36,6 +37,57 @@
 | Title block / fab note | Draft7 / LAYOUT3 | Draft8 / LAYOUT3b |
 
 Not changed: every other part, value and net; the copper, vias, mask openings and rules (`LayoutStats.json` is byte-identical). N1 (the checker measures 2,862 mm² of bare area against the README's 2,941, and 2,190 against 2,280 for VBUS) is left as is: the checker says it doesn't matter.
+
+## Routing1: paused for the Owner's review (2026-12-23), NOT CLEAN
+
+**Routing is half done and paused on the Owner's word (via the lead), with a cost study pending. The board is not DRC-clean. Don't fab it.**
+
+- **What's routed:** `Scripts/route_board.py` (headless A* grid router, pcbnew Python only; nothing installed) routed 243 of 257 connections. **14 unconnected remain:** CPL_L, GL2_L at U401, GL2_R (Q504 gate and C515), NFAULT_LOC at U501, REF_MID (TP615), SHORT_LOC (R209), SLEEP_IN at U401, SNK_L (NT402), SO_R at U501, SPK_L, SPK_R, VREF_F_L (TP607), and one GND via (R208).
+- **DRC** (`--refill-zones --exit-code-violations --severity-all`, `Exports/PowerBoardV1-Routing1-2026-12-23-drc.rpt`): **147 violations, 14 unconnected.**
+  - 64 clearance (89 of the items involved are vias), 18 shorting items, 2 tracks crossing, 4 hole-to-hole, 1 copper sliver, 23 dangling tracks, 12 starved thermals; plus the known 23 silk-over-copper warnings.
+  - **Cause, mostly:** the rip-up step in that run checked a new via against other nets' tracks on the via's two path layers only, not every layer. It's fixed in the script now (rip-up checks every via site on all three layers) but not yet re-run. Dangling tracks are the stubs that ripped nets left behind.
+  - Before rip-up was added (the run without it), DRC was clean apart from 21 unconnected and 7 starved thermals.
+- **Starved thermals:** the routing leaves some small GND pads with one spoke. `--solid=REF.PAD,...` connects named pads solid; the list changes from run to run, so it's set last.
+- **Necks** (`Scripts/neck_widths.py`, `Exports/PowerBoardV1-Routing1-2026-12-23-necks.txt`; all estimates):
+  - **VBUS:** 0.99 mm² at Layout3b (In2 + B only) → **1.49 mm²** with the new F BUS+ column pour (F 7.2 + In2 9.4 + B 9.4 mm at y 76.9), over 8.1 mm.
+    - At 70 A continuous: 47 A/mm², **0.8 K above its ends** (short-neck conduction).
+    - At 120 A for 2 s: 2.3 K.
+    - IPC-2221 long-conductor figures: 31 K and 105 K.
+  - **BUS−:** 2.31 mm² before routing → **1.93 mm²** routed (a routed track nearby pulled the F and B pours back).
+    - 0.3 K at 70 A; 0.9 K at 120 A.
+    - IPC-2221: 21 K and 73 K.
+  - **Which applies:** the short-neck figure, for the neck's own rise. Each neck is 6.5–8 mm long between large copper (the terminal pad and the planes), and its time constant is 0.04–0.06 s, so its heat conducts to its ends well within a 2 s peak.
+  - IPC-2221 (§6.2 fit) is for a long isolated trace and is a loose upper bound here. IPC-2152 isn't in our document set.
+  - The ends' own temperature (terminal, lug contact, planes) comes from the whole-board heat model: the checker's re-run.
+- **Crossings:** these follow the lead's rules.
+  - Signals cross VBUS only on F in the capacitor field (y ≤ 58.85) or on the In2 VBUS plane.
+  - Only a half-bridge's own gate line may run over its phase on In2, and only above y 64.6.
+  - The necks, BUS−, LSS, the phase copper below the source row and the bare bottom copper stay closed.
+  - Vias landing in bare bottom copper get a tented mask hole.
+  - `Scripts/route_cuts.py ROUTED UNROUTED` lists every crossing and each pour's lost copper for the checker. **It has not been run on Routing1.**
+- **Other checks:** rules canary PASS. S6 distance check 135/135 at build (routing adds copper only; no part moved). Silk: "L = ROBOT'S LEFT MOTOR" / "R = ROBOT'S RIGHT" beside the outer terminals, pair labels below the rings, BUS+/BUS− above.
+- **What's safe to repeat:**
+  - `build_layout.py <net>` rebuilds the unrouted board.
+  - `route_board.py --board=<copy>` routes a copy. Run it on a copy, never the committed board; a full run is about 30 min at `nice -n 20`.
+  - DRC, `neck_widths.py` and the canary are read-only.
+- **Next, when routing resumes:**
+  1. Re-run from the unrouted board with the fixed rip-up.
+  2. Clear the 14 unconnected. Most sit at the DRV8701E pin fields (consider routing those pins by hand-written script) and at the low-side gate and Kelvin corridors either side of the heatsink clamp hole H605/H606.
+  3. Set the solid-pad list. Run `route_cuts.py`, DRC to zero, the exports, and the checker.
+
+### Cost notes for the cost study (builder's view; estimates, no prices checked this round)
+
+The board features most likely to drive the price, costliest first as far as I can judge:
+1. **Filled and capped via-in-pad (IPC-4761 VII, JLCPCB POFV):** 456 filled vias under the FET drain pads (20 per high-side die, 74 per TOLL tab). A paid option on 4 layers. The heat margin depends on it: the checker's 143.6 °C worst case at 60 A × 2 s is with it.
+2. **2 oz outer copper on a 4-layer board, with 1 oz inner** (not JLCPCB's thin default inner). It also sets the 0.16 mm spacing and the 0.3 mm via floor.
+3. **The 4-layer stack itself.** In2 carries the VBUS plane and In1 the GND plane, which the necks and the heat path use.
+4. **Parts per board:**
+   - 16 × 220 µF 50 V hybrid caps, vibration-proof (EEHZS1H221V): probably the dearest BOM line.
+   - 4 × TOLL IPT007N06N and 8 × NTMFS5C628NL (two dies per high side).
+   - 5 × 1 mΩ 5 W 2512 shunts, 19 × 4.7 µF 100 V 1210.
+   - Each board is built twice per robot (front and rear).
+5. **Assembly:** bottom-terminated parts (TOLL, SON 5×6, the DRV8701E QFN) usually call for X-ray inspection. The Micro-Fit is through-hole.
+6. **Off-board:** the gap pad, the 100 × 74 mm heatsink (H1), and the bolts, lugs and washers.
 
 ## Routing plan (stage 2, branch PowerBoardRouting, 2026-12-23)
 

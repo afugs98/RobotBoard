@@ -1,0 +1,18 @@
+Bus necks (checker S5/S7), measured on the filled copper of PowerBoardV1.kicad_pcb
+Method and constants: see the docstring of Scripts/neck_widths.py. All figures are estimates.
+
+VBUS: BUS+ terminal up the column (net VBUS; cuts y 61.5-84.5, x 36.0-62.0)
+  narrowest cut at y 76.90: F 7.2 mm (2 oz), In2 9.4 mm (1 oz), B 9.4 mm (2 oz) = 1.49 mm^2 of copper
+  per layer, narrowest anywhere in the range: F 1.0 mm, In2 9.4 mm, B 9.4 mm
+  the section stays within 1.5x of that minimum for 8.1 mm (y 76.5-84.5)
+   70 A: J 47 A/mm^2 | IPC-2221 long conductor 31 K | short neck 0.8 K above its ends | adiabatic 2 s 22 K
+  120 A: J 80 A/mm^2 | IPC-2221 long conductor 105 K | short neck 2.3 K above its ends | adiabatic 2 s 65 K
+  neck time constant L^2/(pi^2 alpha) = 0.06 s: a 2 s peak reaches the short-neck figure
+
+BUS-: BUS- terminal to the three shunts (net BUS_NEG; cuts y 79.0-85.5, x 47.0-63.0)
+  narrowest cut at y 79.35: F 6.4 mm (2 oz), In1 11.0 mm (1 oz), In2 11.0 mm (1 oz), B 10.2 mm (2 oz) = 1.93 mm^2 of copper
+  per layer, narrowest anywhere in the range: F 4.2 mm, In1 11.0 mm, In2 11.0 mm, B 10.2 mm
+  the section stays within 1.5x of that minimum for 6.5 mm (y 79.0-85.5)
+   70 A: J 36 A/mm^2 | IPC-2221 long conductor 21 K | short neck 0.3 K above its ends | adiabatic 2 s 13 K
+  120 A: J 62 A/mm^2 | IPC-2221 long conductor 73 K | short neck 0.9 K above its ends | adiabatic 2 s 39 K
+  neck time constant L^2/(pi^2 alpha) = 0.04 s: a 2 s peak reaches the short-neck figure
