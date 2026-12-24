@@ -147,6 +147,12 @@ $K pcb render --side top -w 2400 -h 2000 --quality high -o $L-top3d.png RobotBoa
 - **ESP32 antenna:** the rule area stays (x 135.7–184.3, y 0–6.4, every layer: no tracks, vias or fill). The router never enters it.
 - **Under the H7 module (A4):** tracks and vias are allowed, since only small parts sit there.
 
+**The checker's routing rules (R1–R4, followed from the first pass):**
+- **R1:** heavy jobs at `nice -n 20`.
+- **R2, hard rule:** no B.Cu track may cross an In2 plane split (x = 64, or y = 123 for x ≥ 64) on an SPI net, an I²C clock, or an analog net. B.Cu's return current runs in In2, so a crossing breaks the return path. In the router, those nets' B.Cu cells within a track width of the split lines are blocked, not just costed.
+- **R3:** the high-impedance timer nodes stay short and **≥ 1 mm from any 24–29 V copper** (PACK_*, SW_*, PUMP_*, BRAKE_*, MOTOR_BUS*, CHAIN_K, SAFETY_24V and the other Power-class nets), or get a GND guard. These are the 1 M / 2 µF timer RC nodes, the 0.1 % divider tap nodes, and the 1 M pull-downs. In the router, their clearance to those nets is 1.0 mm, a hard rule.
+- **R4:** each wheel LDO's thermal pad gets vias to In1 (GND). Each PTC's LDO-side pad sits on the LDO's output pour, not on a thin track.
+
 **Placement moves (the lead's list):**
 - **D2010–D2013** move onto the PTC side of WSn_PWR, beside F2002–F2005's port-side pad.
 - **Checker nit 2, the cable-side parts:** R_WSn_S, C_WSn_F and DZ_WSn move to their wheel connector J2001–J2004 (the ESD entry point), within the 8 mm connector limit.
@@ -156,7 +162,7 @@ $K pcb render --side top -w 2400 -h 2000 --quality high -o $L-top3d.png RobotBoa
 - DRC with `--refill-zones --exit-code-violations --severity-all`, to zero violations and 0 unconnected.
 - The canary, `RunTest-V3.sh`, with `cmp` against the V3 master rules.
 - The proximity check, re-run by `build_layout.py`.
-- One heavy job at a time, under `nice -n 15`.
+- Heavy jobs under **`nice -n 20`** (checker R1; Wags has lifted the one-at-a-time rule for now).
 - The 15 `lib_footprint_mismatch` warnings are deliberate library changes (silk trims; see "Library fixes"). If they can't be cleared without undoing those fixes, I'll report them rather than hide them.
 
 ## Layout stage 1e (Layout1e, 2026-12-23)
@@ -558,20 +564,20 @@ The module isn't designed yet (A4): J1501's pin numbers are fixed here; which H7
 - **OSSR = OSSI = 1.** RM0399 requires it: "BRK2 must only be used with OSSR = OSSI = 1" (§40.3.16; also the BK2E bit in TIMx_BDTR).
 - **BK2F = 0: no digital filter.** RM0399's BK2F field reads "0000: No filter, BRK2 acts asynchronously". §40.3.16 adds that a break clears MOE asynchronously, "even if the MCU oscillator is off". If glitches show on the bench, add an RC on the module instead of the filter.
 - **OISx = 0** (outputs idle low: EN low = brake, as with DRV_RUN low). **AOE = 0:** MOE is set only by software.
-- **When MOE is set:** only once M_KBUF reads high, B2IF is cleared, rule 9's bus checks have passed and both compare registers are at zero. It is never re-enabled automatically.
-- **BKE = 1 with BKINE = 0** (TIMx_AF1), so break 1 takes only the internal system breaks. RM0399 §40.3.16 lists those sources: the CM7 lockup, PVD, the SRAM/TCM/flash ECC double errors and CSS.
-- **SYSCFG_CFGR lock bits set at boot** (AXISRAML, ITCML, DTCML, SRAM1L–SRAM4L, BKRAML, CM7L, FLASHL, PVDL and CM4L; RM0399 §13.3.6). They connect those sources to the TIM1/8 break inputs.
-- **LOCK = level 3 in the first TIMx_BDTR write.** RM0399 says the LOCK bits "can be written only once after the reset". Level 3 freezes BDTR's break bits, OSSR/OSSI, the polarities and the output modes. So all of BDTR is set in that first write, as RM0399's note under TIMx_BDTR advises.
-- **Stuck-high check:** with K1 off (K_BUF low), PE6 must read low and B2IF must be set, or arming is blocked.
-- **Debug freeze:** set DBG_TIM1 and DBG_TIM8 in both **DBGMCU_APB2FZ1** (CPU1, the M7) and **DBGMCU_APB2FZ2** (CPU2, the M4). In RM0399's DBGMCU registers, this means the timer "is frozen and TIM1 outputs are disabled" while that core is in debug. Firmware will scope it on the DISCO.
+- **When MOE is set:** only once M_KBUF reads high; **B2IF, BIF and SBIF** are all cleared (TIMx_SR; checker S-PT-3); rule 9's bus checks have passed; and both compare registers are at zero. It is never re-enabled automatically.
+- **BKE = 1 with BKINE = 0** (TIMx_AF1), so break 1 takes only the internal system breaks. RM0399 §40.3.16 lists those sources: the CM7 lockup, PVD, the SRAM/TCM/flash ECC double errors and CSS. **Bench check (checker nit):** with BKE = 1 and every other break source off, BIF must stay clear.
+- **SYSCFG_CFGR lock bits set at boot** (AXISRAML, ITCML, DTCML, SRAM1L–SRAM4L, BKRAML, CM7L, FLASHL, PVDL and CM4L; RM0399 §13.3.6). They connect those sources to the TIM1/8 break inputs. **Program the PVD level first:** PVDL also locks PVDE and PLS[2:0] in PWR_CR1 (RM0399 §13.3.6, PVDL bit).
+- **LOCK = level 3, written last, once (checker S-PT-2).** RM0399 says the LOCK bits "can be written only once after the reset". Level 3 freezes BDTR's break bits, OSSR/OSSI, the polarities, and the output modes and preloads (OCxM, OCxPE). **Write order:** TIMx_AF1, TIMx_AF2, TIMx_CR2, TIMx_CCMRx, TIMx_CCER, then **one** TIMx_BDTR write with LOCK = 3 and everything else in it (RM0399's note under TIMx_BDTR). Because OCxM is then frozen, **a stop is zero duty and MOE = 0, never a mode change.**
+- **Stuck-high check (checker S-PT-3):** with K1 off (K_BUF low), PE6 must read low; then clear B2IF on **both** TIM1 and TIM8, and both must read set again (that proves PA8's path to TIM8 as well as PE6's). Otherwise arming is blocked.
+- **Debug freeze (checker S-PT-1):** set DBG_TIM1 and DBG_TIM8 in **DBGMCU_APB2FZ1** (CPU1, the M7) only. RM0399's APB2FZ1 text says the timer "is frozen and TIM1 outputs are disabled" while the M7 is in debug. APB2FZ2's text (CPU2, the M4) says only "frozen", and a frozen timer with MOE set could hold an output high. **Use FZ2 only if the bench proves it also disables the outputs.** Firmware will scope it on the DISCO.
 
 **Bootloader pins (verified in ST AN2606 Rev 71, Table 145, STM32H74xxx/75xxx; `Datasheets/ST-AN2606.pdf`).**
 - **Firmware's reasoning, in one line:** the bootloader runs only with BOOT0 high, and only the ESP32 raises BOOT0, with the robot stopped.
 - **What the bootloader listens on while BOOT0 is high:**
-  - USART1 (PA9/PA10 and PB14/PB15), USART2 (PA2/PA3) and USART3 (PB10/PB11);
-  - **I2C1 (SCL PB6, SDA PB9)**, I2C2 (PF1/PF0) and **I2C3 (SCL PA8, SDA PC9)**. Each is a 400 kHz target at **7-bit address 0b1001110 = 0x4E**, open-drain, no pull;
-  - SPI1 (PA4–PA7), SPI2 (PI0–PI3), SPI3 (PA15, PC10–PC12) and **SPI4 (PE11–PE14)**;
-  - USB DFU (PA11/PA12) and FDCAN1 (PH13/PH14).
+  - USART1 (PA9/PA10 and PB14/PB15), USART2 (PA2/PA3) and USART3 (PB10/PB11). Their receive pins are **PA10, PB15, PA3 and PB11**;
+  - **I2C1 (SCL PB6, SDA PB9)**, I2C2 (PF1/PF0, **not on LQFP144**) and **I2C3 (SCL PA8, SDA PC9)**. Each is a 400 kHz target at **7-bit address 0b1001110 = 0x4E**, open-drain, no pull;
+  - SPI1 (PA4–PA7), SPI2 (PI0–PI3, **not on LQFP144**), SPI3 (PA15, PC10–PC12) and **SPI4 (PE11–PE14)**. The bootloader sets every NSS pin to no pull;
+  - USB DFU (PA11/PA12) and FDCAN1 (PH13/PH14, **not on LQFP144**). The "not on LQFP144" marks are from DS12923 Table 8, which shows "–" for PF0, PF1, PH13, PH14 and PI0–PI3 in that column.
 - **Two corrections to the review's from-memory version:** the address is **0x4E**, not 0x5E; and the bootloader's I2C1 SDA is **PB9**, not PB7.
 - **Three of our pin groups are bootloader pins:**
   - **PB6** (safety I²C SCL) is the bootloader's I2C1 SCL. With PB9 held high, it can never see a START.
@@ -581,9 +587,9 @@ The module isn't designed yet (A4): J1501's pin numbers are fixed here; which H7
   - No safety-bus device may use **0x4E**. The bus holds 0x20, 0x21, 0x22, 0x3C, 0x4A, 0x4B and 0x4C, so it's free today. But 0x4E is one of the DAC7574's own straps (A1 = 1, A0 = 0), so U1604 must stay at 0x4C.
   - The ESP32 must never address 0x4E.
   - **The module pulls up PB9 and PC9.**
-  - **Unused bootloader inputs get pull-ups, never a tie to GND.** AN2606 Table 146 lists, for bootloaders V13.3 and V9.1: "If PB15 is set to GND, user cannot connect to BL interfaces" (USB still works). AN2606 §4 also asks for the RX pins of unused interfaces to be held at a known level.
+  - **Unused bootloader inputs get pull-ups, never a tie to GND.** That means the receive pins PA10, PB15, PA3 and PB11, and the NSS pins of the unused SPIs. AN2606 Table 146 lists, for bootloaders V13.3 and V9.1: "If PB15 is set to GND, user cannot connect to BL interfaces" (USB still works). AN2606 §4 also asks for the RX pins of unused interfaces to be held at a known level.
   - **A pull-up on PA11.** AN2606 Table 146 says V9.0 needs an "additional reset … after power off/on", and gives the workaround "add a pull up on PA11 pin".
-  - **A pull-up on PA4:** Firmware asks for it alongside PA11. **TO VERIFY:** AN2606 Table 146 names only PA11 for the V9.0 workaround. A PA4 pull-up is harmless either way: it holds the bootloader's SPI1 NSS high (deselected) while the PHY drives PA7 (CRS_DV, which is SPI1's MOSI pin).
+  - **Pull-ups on PA4 and PA15** (SPI1 and SPI3 NSS; the bootloader leaves them no-pull, AN2606 Table 145). **The reason (checker S-PT-4):** AN2606 Figure 80 shows the bootloader taking the first interface where it detects its sync mechanism and then disabling all the others. So SPI1 and SPI3 must stay deselected, especially SPI1, whose MOSI is PA7, which the Ethernet PHY drives (CRS_DV). Firmware also tied the PA4 pull-up to the V9.0 extra-reset workaround; AN2606 names only PA11 for that, so that part is TO VERIFY.
 
 **Module requirements (A4; from Firmware's reply, for the module's design):**
 - **Ethernet (RMII on the M7):**
@@ -609,6 +615,7 @@ The module isn't designed yet (A4): J1501's pin numbers are fixed here; which H7
 - **Adapter rules (Firmware's reply):**
   - M_KBUF gets the same pull-down as on the module, and **no jumper that could force it high**.
   - **Keep PB10/PB11 free:** they carry the ST-LINK virtual COM port.
+  - **Don't route M_BOOT0 to the adapter (checker nit).** In the bootloader, PB14 (the DISCO's WS3) becomes USART1's transmit pin, push-pull (AN2606 Table 145), and would fight the WS3 buffer. The DISCO is flashed through its ST-LINK anyway.
   - **LD8 on PD3 (SPI2_SCK):** UM2488 Table 7 confirms LD8, green, "ARDUINO", on PD3. But the manual gives neither its resistor nor whether it's buffered, and the DISCO schematic isn't on file. So whether it loads SCK behind the adapter's series resistor is **TO VERIFY**, from the DISCO schematic or by scoping SCK on the bench. If it's a bare LED and resistor on the pin, lift that resistor for SPI work.
 
 
