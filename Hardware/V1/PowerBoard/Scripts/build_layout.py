@@ -1282,6 +1282,14 @@ zone(p.F_Cu, "VBUS", box(38.8, 80.0, 49.2, H - E), 3, name="Top BUS+")
 zone(p.B_Cu, "GND", FULL, 0, connect=GNDCON, name="Bottom GND fill")
 zone(p.B_Cu, "VBUS", box(38.8, 60.9, 49.2, H - E), 3, name="Bottom BUS+")
 zone(p.B_Cu, "VBUS", box(38.4, 60.9, 61.6, 65.3), 2, name="Bottom VBUS bridge, wheel to wheel")
+# Routing (checker S5/S7, the bus necks): more VBUS copper up the BUS+ column, copper only (placement closed).
+# F.Cu: a strip from the terminal's top pour (y 80) up to the top VBUS pour, around D101/C104/C416's GND pads.
+# B.Cu and In2: VBUS over the empty band between the column and the BUS- island (it was an island-removed GND fill).
+# priorities: distinct from the VBUS zones they overlap (KiCad flags same-priority overlaps); the GND patches (5)
+# and BUS- (6) still win
+zone(p.F_Cu, "VBUS", box(39.4, 58.5, 46.6, 80.2), 4, name="Top VBUS, BUS+ column (S5)")
+zone(p.B_Cu, "VBUS", box(38.8, 60.9, 61.6, bn_top - 0.5), 1, name="Bottom VBUS, band above BUS- (S5)")
+zone(p.In2_Cu, "VBUS", box(38.8, 60.0, 61.6, bn_top - 0.5), 3, name="In2 VBUS, band above BUS- (S5)")
 # solder-mask openings: bare copper against the gap pad, >= 2 mm inside the heatsink edges (S1)
 MASKS = []
 for (x0, y0, x1, y1, nm) in HS_PADS + BARE_EXTRA:
@@ -1694,6 +1702,30 @@ fab = [
 for i, t in enumerate(fab):
     text(p.F_Fab, 103.0, 4.0 + 2.2 * i, t, size=1.2)
 rect(p.F_Fab, HEATSINK[0], HEATSINK[1], HEATSINK[2], HEATSINK[3], w=0.3)
+
+# ------------------------------------------------------------------ terminal legends (routing, lead)
+# Which wheel each motor pair drives, so the harness can't be wired straight through by mistake: the rear board is
+# mounted turned 180 degrees, so its L terminals sit on the robot's right and the harness crosses (README "Harness").
+# JLCPCB silk minimums: text >= 1.0 mm high, stroke >= 0.15 mm (Tools/JlcpcbRules: the "JLC silkscreen text" rule).
+def silk(x, y, t, size=1.0, thick=0.16):
+    tx = p.PCB_TEXT(board)
+    tx.SetText(t)
+    tx.SetLayer(p.F_SilkS)
+    tx.SetPosition(V(x, y))
+    tx.SetTextSize(V(size, size))
+    tx.SetTextThickness(mm(thick))
+    tx.SetHorizJustify(p.GR_TEXT_H_ALIGN_CENTER)
+    tx.SetVertJustify(p.GR_TEXT_V_ALIGN_CENTER)
+    board.Add(tx)
+
+
+tl = {k: p.ToMM(fps[R(k)].GetPosition().x) for k in TERM_X}
+silk((tl["J_MP_L"] + tl["J_MN_L"]) / 2, 85.35, "L = ROBOT'S LEFT MOTOR")      # in the 1.3 mm band above the pads
+silk((tl["J_MP_R"] + tl["J_MN_R"]) / 2, 85.35, "R = ROBOT'S RIGHT MOTOR")
+silk(tl["J_BUS+"], 83.8, "BUS+")
+silk(tl["J_BUS-"], 84.2, "BUS-")
+for k, t in (("J_MP_L", "L M+"), ("J_MN_L", "L M-"), ("J_MP_R", "R M+"), ("J_MN_R", "R M-")):
+    silk(tl[k], 98.9, t)                                                      # below the M5 pads, 0.6 mm off the edge
 
 # ------------------------------------------------------------------ DRC tidy-ups (checker N4)
 # Starved thermals: these GND pads get only one relief spoke where they sit (neighbours block the others), so they
