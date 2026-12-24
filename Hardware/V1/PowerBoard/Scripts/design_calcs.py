@@ -447,7 +447,7 @@ def section9(p):
           % (k, math.pi / 4 * (o * o - i * i), o, i))
 
     p("   Heat path: Draft6 replaces Layout1's per-pad estimate (RthJC + spreading + vias + gap pad) with the")
-    p("   board model on the Layout2 copper: section 12.")
+    p("   board model: section 12 (the checker's Layout3 runs; the Layout2 runs for the record).")
 
 
 # ------------------------------------------------------------------ 10. TEMP: NTC curve (Draft6 re-bias)
@@ -526,7 +526,23 @@ def section12(p):
     import json
     import os
     p("")
-    p("== 12. Layout2 heat (board model: Scripts/thermal_model.py on the Layout2 copper; thermal_cases.py)")
+    p("== 12. Heat (board model: Scripts/thermal_model.py; thermal_cases.py)")
+    # Draft8 (checker's Layout3 review, S1): the checker ran the cases on the Layout3 copper; the builder ran no model
+    p("   LAYOUT3 (the checker's runs on the Layout3 copper, Layout3 review 2026-12-23; not run by the builder):")
+    p("   gap pad 0.5 mm, 5 W/m.K; 40 C air, 95 % duty, 29.4 V, 20 kHz, 0.5 mm grid. 35 A steady, then 60 A x 2 s:")
+    p("     case                          35 A, 2.0 K/W  peak, 2.0 K/W  35 A, 2.5 K/W  peak, 2.5 K/W  rise in 2 s")
+    for row in (("hs2 50/50 (Q503)", 95.8, 126.8, 104.5, 135.5, 31.0),
+                ("hs1 50/50 (Q501)", 95.6, 126.9, 104.3, 135.6, 31.3),
+                ("hs2 55/45 (Q503/Q403, hottest)", 98.3, 134.9, 107.0, 143.6, 36.6)):
+        p("     %-30s %7.1f C      %7.1f C      %7.1f C      %7.1f C      %5.1f K" % row)
+    p("   Worst case 143.6 C (55/45 on 2.5 K/W): 6.4 K under 150 C. If the bench takes margin away, the 1.0 mm board")
+    p("   is the bigger lever (-9 to -10 K at the peak, checker's Layout2-geometry estimate).")
+    p("   Offset, junction over the NTC, 35 A / 95 %, 2.0 K/W: hs1 19.2 K; hs2 23.7 K (50/50), 26.0 K (55/45).")
+    p("   Right wheel alone (NTC on the left): about 24-25 K, about 27 K at 55/45 (checker's estimate, not a run).")
+    p("   Firmware's 30 K x (I/35) covers them, ~3 K to spare. Decay after a peak: 12 K x exp(-t/0.28 s) +")
+    p("   19 K x exp(-t/1.44 s) (Layout2-geometry run), so tau 1.6 s errs safe. Peak gate: 105 + 36.6 = 141.6 C.")
+    p("")
+    p("   LAYOUT2 (the builder's runs on the Layout2 copper, kept for the record; superseded by the table above):")
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ThermalLayout2.json")
     if not os.path.exists(path):
         p("   ThermalLayout2.json missing: run thermal_model.py (basis=1) and thermal_cases.py.")
@@ -540,13 +556,10 @@ def section12(p):
         if skip or line.strip().startswith("pair 3.5"):
             continue
         if line.startswith("A5 peak") or line.strip().startswith("model coupling"):
-            line += "  [Layout2 copper: to re-run on Layout3 (checker)]"
+            line += "  [Layout2 copper: superseded by Layout3 above]"
         p("   " + line)
-    p("   Layout3 changed the copper (20 vias in each high-side drain pad, two rows beside it, more bare bottom): these")
-    p("   are Layout2's figures until the checker re-runs the cases on Layout3 (thermal model not run by the builder).")
-    p("   The checker's own Layout2 run of the 60 A x 2 s peak: 155-157 C on 2.0 K/W, about 164 C on 2.5 K/W (Layout2")
-    p("   review); its estimate with both via changes: about 135-146 C. Gap pad for the re-run: 0.5 mm, 5 W/m.K")
-    p("   (thermal_model.py gap_t=0.5 gap_k=5; the Layout2 runs used 1 mm, 3 W/m.K).")
+    p("   The Layout2 runs used a 1 mm, 3 W/m.K gap pad. The checker's own Layout2 run of the 60 A x 2 s peak:")
+    p("   155-157 C on 2.0 K/W, about 164 C on 2.5 K/W (Layout2 review). Layout3 (above) is the current answer.")
 
 if __name__ == "__main__":
     main()

@@ -32,7 +32,7 @@ ALTERNATES = {  # stocked alternates named in the README (checked the same way)
 
 OFF_BOARD = [  # bought separately, not at LCSC: listed so the order isn't missed (Draft7 / Layout3)
     ("GAP PAD: 0.5 mm thick, >= 5 W/m.K, electrically insulating (the bare bottom copper is at VBUS and phase "
-     "potential), cut to 100 x 74 mm, one per board under the heatsink (Layout3 spec, checker B1). Part TBD", 1),
+     "potential), cut to 100 x 74 mm, one per board under the heatsink (Layout3 spec, checker B1). Part number still to pick, before ordering", 1),
 ]
 
 

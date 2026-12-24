@@ -1,4 +1,4 @@
-"""Robot power board V1 -- DRAFT design data (Draft7: Draft6's paired high sides, ASSUMED H2b, NTC re-bias, AT_LIMIT_N; Draft7 note fixes for Layout3) (source of truth for the schematic).
+"""Robot power board V1 -- DRAFT design data (Draft7: Draft6's paired high sides, ASSUMED H2b, NTC re-bias, AT_LIMIT_N; Draft7 note fixes for Layout3; Draft8 DNP SNSOUT filter) (source of truth for the schematic).
 
 Two identical boards are fitted (front and rear). Each drives one axle's two brushed 24 V wheel
 motors (L and R) through two H-bridges (DRV8701E + 4 FETs each).
@@ -293,6 +293,13 @@ part(s, "U", "74xGxx:74LVC1G06", "SN74LVC1G06DBVR", SOT23_5,
      note="Draft6: open-drain INVERTER, Ioff specified (SN74LVC1G06 SCES295AB p1, p6). The '123 has only a Q output "
           "(high = at limit), so the 1G07's inverting twin gives AT_LIMIT_N low = at limit with one part")
 C(s, "100nF 100V", "3V3_PB", "GND", lcsc=L_C100N)
+# Draft8 (checker's Layout3 review, S3): a DNP filter footprint at U205's A input. SNSOUT is a 40-68 mm open-drain
+# net from the two drivers into an edge-triggered input; a spike would falsely hold AT_LIMIT_N for ~47 ms. 1 nF with
+# the two 10k pull-ups in parallel (5k) gives tau ~5 us (estimate), well under the 25 us chop (tOFF, SLVSCX5B p8).
+# Written last on this sheet so no earlier reference moves. Fit it only if the bench shows false triggers.
+C(s, "1nF 50V", "SNSOUT", "GND", lcsc=L_C1N, dnp=True, role="C_LIM_A",
+  note="Draft8, checker S3: DNP. Fit only if the bench shows false AT_LIMIT_N triggers. tau ~5 us with the 5k of "
+       "pull-ups (estimate) vs the 25 us tOFF (SLVSCX5B p8)")
 
 # ===================================================================== 3. drive port
 s = "p3"

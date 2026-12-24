@@ -1,0 +1,217 @@
+Layout checks (build_layout.py, S6). Distance: the part's pad centre to the nearest point of the pin's pad.
+C404   charge pump VCP-VM                             U401 pin 2 (VCP_L)                     1.87 mm (max/min  5.0) OK
+C403   VM 100 nF at VM (p3)                           U401 pin 1 (VM_L)                      1.84 mm (max/min  5.0) OK
+C406   AVDD 1 uF                                      U401 pin 7 (AVDD_L)                    1.83 mm (max/min  5.0) OK
+C407   DVDD 1 uF                                      U401 pin 8 (DVDD_L)                    1.83 mm (max/min  5.0) OK
+C419   SP-SN 1 nF                                     U401 pin 21 (SP_L)                     1.71 mm (max/min  5.0) OK
+R417   SN 0 ohm                                       U401 pin 20 (SN_L)                     1.98 mm (max/min  5.0) OK
+R416   SP 0 ohm                                       U401 pin 21 (SP_L)                     3.46 mm (max/min  5.0) OK
+C426   VM filter 4.7 uF (D2, the checker's C426)      U401 pin 1 (VM_L)                      3.69 mm (max/min  5.0) OK
+R401   VM filter 2.2 ohm                              U401 pin 1 (VM_L)                      4.12 mm (max/min  5.0) OK
+C405   charge pump flying cap                         U401 pin 3 (CPH_L)                     3.73 mm (max/min  5.0) OK
+R402   IDRIVE 68k                                     U401 pin 12 (IDRIVE_L)                 1.72 mm (max/min  5.0) OK
+C401   VM bulk 4.7 uF (1 of 2)                        U401 pin 1 (VM_L)                      7.48 mm (max/min 12.0) OK
+C402   VM bulk 4.7 uF (2 of 2)                        U401 pin 1 (VM_L)                      8.62 mm (max/min 12.0) OK
+C408   VREF filter 1 uF (10 ms RC)                    U401 pin 6 (VREF_F_L)                  5.56 mm (max/min  8.0) OK
+C504   charge pump VCP-VM                             U501 pin 2 (VCP_R)                     1.87 mm (max/min  5.0) OK
+C503   VM 100 nF at VM (p3)                           U501 pin 1 (VM_R)                      1.84 mm (max/min  5.0) OK
+C506   AVDD 1 uF                                      U501 pin 7 (AVDD_R)                    1.83 mm (max/min  5.0) OK
+C507   DVDD 1 uF                                      U501 pin 8 (DVDD_R)                    1.83 mm (max/min  5.0) OK
+C519   SP-SN 1 nF                                     U501 pin 21 (SP_R)                     1.71 mm (max/min  5.0) OK
+R517   SN 0 ohm                                       U501 pin 20 (SN_R)                     2.05 mm (max/min  5.0) OK
+R516   SP 0 ohm                                       U501 pin 21 (SP_R)                     3.45 mm (max/min  5.0) OK
+C526   VM filter 4.7 uF (D2, the checker's C426)      U501 pin 1 (VM_R)                      4.60 mm (max/min  5.0) OK
+R501   VM filter 2.2 ohm                              U501 pin 1 (VM_R)                      4.84 mm (max/min  5.0) OK
+C505   charge pump flying cap                         U501 pin 3 (CPH_R)                     3.67 mm (max/min  5.0) OK
+R502   IDRIVE 68k                                     U501 pin 12 (IDRIVE_R)                 1.73 mm (max/min  5.0) OK
+C501   VM bulk 4.7 uF (1 of 2)                        U501 pin 1 (VM_R)                      7.40 mm (max/min 12.0) OK
+C502   VM bulk 4.7 uF (2 of 2)                        U501 pin 1 (VM_R)                      8.62 mm (max/min 12.0) OK
+C508   VREF filter 1 uF (10 ms RC)                    U501 pin 6 (VREF_F_R)                  6.39 mm (max/min  8.0) OK
+R107   Kelvin 10 ohm at its tie                       NT101 pin 2 (KP1_PAD)                  1.25 mm (max/min  5.0) OK
+R110   Kelvin 10 ohm at its tie                       NT104 pin 2 (KN1_PAD)                  1.12 mm (max/min  5.0) OK
+R108   Kelvin 10 ohm at its tie                       NT102 pin 2 (KP2_PAD)                  1.12 mm (max/min  5.0) OK
+R111   Kelvin 10 ohm at its tie                       NT105 pin 2 (KN2_PAD)                  1.12 mm (max/min  5.0) OK
+R109   Kelvin 10 ohm at its tie                       NT103 pin 2 (KP3_PAD)                  1.25 mm (max/min  5.0) OK
+R112   Kelvin 10 ohm at its tie                       NT106 pin 2 (KN3_PAD)                  1.12 mm (max/min  5.0) OK
+R114   REF divider top at INA240 VS (pin 5)           U101 pin 5 (3V3_PB)                    1.47 mm (max/min  5.0) OK
+R115   REF divider bottom at INA240 GND (pin 4)       U101 pin 4 (GND)                       1.47 mm (max/min  5.0) OK
+R116   REF_SENSE 5k at the divider                    R114 pin 2 (REF_MID)                   1.53 mm (max/min  5.0) OK
+R113   regen RC 1k at the comparator input            U102 pin 3 (RG_IN)                     1.21 mm (max/min  5.0) OK
+C109   regen RC 10 nF at U204's RG_IN as well (B2)    U204 pin 4 (RG_IN)                     3.30 mm (max/min  5.0) OK
+C109   regen RC 10 nF at the comparator input         U102 pin 3 (RG_IN)                     3.35 mm (max/min  5.0) OK
+C412   S3 4.7 uF at the half-bridge Q_HS1_L           Q401 pin 5 (VBUS)                      4.87 mm (max/min  8.0) OK
+C416   S3 4.7 uF at the half-bridge Q_HS2_L           Q406 pin 5 (VBUS)                      2.47 mm (max/min  8.0) OK
+C512   S3 4.7 uF at the half-bridge Q_HS1_R           Q501 pin 5 (VBUS)                      2.47 mm (max/min  8.0) OK
+C516   S3 4.7 uF at the half-bridge Q_HS2_R           Q506 pin 5 (VBUS)                      4.54 mm (max/min  8.0) OK
+R419   DNP snubber R at Q_LS1_L's drain               Q402 pin 3 (SH1_L)                     1.70 mm (max/min  8.0) OK
+C429   DNP snubber C at Q_LS1_L's source              Q402 pin 2 (LSS_L)                     1.60 mm (max/min  8.0) OK
+R421   DNP snubber R at Q_LS2_L's drain               Q404 pin 3 (SH2_L)                     1.70 mm (max/min  8.0) OK
+C430   DNP snubber C at Q_LS2_L's source              Q404 pin 2 (LSS_L)                     1.60 mm (max/min  8.0) OK
+R519   DNP snubber R at Q_LS1_R's drain               Q502 pin 3 (SH1_R)                     2.44 mm (max/min  8.0) OK
+C529   DNP snubber C at Q_LS1_R's source              Q502 pin 2 (LSS_R)                     1.60 mm (max/min  8.0) OK
+R521   DNP snubber R at Q_LS2_R's drain               Q504 pin 3 (SH2_R)                     1.45 mm (max/min  8.0) OK
+C530   DNP snubber C at Q_LS2_R's source              Q504 pin 2 (LSS_R)                     1.40 mm (max/min  8.0) OK
+C106   every IC: own capacitor at U101's power pin    U101 pin 5 (3V3_PB)                    1.26 mm (max/min  2.0) OK
+C107   every IC: own capacitor at U102's power pin    U102 pin 5 (3V3_PB)                    1.81 mm (max/min  2.0) OK
+C111   every IC: own capacitor at U103's power pin    U103 pin 5 (3V3_PB)                    1.34 mm (max/min  2.0) OK
+C203   every IC: own capacitor at U201's power pin    U201 pin 1 (3V3_PB)                    1.55 mm (max/min  2.0) OK
+C201   every IC: own capacitor at U201's power pin    U201 pin 8 (LDO_IN)                    1.42 mm (max/min  2.0) OK
+C206   every IC: own capacitor at U202's power pin    U202 pin 5 (3V3_PB)                    1.34 mm (max/min  2.0) OK
+C209   every IC: own capacitor at U203's power pin    U203 pin 5 (3V3_PB)                    1.34 mm (max/min  2.0) OK
+C210   every IC: own capacitor at U204's power pin    U204 pin 5 (3V3_PB)                    1.57 mm (max/min  2.0) OK
+C213   every IC: own capacitor at U205's power pin    U205 pin 8 (3V3_PB)                    1.33 mm (max/min  2.0) OK
+C214   every IC: own capacitor at U206's power pin    U206 pin 5 (3V3_PB)                    1.34 mm (max/min  2.0) OK
+C403   every IC: own capacitor at U401's power pin    U401 pin 1 (VM_L)                      1.84 mm (max/min  2.0) OK
+C404   every IC: own capacitor at U401's power pin    U401 pin 2 (VCP_L)                     1.87 mm (max/min  2.0) OK
+C406   every IC: own capacitor at U401's power pin    U401 pin 7 (AVDD_L)                    1.83 mm (max/min  2.0) OK
+C407   every IC: own capacitor at U401's power pin    U401 pin 8 (DVDD_L)                    1.83 mm (max/min  2.0) OK
+C410   every IC: own capacitor at U402's power pin    U402 pin 5 (3V3_PB)                    1.34 mm (max/min  2.0) OK
+C503   every IC: own capacitor at U501's power pin    U501 pin 1 (VM_R)                      1.84 mm (max/min  2.0) OK
+C504   every IC: own capacitor at U501's power pin    U501 pin 2 (VCP_R)                     1.87 mm (max/min  2.0) OK
+C506   every IC: own capacitor at U501's power pin    U501 pin 7 (AVDD_R)                    1.83 mm (max/min  2.0) OK
+C507   every IC: own capacitor at U501's power pin    U501 pin 8 (DVDD_R)                    1.83 mm (max/min  2.0) OK
+C510   every IC: own capacitor at U502's power pin    U502 pin 5 (3V3_PB)                    1.34 mm (max/min  2.0) OK
+C202   every IC: cap on LDO_FB                        U201 pin 2 (LDO_FB)                    1.58 mm (max/min  5.0) OK
+R202   every IC: R on LDO_FB                          U201 pin 2 (LDO_FB)                    2.28 mm (max/min  5.0) OK
+R203   every IC: R on LDO_FB                          U201 pin 2 (LDO_FB)                    2.90 mm (max/min  5.0) OK
+C201   every IC: cap on LDO_IN                        U201 pin 8 (LDO_IN)                    1.42 mm (max/min  5.0) OK
+C212   every IC: cap on LIM_CX                        U205 pin 6 (LIM_CX)                    1.97 mm (max/min  5.0) OK
+C212   every IC: cap on LIM_RC                        U205 pin 7 (LIM_RC)                    2.72 mm (max/min  5.0) OK
+R212   every IC: R on LIM_RC                          U205 pin 7 (LIM_RC)                    1.85 mm (max/min  5.0) OK
+C211   every IC: cap on OC_TH                         U204 pin 3 (OC_TH)                     1.34 mm (max/min  5.0) OK
+R210   every IC: R on OC_TH                           U204 pin 3 (OC_TH)                     1.88 mm (max/min  5.0) OK
+R211   every IC: R on OC_TH                           U204 pin 3 (OC_TH)                     2.95 mm (max/min  5.0) OK
+C108   every IC: cap on RG_TH                         U102 pin 4 (RG_TH)                     1.57 mm (max/min  5.0) OK
+R105   every IC: R on RG_TH                           U102 pin 4 (RG_TH)                     2.97 mm (max/min  5.0) OK
+R106   every IC: R on RG_TH                           U102 pin 4 (RG_TH)                     3.20 mm (max/min  5.0) OK
+C409   every IC: cap on SC_IN_L                       U402 pin 4 (SC_IN_L)                   1.34 mm (max/min  5.0) OK
+R411   every IC: R on SC_IN_L                         U402 pin 4 (SC_IN_L)                   1.45 mm (max/min  5.0) OK
+R412   every IC: R on SC_IN_L                         U402 pin 4 (SC_IN_L)                   2.96 mm (max/min  5.0) OK
+C509   every IC: cap on SC_IN_R                       U502 pin 4 (SC_IN_R)                   1.34 mm (max/min  5.0) OK
+R511   every IC: R on SC_IN_R                         U502 pin 4 (SC_IN_R)                   1.45 mm (max/min  5.0) OK
+R512   every IC: R on SC_IN_R                         U502 pin 4 (SC_IN_R)                   2.96 mm (max/min  5.0) OK
+C207   every IC: cap on SC_TH                         U402 pin 3 (SC_TH)                     1.34 mm (max/min  5.0) OK
+C215   every IC: cap on SNSOUT                        U205 pin 1 (SNSOUT)                    1.32 mm (max/min  5.0) OK
+R413   gate resistor at Q401's gate                   Q401 pin 4 (GH1G_L)                    2.14 mm (max/min  5.0) OK
+R418   gate resistor at Q405's gate                   Q405 pin 4 (GH1G2_L)                   2.64 mm (max/min  5.0) OK
+C411   gate-source cap at Q_LS1_L's gate              Q402 pin 1 (GL1_L)                     1.13 mm (max/min  5.0) OK
+R414   gate resistor at Q403's gate                   Q403 pin 4 (GH2G_L)                    2.14 mm (max/min  5.0) OK
+R420   gate resistor at Q406's gate                   Q406 pin 4 (GH2G2_L)                   2.14 mm (max/min  5.0) OK
+C415   gate-source cap at Q_LS2_L's gate              Q404 pin 1 (GL2_L)                     1.13 mm (max/min  5.0) OK
+R513   gate resistor at Q501's gate                   Q501 pin 4 (GH1G_R)                    2.14 mm (max/min  5.0) OK
+R518   gate resistor at Q505's gate                   Q505 pin 4 (GH1G2_R)                   2.64 mm (max/min  5.0) OK
+C511   gate-source cap at Q_LS1_R's gate              Q502 pin 1 (GL1_R)                     1.13 mm (max/min  5.0) OK
+R514   gate resistor at Q503's gate                   Q503 pin 4 (GH2G_R)                    2.14 mm (max/min  5.0) OK
+R520   gate resistor at Q506's gate                   Q506 pin 4 (GH2G2_R)                   2.14 mm (max/min  5.0) OK
+C515   gate-source cap at Q_LS2_R's gate              Q504 pin 1 (GL2_R)                     1.13 mm (max/min  5.0) OK
+NT101  Kelvin tie at the pad, no zone connection      R101 GND pad                           0.50 mm (max/min  1.5) OK
+NT104  Kelvin tie at the pad, no zone connection      R101 BUS_NEG pad                       0.50 mm (max/min  1.5) OK
+NT102  Kelvin tie at the pad, no zone connection      R102 GND pad                           0.50 mm (max/min  1.5) OK
+NT105  Kelvin tie at the pad, no zone connection      R102 BUS_NEG pad                       0.50 mm (max/min  1.5) OK
+NT103  Kelvin tie at the pad, no zone connection      R103 GND pad                           0.50 mm (max/min  1.5) OK
+NT106  Kelvin tie at the pad, no zone connection      R103 BUS_NEG pad                       0.50 mm (max/min  1.5) OK
+NT401  Kelvin tie at the pad, no zone connection      R415 LSS_L pad                         0.50 mm (max/min  1.5) OK
+NT402  Kelvin tie at the pad, no zone connection      R415 GND pad                           0.50 mm (max/min  1.5) OK
+NT501  Kelvin tie at the pad, no zone connection      R515 LSS_R pad                         0.50 mm (max/min  1.5) OK
+NT502  Kelvin tie at the pad, no zone connection      R515 GND pad                           0.50 mm (max/min  1.5) OK
+R115   REF divider halves side by side                R114 REF_MID pad                       1.55 mm (max/min  3.0) OK
+TH201  NTC beside the hottest high side               Q401 drain pad                         2.17 mm (max/min  3.0) OK
+H607   clamp hole edge inside the heatsink            heatsink edge                         26.00 mm (max/min  4.0) OK
+H608   clamp hole edge inside the heatsink            heatsink edge                          6.80 mm (max/min  4.0) OK
+H605   clamp hole edge inside the heatsink            heatsink edge                          9.44 mm (max/min  4.0) OK
+H606   clamp hole edge inside the heatsink            heatsink edge                          9.44 mm (max/min  4.0) OK
+Q401   high side within 20 mm of a clamp screw        nearest clamp                         16.95 mm (max/min 20.0) OK
+Q405   high side within 20 mm of a clamp screw        nearest clamp                         11.05 mm (max/min 20.0) OK
+Q403   high side within 20 mm of a clamp screw        nearest clamp                         11.06 mm (max/min 20.0) OK
+Q406   high side within 20 mm of a clamp screw        nearest clamp                         16.96 mm (max/min 20.0) OK
+Q501   high side within 20 mm of a clamp screw        nearest clamp                         15.41 mm (max/min 20.0) OK
+Q505   high side within 20 mm of a clamp screw        nearest clamp                         11.06 mm (max/min 20.0) OK
+Q503   high side within 20 mm of a clamp screw        nearest clamp                         11.05 mm (max/min 20.0) OK
+Q506   high side within 20 mm of a clamp screw        nearest clamp                         16.95 mm (max/min 20.0) OK
+J401   nut/washer off the heatsink edge               heatsink edge y 83.6                   3.85 mm (max/min  3.0) OK
+J402   nut/washer off the heatsink edge               heatsink edge y 83.6                   3.85 mm (max/min  3.0) OK
+J101   nut/washer off the heatsink edge               heatsink edge y 83.6                   3.00 mm (max/min  3.0) OK
+J102   nut/washer off the heatsink edge               heatsink edge y 83.6                   3.85 mm (max/min  3.0) OK
+J501   nut/washer off the heatsink edge               heatsink edge y 83.6                   3.85 mm (max/min  3.0) OK
+J502   nut/washer off the heatsink edge               heatsink edge y 83.6                   3.85 mm (max/min  3.0) OK
+135 checks, 0 failed
+
+Every-IC rows cover 13 ICs (U101 U102 U103 U201 U202 U203 U204 U205 U206 U401 U402 U501 U502), 20 power pins and 21 support parts. Parts on IC-local nets with no every-IC row, and why:
+  C406   on AVDD_L         checked by its hand-table row
+  R402   on AVDD_L         checked by its hand-table row
+  C506   on AVDD_R         checked by its hand-table row
+  R502   on AVDD_R         checked by its hand-table row
+  R110   on BSNS_N         checked by its hand-table row
+  R111   on BSNS_N         checked by its hand-table row
+  R112   on BSNS_N         checked by its hand-table row
+  R107   on BSNS_P         checked by its hand-table row
+  R108   on BSNS_P         checked by its hand-table row
+  R109   on BSNS_P         checked by its hand-table row
+  C405   on CPH_L          checked by its hand-table row
+  C505   on CPH_R          checked by its hand-table row
+  C405   on CPL_L          checked by its hand-table row
+  C505   on CPL_R          checked by its hand-table row
+  R406   on DIR_IN_L       R on a line to connector J301 (via R406): its series R and pull-down may sit at the connector
+  R407   on DIR_IN_L       R on a line to connector J301 (via R406): its series R and pull-down may sit at the connector
+  R506   on DIR_IN_R       R on a line to connector J301 (via R506): its series R and pull-down may sit at the connector
+  R507   on DIR_IN_R       R on a line to connector J301 (via R506): its series R and pull-down may sit at the connector
+  C407   on DVDD_L         checked by its hand-table row
+  C507   on DVDD_R         checked by its hand-table row
+  R413   on GH1_L          checked by its hand-table row
+  R418   on GH1_L          checked by its hand-table row
+  R513   on GH1_R          checked by its hand-table row
+  R518   on GH1_R          checked by its hand-table row
+  R414   on GH2_L          checked by its hand-table row
+  R420   on GH2_L          checked by its hand-table row
+  R514   on GH2_R          checked by its hand-table row
+  R520   on GH2_R          checked by its hand-table row
+  R402   on IDRIVE_L       checked by its hand-table row
+  R502   on IDRIVE_R       checked by its hand-table row
+  R201   on LDO_IN         R on a line to connector J101 (via R201): its series R and pull-down may sit at the connector
+  R206   on NFAULT_LOC     pull-up/down or divider R to 3V3_PB on a net shared by U202, U401, U501
+  R404   on PWM_IN_L       R on a line to connector J301 (via R404): its series R and pull-down may sit at the connector
+  R405   on PWM_IN_L       R on a line to connector J301 (via R404): its series R and pull-down may sit at the connector
+  R504   on PWM_IN_R       R on a line to connector J301 (via R504): its series R and pull-down may sit at the connector
+  R505   on PWM_IN_R       R on a line to connector J301 (via R504): its series R and pull-down may sit at the connector
+  R104   on REGEN_I_LOC    R on a line to connector J301 (via R104): its series R and pull-down may sit at the connector
+  R113   on REGEN_I_LOC    checked by its hand-table row
+  R117   on REGEN_LOC      pull-up/down or divider R to 3V3_PB on a net shared by U102, U103
+  C109   on RG_IN          checked by its hand-table row
+  R113   on RG_IN          checked by its hand-table row
+  R207   on SC_TH          pull-up/down or divider R to 3V3_PB on a net shared by U402, U502
+  R208   on SC_TH          pull-up/down or divider R to GND on a net shared by U402, U502
+  R209   on SHORT_LOC      pull-up/down or divider R to 3V3_PB on a net shared by U203, U204, U402, U502
+  R301   on SLEEP_IN       R on a line to connector J301 (via R301): its series R and pull-down may sit at the connector
+  R302   on SLEEP_IN       R on a line to connector J301 (via R301): its series R and pull-down may sit at the connector
+  R403   on SNSOUT         pull-up/down or divider R to 3V3_PB on a net shared by U205, U401, U501
+  R503   on SNSOUT         pull-up/down or divider R to 3V3_PB on a net shared by U205, U401, U501
+  C419   on SN_L           checked by its hand-table row
+  R417   on SN_L           checked by its hand-table row
+  C519   on SN_R           checked by its hand-table row
+  R517   on SN_R           checked by its hand-table row
+  R410   on SO_L           R on a line to connector J301 (via R410): its series R and pull-down may sit at the connector
+  R411   on SO_L           R on a line to connector J301 (via R410): its series R and pull-down may sit at the connector
+  R510   on SO_R           R on a line to connector J301 (via R510): its series R and pull-down may sit at the connector
+  R511   on SO_R           R on a line to connector J301 (via R510): its series R and pull-down may sit at the connector
+  C419   on SP_L           checked by its hand-table row
+  R416   on SP_L           checked by its hand-table row
+  C519   on SP_R           checked by its hand-table row
+  R516   on SP_R           checked by its hand-table row
+  C404   on VCP_L          checked by its hand-table row
+  C504   on VCP_R          checked by its hand-table row
+  C401   on VM_L           checked by its hand-table row
+  C402   on VM_L           checked by its hand-table row
+  C403   on VM_L           checked by its hand-table row
+  C404   on VM_L           checked by its hand-table row
+  C426   on VM_L           checked by its hand-table row
+  R401   on VM_L           checked by its hand-table row
+  C501   on VM_R           checked by its hand-table row
+  C502   on VM_R           checked by its hand-table row
+  C503   on VM_R           checked by its hand-table row
+  C504   on VM_R           checked by its hand-table row
+  C526   on VM_R           checked by its hand-table row
+  R501   on VM_R           checked by its hand-table row
+  C408   on VREF_F_L       checked by its hand-table row
+  R409   on VREF_F_L       R on a line to connector J301 (via R409): its series R and pull-down may sit at the connector
+  C508   on VREF_F_R       checked by its hand-table row
+  R509   on VREF_F_R       R on a line to connector J301 (via R509): its series R and pull-down may sit at the connector

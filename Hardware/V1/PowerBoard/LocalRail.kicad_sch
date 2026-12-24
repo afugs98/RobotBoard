@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot power board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft7")
+		(rev "Draft8")
 		(company "ElectricalTeam")
 		(comment 1 "2. Local 3.3 V rail, NTC, fault buffer, short threshold")
 		(comment 2 "ASSUMED A1-A3 (N1, H1, H2b open); A5 DECIDED (Owner, 2026-12-23). Port = Draft 7 table, pin 24 REF_SENSE.")
@@ -7585,42 +7585,44 @@
 		)
 	)
 	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 318.77 185.42 0)
+		(lib_id "Device:C")
+		(at 334.01 189.23 90)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
-		(dnp no)
-		(uuid "713911ad-4a1c-5bc5-9d15-d0b0e6bf5c94")
-		(property "Reference" "#FLG004"
-			(at 318.77 179.42 0)
+		(dnp yes)
+		(uuid "7cc896a4-d30f-593e-bd79-c605d1be1f3e")
+		(property "Reference" "C215"
+			(at 318.77 179.998 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "1nF 50V (DNP)"
+			(at 318.77 182.398 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 318.77 184.598 0)
 			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 318.77 181.92 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 318.77 185.42 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(justify left)
 			)
 		)
 		(property "Datasheet" ""
-			(at 318.77 185.42 0)
+			(at 318.77 184.598 0)
 			(hide yes)
 			(effects
 				(font
@@ -7629,7 +7631,168 @@
 			)
 		)
 		(property "Description" ""
-			(at 318.77 185.42 0)
+			(at 318.77 184.598 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "C_LIM_A"
+			(at 318.77 184.598 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "C1588"
+			(at 318.77 184.598 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "Draft8, checker S3: DNP. Fit only if the bench shows false AT_LIMIT_N triggers. tau ~5 us with the 5k of pull-ups (estimate) vs the 25 us tOFF (SLVSCX5B p8)"
+			(at 318.77 184.598 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7aa44f89-048f-55bf-b233-ff3ddfaaad1a")
+		)
+		(pin "2"
+			(uuid "76c2b57e-b9c0-55f0-acd4-6171ef8f4ca4")
+		)
+		(instances
+			(project "PowerBoardV1"
+				(path "/301e8032-3315-5a99-ae51-564782fb9c05/ab4b9585-6027-58a5-a93f-e297f6821045"
+					(reference "C215")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 330.2 189.23)
+			(xy 327.66 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2a305f02-fddd-558b-8a6f-8bb2c1fd61d6")
+	)
+	(global_label "SNSOUT"
+		(shape passive)
+		(at 327.66 189.23 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "6b474bd6-092f-5bb6-859e-a6f497d0d892")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 327.66 189.23 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 337.82 189.23)
+			(xy 340.36 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "553e6ad4-b8af-53fd-90b9-e92c45988c4a")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 340.36 189.23 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "a9244820-9b5f-58d7-9bf2-bc4b52e2128f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 340.36 189.23 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 354.33 185.42 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "713911ad-4a1c-5bc5-9d15-d0b0e6bf5c94")
+		(property "Reference" "#FLG004"
+			(at 354.33 179.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 354.33 181.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 354.33 185.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 354.33 185.42 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 354.33 185.42 0)
 			(hide yes)
 			(effects
 				(font
@@ -7651,8 +7814,8 @@
 	)
 	(wire
 		(pts
-			(xy 318.77 185.42)
-			(xy 318.77 187.96)
+			(xy 354.33 185.42)
+			(xy 354.33 187.96)
 		)
 		(stroke
 			(width 0)
@@ -7661,7 +7824,7 @@
 		(uuid "a52a5ba0-6c4d-500c-9c09-34a9a8987849")
 	)
 	(label "LDO_IN"
-		(at 318.77 187.96 0)
+		(at 354.33 187.96 0)
 		(fields_autoplaced yes)
 		(effects
 			(font

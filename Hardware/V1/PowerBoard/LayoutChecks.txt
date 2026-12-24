@@ -91,6 +91,7 @@ C509   every IC: cap on SC_IN_R                       U502 pin 4 (SC_IN_R)      
 R511   every IC: R on SC_IN_R                         U502 pin 4 (SC_IN_R)                   1.45 mm (max/min  5.0) OK
 R512   every IC: R on SC_IN_R                         U502 pin 4 (SC_IN_R)                   2.96 mm (max/min  5.0) OK
 C207   every IC: cap on SC_TH                         U402 pin 3 (SC_TH)                     1.34 mm (max/min  5.0) OK
+C215   every IC: cap on SNSOUT                        U205 pin 1 (SNSOUT)                    1.32 mm (max/min  5.0) OK
 R413   gate resistor at Q401's gate                   Q401 pin 4 (GH1G_L)                    2.14 mm (max/min  5.0) OK
 R418   gate resistor at Q405's gate                   Q405 pin 4 (GH1G2_L)                   2.64 mm (max/min  5.0) OK
 C411   gate-source cap at Q_LS1_L's gate              Q402 pin 1 (GL1_L)                     1.13 mm (max/min  5.0) OK
@@ -133,9 +134,9 @@ J101   nut/washer off the heatsink edge               heatsink edge y 83.6      
 J102   nut/washer off the heatsink edge               heatsink edge y 83.6                   3.85 mm (max/min  3.0) OK
 J501   nut/washer off the heatsink edge               heatsink edge y 83.6                   3.85 mm (max/min  3.0) OK
 J502   nut/washer off the heatsink edge               heatsink edge y 83.6                   3.85 mm (max/min  3.0) OK
-134 checks, 0 failed
+135 checks, 0 failed
 
-Every-IC rows cover 13 ICs (U101 U102 U103 U201 U202 U203 U204 U205 U206 U401 U402 U501 U502), 20 power pins and 20 support parts. Parts on IC-local nets with no every-IC row, and why:
+Every-IC rows cover 13 ICs (U101 U102 U103 U201 U202 U203 U204 U205 U206 U401 U402 U501 U502), 20 power pins and 21 support parts. Parts on IC-local nets with no every-IC row, and why:
   C406   on AVDD_L         checked by its hand-table row
   R402   on AVDD_L         checked by its hand-table row
   C506   on AVDD_R         checked by its hand-table row

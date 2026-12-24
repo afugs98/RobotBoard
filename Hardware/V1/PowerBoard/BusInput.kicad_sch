@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot power board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft7")
+		(rev "Draft8")
 		(company "ElectricalTeam")
 		(comment 1 "1. Bus input: terminals, TVS, ceramics, bus-current sense and regen flag")
 		(comment 2 "ASSUMED A1-A3 (N1, H1, H2b open); A5 DECIDED (Owner, 2026-12-23). Port = Draft 7 table, pin 24 REF_SENSE.")

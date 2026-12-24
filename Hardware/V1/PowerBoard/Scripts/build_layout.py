@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Robot power board V1, Layout3: outline, holes, placement, planes, pours and vias (no signal routing).
+"""Robot power board V1, Layout3 (Layout3b: Draft8 DNP SNSOUT cap): outline, holes, placement, planes, pours and vias (no signal routing).
 
 Run with KiCad's bundled Python (pcbnew 10.0.6), headless:
   /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 \
@@ -1022,7 +1022,10 @@ for n in sorted(LOCAL):
             SUP_INFO.append((r_, n, "pull-up/down or divider R to %s on a net shared by %s" %
                              (other[0], ", ".join(sorted({u for u, _ in ics})))))
         else:
-            SUP_ROWS.append((r_, n, ics, SUP_MAX, "%s on %s" % ("cap" if refkind(r_) == "C" else "R", n)))
+            # Draft8: on a net shared by ICs on several sheets, a part is checked (and placed) at the IC(s) of its
+            # own sheet, e.g. the DNP SNSOUT filter cap at U205's A input, not at a driver's SNSOUT pin
+            own = [(a, b) for a, b in ics if parts[a]["sheet"] == parts[r_]["sheet"]]
+            SUP_ROWS.append((r_, n, own or ics, SUP_MAX, "%s on %s" % ("cap" if refkind(r_) == "C" else "R", n)))
 
 
 def dec_caps(net):
@@ -1665,7 +1668,7 @@ for f_ in FAILS:
 
 # ------------------------------------------------------------------ fab notes
 fab = [
-    "ROBOT POWER BOARD V1 -- LAYOUT3 (placement, planes, holes, vias). NOT ROUTED. NOT FOR FAB.",
+    "ROBOT POWER BOARD V1 -- LAYOUT3b (placement, planes, holes, vias). NOT ROUTED. NOT FOR FAB.",
     "4 layers 1.6 mm: 2 oz outer, 1 oz INNER (order 1 oz inner: JLCPCB's 4-layer default is 0.5 oz; checker S4).",
     "  Rules: JLCPCB-2oz-2026-12-23-V3.kicad_dru.",
     "VIA-IN-PAD: every FET drain pad has 0.3/0.6 mm vias at 0.9 mm pitch (%d per high-side die, %d per TOLL tab)," %
@@ -1674,7 +1677,8 @@ fab = [
     "  not published). Other vias: standard 0.3/0.6, tented on top, incl. two rows beside each high-side drain pad.",
     "  Paste: window the stencil on the dual-land drain pads; ask JLCPCB's DFM about voiding over the filled vias.",
     "ASSUMED H1: 100 x 74 mm heatsink (2 C/W) under the board, y %.1f-%.1f mm (Fab rectangle)." % HEATSINK[1::2],
-    "GAP PAD (Layout3 spec, checker B1): 0.5 mm thick, >= 5 W/m.K, electrically insulating, 100 x 74 mm. Part TBD.",
+    "GAP PAD (Layout3 spec, checker B1): 0.5 mm thick, >= 5 W/m.K, electrically insulating, 100 x 74 mm.",
+    "  Its part number is still to pick, before ordering.",
     "  4 x M3 clamp holes inside it, >= 4 mm from its edges. Bare copper >= 2 mm inside its edges.",
     "  Bottom heatsink pads are bare copper (mask open) at VBUS / phase potential: the gap pad must insulate.",
     "  Meter heatsink to VBUS and to each motor terminal after assembly.",
