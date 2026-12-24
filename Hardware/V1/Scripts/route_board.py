@@ -48,6 +48,7 @@ PASSES = int(OPT.get("passes", "3"))
 PNG = OPT.get("png")
 ONLY = set(OPT["only"].split(",")) if "only" in OPT else None
 VERBOSE = "verbose" in OPT
+MARGINS = tuple(float(m) for m in OPT.get("margins", "3,8,25").split(","))
 
 LAYS = [p.F_Cu, p.B_Cu]
 LNAME = ["F", "B"]
@@ -918,7 +919,7 @@ def route_net(M, net, log):
         else:
             use_main_bbox = True
         use = None
-        for margin in (3.0, 8.0, 25.0):
+        for margin in MARGINS:
             x0, y0, x1, y1 = gx0, gy0, gx1, gy1
             if use_main_bbox and any(it.Type() != p.PCB_ZONE_T for it in main):
                 mx0, my0, mx1, my1 = bbox_items(main)
@@ -941,6 +942,7 @@ def route_net(M, net, log):
         if path is None:
             fail += 1
             log.append("FAILED %s: island at %s" % (name, fmt_bbox(g)))
+            print("    " + log[-1], flush=True)
             continue
         new = commit(M, net, use, vcls, path)
         main += g + [it for it, _ in new]
@@ -991,13 +993,18 @@ def main():
             if gname != last_g:
                 print("  group %d (%.0f s)" % (gname, time.time() - t0), flush=True)
                 last_g = gname
+            tn = time.time()
             ok, fail = route_net(M, n, log)
+            if time.time() - tn > 5:
+                print("    %-18s %d joined, %d failed, %.0f s" % (M.nets[n], ok, fail, time.time() - tn), flush=True)
             tok += ok
             tfail += fail
             if ok or fail:
                 board.BuildConnectivity()
         filler.Fill(board.Zones())
         u = unconnected(board)
+        if "save_passes" in OPT:
+            p.SaveBoard(BOARD + ".pass%d" % (ps + 1), board)
         print("pass %d: %d joined, %d failed, %.0f s; unconnected now %d" % (ps + 1, tok, tfail, time.time() - t0, u),
               flush=True)
         if u == 0 or tok == 0:

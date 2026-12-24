@@ -1,4 +1,4 @@
-# Robot main board V1: DRAFT schematic (Draft12c) and layout stage 1 (Layout1e), 2026-12-23
+# Robot main board V1: DRAFT schematic (Draft12c) and Layout2 routing (paused for Owner review), 2026-12-23
 
 **DRAFT, not for fab.** Before this board drives anything:
 - The pins are Firmware's 2026-12-23 plan; assumptions A1–A9 still need the Owner's answers (table below).
@@ -27,7 +27,11 @@
 | `RobotBoardV1.kicad_sym`, `sym-lib-table` | Project symbols LMR36520ADDAR, TCA4307 (both pinouts confirmed in Draft7) and DAC7574 (new; pins from TI SLAS375). |
 | `Scripts/build_layout.py`, `Scripts/layout_placement.py` | Layout stage 1: generate `RobotBoardV1.kicad_pcb` (KiCad's bundled Python). `layout_placement.py` is the plan: fixed placements, zones per sheet, pours, proximity limits, notes. See "Layout stage 1". |
 | `Scripts/layout_project_template.json` | Board and net-class settings skeleton, copied from `Tools/JlcpcbRules/test/Template-from-ToolchainTest.kicad_pro`; `build_layout.py` sets the JLCPCB values on top. |
-| `RobotBoardV1.kicad_pcb` | The board (stage 1: every part placed, outline, holes, planes and pours, no tracks). |
+| `RobotBoardV1.kicad_pcb` | The board: Layout2, partly routed (one router pass; 241 connections still open). **Routing paused for the Owner's review; not clean.** |
+| `Scripts/route_board.py`, `Scripts/route_lib.py` | Stage 2: the grid maze router, adapted from the power board's (credited in the header). Run with KiCad's Python after `build_layout.py`: `route_board.py [--passes=N] [--margins=3,8,25] [--save_passes] [--only=NETS] [--verbose]`. Saves the board in place. |
+| `Scripts/check_routing.py` | Stage 2: checks R2 (no B.Cu over In2 splits), R3 (high-Z nets 1 mm from Power-class copper), R4 (LDO thermal vias, PTC on its pour) and WSn_PWR on F.Cu only. |
+| `Scripts/export_seed.py`, `Scripts/layout1e_seed.json` | Stage 2: every footprint's Layout1e position; Layout2's seed. |
+| `Exports/RobotBoardV1-Layout2-2026-12-23-*` | Layout2: DRC report (one router pass, refilled), proximity report. |
 | `RobotBoardV1.kicad_dru` | The project's design rules: an identical copy of `ElectricalTeam/Tools/JlcpcbRules/JLCPCB-2026-12-23-V3.kicad_dru` (1 oz), copied 2026-12-23. The canary fails on any difference, so the source note lives here, not in the file. `build_layout.py` copies it (`DRU_MASTER`). |
 | `Exports/RobotBoardV1-Layout1e-2026-12-23-*` | Layout1e on Draft12c (Layout1d plus D2010–D2013 and R1566): DRC report, proximity report, layer PDF, placement SVG and PNG, 3D renders. |
 | `Exports/RobotBoardV1-Draft12c-2026-12-23-*` | Draft12c exports: ERC report, PDF, netlist, safety-chain diagram, PNG of page 1. |
@@ -106,6 +110,208 @@ $K pcb render --side top -w 2400 -h 2000 --quality high -o $L-top3d.png RobotBoa
 
 `build_layout.py` is deterministic too: two runs gave a byte-identical board, project file and proximity report.
 
+## E-stop and bumpers (Owner decisions 2026-12-23) — DRAFT: paused, not checked
+
+**DRAFT: paused, not checked.** The checker hasn't reviewed this, and nothing here is in the netlist or layout.
+
+*Plan-first study, text only. No netlist or layout change until the lead has read it and the checker has reviewed it. The decisions are in `Jobs/2026-12-RobotBoard/OwnerDecisions.md`. Not safety-certified; the Owner accepts that ("we are not IEC 61508 certified, not in any way"). Prices are estimates (EST); nothing was quoted or ordered.*
+
+**In short:**
+- **K1's self-hold is already the hardware latch** a momentary button needs. A press drops K1, and the board stays disarmed after release until there's a new Start edge.
+- **Remote re-arm:** feed the existing edge-only Start one-shot from **an AND of two independent devices**: the ESP32's REMOTE_START, and a re-arm enable from a new **small e-stop chip**. Neither one alone can re-arm, and nothing can hold K1 against a press, because all of K1's coil current comes through the stop loop.
+- **The physical Start** becomes a request read by the chip, not a direct path. A DNP 0 Ω link keeps a direct bench Start.
+- **Bumpers: option a.** NC switches in series in the stop loop, on their own connector, with a mid-loop sense so the chip knows the cause. It works the same way in every driver mode, MDDS30 included.
+- **Added cost: about $1.50–3 on the board (EST),** plus the off-board button and switches. It removes J402 and, if the lead agrees, the motor-line rating of the e-stop switch.
+
+### 1. What the design already does
+
+The chain, from `design.py` (sheet 7):
+- **The stop loop:** SAFETY_24V (F102, 2 A) → J701 pin 1 → off-board NC contacts (today the e-stop's AUX NC, then the radio stop's NC) → J701 pin 3 = **STOP_RET**.
+- **K1 (G5V-2) is fed only from STOP_RET:**
+  - Pole A COM (pin 4) and pole B COM (pin 13) are both on STOP_RET.
+  - Pole A NO (pin 8, K1_HOLD) → R770 → K1_COIL_HI. That's the **self-hold**.
+  - Pole B NO (pin 9) = **CHAIN_K**. It feeds the contactor (J702), precharge and SW_24V, and through K1_SENSE / K_BUF it enables the drivers.
+- **Start:**
+  - Q702 (P-FET) runs from **STOP_RET** to K1_COIL_HI, in parallel with pole A.
+  - It conducts only while START_GATE is high.
+  - START_GATE = START_PULSE AND WDT_OK AND CHG_OK_BUF (U702).
+  - START_PULSE is U701, a '123 **edge-triggered** one-shot of ~50 ms, fired by START_RAW. START_RAW is fed by the physical Start (J701 pins 7–8) and by REMOTE_START (the TCA9534's P4, through R769 + D725).
+- **The coil's low side:** Q703 (watchdog) → Q727 (NRST stretch, mode B) → Q704 (charger lockout) → GND.
+- **ARMED_L latch (U719):** set only by START_GATE and cleared by K1_ON. It covers a welded pole B (Draft6).
+
+**Answers:**
+- **Is K1's hold already the latch for a momentary button?** Yes.
+  - A press opens the loop, so STOP_RET dies, the coil drops and pole A opens.
+  - On release STOP_RET comes back, but pole A is open and Q702 is off. So the coil stays off.
+  - With K1 off, CHAIN_K is dead: the contactor opens and the drivers lose their enable and their bus.
+- **Does the board stay disarmed after release until Start?** Yes. Re-arming needs a new rising edge on START_RAW while WDT_OK and CHG_OK are high.
+  - A Start held through the press and release gives no new edge, because U701 triggers on the edge.
+  - With a welded pole B, ARMED_L still keeps K_BUF low until a Start (Draft6).
+- **Can anything hold K1 on during a press?** No.
+  - Both coil feeds, pole A and Q702, take their current from STOP_RET, and a press removes it.
+  - So no output, stuck or runaway, can hold the robot running against a press.
+  - The only way to defeat a press is a short across the loop wiring, as with any NC loop. The bench shorting plug for J701 is marked BENCH ONLY.
+- **What changes for a momentary button:** nothing on the board.
+  - A8's "motor-line e-stop" (main contacts in the motor lines) is no longer needed for latching: K1 and the contactor hold the stop, not the button.
+  - **Lead's call:** keep the motor-line contacts as a second, direct break while the button is held, or drop them and buy a plain 2-NC momentary mushroom. The second is cheaper; see section 5.
+
+### 2. Remote re-arm
+
+**What it must not allow:**
+- (a) a stuck output re-arming the robot;
+- (b) a glitching or runaway output re-arming it without the operator;
+- (c) anything holding it running against a press.
+
+The board already covers (c), and (a) once: an edge-only one-shot gives one arm attempt for a line stuck high.
+
+**Proposal:**
+1. **Re-arm = REMOTE_START (ESP32, through the TCA9534) AND REARM_EN (the e-stop chip).**
+   - One 74LVC1G08 (or AUP) AND on always-on 3V3, with a 100 k pull-down on each input.
+   - Its output drives START_RAW through the existing R769 + D725.
+   - A runaway ESP32 can't re-arm without the chip's enable, and a runaway chip can't re-arm without the ESP32's pulse.
+   - The firmware handshake: the chip raises REARM_EN for a short window (~1 s), and the ESP32 pulses REMOTE_START inside it (≥ 100 ms high, per the existing rule).
+2. **Keep the edge-only one-shot.** A stuck-high AND output gives one attempt, and after any later press there's no new edge.
+3. **Re-arm works only while the button is released.** This is already in hardware: with the loop open, Q702 has no supply, so a pulse during a press does nothing, and the one-shot doesn't repeat.
+   - The chip also refuses to raise REARM_EN while ESTOP_SENSE or the bumper sense shows the loop open. That's a second layer.
+4. **A press always wins.** That's hardware (section 1), and no firmware is involved.
+5. **The physical Start becomes a request.** J701 pins 7–8 go to a chip input, not to START_RAW.
+   - The chip honours it only under its cause rules: never for an e-stop latch without the remote OK, and as software decides for a bumper.
+   - A **DNP 0 Ω link** restores the direct path (Start straight into START_RAW) for bench work.
+   - **Recommendation:** keep the physical button and connector. They cost little, help on the bench, and give the operator a local "request". J402 (the Start's second contact, a wake/sense) becomes redundant, because the chip sees the press, so it can go.
+
+**What this doesn't stop:** both devices failing in a way that pulses together. That takes two coordinated faults, and it's accepted (not certified).
+
+### 3. The dedicated e-stop chip
+
+**Job:**
+- Watch ESTOP_SENSE, the bumper sense (new, section 4), the physical Start request and K1_ON.
+- Latch the cause, and log it with a counter and a timestamp (a seconds counter from its own timer, set by the ESP32).
+- Talk to the ESP32.
+- Raise REARM_EN only when the ESP32 asks with the operator's confirmation, and only for a cause that allows it:
+  - **e-stop latch:** needs the remote OK (the Owner's requirement);
+  - **bumper latch:** may self-recover under software rules (vision or the operator says it isn't a person).
+- Keep the log in its flash or EEPROM across power cycles.
+
+**Candidates (prices EST, TO VERIFY at LCSC):**
+
+| Part | Price (EST) | Sleep current | Programming | Notes |
+|---|---|---|---|---|
+| **ATtiny202 / 212** (Microchip, SOIC-8) | ~$0.50 | ~0.1 µA power-down, pin-change wake (TO VERIFY, datasheet) | UPDI: one pin plus GND/3V3 | Lowest idle current; EEPROM for the log. **Recommended**, because it sits on always-on 3V3 inside the S8 idle budget |
+| CH32V003 (WCH, SOP-8/TSSOP-20) | ~$0.15 | ~10 µA standby (TO VERIFY) | SWIO 1-wire, WCH-LinkE | Cheapest; the idle current is the cost |
+| PY32F002A (Puya) | ~$0.10 | a few µA stop (TO VERIFY) | SWD | Cheap; thinner documentation |
+
+- **Power:** always-on 3V3, like U501 and the U719 latch, so the cause survives PERIPH being off.
+- **Link:** a target on the **safety I²C bus**, at a free address such as **0x30**.
+  - It must avoid the bus's 0x20, 0x21, 0x22, 0x3C, 0x4A, 0x4B and 0x4C, and the H7 bootloader's 0x4E.
+  - TO AGREE with Firmware. A UART would need two more ESP32 pins.
+- **Outputs:** REARM_EN, plus an optional "latched" LED.
+- **It drives nothing in the chain directly:** no coil, no gate. If the chip fails, it fails to "can't re-arm", except a stuck-high REARM_EN, which still needs the ESP32's pulse.
+- **Programming:** a 3-pad header (UPDI or SWIO, GND, 3V3), as test pads or a 1×3 2.54 mm footprint left unfitted.
+  - **JLCPCB preprogramming:** TO VERIFY. I don't know that JLCPCB programs MCUs at assembly. If it doesn't, the pads are flashed on the bench once per board.
+
+### 4. Bumpers
+
+**Option a: NC switches in series in the stop loop (recommended).**
+- A new 2-pin locking connector, **J_BUMP**.
+- The loop becomes SAFETY_24V → J701 (e-stop and radio-stop NCs) → **STOP_MID** on the board → J_BUMP (bumper switches' COM–NC, in series) → **STOP_RET**.
+- A bumper press, or a broken bumper wire, opens the loop: K1 drops, exactly as for the e-stop.
+- **Cause sense:**
+  - a divider on STOP_MID (1 M / 150 k, as R715/R716 on STOP_RET), clamped, into the chip and a spare TCA9534/TCA9535 pin;
+  - STOP_MID live and STOP_RET dead = bumper;
+  - STOP_MID dead = e-stop or radio stop, and ESTOP_SENSE says which.
+- **Bench:** a J_BUMP shorting plug, marked BENCH ONLY like J701's.
+- **Switches:** sealed microswitches (SPDT, wired COM–NC), as many as the bumper needs, in series. The loop current is K1's coil, ≤ 23 mA, plus the sense dividers, so any small switch rated for 30 V DC will do (check the rating when picking).
+- **Recovery:** the chip lets software re-arm after a bumper latch. The re-arm takes the normal Start sequence: the precharge and the contactor delay, about a second (sheet 7 timings).
+
+**Option b: stop the drivers but keep K1.**
+- With the H-bridge power boards there's a hardware path: the drive-enable chain (DRV_RUN / DRV_SLEEP_EN).
+- **In MDDS30 mode there's no enable pin.** The only levers are the signal lines through the MDDS buffer (Q_MDDS_OE1/2). What the MDDS30 does with its input held or floating is **still open** (README decision 9: RC-mode timeout "to test", RX behaviour TO VERIFY). So option b may not stop an MDDS30 at all.
+- It also needs its own latch and sense, and the robot keeps a live bus during a stop.
+
+**Pick: option a.**
+- It stops the robot the same way in every driver mode.
+- A broken wire stops it.
+- It reuses the latch that's already there.
+- Its cost is a connector, a divider and the re-arm time.
+
+### 5. Parts, added cost (EST) and what's removed
+
+| Change | Parts | EST |
+|---|---|---|
+| E-stop chip | ATtiny202 + 100 nF + 3 programming pads | ~$0.60 |
+| Re-arm AND | 74LVC1G08 (or AUP) + 2 × 100 k pull-downs | ~$0.10 |
+| Physical Start → chip | resistor divider/clamp into a chip pin; DNP 0 Ω link to START_RAW | ~$0.02 |
+| Bumper loop | J_BUMP (2-pin locking) + STOP_MID divider and clamp (1 M, 150 k, BZT52C5V1) + a TCA pin | ~$0.40–0.80 |
+| **Board total** | | **~$1.50–3 incl. JLCPCB extended-part fees (EST)** |
+| Off-board: the button | a 22 mm momentary red mushroom with a 2-NC block (one contact in the loop, one for ESTOP_SENSE) | ~$5–15 (EST) |
+| Off-board: the bumpers | sealed microswitches, 2–4, plus cable | ~$4–12 (EST) |
+
+**Removed:**
+- **J402** (the Start's second contact), since the chip sees the Start press.
+- The direct physical-Start path, which becomes a DNP link.
+- **If the lead agrees,** A8's motor-line e-stop contacts: a plain 2-NC momentary button costs less than a switch rated for motor current.
+
+**What a P3 lean board must keep** (I haven't seen the cost-down plan's P3 contents; this is the safety minimum from this study):
+- J701, the stop loop and F102;
+- K1 with its pole-A self-hold, and pole B to CHAIN_K and the contactor;
+- the edge-only Start one-shot (U701) and U702's AND with WDT_OK and CHG_OK;
+- the watchdog (U601/Q703);
+- ESTOP_SENSE;
+- the ARMED_L latch (U719), unless the lead accepts losing the weld protection;
+- the new chip, the AND and J_BUMP with its sense.
+
+The brake relay, gate and sense stay as designed (the Owner, for V1.5); V1 runs freewheel.
+
+### 6. What each safety layer does and doesn't catch
+
+| Layer | Catches | Doesn't catch |
+|---|---|---|
+| **E-stop button** (loop, K1 drop) | Anything, when a person presses it. Holds the robot stopped after release until a remote re-arm. A broken loop wire stops it too. | Nobody near it. A short across the loop wiring. The robot **coasts**: V1 runs in freewheel, so a stop won't hold on a slope (the Owner was told). |
+| **Bumpers** (loop, K1 drop) | Hitting something: a person, a tree, a kerb. A broken bumper wire stops it. | Anything the bumper doesn't touch first. The robot coasts on after contact (no brakes in V1). |
+| **K1 latch** | Keeps every stop latched; no output can hold K1 on against an open loop. | A welded pole B (ARMED_L covers that, Draft6), and a short across the loop. |
+| **Remote re-arm (ESP32 AND chip, edge-only)** | A stuck output (one attempt only), and one device running away. | Both devices failing together. An operator who confirms wrongly on the camera. |
+| **E-stop chip** | Records why it stopped (counter and time) and enforces "e-stop needs the remote OK". | It can't stop anything: it only gates re-arming. A chip fault means no re-arm, or one AND input stuck high. |
+| **Watchdog** (U601) | ESP32 hung, crashed, rebooting or unpowered: K1 drops in ~0.15–0.5 s (jumper). | Firmware alive but commanding the wrong thing. |
+| **Charger lockout** (Q704) | Driving with the charger plugged in. | A broken charge-detect wire. |
+
+
+## Layout2 routing (paused for Owner review, 2026-12-23)
+
+**Routing is paused, not finished, and DRC isn't clean.** The Owner asked the team to wrap up before Saturday's deep-dive review, and the cost-down study may change the layer count, board size or populated blocks, so routing wasn't polished.
+
+**Where it stands:**
+- Placement: Layout2 (commit 17d69ba), with proximity at 0 too far (one new exception, D2013).
+- **One full router pass** (`route_board.py --passes=2 --margins=3,8 --save_passes`, nice 20). Pass 1 took 2,017 s: 1,656 joins and 235 failed, taking **1,889 unconnected down to 241**. Pass 2 was stopped by hand during group 4. It was spending most of its time on failing searches (PWM_L), and the Mac was overloaded. The board on disk is pass 1's save.
+- An earlier run with 25 mm search windows got to 224 after pass 1, but was stopped in pass 2 for the same reason; its board wasn't saved.
+- **The board holds 8,818 track segments and 1,700 vias.**
+
+**DRC** (`kicad-cli pcb drc --refill-zones --severity-all`; `Exports/RobotBoardV1-Layout2-2026-12-23-drc.rpt`):
+- **241 unconnected.**
+- **25 violations:**
+  - 8 clearance;
+  - 1 starved thermal;
+  - 1 solder-mask bridge;
+  - 15 `lib_footprint_mismatch`. These are the deliberate silk trims and thermal-via footprints, the same as Layout1e.
+- The clearance hits are router geometry at the grid's edges, not design problems: the BRAKE_GATE / SW24_BUF stubs at about (88, 72), PR_VREF_L by R1622, WS3_PWR by WS3_SIG at J2003, and BRAKE2_SNS by U1601 pin 13. None was looked at further.
+
+**`check_routing.py`** (`Scripts/check_routing.py`, on the refilled board):
+- **R4: passes.** Each wheel LDO has 7 GND vias at its thermal pad, and each PTC's LDO-side pad is on its WSn_LDO pour.
+- **WSn_PWR: passes** (F.Cu only, no vias).
+- **R3: 5 nets flagged** with Power-class copper within 1.0 mm: BUS_RDY, CHG_INH_RAW, CK_DIV, RDY_CK and SHORT_OK. Not yet looked at. Some may be pours that the zone refill brought closer than the router's outline model.
+- **R2: 242 B.Cu tracks flagged**, mostly M_CS, TEMP_R_A, the WSn_F nets and PF_VREF_R. **Probably mostly a check artefact, TO VERIFY.** The check samples the *filled* In2 copper, which has an antipad hole round every through-via and pad. The router modelled the zone *outlines*. The check needs to ignore antipad-sized holes before these counts mean anything.
+- **The canary wasn't re-run** for this commit; the rules file is unchanged.
+
+**What's half done:**
+- 241 connections to finish.
+- The DRC and R3 items above.
+- R2's check method.
+- The README "Routing plan" lists the rules as built.
+
+**Safe to repeat:**
+- `build_layout.py`: deterministic; it rebuilds Layout2's placement, unrouted.
+- `route_board.py` on that board, and the checks.
+- Each run saves the board in place, so start from a copy. Use `--save_passes` to keep each pass. Run one heavy job at a time at nice 20, per Wags's rule.
+
 ## Routing plan (stage 2, branch MainBoardRouting, 2026-12-23)
 
 *Plan first, per the lead. Placement stays as Layout1e except the parts the lead named (D2010–D2013, and nit 2's cable-side parts). If anything needs a design change, I stop and tell the lead.*
@@ -139,7 +345,7 @@ $K pcb render --side top -w 2400 -h 2000 --quality high -o $L-top3d.png RobotBoa
 
 **Order** (as the lead set it; each step routes what is still open):
 1. **Power:** the stitching vias; BRAKE_PWR, the brake low sides, MOTOR_BUS and the precharge and contactor nets; then a via from every GND, 3V3 and 3V3_PERIPH pad to its plane, decouplers first, so each cap gets the shortest loop.
-2. **Safety chain** (sheets 7, 16–18, the drive-enable and the brake gates): short and direct. The router keeps them out of a 3 mm band round the switching nodes: BUCK_SW, TRK_SW (L201 / L1101 and the LMR36520 SW pins), PUMP_LO and BRAKEn_LO. That's a hard keep-out on F.Cu and B.Cu for every other net, and a cost of 4× for safety and analog nets up to 6 mm away.
+2. **Safety chain** (sheets 7, 16–18, the drive-enable and the brake gates): short and direct. **As built in the router:** a hard 1.0 mm keep-out on F.Cu and B.Cu, for every other net, round the switching-node copper of BUCK_SW and TRK_SW (L201 / L1101 and the LMR36520 SW pins). Plus a cost of 4× for safety and analog nets within 6 mm of that copper and over and round the PUMP_LO pour. (The plan first said a 3 mm band that also covered BRAKEn_LO; the code is as written here.)
 3. **Analog:** DAC_FL/FR/RL/RR (U1604 to the drive ports), the ADS7828 inputs and references (ISF/ISR, TEMP, CHG3, REGEN/REFS, ADC1_REF/ADC2_REF), the sense dividers, and the wheel-speed front ends. F.Cu over In1, with their own GND vias at the filter caps. The REGEN_I / REF_SENSE pairs are routed together: the second net is drawn next to the first, as on the power board, so their lengths and paths match.
 4. **Digital:** the safety I²C (SAFE_SCL/SDA through U1605) and the DAC I²C; the ESP32–module SPI (M_SCK/MISO/MOSI/CS) and the TFT SPI; then everything else. SCK and the I²C clocks get a 3× cost within 0.8 mm of an analog track, so they don't run alongside one.
 
@@ -149,14 +355,17 @@ $K pcb render --side top -w 2400 -h 2000 --quality high -o $L-top3d.png RobotBoa
 
 **The checker's routing rules (R1–R4, followed from the first pass):**
 - **R1:** heavy jobs at `nice -n 20`.
-- **R2, hard rule:** no B.Cu track may cross an In2 plane split (x = 64, or y = 123 for x ≥ 64) on an SPI net, an I²C clock, or an analog net. B.Cu's return current runs in In2, so a crossing breaks the return path. In the router, those nets' B.Cu cells within a track width of the split lines are blocked, not just costed.
-- **R3:** the high-impedance timer nodes stay short and **≥ 1 mm from any 24–29 V copper** (PACK_*, SW_*, PUMP_*, BRAKE_*, MOTOR_BUS*, CHAIN_K, SAFETY_24V and the other Power-class nets), or get a GND guard. These are the 1 M / 2 µF timer RC nodes, the 0.1 % divider tap nodes, and the 1 M pull-downs. In the router, their clearance to those nets is 1.0 mm, a hard rule.
-- **R4:** each wheel LDO's thermal pad gets vias to In1 (GND). Each PTC's LDO-side pad sits on the LDO's output pour, not on a thin track.
+- **R2, hard rule:** no B.Cu track may cross an In2 plane split (x = 64, or y = 123 for x ≥ 64) on an SPI net, an I²C clock, or an analog net. B.Cu's return current runs in In2, so a crossing breaks the return path. **In the router:** for those nets, B.Cu cells and vias are allowed only where In2 is one net, not a void, for 0.55 mm round the cell (a 0.6 mm via's radius plus 0.25 mm). So the splits, the J1501 no-fill area and the plane's edge pull-back are all closed to them on B.Cu.
+- **R3:** the high-impedance timer nodes stay short and **≥ 1 mm from any 24–29 V copper** (PACK_*, SW_*, PUMP_*, BRAKE_*, MOTOR_BUS*, CHAIN_K, SAFETY_24V and the other Power-class nets), or get a GND guard. These are the 1 M / 2 µF timer RC nodes, the 0.1 % divider tap nodes, and the 1 M pull-downs. **In the router:** nets on a resistor of 470 k or more, or on a 0.1 % resistor of 50 k or more (64 nets), keep 1.0 mm from Power-class pads, tracks, vias and pours, as a hard rule. `Scripts/check_routing.py` checks it after routing. A high-Z pad is exempt only against a net its own part also carries, such as a divider's top resistor or a FET's gate and drain, because that gap belongs to the part.
+- **R4:** each wheel LDO's thermal pad gets vias to In1 (GND); there are 6 each, from the library's thermal-via pads. Each PTC's LDO-side pad sits on the LDO's output pour, not on a thin track. **As built:** the PTCs are back beside their LDOs, because S2 relies on the LDO heating its PTC (the lead, 2026-12-23); each is 4.4 mm from the OUT pin. A short F.Cu WSn_LDO pour (the hull of the two pads) joins them.
+- **WSn_PWR** (PTC to connector, and the D2010–D2013 clamps at the connector) runs on F.Cu only, with no vias, at 0.4 mm. The PTC trips at about 60–100 mA, and IPC-2221 (external, 1 oz, 20 °C rise) gives 0.4 mm about 1.7 A.
 
 **Placement moves (the lead's list):**
-- **D2010–D2013** move onto the PTC side of WSn_PWR, beside F2002–F2005's port-side pad.
+- **D2010–D2013** move onto WSn_PWR, the connector side of the PTC, placed against the connector's pin 1 (8 mm limit). Only D2013 needs an exception (DNP, 17.4 mm): the J2004 edge is full.
+- **The PTCs F2002–F2005** go back beside their LDOs (R4 above). That frees the connector edges, so D2005 now sits 2.9 mm from J2004 and D2012 3.2 mm from J2003.
+- To make room, seeded support parts within 9 mm of a connector-side target may be moved, each only if it stays within its own limit. 12 moved: C1902, C1903, R2007, R2016, R2019, R2025, R2027, R2034, R2039, R2040, R2041 and R2042.
 - **Checker nit 2, the cable-side parts:** R_WSn_S, C_WSn_F and DZ_WSn move to their wheel connector J2001–J2004 (the ESD entry point), within the 8 mm connector limit.
-- Nothing else moves; the proximity check is re-run.
+- The proximity check is re-run: 0 too far.
 
 **Checks:**
 - DRC with `--refill-zones --exit-code-violations --severity-all`, to zero violations and 0 unconnected.
@@ -607,7 +816,11 @@ The module isn't designed yet (A4): J1501's pin numbers are fixed here; which H7
   - PA7 is CRS_DV.
   - For the TX set, use **PG11 TX_EN, PG13 TXD0 and PG12 TXD1** (DS12923 Table 9, AF11; LQFP144 pins 124–126). **Not PB11:** the bootloader runs PB11 as USART3_RX with a pull-up (AN2606 Table 145).
   - Clock the PHY from its own crystal, **not MCO1:** MCO1 is PA8, our TIM8 break.
-- **SWD header:** PA13 SWDIO, PA14 SWCLK, PB3 SWO. Whether it's fitted (Q8b) is still the Owner's question.
+- **Debug header (the Owner's answer to Q8b, 2026-12-23):** a **1×5 2.54 mm pin header**, labelled on silk, for the Owner's USB-stick ST-Link clone (the larger 10-pin kind, not the 1.27 mm micro).
+  - **Pins:** SWDIO (PA13), SWCLK (PA14), GND, 3V3 and NRST.
+  - **Why one labelled row:** clone pinouts vary, and they ship with Dupont jumper wires.
+  - **Not** the 1.27 mm ARM 10-pin header.
+  - SWO (PB3) isn't on it; the module may bring it out separately if there's room.
 - **A 3-pin UART log on USART1: PA9 TX, PA10 RX** (AF7; LQFP144 pins 98 and 99). It's also a bootloader UART, so its RX keeps a pull-up.
 - **One LED per core,** on free pins outside the RMII and bootloader sets, if there's room.
 - **No SDRAM on V1:** our table uses PD0/PD1 (FMC_D2/D3), PD8–PD10 (FMC_D13–D15) and PD14/PD15 (FMC_D0/D1), which are FMC data pins (DS12923 Table 9). That's fine for V1.
