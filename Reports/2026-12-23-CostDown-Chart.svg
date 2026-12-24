@@ -1,50 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 460" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 482" font-family="Helvetica,Arial,sans-serif" font-size="13">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="20" y="28" font-size="17" font-weight="bold" fill="#191919">From $1,115 to about $750: one robot set</text>
-<text x="20" y="48" fill="#666666">US$, before tax and import duty. Central values; most are EST. Ranges in the table.</text>
-<line x1="330" y1="72" x2="330" y2="398" stroke="#e6e6e6"/>
-<text x="330" y="414" text-anchor="middle" fill="#666666" font-size="12">$0</text>
-<line x1="397" y1="72" x2="397" y2="398" stroke="#e6e6e6"/>
-<text x="397" y="414" text-anchor="middle" fill="#666666" font-size="12">$200</text>
-<line x1="464" y1="72" x2="464" y2="398" stroke="#e6e6e6"/>
-<text x="464" y="414" text-anchor="middle" fill="#666666" font-size="12">$400</text>
-<line x1="531" y1="72" x2="531" y2="398" stroke="#e6e6e6"/>
-<text x="531" y="414" text-anchor="middle" fill="#666666" font-size="12">$600</text>
-<line x1="599" y1="72" x2="599" y2="398" stroke="#e6e6e6"/>
-<text x="599" y="414" text-anchor="middle" fill="#666666" font-size="12">$800</text>
-<line x1="666" y1="72" x2="666" y2="398" stroke="#e6e6e6"/>
-<text x="666" y="414" text-anchor="middle" fill="#666666" font-size="12">$1,000</text>
-<line x1="733" y1="72" x2="733" y2="398" stroke="#e6e6e6"/>
-<text x="733" y="414" text-anchor="middle" fill="#666666" font-size="12">$1,200</text>
-<line x1="800" y1="72" x2="800" y2="398" stroke="#e6e6e6"/>
-<text x="800" y="414" text-anchor="middle" fill="#666666" font-size="12">$1,400</text>
-<line x1="431" y1="68" x2="431" y2="398" stroke="#191919" stroke-dasharray="4 3"/>
-<text x="435" y="66" fill="#191919" font-size="12">$300 target</text>
+<text x="20" y="28" font-size="17" font-weight="bold" fill="#191919">From $1,115 to about $440: one working robot set</text>
+<text x="20" y="48" fill="#666666">US$, before tax and duty. Reuses the Owner's MDDS30s. Central values; most are EST. Tools not included.</text>
+<line x1="350" y1="72" x2="350" y2="420" stroke="#e6e6e6"/>
+<text x="350" y="436" text-anchor="middle" fill="#666666" font-size="12">$0</text>
+<line x1="417" y1="72" x2="417" y2="420" stroke="#e6e6e6"/>
+<text x="417" y="436" text-anchor="middle" fill="#666666" font-size="12">$200</text>
+<line x1="484" y1="72" x2="484" y2="420" stroke="#e6e6e6"/>
+<text x="484" y="436" text-anchor="middle" fill="#666666" font-size="12">$400</text>
+<line x1="551" y1="72" x2="551" y2="420" stroke="#e6e6e6"/>
+<text x="551" y="436" text-anchor="middle" fill="#666666" font-size="12">$600</text>
+<line x1="619" y1="72" x2="619" y2="420" stroke="#e6e6e6"/>
+<text x="619" y="436" text-anchor="middle" fill="#666666" font-size="12">$800</text>
+<line x1="686" y1="72" x2="686" y2="420" stroke="#e6e6e6"/>
+<text x="686" y="436" text-anchor="middle" fill="#666666" font-size="12">$1,000</text>
+<line x1="753" y1="72" x2="753" y2="420" stroke="#e6e6e6"/>
+<text x="753" y="436" text-anchor="middle" fill="#666666" font-size="12">$1,200</text>
+<line x1="820" y1="72" x2="820" y2="420" stroke="#e6e6e6"/>
+<text x="820" y="436" text-anchor="middle" fill="#666666" font-size="12">$1,400</text>
+<line x1="451" y1="68" x2="451" y2="420" stroke="#191919" stroke-dasharray="4 3"/>
+<text x="455" y="66" fill="#191919" font-size="12">$300 target</text>
 <text x="20" y="98" fill="#191919" font-weight="bold">As reported: JLCPCB, option B</text>
-<rect x="330.0" y="84" width="373.8" height="22" rx="3" fill="#257de0"/>
-<text x="710" y="100" fill="#191919" font-weight="bold">$1,115</text>
-<text x="20" y="138" fill="#191919">Bought elsewhere, not in the $1,115 (EST)</text>
-<rect x="703.8" y="124" width="58.8" height="22" rx="3" fill="#f47230"/>
-<text x="769" y="140" fill="#191919">+$175</text>
-<text x="20" y="178" fill="#191919">Hall wheel sensors and magnets (EST)</text>
-<rect x="762.5" y="164" width="3.4" height="22" rx="3" fill="#f47230"/>
-<text x="772" y="180" fill="#191919">+$10</text>
-<text x="20" y="218" fill="#191919">Spare power board off: assemble 2, not 3</text>
-<rect x="728.0" y="204" width="37.9" height="22" rx="3" fill="#00b894"/>
-<text x="772" y="220" fill="#191919">−$115</text>
-<text x="20" y="258" fill="#191919">2 Cytron MDDS30s instead of our 2 power boards</text>
-<rect x="637.2" y="244" width="90.8" height="22" rx="3" fill="#00b894"/>
-<text x="734" y="260" fill="#191919">−$270</text>
-<text x="20" y="298" fill="#191919">Main board: leave out 5 non-safety blocks</text>
-<rect x="605.6" y="284" width="31.6" height="22" rx="3" fill="#00b894"/>
-<text x="643" y="300" fill="#191919">−$95</text>
-<text x="20" y="338" fill="#191919">Main board: hand-solder through-hole + rare parts</text>
-<rect x="581.9" y="324" width="23.7" height="22" rx="3" fill="#00b894"/>
-<text x="612" y="340" fill="#191919">−$70</text>
-<text x="20" y="378" fill="#191919" font-weight="bold">Recommended plan (P3)</text>
-<rect x="330.0" y="364" width="251.9" height="22" rx="3" fill="#257de0"/>
-<text x="588" y="380" fill="#191919" font-weight="bold">$750</text>
-<rect x="20" y="427" width="12" height="12" rx="2" fill="#257de0"/><text x="37" y="438" font-size="12" fill="#191919">Total</text>
-<rect x="110" y="427" width="12" height="12" rx="2" fill="#f47230"/><text x="127" y="438" font-size="12" fill="#191919">Added (not in the $1,115)</text>
-<rect x="320" y="427" width="12" height="12" rx="2" fill="#00b894"/><text x="337" y="438" font-size="12" fill="#191919">Saving</text>
+<rect x="350.0" y="84" width="373.8" height="22" rx="3" fill="#257de0"/>
+<text x="730" y="100" fill="#191919" font-weight="bold">$1,115</text>
+<text x="20" y="136" fill="#191919">Bought elsewhere, not in the $1,115 (EST)</text>
+<rect x="723.8" y="122" width="58.8" height="22" rx="3" fill="#f47230"/>
+<text x="789" y="138" fill="#191919">+$175</text>
+<text x="20" y="174" fill="#191919">Reuse the Owner's 2 MDDS30s: no power boards</text>
+<rect x="603.5" y="160" width="179.1" height="22" rx="3" fill="#00b894"/>
+<text x="789" y="176" fill="#191919">−$535</text>
+<text x="20" y="212" fill="#191919">Main board: only what the first robot needs</text>
+<rect x="564.3" y="198" width="39.1" height="22" rx="3" fill="#00b894"/>
+<text x="609" y="214" fill="#191919">−$115</text>
+<text x="20" y="250" fill="#191919">Hand-build 1 instead of JLCPCB assembling 2</text>
+<rect x="487.0" y="236" width="77.4" height="22" rx="3" fill="#00b894"/>
+<text x="570" y="252" fill="#191919">−$230</text>
+<text x="20" y="288" fill="#191919">Shipping and harness for one main board</text>
+<rect x="481.3" y="274" width="5.7" height="22" rx="3" fill="#00b894"/>
+<text x="493" y="290" fill="#191919">−$15</text>
+<text x="20" y="326" fill="#191919">Hall wheel sensors and magnets (EST)</text>
+<rect x="481.3" y="312" width="7.1" height="22" rx="3" fill="#f47230"/>
+<text x="494" y="328" fill="#191919">+$20</text>
+<text x="20" y="364" fill="#191919">E-stop MCU and bumpers (EST placeholder)</text>
+<rect x="488.3" y="350" width="10.1" height="22" rx="3" fill="#f47230"/>
+<text x="504" y="366" fill="#191919">+$30</text>
+<text x="20" y="402" fill="#191919" font-weight="bold">Cheapest real option (one main board)</text>
+<rect x="350.0" y="388" width="148.4" height="22" rx="3" fill="#257de0"/>
+<text x="504" y="404" fill="#191919" font-weight="bold">$440</text>
+<rect x="20" y="449" width="12" height="12" rx="2" fill="#257de0"/><text x="37" y="460" font-size="12" fill="#191919">Total</text>
+<rect x="110" y="449" width="12" height="12" rx="2" fill="#f47230"/><text x="127" y="460" font-size="12" fill="#191919">Added</text>
+<rect x="200" y="449" width="12" height="12" rx="2" fill="#00b894"/><text x="217" y="460" font-size="12" fill="#191919">Saving</text>
 </svg>

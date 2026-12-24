@@ -1,16 +1,29 @@
 section,item,usd,low,high,basis,estimate
 waterfall_start,"As reported: JLCPCB, option B",1113.39,,,running total 1113.39; FirstBuildCost-Data.csv,no
-waterfall_add,"Bought elsewhere, not in the $1,115 (EST)",175.00,,,running total 1288.39; checker EST $100-250,yes
-waterfall_add,Hall wheel sensors and magnets (EST),10.00,,,running total 1298.39; DRV5023-class x4-5 + magnets,yes
-waterfall_cut,"Spare power board off: assemble 2, not 3",-112.91,,,running total 1185.48; CSV N=2 vs N=3; 2 heatsink sets,yes
-waterfall_cut,2 Cytron MDDS30s instead of our 2 power boards,-270.49,,,running total 914.99; RobotShop $79 each; lighter JLCPCB parcel,yes
-waterfall_cut,Main board: leave out 5 non-safety blocks,-94.13,,,running total 820.86; Draft12c model,yes
-waterfall_cut,Main board: hand-solder through-hole + rare parts,-70.59,,,running total 750.27; LCSC kit EST,yes
-option,B: As reported + bought elsewhere + sensors,1298.39,1117,1539,"one robot set, all-in incl. bought-elsewhere EST, before tax/duty",yes
-option,P1: Lean main + our 2 power boards,1057.90,865,1317,"one robot set, all-in incl. bought-elsewhere EST, before tax/duty",yes
-option,P2: Lean main + 2 MDDS60s (pick if A5 must stand),952.27,823,1128,"one robot set, all-in incl. bought-elsewhere EST, before tax/duty",yes
-option,P3: Lean main + 2 MDDS30s (pick if A5 can bend),750.27,621,926,"one robot set, all-in incl. bought-elsewhere EST, before tax/duty",yes
-option,P4: Hand-build the whole main board + 2 MDDS30s,632.59,523,783,"one robot set, all-in incl. bought-elsewhere EST, before tax/duty",yes
+waterfall_add,"Bought elsewhere, not in the $1,115 (EST)",175.00,,,running total 1288.39; first report / checker EST $100-250,yes
+waterfall_cut,Reuse the Owner's 2 MDDS30s: no power boards,-533.40,,,running total 754.99; power PCBA x3 and heatsinks out; MDDS30 fuses and adapter cables in,yes
+waterfall_cut,Main board: only what the first robot needs,-116.53,,,"running total 638.46; Draft12c model, 9 blocks left off",yes
+waterfall_cut,Hand-build 1 instead of JLCPCB assembling 2,-230.43,,,running total 408.03; bare boards + stencil + LCSC kit,yes
+waterfall_cut,Shipping and harness for one main board,-17.00,,,running total 391.03; small JLCPCB parcel; main-board harness; USB dongle,yes
+waterfall_add,Hall wheel sensors and magnets (EST),21.00,,,running total 412.03; 6 DRV5023-class Hall switches x $0.40-0.49 = $3; 70 magnets 6x3 mm N35 x ~$0.20-0.25 = $14-18; wire $3,yes
+waterfall_add,E-stop MCU and bumpers (EST placeholder),30.00,,,"running total 442.03; PLACEHOLDER until designed: e-stop MCU + passives, re-arm FET(s), bumper connector + protection; a red momentary e-stop button if the current one latches",yes
+ladder,"Hand-build one main board (5 bare boards, stencil, LCSC kit); reuse the 2 MDDS30s",442.03,301,626,running total 442.03,yes
+ladder,JLCPCB assembles 2 (fine-pitch and common parts); we hand-finish 1,174.13,,,running total 616.16,yes
+ladder,A usable spare main board: a second hand kit + about 5 h,111.20,,,running total 727.37,yes
+ladder,"Every main-board block fitted (pump, tracker, H7, OLED/TFT, USB-C, power-board inputs)",86.31,,,running total 813.68,yes
+ladder,"Our own 2 power boards (A5 met, per-wheel current cap); the MDDS30s become spares",458.49,,,running total 1272.17,yes
+main_option,M3: Hand-build 1 from an LCSC kit (5 bare boards + stencil),442.03,301,626,"one working main board, all-in (harness, MDDS30 feed, adapters, Hall sensors, dongle, e-stop placeholder); MDDS30s, motors, battery, contactor reused; tools and pre-order risk excluded",yes
+main_option,"M2: JLCPCB assembles 2, fine-pitch types only; we hand-solder the rest on 1",539.05,401,733,"one working main board, all-in (harness, MDDS30 feed, adapters, Hall sensors, dongle, e-stop placeholder); MDDS30s, motors, battery, contactor reused; tools and pre-order risk excluded",yes
+main_option,"M1: JLCPCB assembles 2, fine-pitch + common types; we hand-finish 1",616.16,480,808,"one working main board, all-in (harness, MDDS30 feed, adapters, Hall sensors, dongle, e-stop placeholder); MDDS30s, motors, battery, contactor reused; tools and pre-order risk excluded",yes
+extra,harness,45.00,30,60,"Micro-Fit housings + crimps for the board's cables, wire, XT60 plug, blade fuses, thermal fuse, M3 hardware",yes
+extra,mdds_feed,20.00,15,30,"2 inline fuse holders + fuses, each MDDS30 fed from the contactor's load-side bus (checker F2)",yes
+extra,adapters,8.00,5,12,"2 adapter cables: Micro-Fit 2x12 housing + crimps, pin 22 + GND only, BOARD_PRESENT_N open",yes
+extra,hall,21.00,15,28,6 DRV5023-class Hall switches x $0.40-0.49 = $3; 70 magnets 6x3 mm N35 x ~$0.20-0.25 = $14-18; wire $3,yes
+extra,dongle,8.00,5,10,"USB-UART dongle for programming (replaces USB-C/CH340), if the Owner has none",yes
+extra,estop,30.00,15,60,"PLACEHOLDER until designed: e-stop MCU + passives, re-arm FET(s), bumper connector + protection; a red momentary e-stop button if the current one latches",yes
+tools,hand-build tools if not owned,,60,150,"hot plate, paste, flux, tweezers, magnifier",yes
+optional,spare MDDS30,79.00,,,"RobotShop US, on backorder 2026-12-23",no
+optional,2 MDDS60s (if A5 must stand),360.00,,,RobotShop US $180 each,no
 driver_B,"main: loading, 160 types x $1.53",244.80,,,FirstBuildCost-Data.csv,False
 driver_B,main: setup + stencil + fixtures,50.19,,,FirstBuildCost-Data.csv,False
 driver_B,"main: joints, through-hole, X-ray, confirm, packing",29.78,,,FirstBuildCost-Data.csv,False
@@ -23,14 +36,14 @@ driver_B,"power: joints, through-hole, confirm, packing",9.14,,,FirstBuildCost-D
 driver_B,"power: bare PCB x5, 4L 2 oz VIP (EST)",98.00,,,FirstBuildCost-Data.csv,True
 driver_B,power: parts for 3 boards,195.67,,,FirstBuildCost-Data.csv,False
 driver_B,both: shipping (EST),35.00,,,FirstBuildCost-Data.csv,True
-main_cut,pump,26.42,,,"14 parts/board, 7 part types; Draft12c model",yes
-main_cut,tracker,19.56,,,"31 parts/board, 6 part types; Draft12c model",yes
-main_cut,tft,3.68,,,"12 parts/board, 1 part types; Draft12c model",yes
-main_cut,h7,12.32,,,"58 parts/board, 2 part types; Draft12c model",yes
-main_cut,wheel,46.63,,,"83 parts/board, 4 part types; Draft12c model; KEPT FITTED in every plan (saving shown for information only)",yes
-main_cut,pbonly,37.14,,,"50 parts/board, 3 part types; Draft12c model",yes
-main_cut,brakes,32.33,,,"69 parts/board, 7 part types; Draft12c model; KEPT FITTED in every plan (saving shown for information only)",yes
-main_plan,cuts only,547.86,,,"JLCPCB 547.86 (130 types, loading 198.90, parts 223.00, PCB 55 EST); LCSC kit 0.00 + ship 0 EST; hand SMT 0, THT 0",yes
-main_plan,"lean, MDDS path",477.27,,,"JLCPCB 341.79 (59 types, loading 90.27, parts 133.94, PCB 55 EST); LCSC kit 115.48 + ship 20 EST; hand SMT 87, THT 25",yes
-main_plan,"lean, own power boards",514.41,,,"JLCPCB 378.93 (62 types, loading 94.86, parts 166.07, PCB 55 EST); LCSC kit 115.48 + ship 20 EST; hand SMT 87, THT 25",yes
-main_plan,"Draft12c, everything at JLCPCB",648.87,,,150 SMT types (report: 160 on an earlier draft),yes
+main_cut,pump,21.62,,,"9 parts/board, 5 types, at JLCPCB; checked (with fixes)",yes
+main_cut,tracker,19.56,,,"31 parts/board, 6 types, at JLCPCB; checked (with fixes)",yes
+main_cut,tft,3.68,,,"12 parts/board, 1 types, at JLCPCB; checked (with fixes)",yes
+main_cut,h7,12.32,,,"58 parts/board, 2 types, at JLCPCB; checked (with fixes)",yes
+main_cut,pbonly,37.08,,,"44 parts/board, 3 types, at JLCPCB; checked (with fixes)",yes
+main_cut,buslow,0.15,,,"3 parts/board, 0 types, at JLCPCB; safety-neutral (EST), not yet checked",yes
+main_cut,oled,3.90,,,"7 parts/board, 1 types, at JLCPCB; safety-neutral (EST), not yet checked",yes
+main_cut,usb,13.52,,,"24 parts/board, 5 types, at JLCPCB; safety-neutral (EST), not yet checked",yes
+main_cut,portgates,4.62,,,"24 parts/board, 0 types, at JLCPCB; safety-neutral (EST), not yet checked",yes
+main_cut,wheel,46.63,,,"83 parts/board, 4 types, at JLCPCB; KEPT FITTED in every plan (information only)",yes
+main_cut,brakes,32.33,,,"69 parts/board, 7 types, at JLCPCB; KEPT FITTED in every plan (information only)",yes

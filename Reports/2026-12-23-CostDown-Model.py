@@ -73,21 +73,38 @@ def jlc_main(parts, n=2, pcb=55.0, jlc_tht=True, hand=()):
     return dict(fees=sum(fees.values()), loading=fees['loading'], lines=len({(p['value'], p['fp']) for p in smt}),
                 parts=parts_cost, pcb=pcb, total=sum(fees.values()) + parts_cost + pcb)
 
-
 P = [p for p in d.PARTS if not p['dnp']]
-H7_KEEP = {'R1532', 'R1534', 'R1536', 'R1538', 'R1540', 'R1542', 'R1547', 'R1558'}   # mode-A links stay fitted
+
+# ------------------------------------------------------------------ revision 3: what the first robot needs (MDDS30 mode)
+H7_KEEP = {'R1532', 'R1534', 'R1536', 'R1538', 'R1540', 'R1542', 'R1547', 'R1558'}   # the 8 mode-A links stay fitted
+PUMP_KEEP = {'R1004', 'D1004', 'D1001', 'C1001', 'C1002'}      # GATE_12V, the brakes' gate supply (checker F1)
+LEGS_KEEP = {'R1607', 'R1609', 'R1611', 'R1613', 'R1615', 'R1617'}   # divider bottom legs: U1602 CH0-5 read 0 V (nit 1)
 PB_ONLY = {'U1603', 'C1604', 'C1605', 'U1604', 'C1617', 'C1618', 'U1605', 'C1619',
-           'R1606', 'R1607', 'C1606', 'R1608', 'R1609', 'C1607', 'R1610', 'R1611', 'C1608', 'R1612', 'R1613', 'C1609',
-           'R1614', 'R1615', 'C1610', 'R1616', 'R1617', 'C1611',
+           'R1606', 'C1606', 'R1608', 'C1607', 'R1610', 'C1608', 'R1612', 'C1609', 'R1614', 'C1610', 'R1616', 'C1611',
            'R1618', 'R1619', 'C1612', 'R1620', 'R1621', 'C1613', 'R1622', 'R1623', 'C1614', 'R1624', 'R1625', 'C1615',
            'R1630', 'R1631', 'Q1601', 'R1632', 'R1633', 'Q1602', 'R1634', 'R1635', 'Q1603', 'R1636', 'R1637', 'Q1604'}
-CUTS = {'pump': lambda p: p['sheet'] == 'p10',
+BUSLOW = {'U1606', 'C1620', 'R1638'}                           # drives only the VREF clamps
+OLED = {'U502', 'C502', 'U503', 'C503', 'R508', 'R509', 'J502'}
+PORTGATES = {'U1801', 'U1802', 'U1803', 'U1804', 'U1805', 'U1806', 'C1802', 'C1803', 'C1804', 'C1809', 'C1810', 'C1811',
+             'R1806', 'R1807', 'R1808', 'R1809', 'R1810', 'R1811', 'R1816', 'R1817', 'R1818', 'R1819', 'R1820', 'R1821'}
+CUTS = {  # checked by the main checker ("Cost-down DNP check"), with its fixes applied:
+        'pump': lambda p: p['sheet'] == 'p10' and p['ref'] not in PUMP_KEEP,
         'tracker': lambda p: p['sheet'] == 'p11',
         'tft': lambda p: p['sheet'] == 'p19',
         'h7': lambda p: p['sheet'] == 'p15' and p['ref'] not in H7_KEEP,
-        'wheel': lambda p: p['sheet'] == 'p20',
         'pbonly': lambda p: p['ref'] in PB_ONLY,
-        'brakes': lambda p: p['sheet'] == 'p9'}   # info only: kept fitted in every plan (V1.5 brake test)
+        # new in revision 3, safety-neutral (EST), NOT yet checked:
+        'buslow': lambda p: p['ref'] in BUSLOW,
+        'oled': lambda p: p['ref'] in OLED,
+        'usb': lambda p: p['sheet'] == 'p3',
+        'portgates': lambda p: p['ref'] in PORTGATES,
+        # information only: kept fitted in every plan
+        'wheel': lambda p: p['sheet'] == 'p20',
+        'brakes': lambda p: p['sheet'] == 'p9'}
+CHECKED = ['pump', 'tracker', 'tft', 'h7', 'pbonly']
+NEW = ['buslow', 'oled', 'usb', 'portgates']
+MIN = CHECKED + NEW
+INFO_ONLY = ['wheel', 'brakes']
 
 
 def without(parts, names):
@@ -100,99 +117,122 @@ def hand_lines(parts, below):
 
 
 def main_plan(cuts, below):
-    """JLCPCB places everything except the cut blocks, the through-hole parts and lines with < `below` per board."""
+    """JLCPCB assembles 2 and places everything except: the cut blocks, the through-hole parts and (below > 0) the
+    part types used fewer than `below` times per board, which we hand-solder on the robot's board."""
     parts = without(P, cuts)
     hs = hand_lines(parts, below) if below else set()
     r = jlc_main(parts, jlc_tht=not below, hand=hs)
     hand = [p for p in parts if (p['value'], p['fp']) in hs] + ([p for p in parts if tht(p['fp'])] if below else [])
     kit = lcsc_cost(hand) if hand else 0.0
-    return dict(jlc=r, kit=kit, kit_ship=20.0 if hand else 0.0, hand_smt=sum(1 for p in parts if (p['value'], p['fp']) in hs),
+    return dict(jlc=r, kit=kit, kit_ship=20.0 if hand else 0.0,
+                hand_smt=sum(1 for p in parts if (p['value'], p['fp']) in hs),
                 hand_tht=sum(1 for p in parts if tht(p['fp'])) if below else 0,
                 total=r['total'] + kit + (20.0 if hand else 0.0), placed=len(parts))
 
 
-# ------------------------------------------------------------------ the reported baseline (option B), from the CSV
-def csv_sum(board, n, sec=None):
-    return sum(float(r['cost_usd']) for r in rows if r['board'] == board and r['assembled_N'] == str(n)
-               and (sec is None or r['section'] == sec))
+def csv_sum(board, n):
+    return sum(float(r['cost_usd']) for r in rows if r['board'] == board and r['assembled_N'] == str(n))
 
 
 MAIN_B = csv_sum('main', 2)                     # 641.99
 PWR2, PWR3 = csv_sum('power', 2), csv_sum('power', 3)   # 363.49, 436.40
 SHIP_B = 35.0
 B = MAIN_B + PWR3 + SHIP_B                      # 1113.39
+ELSE_PWR3, ELSE_PWR2, ELSE_GEN = 125.0, 85.0, 50.0     # checker's bought-elsewhere EST, split (power items / general)
+MDDS30, MDDS60 = 79.00, 180.00                  # RobotShop US, 2026-12-23 (optional spare / footnote only)
 
-ELSE_PWR3, ELSE_PWR2, ELSE_GEN = 125.0, 85.0, 50.0     # EST: heatsinks + gap pads + terminal hardware; cables, fuses
-MDDS30, MDDS60, DRV_SHIP, MDDS_FUSES = 79.00, 180.00, 10.0, 20.0   # RobotShop US 2026-12-23; shipping/fuses EST
+# EST extras for ONE working main board (central, low, high)
+X = {'harness': (45, 30, 60, "Micro-Fit housings + crimps for the board's cables, wire, XT60 plug, blade fuses, thermal fuse, M3 hardware"),
+     'mdds_feed': (20, 15, 30, "2 inline fuse holders + fuses, each MDDS30 fed from the contactor's load-side bus (checker F2)"),
+     'adapters': (8, 5, 12, "2 adapter cables: Micro-Fit 2x12 housing + crimps, pin 22 + GND only, BOARD_PRESENT_N open"),
+     'hall': (21, 15, 28, "6 DRV5023-class Hall switches x $0.40-0.49 = $3; 70 magnets 6x3 mm N35 x ~$0.20-0.25 = $14-18; wire $3"),
+     'dongle': (8, 5, 10, "USB-UART dongle for programming (replaces USB-C/CH340), if the Owner has none"),
+     'estop': (30, 15, 60, "PLACEHOLDER until designed: e-stop MCU + passives, re-arm FET(s), bumper connector + protection; "
+                           "a red momentary e-stop button if the current one latches")}
+XTRA = sum(v[0] for v in X.values())
+XLO = sum(v[1] for v in X.values())
+XHI = sum(v[2] for v in X.values())
 
-ALLCUT = ['pump', 'tracker', 'tft', 'h7', 'pbonly']     # wheel speed and brakes stay fitted in every plan
-CUT_NOPB = ['pump', 'tracker', 'tft', 'h7']
-WS_SENS, WS_LO, WS_HI = 10.0, 7.0, 14.0   # EST: 4-5 DRV5023-class Hall switches ($0.40-0.49 each, LCSC C2863758 / DigiKey) + magnets
+PCB_BARE, STENCIL, LCSC_SHIP, JLC_SHIP_BARE, JLC_SHIP = 45.0, 10.0, 20.0, 15.0, 25.0   # all EST
+TOOLS = (60, 150)                               # EST: hot plate >= 200 mm, paste, flux, tweezers, magnifier; if not owned
+
 base = jlc_main(P)
-lean_mdds = main_plan(ALLCUT, 3)
-lean_own = main_plan(CUT_NOPB, 3)
-cut_only = main_plan(ALLCUT, 0)
+min_all_jlc = main_plan(MIN, 0)                 # JLCPCB assembles 2 of the minimal list, everything placed
+m1 = main_plan(MIN, 3)                          # JLCPCB places fine-pitch + common types; we hand-finish 1
+m2 = main_plan(MIN, 99)                         # JLCPCB places only the fine-pitch/hidden-pad types
+min_parts = without(P, MIN)
+KIT_FULL = lcsc_cost(min_parts)                 # one board from an LCSC kit
+M3_MAIN = PCB_BARE + STENCIL + KIT_FULL + LCSC_SHIP
+full_m1 = main_plan([], 3)                      # every block fitted, same hand-finish rule
 
-if __name__ == '__main__':
-    print(f"B as reported {B:.1f}: main {MAIN_B:.2f} power3 {PWR3:.2f} ship {SHIP_B}")
-    print(f"Draft12c main, everything at JLCPCB: {base['total']:.1f} ({base['lines']} SMT types, loading {base['loading']:.1f})")
-    for k in CUTS:
-        r = jlc_main(without(P, [k]))
-        print(f"  cut {k:8}: {sum(1 for p in P if CUTS[k](p)):3} parts/board, {base['lines'] - r['lines']} types, "
-              f"saves {base['total'] - r['total']:.1f}")
-    for lab, mp in (('cuts only', cut_only), ('lean, MDDS path', lean_mdds), ('lean, own boards', lean_own)):
-        print(f"main {lab}: JLC {mp['jlc']['total']:.1f} ({mp['jlc']['lines']} types, loading {mp['jlc']['loading']:.1f}, "
-              f"parts {mp['jlc']['parts']:.1f}) + kit {mp['kit']:.1f} + kit ship {mp['kit_ship']:.0f} = {mp['total']:.1f}; "
-              f"hand SMT {mp['hand_smt']}, THT {mp['hand_tht']}")
+opt = {
+    'M3': M3_MAIN + JLC_SHIP_BARE + XTRA,
+    'M2': m2['total'] + JLC_SHIP + XTRA,
+    'M1': m1['total'] + JLC_SHIP + XTRA,
+}
 
-# ------------------------------------------------------------------ waterfall to the recommended plan
-JLC_SHIP_LEAN = 25.0
+
+def rng_jlc(mp, ship_lo=20, ship_hi=60):
+    j = mp['jlc']
+    lo = j['total'] - 15 - 0.2 * j['parts'] + 0.7 * mp['kit'] + (10 if mp['kit'] else 0) + ship_lo + XLO
+    hi = j['total'] + 20 + 0.2 * j['parts'] + 1.3 * mp['kit'] + (30 if mp['kit'] else 0) + ship_hi + XHI
+    return lo, hi
+
+
+RNG = {'M3': (35 + 7 + 0.7 * KIT_FULL + 10 + 10 + XLO, 60 + 20 + 1.3 * KIT_FULL + 30 + 30 + XHI),
+       'M2': rng_jlc(m2), 'M1': rng_jlc(m1)}
+
+# ladder, from the cheapest real option
+SPARE_KIT = m1['kit']
+ladder = [
+    ('Hand-build one main board (5 bare boards, stencil, LCSC kit); reuse the 2 MDDS30s', opt['M3'], RNG['M3']),
+    ('JLCPCB assembles 2 (fine-pitch and common parts); we hand-finish 1', opt['M1'] - opt['M3'], None),
+    ('A usable spare main board: a second hand kit + about 5 h', SPARE_KIT, None),
+    ('Every main-board block fitted (pump, tracker, H7, OLED/TFT, USB-C, power-board inputs)',
+     full_m1['total'] - m1['total'] - X['dongle'][0], None),
+    ('Our own 2 power boards (A5 met, per-wheel current cap); the MDDS30s become spares',
+     PWR2 + ELSE_PWR2 + 10.0, None),
+]
+
 steps = [
     ('start', 'As reported: JLCPCB, option B', B, 'FirstBuildCost-Data.csv'),
-    ('add', 'Bought elsewhere, not in the $1,115 (EST)', ELSE_PWR3 + ELSE_GEN, 'checker EST $100-250'),
-    ('add', 'Hall wheel sensors and magnets (EST)', WS_SENS, 'DRV5023-class x4-5 + magnets'),
-    ('cut', 'Spare power board off: assemble 2, not 3', -(PWR3 - PWR2) - (ELSE_PWR3 - ELSE_PWR2), 'CSV N=2 vs N=3; 2 heatsink sets'),
-    ('cut', '2 Cytron MDDS30s instead of our 2 power boards', -PWR2 - ELSE_PWR2 + 2 * MDDS30 + DRV_SHIP + MDDS_FUSES
-     - (SHIP_B - JLC_SHIP_LEAN), 'RobotShop $79 each; lighter JLCPCB parcel'),
-    ('cut', 'Main board: leave out 5 non-safety blocks', cut_only['total'] - MAIN_B, 'Draft12c model'),
-    ('cut', 'Main board: hand-solder through-hole + rare parts', lean_mdds['total'] - cut_only['total'], 'LCSC kit EST'),
+    ('add', 'Bought elsewhere, not in the $1,115 (EST)', ELSE_PWR3 + ELSE_GEN, 'first report / checker EST $100-250'),
+    ('cut', "Reuse the Owner's 2 MDDS30s: no power boards", -PWR3 - ELSE_PWR3 + X['mdds_feed'][0] + X['adapters'][0],
+     'power PCBA x3 and heatsinks out; MDDS30 fuses and adapter cables in'),
+    ('cut', 'Main board: only what the first robot needs', min_all_jlc['total'] - MAIN_B, 'Draft12c model, 9 blocks left off'),
+    ('cut', 'Hand-build 1 instead of JLCPCB assembling 2', M3_MAIN - min_all_jlc['total'], 'bare boards + stencil + LCSC kit'),
+    ('cut', 'Shipping and harness for one main board', (JLC_SHIP_BARE - SHIP_B) + (X['harness'][0] - ELSE_GEN) + X['dongle'][0],
+     'small JLCPCB parcel; main-board harness; USB dongle'),
+    ('add', 'Hall wheel sensors and magnets (EST)', X['hall'][0], X['hall'][3]),
+    ('add', 'E-stop MCU and bumpers (EST placeholder)', X['estop'][0], X['estop'][3]),
 ]
 REC = sum(s[2] for s in steps)
+assert abs(REC - opt['M3']) < 0.01, (REC, opt['M3'])
+
 if __name__ == '__main__':
+    print(f"B {B:.2f}; Draft12c main all at JLCPCB {base['total']:.1f} ({base['lines']} types)")
+    for k in CUTS:
+        r = jlc_main(without(P, [k]))
+        print(f"  cut {k:9}: {sum(1 for p in P if CUTS[k](p)):3} parts/board, {base['lines'] - r['lines']} types, saves {base['total'] - r['total']:.1f}")
+    smt = [p for p in min_parts if not tht(p['fp'])]
+    print(f"minimal list: {len(min_parts)} parts/board ({len(smt)} SMT, {len(min_parts) - len(smt)} THT), "
+          f"{len({(p['value'], p['fp']) for p in smt})} SMT types, {sum(len(p['pins']) for p in smt)} SMT pads")
+    print(f"  all at JLCPCB: {min_all_jlc['total']:.1f}")
+    for lab, mp in (('M1', m1), ('M2', m2)):
+        print(f"  {lab}: JLC {mp['jlc']['total']:.1f} ({mp['jlc']['lines']} types, parts {mp['jlc']['parts']:.1f}) + kit {mp['kit']:.1f}"
+              f" + 20 = {mp['total']:.1f}; hand {mp['hand_smt']} SMT + {mp['hand_tht']} THT")
+    print(f"  M3 main: PCB {PCB_BARE} + stencil {STENCIL} + kit {KIT_FULL:.1f} + LCSC ship {LCSC_SHIP} = {M3_MAIN:.1f}")
+    print(f"  extras {XTRA} ({XLO}-{XHI}); full-feature hybrid {full_m1['total']:.1f}")
+    for k in ('M3', 'M2', 'M1'):
+        print(f"OPTION {k}: {opt[k]:.1f} ({RNG[k][0]:.0f}-{RNG[k][1]:.0f})")
+    run = 0
+    for lab, v, r in ladder:
+        run += v
+        print(f"LADDER {v:+8.1f} -> {run:8.1f}  {lab}")
     run = 0
     for k, lab, v, src in steps:
         run += v
-        print(f"{k:5} {lab:52} {v:+8.1f} -> {run:8.1f}")
-
-# ------------------------------------------------------------------ the options, one robot set, all-in before tax
-opts = [
-    ('B', 'As reported + bought elsewhere + sensors', B + ELSE_PWR3 + ELSE_GEN + WS_SENS, 1010 + 100 + WS_LO, 1275 + 250 + WS_HI),
-    ('P1', 'Lean main + our 2 power boards', lean_own['total'] + PWR2 + ELSE_PWR2 + ELSE_GEN + SHIP_B + WS_SENS, None, None),
-    ('P2', 'Lean main + 2 MDDS60s (pick if A5 must stand)', lean_mdds['total'] + 2 * MDDS60 + DRV_SHIP + MDDS_FUSES + ELSE_GEN + JLC_SHIP_LEAN + WS_SENS, None, None),
-    ('P3', 'Lean main + 2 MDDS30s (pick if A5 can bend)', REC, None, None),
-]
-# ranges (EST): main PCB 40-75; JLCPCB parts +-20 %; LCSC kit +-30 %; kit shipping 10-30; JLCPCB shipping 20-60;
-# driver shipping 0-20; bought elsewhere: general 35-75, power (2 boards) 55-140; power PCBA (2) 326-416 (costing note).
-def rng(mp, extra_lo, extra_hi):
-    j = mp['jlc']
-    lo = j['total'] - 15 - 0.2 * j['parts'] + 0.7 * mp['kit'] + 10 + extra_lo
-    hi = j['total'] + 20 + 0.2 * j['parts'] + 1.3 * mp['kit'] + 30 + extra_hi
-    return lo, hi
-lo1, hi1 = rng(lean_own, 326 + 55 + 35 + 20 + WS_LO, 416 + 140 + 75 + 60 + WS_HI)
-lo2, hi2 = rng(lean_mdds, 2 * MDDS60 + 0 + 10 + 35 + 20 + WS_LO, 2 * MDDS60 + 20 + 30 + 75 + 60 + WS_HI)
-lo3, hi3 = rng(lean_mdds, 2 * MDDS30 + 0 + 10 + 35 + 20 + WS_LO, 2 * MDDS30 + 20 + 30 + 75 + 60 + WS_HI)
-opts[1] = opts[1][:3] + (lo1, hi1)
-opts[2] = opts[2][:3] + (lo2, hi2)
-opts[3] = opts[3][:3] + (lo3, hi3)
-# P4 (not recommended): we hand-build the whole lean main board from bare boards + a stencil (EST: bare PCB x5 $45,
-# stencil $10, LCSC kit + $20 shipping, hot plate and paste $60), with MDDS30s.
-DIY_KIT = lcsc_cost(without(P, ALLCUT))
-P4 = 45 + 10 + DIY_KIT + 20 + 60 + 2 * MDDS30 + DRV_SHIP + MDDS_FUSES + ELSE_GEN + 20 + WS_SENS
-opts.append(('P4', 'Hand-build the whole main board + 2 MDDS30s', P4, P4 - 110, P4 + 150))
-if __name__ == '__main__':
-    print(f"DIY kit {DIY_KIT:.1f}, {len(without(P, ALLCUT))} parts")
-    for o in opts:
-        print(f"{o[0]:3} {o[1]:40} {o[2]:7.1f}  ({o[3]:.0f}-{o[4]:.0f})")
+        print(f"STEP {k:5} {lab:48} {v:+8.1f} -> {run:8.1f}")
 
 # ------------------------------------------------------------------ CSV
 if __name__ == '__main__':
@@ -203,9 +243,23 @@ if __name__ == '__main__':
         for k, lab, v, src in steps:
             run += v
             w.writerow(['waterfall_' + k, lab, f'{v:.2f}', '', '', f'running total {run:.2f}; {src}', 'no' if k == 'start' else 'yes'])
-        for o in opts:
-            w.writerow(['option', f'{o[0]}: {o[1]}', f'{o[2]:.2f}', f'{o[3]:.0f}', f'{o[4]:.0f}',
-                        'one robot set, all-in incl. bought-elsewhere EST, before tax/duty', 'yes'])
+        run = 0
+        for lab, v, r in ladder:
+            run += v
+            w.writerow(['ladder', lab, f'{v:.2f}', f'{r[0]:.0f}' if r else '', f'{r[1]:.0f}' if r else '',
+                        f'running total {run:.2f}', 'yes'])
+        names = {'M3': 'Hand-build 1 from an LCSC kit (5 bare boards + stencil)',
+                 'M2': 'JLCPCB assembles 2, fine-pitch types only; we hand-solder the rest on 1',
+                 'M1': 'JLCPCB assembles 2, fine-pitch + common types; we hand-finish 1'}
+        for k in ('M3', 'M2', 'M1'):
+            w.writerow(['main_option', f'{k}: {names[k]}', f'{opt[k]:.2f}', f'{RNG[k][0]:.0f}', f'{RNG[k][1]:.0f}',
+                        'one working main board, all-in (harness, MDDS30 feed, adapters, Hall sensors, dongle, e-stop placeholder); '
+                        'MDDS30s, motors, battery, contactor reused; tools and pre-order risk excluded', 'yes'])
+        for k, v in X.items():
+            w.writerow(['extra', k, f'{v[0]:.2f}', v[1], v[2], v[3], 'yes'])
+        w.writerow(['tools', 'hand-build tools if not owned', '', TOOLS[0], TOOLS[1], 'hot plate, paste, flux, tweezers, magnifier', 'yes'])
+        w.writerow(['optional', 'spare MDDS30', f'{MDDS30:.2f}', '', '', 'RobotShop US, on backorder 2026-12-23', 'no'])
+        w.writerow(['optional', '2 MDDS60s (if A5 must stand)', f'{2 * MDDS60:.2f}', '', '', 'RobotShop US $180 each', 'no'])
         drivers = [('main', 'loading, 160 types x $1.53', 244.80), ('main', 'setup + stencil + fixtures', 50.19),
                    ('main', 'joints, through-hole, X-ray, confirm, packing', 29.78), ('main', 'bare PCB x5 (EST)', 55.0),
                    ('main', 'parts for 2 boards', 262.22), ('power', 'loading, 32 types x $1.53', 48.96),
@@ -216,43 +270,35 @@ if __name__ == '__main__':
             w.writerow(['driver_B', f'{b}: {lab}', f'{v:.2f}', '', '', 'FirstBuildCost-Data.csv', 'EST' in lab])
         for k in CUTS:
             r = jlc_main(without(P, [k]))
+            tag = ('checked (with fixes)' if k in CHECKED else 'safety-neutral (EST), not yet checked' if k in NEW
+                   else 'KEPT FITTED in every plan (information only)')
             w.writerow(['main_cut', k, f'{base["total"] - r["total"]:.2f}', '', '',
-                        f'{sum(1 for p in P if CUTS[k](p))} parts/board, {base["lines"] - r["lines"]} part types; Draft12c model'
-                        + ('' if k in ALLCUT else '; KEPT FITTED in every plan (saving shown for information only)'),
-                        'yes'])
-        for lab, mp in (('cuts only', cut_only), ('lean, MDDS path', lean_mdds), ('lean, own power boards', lean_own)):
-            w.writerow(['main_plan', lab, f'{mp["total"]:.2f}', '', '',
-                        f'JLCPCB {mp["jlc"]["total"]:.2f} ({mp["jlc"]["lines"]} types, loading {mp["jlc"]["loading"]:.2f}, '
-                        f'parts {mp["jlc"]["parts"]:.2f}, PCB 55 EST); LCSC kit {mp["kit"]:.2f} + ship {mp["kit_ship"]:.0f} EST; '
-                        f'hand SMT {mp["hand_smt"]}, THT {mp["hand_tht"]}', 'yes'])
-        w.writerow(['main_plan', 'Draft12c, everything at JLCPCB', f'{base["total"]:.2f}', '', '',
-                    f'{base["lines"]} SMT types (report: 160 on an earlier draft)', 'yes'])
+                        f'{sum(1 for p in P if CUTS[k](p))} parts/board, {base["lines"] - r["lines"]} types, at JLCPCB; {tag}', 'yes'])
 
 # ------------------------------------------------------------------ chart (static SVG, waterfall)
 if __name__ == '__main__':
     INK, INK2, GRID = '#191919', '#666666', '#e6e6e6'
     C_TOT, C_ADD, C_CUT = '#257de0', '#f47230', '#00b894'
-    W, H = 860, 78 + (len(steps) + 1) * 40 + 62
-    x0, x1, vmax = 330, 800, 1400
-    X = lambda v: x0 + v / vmax * (x1 - x0)
+    bars = steps + [('total', 'Cheapest real option (one main board)', REC, '')]
+    nrows = len(bars)
+    top, rowh = 78, 38
+    W, H = 880, top + nrows * rowh + 62
+    x0, x1, vmax = 350, 820, 1400
+    Xp = lambda v: x0 + v / vmax * (x1 - x0)
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="Helvetica,Arial,sans-serif" font-size="13">',
          '<rect width="100%" height="100%" fill="#ffffff"/>',
-         f'<text x="20" y="28" font-size="17" font-weight="bold" fill="{INK}">From $1,115 to about ${5 * round(REC / 5):,}: one robot set</text>',
-         f'<text x="20" y="48" fill="{INK2}">US$, before tax and import duty. Central values; most are EST. Ranges in the table.</text>']
-    top, rowh = 78, 40
-    bars = steps + [('total', 'Recommended plan (P3)', REC, '')]
-    nrows = len(bars)
+         f'<text x="20" y="28" font-size="17" font-weight="bold" fill="{INK}">From $1,115 to about ${5 * round(REC / 5):,}: one working robot set</text>',
+         f'<text x="20" y="48" fill="{INK2}">US$, before tax and duty. Reuses the Owner\'s MDDS30s. Central values; most are EST. Tools not included.</text>']
     for v in range(0, vmax + 1, 200):
-        o.append(f'<line x1="{X(v):.0f}" y1="{top - 6}" x2="{X(v):.0f}" y2="{top + nrows * rowh}" stroke="{GRID}"/>')
-        o.append(f'<text x="{X(v):.0f}" y="{top + nrows * rowh + 16}" text-anchor="middle" fill="{INK2}" font-size="12">${v:,}</text>')
-    o.append(f'<line x1="{X(300):.0f}" y1="{top - 10}" x2="{X(300):.0f}" y2="{top + nrows * rowh}" stroke="{INK}" stroke-dasharray="4 3"/>')
-    o.append(f'<text x="{X(300) + 4:.0f}" y="{top - 12}" fill="{INK}" font-size="12">$300 target</text>')
+        o.append(f'<line x1="{Xp(v):.0f}" y1="{top - 6}" x2="{Xp(v):.0f}" y2="{top + nrows * rowh}" stroke="{GRID}"/>')
+        o.append(f'<text x="{Xp(v):.0f}" y="{top + nrows * rowh + 16}" text-anchor="middle" fill="{INK2}" font-size="12">${v:,}</text>')
+    o.append(f'<line x1="{Xp(300):.0f}" y1="{top - 10}" x2="{Xp(300):.0f}" y2="{top + nrows * rowh}" stroke="{INK}" stroke-dasharray="4 3"/>')
+    o.append(f'<text x="{Xp(300) + 4:.0f}" y="{top - 12}" fill="{INK}" font-size="12">$300 target</text>')
     run = 0
     for i, (k, lab, v, src) in enumerate(bars):
         y = top + i * rowh
         if k in ('start', 'total'):
-            a, b, col = 0, v, C_TOT
-            run = v
+            a, b, col, run = 0, v, C_TOT, v
             txt = f'${5 * round(v / 5):,}'
         else:
             a, b = (run, run + v) if v >= 0 else (run + v, run)
@@ -261,10 +307,10 @@ if __name__ == '__main__':
             txt = f'{"+" if v > 0 else "−"}${abs(5 * round(v / 5)):,}'
         bold = ' font-weight="bold"' if k in ('start', 'total') else ''
         o.append(f'<text x="20" y="{y + 20}" fill="{INK}"{bold}>{lab}</text>')
-        o.append(f'<rect x="{X(a):.1f}" y="{y + 6}" width="{max(X(b) - X(a), 2):.1f}" height="22" rx="3" fill="{col}"/>')
-        o.append(f'<text x="{X(b) + 6:.0f}" y="{y + 22}" fill="{INK}"{bold}>{txt}</text>')
+        o.append(f'<rect x="{Xp(a):.1f}" y="{y + 6}" width="{max(Xp(b) - Xp(a), 2):.1f}" height="22" rx="3" fill="{col}"/>')
+        o.append(f'<text x="{Xp(b) + 6:.0f}" y="{y + 22}" fill="{INK}"{bold}>{txt}</text>')
     ly = H - 22
-    for n, c, lx in (('Total', C_TOT, 20), ('Added (not in the $1,115)', C_ADD, 110), ('Saving', C_CUT, 320)):
+    for n, c, lx in (('Total', C_TOT, 20), ('Added', C_ADD, 110), ('Saving', C_CUT, 200)):
         o.append(f'<rect x="{lx}" y="{ly - 11}" width="12" height="12" rx="2" fill="{c}"/>'
                  f'<text x="{lx + 17}" y="{ly}" font-size="12" fill="{INK}">{n}</text>')
     o.append('</svg>')
