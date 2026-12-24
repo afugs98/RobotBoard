@@ -458,7 +458,7 @@ PWR_FLAGS = {
 # ---------------------------------------------------------------- sheet notes
 NOTES = {
     "root": [
-        "ROBOT POWER BOARD V1 -- DRAFT, NOT FOR FAB. Draft6, 2026-12-23 (paired high sides ASSUMED H2b, NTC re-bias, snubber and bus-overcurrent additions; Layout2). Generated from Hardware/V1/PowerBoard/Scripts/design.py.",
+        "ROBOT POWER BOARD V1 -- DRAFT, NOT FOR FAB. Draft8, 2026-12-23 (Draft6: paired high sides ASSUMED H2b, NTC re-bias, snubber and bus-overcurrent additions; Draft8: DNP SNSOUT filter C215; layout: Layout3b placement, stage 2 routing). Generated from Hardware/V1/PowerBoard/Scripts/design.py.",
         "TWO IDENTICAL BOARDS (FRONT, REAR). EACH DRIVES ONE AXLE'S LEFT AND RIGHT WHEELS. LOCKING CABLE TO THE MAIN BOARD.",
         "ASSUMED A1: split (main board + two power boards). ASSUMED H2b (Draft6, pending the Owner): 2 x NTMFS5C628NL per high side (CSD18540Q5B fits the same land), IPT007N06N low side.",
         "ASSUMED A3: bought finned heatsink ~100x100x25 mm under each board. A5 DECIDED (Owner, 2026-12-23): 30-35 A continuous, 60 A peaks <= ~2 s per wheel.",

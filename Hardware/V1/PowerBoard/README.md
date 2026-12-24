@@ -37,6 +37,56 @@
 
 Not changed: every other part, value and net; the copper, vias, mask openings and rules (`LayoutStats.json` is byte-identical). N1 (the checker measures 2,862 mm² of bare area against the README's 2,941, and 2,190 against 2,280 for VBUS) is left as is: the checker says it doesn't matter.
 
+## Routing plan (stage 2, branch PowerBoardRouting, 2026-12-23)
+
+*Plan first, per the lead. Placement is closed (Draft8 / Layout3b passed the checker): routing adds copper only, no part moves.*
+
+**Approach (headless, nothing installed):**
+- A new script, `Scripts/route_board.py`, run with KiCad's bundled Python after `build_layout.py`. It's a grid maze router (A*, 0.05 mm grid, 45° moves, vias) written for this board. It uses pcbnew for the geometry and numpy for the grid, which KiCad already bundles.
+- No Freerouting. `/usr/bin/java` exists, but it isn't used: the lead's rule is to ask first.
+- Clearances come from the board rules: 0.2 mm (net class), JLCPCB V3, 0.3/0.6 mm vias. Every obstacle is the item's own outline grown by the clearance plus half the track width (pcbnew's `TransformShapeToPolygon`). DRC is the final word.
+
+**Layer use (2 oz outer, 1 oz inner):**
+- **F.Cu:** the power pours as placed (VBUS, phases, LSS, BUS−), plus a new VBUS strip up the BUS+ column (below), and most signals. GND fill everywhere else.
+- **In1:** the solid GND reference plane, with no signal tracks. The BUS− island at the terminal stays as it is.
+- **In2:** the VBUS plane, the phases to their terminals, and GND fill elsewhere. Signals only in its GND-fill areas (the top strip), and only where the outer layers are full.
+- **B.Cu:** the heatsink copper (bare VBUS and phase areas) and GND fill. Signals stay out of every mask opening and every power pour.
+- **Power pours are protected:** a signal may enter a power pour only within 2.5 mm of its own pad (gate resistors and Kelvin parts sit inside pours, by design). It never crosses the bus or phase paths to the terminals.
+- **Widths:**
+  - logic signals 0.2 mm;
+  - gate nets 0.3 mm (150/300 mA IDRIVE peaks);
+  - 3V3_PB, VM, LDO_IN, AVDD, DVDD and VCP 0.4 mm.
+  - Power current stays in pours, never in tracks.
+
+**Order:**
+1. **Power:** the neck pours (below). Pads not reached by a pour get a via to their plane: GND to In1; VBUS to the In2 VBUS plane, or a short wide track to the nearest VBUS pour.
+2. **Gate and sense nets:**
+   - Gate loops kept short: each GHx/GLx from the driver to its gate resistors in the gate lanes, with SHx routed beside GHx as its return.
+   - The SW node area stays as small as placed: the phase pours aren't grown, and signals don't run under them.
+   - The wheel Kelvin pairs SP/SN routed together from the net ties to the driver, with the 1 nF at the driver.
+   - The INA240 pair BSNS_P/BSNS_N routed together from the averaging resistors to U101: the second track is drawn to the first.
+3. **Logic:** 3V3_PB, the flags, the port lines, then the rest.
+
+**The bus necks (checker S5/S7):** 70 A continuous and 120 A for 2 s on the bus (A5).
+- **Where they are:**
+  - **VBUS:** the BUS+ column (x 38.8–49.2 mm, y 65–84), today on B.Cu (10.4 mm) and In2 (10.4 mm) only. The top VBUS stops at y 80, and In1 is GND.
+  - **BUS−:** the island from J102 up to the three shunts (x 50.4–61.4, y 77–85), on all four layers. On F.Cu, R110–R112 cut it down to about 4 mm.
+- **What I'll add (copper only, in `build_layout.py`'s pours):**
+  - a **F.Cu VBUS strip** up the BUS+ column, from the terminal to the top VBUS pour, around D101, C104 and C416's GND pads;
+  - **B.Cu VBUS widened** to the right, over the empty band above the BUS− island (y 61–76.5);
+  - the exact widths measured after the fill.
+- **How the rise is judged (estimates, with sources):**
+  - **IPC-2221** (§6.2 curve fit, calcs §9) for a long conductor of the neck's cross-section. It's very conservative here: IPC-2152 isn't in our document set, and it mostly allows more current for the same rise. Today's VBUS (B + In2) gives about 80 K at 70 A by this measure.
+  - **A short neck between large copper:** 1D conduction with uniform Joule heating, ΔT_max = J²ρL²/(8k) above its ends (k = 390 W/m·K, ρ = 1.72e-8 Ω·m; the standard plane-wall result with heat generation, e.g. Incropera §3.5). The neck's own time constant is L²/(π²α) ≈ 0.05–0.3 s, so a 2 s peak reaches steady state there.
+  - **Adiabatic bound for 2 s:** J²ρ·t/(ρ_m·c), with no conduction at all.
+  - **Targets:** at 120 A, the neck itself ≤ ~10 K above the copper at its ends, and the IPC-2221 figures reported alongside. The board-level heat (the pours and terminals) is the checker's model, after routing.
+
+**Checks:**
+- DRC with `--refill-zones --exit-code-violations --severity-all`: 0 unconnected at the end, and no new violations.
+- The S6 distance check and the rules canary, as before.
+- One heavy job at a time, under `nice -n 15`. No thermal model runs.
+- If anything needs a design or placement change, I stop and report to the lead.
+
 ## Layout3 vs Layout2 (2026-12-23, checker's Layout2 review)
 
 `PowerBoardV1.kicad_pcb` is still generated by `Scripts/build_layout.py` from the netlist (Draft7; Draft8 for Layout3b). Same outline, FET block, holes, rules (JLCPCB V3; canary PASS) and 1.6 mm board.
@@ -864,7 +914,7 @@ Stock is quoted from `Exports/PowerBoardV1-Draft8-2026-12-23-bom-lcsc-stock.tsv`
 | 1 µF 50 V 0603 | C15849 | 318,000 | 8 | — |
 | 10 µF 25 V 0805 | C15850 | 1,799,820 | 2 | — |
 | 470 nF 25 V 0603 | C1623 | 97,350 | 1 | C212, the monostable's Cext |
-| 10 nF / 1 nF / 100 pF C0G 0603 | C1589 / C1588 / C14858 | 703,900 / 48,800 / 1,790,000 | 2 / 2 / 2 | Plus C215 (1 nF) DNP |
+| 10 nF / 1 nF X7R, 100 pF C0G, 0603 | C1589 / C1588 / C14858 | 703,900 / 48,800 / 1,790,000 | 2 / 2 / 2 | Plus C215 (1 nF) DNP |
 | NTCG163JF103FT1S | C406719 | 40,885 | 1 | — |
 | Micro-Fit 3.0 2×12, 43045-2412 | C503479 | 261 | 1 | Right-angle 43045-2400: C277384 |
 | **10k 0.1 % 25 ppm thin film** (REF_SENSE divider and R104) | C95204 | 336,040 | 3 | — |
