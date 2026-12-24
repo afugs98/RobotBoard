@@ -396,12 +396,25 @@ for w in ("WS1", "WS2", "WS3", "WS4"):
     for r_, pn_ in set(members.get(w + "_SIG", ())) | set(members.get(w + "_F", ())):
         other = {got.get((r_, "1")), got.get((r_, "2"))}
         check(not other & {"3V3", "3V3_PERIPH", "MOD_3V3", "3V3_MOTOR"}, "%s: %s ties the sensor line to a logic rail" % (w, r_))
-    check(pin_net("U_%s_LDO" % w, "1") == w + "_PWR" and pin_net("U_%s_LDO" % w, "8") == "SENS_VIN"
-          and pin_net("U_%s_LDO" % w, "5") == "SENS_VIN", "U_%s_LDO: IN and EN on SENS_VIN, OUT on %s_PWR" % (w, w))
+    check(pin_net("U_%s_LDO" % w, "1") == w + "_LDO" and pin_net("U_%s_LDO" % w, "8") == "SENS_VIN"
+          and pin_net("U_%s_LDO" % w, "5") == "SENS_VIN", "U_%s_LDO: IN and EN on SENS_VIN, OUT on %s_LDO" % (w, w))
+    # Draft12 (checker S1 / S2): OUT-to-IN Schottky, and a PTC between the LDO and the port
+    check(pin_net("D_%s_RV" % w, "2") == w + "_LDO" and pin_net("D_%s_RV" % w, "1") == "SENS_VIN",
+          "D_%s_RV: anode %s_LDO, cathode SENS_VIN (OUT never above IN)" % (w, w))
+    check({pin_net("F_" + w, "1"), pin_net("F_" + w, "2")} == {w + "_LDO", w + "_PWR"}
+          and BYROLE["F_" + w]["lib"] == "Device:Polyfuse", "F_%s: a PTC from %s_LDO to %s_PWR" % (w, w, w))
+    check({r_ for r_, _ in members.get(w + "_LDO", ())} == {BYROLE[k]["ref"] for k in
+          ("U_%s_LDO" % w, "D_%s_RV" % w, "F_" + w, "R_%s_FB11" % w, "JP_%s_5V" % w)} | {r_ for r_, _ in
+          members.get(w + "_LDO", ()) if BYREF[r_]["lib"] == "Device:C"},
+          "%s_LDO: only the LDO, its caps, divider, Schottky and PTC (the port is after the PTC)" % w)
     j = BYROLE["J_" + w]
     check([got.get((j["ref"], k)) for k in ("1", "2", "4")] == [w + "_PWR", w + "_SIG", "GND"], "J_%s pinout" % w)
 check(pin_net("Q_SENS", "3") == "SENS_VIN" and pin_net("Q_SENS_DRV", "1") == "PERIPH_EN",
       "SENS_VIN is not switched from PERIPH_EN")
+# Draft12 (checker S3): the four CHAIN_K-driven gates are 2N7002s (VGS +-20 V), not the logic-level line
+for role_ in ("Q_SW_K", "Q_DIS_OFF", "Q_TRIP_OFF", "Q_PRE_K"):
+    check(BYROLE[role_]["lib"] == "Transistor_FET:2N7002" and BYROLE[role_]["value"].startswith("2N7002"),
+          "%s must be a 2N7002 (VGS +-20 V; its gate sees up to ~17 V)" % role_)
 for pn_ in ("14", "23", "24", "25", "29"):            # GPIO12, 15, 2, 0, 5: strapping pins
     check(not str(got.get((ESP, pn_))).startswith("WS"), "a wheel sensor on a strapping pin (module pin %s)" % pn_)
 for k_, m_ in ((29, "M_WS1"), (30, "M_WS2"), (32, "M_WS3"), (33, "M_WS4"), (34, "M_ATL_F"), (35, "M_ATL_R")):
@@ -490,7 +503,8 @@ for e in pin_audit.AUDIT:
                 ok = (n or "").startswith("unconnected-") if want == "=NC" else n == want[1:]
                 check(ok, "AUDIT: %s pad %s is on %s, datasheet table says %s" % (ref, pad, n, want[1:]))
             elif ":" in want:
-                check(fn == "" and pt == want.split(":")[1],
+                check(fn == "" and pt.replace("+no_connect", "") == want.split(":")[1],   # KiCad adds +no_connect
+                                                                                          # to a pin left open
                       "AUDIT: %s pad %s is a %s pin %r, table says %s" % (ref, pad, pt, fn, want))
             else:
                 check(canon(fn) == canon(want), "AUDIT: %s pad %s is symbol pin %r, datasheet says %s" % (

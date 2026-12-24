@@ -1,12 +1,12 @@
-# Robot main board V1: DRAFT schematic (Draft11) and layout stage 1 (Layout1b), 2026-12-23
+# Robot main board V1: DRAFT schematic (Draft12) and layout stage 1 (Layout1c), 2026-12-23
 
 **DRAFT, not for fab.** Before this board drives anything:
 - The pins are Firmware's 2026-12-23 plan; assumptions A1–A9 still need the Owner's answers (table below).
 - No driving on V1 until Firmware's "loss of motor power = B" handling is built and reviewed.
 
-**Spec:** `DesignSpec-V1-Draft.md` (Draft8 adds the equal-series-R rule to the pin 24 row), from commit 3b02481, "Draft 7 changes" items 1–20 with assumptions A1–A9 and the drive-port table, plus the lead's interface message of 2026-12-23 (points 1–6, below). Draft11 adds the pin-22 row change (AT_LIMIT_N) and the wheel-sensor pins (see "Draft11 vs Draft10"). Earlier: "Draft 6 changes" 1–4, "Draft 5 changes" 1–6 with 5a, "Draft 4 changes" 1–13, "Draft 3 changes" 1–12, "Draft 2 changes" 1–17, 6a–6f.
+**Spec:** `DesignSpec-V1-Draft.md` (Draft8 adds the equal-series-R rule to the pin 24 row), from commit 3b02481, "Draft 7 changes" items 1–20 with assumptions A1–A9 and the drive-port table, plus the lead's interface message of 2026-12-23 (points 1–6, below). Draft11 adds the pin-22 row change (AT_LIMIT_N) and the wheel-sensor pins (see "Draft11 vs Draft10"). Draft12 changes no spec row (see "Draft12 vs Draft11"). Earlier: "Draft 6 changes" 1–4, "Draft 5 changes" 1–6 with 5a, "Draft 4 changes" 1–13, "Draft 3 changes" 1–12, "Draft 2 changes" 1–17, 6a–6f.
 
-**Checker's reviews:** `Reviews/2026-12-22-Draft1-CheckerReview.md`, `…-Draft2-…`, `…-Draft3-…`, `…-Draft4-…`, `…-Draft5-…` and `…-Draft6-CheckerReview.md`; Draft7's is in the job folder, `ElectricalTeam/Jobs/2026-12-RobotBoard/Reviews/2026-12-23-MainBoard-Draft7-CheckerReview.md` (Draft8 answers it; Draft9 answers its "Re-check (Draft8)" section, Draft10 its "Re-check (Draft9)").
+**Checker's reviews:** `Reviews/2026-12-22-Draft1-CheckerReview.md`, `…-Draft2-…`, `…-Draft3-…`, `…-Draft4-…`, `…-Draft5-…` and `…-Draft6-CheckerReview.md`; Draft7's is in the job folder, `ElectricalTeam/Jobs/2026-12-RobotBoard/Reviews/2026-12-23-MainBoard-Draft7-CheckerReview.md` (Draft8 answers it; Draft9 answers its "Re-check (Draft8)" section, Draft10 its "Re-check (Draft9)"). Draft12 answers `Jobs/2026-12-RobotBoard/Reviews/2026-12-23-MainBoard-Draft11-CheckerReview.md`.
 
 **Datasheet research:** `ElectricalTeam/Jobs/2026-12-RobotBoard/Research/DatasheetChecks-2026-12-22.md` and `DatasheetChecks-2026-12-23.md`. Figures from them are marked SRC. Draft7 also read, from `Jobs/2026-12-RobotBoard/Datasheets/` (downloaded 2026-12-23, logged in `Downloads.tsv`): TI TCA9535 (SCPS201F), ADS7828 (SBAS181C), DAC7574 (SLAS375), DAC5574.
 
@@ -29,6 +29,9 @@
 | `Scripts/layout_project_template.json` | Board and net-class settings skeleton, copied from `Tools/JlcpcbRules/test/Template-from-ToolchainTest.kicad_pro`; `build_layout.py` sets the JLCPCB values on top. |
 | `RobotBoardV1.kicad_pcb` | The board (stage 1: every part placed, outline, holes, planes and pours, no tracks). |
 | `RobotBoardV1.kicad_dru` | The project's design rules: an identical copy of `ElectricalTeam/Tools/JlcpcbRules/JLCPCB-2026-12-23-V3.kicad_dru` (1 oz), copied 2026-12-23. The canary fails on any difference, so the source note lives here, not in the file. `build_layout.py` copies it (`DRU_MASTER`). |
+| `Exports/RobotBoardV1-Layout1c-2026-12-23-*` | Layout stage 1 on Draft12 (only the changed parts re-placed): DRC report, proximity report, layer PDF, placement SVG and PNG, 3D renders. |
+| `Exports/RobotBoardV1-Draft12-2026-12-23-*` | Draft12 exports: ERC report, PDF, netlist, safety-chain diagram, PNG of page 1. |
+| `Scripts/layout1b_seed.json` | Draft12: every footprint's Layout1b position and rotation (read from the board at commit 2413cbf). Layout1c puts unchanged parts back there. |
 | `Exports/RobotBoardV1-Layout1b-2026-12-23-*` | Layout stage 1 re-run on Draft11: DRC report, proximity report, layer PDF, placement SVG and PNG, 3D renders. |
 | `Exports/RobotBoardV1-Draft11-2026-12-23-*` | Draft11 exports: ERC report, PDF, netlist, safety-chain diagram, PNG of page 1. |
 | `Exports/RobotBoardV1-Layout1-2026-12-23-*` | Layout stage 1: DRC report (`-drc.rpt`), proximity report (`-proximity.json`), layer PDF (`-layers.pdf`), placement SVG and PNG, 3D renders (`-top3d.png`, `-bottom3d.png`). |
@@ -71,7 +74,7 @@ $K sch erc -o $B-erc.rpt RobotBoardV1.kicad_sch
 $K sch export pdf -o $B-schematic.pdf RobotBoardV1.kicad_sch
 $K sch export netlist -o $B.net RobotBoardV1.kicad_sch
 python3 Scripts/check_netlist.py $B.net                 # expect "0 problems"
-python3 Scripts/test_pin_rules.py $B.net <scratch dir>   # expect "14 of 14 as expected"
+python3 Scripts/test_pin_rules.py $B.net <scratch dir>   # expect "16 of 16 as expected" (15 broken copies + the good one)
 python3 Scripts/safety_diagram.py $B.net $B-SafetyChain.svg   # fails if a wire isn't in the netlist
 python3 Scripts/design_calcs.py                          # the README's worst-case numbers
 qlmanage -t -s 2400 -o Exports $B-schematic.pdf         # PNG of page 1
@@ -96,6 +99,29 @@ $K pcb render --side top -w 2400 -h 2000 --quality high -o $L-top3d.png RobotBoa
 ```
 
 `build_layout.py` is deterministic too: two runs gave a byte-identical board, project file and proximity report.
+
+## Layout stage 1c (Layout1c, 2026-12-23)
+
+Layout stage 1 on Draft12. **Only what Draft12 changed was re-placed** (the lead's instruction). Still no tracks.
+
+**Method:** `layout_placement.py` now ends with a seed step. Every part whose footprint is unchanged goes back to its exact Layout1b position and rotation, from `Scripts/layout1b_seed.json` (read from the board at commit 2413cbf). Those parts count as fixed, so the repair passes can't move them.
+- **Same centre, new footprint:** U721, U901, U1717 (SOT-23-5 again) and R775 (0402). Each fits its old spot.
+- **Re-placed, because their pins moved to a new net:** R_WSn_FB11 and JP_WSn_5V (all four channels, now on WSn_LDO); R_WS4_PU, which now serves J2004 alone (checker nit 3: it is 4.2 mm from J2004, was 48 mm); and R909, which ended 0.01 mm past its 5 mm limit after U901's package change.
+- **New, auto-placed:** D2006–D2009 (4.1–4.7 mm from their LDOs), F2002–F2005 (2.6–3.0 mm from their LDOs' OUT pins, on purpose: the LDO's heat helps the PTC trip; route them on the OUT copper in stage 2) and R2039–R2042 (DNP 2.2k, beside the pull-ups).
+- 749 parts kept their Layout1b spots.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| DRC, `--refill-zones --exit-code-violations --severity-all --schematic-parity`, V3 rules | **0 errors apart from unrouted nets.** 38 warnings: 23 `isolated_copper` (the same In2 islands as Layout1b) and 15 `lib_footprint_mismatch` (Layout1b's 14, plus R775's new 0402, which gets the same library-silk trim as the others). 0 footprint or parity errors. Exit code 5 (violations present). |
+| Unrouted, counted separately | 1,878 unrouted connections (pcbnew; Layout1b 1,861). The kicad-cli report lists only the first 499. |
+| Canary, `RunTest-V3.sh` on `RobotBoardV1.kicad_dru` | **PASS.** `cmp` against `JLCPCB-2026-12-23-V3.kicad_dru`: identical. |
+| Proximity check | **0 too far** out of 638 support parts (Layout1b: 626). The worst are unchanged: D1003 12.4 mm (13 mm limit), C209 11.6 mm, D102 11.3 mm, R1610 9.8 mm, R1608 9.0 mm. `Exports/RobotBoardV1-Layout1c-2026-12-23-proximity.json`. |
+| Matched pairs | Same columns and orientations; checked by the build. |
+| Deterministic | Two runs gave a byte-identical board and project file. |
+
+**Stage 2 adds:** the checker's nit 2, which puts R_WSn_S, C_WSn_F and DZ_WSn at each wheel connector (the ESD entry point). R_WS1_S is 49 mm from J2001 and R_WS4_S 38 mm from J2004. Also route F2002–F2005 on their LDO's OUT copper.
 
 ## Layout stage 1b (Layout1b, 2026-12-23)
 
@@ -272,6 +298,109 @@ The two pairs mirror each other. Within a pair, the rows differ by 0.6 mm becaus
 - **In2 islands:** the 3V3 and 3V3_PERIPH islands show as isolated until stage 2 adds vias.
 - **Antenna clearance to the housing:** the keep-out is on the board only. Metal near the antenna in the housing can't be checked without the enclosure.
 
+## Draft12 vs Draft11
+
+The lead's decisions on the checker's Draft11 review (`Jobs/2026-12-RobotBoard/Reviews/2026-12-23-MainBoard-Draft11-CheckerReview.md`: no blockers, S1–S6, ten nits), plus the lead's ZF GS100502 sensor check. Numbers are from `design_calcs.py` (`draft11()`, `timing()`, `idle()`) unless a datasheet page is given.
+
+### What a reader needs first
+
+- **S4 is not closed.** The three timer resistors (1.96M, 1.18M, 1.65M) can't go to 1 %: with all three at 1 % the PD_OK-to-PRE_WIN margin is **0.084 s**, under the lead's 0.10 s. They stay at 0.1 %, but **none of the three is stocked at 0.1 % or 0.5 % in any package** (researcher, LCSC/JLC, 2026-12-23). A stocked 0.1 % set that keeps the margin at 0.128 s is below; it changes two values, so the lead decides. It is not built.
+- **S2 is only partly closed.** No stocked PTC holds ≥ 30 mA and also trips below the LDO's 51 mA minimum current limit. Polymer PTCs trip at about 3× their hold. The PTC fitted (30 mA hold) trips within 1 s when the LDO limits at 200 mA. Between 51 and 90 mA, it trips only if the LDO's own heat warms it. **So "no thermal cycling into a short" is not guaranteed electrically.** It rests on that heating, which is bench-verify, and on firmware rule 17.
+- **S6: the two pins the lead named both clash** with Firmware's motor PWM timers (TIM1 and TIM8). I picked **PE5 (TIM15_CH1)**. TO AGREE with Firmware.
+
+### Decisions
+
+| # | Decision | Result |
+|---|---|---|
+| S1 | A Schottky from each wheel LDO's output to SENS_VIN | **D2006–D2009, ST BAT41ZFILM** (SOD-123, 100 V, LCSC C222251). Anode on WSn_LDO (the LDO's OUT pin, before the PTC), cathode on SENS_VIN. OUT can't rise more than about 0.3 V above IN (VF about 0.30 V at 0.1 mA, ST-BAT41.pdf p2–p3). Reverse leakage 0.1 µA at 50 V, 25 °C. Not BAT54 (30 V; SENS_VIN reaches the TVS clamp, about 53 V), not SS16 (leakage up to 0.5 mA), not BAS70 (no KiCad symbol for its pinout). |
+| S2 | A PTC per wheel channel | **F2002–F2005, Littelfuse 0603L003/36YR** (LCSC C3762327, 0603). Hold 30 mA at 20 °C, 23.4 mA at 50 °C, 14.8 mA at 85 °C. Trip 90 mA; trips within 1.0 s at 0.20 A; rated 36 V (Littelfuse-0603L-viaLCSC.pdf p1–p2). It sits between WSn_LDO and the port net WSn_PWR. **Hold: TO VERIFY against the final sensor.** See "S2 in detail" below. |
+| S3 | A separate 2N7002 line for Q711, Q714, Q716, Q717 | Done. **JSCJ 2N7002, LCSC C8545** (Basic part): VGS ±20 V, VGS(th) 1.0–2.5 V (JSCJ-2N7002-C8545-viaLCSC.pdf p1–p2). The merge to the logic-level line is removed, and `check_netlist.py` requires these four roles to be 2N7002s. |
+| S4 | The three timer resistors to 1 % if the margin stays ≥ 0.10 s; 54.2k to 0.1 % | **The three stay at 0.1 %** (margins table below). **54.2k: 0.1 % in 0402, Yageo RT0402BRD0754K2L, LCSC C852840** (±25 ppm, 2,599 in stock). 53.6k 0.1 % in 0603 is effectively not stocked (4–5 pieces). The 16 V standby-load allowance stays at **15 mA** (≥ 12 mA). |
+| S5 | U504 firmware rules | Rules 13–16 are added to the list, word for word from the review, and rule 6 now says P05. Rule 17 is the S2 backstop. See "Firmware rules for Draft10". |
+| S6 | Move WS4's H7 pin off PH10 | **PE5, TIM15_CH1** (LQFP144 pin 4; ST DS12923 Tables 8 and 9). Reasoning below. All four H7 pins are now marked TO AGREE with Firmware. |
+| 7 | The three ORs back to SN74LVC1G32 | Done: **U721, U901, U1717 are SN74LVC1G32DBVR again** (LCSC C10096, about 106,000 in stock, SOT-23-5). That is one more BOM line. U712 and U1715 are native 1G0832s and stay; at 2 per board, the 675 in stock covers 337 boards. |
+| 8 | The cheap nits | Seven done, three moved to stage 2 (list below). |
+| 9 | MDDS30: does RX have its own pull-up, and what does RX held low do? | **Open, TO VERIFY** from Cytron's manual (the researchers). Until then, firmware keeps PERIPH on while the bus is up in MDDS30 mode, as before. |
+
+### S2 in detail: the per-channel PTC
+
+| LDO current limit (TI-TPS7A4001.pdf p5: 51–200 mA) | LDO power into a short (29.2 V in) | PTC |
+|---|---|---|
+| 200 mA (max) | 5.8 W | **trips within 1.0 s** (Littelfuse p2) |
+| 90 mA | 2.6 W | trips (at Itrip); the time isn't specified below 0.2 A |
+| 51 mA (min) | 1.5 W, so Tj rises about 99 °C (66.7 °C/W) | **not guaranteed to trip electrically**: below the 90 mA trip |
+
+- **Why not a smaller PTC:** the smallest stocked 0603/0805 polymer PTCs hold 20 mA and trip at about 60 mA (PTTC SMD0805P002TF C495352; Littelfuse 0603L002). Even those don't trip below 51 mA. A 20 mA hold would also be below the ZF's 20 mA maximum draw hot.
+- **What closes the gap:** the PTC sits on the LDO's OUT copper, so in a short the LDO's heat (1.5 W or more) warms it. At 85 °C its hold is already 14.8 mA, well under 51 mA. **Bench-verify:** short a port with the LDO at its lowest limit and time the trip.
+- **The backstop:** firmware rule 17 (a dead channel while the others count turns PERIPH off).
+- **Sensor load against the hold:** the ZF GS100502 (the likely sensor) draws up to 20 mA (the lead's figure). That is under the hold at 50 °C (23.4 mA) but not at 85 °C (14.8 mA). The ATS667 draws ≤ 12 mA (Allegro-ATS667.pdf p3); the LJ12A3 < 15 mA (reseller table). **Hold TO VERIFY with the final pick**, and keep the board below about 50 °C near the LDOs.
+- **Once tripped**, the PTC sees at most 11 V, well inside its 36 V rating. It resets when PERIPH turns off.
+- **F_SENS (nit 5):** now a **1.1 A, 48 V PTC** (LUTE 1812L110/48QR, LCSC C19723490, listing figures). Draft11's was an unspecified 1812 "1A". It is the backstop for SENS_VIN itself; each channel's own PTC now stops a cable short.
+
+### S4: timer margins (lead's rule: PD_OK-to-PRE_WIN margin ≥ 0.10 s)
+
+Model: 0.1 % thin film = ±0.2 % (0.1 % + 25 ppm/K × 50 K); 1 % thick film = ±1.5 % (1 % + 100 ppm/K × 50 K, est). Draft11's README used nominal taps (0.131 s); Draft12 counts the divider tolerances.
+
+| Option | PRE_WIN | Contactor | PD_OK | PRE_WIN min − PD_OK max | PRE_WIN min − (contactor max + pull-in) |
+|---|---|---|---|---|---|
+| **All three at 0.1 % (as built)** | 1.71 / 1.95 / 2.22 s | 0.63 / 0.71 / 0.79 s | 1.25 / 1.41 / 1.59 s | **0.122 s** | 0.87 s |
+| All three at 1 % (checker S4) | 1.70 / 1.95 / 2.24 s | 0.62 / 0.71 / 0.81 s | 1.23 / 1.41 / 1.62 s | **0.084 s: fails** | 0.84 s |
+| Only 1.65M at 1 % | | | | 0.108 s | 0.86 s |
+| Only 1.96M at 1 % | | | | 0.106 s | 0.86 s |
+| Only 1.18M at 1 % | | | | 0.113 s | 0.86 s |
+| Two of the three at 1 % | | | | 0.092–0.099 s: fail | 0.85 s |
+| **Stocked 0.1 % option (NOT built):** R_TMR_A 2.00M, R_TMR_C 1.21M, 825k kept, 1.65M as 1.5M + 150k in series | 1.71 / 1.95 / 2.22 s | 0.63 / 0.71 / 0.80 s | 1.24 / 1.40 / 1.59 s | **0.128 s** | 0.86 s |
+
+- Every other timer stays in its window in every row: PD_OK min ≥ 1.2 s, contactor margin ≥ 0.20 s, CHAIN_K to SW_24V min > 1.2 s.
+- **Stock (researcher, 2026-12-23; listing figures, not datasheets):** 1.96M, 1.18M and 1.65M have no stock at 0.1 % or 0.5 % in any package. The nearest stocked 0.1 % parts:
+  - 2.0M: 0603 Vishay MCT0603MD2004BP500 C4241878 (10,163) or 0805 Viking C2984387 (12,892);
+  - 1.21M: 0805 Viking ARG05BTC1214N C2441253 (4,592); 1.17M: 0805 Yageo C865279 (4,010);
+  - nothing between 1.56M and 1.76M has more than 100 in stock; 1.5M: 0805 Yageo RT0805BRD071M5L C865285 (14,304);
+  - 1.0M 0.1 % is plentiful in every size.
+- **My recommendation for the lead:** take the stocked option. It changes R_TMR_A and R_TMR_C (both 0805 or 0603) and makes 1.65M from two parts. That adds one footprint, so it needs a small re-place. The 150k 0.1 % stock is not checked yet. Until then, the BOM shows those three resistors as "NOT STOCKED".
+
+### S6: WS4's H7 pin
+
+- **PH10 isn't on the STM32H745ZIT6** (LQFP144), as the checker found.
+- **PE9 (TIM1_CH1) and PC6 (TIM8_CH1) both clash.** Firmware's plan puts the motor PWM on TIM1 and TIM8 (`Research/PinPlanFromFirmware.md` line 201; the DISCO mapping in `Stm32h7DocsChecked-2026-12-23.md` row 6: left PWM on TIM1_CH1, right on TIM8_CH3N). Input capture on a timer that runs 20 kHz PWM shares its counter and prescaler. That gives a capture range of one PWM period, which is no good for a wheel at low speed. Firmware's own note said "whichever the motor PWM doesn't use", and the PWM uses both.
+- **PE5, TIM15_CH1** has a timer of its own. It is on LQFP144 pin 4 (ST DS12923 Table 8; AF4 in Table 9). Its other jobs are TRACED2 (unused: no trace port), SAI1/SAI4 and FMC_A21 (unused). TIM15 has no motor role. PE6 (TIM15_CH2 / TIM1_BKIN2) stays free for the break input. Fallback: PB14, TIM12_CH1, which is also OTG_HS_DM.
+- **If it must be one of the two:** PC6. TIM8 there would carry only CH1 capture next to the right PWM on CH3N, but the shared counter problem stays.
+- **All four pins are TO AGREE with Firmware:** PA0 (TIM2_CH1), PA6 (TIM3_CH1), PD12 (TIM4_CH1) and PE5 (TIM15_CH1). All four depend on the module's own pinout (A4).
+
+### The ZF GS100502 (lead's sensor check)
+
+- **Pull-ups:** every channel has **10k** (R_WSn_PU, WSn_SIG to WSn_PWR). Kept. Draft12 adds a **DNP 2.2k in parallel** on each channel (R2039–R2042), for the bench. The effective pull-up is then 1.8k.
+- **24 V on the signal pin with 2.2k fitted:** (24 − 11) / 1.8k = **7.2 mA** back into WSn_PWR on the 11 V setting, and 10.5 mA on the 5 V setting (10k alone: 1.3 mA and 1.9 mA). The LDO can't sink current, so the sensor's own draw must absorb it. If it doesn't, the rail rises; FB's 2 V maximum sits at about 18.8 V OUT (11 V setting).
+- **Supply: run the ZF on the 11 V setting** (JP_WSn_5V open). The 5 V setting gives 5.11–5.21 V, only just above the ZF's 5 V minimum. **An LJ12A3 runs only on 11 V** (6–36 V).
+- **High level on 11 V with 2.2k fitted:** 7.2 V at the Schmitt node unclamped; the BZT52C5V1 holds it at ≤ 5.4 V (0.27 mA).
+- **Low level:** the 74LVC1G14's lowest falling threshold is **VT− min 0.84 V** at 3.0 V (TI-SN74LVC1G14.pdf p5). Through the 10k series and 22k divider, **the sensor's on-state voltage at the connector must be below 1.22 V**; with 22k fitted for R_WSn_S, below 1.68 V. **Measure the sensor's on-state voltage** on the bench before trusting a channel.
+- **Crimps for 20 AWG (the ZF's leads):** the board's 43650-0400 header mates a **43645-0400 housing (LCSC C277618)**. The crimp is **Molex 43030-0001 (LCSC C259786, tin, 20–24 AWG, insulation ≤ 1.85 mm)**. Tin on tin: the header's pins are tin. 43030-0007, -0002, -0003 and -0009 also take 20–24 AWG. **43030-0010 does not** (26–30 AWG). Source: LCSC listings, plus Molex's product sheet via Farnell (`Datasheets/Molex-43030-viaFarnell.pdf`: 20–24 AWG, 1.85 mm maximum insulation, "use with 43025, 43645 housings"). The minimum insulation OD is UNCONFIRMED (Molex's SD-43030 drawing didn't load).
+
+### Nits
+
+| # | Nit | Done? |
+|---|---|---|
+| 1 | "14 of 14" wording | Done: 13 broken copies plus the good netlist. Draft12 adds two tests (S1 Schottky reversed, PTC bypassed): **16 of 16**. |
+| 2 | Stage 2: R_WSn_S, C_WSn_F, DZ_WSn at each connector | **Skipped: stage 2.** The lead asked for Layout1c to re-place only what Draft12 changed. This is a move of 12 parts toward the connectors, best done with the routing. Logged under "Stage-2 items". |
+| 3 | Stage 2: R_WS4_PU at J2004 | **Done in Layout1c.** R_WS4_PU now serves J2004 alone (its pin moved off the LDO's output net), so the placer put it next to the connector. |
+| 4 | "survives indefinitely" | Done: "with the sensor connected", plus the empty-port case. |
+| 5 | Q2001 leakage in the idle budget; F_SENS ≥ 33 V | Done. Q2001 is 0.05 µA typ, 0.5–2 µA hot and 5 µA max (Diodes-ZXMP6A13F.pdf p4: 0.5 µA at 25 °C; the hot figure is est; the stocked TECH PUBLIC part is UNCONFIRMED). **Idle: 36.9 µA typ, 47.9–64.4 µA hot** (Draft11: 36.8 and 47.4–62.4). F_SENS is now a 48 V PTC. |
+| 6 | Brake filter and U704 / U902 with TI's 2G17 thresholds | Done. TI SN74LVC2G17 at 3.0 V: VT+ 1.3–2.0 V, VT− 0.8–1.3 V, hysteresis ≥ 0.40 V (TI-SN74LVC2G17.pdf p5). **Brakes engage 17 / 29 / 42 ms after BUS_GOOD_FAST falls and may release 10 / 21 / 30 ms after it rises** (Draft11: 12 / 21 / 30 ms release; engage unchanged). U704 (SW delay) and U902 (SW24 sense) already used VT+ 1.3–2.0 V, which matches TI. TI gives no 3.6 V row; interpolating toward the 4.5 V row gives VT+ max about 2.3 V, and U902's worst-low input (2.79 V at 16 V) still clears that by 0.5 V. |
+| 7 | Extend the audit | Done for the safety logic: TLV7031, 74LVC1G14, 74AUP1G14, 74AUP1G74, 74LVC1G123, 74LVC1G11, 74LVC1G0832, 74LVC1G32 (TI sheet downloaded), 74LVC2G17, plus 2N7002 and BAT41. **49 rows, 208 parts, 866 pads, 0 problems** (Draft11: 38 rows, 150 parts). **Skipped:** TCA9534/9535, ADS7828, DAC7574, CH340C, TCA4307 and J1501's mapping. They are 10–24-pin parts, already checked pin by pin by name against their datasheets in Draft7–Draft11, and outside the safety chain. Left for the next pass. |
+| 8 | MDDS30 manual | Open, TO VERIFY (decision 9). |
+| 9 | Tone ring 4.7 mm pitch | Logged: at 100 teeth on 15 cm the pitch is about 4.7 mm, finer than Allegro's reference target. **Bench-check the air gap** (added to the bench list). It matters only for the ATS667; the ZF and LJ12A3 have their own target specs. |
+| 10 | 1G0832 stock | Done (decision 7). |
+
+### Designators
+
+- **Changed:** U721, U901, U1717 are SN74LVC1G32 (SOT-23-5) again; Q711, Q714, Q716, Q717 are 2N7002s; R775 is 0402; F2001 is the 48 V PTC; the wheel LDOs' OUT, 4.7 µF, feedback divider and JP_WSn_5V are on the new net WSn_LDO.
+- **New:** D2006–D2009 (BAT41ZFILM), F2002–F2005 (PTCs), R2039–R2042 (2.2k, DNP).
+- No gaps. Every Draft11 designator keeps its part.
+
+### Spec
+
+- No spec row changed. The H7 timer pins are not in the spec; they live in this README (Task C table) and are TO AGREE.
+
 ## Draft11 vs Draft10
 
 From the lead's messages since commit 408366a: the D1002 fix and a pin-map audit (Task A); AT_LIMIT_N on drive-port pin 22 (Task B); four wheel-speed inputs (Task C, the Owner via Wags, with Firmware's pin rules and the lead's 1 kHz rate); and the BOM fixes from `ElectricalTeam/Tools/JlcpcbRules/Costing-MinQty-2026-12-23.md`.
@@ -293,7 +422,7 @@ From the lead's messages since commit 408366a: the D1002 fix and a pin-map audit
 1. **Every footprint pad has a net or is on the NC list with a reason.** The NC list is `pin_audit.NC`, keyed by (symbol, pad) or by (role, pad) for one part. An entry that matches no open pad fails as stale.
 2. **The netlist matches the audit map.** For every audited part this checks the footprint, the symbol pin on each pad and its electrical type, and where given, the net.
 
-**Negative tests:** `Scripts/test_pin_rules.py <good .net> <scratch dir>` breaks a good netlist one fault at a time. Each broken copy must fail with the right message, and the good one must pass. **Result: 14 of 14 as expected.**
+**Negative tests:** `Scripts/test_pin_rules.py <good .net> <scratch dir>` breaks a good netlist one fault at a time. Each broken copy must fail with the right message, and the good one must pass. **Result: 14 of 14 as expected** (13 broken copies, one per row below, plus the good netlist; Draft12 adds two more: 16 of 16).
 
 | # | Fault | Message it must give |
 |---|---|---|
@@ -380,17 +509,17 @@ The spec row is now **"22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only
 
 **Pins (Firmware's rules: direct GPIOs, no strap pins 0/2/5/12/15, no flash pins 6–11):**
 
-| Sensor | Mode A: ESP32 | Module pin | Mode B: J1501 pin | Suggested H7 timer pin (TO VERIFY) |
+| Sensor | Mode A: ESP32 | Module pin | Mode B: J1501 pin | H7 timer pin (all four TO AGREE with Firmware) |
 |---|---|---|---|---|
 | WS1 | GPIO27 (was TRK_PWR_EN) | 12 | 29 | PA0, TIM2_CH1/ETR |
 | WS2 | GPIO26 (was MODEM_PWRKEY) | 11 | 30 | PA6, TIM3_CH1 |
 | WS3 | GPIO34 (was CHARGER_PRESENT; input-only, fine for this) | 6 | 32 | PD12, TIM4_CH1 |
-| WS4 | GPIO14 through LNK_E14_A (my pick) | 13 | 33 | PH10, TIM5_CH1 |
+| WS4 | GPIO14 through LNK_E14_A (my pick) | 13 | 33 | ~~PH10~~ (not on the LQFP144); **Draft12: PE5, TIM15_CH1** |
 
 - **Why GPIO14 is my pick:**
   - In mode A it was the ONB_N sense, which is redundant: U1601 P04 reads the same jumper.
   - In mode B it stays SPI CS (LNK_E14_B), and the H7 counts all four sensors.
-- **H7 timer pins:** these depend on the module's own pinout (A4). The suggestions are from memory of the STM32H743 alternate-function table, not read this session. **TO VERIFY.**
+- **H7 timer pins:** these depend on the module's own pinout (A4). Draft12 checked all four in ST's STM32H745xI datasheet (DS12923, Tables 8 and 9): PA0 (TIM2_CH1/ETR, also TIM5_CH1), PA6 (TIM3_CH1), PD12 (TIM4_CH1), PE5 (TIM15_CH1, LQFP144 pin 4). **TO AGREE with Firmware** (see "Draft12 vs Draft11", S6).
 - **Moved to U504 (TCA9535PWR, 0x22; A0 = GND, A1 = 3V3, A2 = GND; INT not used):**
   - P10 TRK_PWR_EN (out; R408 4.7k pull-down holds the tracker off at reset);
   - P11 MODEM_PWRKEY (out; R407 10k);
@@ -406,7 +535,7 @@ The spec row is now **"22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only
 - **Supply:** its own TPS7A4001 LDO (LCSC C55006).
   - Its current limit (51–200 mA) and thermal shutdown mean a shorted cable drops only that channel (TI-TPS7A4001.pdf p5).
   - **JP_WSn_5V fitted: 5.11–5.21 V** (the default, for the ATS667). **Open: 10.91–11.14 V** (for 12 V-class inductive sensors). VREF tolerance is from p5; the divider is 100k + 68k over 20k 1 %.
-- **Switching:** SENS_VIN goes through a 1 A PTC from PACK_PROT, then P-FET Q_SENS, driven by PERIPH_EN. **Zero parked current**, and the sensors are off whenever PERIPH is.
+- **Switching:** SENS_VIN goes through F_SENS from PACK_PROT (Draft12: a 1.1 A, 48 V PTC; Draft11's was an unspecified 1812 "1A"), then P-FET Q_SENS, driven by PERIPH_EN. **Zero parked current**, and the sensors are off whenever PERIPH is.
 - **Conditioning:**
   - 10k pull-up to the channel's own supply (never a logic rail); 10k series, 22k to GND and 1 nF;
   - a BZT52C5V1 clamp, then a 74LVC1G14 Schmitt on 3V3_PERIPH, then 1k to the GPIO, with 100k to GND at the pin;
@@ -419,10 +548,10 @@ The spec row is now **"22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only
 | High at the Schmitt (5 V setting, sensor off) | 2.68–2.73 V vs VT+ max 2.22 V at 3.6 V: **margin ≥ 0.46 V** |
 | Low (ATS667 on, Vsat ≤ 0.25 V, p3) | 0.17 V vs VT− min 0.84 V: **margin 0.67 V** |
 | RC corner (1 nF) | 15 kHz sensor off / 23 kHz on: 15× the design rate, 3× the 5 kHz minimum. Edge delay ≤ 13 µs |
-| 24 V on SIG (miswire) | 1.9 mA into the clamp, 36 mW per resistor: survives indefinitely |
+| 24 V on SIG (miswire) | 1.9 mA into the clamp, 36 mW per resistor: survives indefinitely **with the sensor connected** (Draft12, nit 4). With the port empty, R_WSn_PU back-drives WSn_PWR and FB passes its 2 V maximum |
 | ESD | 10k series + 1 nF + 5.1 V zener is the clamp. **There is no separate connector TVS**; the zener takes the residue after the 10k. Bench-verify with a gun if the cables run near the motors |
 | LDO dissipation | ≤ 288 mW (29.2 V in, 5.16 V out, 12 mA): +19 °C |
-| Worst case on SENS_VIN | 4 × 200 mA = 0.8 A if all four cables short; F_SENS is 1 A |
+| Worst case on SENS_VIN | 4 × 200 mA = 0.8 A if all four cables short, for ≤ 1 s each at 200 mA (Draft12: each channel's PTC trips); F_SENS 1.1 A hold |
 
 **The sensor (all figures sourced; prices are LCSC listings read 2026-12-23):**
 
@@ -492,6 +621,24 @@ The spec row is now **"22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only
   - LM2936MP-3.3: 31 in stock (TECH PUBLIC alternative C42394083);
   - ZXMP6A13F: the code is TECH PUBLIC C3021114 (the Diodes part, C154761, has 6 in stock). Its rating against the 0.8 A worst case isn't checked yet.
 - **TO VERIFY:** the 4.7 µF 100 V 1210 DC-bias derating at 11 V.
+
+## ERC (Draft12)
+
+**1 error, 0 warnings:** the same intended U302 VOUT ↔ U303 V3 tie as every draft.
+
+**Netlist check:** 853 parts (42 DNP), 471 nets, 18 sheets, 0 pin mismatches. 539 structural checks (Draft11: 519), 0 problems. 2,482 footprint pads (66 on the NC list), 49 audit rows covering 208 parts and 866 pads.
+
+**New checks:**
+- **each wheel channel:** the LDO's OUT is on WSn_LDO; the BAT41 has its anode on WSn_LDO and its cathode on SENS_VIN; a PTC (Device:Polyfuse) joins WSn_LDO to WSn_PWR; nothing but the LDO, its caps, divider, JP, Schottky and PTC sits on WSn_LDO (so the port can't bypass the PTC);
+- **S3:** Q_SW_K, Q_DIS_OFF, Q_TRIP_OFF and Q_PRE_K must be 2N7002s;
+- **the audit:** 11 new rows (above); a pin KiCad marks "+no_connect" (an open output) now matches its type;
+- **the gate checks** read the ORs as 1G32s again.
+
+**Negative tests:** 16 of 16 as expected (15 broken copies plus the good netlist). New: the S1 Schottky reversed, and port 3 fed straight from its LDO.
+
+**Diagram check:** 64 wires (135 part-on-net links) and 154 designators against the Draft12 netlist: 0 problems.
+
+**Deterministic:** a re-run gives byte-identical files.
 
 ## ERC (Draft11)
 
@@ -565,20 +712,25 @@ From the checker's "Re-check (Draft9)" (pass after fixes, no hardware blockers) 
 - **Cost:** the high level drops to 3.12 V minimum (VT+ is 2.00 V max). Timing barely moves: the brakes engage **17 / 29 / 42 ms** after BUS_GOOD_FAST falls (was 18 / 31 / 44) and may release 12 / 21 / 30 ms after it rises. Parked: 0 (BG_RC is on PERIPH's side).
 - **Check:** `check_netlist.py` now requires exactly one 1M from BG_RC to GND (R_BG_PD). A negative test with R926 removed fails as it should.
 
-### Firmware rules for Draft10 (the full list; supersedes Draft9's)
+### Firmware rules for Draft10 (the full list; supersedes Draft9's). Draft12 fixes rule 6 and adds rules 13–17
 
 1. **WWDG reset scope (S4):** both cores set WW1RSC = WW2RSC = 1 at every boot and read it back every tick; a 0 blocks arming. No CPU-local resets in the field.
 2. **REMOTE_START (S5):** the core that owns the TCA9534 credits its own P4 pulse as "Start seen". It pulses P4 high for 200 ms, then low (≥ 50 ms low between pulses), and writes P4 low first at boot.
 3. **TCA9535 outputs (S7):** write the output registers to 0 first at boot, then make the pins outputs.
 4. **ADS7828:** PD1 = 1 (internal reference on) in every command while awake; PD = 00 only before deep sleep. **U1603: read REGEN_I and REF_SENSE single-ended and subtract; never differential** (−IN must stay within ±0.2 V of ground, SBAS181C).
 5. **I²C:** never write to 0x48.
-6. **PERIPH first:** before trusting P1 (ESTOP_SENSE), the jumper bits P04/P05 or anything else on 3V3_PERIPH, **check PERIPH_OK (U504 P5) is HIGH**, a PERIPH-powered input. With PERIPH off, P1 reads LOW, which means "released": the unsafe direction.
+6. **PERIPH first:** before trusting P1 (ESTOP_SENSE), the jumper bits P04/P05 or anything else on 3V3_PERIPH, **check PERIPH_OK (U504 P05, on the TCA9535; Draft12 fix) is HIGH**, a PERIPH-powered input. With PERIPH off, P1 reads LOW, which means "released": the unsafe direction.
 7. **PERIPH timing:** PERIPH stays on **≥ 50 ms before arming**, and stays off **≥ 50 ms before turning back on** (so the supervisor and the RCs reset fully).
 8. **Failed arms:** **at most 2 failed arms in a row** (F703's sake: each dead-short arm puts up to ~62 J into R723). After 2, **only a Start press at the robot clears the lockout, and only after a 60 s cool-down** (estimate, to confirm on the bench by measuring R723's and F703's temperature after two dead-short arms). REMOTE_START does not clear it. **The count survives resets but not a power-off** (keep it in RTC memory, not flash).
 9. **Bus checks, timed from K_BUF going high** (Draft10; replaces Draft9's "0.3 s after Start", the lead's error). Firmware takes K_BUF's edge as **the first 10 ms poll after Start with TCA9534 P2 (K1_SENSE) HIGH and P7 (K1_COIL_SENSE) LOW**. MOTOR_POWER_SENSE (GPIO35) must be **≥ 40 % of PACK_SENSE (GPIO36) at 0.3 s** and **≥ 85 % at 1.0 s** (same /15 ratio on both). Either failing drops the heartbeat and **counts as a failed arm** (rule 8). The slowest healthy charge (16 V, 8.45 mF, 27R +5 %) is 63 % at 0.3 s, and the contactor has closed by 0.90 s (87 % on precharge alone at 1.0 s).
 10. **VREF:** calibrate per wheel; gain 0.625 (0.618–0.632), full scale 2.06 V typ. **Cap the DAC code per wheel at its calibrated 60 A code.** Until a wheel is calibrated, use **2038** as the fallback: safe at the best corner, but only about **33 A** at the worst corner.
 11. **BUS_GOOD_FAST** is TCA9535 P11. The brakes use their own ~30 ms copy, so **command no torque until about 50 ms after BUS_GOOD_FAST returns, and for 50 ms after every arm** (agreed with Firmware; the brakes may release up to 30 ms after the drivers re-enable).
 12. **Weld detection (GPIO35):** allow ~4.4 s after a trip. In mode B, the module must be powered.
+13. **U504 at boot (Draft12, checker S5 (a), word for word):** At boot, read U504's configuration register. If every pin is an input (a power-on reset), write the output registers (all off) and then the configuration. If the pins are already outputs (a warm reset), keep TRK_PWR_EN as it is and release MODEM_PWRKEY first thing. (For U504 this replaces rule 3; rule 3 stays for U1601.)
+14. **(S5 (b))** Poll U504 at least every 25 ms, for AT_LIMIT_N's ≥ 35 ms flag.
+15. **(S5 (c))** Gate AT_LIMIT_N (and CHARGER_PRESENT's meaning) on PERIPH_OK.
+16. **(S5 (d))** Charger wake by timer (Option 1).
+17. **Wheel channels (Draft12, the S2 backstop):** a wheel channel that reads dead while the others count turns PERIPH off after a few seconds (it covers a shorted cable whose LDO limits below the PTC's 90 mA trip). Firmware sets the "few seconds" and the minimum speed for the test.
 
 ### Stale text fixed
 
@@ -1747,7 +1899,7 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 **New in Draft11** (details in "Draft11 vs Draft10"):
 - **CHARGER_PRESENT no longer wakes the ESP32** from deep sleep: Firmware to pick a timer wake or a diode-OR onto START_SENSE.
 - **MDDS30 mode with PERIPH off** holds the MDDS30's RX low: TO VERIFY its behaviour, or keep PERIPH on with the bus up.
-- **H7 timer pins** for J1501 29/30/32/33 depend on the module (A4); the suggested PA0/PA6/PD12/PH10 are TO VERIFY.
+- **H7 timer pins** for J1501 29/30/32/33 depend on the module (A4): PA0/PA6/PD12/PE5 (Draft12; PH10 is not on the LQFP144), TO AGREE with Firmware.
 - **Wheel sensor choice and mounting** (ATS667 needs a potted holder and a ferrous tone ring); LJ12A3 residual voltage: bench.
 - **ATO holders hand-fit** (or Littelfuse 178.6165 with the 1.6 mm board question); **four 0.1 % values not stocked**; ZXMP6A13F rating; 4.7 µF 100 V derating.
 - **Audit rows not maker-verified:** XT60 polarity, Micro-Fit 2x12 numbering, and the "by package convention" rows.
@@ -1808,6 +1960,12 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 | 52 | **Bench: the power boards' standby load on MOTOR_BUS during precharge** (Draft9 bus-ready gate): above ~15 mA at a 16 V pack the contactor won't close (fails safe). If so, lower R775 (the ratio). | Measure |
 | 53 | **Bench: the 60 s failed-arm cool-down** (Firmware rule 8): measure R723's and F703's temperature after two dead-short arms. | Measure |
 | 54 | **Bench: 3V3_PERIPH's minimum during an ESP32 WiFi transmit burst with K1 pulling in** (checker, Draft9 re-check). Below 2.75 V the supervisor trips the latch: a nuisance, not a hazard. | Measure |
+| 55 | **Bench (Draft12, S2): wheel-port short at the LDO's lowest current limit.** Time the PTC's trip with the LDO limiting near 51 mA (the PTC is only guaranteed to trip at ≥ 90 mA). | Measure |
+| 56 | **Draft12, S4: the three timer resistors (1.96M, 1.18M, 1.65M 0.1 %) are not stocked.** The lead picks: the stocked 0.1 % set (2.00M, 1.21M, 1.5M + 150k; margin 0.128 s) or another. | Lead |
+| 57 | **Draft12: the wheel PTC's hold (30 mA) against the final sensor** (ZF GS100502: 20 mA max; hold 23.4 mA at 50 °C). Measure the sensor's draw and its on-state voltage (must be < 1.22 V at the connector). | Measure |
+| 58 | **Draft12 (decision 9): the MDDS30's RX:** does it have its own pull-up, and what does RX held low do? (Cytron's manual; researchers.) | TO VERIFY |
+| 59 | **Draft12 (nit 9): tone-ring air gap** at the 4.7 mm pitch (100 teeth on 15 cm), finer than Allegro's reference target. | Measure |
+| 60 | **Draft12, S6: the H7 timer pins PA0 / PA6 / PD12 / PE5** (WS1–WS4), against the module's pinout (A4) and Firmware's timer plan. | TO AGREE with Firmware |
 
 ## Idle-current audit
 

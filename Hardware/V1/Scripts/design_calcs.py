@@ -11,7 +11,7 @@ from math import log, exp
 
 # ------------------------------------------------------------------ ASSUMPTIONS
 V33 = (3.2, 3.3, 3.4)            # always-on 3V3 (min, typ, max)
-VT_POS = (1.3, 1.65, 2.0)        # 74LVC1G17/2G17 positive threshold at 3.3 V (est)
+VT_POS = (1.3, 1.65, 2.0)        # 74LVC1G17/2G17 positive threshold (TI-SN74LVC2G17.pdf p5 at 3.0 V: 1.3-2.0 V; typ est)
 K123 = (1.0, 1.05, 1.1)          # SRC: tw 1.0-1.1 ms at 10k / 0.1 uF, 3.3 V, -40..125 C. Not given for Cext >= 1 uF
 I_RC123 = 0.25e-6                # SRC: Rext/Cext pin II +-0.25 uA max
 X7R = (0.75, 1.0, 1.10)          # X7R: tolerance + temperature + DC bias together
@@ -62,7 +62,9 @@ def ratio_timer(R, C, k, leak, leak_dis=None):
     if leak_dis is None:
         leak_dis = I_FET_RST
     out = []
+    ks = k if isinstance(k, tuple) else (k, k, k)    # Draft12: (min, typ, max) tap ratio from the divider tolerances
     for i, sgn in ((0, +1), (1, 0), (2, -1)):
+        k = ks[i]
         v = V33[0]                                   # lowest K_BUF makes leakage and offset count most
         vinf = v + (leak if sgn > 0 else (-leak_dis if sgn < 0 else 0.0)) * R
         vth = k * v - sgn * CMP_VOS if sgn else k * V33[1]
@@ -78,6 +80,29 @@ K1_OPERATE = (0.003, 0.006, 0.010)  # G5V-2 operate time, s (estimate)
 R_PW, C_PW = 1e6, 2e-6             # PRE_WIN timer R736 / C710 + C719 (C0G), from K_BUF (Draft4: no longer a '123)
 PW_A, PW_B = 1.00e6, 1.65e6        # PW_TAP divider
 K_PW = PW_B / (PW_A + PW_B)
+# Draft12 (checker S4, lead decision 4): the divider tolerances now count. 0.1 % thin film: +-0.2 % over temperature
+# (0.1 % + 25 ppm/K, as the bus-ready model); 1 % thick film, 100 ppm/K: +-1.5 % (1 % + 100 ppm/K x 50 K, est).
+T01, T1 = 0.002, 0.015
+TOL0 = {"PW_A": T01, "PW_B": T01, "TMR_A": T01, "TMR_B": T01, "TMR_C": T01}
+TOLNAME = {"PW_B": "1.65M", "TMR_A": "1.96M", "TMR_C": "1.18M"}
+# Draft12 result: all three at 1 % gives 0.084 s < the lead's 0.10 s, so all three stay 0.1 % (TOL = TOL0)
+TOL = dict(TOL0)
+TOL_LABEL = "1.96M, 1.18M, 1.65M stay 0.1 % (1 % on all three fails the lead's >= 0.10 s)"
+
+
+def kdiv(top, bot, tol):
+    """(min, typ, max) of sum(bot) / (sum(top) + sum(bot)); top / bot = [(value, tolerance)]."""
+    def k(st, sb):
+        t = sum(v * (1 + st * e) for v, e in top); b = sum(v * (1 + sb * e) for v, e in bot)
+        return b / (t + b)
+    return (k(+1, -1), k(0, 0), k(-1, +1))
+
+
+def tap_ratios(tol):
+    pw = kdiv([(PW_A, tol["PW_A"])], [(PW_B, tol["PW_B"])], tol)
+    con = kdiv([(TMR_A, tol["TMR_A"]), (TMR_B, tol["TMR_B"])], [(TMR_C, tol["TMR_C"])], tol)
+    pd = kdiv([(TMR_A, tol["TMR_A"])], [(TMR_B, tol["TMR_B"]), (TMR_C, tol["TMR_C"])], tol)
+    return pw, con, pd
 R_WDT, C_WDT = 165e3, 3e-6         # U601 (3 x 1 uF C0G)
 R_WDT_JP = {"open": R_WDT, "1-2 (default)": R_WDT / 2, "2-3": 1 / (1 / R_WDT + 1 / 71.5e3)}
 R_ST, C_ST = 49.9e3, 1e-6          # U701 Start one-shot (X7R)
@@ -123,14 +148,43 @@ def fmt(t):
 
 def timing():
     print("== Timing (min / typ / max)")
-    pw = ratio_timer(R_PW, C_PW, K_PW, I_BAS416)
-    cd = ratio_timer(R_TMR, C_TMR, K_CON, I_BAS416)
-    pd = ratio_timer(R_TMR, C_TMR, K_PD, I_BAS416)
+    _opts = [("all three dividers at 0.1 % (Draft11 parts)", dict.fromkeys(TOL, T01)),
+             ("nominal taps (the Draft11 README's model)", dict.fromkeys(TOL, 0.0)),
+             ("all three of 1.96M / 1.18M / 1.65M at 1 % (checker S4)", dict(TOL0, PW_B=T1, TMR_A=T1, TMR_C=T1))]
+    for _names in (("PW_B",), ("TMR_A",), ("TMR_C",), ("PW_B", "TMR_A"), ("PW_B", "TMR_C"), ("TMR_A", "TMR_C")):
+        _opts.append(("only %s at 1 %%" % " + ".join(TOLNAME[k] for k in _names),
+                      dict(TOL0, **{k: T1 for k in _names})))
+    for label, tol in _opts:
+        if label is None:
+            continue
+        kp, kc, kd = tap_ratios(tol)
+        pw_, cd_, pd_ = (ratio_timer(R_PW, C_PW, kp, I_BAS416), ratio_timer(R_TMR, C_TMR, kc, I_BAS416),
+                         ratio_timer(R_TMR, C_TMR, kd, I_BAS416))
+        print("  [%s: PRE_WIN %s, contactor %s, PD_OK %s; PRE_WIN min - PD_OK max %.3f s, PRE_WIN min - (contactor max "
+              "+ pull-in) %.2f s]" % (label, fmt(pw_), fmt(cd_), fmt(pd_), pw_[0] - pd_[2], pw_[0] - cd_[2] - CON_PULLIN))
+    # Draft12: none of 1.96M / 1.18M / 1.65M is stocked at 0.1 % or 0.5 % (researcher, LCSC/JLC, 2026-12-23).
+    # A stocked 0.1 % set for the lead to decide on (NOT built): R_TMR_A 2.00M, R_TMR_C 1.21M, R_TMR_B 825k as now.
+    global TMR_A, TMR_C
+    _a, _c = TMR_A, TMR_C
+    TMR_A, TMR_C = 2.00e6, 1.21e6
+    kp2, kc2, kd2 = tap_ratios(TOL0)
+    pw2, cd2, pd2 = (ratio_timer(R_PW, C_PW, kp2, I_BAS416), ratio_timer(R_TMR, C_TMR, kc2, I_BAS416),
+                     ratio_timer(R_TMR, C_TMR, kd2, I_BAS416))
+    TMR_A, TMR_C = _a, _c
+    print("  [stocked 0.1 %% option, NOT built: R_TMR_A 2.00M (C4241878), R_TMR_C 1.21M (C2441253), 825k kept, 1.65M as "
+          "1.5M (C865285) + 150k in series: contactor %s, PD_OK %s; PRE_WIN min - PD_OK max %.3f s, PRE_WIN min - "
+          "(contactor max + pull-in) %.2f s]" % (fmt(cd2), fmt(pd2), pw2[0] - pd2[2], pw2[0] - cd2[2] - CON_PULLIN))
+    kp, kc, kd = tap_ratios(TOL)
+    pw = ratio_timer(R_PW, C_PW, kp, I_BAS416)
+    cd = ratio_timer(R_TMR, C_TMR, kc, I_BAS416)
+    pd = ratio_timer(R_TMR, C_TMR, kd, I_BAS416)
+    print("  Draft12 as built: " + TOL_LABEL + " (0.1 %% = +-0.2 %% with TCR; 1 %% thick film = +-1.5 %%). Tap ratios min/typ/max: PRE_WIN %.4f/%.4f/%.4f, contactor %.4f/%.4f/%.4f, "
+          "PD_OK %.4f/%.4f/%.4f" % (kp + kc + kd))
     print("  PRE_WIN (U706 comparator, k=%.3f)            %s" % (K_PW, fmt(pw)))
     print("  contactor delay (U_CON_TMR, k=%.3f)          %s  (+ pull-in: max %.2f s)" % (K_CON, fmt(cd), cd[2] + CON_PULLIN))
     print("  PD_OK (U_PD_TMR, k=%.3f)                     %s  (need min >= 1.2 s)" % (K_PD, fmt(pd)))
     print("  margin: PRE_WIN min - (contactor max + pull-in) = %.2f s (need >= 0.20)" % (pw[0] - cd[2] - CON_PULLIN))
-    print("  margin: PRE_WIN min - PD_OK max = %.2f s (need > 0, or a good arm latches 0)" % (pw[0] - pd[2]))
+    print("  margin: PRE_WIN min - PD_OK max = %.3f s (need > 0, or a good arm latches 0; lead: >= 0.10 s)" % (pw[0] - pd[2]))
     for case in ("real", "dsmax"):
         db = rc_range(R_DB, C_DB, X7R, case)
         st = tuple(db[i] + K1_OPERATE[i] for i in range(3))
@@ -146,8 +200,8 @@ def timing():
     print("  U706 dead or stuck high: PRE_DONE never sets -> SW_24V never on")
     precharge(cd, pw)
     print("  sensitivity: reset FET leakage 1 uA instead of %.1f uA -> PRE_WIN max %.2f s, PD_OK max %.2f s"
-          % (I_FET_RST * 1e6, ratio_timer(R_PW, C_PW, K_PW, I_BAS416, 1e-6)[2],
-             ratio_timer(R_TMR, C_TMR, K_PD, I_BAS416, 1e-6)[2]))
+          % (I_FET_RST * 1e6, ratio_timer(R_PW, C_PW, kp, I_BAS416, 1e-6)[2],
+             ratio_timer(R_TMR, C_TMR, kd, I_BAS416, 1e-6)[2]))
     arming()
 
 
@@ -308,7 +362,8 @@ def draft9():
     print("    'PERIPH on >= 50 ms before arming' rule covers the rest (nit 2). Parked: 0 (on 3V3_PERIPH; 2.4 uA typ, "
           "5 max with PERIPH on, plus 33 uA through R_POR_PU only while POR_OK is low)")
     # D8-S2 brake filter
-    VTp, VTm = (1.50, 2.00), (0.80, 1.30)          # SRC Diodes DS35124 at VCC 3 V, -40..85 C
+    VTp, VTm = (1.30, 2.00), (0.80, 1.30)          # Draft12 (nit 6): TI-SN74LVC2G17.pdf p5 at VCC 3.0 V (U905 is half
+                                                   # a TI 2G17 since the Draft11 merge; was Diodes DS35124's 1.50-2.00)
     r, c = 27e3 * 1e6 / 1.027e6, 1e-6           # Draft10: R_BG_PD 1M across C_BG_F: Thevenin 26.3k, high = 0.974 x
     k = 1e6 / 1.027e6
     eng = (r * RES[0] * c * X7R[0] * log(k * V33[0] / VTm[1]), r * c * log(k * V33[1] / 1.05),
@@ -318,10 +373,11 @@ def draft9():
     print("  Draft10 (nit 1): R_BG_PD 1M from BG_RC to GND: high level %.2f V min (VT+ 2.00 V max); R_BG_F open -> BG_RC "
           "decays through 1M x 1 uF to VT- in %.1f-%.1f s and the brakes engage (was: frozen at the last state)"
           % (k * V33[0], 1e6 * 0.75e-6 * log(k * V33[0] / 1.30), 1e6 * 1.1e-6 * log(k * V33[2] / 0.80)))
-    print("  Brake BUS_GOOD filter (D8-S2): 27k x 1 uF X7R into a 74LVC1G17W5-7 (VT+ 1.50-2.00 V, VT- 0.80-1.30 V at "
-          "3 V, SRC Diodes DS35124): brakes engage %.0f / %.0f / %.0f ms after BUS_GOOD_FAST falls, may release %.0f / "
+    print("  Brake BUS_GOOD filter (D8-S2): 27k x 1 uF X7R into half a TI SN74LVC2G17 (Draft12: VT+ 1.30-2.00 V, VT- "
+          "0.80-1.30 V, hysteresis >= 0.40 V at 3.0 V, TI-SN74LVC2G17.pdf p5; at 3.6 V VT+ max ~2.4 V by interpolation "
+          "to the 4.5 V row): brakes engage %.0f / %.0f / %.0f ms after BUS_GOOD_FAST falls, may release %.0f / "
           "%.0f / %.0f ms after it rises" % tuple(x * 1e3 for x in eng + rel))
-    print("    Input current +-5 uA max (SRC) x 27k = 0.14 V: inside the hysteresis (>= 0.35 V). A sag shorter than ~%.0f ms "
+    print("    Input current +-5 uA max x 27k = 0.14 V: inside the hysteresis (>= 0.40 V, TI p5). A sag shorter than ~%.0f ms "
           "can't engage the brakes; the drivers still stop at once (U_RUN on BUS_GOOD_FAST)" % (eng[0] * 1e3 * 0.5))
     print("    Costs: the brakes engage up to %.0f ms later on a real bus loss (the drivers are already off and the "
           "robot coasts that long), release up to %.0f ms later after the bus is back, and one Schmitt + RC + 1M + one "
@@ -559,6 +615,8 @@ def idle():
         ("SMCJ33A TVS + 25 C FET off-state leakage (est)", 1, 1, 1, 6),
         ("Hot FET leakage Q708 + Q710 in the sun (est; IDSS ~x10 per 25-30 C)", 0, 5, 20, 20),
         ("Q1501/Q1502 + Q1101/Q1102 off (est)", 0.2, 1, 1, 4),
+        ("Draft12 (nit 5): Q2001 wheel-sensor switch off, IDSS (Diodes-ZXMP6A13F.pdf p4: 0.5 uA max at 25 C; hot est "
+         "x10; TECH PUBLIC part UNCONFIRMED); BAT41 reverse ~0 with SENS_VIN dead", 0.05, 0.5, 2, 5),
         ("Tracker LMR36520: cut off by Q1101 (Draft7)", 0, 0, 0, 0),
     ]
     on3v3 = [
@@ -682,6 +740,35 @@ def draft11():
             print("  LDO at VIN %.1f V, %.2f V out, %.0f mA: %.0f mW, +%.0f C" % (vin, vo, i * 1e3, p * 1e3, p * 66.7))
     print("  cable short: each LDO limits at 51-200 mA and shuts down hot; the other three channels and the board's "
           "rails are unaffected. 4 x 200 mA = 0.8 A worst case on SENS_VIN (F_SENS 1 A)")
+    print("\nDraft12: wheel channel protection and sensor options")
+    print("  PTC per channel (Littelfuse 0603L003/36YR, Littelfuse-0603L-viaLCSC.pdf p1-p2): Ihold 30 mA / Itrip 90 mA at "
+          "20 C; Ihold 23.4 mA at 50 C, 14.8 mA at 85 C; 1.0 s max to trip at 0.20 A; 36 V")
+    for lim in (0.051, 0.090, 0.200):
+        p = 29.2 * lim
+        print("  cable short, LDO limiting at %3.0f mA (TI p5 range 51-200): LDO dissipates %.1f W at 29.2 V in, Tj rise "
+              "%.0f C (66.7 C/W); PTC %s" % (lim * 1e3, p, p * 66.7,
+              "trips within 1.0 s" if lim >= 0.2 else ("trips (>= Itrip; time not specified below 0.2 A)" if lim >= 0.09
+              else "NOT guaranteed to trip electrically: below Itrip 90 mA")))
+    print("  -> above ~90 mA the PTC ends the short. In the 51-90 mA band only the LDO's own heat can trip it: the PTC "
+          "sits on the LDO's OUT copper, and at 85 C its hold is already 14.8 mA (well under 51 mA). Bench-verify; "
+          "firmware backstop: a channel that reads dead while the others count -> PERIPH off after a few seconds")
+    print("  Sensor load vs hold: ZF GS100502 20 mA max (lead's figure) <= 23.4 mA hold at 50 C: OK to 50 C ambient, "
+          "not at 85 C (14.8 mA). ATS667 12 mA max (Allegro p3), LJ12A3 < 15 mA (reseller table). TO VERIFY with the pick")
+    print("  OUT-to-IN Schottky (BAT41ZFILM, ST-BAT41.pdf p2-p3): VF ~0.30 V at 0.1 mA, 0.40 V typ at 1 mA, so OUT stays "
+          "within ~0.3 V of IN while the 4.7 uF discharges (~0.1-0.3 mA of SENS_VIN load). IR 0.1 uA at 50 V, 25 C")
+    for vs, label in ((5.16, "5 V setting"), (11.0, "11 V setting")):
+        print("  2.2k bench pull-up fitted (10k || 2.2k = 1.80k), 24 V on SIG, %s: %.1f mA back into WSn_PWR "
+              "(10k alone: %.1f mA). The sensor must draw more than that, or the rail rises (LDO can't sink; FB abs max "
+              "2 V at OUT %.1f V)" % (label, (24 - vs) / 1.8e3 * 1e3, (24 - vs) / 10e3 * 1e3,
+                                      2.0 * (1 + (68e3 if vs < 6 else 168e3) / 20e3)))
+    vtm = 0.84
+    print("  Low level the sensor must reach (Schmitt VT- min %.2f V at 3.0 V, TI-SN74LVC1G14.pdf p5): with the standard "
+          "10k series R the signal pin must go below %.2f V; with 22k fitted for R_WSn_S, below %.2f V. MEASURE the "
+          "sensor's on-state voltage" % (vtm, vtm * 32 / 22, vtm * 44 / 22))
+    print("  ZF on the 11 V setting, 2.2k fitted: high at the Schmitt node = 11.0 x 22k / (1.8k + 10k + 22k) = %.1f V, "
+          "held at <= 5.4 V by the zener (Thevenin 11.8k || 22k = 7.7k: (%.1f - 5.1) / 7.7k = %.2f mA)"
+          % (11 * 22 / 33.8, 11 * 22 / 33.8, (11 * 22 / 33.8 - 5.1) / (11.8 * 22 / 33.8 * 1e3) * 1e3))
+
     print("\nDraft11: AT_LIMIT_N")
     print("  high at U504: 3.3 x 100k / (10k + 10k + 100k) = %.2f V (VIH 0.7 x 3.6 = %.2f V)" % (3.3 * 100 / 120, 0.7 * 3.6))
     print("  RC 10k x 1 nF = 10 us vs the >= 30 ms stretched flag; buffer-vs-open-drain fight current 3.6 V / 330R = "

@@ -11,6 +11,8 @@ Pins are Firmware's proposal, pending the Owner.  Part numbers are candidates.
 
 # ---------------------------------------------------------------- footprints
 R0603 = "Resistor_SMD:R_0603_1608Metric"
+R0402 = "Resistor_SMD:R_0402_1005Metric"
+F0603 = "Fuse:Fuse_0603_1608Metric"
 R1206 = "Resistor_SMD:R_1206_3216Metric"
 R2010 = "Resistor_SMD:R_2010_5025Metric"
 R5W = "Resistor_THT:R_Axial_Power_L20.0mm_W6.4mm_P22.40mm"
@@ -895,7 +897,8 @@ R(s, "1M 0.1%", "MOTOR_BUS", "RDY_MB", role="R_RDY_MB_TOP")
 R(s, "64.9k 0.1%", "RDY_MB", "GND", role="R_RDY_MB_BOT", note="Draft9: MOTOR_BUS x 0.0609 (as R_MB_TOP/BOT)")
 C(s, "10nF", "RDY_MB", "GND")
 R(s, "1M 0.1%", "CHAIN_K", "RDY_CK", role="R_RDY_CK_TOP")
-R(s, "54.2k 0.1%", "RDY_CK", "GND", role="R_RDY_CK_BOT",
+R(s, "54.2k 0.1%", "RDY_CK", "GND", fp=R0402, lcsc="C852840 (YAGEO RT0402BRD0754K2L, 25 ppm; 2,599 in stock, 2026-12-23. "
+  "Draft12: 0402, as no 0603 0.1 % is stocked and 53.6k 0.1 % 0603 isn't either; a static divider)", role="R_RDY_CK_BOT",
   note="Draft9: CHAIN_K x 0.0514: with R_RDY_HYS the rising threshold is 85.4 % of CHAIN_K")
 C(s, "10nF", "RDY_CK", "GND")
 R(s, "4.7M", "BUS_RDY", "RDY_MB", role="R_RDY_HYS", note="Draft9: hysteresis, ~0.68 V at the bus")
@@ -1623,8 +1626,10 @@ part(s, "J", "Connector_Generic:Conn_02x03_Odd_Even", "ESP-Prog 2x3", PH % "2x03
 s = "p20"
 DGN8 = "Package_SO:Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias"
 # SENS_VIN: PACK_PROT through a 1 A fuse and a P-FET high-side switch from PERIPH_EN (a copy of Q_PS, sheet 4)
-FUSE(s, "1A", "PACK_PROT", "SENS_FUSED", role="F_SENS",
-     note="Draft11: wheel-sensor supply fuse (4 LDOs x <= 200 mA current limit = 0.8 A worst case)")
+part(s, "F", "Device:Polyfuse", "PTC 1.1A 48V", F1812, {"1": "PACK_PROT", "2": "SENS_FUSED"}, role="F_SENS",
+     lcsc="C19723490 (LUTE 1812L110/48QR: 1.1 A hold, 2.2 A trip, 48 V; 34,920 in stock, 2026-12-23; listing figures)",
+     note="Draft12 (checker nit 5): a 48 V PTC (was an unspecified 1812 '1A'). Each channel's own PTC now stops a "
+          "cable short, so this one is the backstop for SENS_VIN itself")
 PFET_SOT23(s, "P-FET 60V SOT-23 (e.g. ZXMP6A13F)", "SV_G", "SENS_VIN", "SENS_FUSED", role="Q_SENS",
            note="Draft11: wheel-sensor supply switch, on with PERIPH_EN: zero parked current")
 R(s, "1M", "SV_G", "SENS_FUSED", note="Draft11: Q_SENS off by default")
@@ -1637,15 +1642,15 @@ for n in (1, 2, 3, 4):
     # per-channel LDO: TPS7A4001 (project uses KiCad's pin-identical TPS7A4101DGN symbol: 1 OUT, 2 FB, 4 GND, 5 EN,
     # 8 IN, 9 pad; 3/6/7 NC, TI-TPS7A4001.pdf p3). EN tied to IN, so EN <= VIN always (p5 abs max).
     part(s, "U", "Regulator_Linear:TPS7A4101DGN", "TPS7A4001DGNR", DGN8,
-         {"1": w + "_PWR", "2": w + "_FB", "3": "NC", "4": "GND", "5": "SENS_VIN", "6": "NC", "7": "NC",
+         {"1": w + "_LDO", "2": w + "_FB", "3": "NC", "4": "GND", "5": "SENS_VIN", "6": "NC", "7": "NC",
           "8": "SENS_VIN", "9": "GND"}, role="U_%s_LDO" % w,
          note="Draft11: sensor %d supply. VOUT = 1.173 V x (1 + R1/20k): 5.16 V with JP_%s_5V fitted (R1 = 68k), "
               "11.0 V with it open (R1 = 168k). ILIM 51-200 mA, thermal shutdown (TI-TPS7A4001.pdf p5)" % (n, w))
     C(s, "100nF 100V", "SENS_VIN", "GND", fp=C0805)
-    C(s, "4.7uF 100V", w + "_PWR", "GND", fp=C1210,
+    C(s, "4.7uF 100V", w + "_LDO", "GND", fp=C1210,
       note="Draft11: COUT >= 4.7 uF (TI-TPS7A4001.pdf p1); 100 V part, so little DC-bias loss at 11 V (TO VERIFY)")
-    R(s, "100k", w + "_PWR", w + "_FBT", role="R_%s_FB11" % w, note="Draft11: shorted by JP_%s_5V for 5 V" % w)
-    part(s, "R", "Device:R", "0R", R0603, {"1": w + "_PWR", "2": w + "_FBT"}, role="JP_%s_5V" % w,
+    R(s, "100k", w + "_LDO", w + "_FBT", role="R_%s_FB11" % w, note="Draft11: shorted by JP_%s_5V for 5 V" % w)
+    part(s, "R", "Device:R", "0R", R0603, {"1": w + "_LDO", "2": w + "_FBT"}, role="JP_%s_5V" % w,
          note="Draft11: FITTED = 5.16 V (Hall IC, the default); REMOVE for 11.0 V (inductive sensor). A wrong "
               "setting is safe: the ATS667 takes 24 V, an inductive sensor just stays off at 5 V")
     R(s, "68k", w + "_FBT", w + "_FB")
@@ -1672,6 +1677,34 @@ for n in (1, 2, 3, 4):
          note="Draft11: wheel sensor %d. 1 PWR (5.16 / 11.0 V), 2 SIG (open-collector), 3 spare (second sensor "
               "later), 4 GND. Same order as the ATS667 (1 VCC, 2 VOUT, 3 TEST, 4 GND; Allegro-ATS667.pdf p2)" % n)
 
+# Draft12: the per-channel additions, after the Draft11 loop so every Draft11 designator keeps its part
+for n in (1, 2, 3, 4):
+    w = "WS%d" % n
+    # Draft12 (checker S1, lead): OUT may not rise above IN (TI-TPS7A4001.pdf abs max OUT - IN <= 0.3 V) when PERIPH
+    # turns off and SENS_VIN falls faster than the 4.7 uF output: a Schottky dumps it into SENS_VIN
+    D(s, "BAT41ZFILM (100V Schottky)", w + "_LDO", "SENS_VIN", role="D_%s_RV" % w,
+      lcsc="C222251 (ST BAT41ZFILM: 100 V, IR 0.1 uA at 50 V 25 C, VF ~0.30 V at 0.1 mA: ST-BAT41.pdf p2-p3; 4,327 in stock)",
+      note="Draft12: holds OUT <= IN + ~0.3 V at power-down. Reverse-biased ~18-24 V when on: <= ~1 uA hot (ST p3)")
+    # Draft12 (checker S2, lead): a PTC per channel between the LDO and the port
+    part(s, "F", "Device:Polyfuse", "PTC 30mA hold 36V (hold TO VERIFY)", F0603, {"1": w + "_LDO", "2": w + "_PWR"},
+         role="F_%s" % w,
+         lcsc="C3762327 (Littelfuse 0603L003/36YR: Ihold 30 mA, Itrip 90 mA at 20 C, 36 V, 1.0 s max at 0.20 A; "
+              "Ihold 23.4 mA at 50 C, 14.8 mA at 85 C: Littelfuse-0603L-viaLCSC.pdf p1-p2; 3,508 in stock)",
+         note="Draft12: carries <= 20 mA (ZF GS100502, the likely sensor; TO VERIFY against the final pick) and trips "
+              "into a cable short when the LDO limits at >= 90 mA. Placed on the LDO's OUT copper so the LDO's own heat "
+              "trips it below 90 mA (bench-verify). Tripped it sees <= 11 V")
+    R(s, "2.2k", w + "_SIG", w + "_PWR", dnp=True, role="R_%s_PU2" % w,
+      note="Draft12 (lead): bench option in parallel with R_%s_PU, for a sensor that wants ~1.8-2.2k (ZF GS100502). "
+           "24 V on SIG with it fitted: (24 - 11) / 1.8k = 7.2 mA back into %s_PWR (11 V setting)" % (w, w))
+
+# Draft12 (checker S4, lead decision 4): 1.96M / 1.18M / 1.65M stay 0.1 % (1 % on all three: 0.084 s < 0.10 s).
+# None is stocked at 0.1 % or 0.5 % (researcher, LCSC/JLC, 2026-12-23): see README "Draft12 vs Draft11", S4.
+for _p in PARTS:
+    if _p["role"] in ("R_TMR_A", "R_TMR_C", "R_PW_TAP_B") and _p["lcsc"] == "unknown":
+        _p["lcsc"] = "NOT STOCKED at 0.1 % or 0.5 % (2026-12-23): lead to pick a stocked set, README S4"
+    if _p["role"] in ("J_WS1", "J_WS2", "J_WS3", "J_WS4"):
+        _p["note"] += (". Draft12: mates 43645-0400 (C277618) with 43030-0001 crimps (C259786, tin, 20-24 AWG: "
+                       "takes the ZF GS100502's 20 AWG leads; LCSC listing + Molex-43030-viaFarnell.pdf)")
 # ---------------- Draft9 (lead, item 5): every logic part matches a part in stock at LCSC (read 2026-12-23 from
 # each product-detail page). Value = the part to buy; footprint = its package. Same pinouts as the TI DBV/DCU parts
 # they replace (TI's and Nexperia's/Diodes' drawings; recheck at layout).
@@ -1757,19 +1790,13 @@ for _p in PARTS:
     elif _p["lib"] == "Diode:1N4148W":     # D702 K1 flyback (~20 mA), D1004 G12 blocking: BAS416 (75 V, 200 mA)
         MERGED.append((_p["ref"], _p["value"], LOWLEAK))
         _p.update(lib="Device:D", value=LOWLEAK, fp=SOD323)
-    elif _p["lib"] == "Transistor_FET:2N7002":   # gates at 7-12 V: the logic-level N-FET line does the job
-        MERGED.append((_p["ref"], _p["value"], LL_NFET))
-        _p.update(lib="Transistor_FET:Q_NMOS_GSD", value=LL_NFET)
+    # Draft12 (checker S3, lead): the 2N7002 line stays (VGS +-20 V: these gates see 9.4 V, ~17 V at the CHAIN_K clamp)
     elif _p["lib"] == "74xGxx:74LVC1G08":   # AND2 -> 3-input AND with the third input tied to its own VCC
         q = _p["pins"]; MERGED.append((_p["ref"], _p["value"], "SN74LVC1G11DBVR"))
         _p.update(lib="74xGxx:74LVC1G11", value="SN74LVC1G11DBVR", fp=SOT23_6,
                   lcsc="C22046 (LCSC 31965 in stock, 2026-12-23)",
                   pins={"1": q["1"], "3": q["2"], "6": q["5"], "2": "GND", "4": q["4"], "5": q["5"]})
-    elif _p["lib"] == "74xGxx:74LVC1G32":   # OR2 -> (A AND B) OR C with B tied high: Y = A OR C
-        q = _p["pins"]; MERGED.append((_p["ref"], _p["value"], "SN74LVC1G0832DBVR"))
-        _p.update(lib="74xGxx:74LVC1G0832", value="SN74LVC1G0832DBVR", fp=SOT23_6,
-                  lcsc="C206101 (LCSC 675 in stock, 2026-12-23)",
-                  pins={"1": q["1"], "3": q["5"], "6": q["2"], "2": "GND", "4": q["4"], "5": q["5"]})
+    # Draft12 (checker nit 10, lead decision 7): the three ORs stay SN74LVC1G32 (106,000 in stock; 1G0832 has 675)
     elif _p["lib"] == "74xGxx:74LVC1G17":   # one Schmitt buffer -> channel 1 of a 2G17; 2A tied low, 2Y open
         q = _p["pins"]; MERGED.append((_p["ref"], _p["value"], "SN74LVC2G17DBVR"))
         _p.update(lib="74xGxx:74LVC2G17", value="SN74LVC2G17DBVR", fp=SOT23_6,
@@ -1779,6 +1806,7 @@ for _p in PARTS:
 # 2026-12-23 by the team's researcher; Basic where JLCPCB has one). Applied only where a part has no code yet.
 SOD123_, SMA_, SMB_ = SOD123, SMA, SMB
 CODES = {
+    ("2N7002", SOT23): "C8545 (JSCJ 2N7002; Basic; VGS +-20 V, VGS(th) 1.0-2.5 V: JSCJ-2N7002-C8545-viaLCSC.pdf p1-p2)",
     ("1uF", C0603): "C15849 (Samsung CL10A105KB8NNNC, 50 V X5R; Basic)",
     ("22pF (TBD)", C0603): "C1653 (Samsung CL10C220JB8NNNC, C0G; Basic)",
     ("2.2uF X7R 10V", C0805): "C277470 (YAGEO CC0805KKX7R8BB225, 25 V X7R)",

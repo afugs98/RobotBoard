@@ -1,4 +1,4 @@
-# Layout stage 1 plan (re-run as 1b on Draft11: D1002 fix, SMB diodes, wheel-speed sheet 20, U504 TCA9535), read by build_layout.py (exec'd there: uses its helpers edge(), place_bbox(), mark(), ...).
+# Layout stage 1 plan (re-run as 1b on Draft11, then as 1c on Draft12: only the changed parts re-placed, see the seed step at the end), read by build_layout.py (exec'd there: uses its helpers edge(), place_bbox(), mark(), ...).
 # Board coordinates in mm, origin at the board's top-left corner, y down. W x H = 200 x 160 (ASSUMED).
 #
 # Zones: power strip on the left (x < 66): pack in (XT60) at the bottom-left, the 15 A chain going up to SW_24V,
@@ -244,7 +244,7 @@ POWER_NETS = ["PACK_IN", "PACK_FUSED", "PACK_PROT", "SW_PRE", "SW_24V", "PUMP_PW
 
 # ---------------------------------------------------------------- notes
 FAB_NOTES = [
-    "ROBOT MAIN BOARD V1 - LAYOUT STAGE 1b on schematic Draft11 (placement, planes, outline, holes; no tracks) - NOT FOR FAB - 2026-12-23",
+    "ROBOT MAIN BOARD V1 - LAYOUT STAGE 1c on schematic Draft12 (placement, planes, outline, holes; no tracks) - NOT FOR FAB - 2026-12-23",
     "4 layers, 1.6 mm, 1 oz outer / 0.5 oz inner, JLC04161H-7628 (JLCPCB default). Rules: JLCPCB V3 1 oz (RobotBoardV1.kicad_dru).",
     "Standard PCBA, every SMT part on top. JLCPCB fits the THT parts except F703 (hand-fit, bonded to R723). JLCPCB adds the panel rails.",
     "ASSUMED A1: two power boards, J1802 front / J1803 rear. One board: delete J1803 and the rear parts (bottom right).",
@@ -256,4 +256,40 @@ FAB_NOTES = [
     "Star ground is OFF the board, at the pack-negative bus bar (spec): J101 pin 2 is this board's return to it.",
     "Draft11: D1002 (V10P10, TO-277A) pads 1, 2 = anode (PUMP_LO), 3 = tab = cathode (PUMP_PWR). ES2D (SMB) for the S2M/ES1D/ES2D group.",
     "Draft11: wheel-sensor ports J2001 (top) and J2002-J2004 (right edge), Micro-Fit 1x4: 1 PWR, 2 SIG, 3 spare, 4 GND. F101/F1001 ATO holders HAND-FIT.",
+    "Draft12: each wheel channel has a PTC (F2002-F2005) on its LDO's OUT copper and a Schottky OUT->IN; R2039-R2042 2.2k DNP (bench).",
 ]
+
+# ---------------------------------------------------------------- Draft12 (Layout1c): re-place only what changed
+# The lead: re-place only what's needed. Every part whose footprint is unchanged goes back to its committed
+# Layout1b spot (layout1b_seed.json: footprint origin in board mm and rotation, read from the board at 2413cbf).
+# Only new parts and parts with a new footprint go through the auto-placer. The matched REGEN_I / REF_SENSE cells are
+# left to build_layout.py's matched block, which puts them back on the same rows.
+SEED_FILE = os.path.join(HERE, "layout1b_seed.json")
+_matched_cells = {r for r, q in PART.items() if r != "U1603"
+                  and set(q["pins"].values()) & {"REGEN_F_A", "REFS_F_A", "REGEN_R_A", "REFS_R_A"}}
+# Parts whose pins moved to a new net in Draft12 serve a different pin now, so the placer re-places them:
+# R_WSn_FB11 and JP_WSn_5V (now on WSn_LDO, the LDO's OUT pin) and R_WS4_PU (now serves J2004 alone: checker
+# nit 3). R909 too: U901 is a SOT-23-5 again (1G32), and its pin moved 0.01 mm past R909's 5 mm limit.
+_BYROLE = {q["role"]: r for r, q in PART.items() if q.get("role")}
+SEED_SKIP = ({_BYROLE["R_WS%d_FB11" % n_] for n_ in (1, 2, 3, 4)} | {_BYROLE["JP_WS%d_5V" % n_] for n_ in (1, 2, 3, 4)}
+             | {_BYROLE["R_WS4_PU"], "R909"})
+SEEDED, SAME_SPOT, RESEATED = [], [], []
+for _r, (_x, _y, _rot, _fp) in sorted(json.load(open(SEED_FILE)).items()):
+    if _r not in PART or _r in PLACED or _r in _matched_cells or _r in SEED_SKIP:
+        continue
+    set_pose(_r, _x, _y, _rot)
+    _box = court_bbox(FPS[_r])
+    _clash = occ[g(_box[1]) + 1:gc(_box[3]) - 1, g(_box[0]) + 1:gc(_box[2]) - 1].any()
+    if PART[_r]["fp"].split(":")[-1] != _fp and _clash:
+        RESEATED.append(_r)                       # new footprint that doesn't fit the old spot: auto-placed
+        continue
+    if _clash:
+        raise SystemExit("seed: %s overlaps a placed part at its Layout1b spot" % _r)
+    PLACED[_r] = _box
+    PGAP[_r] = gap_of(_r)
+    mark(_box, PGAP[_r])
+    (SEEDED if PART[_r]["fp"].split(":")[-1] == _fp else SAME_SPOT).append(_r)
+print("Layout1c seed: %d parts at their Layout1b spots; new footprint on the same centre: %s; re-placed: %s; "
+      "new parts: %s" % (len(SEEDED), SAME_SPOT, sorted(RESEATED + list(SEED_SKIP)),
+      sorted(r for r in PART if r not in PLACED and r not in RESEATED and r not in SEED_SKIP
+             and r not in _matched_cells)))

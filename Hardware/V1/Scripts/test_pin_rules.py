@@ -116,6 +116,11 @@ CASES = [
      ["MDDS_OE_N is not pulled low through Q_MDDS_OE1"]),
     ("wheel sensor 2 pulled up to 3V3_PERIPH", lambda r: move(r, ROLE["R_WS2_PU"], "2", "3V3_PERIPH"),
      ["ties the sensor line to a logic rail"]),
+    ("Draft12: wheel LDO 1 Schottky reversed", lambda r: (move(r, ROLE["D_WS1_RV"], "1", "WS1_LDO"),
+                                                     move(r, ROLE["D_WS1_RV"], "2", "SENS_VIN")),
+     ["D_WS1_RV: anode WS1_LDO, cathode SENS_VIN"]),
+    ("Draft12: wheel port 3 fed straight from its LDO (PTC bypassed)", lambda r: move(r, ROLE["J_WS3"], "1", "WS3_LDO"),
+     ["WS3_LDO: only the LDO", "J_WS3 pinout"]),
 ]
 
 
