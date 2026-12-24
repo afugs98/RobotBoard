@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft10")
+		(rev "Draft11")
 		(company "ElectricalTeam")
 		(comment 1 "11. Tracker supply and header")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -2615,7 +2615,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C48985875 (LUTE 1812L300/30GR)"
 			(at 19.05 43.628 0)
 			(hide yes)
 			(effects
@@ -2758,7 +2758,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown (C1858395 is the FADDAR FPWM variant: NOT this part)"
+		(property "LCSC" "C2879422 (TI LMR36520ADDAR; JLCPCB 318 in stock, 2026-12-23. C1858395 is the FADDAR FPWM variant with 0 stock: not this part)"
 			(at 60.96 44.39 0)
 			(hide yes)
 			(effects
@@ -3069,7 +3069,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C33546021 (Chinocera HHV1210R7475K101NSVK, X7R; alt. PSA C381466)"
 			(at 109.22 43.588 0)
 			(hide yes)
 			(effects
@@ -3203,7 +3203,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C28233 (Samsung CL21B104KCFNNNE, X7R; Basic)"
 			(at 143.51 43.588 0)
 			(hide yes)
 			(effects
@@ -3460,7 +3460,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C15849 (Samsung CL10A105KB8NNNC, 50 V X5R; Basic)"
 			(at 212.09 43.588 0)
 			(hide yes)
 			(effects
@@ -3594,7 +3594,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C1330797 (Bourns SRN6045TA-150M)"
 			(at 245.11 43.35 0)
 			(hide yes)
 			(effects
@@ -3717,7 +3717,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C309062 (Samsung CL32B226KAJNNNE, 25 V X7R)"
 			(at 278.13 43.588 0)
 			(hide yes)
 			(effects
@@ -3851,7 +3851,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C309062 (Samsung CL32B226KAJNNNE, 25 V X7R)"
 			(at 311.15 43.588 0)
 			(hide yes)
 			(effects
@@ -3948,7 +3948,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1M 1%"
+		(property "Value" "1M"
 			(at 344.17 41.134 90)
 			(effects
 				(font
@@ -4108,7 +4108,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C22918 (UNI-ROYAL 0603WAF2493T5E)"
 			(at 19.05 85.244 0)
 			(hide yes)
 			(effects
@@ -4394,7 +4394,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C4410 (UNI-ROYAL 1206W4F1001T5E; Basic)"
 			(at 92.71 85.284 0)
 			(hide yes)
 			(effects
@@ -5384,7 +5384,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C51118"
 			(at 313.69 85.665 0)
 			(hide yes)
 			(effects
@@ -5584,7 +5584,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C15849 (Samsung CL10A105KB8NNNC, 50 V X5R; Basic)"
 			(at 354.33 85.498 0)
 			(hide yes)
 			(effects
@@ -5718,7 +5718,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C15849 (Samsung CL10A105KB8NNNC, 50 V X5R; Basic)"
 			(at 19.05 121.058 0)
 			(hide yes)
 			(effects
@@ -6916,7 +6916,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C177014 (Diodes BZT52C15-7-F)"
 			(at 309.88 120.55 0)
 			(hide yes)
 			(effects
@@ -7357,7 +7357,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C17900 (UNI-ROYAL 1206W4F1003T5E; Basic)"
 			(at 92.71 175.454 0)
 			(hide yes)
 			(effects

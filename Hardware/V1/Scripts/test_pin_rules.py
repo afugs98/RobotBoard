@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Prove check_netlist.py's Draft11 rules (pads, pin-map audit, and the AT_LIMIT_N / wheel-sensor rules) catch what
+they are for: break a good netlist on purpose, one fault
+per copy, and expect check_netlist.py to fail with the right message.  The good netlist must pass.
+
+Usage: python3 Scripts/test_pin_rules.py <good netlist.net> <scratch dir>
+Exit 0 when the good netlist passes and every broken copy fails with its expected message.
+"""
+import os
+import subprocess
+import sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from sexpr import parse, dump, find, findall, Sym  # noqa: E402
+import design  # noqa: E402
+ROLE = {p["role"]: p["ref"] for p in design.PARTS if p["role"]}
+
+GOOD, OUT = sys.argv[1], sys.argv[2]
+os.makedirs(OUT, exist_ok=True)
+
+
+def load():
+    return parse(open(GOOD).read())[0]
+
+
+def nets(root):
+    return findall(find(root, "nets"), "net")
+
+
+def node(root, ref, pin):
+    for n in nets(root):
+        for nd in findall(n, "node"):
+            if find(nd, "ref")[1] == ref and find(nd, "pin")[1] == pin:
+                return n, nd
+    raise KeyError((ref, pin))
+
+
+def net_named(root, short):
+    for n in nets(root):
+        if find(n, "name")[1].split("/")[-1] == short:
+            return n
+    raise KeyError(short)
+
+
+def move(root, ref, pin, to_net):
+    n, nd = node(root, ref, pin)
+    n.remove(nd)
+    net_named(root, to_net).append(nd)
+
+
+def set_field(root, ref, pin, key, value):
+    _, nd = node(root, ref, pin)
+    f = find(nd, key)
+    if f:
+        f[1] = value
+    else:
+        nd.insert(3, [Sym(key), value])
+
+
+def new_unconnected(root, ref, pin, name):
+    n, nd = node(root, ref, pin)
+    n.remove(nd)
+    find(root, "nets").append([Sym("net"), [Sym("code"), "9999"], [Sym("name"), name], nd])
+
+
+def set_footprint(root, ref, fp):
+    for c in findall(find(root, "components"), "comp"):
+        if find(c, "ref")[1] == ref:
+            find(c, "footprint")[1] = fp
+
+
+def d1002_draft10(r):
+    """D1002 as Draft10 had it: 2-pin diode symbol, pad 1 = K on PUMP_PWR, pad 2 = A on PUMP_LO, pad 3 nothing."""
+    n3, nd3 = node(r, "D1002", "3")
+    n3.remove(nd3)
+    move(r, "D1002", "1", "PUMP_PWR")
+    set_field(r, "D1002", "1", "pinfunction", "K_1")
+
+
+def stale_nc(r):
+    move(r, "U202", "8", "GND")            # TPS2116 ST now on a net: its NC-list entry matches nothing
+
+
+def fet_symbol(r):
+    set_field(r, "Q101", "2", "pinfunction", "S_2")   # a G-S-D symbol on the G-D-S DPAK
+    set_field(r, "Q101", "3", "pinfunction", "D_3")
+
+
+CASES = [
+    ("D1002 Draft10 pin map", d1002_draft10,
+     ["PAD: D1002 pad 3 (TO-277A) has no net", "AUDIT: D1002 pad 1 is symbol pin 'K', datasheet says A"]),
+    ("pad with no net (U202 GND node dropped)",
+     lambda r: node(r, "U202", "1")[0].remove(node(r, "U202", "1")[1]),
+     ["PAD: U202 pad 1 (SOT-583-8) has no net"]),
+    ("no-connect not on the NC list (U303 TXD left open)",
+     lambda r: new_unconnected(r, "U303", "2", "unconnected-(U303-TXD-Pad2)"),
+     ["PAD: U303 pad 2 (SOIC-16_3.9x9.9mm_P1.27mm) has no net and isn't in the NC list"]),
+    ("stale NC-list entry", stale_nc, ["matches no unconnected pad (stale)"]),
+    ("wrong FET symbol on Q101", fet_symbol, ["AUDIT: Q101 pad 2 is symbol pin 'S', datasheet says D"]),
+    ("gate symbol pin type (U304 Y as an input)",
+     lambda r: set_field(r, "U304", "4", "pintype", "input"), ["AUDIT: U304 pad 4 is a input pin"]),
+    ("relay hold on the NC contact (K1 6/8 swapped)",
+     lambda r: (new_unconnected(r, "K1", "8", "unconnected-(K1-Pad8)"), move(r, "K1", "6", "K1_HOLD")),
+     ["AUDIT: K1 pad 8 is on unconnected-(K1-Pad8), datasheet table says K1_HOLD"]),
+    ("D1002 on a 2-pad footprint", lambda r: set_footprint(r, "D1002", "Diode_SMD:D_SMC"),
+     ["AUDIT: D1002 footprint D_SMC", "PAD: D1002 pin 3 has no pad"]),
+    ("D709 (ES2D, was S2M) back on SMA", lambda r: set_footprint(r, "D709", "Diode_SMD:D_SMA"),
+     ["AUDIT: D709 footprint D_SMA, the SMB package needs D_SMB"]),
+    ("wheel sensor 1 swapped onto GPIO15 (a strapping pin)",
+     lambda r: (move(r, ROLE["U_ESP32"], "12", "TFT_CS_E"), move(r, ROLE["U_ESP32"], "23", "WS1_E")),
+     ["WS1 is not on GPIO27", "a wheel sensor on a strapping pin (module pin 23)"]),
+    ("AT_LIMIT_N front pulled up to always-on 3V3", lambda r: move(r, ROLE["R_PF_ATL_PU"], "2", "3V3"),
+     ["PF_AT_LIM_N must pull up to 3V3_PERIPH only"]),
+    ("MDDS buffer enabled with a rear power board present (interlock FET gate to 3V3_PERIPH)",
+     lambda r: move(r, ROLE["Q_MDDS_OE2"], "1", "3V3_PERIPH"),
+     ["MDDS_OE_N is not pulled low through Q_MDDS_OE1"]),
+    ("wheel sensor 2 pulled up to 3V3_PERIPH", lambda r: move(r, ROLE["R_WS2_PU"], "2", "3V3_PERIPH"),
+     ["ties the sensor line to a logic rail"]),
+]
+
+
+def run(path):
+    p = subprocess.run([sys.executable, os.path.join(HERE, "check_netlist.py"), path],
+                       capture_output=True, text=True)
+    return p.returncode, p.stdout
+
+
+bad = 0
+code, out = run(GOOD)
+print("good netlist: exit %d (%s)" % (code, out.strip().splitlines()[-1]))
+bad += code != 0
+for i, (name, mutate, expect) in enumerate(CASES, 1):
+    r = load()
+    mutate(r)
+    path = os.path.join(OUT, "broken%d.net" % i)
+    open(path, "w").write(dump(r) + "\n")
+    code, out = run(path)
+    missing = [m for m in expect if m not in out]
+    ok = code == 1 and not missing
+    bad += not ok
+    print("%-4s %d. %s: exit %d%s" % ("ok" if ok else "FAIL", i, name, code,
+                                       "" if ok else "; missing " + repr(missing)))
+    for line in out.splitlines():
+        if any(m in line for m in expect):
+            print("        " + line)
+print("rule tests: %d of %d as expected" % (len(CASES) + 1 - bad, len(CASES) + 1))
+sys.exit(1 if bad else 0)

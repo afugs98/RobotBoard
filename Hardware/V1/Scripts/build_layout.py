@@ -23,7 +23,7 @@ import design  # noqa: E402
 PROJECT = "RobotBoardV1"
 KCLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 FPLIB = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
-LAYOUT_REV = "Layout1-2026-12-23"       # export name for this stage's proximity report: change it each stage
+LAYOUT_REV = "Layout1b-2026-12-23"       # export name for this stage's proximity report: change it each stage
 DRU_MASTER = "/Users/afuglem/Initiatives/Projects/ElectricalTeam/Tools/JlcpcbRules/JLCPCB-2026-12-23-V3.kicad_dru"
 
 p.KIID.SeedGenerator(20261223)          # deterministic UUIDs: same inputs, same board file
@@ -627,6 +627,32 @@ for _pass in range(3):
                 if not place_near(Y, small_smt(Y)) or excess(Y) > 1e-6:
                     ok = False; break
         if not ok:                                   # put everything back as it was
+            for r in [X] + group:
+                if r in PLACED: lift(r)
+            for r in [X] + group:
+                place_bbox(r, saved[r][0], saved[r][1], saved[r][2])
+
+# 4) Draft11 (Layout1b): a wider evict for what is still too far: up to six nearby support parts with any slack,
+#    within 9 mm of the pin; X goes back first, then each of them, all within their limits, or nothing changes
+for _pass in range(2):
+    far = sorted((r for r in SUPPORT if excess(r) > 1e-6 and r not in FIXED_REFS), key=lambda r: -excess(r))
+    if not far: break
+    for X in far:
+        if excess(X) <= 1e-6: continue
+        tx, ty = pad_xy(SERVE[X][1][0][1], SERVE[X][1][0][2][0])
+        near = sorted((math.hypot((PLACED[Y][0] + PLACED[Y][2]) / 2 - tx, (PLACED[Y][1] + PLACED[Y][3]) / 2 - ty), Y)
+                      for Y in SUPPORT if Y != X and Y in PLACED and Y not in FIXED_REFS and excess(Y) < -0.2)
+        for n_ in (2, 4, 6):
+            group = [Y for d_, Y in near[:n_] if d_ < 9.0]
+            if not group: break
+            saved = {r: pose(r) for r in [X] + group}
+            for r in [X] + group: lift(r)
+            ok = place_near(X, small_smt(X)) and excess(X) <= 1e-6
+            if ok:
+                for Y in sorted(group, key=lambda r: LIMIT[r]):
+                    if not place_near(Y, small_smt(Y)) or excess(Y) > 1e-6:
+                        ok = False; break
+            if ok: break
             for r in [X] + group:
                 if r in PLACED: lift(r)
             for r in [X] + group:

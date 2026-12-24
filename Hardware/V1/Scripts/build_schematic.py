@@ -26,7 +26,7 @@ SYMDIR = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"
 FPDIR = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
 TITLE = "Robot main board V1 \u2014 DRAFT, not for fab"
 DATE = "2026-12-23"
-REV = "Draft10"
+REV = "Draft11"
 GRID = 1.27
 STUB = 2.54
 FONT = 1.27
@@ -210,8 +210,29 @@ def write_project_library():
          ("10", "A1", "input", "L"), ("1", "VOUTA", "output", "R"), ("2", "VOUTB", "output", "R"),
          ("4", "VOUTC", "output", "R"), ("5", "VOUTD", "output", "R"), ("8", "VDD", "power_in", "T"),
          ("3", "GND", "power_in", "B")])
+    # Draft11: V10P10 in TO-277A, copied from KiCad's Fuxinsemi_PDS760 (TO-277: 1, 2 anode, 3 cathode = tab),
+    # which is the Vishay V10P10 pinout (datasheet p1)
+    stock = flatten("Diode:Fuxinsemi_PDS760")
+    v10 = [Sym("symbol"), "V10P10"]
+    for e in stock[2:]:
+        if isinstance(e, list) and e[0] == "property":
+            e = list(e)
+            if e[1] == "Value":
+                e[2] = "V10P10"
+            elif e[1] == "Footprint":
+                e[2] = "Package_TO_SOT_SMD:TO-277A"
+            elif e[1] == "Description":
+                e[2] = ("10 A 100 V Schottky, TO-277A. Pins 1 and 2 anode, 3 (tab) cathode, per Vishay V10P10 p1. "
+                        "Copied from KiCad's Fuxinsemi_PDS760 (same TO-277 pinout). Draft11.")
+            elif e[1] == "Datasheet":
+                e[2] = "https://www.vishay.com/docs/89006/v10p10.pdf"
+            elif e[1] == "ki_fp_filters":
+                e[2] = "*TO?277*"
+        elif isinstance(e, list) and e[0] == "symbol":
+            e = [e[0], e[1].replace("Fuxinsemi_PDS760_", "V10P10_", 1)] + e[2:]
+        v10.append(e)
     libtxt = dump([Sym("kicad_symbol_lib"), [Sym("version"), 20251024], [Sym("generator"), "robotboard_build"],
-                   [Sym("generator_version"), "10.0"], lmr, tca, dac]) + "\n"
+                   [Sym("generator_version"), "10.0"], lmr, tca, dac, v10]) + "\n"
     open(os.path.join(OUT, PROJECT + ".kicad_sym"), "w").write(libtxt)
     _libcache.pop(PROJECT, None)
     open(os.path.join(OUT, "sym-lib-table"), "w").write(

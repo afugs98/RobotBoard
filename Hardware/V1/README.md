@@ -1,10 +1,10 @@
-# Robot main board V1: DRAFT schematic (Draft10) and layout stage 1 (Layout1), 2026-12-23
+# Robot main board V1: DRAFT schematic (Draft11) and layout stage 1 (Layout1b), 2026-12-23
 
 **DRAFT, not for fab.** Before this board drives anything:
 - The pins are Firmware's 2026-12-23 plan; assumptions A1–A9 still need the Owner's answers (table below).
 - No driving on V1 until Firmware's "loss of motor power = B" handling is built and reviewed.
 
-**Spec:** `DesignSpec-V1-Draft.md` (Draft8 adds the equal-series-R rule to the pin 24 row), from commit 3b02481, "Draft 7 changes" items 1–20 with assumptions A1–A9 and the drive-port table, plus the lead's interface message of 2026-12-23 (points 1–6, below). Earlier: "Draft 6 changes" 1–4, "Draft 5 changes" 1–6 with 5a, "Draft 4 changes" 1–13, "Draft 3 changes" 1–12, "Draft 2 changes" 1–17, 6a–6f.
+**Spec:** `DesignSpec-V1-Draft.md` (Draft8 adds the equal-series-R rule to the pin 24 row), from commit 3b02481, "Draft 7 changes" items 1–20 with assumptions A1–A9 and the drive-port table, plus the lead's interface message of 2026-12-23 (points 1–6, below). Draft11 adds the pin-22 row change (AT_LIMIT_N) and the wheel-sensor pins (see "Draft11 vs Draft10"). Earlier: "Draft 6 changes" 1–4, "Draft 5 changes" 1–6 with 5a, "Draft 4 changes" 1–13, "Draft 3 changes" 1–12, "Draft 2 changes" 1–17, 6a–6f.
 
 **Checker's reviews:** `Reviews/2026-12-22-Draft1-CheckerReview.md`, `…-Draft2-…`, `…-Draft3-…`, `…-Draft4-…`, `…-Draft5-…` and `…-Draft6-CheckerReview.md`; Draft7's is in the job folder, `ElectricalTeam/Jobs/2026-12-RobotBoard/Reviews/2026-12-23-MainBoard-Draft7-CheckerReview.md` (Draft8 answers it; Draft9 answers its "Re-check (Draft8)" section, Draft10 its "Re-check (Draft9)").
 
@@ -17,16 +17,20 @@
 | `Scripts/design.py` | **Source of truth.** For every part: ref, symbol, value, footprint, LCSC number (or "unknown"), DNP flag, role, note and pin-to-net map. The sheet notes live here too. |
 | `Scripts/build_schematic.py` | Generates the KiCad files below from `design.py`. |
 | `Scripts/check_netlist.py` | Compares an exported netlist with `design.py`, pin by pin. Draft10 has 415 structural checks (Draft9 had 414, Draft8 252; each draft's additions are listed under its "ERC" section). Draft7's were: the drive-port pinout against an independent copy of the spec's table, DRV_SLEEP_EN pull-downs and gating, outputs low with the bus off, the NRST stretcher in series in K1's coil path, the short-trip latch wiring, H7 NRST open-drain, the mode links (A fitted, B DNP, pairs share a node), and that every cable analog input is a divider with nothing tying it to a rail. |
+| `Scripts/pin_audit.py` | Draft11: the pin-map audit (datasheet pin → pad map, package, page, result, for each part family) and the NC list with a reason for every open pad. `check_netlist.py` enforces both. |
+| `Scripts/test_pin_rules.py` | Draft11: negative tests for the pad, audit, AT_LIMIT_N and wheel-sensor rules (`python3 Scripts/test_pin_rules.py <good .net> <scratch dir>`). |
 | `Scripts/safety_diagram.py` | One-page functional diagram of the safety chain. It looks up designators from `design.py` by role. Every wire names its net and the parts it joins; the script checks each against the exported netlist and fails (no SVG written) if one doesn't exist. |
 | `Scripts/design_calcs.py` | The worst-case numbers in this README (timing, '123 one-shots, sense thresholds, comparators, leakage), with every assumption listed at the top. Renamed from `draft3_calcs.py` in Draft4. |
 | `Scripts/sexpr.py`, `Scripts/libquery.py` | S-expression reader/writer, and a library pin lister: `python3 Scripts/libquery.py <Lib>:<Symbol>`. |
-| `RobotBoardV1.kicad_pro`, `RobotBoardV1.kicad_sch` | The project and the root sheet (notes plus 17 sheet symbols). |
+| `RobotBoardV1.kicad_pro`, `RobotBoardV1.kicad_sch` | The project and the root sheet (notes plus 18 sheet symbols; Draft11 adds `WheelSpeed.kicad_sch`). |
 | `PowerInput … TftProg.kicad_sch` | One sheet per block. Draft7 removed `Stm32.kicad_sch` and `MotorStage.kicad_sch` (in git history) and added `H7Module`, `SafetyBus`, `DriveEnable`, `DrivePorts`, `TftProg`. |
 | `RobotBoardV1.kicad_sym`, `sym-lib-table` | Project symbols LMR36520ADDAR, TCA4307 (both pinouts confirmed in Draft7) and DAC7574 (new; pins from TI SLAS375). |
 | `Scripts/build_layout.py`, `Scripts/layout_placement.py` | Layout stage 1: generate `RobotBoardV1.kicad_pcb` (KiCad's bundled Python). `layout_placement.py` is the plan: fixed placements, zones per sheet, pours, proximity limits, notes. See "Layout stage 1". |
 | `Scripts/layout_project_template.json` | Board and net-class settings skeleton, copied from `Tools/JlcpcbRules/test/Template-from-ToolchainTest.kicad_pro`; `build_layout.py` sets the JLCPCB values on top. |
 | `RobotBoardV1.kicad_pcb` | The board (stage 1: every part placed, outline, holes, planes and pours, no tracks). |
 | `RobotBoardV1.kicad_dru` | The project's design rules: an identical copy of `ElectricalTeam/Tools/JlcpcbRules/JLCPCB-2026-12-23-V3.kicad_dru` (1 oz), copied 2026-12-23. The canary fails on any difference, so the source note lives here, not in the file. `build_layout.py` copies it (`DRU_MASTER`). |
+| `Exports/RobotBoardV1-Layout1b-2026-12-23-*` | Layout stage 1 re-run on Draft11: DRC report, proximity report, layer PDF, placement SVG and PNG, 3D renders. |
+| `Exports/RobotBoardV1-Draft11-2026-12-23-*` | Draft11 exports: ERC report, PDF, netlist, safety-chain diagram, PNG of page 1. |
 | `Exports/RobotBoardV1-Layout1-2026-12-23-*` | Layout stage 1: DRC report (`-drc.rpt`), proximity report (`-proximity.json`), layer PDF (`-layers.pdf`), placement SVG and PNG, 3D renders (`-top3d.png`, `-bottom3d.png`). |
 | `Exports/RobotBoardV1-Draft10-2026-12-23-*` | Draft10 exports: ERC report, PDF, netlist, safety-chain diagram (`-SafetyChain.svg`), PNG of page 1 (`-page1-root.png`). |
 | `Exports/RobotBoardV1-Draft9-2026-12-23-*` | Draft9 exports, kept unchanged. |
@@ -67,6 +71,7 @@ $K sch erc -o $B-erc.rpt RobotBoardV1.kicad_sch
 $K sch export pdf -o $B-schematic.pdf RobotBoardV1.kicad_sch
 $K sch export netlist -o $B.net RobotBoardV1.kicad_sch
 python3 Scripts/check_netlist.py $B.net                 # expect "0 problems"
+python3 Scripts/test_pin_rules.py $B.net <scratch dir>   # expect "14 of 14 as expected"
 python3 Scripts/safety_diagram.py $B.net $B-SafetyChain.svg   # fails if a wire isn't in the netlist
 python3 Scripts/design_calcs.py                          # the README's worst-case numbers
 qlmanage -t -s 2400 -o Exports $B-schematic.pdf         # PNG of page 1
@@ -92,7 +97,88 @@ $K pcb render --side top -w 2400 -h 2000 --quality high -o $L-top3d.png RobotBoa
 
 `build_layout.py` is deterministic too: two runs gave a byte-identical board, project file and proximity report.
 
-## Layout stage 1 (Layout1, 2026-12-23)
+## Layout stage 1b (Layout1b, 2026-12-23)
+
+This is layout stage 1 re-run on Draft11: placement, outline, holes, planes and pours. **There are still no tracks.** Stage 1's method is unchanged (see "Layout stage 1" below).
+
+### Checks
+
+| Check | Result |
+|---|---|
+| DRC, `--refill-zones --exit-code-violations --severity-all --schematic-parity`, V3 rules | **0 errors apart from unrouted nets.** 37 warnings: 23 `isolated_copper` (In2 islands with no vias yet: 22 on 3V3, 1 on 3V3_PERIPH; Layout1 also had 23, 21 of them slivers between J1501's pins) and 14 `lib_footprint_mismatch` (Layout1's 10 plus the four wheel-sensor LDOs, whose thermal-via pads get the same library fix). 0 footprint or parity errors. Exit code 5 (violations present). |
+| Unrouted, counted separately | 1,861 unrouted connections (pcbnew; Layout1 1,643). The kicad-cli report lists only the first 499. |
+| Canary, `RunTest-V3.sh` on `RobotBoardV1.kicad_dru` | **PASS.** `cmp` against `JLCPCB-2026-12-23-V3.kicad_dru`: identical. |
+| Proximity check | **0 too far** out of 626 support parts (Layout1: 547). The worst are D1003 12.4 mm (13 mm limit), C209 11.6 mm, D102 11.3 mm, R1610 9.8 mm and R1608 9.0 mm, all within their limits. Per part: `Exports/RobotBoardV1-Layout1b-2026-12-23-proximity.json`. |
+| Matched pairs | Same columns and orientations as Layout1; checked by the build. |
+| Deterministic | Two runs gave a byte-identical board, project file and proximity report. |
+
+### Board size: 200 × 160 mm kept (the Owner: 200 × 160 is the ceiling, smaller is better)
+
+**Smaller doesn't save enough to be worth crowding the board.** By the costing model, 5 bare boards cost about $55 at 200 × 160, and shrinking saves $1–5 of that.
+
+**The model** (`Tools/JlcpcbRules/Costing-MinQty-2026-12-23.md`, "PCB prices"):
+- The area charge is $70.6 per m² (JLCPCB's March 2024 small-batch 4-layer rate) on 5 boards.
+- The other ~$44 of the ~$55 estimate is fixed: engineering charges and the PCBA edge rails. It doesn't change with size.
+- Packing ($0.00003 per cm²) is negligible.
+- **Price steps:** JLCPCB publishes no area steps for these sizes; the only published break is its 50 × 50 / 100 × 100 mm promotional pricing. So none of these sizes crosses a known step, and the model is linear. The Owner's quote replaces all of this.
+
+**The limit I used:**
+- **Courtyard fill ≤ 50 %** of the board. Layout1 placed cleanly at 40 %. Layout1b, at 45 %, already needed seven parts held by hand to pass the distance check. Stage 2 also needs room for about 1,640 connections and their vias on 4 layers.
+- **The fixed blocks have to fit** without a re-plan:
+  - the 15 A strip and precharge (x 0–66, down to y ≈ 143, with R723/F703's 1.5 mm clearance);
+  - the H7 module (56 × 65 mm);
+  - the ESP32 with its antenna keep-out;
+  - a connector on an edge for every cable;
+  - M3 holes in the four corners.
+
+| Size (mm) | Area | Courtyard fill | 5 bare boards (EST) | Saving | Verdict |
+|---|---|---|---|---|---|
+| **200 × 160** | 320 cm² | 45 % | ~$55 ($11.3 area) | – | **Passes; placed** |
+| 190 × 150 | 285 cm² | 51 % | ~$54 ($10.1 area) | $1.2 | Over the fill limit, and the left strip (to y 143) collides with the bottom-edge connectors: needs a re-plan |
+| 180 × 140 | 252 cm² | 57 % | ~$53 ($8.9 area) | $2.4 | Crowded; the bottom connectors land on the pack chain |
+| 160 × 130 | 208 cm² | 69 % | ~$51 ($7.3 area) | $4.0 | Fails: the module plus the left strip plus the right column need ~197 mm of width |
+| 150 × 120 | 180 cm² | 80 % | ~$50 ($6.4 area) | $4.9 | Fails |
+
+- **How the sizes were judged:** by courtyard fill (the 14,429 mm² of courtyards on the board) and by the fixed blocks' extents. Only 200 × 160 was placed: the smaller sizes fail the limits before placement. I also stopped there because of the lead's CPU limit for the day.
+- **The best saving, $1–5 on 5 boards, is inside the estimate's own ±$15 range.**
+- **Bigger levers on cost:** fewer part lines ($1.53 each, done above) and the power board's stackup.
+- **If the housing later needs a smaller board,** the way to get there is a re-plan: power strip along the bottom, module rotated. Shrinking this plan won't do it.
+
+### What changed from Layout1
+
+- **MH4 is now in the top-left corner,** at (4, 4); it was at x 64. To make room, the brake connectors J901–J904, Q901–Q904, the pump block (J1001, F1001, F901, D1002, Q1001, D1003), their pours, and FID1 all moved down 5.5 mm. All four M3 holes are now in the corners.
+
+- **D1002 now has its Draft11 pin map:** pads 1 and 2 on PUMP_LO, the tab on PUMP_PWR. The F.Fab note says so.
+- **D1003** (the SMBJ33A on PUMP_LO) is fixed beside Q1001's drain. It sits on a short PUMP_LO pour extension. Its limit is 13 mm, measured from D1002's pads along the same pour (it was failing at 10.5 mm against a 5 mm default).
+- **Wheel-sensor ports and parts:**
+  - J2001 is on the top edge at x 108, between USB-C and the antenna keep-out.
+  - J2002–J2004 are on the right edge at y 27, 44.5 and 62.
+  - J1902 and J1901 moved down 6 mm and 3 mm to make room, and fiducial FID2 moved in to (182, 30).
+  - Sheet 20's parts have a zone under the ESP32 (x 140–189, y 27–58).
+  - Their 100k pull-downs at the ESP32 get 7 mm, like an expander line: they are static, on a ≤ 1 kHz line, and the module's left pins are already lined with its own parts.
+- **Bigger parts from the line merges:**
+  - C716 is now 1206 and moved 1 mm left.
+  - The ES2D (SMB) group is bigger than SMA.
+  - 14 single gates went from SOT-23-5 to SOT-23-6 (1G11, 1G0832, 2G17).
+- **Parts held at their Layout1 spots:** the merges changed the auto-placer's order, which boxed in some anchors. Q721 with R759 and R756, U1720 with C1726, and Q722 with D721 are held at their Layout1 spots: R759 had ended up 12.8 mm from its pin, C1726 7.0 mm and D721 13.0 mm.
+- **A wider repair pass:** `build_layout.py` now has a fourth repair step, a wider evict (up to six neighbours within 9 mm) for anything still too far. It moves nothing unless a part is still too far after the first three steps; it didn't clear the cases below on its own.
+- **Outline:** 200 × 160 mm, within the Owner's ceiling. The hole positions are the builder's, at 4 mm from each corner.
+
+### Stage-2 items logged (not done in stage 1)
+
+1. **In2 slivers round J1501:** the 3V3 / 3V3_PERIPH islands between the socket's pins (most of the `isolated_copper` warnings). In stage 2, either cut In2 back from the socket rows or stitch each island with a via.
+2. **More stitching vias on PACK_PROT and SW_24V:** at their narrowest (PACK_PROT 4.8 mm, SW_24V 5.8 mm), they meet only the two-layer width. They need the B.Cu copy tied in with more vias, and pads narrow them further. The vias today: PACK_IN 1, PACK_FUSED 2, PACK_PROT 9, SW_24V 5 (7 in Layout1: its corridor is 5.5 mm shorter since the pump block moved down), PUMP_PWR 15, PUMP_LO 5.
+3. **IPC-2152 widths: TO VERIFY.** The widths in `design_calcs.py` (`layout1()`) use the IPC-2221 external formula as a stand-in. Check them against the IPC-2152 charts before routing the power paths.
+4. **Routing itself,** with REGEN_I / REF_SENSE kept length-matched (the matched rows are in place).
+5. **Hand-fit parts:** the ATO holders F101 and F1001 (or the Littelfuse 178.6165 swap, if the lead picks it) and F703.
+
+### Still open
+
+- **Module size (A4) is still ASSUMED.** The outline and holes follow the Owner's ceiling, but there is no enclosure yet: re-check them when there is one.
+- **Antenna clearance to the housing:** can't be checked without the enclosure.
+- **Wheel-port positions** are the builder's pick for short cable runs. They may need to move to suit the wheel harness.
+
+## Layout stage 1 (Layout1, 2026-12-23, kept for history)
 
 Stage 1 is placement, outline, holes, planes and pours. **There are no tracks yet**, so every net is still unrouted. Everything is generated by `Scripts/build_layout.py` from the netlist, with the plan in `Scripts/layout_placement.py`. Two runs give byte-identical files.
 
@@ -179,12 +265,257 @@ The two pairs mirror each other. Within a pair, the rows differ by 0.6 mm becaus
 
 ### What doesn't fit, or is open
 
-- **CRITICAL: D1002's pin map is wrong in the schematic.** The V10P10 in TO-277A has pads 1 and 2 as the anode and the tab (pad 3) as the cathode (Vishay V10P10 datasheet, p1, `Datasheets/Vishay-V10P10.pdf`). `design.py` maps K to pad 1 and A to pad 2, so PUMP_PWR and PUMP_LO are shorted through the joined anode pads, and the cathode floats. The fix is pads 1 and 2 to PUMP_LO and pad 3 to PUMP_PWR. It is noted on F.Fab. **It must be fixed before routing.**
+- **FIXED in Draft11 (see Layout1b): D1002's pin map was wrong in the schematic.** The V10P10 in TO-277A has pads 1 and 2 as the anode and the tab (pad 3) as the cathode (Vishay V10P10 datasheet, p1, `Datasheets/Vishay-V10P10.pdf`). `design.py` maps K to pad 1 and A to pad 2, so PUMP_PWR and PUMP_LO are shorted through the joined anode pads, and the cathode floats. The fix is pads 1 and 2 to PUMP_LO and pad 3 to PUMP_PWR. It is noted on F.Fab. **It must be fixed before routing.**
 - **ASSUMED** outline, holes and module size: they need the housing (and A4).
 - **IPC-2152:** the widths use IPC-2221 as a stand-in, to verify.
 - **Pours:** PACK_PROT and SW_24V meet only the two-layer width at their narrowest; they need more stitching vias in stage 2.
 - **In2 islands:** the 3V3 and 3V3_PERIPH islands show as isolated until stage 2 adds vias.
 - **Antenna clearance to the housing:** the keep-out is on the board only. Metal near the antenna in the housing can't be checked without the enclosure.
+
+## Draft11 vs Draft10
+
+From the lead's messages since commit 408366a: the D1002 fix and a pin-map audit (Task A); AT_LIMIT_N on drive-port pin 22 (Task B); four wheel-speed inputs (Task C, the Owner via Wags, with Firmware's pin rules and the lead's 1 kHz rate); and the BOM fixes from `ElectricalTeam/Tools/JlcpcbRules/Costing-MinQty-2026-12-23.md`.
+
+### What a reader needs first
+
+- **D1002 is fixed.** Pads 1 and 2 (anode) are on PUMP_LO, pad 3 (tab, cathode) on PUMP_PWR (Vishay-V10P10.pdf p1). Draft10 shorted PUMP_PWR to PUMP_LO through the joined anode pads.
+- **Every pad is now checked against a datasheet pin table** (38 rows, 150 parts, 549 pads; table below). Two more package errors were found and fixed: S2M and ES2D were on SMA footprints but are SMB parts.
+- **Wheel sensors 1–4 are on GPIO27, GPIO26, GPIO34 and GPIO14** (mode A, ESP32 PCNT). In mode B they go to the H7 on J1501 pins 29, 30, 32 and 33.
+- **To free those pins, three slow signals moved to U504,** which is now a TCA9535 at 0x22: TRK_PWR_EN (P10), MODEM_PWRKEY (P11) and CHARGER_PRESENT (P12). **Side effect: the charger plug-in no longer wakes the ESP32 from deep sleep.**
+- **AT_LIMIT_N (pin 22) is read on U504 P06 (front) and P07 (rear),** and goes to the module on J1501 pins 34/35.
+- **Recommended sensor: Allegro ATS667LSGTN-T** Hall gear-tooth IC, about 12 kHz. The cheap inductive LJ12A3 is rated about 400 Hz, so it **does not reach 1 kHz**.
+- **BOM:** 29 fewer part lines (192 → 163, counted by LCSC code), the new wheel-sensor LDO included; 23 lines went purely by merging. Lines without an LCSC code went from 146 to 31 (13 of them SMT).
+
+### Task A: D1002 and the pin-map audit
+
+`Scripts/pin_audit.py` holds the audit: for each part family, the datasheet's pin → pad map, the package, the page it came from, and the result. `check_netlist.py` now enforces two new rules:
+
+1. **Every footprint pad has a net or is on the NC list with a reason.** The NC list is `pin_audit.NC`, keyed by (symbol, pad) or by (role, pad) for one part. An entry that matches no open pad fails as stale.
+2. **The netlist matches the audit map.** For every audited part this checks the footprint, the symbol pin on each pad and its electrical type, and where given, the net.
+
+**Negative tests:** `Scripts/test_pin_rules.py <good .net> <scratch dir>` breaks a good netlist one fault at a time. Each broken copy must fail with the right message, and the good one must pass. **Result: 14 of 14 as expected.**
+
+| # | Fault | Message it must give |
+|---|---|---|
+| 1 | D1002 back to Draft10's map | `PAD: D1002 pad 3 (TO-277A) has no net`, `AUDIT: D1002 pad 1 is symbol pin 'K', datasheet says A` |
+| 2 | a pad with no net (U202 GND) | `PAD: U202 pad 1 … has no net` |
+| 3 | an open pin not on the NC list (U303 TXD) | `… has no net and isn't in the NC list` |
+| 4 | a stale NC entry (U202 ST put on a net) | `matches no unconnected pad (stale)` |
+| 5 | a G-S-D symbol on Q101's G-D-S DPAK | `AUDIT: Q101 pad 2 is symbol pin 'S', datasheet says D` |
+| 6 | a gate output typed as an input (U304) | `AUDIT: U304 pad 4 is a input pin` |
+| 7 | K1's hold on the NC contact | `AUDIT: K1 pad 8 is on unconnected-(K1-Pad8) …` |
+| 8 | D1002 on a 2-pad footprint | `AUDIT: D1002 footprint D_SMC`, `PAD: D1002 pin 3 has no pad` |
+| 9 | D709 (ES2D, was S2M) back on SMA | `AUDIT: D709 footprint D_SMA, the SMB package needs D_SMB` |
+| 10 | wheel sensor 1 moved to GPIO15 (a strap pin) | `WS1 is not on GPIO27`, `a wheel sensor on a strapping pin (module pin 23)` |
+| 11 | AT_LIMIT_N pulled up to always-on 3V3 | `PF_AT_LIM_N must pull up to 3V3_PERIPH only` |
+| 12 | MDDS buffer interlock FET gate tied high | `MDDS_OE_N is not pulled low through Q_MDDS_OE1 …` |
+| 13 | wheel sensor 2 pulled up to 3V3_PERIPH | `WS2: R2016 ties the sensor line to a logic rail` |
+
+**The audit table** (generated from `pin_audit.AUDIT`; refs as in Draft11):
+
+| Part (refs) | Package | Symbol pin → pad map | Datasheet (page) | Result |
+|---|---|---|---|---|
+| V10P10 (D1002) | TO-277A | 1 A, 2 A, 3 K | Vishay-V10P10.pdf p1 (pinout: anode 1, anode 2, cathode = tab) | FIXED (Draft11): was 1 = K, 2 = A on a 2-pin symbol, so PUMP_PWR and PUMP_LO met on the anode pads and the tab (pad 3) had no net. Now project symbol V10P10: 1, 2 = A (PUMP_LO), 3 = K (PUMP_PWR). |
+| BZT52C12 / BZT52C15 / BZT52C5V1 / BZT52C5V6 / BZT52C8V2 (D101, D402, D701, … (18)) | SOD-123 | 1 K, 2 A | Diodes-ds18004-BZT52C.pdf p1 ("Polarity: Cathode Band"); KiCad D_SOD-123 pad 1 = cathode | OK |
+| BAS416 (D702, D716, D718, … (13)) | SOD-323 | 1 K, 2 A | Nexperia BAS416 sheet refused (HTTP 403, not worked around); SOD-323 band = cathode, KiCad pad 1 = K | OK by package convention; maker sheet not read |
+| BAT54S (D401, D403, D703, … (6)) | SOT-23 | 1 A, 2 K, 3 COM | Diodes-BAT54-A-C-S.pdf p1 (BAT54S top view: pin 1 anode, pin 2 cathode, pin 3 common) | OK |
+| Schottky 1A 60V (D715) | SMA | 1 K, 2 A | onsemi-SS16.pdf p1, p4 (SMA; "pin 1. cathode (polarity band)") | OK |
+| SMAZ12 / SMAZ24 (D902, D904, D906, … (5)) | SMA | 1 K, 2 A | Diodes-SMAZ5V1-SMAZ39.pdf p1 ("Polarity: Cathode Notch or Cathode Band") | OK |
+| ES2D (D704, D706, D709, … (9)) | SMB | 1 K, 2 A | onsemi-ES2D.pdf p1 (SMB, case 403AF, "color band denotes cathode") | FIXED (Draft11): pin map was right, but the footprint was SMA; now D_SMB. Draft11 line merge: the S2M pair (D709, D717; also SMB, onsemi-S2M.pdf p1) and the ES1D group (SMA) are now ES2D |
+| SMBJ24A / SMBJ33A (D103, D705, D707, D1003) | SMB | 1 K, 2 A | Vishay-SMBJ.pdf p1 ("for unidirectional types the band denotes cathode") | OK |
+| SMCJ33A (D102) | SMC | 1 K, 2 A | Vishay-SMCJ.pdf p1 ("for unidirectional types the band denotes cathode") | OK |
+| ARMED / TRIPPED (D713, D714) | LED 0603 | 1 K, 2 A | no part chosen; KiCad LED_0603_1608Metric pad 1 = cathode | OK by KiCad convention; check the LED's cathode mark when it is picked |
+| USBLC6-2SC6 (U301) | SOT-23-6 | 1 I/O1, 2 GND, 3 I/O2, 4 I/O2, 5 VBUS, 6 I/O1 | ST-USBLC6-2.pdf p1 (functional diagram, top view) | OK |
+| BSS138 (Q704) | SOT-23 | 1 G, 2 S, 3 D | onsemi-BSS138.pdf p1 (marking diagram: 1 gate, 2 source, 3 drain) | OK |
+| DMN10H220L (Q706, Q707) | SOT-23 | 1 G, 2 S, 3 D | Diodes-DMN10H220L.pdf p1 (pin-out, top view) | OK |
+| N-FET 60V >=0.5A, Rds(on) spec'd at Vgs 2.5V / N-FET 60V SOT (Q303, Q402, Q701, … (34)) | SOT-23 | 1 G, 2 S, 3 D | part TBD; the industry SOT-23 FET pinout, as onsemi-2N7002L.pdf p1 and Diodes-DMN10H220L.pdf p1 | OK; the part picked must be G-S-D |
+| MMBT3904 (Q301, Q302) | SOT-23 | 1 B, 2 E, 3 C | onsemi-MMBT3904.pdf p1 (1 base, 2 emitter, 3 collector) | OK |
+| BSS84 (Q906) | SOT-23 | 1 G, 2 S, 3 D | onsemi-BSS84.pdf p1 (marking diagram: 1 gate, 2 source, 3 drain); Nexperia sheet refused (403) | OK |
+| P-FET -60V >=1.5A SOT-23 / P-FET 60V SOT-23 (Q401, Q702, Q722, … (5)) | SOT-23 | 1 G, 2 S, 3 D | Diodes-ZXMP6A13F.pdf p1 (pin-out, top view; the candidate for Q401/Q702/Q722, same pinout assumed for Q1501 TBD) | OK |
+| AO3401A (Q1902) | SOT-23 | 1 G, 2 S, 3 D | AOS-AO3401A.pdf p1 (top view) | OK |
+| P-FET 60V >=30A low Rds(on) / P-FET 60V >=3A / P-FET 60V >=5 (Q101, Q708, Q710, Q1101) | DPAK (TO-252) | 1 G, 2 D, 3 S | Vishay-SQD50P06-15L.pdf p1 (TO-252 top view G-D-S, drain connected to tab); KiCad TO-252-2 pad 2 = tab | OK; Q708 and Q1101 (TBD) must also be G-D-S with the drain on the tab |
+| HYG025N06LS1C2 (Q719, Q1001) | PDFN5x6 (TDSON-8-1) | 1 S, 2 S, 3 S, 4 G, 5 D | HUAYI-HYG025N06LS1C2-viaLCSC.pdf p1 (PDFN8L 5x6: S S S G, pin 1 marked; drain pins 5-8 and pad); KiCad TDSON-8-1 joins 5-8 and the pad as pad 5 | OK (land pattern vs TDSON-8-1 still TO VERIFY) |
+| BUK9M120-100EX (Q901, Q902, Q903, Q904) | LFPAK33 | 1 S, 2 S, 3 S, 4 G, 5 D | Nexperia-BUK9M120-100EX-viaLCSC.pdf p2 (pinning: 1-3 S, 4 G, mb D); KiCad LFPAK33 pad 5 = mb | OK |
+| LMR36520ADDAR (U201, U1101) | HSOIC-8 (DDA) | 1 PGND, 2 VIN, 3 EN, 4 PG, 5 FB, 6 VCC, 7 BOOT, 8 SW, 9 EP | TI-LMR36520.pdf p4 (Table 5-1) | OK |
+| AP2112K-3.3 (U302, U1102) | SOT-23-5 | 1 VIN, 2 GND, 3 EN, 4 NC, 5 VOUT | Diodes-AP2112.pdf p2 (pin descriptions, SOT25) | OK |
+| LM2936MP-3.3 (U1201) | SOT-223 | 1 IN, 2 GND, 3 OUT | TI-LM2936.pdf p3 (DCY: 1 IN, 2 and 4 (tab) GND, 3 OUT); KiCad SOT-223-3_TabPin2 tab = pad 2 | OK |
+| TPS7A4001DGNR (U2001, U2003, U2005, U2007) | HVSSOP-8 (DGN0008B) | 1 OUT, 2 FB, 3 NC, 4 GND, 5 EN, 6 NC, 7 NC, 8 IN, 9 GND | TI-TPS7A4001.pdf p3 (DGN: 1 OUT, 2 FB, 3/6/7 NC, 4 GND, 5 EN, 8 IN, PowerPAD to GND) and p21-p23 (package DGN0008B); KiCad's TPS7A4101DGN symbol has the same pins and the DGN0008B footprint | OK (new in Draft11: the wheel-sensor LDOs) |
+| TPS2116DRL (U202) | SOT-583-8 | 1 GND, 2 VOUT, 3 VIN1, 4 PR1, 5 MODE, 6 VIN2, 7 VOUT, 8 ST | TI-TPS2116.pdf p3 (pin functions) | OK |
+| TPS22917DBVR (U203) | SOT-23-6 | 1 VIN, 2 GND, 3 ON, 4 CT, 5 QOD, 6 VOUT | TI-TPS22917.pdf p4 (DBV pin functions) | OK |
+| LM74700-Q1 (U708) | SOT-23-6 | 1 VCAP, 2 GND, 3 EN, 4 CATHODE, 5 GATE, 6 ANODE | TI-LM74700-Q1.pdf p3 (DBV) | OK |
+| UCC27511ADBVR (U1001) | SOT-23-6 | 1 VDD, 2 OUTH, 3 OUTL, 4 GND, 5 IN-, 6 IN+ | TI-UCC27511A.pdf p3 (DBV) | OK |
+| TPS3808G30DBVR (U1719) | SOT-23-6 | 1 RESET, 2 GND, 3 MR, 4 CT, 5 SENSE, 6 VDD | TI-TPS3808.pdf p4 (DBV, Table 5-1) | OK |
+| G5V-2 DC24 (K1) | G5V-2 (DIP-16 grid, 8 pins) | 1 =K1_COIL_HI, 16 =K1_COIL_LO, 4 =STOP_RET, 8 =K1_HOLD, 6 =NC, 13 =STOP_RET, 9 =CHAIN_K, 11 =NC | Omron-G5V-2.pdf p4 (bottom view: coil 1, 16; pole A COM 4, NC 6, NO 8; pole B COM 13, NC 11, NO 9) | OK: the hold (K1_HOLD) and CHAIN_K are on the NO contacts, both COMs on STOP_RET |
+| SN74LVC1G125DCKR (U304, U305, U1103, … (6)) | SC-70-5 (DCK) | 1 OE, 2 A, 3 GND, 4 Y, 5 VCC | TI-SN74LVC1G125.pdf p3 (DCK = DBV: 1 OE, 2 A, 3 GND, 4 Y, 5 VCC) | OK |
+| J_PACK (J101) | XT60PW-M | 1 =PACK_IN, 2 =GND | Amass-XT60PW-M-viaLCSC.pdf p2 (PCB layout: two contacts 7.20 mm apart; polarity not marked) | OPEN: the drawing doesn't say which contact is +. Pad 1 is + on this board; check the housing's moulded +/- against pad 1 before the first fit |
+| Micro-Fit 3.0 2x12 (J1802, J1803) | Micro-Fit 3.0 2x12 (43045-2400) | pads 1–24, see pin_audit.py | KiCad footprint: pads 1-12 in one row, 13-24 in the other, as the Conn_02x12_Top_Bottom symbol; Molex sales drawing not reached (molex.com didn't answer) | OPEN (open item 40): numbering matches symbol to footprint; which row faces the board edge is to agree with the power board, and the Molex drawing is still to read |
+| J_CONTACTOR / J_CONTACTOR2 / J_WS1 / J_WS2 / J_WS3 / J_WS4 (J702, J703, J2001, … (6)) | Micro-Fit 3.0 1x4 (43650-0400) | 1 PIN1, 2 PIN2, 3 PIN3, 4 PIN4 | KiCad footprint: pads 1-4 in one row as the symbol; Molex drawing not reached. Wheel ports: 1 PWR, 2 SIG, 3 spare, 4 GND = the ATS667's own order (Allegro-ATS667.pdf p2: 1 VCC, 2 VOUT, 3 TEST, 4 GND) | OK (J702 and, new in Draft11, the four wheel-sensor ports J2001-J2004) |
+| J_PUMP (J1001) | Mini-Fit Jr 2x1 (5569-02A2) | 1 =PUMP_PWR, 2 =PUMP_LO | KiCad footprint: pad 1 and pad 2 one per row; Molex drawing not reached | OK for the board; the pump cable must put + on pin 1 |
+| USB-C 16P (J301) | USB-C 16P (HRO TYPE-C-31-M-12) | pads 1–17, see pin_audit.py | HRO-TYPE-C-31-M-12-viaLCSC.pdf p1 (contact names A1-B12); KiCad pads use the same names | OK |
+| ESP-Prog 2x3 (J1902) | 2x3 2.54 mm (ESP-Prog) | 1 =ESP_EN, 2 =NC, 3 =U0RXD, 4 =GND, 5 =U0TXD, 6 =ESP_IO0 | Espressif ESP-Prog guide (web page, from Draft7: 1 EN, 2 VDD, 3 TXD, 4 GND, 5 RXD, 6 IO0); KiCad 2x03 odd/even numbering = the guide's | OK (ESP-Prog pinout still TO VERIFY, DNP) |
+
+**Still open in the audit:**
+- **XT60 (J101) polarity** comes from the footprint's own pad labels; the Amass drawing wasn't reached.
+- **Micro-Fit 2x12 (J901–J904) numbering** follows KiCad's footprint; the Molex drawing was refused (HTTP 403, not worked around).
+- **Rows marked "by package convention"** (BAS416, BZT52 and others) weren't checked against a maker sheet: the sheet was refused or not downloaded.
+
+### Task B: AT_LIMIT_N on drive-port pin 22
+
+The spec row is now **"22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only)"**.
+
+- **Read path, each port:** 10k pull-up to 3V3_PERIPH (R_PF_ATL_PU / R_PR_ATL_PU), then 10k series and 1 nF to PF_ATL / PR_ATL. A 100k pull-down there (R514, R515) holds a defined low with PERIPH off.
+  - **Inputs:** U504 **P06 (front) and P07 (rear)**, never 0x48. Also U_MODBUF4, which drives J1501 pins 34/35 through 330R for mode B.
+  - **Back-feed:** the same rules as the other port pins: one pull-up, to 3V3_PERIPH only, and no pull-up on the MDDS buffer side.
+- **Level and timing:** high at U504 = 3.3 × 100k / 120k = 2.75 V, against VIH 0.7 × 3.6 = 2.52 V. The RC is 10 µs, against a flag stretched to ≥ 30 ms (`design_calcs.py`, `draft11()`).
+- **MDDS_TX can't fight a power board.** The buffers' OE_N is pulled up to 3V3_MOTOR, so they are off at power-up. It is pulled low only by two FETs in series:
+  - Q_MDDS_OE1, gate MDDS_EN = U1709 (74LVC1G11): jumper in MDDS30 AND ONB_N AND front board absent (PF_BOARD_PRESENT_N high);
+  - Q_MDDS_OE2, gate PR_BOARD_PRESENT_N: rear board absent.
+  - So a power board on either port turns both buffers off, whatever the jumper says.
+- **Series resistors:** the MDDS series resistors (R1209, R1210) are now 330R. If a buffer ever drives against the open-drain low, it is limited to 3.6 V / 330R = 11 mA.
+- **Firmware rule:** **while AT_LIMIT_N is low, firmware takes both of that board's wheels at the cap.**
+- **Flag: MDDS30 mode with PERIPH off.** Draft10's 10k pull-ups from the MDDS buffers to 3V3_MOTOR are gone, because they would back-feed 3V3_PERIPH through pin 22. So with PERIPH off, the MDDS30's RX now sits low instead of idling high. **TO VERIFY** what the MDDS30 does with RX held low; otherwise firmware keeps PERIPH on whenever the bus is up in MDDS30 mode.
+- **D1705 is gone** (its job is done by the FET pair). U1702 (U_JMP) is now a 74LVC1G14 (ONB_N → ONB), and U_JMP2 makes MDD from MDD_N.
+
+### Task C: the four wheel-speed inputs (sheet 20)
+
+**Pins (Firmware's rules: direct GPIOs, no strap pins 0/2/5/12/15, no flash pins 6–11):**
+
+| Sensor | Mode A: ESP32 | Module pin | Mode B: J1501 pin | Suggested H7 timer pin (TO VERIFY) |
+|---|---|---|---|---|
+| WS1 | GPIO27 (was TRK_PWR_EN) | 12 | 29 | PA0, TIM2_CH1/ETR |
+| WS2 | GPIO26 (was MODEM_PWRKEY) | 11 | 30 | PA6, TIM3_CH1 |
+| WS3 | GPIO34 (was CHARGER_PRESENT; input-only, fine for this) | 6 | 32 | PD12, TIM4_CH1 |
+| WS4 | GPIO14 through LNK_E14_A (my pick) | 13 | 33 | PH10, TIM5_CH1 |
+
+- **Why GPIO14 is my pick:**
+  - In mode A it was the ONB_N sense, which is redundant: U1601 P04 reads the same jumper.
+  - In mode B it stays SPI CS (LNK_E14_B), and the H7 counts all four sensors.
+- **H7 timer pins:** these depend on the module's own pinout (A4). The suggestions are from memory of the STM32H743 alternate-function table, not read this session. **TO VERIFY.**
+- **Moved to U504 (TCA9535PWR, 0x22; A0 = GND, A1 = 3V3, A2 = GND; INT not used):**
+  - P10 TRK_PWR_EN (out; R408 4.7k pull-down holds the tracker off at reset);
+  - P11 MODEM_PWRKEY (out; R407 10k);
+  - P12 CHARGER_PRESENT (in).
+  - P00–P07 keep their Draft10 jobs, except P06/P07, which are now AT_LIMIT_N; P13–P17 are spare, with 100k pull-downs.
+  - **Address:** 0x22, so nothing at 0x48. The bus now holds 0x20, 0x21, 0x22, 0x3C, 0x4A, 0x4B, 0x4C.
+- **CHARGER_PRESENT wake: Firmware to decide.** It no longer wakes the ESP32 from deep sleep (the spec had ext1 "any high" on GPIO34 + GPIO39).
+  - Option 1: a timer wake to poll it.
+  - Option 2: a diode-OR from CHARGER_PRESENT onto START_SENSE (GPIO39), one part. **Not done.**
+
+**Each channel:**
+- **Connector:** Micro-Fit 3.0 1x4 (43650-0400, locking, LCSC C277684, the same part as J702): 1 PWR, 2 SIG, 3 spare (a second sensor later), 4 GND. Pins 1, 2, 4 follow the ATS667's own order (Allegro-ATS667.pdf p2: VCC, VOUT, TEST, GND).
+- **Supply:** its own TPS7A4001 LDO (LCSC C55006).
+  - Its current limit (51–200 mA) and thermal shutdown mean a shorted cable drops only that channel (TI-TPS7A4001.pdf p5).
+  - **JP_WSn_5V fitted: 5.11–5.21 V** (the default, for the ATS667). **Open: 10.91–11.14 V** (for 12 V-class inductive sensors). VREF tolerance is from p5; the divider is 100k + 68k over 20k 1 %.
+- **Switching:** SENS_VIN goes through a 1 A PTC from PACK_PROT, then P-FET Q_SENS, driven by PERIPH_EN. **Zero parked current**, and the sensors are off whenever PERIPH is.
+- **Conditioning:**
+  - 10k pull-up to the channel's own supply (never a logic rail); 10k series, 22k to GND and 1 nF;
+  - a BZT52C5V1 clamp, then a 74LVC1G14 Schmitt on 3V3_PERIPH, then 1k to the GPIO, with 100k to GND at the pin;
+  - with the sensor off, the input reads low and nothing back-feeds: the Schmitt runs from 3V3_PERIPH, which is off when the sensor supply is.
+- **Numbers** (`design_calcs.py`, `draft11()`; thresholds from TI-SN74LVC1G14.pdf p5):
+
+| Item | Value |
+|---|---|
+| Design rate | 4.5 m/s, 15 cm wheel, 100 teeth = **955 Hz; designed for 1 kHz** (today's 13 in wheel with 40 teeth: 174 Hz) |
+| High at the Schmitt (5 V setting, sensor off) | 2.68–2.73 V vs VT+ max 2.22 V at 3.6 V: **margin ≥ 0.46 V** |
+| Low (ATS667 on, Vsat ≤ 0.25 V, p3) | 0.17 V vs VT− min 0.84 V: **margin 0.67 V** |
+| RC corner (1 nF) | 15 kHz sensor off / 23 kHz on: 15× the design rate, 3× the 5 kHz minimum. Edge delay ≤ 13 µs |
+| 24 V on SIG (miswire) | 1.9 mA into the clamp, 36 mW per resistor: survives indefinitely |
+| ESD | 10k series + 1 nF + 5.1 V zener is the clamp. **There is no separate connector TVS**; the zener takes the residue after the 10k. Bench-verify with a gun if the cables run near the motors |
+| LDO dissipation | ≤ 288 mW (29.2 V in, 5.16 V out, 12 mA): +19 °C |
+| Worst case on SENS_VIN | 4 × 200 mA = 0.8 A if all four cables short; F_SENS is 1 A |
+
+**The sensor (all figures sourced; prices are LCSC listings read 2026-12-23):**
+
+| Sensor | Rate | Supply | Price | Verdict |
+|---|---|---|---|---|
+| **Allegro ATS667LSGTN-T** (Hall gear-tooth IC, back-biased, open-collector) | ~12 kHz; true zero speed; air gap 0.5–2.5 mm | 4.0–24 V, ≤ 12 mA | C163269: $6.26 (1), $4.37 (100); 1,345 in stock | **Recommended.** Reaches 1 kHz with a wide margin. Bare 4-pin SIP: it needs a potted holder (Owner's mechanical job). Allegro-ATS667.pdf p2–p4, p11 |
+| Allegro ATS617 | ~12 kHz, but not true zero speed (≥ 10 rpm) | same class | C163270: $5.33 / $3.59 | Cheaper option if zero speed doesn't matter. Allegro-ATS617.pdf |
+| LJ12A3-4-Z/BX (inductive NPN, M12 housing) | **~400 Hz** | 6–36 V, < 15 mA, residual < 2 V | about $3.95 (PiShop) | **Does not reach 1 kHz.** Fine for today's 174 Hz. Use the 11 V setting and fit 22k for R_WSn_S (at its 2 V table residual the node would sit at 1.38 V, above VT− min; bench-verify). Source is a reseller's copy of the HEYI table, not a maker sheet |
+| Autonics PR12-2DN | 1.5 kHz | 12–24 V | about $20–37 (unconfirmed) | Housed option that reaches 1 kHz. Autonics-PR-DC3Wire-viaFarnell.pdf |
+
+- **Tone ring:** all of these need a **ferrous** tone ring.
+- **No free higher rating:** the ATS667 is already the higher-rated part. Nothing faster costs the same.
+- **VR footprint verdict: not worth it.**
+  - A variable-reluctance (VR) sensor needs an interface IC per channel: MAX9924 at about $3.64 each; LM1815 is obsolete.
+  - Its output also falls away at low speed, and it gives nothing at zero speed.
+  - The Hall IC is cheaper per channel and better at low speed.
+  - **Housed Hall sensors cost much more:** ZF GS100102 about $61; Honeywell 1GT101DC is obsolete.
+
+**Mode B:** U_MODBUF3 (SN74LVC125A on MOD_3V3, Ioff) buffers WS1–WS4 to the module through 330R each, the same rule as every other module input. U_MODBUF4 does the same for AT_LIMIT_N; its spare channels have OE high and inputs tied low.
+
+### BOM fixes
+
+- **In-stock alternates:** C2651913 (not C181970) and C7833 (not C23654). C6085 (not C12401) is set too, but no part uses it any more: the one 2G14 became two 1G14s (U1707, U1722) for the MDDS interlock.
+- **LMR36520:** C2879422 (TI LMR36520ADDAR; 318 in stock) replaces C1858395.
+- **ATO holders (F101, F1001): HAND-FIT.** No in-stock holder fits the 2-pin Pudenz footprint at 15 A.
+  - **Option:** Littelfuse 178.6165.0002, C207061 (30 A, KiCad `FuseHolder_Blade_ATO_Littelfuse_FLR_178.6165`, 8 pins).
+  - **Why it isn't fitted:** KiCad's description says it is for PCBs up to 1.5 mm, and this board is 1.6 mm. The Littelfuse drawing was refused (HTTP 403, not worked around).
+  - **Lead to decide:** swap the footprint, or keep hand-fit.
+- **Line merges:** 65 parts changed, 23 lines gone. Each merge uses a part that is already on the board or is the same part bought under one name:
+
+  | From | To | Parts | Why it's free |
+  |---|---|---|---|
+  | 1M 1% | 1M | R201, R717, R736, R1101, R1614, R1615, R1616, R1617, R1702, R1705, R1707, R1710 | same part: the 1M line (C22935) is already 1 % |
+  | 2.2uF | 2.2uF X7R 10V | C701 | the 2.2 uF X7R 10 V 0805 line |
+  | 1uF X7R | 1uF X7R 25V | C702 | the 25 V X7R 0805 line |
+  | 1N4148W | BAS416 (low-leakage Si, SOD-323) | D702, D1004 | BAS416 SOD-323 (75 V, 200 mA, lower leakage) |
+  | ES1D | ES2D (2A 200V fast Si) | D704, D706, D901, D903, D905, D907 | ES2D SMB: same family, 2 A; bigger pad |
+  | S2M | ES2D (2A 200V fast Si) | D709, D717 | ES2D SMB: 200 V is ample on a 24-29 V rail; faster |
+  | 2N7002 | N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD) | Q711, Q714, Q716, Q717 | the logic-level N-FET line (gates at 7-12 V) |
+  | 74LVC1G17W5-7 | SN74LVC2G17DBVR | U704, U902, U905 | one half of a 74LVC2G17 (2A tied low, 2Y open) |
+  | 220nF 25V X7R | 220nF 100V X7R | C716 | the 220 nF 100 V 1206 line (C716; moved 1 mm in Layout1b) |
+  | 10k 1% | 10k 0.25W | R751 | same part: the 10k line (C25804) is 1 % (0603); in 1206 the 10k 0.25W line |
+  | 1.00M 0.1% | 1M 0.1% | R764 | same part, one spelling (C326730) |
+  | SN74LVC1G32DBVR | SN74LVC1G0832DBVR | U721, U901, U1717 | 74LVC1G0832 with B tied high: Y = A OR C |
+  | SN74LVC1G08DBVR | SN74LVC1G11DBVR | U722, U904, U1706, U1708, U1720, U1721, U1803, U1806 | 74LVC1G11 with the third input tied to VCC |
+  | 1uF 16V X7R | 1uF X7R 25V | C910 | the 25 V X7R 0805 line (higher rating, same size) |
+  | 4.7uF 25V | 4.7uF 100V | C1001 | the 4.7 uF 100 V 1210 line |
+  | 100k 1% | 100k | R1606, R1607, R1608, R1609, R1610, R1611, R1612, R1613 | same part: the 100k line (C25803) is already 1 % |
+  | 15nF C0G | 15nF C0G 1% | C1606, C1607, C1608, C1609 | the 1 % C0G line (C2169427); tighter |
+  | 10M 1% | 10M | R1626 | same part as the 10M line (C7250) |
+  | 10k 1% | 10k | R1630, R1632, R1634, R1636 | same part: the 10k line (C25804) is 1 % (0603); in 1206 the 10k 0.25W line |
+  | 100nF X7R | 100nF | C1716 | same part (C14663, 50 V X7R) |
+  | 74LVC2G14GW,125 | SN74LVC1G14DBVR ×2 | U1707 (ONB_N → ONB), U1722 (new, MDD_N → MDD) | the 1G14 line already exists for the wheel Schmitts; one more part, one less line |
+  | SN74LVC1G00DBVR | SN74LVC1G11DBVR | U1709 (now MDD AND ONB_N AND PF_BOARD_PRESENT_N) | Task B's interlock needed a 3-input AND anyway |
+  | BAT54 (Schottky) | removed | D1705 | Task B: the FET pair replaces the diode |
+
+  - **Not merged:** the odd 0.1 % values (1.96M, 1.18M, 1.65M, 54.2k and others). They set the safety timers.
+  - **No 0.1 % 0603 is stocked** for 1.96M, 1.18M, 1.65M or 54.2k (54.2k exists at 0.1 % only in 0402). 1 % parts exist (C5126101, C423001, C2999469). **The lead should decide:** accept 1 %, which needs the timing re-run, or go to 0402.
+- **LCSC codes:** 146 lines had no code, and now 31 do (13 of them SMT). Basic parts were used where one exists, and a merged part takes the code its new line already has. Still without a code:
+  - the TBD N-FETs (the 32 logic FETs, Q713, the DPAKs, Q1501, BUK9M120): they need the Owner's part pick;
+  - 1 µF C0G 1206: none stocked;
+  - the four 0.1 % values above, 150k and 15k (0603, not looked up), BZT52C5V6, the 5 A mini blade holder, the 0.1 A PTC (TO SIZE), the 5 W resistors and the thermal cutoff;
+  - the headers, test points and M3 holes.
+- **Low stock to watch:**
+  - 74LVC1G0832: 675 in stock;
+  - 15 nF C0G 1 %: 165 in stock;
+  - LM2936MP-3.3: 31 in stock (TECH PUBLIC alternative C42394083);
+  - ZXMP6A13F: the code is TECH PUBLIC C3021114 (the Diodes part, C154761, has 6 in stock). Its rating against the 0.8 A worst case isn't checked yet.
+- **TO VERIFY:** the 4.7 µF 100 V 1210 DC-bias derating at 11 V.
+
+## ERC (Draft11)
+
+**1 error, 0 warnings:** the same intended U302 VOUT ↔ U303 V3 tie as every draft. **New PWR_FLAG:** SENS_VIN (sheet 20), the wheel-sensor supply after Q_SENS.
+
+**Netlist check:** 841 parts (38 DNP), 467 nets, 18 sheets, 0 pin mismatches. 519 structural checks (Draft10: 415), 0 problems. 2,461 footprint pads (66 on the NC list), 38 audit rows covering 150 parts and 549 pads.
+
+**New checks:**
+- the two pad rules and the audit (above);
+- **AT_LIMIT_N:** pull-up to 3V3_PERIPH only; the 330R from each MDDS buffer; no pull-up on the buffer side; series R to U504 P06/P07 with a pull-down;
+- **the MDDS OE interlock:** gate inputs; two FETs in series; nothing else on MDDS_OE_N; a pull-down on MDDS_EN;
+- **the moved signals:** on U504 P10–P12, with pull-downs on its outputs;
+- **wheel inputs, each channel:** on GPIO27/26/34/14; none on a strapping pin; Schmitt on 3V3_PERIPH; series R and pull-down at the GPIO; pull-up only to its own supply; RC, divider and clamp; LDO IN/EN on SENS_VIN; the connector pinout;
+- **SENS_VIN:** switched from PERIPH_EN;
+- **J1501:** pins 29–35;
+- **the gate checks:** now read gates built from the merged parts (an AND2 as a 1G11 with one input high, an OR2 as a 1G0832 with B high, a buffer as half a 2G17).
+
+**Diagram check:** 64 wires (135 part-on-net links) and 154 designators against the Draft11 netlist: 0 problems.
+
+**Designators:** every Draft10 designator keeps its part or its job, except these:
+- **Changed:** U504 is now a TCA9535; R514/R515 are AT_LIMIT_N pull-downs; R1209/R1210 are 330R; U1702 is a 1G14; U1709 is a 1G11; D1002 has its new pin map; and the merged parts listed above.
+- **Gaps:** D1705 and the Draft10 MDDS pull-ups.
+- **New:** sheet 20 (J2001–J2004 and their parts), U_MODBUF3/U_MODBUF4 and their resistors, Q_MDDS_OE1/2, R_MDDS_EN_PD, U_JMP2, the AT_LIMIT_N resistors and caps, and five U504 spare pull-downs.
+- **Deterministic:** a re-run gives byte-identical files.
 
 ## ERC (Draft10)
 
@@ -426,7 +757,7 @@ From the checker's Draft7 review (`ElectricalTeam/Jobs/2026-12-RobotBoard/Review
 |---|---|---|
 | 0x20 | U501 TCA9534 | safety |
 | 0x21 | U1601 TCA9535 | safety |
-| 0x22 | U504 TCA9534 | ESP32 segment |
+| 0x22 | U504 TCA9535 (Draft11; was a TCA9534) | ESP32 segment |
 | 0x3C | OLED | ESP32 segment, behind U502 |
 | **0x48** | **reserved: the DAC7574's broadcast address** (write only; it answers whatever A1/A0 say: SRC TI SLAS375, "Broadcast Address Byte") | — |
 | 0x4A | U1602 ADS7828 (ISENSE ×4, TEMP ×2, charger pin 3) | safety |
@@ -636,7 +967,7 @@ Each one is printed on the sheet it affects as "ASSUMED A<n>: …".
    - The CS pull-up (R1549 10k) sits on the H7 side.
    - **GPIO14 is shared;** flagged to Firmware.
 
-4. **Third expander U504:** TCA9534 at 0x22, on the ESP32 segment and always-on 3V3. It has no reset pin and no internal pull-ups, so it holds its outputs through an ESP32 reset. Every output has a 100k pull-down.
+4. **Third expander U504:** TCA9534 at 0x22 (**a TCA9535 since Draft11**, for the three signals moved off the wheel-sensor GPIOs), on the ESP32 segment and always-on 3V3. It has no reset pin and no internal pull-ups, so it holds its outputs through an ESP32 reset. Every output has a 100k pull-down.
 
    | Pin | Use |
    |---|---|
@@ -849,8 +1180,8 @@ Each one is printed on the sheet it affects as "ASSUMED A<n>: …".
 
 | Part | Use | LCSC | Stock 2026-12-23 |
 |---|---|---|---|
-| TCA9535PWR | U1601 | C130204 | 13 428 ($1.29) |
-| TCA9534PWR | U501, U504 | C783615 | 10 278 |
+| TCA9535PWR | U1601, U504 (Draft11) | C130204 | 13 428 ($1.29) |
+| TCA9534PWR | U501 (and U504 until Draft10) | C783615 | 10 278 |
 | ADS7828E/2K5 | U1602, U1603 | C701649 | 2 395 ($5.10) |
 | DAC7574IDGSR | U1604 | C181233 | 2 443 (**$10.07**; DAC6574/DAC5574 are pin-compatible, cheaper, stock not checked) |
 | SN74LVC1G123DCUR | U602 (and U601, U701) | C352969 | 2 774 |
@@ -1413,6 +1744,14 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 
 ## Open items
 
+**New in Draft11** (details in "Draft11 vs Draft10"):
+- **CHARGER_PRESENT no longer wakes the ESP32** from deep sleep: Firmware to pick a timer wake or a diode-OR onto START_SENSE.
+- **MDDS30 mode with PERIPH off** holds the MDDS30's RX low: TO VERIFY its behaviour, or keep PERIPH on with the bus up.
+- **H7 timer pins** for J1501 29/30/32/33 depend on the module (A4); the suggested PA0/PA6/PD12/PH10 are TO VERIFY.
+- **Wheel sensor choice and mounting** (ATS667 needs a potted holder and a ferrous tone ring); LJ12A3 residual voltage: bench.
+- **ATO holders hand-fit** (or Littelfuse 178.6165 with the 1.6 mm board question); **four 0.1 % values not stocked**; ZXMP6A13F rating; 4.7 µF 100 V derating.
+- **Audit rows not maker-verified:** XT60 polarity, Micro-Fit 2x12 numbering, and the "by package convention" rows.
+
 | # | Item | Kind |
 |---|---|---|
 | 1 | ~~LMR36520ADDAR pinout~~ **Closed in Draft7:** confirmed against TI SNVSBF0C (1 PGND, 2 VIN, 3 EN, 4 PG, 5 FB, 6 VCC, 7 BOOT, 8 SW); VFB 1 V. U1101's EN is now tied to VIN (BUILDER CHANGE 3). | Closed |
@@ -1482,7 +1821,7 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 - **Stated plainly:** the top of the hot range is over the 60 µA target, and only because of the estimated hot leakage of Q708 + Q710. Measure (open item 20).
 
 **Draft7 changes to this audit** (`design_calcs.py`, "Idle" block; µA from the pack, typical / hot):
-- **New on always-on 3V3:** U1601 TCA9535 (0.9 typ, SRC), U504 TCA9534 (~1), U1602/U1603 ADS7828 in full power-down (0.4 typ each, 3 max, SRC), U602/U603/U1605 (~0.1 each), the CHG3 divider R1622/R1623 (0.3, Ohm's law), BAS416 clamps D1701 and D_BRKS1–4 (reverse, ~0). About **3.3 µA on 3V3 typical (≈ +0.6 µA from the pack)**.
+- **New on always-on 3V3:** U1601 TCA9535 (0.9 typ, SRC), U504 TCA9534 (~1; a TCA9535 since Draft11, 0.9 typ like U1601), U1602/U1603 ADS7828 in full power-down (0.4 typ each, 3 max, SRC), U602/U603/U1605 (~0.1 each), the CHG3 divider R1622/R1623 (0.3, Ohm's law), BAS416 clamps D1701 and D_BRKS1–4 (reverse, ~0). About **3.3 µA on 3V3 typical (≈ +0.6 µA from the pack)**.
 - **From the pack:** Q1501/Q1502 and Q1101/Q1102 off (~0.1 µA each pair typical, ~1 µA hot, est). **The tracker buck's shutdown current goes away:** the LMR36520 draws 5.3 µA typ (SRC, no max), not the 1 µA Draft6 assumed, so Draft6's real typical was ~48 µA; Q1101 now cuts it off.
 - **Zero parked:** everything on 3V3_PERIPH (sheets 17–19, the DAC, the flag and jumper pull-ups, the brake-sense bias), 3V3_MOTOR (the MDDS30 buffers) and MOD_3V3. R611 (STR_IN pull-up), R609, R504, U504's pull-downs and R1804/R1805 sit at their own rail (R1804/R1805 only if GPIO25/33 are low or hi-Z in sleep). The cable analog inputs are dividers with no clamp to 3V3, so a power board with a live bus pushes nothing into 3V3.
 - **Net:** typical **≈ 44 µA** (−0.2 µA against Draft6's table); hot **≈ 52–62 µA** (+2 µA); datasheet maximums still over 60 µA (the bulk caps alone). The top of the hot range is at the 60 µA target, as in Draft6: measure on the first board (open item 20).

@@ -76,10 +76,43 @@ def res(a, b):
     return two_terminal("Device:R", a, b)
 
 
+def gate(role):
+    """(input nets, output net) of a single gate, whatever part it is built from (Draft11 line merges: an AND2 may
+    be a 1G11 with its third input tied to VCC, an OR2 a 1G0832 with B tied to VCC, a buffer half a 2G17)."""
+    p = BYROLE[role]
+    lib = p["lib"].split(":")[1]
+    n = lambda k: got.get((p["ref"], k))
+    vcc = n("5") if lib != "74LVC2G08" else n("8")
+    if lib in ("74LVC1G08", "74LVC1G32", "74LVC1G00"):
+        return {n("1"), n("2")}, n("4")
+    if lib == "74LVC1G11":
+        ins = [n("1"), n("3"), n("6")]
+        if ins.count(vcc) == 1:
+            ins.remove(vcc)
+        return set(ins), n("4")
+    if lib == "74LVC1G0832":
+        if n("3") == vcc:                      # B high: Y = A OR C
+            return {n("1"), n("6")}, n("4")
+        return {n("1"), n("3"), n("6")}, n("4")
+    if lib in ("74LVC1G17", "74LVC1G14"):
+        return {n("2")}, n("4")
+    if lib in ("74LVC2G17", "74LVC2G14"):
+        return {n("1")}, n("6")
+    return set(), None
+
+
+def kind(role):
+    lib = BYROLE[role]["lib"].split(":")[1]
+    if lib == "74LVC1G0832" and got.get((BYROLE[role]["ref"], "3")) == got.get((BYROLE[role]["ref"], "5")):
+        return "OR"
+    return {"74LVC1G08": "AND", "74LVC1G11": "AND", "74LVC1G32": "OR", "74LVC2G17": "BUF", "74LVC1G17": "BUF"}.get(lib)
+
+
 # 1. drive-port pinout: an independent copy of the spec's table (DesignSpec-V1-Draft.md, Draft 7)
 SPEC_PORT = ["PWM_L", "GND", "PWM_R", "GND", "DIR_L", "DIR_R", "DRV_SLEEP_EN", "GND", "VREF_L", "VREF_R", "GND",
              "ISENSE_L", "ISENSE_R", "GND", "TEMP", "REGEN_I", "GND", "NFAULT_N", "SHORT_N", "REGEN_N", "GND",
-             "MDDS_TX", "BOARD_PRESENT_N", "REF_SENSE"]   # pin 24 REF_SENSE: lead + Firmware, 2026-12-23
+             "AT_LIM_N", "BOARD_PRESENT_N", "REF_SENSE"]  # pin 24 REF_SENSE: lead + Firmware, 2026-12-23;
+#                                                     pin 22 AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only), Draft11
 check([design.DRIVE_PORT[i + 1] for i in range(24)] == SPEC_PORT, "design.DRIVE_PORT differs from the spec's table")
 for X, port in (("F", "PF"), ("R", "PR")):
     j = BYROLE["J_PORT_" + X]
@@ -98,13 +131,13 @@ for X, port in (("F", "PF"), ("R", "PR")):
           "U_PWM_%s not gated by DRV_RUN" % X)
     check(pin_net("U_DIR_" + X, "2") == "BUS_GOOD_FAST" and pin_net("U_DIR_" + X, "6") == "BUS_GOOD_FAST",
           "U_DIR_%s not gated by BUS_GOOD_FAST" % X)
-    check(pin_net("U_DSE_" + X, "1") == "DSE_INT" and pin_net("U_DSE_" + X, "2") == "BUS_GOOD_FAST",
+    check(gate("U_DSE_" + X) == ({"DSE_INT", "BUS_GOOD_FAST"}, port + "_DSE_G") and kind("U_DSE_" + X) == "AND",
           "U_DSE_%s not DSE_INT AND BUS_GOOD_FAST" % X)
     for side in ("L", "R"):
         q = "Q_VREF_%s%s" % (X, side)
         check(pin_net(q, "1") == "BUS_LOW" and pin_net(q, "3") == "%s_VREF_%s" % (port, side)
               and pin_net(q, "2") == "GND", "%s does not clamp %s_VREF_%s on BUS_LOW" % (q, port, side))
-    for n in ("NFAULT_N", "SHORT_N", "REGEN_N", "BOARD_PRESENT_N"):
+    for n in ("NFAULT_N", "SHORT_N", "REGEN_N", "BOARD_PRESENT_N", "AT_LIM_N"):
         check(res(port + "_" + n, "3V3_PERIPH") and not res(port + "_" + n, "3V3"),
               "%s_%s must pull up to 3V3_PERIPH only" % (port, n))
     for g in ("U_PWM_", "U_DIR_"):
@@ -118,7 +151,7 @@ check({pin_net("U_EN_A", k) for k in ("1", "3", "6")} == {"DRV_HELD", "DRIVE_EN"
       "U_EN_A is not DRV_HELD AND DRIVE_EN AND ONB_OK")
 check({pin_net("U_HOLD_AND", k) for k in ("1", "3", "6")} == {"K_BUF", "MB_SEL", "ESTOP_OK"},
       "U_HOLD_AND is not K_BUF AND MB_SEL AND ESTOP_OK")
-check(pin_net("U_RUN", "1") == "K_BUF" and pin_net("U_RUN", "2") == "BUS_GOOD_FAST", "U_RUN is not K_BUF AND BUS_GOOD_FAST")
+check(gate("U_RUN") == ({"K_BUF", "BUS_GOOD_FAST"}, "DRV_RUN") and kind("U_RUN") == "AND", "U_RUN is not K_BUF AND BUS_GOOD_FAST")
 
 # 3. NRST stretcher: STR_IN on the '123's ~A, Q_STR in series in K1's coil path, fail-safe gate pull-down
 check(pin_net("U_STR", "1") == "STR_IN", "U_STR pin 1 (~A) is not STR_IN")
@@ -146,10 +179,9 @@ check({pin_net("U_SET", k) for k in ("1", "3", "6")} == {"SHF_S", "SHR_S", "NF_O
 check(pin_net("U_SET", "4") == "TRIP_SET_N", "U_SET output wrong")
 check(pin_net("U_NF", "6") == "DSE_DLY_N" and {pin_net("U_NF", "1"), pin_net("U_NF", "3")} == {"NFF_S", "NFR_S"},
       "U_NF: NFAULT AND-pair or blanking OR input wrong")
-check(pin_net("U_CLR", "4") == "CLR_OR" and {pin_net("U_CLR", "1"), pin_net("U_CLR", "2")} == {"K_BUF", "DRV_HELD"}
-      and BYROLE["U_CLR"]["lib"].endswith("74LVC1G32")
-      and {pin_net("U_CLR_AND", "1"), pin_net("U_CLR_AND", "2")} == {"CLR_OR", "MB_GT5"}
-      and pin_net("U_CLR_AND", "4") == "TRIP_CLR_N", "TRIP_CLR_N is not (K_BUF OR DRV_HELD) AND MB_GT5 (U_CLR, U_CLR_AND)")
+check(gate("U_CLR") == ({"K_BUF", "DRV_HELD"}, "CLR_OR") and kind("U_CLR") == "OR"
+      and gate("U_CLR_AND") == ({"CLR_OR", "MB_GT5"}, "TRIP_CLR_N") and kind("U_CLR_AND") == "AND",
+      "TRIP_CLR_N is not (K_BUF OR DRV_HELD) AND MB_GT5 (U_CLR, U_CLR_AND)")
 check(any(r == BYROLE["U_EXP2"]["ref"] for r, _ in members.get("SHORT_TRIP", ())), "SHORT_TRIP not reported")
 check(any(r == BYROLE["U_EXP2"]["ref"] for r, _ in members.get("BUS_GOOD_FAST", ())), "LOW_BUS not reported")
 
@@ -194,8 +226,8 @@ for port, a, b in (("PF", "1", "2"), ("PR", "3", "4")):
           "U_ADC2 matched pair CH%d/CH%d is not REGEN_I / REF_SENSE %s" % (int(a) - 1, int(b) - 1, port))
 # ---------------------------------------------------------------- Draft8
 # S1: the latch powers up tripped: ~PRE = TRIP_SET_N AND POR_OK, POR_OK a Schmitt on an RC from 3V3_PERIPH
-check({pin_net("U_PRE_AND", "1"), pin_net("U_PRE_AND", "2")} == {"TRIP_SET_N", "POR_OK"}
-      and pin_net("U_PRE_AND", "4") == "TRIP_PRE_N", "U_PRE_AND is not TRIP_SET_N AND POR_OK -> ~PRE")
+check(gate("U_PRE_AND") == ({"TRIP_SET_N", "POR_OK"}, "TRIP_PRE_N") and kind("U_PRE_AND") == "AND",
+      "U_PRE_AND is not TRIP_SET_N AND POR_OK -> ~PRE")
 # Draft9 (D8-S1): POR_OK from a TPS3808G30 supervisor watching 3V3_PERIPH (SENSE and VDD), open drain + pull-up
 check(BYROLE["U_POR"]["value"] == "TPS3808G30DBVR" and pin_net("U_POR", "1") == "POR_OK"
       and pin_net("U_POR", "5") == "3V3_PERIPH" and pin_net("U_POR", "6") == "3V3_PERIPH"
@@ -206,12 +238,12 @@ check({r for r, _ in members.get("POR_OK", ())} == {BYROLE[x]["ref"] for x in ("
       "POR_OK has other members (it must be only the supervisor, its pull-up and U_PRE_AND)")
 # lead change: brakes need SW_24V-on AND SHORT_OK AND BUS_GOOD_FAST; the bypass is inside the AND
 # Draft9: BRAKE_GATE = (BRAKE_RELEASE OR J905) AND SW24_BUF AND (SHORT_OK AND BUS_GOOD_BRK)
-check(pin_net("U_BRK", "4") == "BRK_REQ" and {pin_net("U_BRK", "1"), pin_net("U_BRK", "2")} == {"BRAKE_RELEASE", "BRK_BYP"}
-      and BYROLE["U_BRK"]["lib"].endswith("74LVC1G32"), "U_BRK is not BRAKE_RELEASE OR bypass")
+check(gate("U_BRK") == ({"BRAKE_RELEASE", "BRK_BYP"}, "BRK_REQ") and kind("U_BRK") == "OR",
+      "U_BRK is not BRAKE_RELEASE OR bypass")
 check({pin_net("U_BRK_OK", k) for k in ("1", "3", "6")} == {"BRK_REQ", "SW24_BUF", "BRK_SB"}
       and pin_net("U_BRK_OK", "4") == "BRAKE_GATE", "U_BRK_OK is not BRK_REQ AND SW24_BUF AND BRK_SB")
-check({pin_net("U_BRK_SB", "1"), pin_net("U_BRK_SB", "2")} == {"SHORT_OK", "BUS_GOOD_BRK"}
-      and pin_net("U_BRK_SB", "4") == "BRK_SB", "U_BRK_SB is not SHORT_OK AND BUS_GOOD_BRK")
+check(gate("U_BRK_SB") == ({"SHORT_OK", "BUS_GOOD_BRK"}, "BRK_SB") and kind("U_BRK_SB") == "AND",
+      "U_BRK_SB is not SHORT_OK AND BUS_GOOD_BRK")
 check(bool(res("SHORT_OK", "GND")), "SHORT_OK has no pull-down (brakes must stay engaged with PERIPH off)")
 # B2: K1's self-hold branch goes through the hold resistor; Q_START feeds the coil directly
 check(pin_net("K1", "8") == "K1_HOLD" and pin_net("K1", "4") == "STOP_RET", "K1 pole A not STOP_RET -> K1_HOLD")
@@ -223,7 +255,7 @@ def a(role, pn):
     return 1 if pin_net(role, pn) == "3V3" else 0 if pin_net(role, pn) == "GND" else None
 addr = {
     "U_EXP": 0x20 + a("U_EXP", "1") + 2 * a("U_EXP", "2") + 4 * a("U_EXP", "3"),
-    "U_EXP3": 0x20 + a("U_EXP3", "1") + 2 * a("U_EXP3", "2") + 4 * a("U_EXP3", "3"),
+    "U_EXP3": 0x20 + a("U_EXP3", "21") + 2 * a("U_EXP3", "2") + 4 * a("U_EXP3", "3"),   # Draft11: a TCA9535
     "U_EXP2": 0x20 + a("U_EXP2", "21") + 2 * a("U_EXP2", "2") + 4 * a("U_EXP2", "3"),
     "U_ADC1": 0x48 + a("U_ADC1", "12") + 2 * a("U_ADC1", "13"),
     "U_ADC2": 0x48 + a("U_ADC2", "12") + 2 * a("U_ADC2", "13"),
@@ -238,7 +270,8 @@ check(0x48 not in addr.values(), "a device sits at 0x48, the DAC7574's broadcast
 for n in ("DAC_SDA", "DAC_SCL"):
     check(not res(n, "3V3_PERIPH"), n + " has a pull-up to 3V3_PERIPH (feeds a dead module in mode B)")
 # S3 and item 2: every line INTO the module leaves a buffer powered from MOD_3V3, then a series R
-for mnet in ("M_SCK", "M_MOSI", "M_CS", "M_RB_L", "M_RB_R", "M_START", "M_CHG", "M_MODE", "M_BOOT0"):
+for mnet in ("M_SCK", "M_MOSI", "M_CS", "M_RB_L", "M_RB_R", "M_START", "M_CHG", "M_MODE", "M_BOOT0",
+             "M_WS1", "M_WS2", "M_WS3", "M_WS4", "M_ATL_F", "M_ATL_R"):
     rs = [r for r, _ in members.get(mnet, ()) if BYREF[r]["lib"] == "Device:R"]
     ok = False
     for r in rs:
@@ -251,9 +284,37 @@ for mnet in ("M_SCK", "M_MOSI", "M_CS", "M_RB_L", "M_RB_R", "M_START", "M_CHG", 
 # S8: the mode-B stretcher pull-up is from MOD_3V3
 lb = BYROLE["LNK_STRPU_B"]
 check(lb["dnp"] and {got.get((lb["ref"], "1")), got.get((lb["ref"], "2"))} == {"MOD_3V3", "STR_IN"}, "LNK_STRPU_B wrong")
-# nit 3: MDDS_OE_N is pulled down only, through a diode, by the PERIPH gate
-check(pin_net("U_MDDS_OE", "4") == "MDDS_OE_DRV" and pin_net("D_MDDS_OE", "1") == "MDDS_OE_DRV"
-      and pin_net("D_MDDS_OE", "2") == "MDDS_OE_N", "MDDS_OE_N diode wrong")
+# nit 3 / Draft11: MDDS_OE_N is pulled down only, open-drain, by two FETs in series: MDDS_EN (jumper MDDS30 AND no
+# front board) and PR_BOARD_PRESENT_N (no rear board). Its only other members: the buffers' OE pins and the pull-up.
+check(gate("U_MDDS_OE") == ({"MDD", "ONB_N", "PF_BOARD_PRESENT_N"}, "MDDS_EN") and kind("U_MDDS_OE") == "AND",
+      "U_MDDS_OE is not MDD AND ONB_N AND PF_BOARD_PRESENT_N")
+check(pin_net("Q_MDDS_OE1", "1") == "MDDS_EN" and pin_net("Q_MDDS_OE1", "3") == "MDDS_OE_N"
+      and pin_net("Q_MDDS_OE1", "2") == "MDDS_OE_S" and pin_net("Q_MDDS_OE2", "1") == "PR_BOARD_PRESENT_N"
+      and pin_net("Q_MDDS_OE2", "3") == "MDDS_OE_S" and pin_net("Q_MDDS_OE2", "2") == "GND",
+      "MDDS_OE_N is not pulled low through Q_MDDS_OE1 (MDDS_EN) and Q_MDDS_OE2 (PR_BOARD_PRESENT_N) in series")
+check({(r_, pn_) for r_, pn_ in members.get("MDDS_OE_N", ())} == {
+          (BYROLE["U_MDDS_F"]["ref"], "1"), (BYROLE["U_MDDS_R"]["ref"], "1"), (BYROLE["Q_MDDS_OE1"]["ref"], "3"),
+          (BYROLE["R_MDDS_OE_PU"]["ref"], "1")} and pin_net("R_MDDS_OE_PU", "2") == "3V3_MOTOR",
+      "MDDS_OE_N has another driver, or its pull-up isn't to 3V3_MOTOR (buffers off at power-up)")
+check(bool(res("MDDS_EN", "GND")), "MDDS_EN has no pull-down (buffers must stay off with PERIPH off)")
+# Draft11: AT_LIMIT_N on pin 22: one pull-up (3V3_PERIPH), no pull-up on the MDDS buffer side (no 3V3_MOTOR <->
+# 3V3_PERIPH path), 330R from the buffer, a series R to U504 P06/P07 and the module buffer, 100k pull-down there
+for X, port, pin in (("F", "PF", "10"), ("R", "PR", "11")):
+    net = port + "_AT_LIM_N"
+    check({BYREF[r_]["value"] for r_, _ in members.get(net, ()) if BYREF[r_]["lib"] == "Device:R"} >= {"10k", "330R"}
+          and res("MDDS_%s_BUF" % X, net) and BYREF[res("MDDS_%s_BUF" % X, net)[0]]["value"] == "330R",
+          net + ": the MDDS buffer must reach pin 22 through 330R")
+    rails_ = {"3V3_MOTOR", "3V3_PERIPH", "3V3"}
+    check(not [r_ for r_, _ in members.get("MDDS_%s_BUF" % X, ()) if BYREF[r_]["lib"] == "Device:R"
+               and {got.get((r_, "1")), got.get((r_, "2"))} & rails_],
+          "MDDS_%s_BUF has a pull-up (back-feed path between rails through pin 22)" % X)
+    check(bool(res(net, port + "_ATL")) and pin_net("U_EXP3", pin) == port + "_ATL" and bool(res(port + "_ATL", "GND")),
+          "%s: series R to %s on U504 pin %s with a pull-down" % (net, port + "_ATL", pin))
+# Draft11: the moved slow signals land on U504
+for pn_, n_ in (("13", "TRK_PWR_EN"), ("14", "MODEM_PWRKEY"), ("15", "CHARGER_PRESENT")):
+    check(pin_net("U_EXP3", pn_) == n_, "U504 pin %s is not %s" % (pn_, n_))
+for n_ in ("TRK_PWR_EN", "MODEM_PWRKEY"):
+    check(bool(res(n_, "GND")), n_ + " (an expander output) has no pull-down")
 # lead (power board Draft4): REGEN_I and REF_SENSE get identical dividers and filter caps, pair by pair
 def front_end(src, node):
     top = res(src, node)
@@ -270,8 +331,8 @@ for port, a_, b_ in (("PF", "REGEN_F_A", "REFS_F_A"), ("PR", "REGEN_R_A", "REFS_
     check(all("0.1%" in v for v, _ in fa[0] + fa[1]), "%s REGEN_I/REF_SENSE dividers are not 0.1 %%" % port)
 # ---------------------------------------------------------------- Draft9
 # D8-S2: the brakes' BUS_GOOD is a ~30 ms RC copy through a Schmitt buffer; the drivers keep BUS_GOOD_FAST
-check(pin_net("U_BG_SCH", "2") == "BG_RC" and pin_net("U_BG_SCH", "4") == "BUS_GOOD_BRK"
-      and BYROLE["U_BG_SCH"]["lib"].endswith("74LVC1G17"), "U_BG_SCH is not a Schmitt buffer BG_RC -> BUS_GOOD_BRK")
+check(gate("U_BG_SCH") == ({"BG_RC"}, "BUS_GOOD_BRK") and kind("U_BG_SCH") == "BUF",
+      "U_BG_SCH is not a Schmitt buffer BG_RC -> BUS_GOOD_BRK")
 check(BYROLE["R_BG_F"]["value"].startswith("27k") and BYROLE["C_BG_F"]["value"].startswith("1uF") and bool(res("BUS_GOOD_FAST", "BG_RC"))
       and bool(two_terminal("Device:C", "BG_RC", "GND")), "brake BUS_GOOD RC missing")
 check(bool(res("BUS_GOOD_BRK", "GND")), "BUS_GOOD_BRK has no pull-down")
@@ -284,10 +345,10 @@ for r_, _ in members.get("BUS_GOOD_BRK", ()):
     check(r_ in {BYROLE[x]["ref"] for x in ("U_BG_SCH", "U_BRK_SB", "R_BGB_PD")}, "BUS_GOOD_BRK reaches %s" % r_)
 # D8-S4 (LEAD CHANGE): the contactor closes only with the bus ready, then holds for the arm
 check(pin_net("U_LOGIC", "7") == "CON_PRE", "U_LOGIC A output is not CON_PRE")
-check({pin_net("U_CON_AND", "1"), pin_net("U_CON_AND", "2")} == {"CON_PRE", "RDY_OR"}
-      and pin_net("U_CON_AND", "4") == "CON_EN", "CON_EN is not CON_PRE AND RDY_OR")
-check({pin_net("U_CON_OR", "1"), pin_net("U_CON_OR", "2")} == {"BUS_RDY", "CON_EN"}
-      and pin_net("U_CON_OR", "4") == "RDY_OR", "RDY_OR is not BUS_RDY OR CON_EN")
+check(gate("U_CON_AND") == ({"CON_PRE", "RDY_OR"}, "CON_EN") and kind("U_CON_AND") == "AND",
+      "CON_EN is not CON_PRE AND RDY_OR")
+check(gate("U_CON_OR") == ({"BUS_RDY", "CON_EN"}, "RDY_OR") and kind("U_CON_OR") == "OR",
+      "RDY_OR is not BUS_RDY OR CON_EN")
 drv = [r_ for r_, pn in members.get("CON_EN", ()) if (r_, pn) in {(BYROLE["U_CON_AND"]["ref"], "4")}]
 check(len(drv) == 1, "CON_EN driver")
 check(pin_net("U_BUS_RDY", "3") == "RDY_MB" and pin_net("U_BUS_RDY", "4") == "RDY_CK"
@@ -298,7 +359,7 @@ check(bool(res("MOTOR_BUS", "RDY_MB")) and bool(res("RDY_MB", "GND")) and bool(r
       and bool(res("RDY_CK", "GND")), "bus-ready dividers")
 check(bool(res("BUS_RDY", "RDY_MB")) and bool(res("BUS_RDY", "GND")), "bus-ready hysteresis / pull-down")
 # Firmware: PERIPH_OK on U504 P5; the jumper bits are held low with PERIPH off
-check(pin_net("U_EXP3", "10") == "PERIPH_OK" and bool(res("3V3_PERIPH", "PERIPH_OK")) and bool(res("PERIPH_OK", "GND")),
+check(pin_net("U_EXP3", "9") == "PERIPH_OK" and bool(res("3V3_PERIPH", "PERIPH_OK")) and bool(res("PERIPH_OK", "GND")),
       "PERIPH_OK on U504 P5 with 100k from PERIPH and 1M to GND")
 for n_ in ("ONB_N", "MDD_N"):
     check(bool(res(n_, "GND")), n_ + " floats with PERIPH off")
@@ -316,6 +377,129 @@ for p_ in design.PARTS:
         suf = [k for k in PKG if p_["value"].endswith(k)]
         check(len(suf) == 1 and any(f in p_["fp"] for f in PKG[suf[0]]),
               "%s %s footprint %s doesn't match the package" % (p_["ref"], p_["value"], p_["fp"]))
+# ---------------------------------------------------------------- Draft11: wheel-speed inputs
+ESP = BYROLE["U_ESP32"]["ref"]
+WS_PIN = {"WS1": ("12", "GPIO27"), "WS2": ("11", "GPIO26"), "WS3": ("6", "GPIO34")}
+for w in ("WS1", "WS2", "WS3", "WS4"):
+    if w in WS_PIN:
+        check(got.get((ESP, WS_PIN[w][0])) == w + "_E", "%s is not on %s" % (w, WS_PIN[w][1]))
+    else:
+        lk = BYROLE["LNK_E14_A"]
+        check({got.get((lk["ref"], "1")), got.get((lk["ref"], "2"))} == {"WS4_E", "ESP14"}
+              and got.get((ESP, "13")) == "ESP14", "WS4 does not reach GPIO14 through LNK_E14_A")
+    check(gate("U_%s_SCH" % w) == ({w + "_F"}, w) and pin_net("U_%s_SCH" % w, "5") == "3V3_PERIPH",
+          "U_%s_SCH is not a Schmitt %s_F -> %s on 3V3_PERIPH" % (w, w, w))
+    check(bool(res(w, w + "_E")) and bool(res(w + "_E", "GND")), w + ": series R to the GPIO and a pull-down there")
+    check(bool(res(w + "_SIG", w + "_PWR")) and bool(res(w + "_SIG", w + "_F")) and bool(res(w + "_F", "GND"))
+          and bool(two_terminal("Device:C", w + "_F", "GND")) and bool(two_terminal("Device:D_Zener", w + "_F", "GND")),
+          w + ": pull-up to its own supply, series R, divider, RC and clamp")
+    for r_, pn_ in set(members.get(w + "_SIG", ())) | set(members.get(w + "_F", ())):
+        other = {got.get((r_, "1")), got.get((r_, "2"))}
+        check(not other & {"3V3", "3V3_PERIPH", "MOD_3V3", "3V3_MOTOR"}, "%s: %s ties the sensor line to a logic rail" % (w, r_))
+    check(pin_net("U_%s_LDO" % w, "1") == w + "_PWR" and pin_net("U_%s_LDO" % w, "8") == "SENS_VIN"
+          and pin_net("U_%s_LDO" % w, "5") == "SENS_VIN", "U_%s_LDO: IN and EN on SENS_VIN, OUT on %s_PWR" % (w, w))
+    j = BYROLE["J_" + w]
+    check([got.get((j["ref"], k)) for k in ("1", "2", "4")] == [w + "_PWR", w + "_SIG", "GND"], "J_%s pinout" % w)
+check(pin_net("Q_SENS", "3") == "SENS_VIN" and pin_net("Q_SENS_DRV", "1") == "PERIPH_EN",
+      "SENS_VIN is not switched from PERIPH_EN")
+for pn_ in ("14", "23", "24", "25", "29"):            # GPIO12, 15, 2, 0, 5: strapping pins
+    check(not str(got.get((ESP, pn_))).startswith("WS"), "a wheel sensor on a strapping pin (module pin %s)" % pn_)
+for k_, m_ in ((29, "M_WS1"), (30, "M_WS2"), (32, "M_WS3"), (33, "M_WS4"), (34, "M_ATL_F"), (35, "M_ATL_R")):
+    check(pin_net("J_MODULE", str(k_)) == m_, "J1501 pin %d is not %s" % (k_, m_))
 print("structure: %d checks" % nstruct)
+
+# ---------------------------------------------------------------- Draft11: every pad on a net; pin-map audit
+import pin_audit  # noqa: E402
+FPDIR = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
+_fpcache = {}
+
+
+def fp_pads(fp):
+    """Numbered copper pads of a stock footprint (paste-only, unnumbered and unplated mechanical pads left out)."""
+    if fp not in _fpcache:
+        lib, name = fp.split(":", 1)
+        r = parse(open(os.path.join(FPDIR, lib + ".pretty", name + ".kicad_mod")).read())[0]
+        pads = set()
+        for pd in findall(r, "pad"):
+            layers = " ".join(str(x) for x in find(pd, "layers")[1:])
+            if pd[1] and str(pd[2]) != "np_thru_hole" and "Cu" in layers:
+                pads.add(str(pd[1]))
+        _fpcache[fp] = pads
+    return _fpcache[fp]
+
+
+comp = {}                                  # ref -> (footprint, lib id) from the NETLIST
+for c in findall(find(root, "components"), "comp"):
+    ls = find(c, "libsource")
+    comp[find(c, "ref")[1]] = (find(c, "footprint")[1], ls and "%s:%s" % (find(ls, "lib")[1], find(ls, "part")[1]))
+info = {}                                  # (ref, pin) -> (pin function, pin type, net)
+for net in findall(find(root, "nets"), "net"):
+    name = find(net, "name")[1].split("/")[-1]
+    for node in findall(net, "node"):
+        pf, pt = find(node, "pinfunction"), find(node, "pintype")
+        info[(find(node, "ref")[1], find(node, "pin")[1])] = (pf[1] if pf else "", pt[1] if pt else "", name)
+npad = nc_used = 0
+nc_hit = set()
+for ref in sorted(comp):
+    fp, lib = comp[ref]
+    pads = fp_pads(fp)
+    for pin in sorted(k[1] for k in info if k[0] == ref):
+        if pin not in pads:
+            check(False, "PAD: %s pin %s has no pad on %s" % (ref, pin, fp))
+    for pad in sorted(pads):
+        npad += 1
+        n = info.get((ref, pad), ("", "", None))[2]
+        if n and not n.startswith("unconnected-"):
+            continue
+        role_ = BYREF[ref]["role"] if ref in BYREF else ""
+        key = (role_, pad) if (role_, pad) in pin_audit.NC else (lib, pad)
+        reason = pin_audit.NC.get(key)
+        if reason:
+            nc_hit.add(key); nc_used += 1
+        else:
+            check(False, "PAD: %s pad %s (%s) has no net and isn't in the NC list" % (ref, pad, fp.split(":")[1]))
+for k in sorted(set(pin_audit.NC) - nc_hit):
+    check(False, "PAD: NC list entry %s pad %s matches no unconnected pad (stale)" % k)
+print("pads: %d footprint pads, %d on the explicit NC list" % (npad, nc_used))
+
+
+def canon(x):
+    x = x.replace("~{", "").replace("{", "").replace("}", "").replace("_", "").upper()
+    return pin_audit.ALIAS.get(x, x)
+
+
+naudit = 0
+covered = {}
+for e in pin_audit.AUDIT:
+    refs = [p["ref"] for p in design.PARTS if pin_audit.selected(e, p)]
+    check(bool(refs), "AUDIT: row %s selects no part" % e["sel"])
+    for ref in refs:
+        covered.setdefault(ref, []).append(e["package"])
+        fp, lib = comp[ref]
+        if "footprint" in e:
+            check(fp.split(":")[1] == e["footprint"], "AUDIT: %s footprint %s, the %s package needs %s" % (
+                ref, fp.split(":")[1], e["package"], e["footprint"]))
+        check(set(e["pads"]) == fp_pads(fp), "AUDIT: %s pads %s on %s, table says %s" % (
+            ref, sorted(fp_pads(fp)), fp.split(":")[1], sorted(e["pads"])))
+        for pad, want in e["pads"].items():
+            naudit += 1
+            fn, pt, n = info.get((ref, pad), ("", "", None))
+            if fn.endswith("_" + pad):
+                fn = fn[:-len(pad) - 1]
+            if want.startswith("="):
+                ok = (n or "").startswith("unconnected-") if want == "=NC" else n == want[1:]
+                check(ok, "AUDIT: %s pad %s is on %s, datasheet table says %s" % (ref, pad, n, want[1:]))
+            elif ":" in want:
+                check(fn == "" and pt == want.split(":")[1],
+                      "AUDIT: %s pad %s is a %s pin %r, table says %s" % (ref, pad, pt, fn, want))
+            else:
+                check(canon(fn) == canon(want), "AUDIT: %s pad %s is symbol pin %r, datasheet says %s" % (
+                    ref, pad, fn, want))
+for p_ in design.PARTS:
+    if pin_audit.in_scope(p_):
+        check(p_["ref"] in covered, "AUDIT: %s (%s, %s) is in scope but not in the audit table" % (
+            p_["ref"], p_["value"], p_["fp"].split(":")[1]))
+    check(len(covered.get(p_["ref"], [])) <= 1, "AUDIT: %s is in more than one row" % p_["ref"])
+print("pin-map audit: %d rows, %d parts, %d pads compared" % (len(pin_audit.AUDIT), len(covered), naudit))
 print("checked %d parts, %d nets: %d problems" % (len(design.PARTS), len(nets_design), bad))
 sys.exit(1 if bad else 0)

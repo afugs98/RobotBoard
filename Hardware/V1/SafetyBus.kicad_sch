@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft10")
+		(rev "Draft11")
 		(company "ElectricalTeam")
 		(comment 1 "16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -6164,7 +6164,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "100k"
 			(at 20.32 169.404 90)
 			(effects
 				(font
@@ -6201,7 +6201,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 20.32 171.604 0)
 			(hide yes)
 			(effects
@@ -6307,7 +6307,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "100k"
 			(at 60.96 169.404 90)
 			(effects
 				(font
@@ -6344,7 +6344,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 60.96 171.604 0)
 			(hide yes)
 			(effects
@@ -6441,7 +6441,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "15nF C0G"
+		(property "Value" "15nF C0G 1%"
 			(at 95.25 169.658 90)
 			(effects
 				(font
@@ -6478,7 +6478,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C2169427 (KEMET C0603C153F3GACTU; only 165 in stock: enough for 2 boards)"
 			(at 95.25 171.858 0)
 			(hide yes)
 			(effects
@@ -6584,7 +6584,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "100k"
 			(at 129.54 169.404 90)
 			(effects
 				(font
@@ -6621,7 +6621,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 129.54 171.604 0)
 			(hide yes)
 			(effects
@@ -6727,7 +6727,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "100k"
 			(at 170.18 169.404 90)
 			(effects
 				(font
@@ -6764,7 +6764,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 170.18 171.604 0)
 			(hide yes)
 			(effects
@@ -6861,7 +6861,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "15nF C0G"
+		(property "Value" "15nF C0G 1%"
 			(at 204.47 169.658 90)
 			(effects
 				(font
@@ -6898,7 +6898,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C2169427 (KEMET C0603C153F3GACTU; only 165 in stock: enough for 2 boards)"
 			(at 204.47 171.858 0)
 			(hide yes)
 			(effects
@@ -7004,7 +7004,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "100k"
 			(at 238.76 169.404 90)
 			(effects
 				(font
@@ -7041,7 +7041,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 238.76 171.604 0)
 			(hide yes)
 			(effects
@@ -7147,7 +7147,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "100k"
 			(at 279.4 169.404 90)
 			(effects
 				(font
@@ -7184,7 +7184,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 279.4 171.604 0)
 			(hide yes)
 			(effects
@@ -7281,7 +7281,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "15nF C0G"
+		(property "Value" "15nF C0G 1%"
 			(at 312.42 169.658 90)
 			(effects
 				(font
@@ -7318,7 +7318,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C2169427 (KEMET C0603C153F3GACTU; only 165 in stock: enough for 2 boards)"
 			(at 312.42 171.858 0)
 			(hide yes)
 			(effects
@@ -7424,7 +7424,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "100k"
 			(at 346.71 169.404 90)
 			(effects
 				(font
@@ -7461,7 +7461,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 346.71 171.604 0)
 			(hide yes)
 			(effects
@@ -7567,7 +7567,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "100k"
 			(at 388.62 169.404 90)
 			(effects
 				(font
@@ -7604,7 +7604,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 388.62 171.604 0)
 			(hide yes)
 			(effects
@@ -7701,7 +7701,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "15nF C0G"
+		(property "Value" "15nF C0G 1%"
 			(at 421.64 169.658 90)
 			(effects
 				(font
@@ -7738,7 +7738,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C2169427 (KEMET C0603C153F3GACTU; only 165 in stock: enough for 2 boards)"
 			(at 421.64 171.858 0)
 			(hide yes)
 			(effects
@@ -7844,7 +7844,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1M 1%"
+		(property "Value" "1M"
 			(at 455.93 169.404 90)
 			(effects
 				(font
@@ -7987,7 +7987,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1M 1%"
+		(property "Value" "1M"
 			(at 494.03 169.404 90)
 			(effects
 				(font
@@ -8255,7 +8255,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1M 1%"
+		(property "Value" "1M"
 			(at 20.32 184.644 90)
 			(effects
 				(font
@@ -8398,7 +8398,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1M 1%"
+		(property "Value" "1M"
 			(at 58.42 184.644 90)
 			(effects
 				(font
@@ -8703,7 +8703,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C122538 (YAGEO RT0603BRD07100KL)"
 			(at 127 186.844 0)
 			(hide yes)
 			(effects
@@ -8846,7 +8846,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C122538 (YAGEO RT0603BRD07100KL)"
 			(at 171.45 186.844 0)
 			(hide yes)
 			(effects
@@ -8980,7 +8980,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C2169427 (KEMET C0603C153F3GACTU; only 165 in stock: enough for 2 boards)"
 			(at 207.01 187.098 0)
 			(hide yes)
 			(effects
@@ -9114,7 +9114,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C122538 (YAGEO RT0603BRD07100KL)"
 			(at 242.57 186.844 0)
 			(hide yes)
 			(effects
@@ -9257,7 +9257,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C122538 (YAGEO RT0603BRD07100KL)"
 			(at 284.48 186.844 0)
 			(hide yes)
 			(effects
@@ -9391,7 +9391,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C2169427 (KEMET C0603C153F3GACTU; only 165 in stock: enough for 2 boards)"
 			(at 320.04 187.098 0)
 			(hide yes)
 			(effects
@@ -9525,7 +9525,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C122538 (YAGEO RT0603BRD07100KL)"
 			(at 354.33 186.844 0)
 			(hide yes)
 			(effects
@@ -9668,7 +9668,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C122538 (YAGEO RT0603BRD07100KL)"
 			(at 397.51 186.844 0)
 			(hide yes)
 			(effects
@@ -9802,7 +9802,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C2169427 (KEMET C0603C153F3GACTU; only 165 in stock: enough for 2 boards)"
 			(at 434.34 187.098 0)
 			(hide yes)
 			(effects
@@ -9936,7 +9936,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C122538 (YAGEO RT0603BRD07100KL)"
 			(at 468.63 186.844 0)
 			(hide yes)
 			(effects
@@ -10079,7 +10079,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C122538 (YAGEO RT0603BRD07100KL)"
 			(at 511.81 186.844 0)
 			(hide yes)
 			(effects
@@ -10213,7 +10213,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C2169427 (KEMET C0603C153F3GACTU; only 165 in stock: enough for 2 boards)"
 			(at 19.05 202.338 0)
 			(hide yes)
 			(effects
@@ -10310,7 +10310,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "10M 1%"
+		(property "Value" "10M"
 			(at 54.61 199.924 90)
 			(effects
 				(font
@@ -10356,7 +10356,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C7250 (UNI-ROYAL 0603WAF1005T5E; Basic)"
 			(at 54.61 202.124 0)
 			(hide yes)
 			(effects
@@ -10508,7 +10508,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C141684 (YAGEO RC0603FR-07820KL)"
 			(at 95.25 202.124 0)
 			(hide yes)
 			(effects
@@ -11306,7 +11306,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C15849 (Samsung CL10A105KB8NNNC, 50 V X5R; Basic)"
 			(at 246.38 202.338 0)
 			(hide yes)
 			(effects
@@ -12098,7 +12098,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "10k 1%"
+		(property "Value" "10k"
 			(at 462.28 199.884 90)
 			(effects
 				(font
@@ -12135,7 +12135,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)"
 			(at 462.28 202.084 0)
 			(hide yes)
 			(effects
@@ -12278,7 +12278,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C4184 (UNI-ROYAL 0603WAF2002T5E; Basic)"
 			(at 500.38 202.084 0)
 			(hide yes)
 			(effects
@@ -12583,7 +12583,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "10k 1%"
+		(property "Value" "10k"
 			(at 92.71 255.764 90)
 			(effects
 				(font
@@ -12620,7 +12620,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)"
 			(at 92.71 257.964 0)
 			(hide yes)
 			(effects
@@ -12763,7 +12763,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C4184 (UNI-ROYAL 0603WAF2002T5E; Basic)"
 			(at 132.08 257.964 0)
 			(hide yes)
 			(effects
@@ -13068,7 +13068,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "10k 1%"
+		(property "Value" "10k"
 			(at 243.84 255.764 90)
 			(effects
 				(font
@@ -13105,7 +13105,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)"
 			(at 243.84 257.964 0)
 			(hide yes)
 			(effects
@@ -13248,7 +13248,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C4184 (UNI-ROYAL 0603WAF2002T5E; Basic)"
 			(at 281.94 257.964 0)
 			(hide yes)
 			(effects
@@ -13553,7 +13553,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "10k 1%"
+		(property "Value" "10k"
 			(at 394.97 255.764 90)
 			(effects
 				(font
@@ -13590,7 +13590,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)"
 			(at 394.97 257.964 0)
 			(hide yes)
 			(effects
@@ -13733,7 +13733,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C4184 (UNI-ROYAL 0603WAF2002T5E; Basic)"
 			(at 433.07 257.964 0)
 			(hide yes)
 			(effects

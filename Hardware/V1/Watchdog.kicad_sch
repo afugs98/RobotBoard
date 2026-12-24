@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft10")
+		(rev "Draft11")
 		(company "ElectricalTeam")
 		(comment 1 "6. Hardware watchdog and H7 NRST stretcher")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -2330,7 +2330,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C22816 (UNI-ROYAL 0603WAF1653T5E)"
 			(at 320.04 66.234 0)
 			(hide yes)
 			(effects
@@ -2473,7 +2473,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C22816 (UNI-ROYAL 0603WAF1653T5E)"
 			(at 353.06 66.194 0)
 			(hide yes)
 			(effects
@@ -2616,7 +2616,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C23103 (UNI-ROYAL 0603WAF7152T5E)"
 			(at 19.05 124.614 0)
 			(hide yes)
 			(effects
@@ -4113,7 +4113,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C277470 (YAGEO CC0805KKX7R8BB225, 25 V X7R)"
 			(at 331.47 124.908 0)
 			(hide yes)
 			(effects
@@ -4245,7 +4245,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C22827 (UNI-ROYAL 0603WAF1803T5E)"
 			(at 364.49 124.654 0)
 			(hide yes)
 			(effects

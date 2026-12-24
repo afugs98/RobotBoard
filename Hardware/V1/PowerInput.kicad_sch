@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft10")
+		(rev "Draft11")
 		(company "ElectricalTeam")
 		(comment 1 "1. Pack input and protection")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -1629,7 +1629,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "C352820 (Keystone 3557-2; stock footprint differs: TO VERIFY)"
+		(property "LCSC" "HAND-FIT (Owner-bought Keystone 3557-2 or Littelfuse 01520900Z): no in-stock JLCPCB holder fits this footprint at 15 A (2026-12-23). Option: C207061 Littelfuse 178.6165.0002 with the FLR footprint"
 			(at 41.91 38.548 0)
 			(hide yes)
 			(effects
@@ -1938,7 +1938,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C23163 (UNI-ROYAL 0603WAF4704T5E)"
 			(at 156.21 38.294 0)
 			(hide yes)
 			(effects
@@ -2090,7 +2090,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C177014 (Diodes BZT52C15-7-F)"
 			(at 189.23 38.04 0)
 			(hide yes)
 			(effects
@@ -2387,7 +2387,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C88801 (Rubycon 63SEV100M10X10.5, 85 C)"
 			(at 19.05 91.594 0)
 			(hide yes)
 			(effects
@@ -2541,7 +2541,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C28233 (Samsung CL21B104KCFNNNE, X7R; Basic)"
 			(at 58.42 91.848 0)
 			(hide yes)
 			(effects
@@ -2695,7 +2695,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C960026 (BHFUSE BSMD1812-200-30V)"
 			(at 96.52 91.888 0)
 			(hide yes)
 			(effects
@@ -2858,7 +2858,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C192562 (Molex 436500200)"
 			(at 142.24 91.38 0)
 			(hide yes)
 			(effects
@@ -3010,7 +3010,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C960026 (BHFUSE BSMD1812-200-30V)"
 			(at 170.18 91.888 0)
 			(hide yes)
 			(effects
@@ -3153,7 +3153,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C435842 (Vishay SMBJ33A-E3/52)"
 			(at 214.63 91.38 0)
 			(hide yes)
 			(effects

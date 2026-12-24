@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft10")
+		(rev "Draft11")
 		(company "ElectricalTeam")
 		(comment 1 "10. Sprayer pump switch")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -1359,12 +1359,11 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Device:D_Schottky"
+		(symbol "RobotBoardV1:V10P10"
 			(pin_numbers
 				(hide yes)
 			)
 			(pin_names
-				(offset 1.016)
 				(hide yes)
 			)
 			(exclude_from_sim no)
@@ -1382,7 +1381,7 @@
 					)
 				)
 			)
-			(property "Value" "D_Schottky"
+			(property "Value" "V10P10"
 				(at 0 -2.54 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1392,7 +1391,40 @@
 					)
 				)
 			)
-			(property "Footprint" ""
+			(property "Footprint" "Package_TO_SOT_SMD:TO-277A"
+				(at -2.54 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.vishay.com/docs/89006/v10p10.pdf"
+				(at 2.54 -12.7 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "10 A 100 V Schottky, TO-277A. Pins 1 and 2 anode, 3 (tab) cathode, per Vishay V10P10 p1. Copied from KiCad's Fuxinsemi_PDS760 (same TO-277 pinout). Draft11."
+				(at 0 -10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "diode"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1403,7 +1435,7 @@
 					)
 				)
 			)
-			(property "Datasheet" ""
+			(property "ki_fp_filters" "*TO?277*"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1414,40 +1446,7 @@
 					)
 				)
 			)
-			(property "Description" "Schottky diode"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "diode Schottky"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "D_Schottky_0_1"
+			(symbol "V10P10_0_1"
 				(polyline
 					(pts
 						(xy -1.905 0.635)
@@ -1494,11 +1493,11 @@
 					)
 				)
 			)
-			(symbol "D_Schottky_1_1"
+			(symbol "V10P10_1_1"
 				(pin passive line
-					(at -3.81 0 0)
+					(at 3.81 0 180)
 					(length 2.54)
-					(name "K"
+					(name "A"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1516,6 +1515,7 @@
 				(pin passive line
 					(at 3.81 0 180)
 					(length 2.54)
+					(hide yes)
 					(name "A"
 						(effects
 							(font
@@ -1531,14 +1531,33 @@
 						)
 					)
 				)
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Diode:1N4148W"
+		(symbol "Device:D"
 			(pin_numbers
 				(hide yes)
 			)
 			(pin_names
+				(offset 1.016)
 				(hide yes)
 			)
 			(exclude_from_sim no)
@@ -1556,7 +1575,7 @@
 					)
 				)
 			)
-			(property "Value" "1N4148W"
+			(property "Value" "D"
 				(at 0 -2.54 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1566,18 +1585,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Diode_SMD:D_SOD-123"
-				(at 0 -4.445 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
+			(property "Footprint" ""
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1588,7 +1596,7 @@
 					)
 				)
 			)
-			(property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
+			(property "Datasheet" ""
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1599,18 +1607,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "diode"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "D*SOD?123*"
+			(property "Description" "Diode"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1643,7 +1640,29 @@
 					)
 				)
 			)
-			(symbol "1N4148W_0_1"
+			(property "ki_keywords" "diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "D_0_1"
 				(polyline
 					(pts
 						(xy -1.27 1.27)
@@ -1686,7 +1705,7 @@
 					)
 				)
 			)
-			(symbol "1N4148W_1_1"
+			(symbol "D_1_1"
 				(pin passive line
 					(at -3.81 0 0)
 					(length 2.54)
@@ -1911,7 +1930,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "HAND-FIT (Owner-bought Keystone 3557-2 or Littelfuse 01520900Z): no in-stock JLCPCB holder fits this footprint at 15 A (2026-12-23). Option: C207061 Littelfuse 178.6165.0002 with the FLR footprint"
 			(at 20.32 43.628 0)
 			(hide yes)
 			(effects
@@ -2063,7 +2082,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C240832 (Molex 39301020 = 5569-02A2)"
 			(at 57.15 44.39 0)
 			(hide yes)
 			(effects
@@ -2387,7 +2406,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C2676982"
 			(at 106.68 43.82 0)
 			(hide yes)
 			(effects
@@ -2663,7 +2682,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C22859 (UNI-ROYAL 0603WAF100JT5E; Basic)"
 			(at 156.21 43.334 0)
 			(hide yes)
 			(effects
@@ -2786,7 +2805,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C23164 (UNI-ROYAL 0603WAF470KT5E; Basic)"
 			(at 190.5 43.334 0)
 			(hide yes)
 			(effects
@@ -3052,7 +3071,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C407011 (UNI-ROYAL 201007F6800T4E)"
 			(at 19.05 96.674 0)
 			(hide yes)
 			(effects
@@ -3195,7 +3214,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C110523 (Diodes SMAZ12-13-F)"
 			(at 57.15 97.69 0)
 			(hide yes)
 			(effects
@@ -3303,7 +3322,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "4.7uF 25V"
+		(property "Value" "4.7uF 100V"
 			(at 95.25 94.728 90)
 			(effects
 				(font
@@ -3312,7 +3331,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
 			(at 95.25 96.928 0)
 			(hide yes)
 			(effects
@@ -3340,7 +3359,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C33546021 (Chinocera HHV1210R7475K101NSVK, X7R; alt. PSA C381466)"
 			(at 95.25 96.928 0)
 			(hide yes)
 			(effects
@@ -3576,7 +3595,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:D_Schottky")
+		(lib_id "RobotBoardV1:V10P10")
 		(at 185.42 101.6 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -3639,7 +3658,16 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C50188 (Vishay V10P10-M3/86A)"
+			(at 170.18 97.73 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "Draft11: pads 1, 2 = anode (PUMP_LO), 3 = tab = cathode (PUMP_PWR), per Vishay V10P10 p1"
 			(at 170.18 97.73 0)
 			(hide yes)
 			(effects
@@ -3654,6 +3682,9 @@
 		(pin "2"
 			(uuid "72333dee-6b59-5392-8b61-bb3c9603d7bb")
 		)
+		(pin "3"
+			(uuid "0e4f534c-7df6-5113-ad12-f0a7063f09b0")
+		)
 		(instances
 			(project "RobotBoardV1"
 				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/96c29c64-c347-5be0-b68a-d506b804a3cd"
@@ -3665,28 +3696,6 @@
 	)
 	(wire
 		(pts
-			(xy 181.61 101.6)
-			(xy 179.07 101.6)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1cbcd85b-ed9b-5ddb-b46b-cd218e33185e")
-	)
-	(label "PUMP_PWR"
-		(at 179.07 101.6 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "606d33e4-1dbd-5209-9c6c-9f0781f77e39")
-	)
-	(wire
-		(pts
 			(xy 189.23 101.6)
 			(xy 191.77 101.6)
 		)
@@ -3694,7 +3703,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ccf5aa44-9598-5f8c-968e-b7d87864651f")
+		(uuid "1cbcd85b-ed9b-5ddb-b46b-cd218e33185e")
 	)
 	(label "PUMP_LO"
 		(at 191.77 101.6 0)
@@ -3705,7 +3714,29 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d0f4a212-3510-51e9-885d-cfb8496aa783")
+		(uuid "606d33e4-1dbd-5209-9c6c-9f0781f77e39")
+	)
+	(wire
+		(pts
+			(xy 181.61 101.6)
+			(xy 179.07 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9d7d2ce8-4a94-522c-aa2c-626982b84ff4")
+	)
+	(label "PUMP_PWR"
+		(at 179.07 101.6 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "c14a2037-c621-502c-8772-900a4c80a819")
 	)
 	(symbol
 		(lib_id "Device:D_Zener")
@@ -3771,7 +3802,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C435842 (Vishay SMBJ33A-E3/52)"
 			(at 205.74 97.73 0)
 			(hide yes)
 			(effects
@@ -3851,8 +3882,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Diode:1N4148W")
-		(at 252.73 101.6 0)
+		(lib_id "Device:D")
+		(at 31.75 118.11 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3860,7 +3891,7 @@
 		(dnp no)
 		(uuid "0d9b96bc-d4bd-5ece-9609-ff78d4df4331")
 		(property "Reference" "D1004"
-			(at 240.03 93.13 0)
+			(at 19.05 109.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3868,8 +3899,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1N4148W"
-			(at 240.03 95.53 0)
+		(property "Value" "BAS416 (low-leakage Si, SOD-323)"
+			(at 19.05 112.04 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3877,8 +3908,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
-			(at 240.03 97.73 0)
+		(property "Footprint" "Diode_SMD:D_SOD-323"
+			(at 19.05 114.24 0)
 			(hide yes)
 			(effects
 				(font
@@ -3888,7 +3919,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 240.03 97.73 0)
+			(at 19.05 114.24 0)
 			(hide yes)
 			(effects
 				(font
@@ -3897,7 +3928,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 240.03 97.73 0)
+			(at 19.05 114.24 0)
 			(hide yes)
 			(effects
 				(font
@@ -3906,7 +3937,7 @@
 			)
 		)
 		(property "Role" "D_G12_BLK"
-			(at 240.03 97.73 0)
+			(at 19.05 114.24 0)
 			(effects
 				(font
 					(size 1 1)
@@ -3914,8 +3945,8 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
-			(at 240.03 97.73 0)
+		(property "LCSC" "C89953 (Nexperia BAS416,115)"
+			(at 19.05 114.24 0)
 			(hide yes)
 			(effects
 				(font
@@ -3924,7 +3955,7 @@
 			)
 		)
 		(property "Notes" "Draft4 (1): GATE_12V's caps can't back-feed SW_24V after a trip, so SW24_SENSE/P6 stay low and the brakes stay in their zener clamps. <= ~20 mA forward at 29.4 V"
-			(at 240.03 97.73 0)
+			(at 19.05 114.24 0)
 			(hide yes)
 			(effects
 				(font
@@ -3949,8 +3980,8 @@
 	)
 	(wire
 		(pts
-			(xy 248.92 101.6)
-			(xy 246.38 101.6)
+			(xy 27.94 118.11)
+			(xy 25.4 118.11)
 		)
 		(stroke
 			(width 0)
@@ -3959,7 +3990,7 @@
 		(uuid "a25e4f26-38b3-50c1-b4cf-3b49636935c0")
 	)
 	(label "G12_IN"
-		(at 246.38 101.6 180)
+		(at 25.4 118.11 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3971,8 +4002,8 @@
 	)
 	(wire
 		(pts
-			(xy 256.54 101.6)
-			(xy 259.08 101.6)
+			(xy 35.56 118.11)
+			(xy 38.1 118.11)
 		)
 		(stroke
 			(width 0)
@@ -3982,7 +4013,7 @@
 	)
 	(global_label "SW_24V"
 		(shape passive)
-		(at 259.08 101.6 0)
+		(at 38.1 118.11 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3992,7 +4023,7 @@
 		)
 		(uuid "74abd619-2e67-51dc-9376-368435b0ef09")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 259.08 101.6 0)
+			(at 38.1 118.11 0)
 			(hide yes)
 			(effects
 				(font
@@ -4004,7 +4035,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 20.32 115.57 0)
+		(at 68.58 115.57 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -4012,7 +4043,7 @@
 		(dnp no)
 		(uuid "f56f2909-a749-5be1-b750-fb7850bb9db9")
 		(property "Reference" "#FLG011"
-			(at 20.32 109.57 0)
+			(at 68.58 109.57 0)
 			(hide yes)
 			(effects
 				(font
@@ -4021,7 +4052,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 20.32 112.07 0)
+			(at 68.58 112.07 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4029,7 +4060,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 20.32 115.57 0)
+			(at 68.58 115.57 0)
 			(hide yes)
 			(effects
 				(font
@@ -4038,7 +4069,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 20.32 115.57 0)
+			(at 68.58 115.57 0)
 			(hide yes)
 			(effects
 				(font
@@ -4047,7 +4078,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 20.32 115.57 0)
+			(at 68.58 115.57 0)
 			(hide yes)
 			(effects
 				(font
@@ -4069,8 +4100,8 @@
 	)
 	(wire
 		(pts
-			(xy 20.32 115.57)
-			(xy 20.32 118.11)
+			(xy 68.58 115.57)
+			(xy 68.58 118.11)
 		)
 		(stroke
 			(width 0)
@@ -4080,7 +4111,7 @@
 	)
 	(global_label "GATE_12V"
 		(shape passive)
-		(at 20.32 118.11 0)
+		(at 68.58 118.11 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4090,7 +4121,7 @@
 		)
 		(uuid "5e0360f1-ada8-5a66-bfe3-4e2965855a24")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 20.32 118.11 0)
+			(at 68.58 118.11 0)
 			(hide yes)
 			(effects
 				(font
@@ -4125,7 +4156,7 @@
 	)
 	(rectangle
 		(start 14 14)
-		(end 283 126.36)
+		(end 283 126.9)
 		(stroke
 			(width 0.3)
 			(type dash)

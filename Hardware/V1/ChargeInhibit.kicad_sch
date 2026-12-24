@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft10")
+		(rev "Draft11")
 		(company "ElectricalTeam")
 		(comment 1 "8. Charge port inhibit")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -1287,7 +1287,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C192562 (Molex 436500200)"
 			(at 20.32 49.47 0)
 			(hide yes)
 			(effects
@@ -1595,7 +1595,7 @@
 				)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C23231 (UNI-ROYAL 0603WAF6802T5E; Basic)"
 			(at 96.52 49.684 0)
 			(hide yes)
 			(effects
@@ -2422,7 +2422,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
+		(property "LCSC" "C83574 (Diodes BAT54S-7-F)"
 			(at 64.77 102.81 0)
 			(hide yes)
 			(effects

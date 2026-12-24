@@ -635,7 +635,61 @@ def layout1():
           "recheck. BRAKE_PWR and the 2 A paths are tracks in stage 2.")
 
 
+def draft11():
+    """Wheel-speed inputs and AT_LIMIT_N (Draft11). Sources: TI-TPS7A4001.pdf p5 (VREF 1.161-1.185 V, ILIM
+    51-200 mA, RθJA 66.7 C/W), TI-SN74LVC1G14.pdf p5 (VT+ max 1.87 V at 3.0 V / 2.74 V at 4.5 V, VT- min 0.84 V at
+    3.0 V, hysteresis >= 0.56 V), Allegro-ATS667.pdf p3 (VOUT(sat) <= 0.25 V, ICC <= 12 mA), TI-TCA9535.pdf (VIH 0.7 VCC).
+    The LJ12A3 figures are a reseller table (HEYI, via voltiq.ru p1): residual < 2 V, 400 Hz, < 15 mA."""
+    import math
+    print("\nDraft11: wheel-speed inputs")
+    v, d, teeth = 4.5, 0.15, 100                       # Owner via Wags: 10 mph top, >= 15 cm wheel; 100 teeth design
+    f = v / (math.pi * d) * teeth
+    print("  design rate: %.1f m/s, %.0f cm wheel, %d teeth = %.0f Hz (designed for 1 kHz)" % (v, d * 100, teeth, f))
+    f_real = 4.5 / (math.pi * 13 * 0.0254) * 40
+    print("  today's 13 in wheel, 40 teeth, 4.5 m/s: %.0f Hz" % f_real)
+    for name, r1 in (("5 V (JP fitted, R1 68k)", 68e3), ("11 V (JP open, R1 168k)", 168e3)):
+        lo, hi = 1.161 * (1 + r1 / 20e3), 1.185 * (1 + r1 / 20e3)
+        print("  LDO %s: %.2f-%.2f V" % (name, lo, hi))
+    rpu, rs, rd = 10e3, 10e3, 22e3
+    vcc_lo, vcc_hi = 3.0, 3.6                          # 3V3_PERIPH band used for the thresholds
+    vtp_max_36 = 1.87 + (2.74 - 1.87) * (vcc_hi - 3.0) / 1.5
+    vtm_min_30 = 0.84
+    for vs in (5.11, 5.21):
+        vhi = vs * rd / (rpu + rs + rd)
+        print("  5 V channel, sensor off: node %.2f V vs VT+ max %.2f V (3V3_PERIPH 3.6 V): margin %.2f V"
+              % (vhi, vtp_max_36, vhi - vtp_max_36))
+    vlo = 0.25 * rd / (rs + rd)
+    print("  ATS667 on (Vsat <= 0.25 V): node %.2f V vs VT- min %.2f V: margin %.2f V" % (vlo, vtm_min_30, vtm_min_30 - vlo))
+    vlo_lj = 2.0 * rd / (rs + rd)
+    print("  LJ12A3 on, residual at its 2 V table maximum: node %.2f V > VT- min %.2f V: FAILS at the table maximum; "
+          "works if its residual at ~1 mA is <= %.2f V (bench)" % (vlo_lj, vtm_min_30, vtm_min_30 * (rs + rd) / rd))
+    print("  11 V channel, sensor off: unclamped node %.1f V -> held by the 5.1 V zener (<= 5.4 V at 5 mA)"
+          % (11.1 * rd / (rpu + rs + rd)))
+    r_off = (rpu + rs) * rd / (rpu + rs + rd)
+    r_on = rs * rd / (rs + rd)
+    for c in (1e-9,):
+        print("  RC corner with %.0f nF: %.1f kHz (sensor off, %.1fk) / %.1f kHz (on, %.1fk): %.0fx / %.0fx the 1 kHz "
+              "design rate, %.1fx / %.1fx the 5 kHz minimum" % (c * 1e9, 1 / (2 * math.pi * r_off * c) / 1e3, r_off / 1e3,
+              1 / (2 * math.pi * r_on * c) / 1e3, r_on / 1e3, 1 / (2 * math.pi * r_off * c) / 1e3,
+              1 / (2 * math.pi * r_on * c) / 1e3, 1 / (2 * math.pi * r_off * c) / 5e3, 1 / (2 * math.pi * r_on * c) / 5e3))
+        print("  edge delay to the threshold: <= %.0f us against a 500 us half-period at 1 kHz" % (r_off * c * 1e6 * 1.2))
+    iz = (24 - 5.1) / rs
+    print("  24 V on SIG: %.1f mA into the clamp, %.0f mW in the series R, %.0f mW in the pull-up (5 V setting)"
+          % (iz * 1e3, (24 - 5.1) ** 2 / rs * 1e3, (24 - 5.16) ** 2 / rpu * 1e3))
+    for vin in (20.0, 29.2):
+        for vo, i in ((5.16, 12e-3), (11.0, 15e-3)):
+            p = (vin - vo) * i
+            print("  LDO at VIN %.1f V, %.2f V out, %.0f mA: %.0f mW, +%.0f C" % (vin, vo, i * 1e3, p * 1e3, p * 66.7))
+    print("  cable short: each LDO limits at 51-200 mA and shuts down hot; the other three channels and the board's "
+          "rails are unaffected. 4 x 200 mA = 0.8 A worst case on SENS_VIN (F_SENS 1 A)")
+    print("\nDraft11: AT_LIMIT_N")
+    print("  high at U504: 3.3 x 100k / (10k + 10k + 100k) = %.2f V (VIH 0.7 x 3.6 = %.2f V)" % (3.3 * 100 / 120, 0.7 * 3.6))
+    print("  RC 10k x 1 nF = 10 us vs the >= 30 ms stretched flag; buffer-vs-open-drain fight current 3.6 V / 330R = "
+          "%.1f mA" % (3.6 / 330 * 1e3))
+
+
 if __name__ == "__main__":
+    draft11()
     layout1()
     timing()
     thresholds()

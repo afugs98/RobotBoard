@@ -1,4 +1,4 @@
-# Layout stage 1 plan, read by build_layout.py (exec'd there: uses its helpers edge(), place_bbox(), mark(), ...).
+# Layout stage 1 plan (re-run as 1b on Draft11: D1002 fix, SMB diodes, wheel-speed sheet 20, U504 TCA9535), read by build_layout.py (exec'd there: uses its helpers edge(), place_bbox(), mark(), ...).
 # Board coordinates in mm, origin at the board's top-left corner, y down. W x H = 200 x 160 (ASSUMED).
 #
 # Zones: power strip on the left (x < 66): pack in (XT60) at the bottom-left, the 15 A chain going up to SW_24V,
@@ -9,9 +9,11 @@
 
 # ---------------------------------------------------------------- edge connectors
 # left edge, top to bottom: brakes 1-4, pump, pack (XT60)
+# Draft11 (Layout1b): everything above the precharge on the left strip moved down 5.5 mm so MH4 sits in the
+# top-left corner (the lead: M3 holes in the four corners)
 for i, r in enumerate(("J901", "J902", "J903", "J904")):
-    edge(r, "left", 3.0 + i * 11.6)
-edge("J1001", "left", 51.0)
+    edge(r, "left", 8.5 + i * 11.6)
+edge("J1001", "left", 56.5)
 edge("J101", "left", 123.0)
 # bottom edge, left to right: contactor, second contactor (DNP), motor bus, charger inhibit, stop loop, drive ports
 edge("J702", "bottom", 9.0)
@@ -21,15 +23,19 @@ edge("J801", "bottom", 56.0)
 edge("J701", "bottom", 68.0)
 edge("J1802", "bottom", 99.0)
 edge("J1803", "bottom", 142.0)
-# right edge: ESP-Prog (DNP), TFT, tracker, Start sense
-edge("J1902", "right", 74.0)
-edge("J1901", "right", 86.0)
+# right edge: wheel sensors 2-4 (Draft11), ESP-Prog (DNP), TFT, tracker, Start sense
+edge("J2002", "right", 27.0)
+edge("J2003", "right", 44.5)
+edge("J2004", "right", 62.0)
+edge("J1902", "right", 80.0)       # Draft11: moved down 6 mm for the wheel ports
+edge("J1901", "right", 89.0)       # Draft11: moved down 3 mm
 edge("J1101", "right", 112.0)
 edge("J402", "right", 140.0)
 # top edge: OLED, UART, USB
 edge("J502", "top", 70.0)
 edge("J401", "top", 82.0)
 edge("J301", "top", 97.0)
+edge("J2001", "top", 108.0)        # Draft11: wheel sensor 1, between USB and the antenna keep-out (x >= 135)
 
 # ---------------------------------------------------------------- ESP32 (antenna at the top edge, no overhang)
 ESP_X = 160.0                       # module centre x
@@ -53,22 +59,32 @@ place_bbox("Q719", 30.0, 106.0, 0)           # ideal-diode FET: SW_PRE -> SW_24V
 place_bbox("U708", 29.0, 100.5, 0)           # LM74700 (above Q719, out of the PACK_PROT path), with its caps:
 place_bbox("C736", 33.6, 100.0, 90)          #   cathode cap (SW_24V) on the top of the SW_24V corridor, at pin 4
 place_bbox("C735", 24.2, 103.4, 180)          #   anode cap (SW_PRE), at pin 3
-place_bbox("C716", 25.0, 100.4, 180)          #   charge-pump cap (VCAP), at pin 1
-place_bbox("F1001", 21.0, 60.0, 90)          # SW_24V -> pump fuse 10 A
-place_bbox("F901", 29.0, 60.0, 90)           # SW_24V -> brake fuse 5 A
-place_bbox("D1002", 24.0, 51.0, 0)           # pump freewheel diode
-place_bbox("Q1001", 30.5, 51.0, 0)           # pump low-side FET
+place_bbox("C716", 24.0, 100.4, 180)          #   charge-pump cap (VCAP), at pin 1 (Draft11: 1206 after the line merge, 1 mm left)
+place_bbox("F1001", 21.0, 65.5, 90)          # SW_24V -> pump fuse 10 A
+place_bbox("F901", 29.0, 65.5, 90)           # SW_24V -> brake fuse 5 A
+place_bbox("D1002", 24.0, 56.5, 0)           # pump freewheel diode
+place_bbox("Q1001", 30.5, 56.5, 0)           # pump low-side FET
+place_bbox("D1003", 38.4, 57.1, 0)           # Draft11: pump-node TVS fixed beside Q1001's drain, cathode (PUMP_LO) left
 for i, r in enumerate(("Q901", "Q902", "Q903", "Q904")):
-    place_bbox(r, 13.0, 4.5 + i * 11.6, 0)   # brake low-side FETs beside their connectors
+    place_bbox(r, 13.0, 10.0 + i * 11.6, 0)   # brake low-side FETs beside their connectors
 # ---------------------------------------------------------------- precharge and discharge
 place_bbox("R723", 38.5, 95.0, 0, gap=1.5)  # 5 W precharge resistor (stood off)
 place_bbox("F703", 42.0, 103.0, 0, gap=0.6)  # thermal cutoff: hand-fit, bonded to R723 (silk note)
+# Draft11 (Layout1b): the line merges changed part sizes, so the auto-placer's order moved these into corners with no
+# room for their support parts (R759 12.8 mm, C1726 7.0 mm, D721 13.0 mm). Held at their Layout1 spots instead:
+place_bbox("Q721", 60.5, 119.0, 0)           # Q_CON_LS, contactor low-side
+place_bbox("R759", 60.5, 123.0, 270)         #   its 100k gate pull-down
+place_bbox("R756", 62.8, 123.0, 90)          #   its gate resistor
+place_bbox("U1720", 134.8, 74.8, 90)         # U_PRE_AND (now a 1G11)
+place_bbox("C1726", 135.3, 71.0, 90)         #   its decoupler, at VCC
+place_bbox("Q722", 99.8, 118.8, 0)           # Q_CON_HS, contactor high-side P-FET
+place_bbox("D721", 99.55, 122.8, 90)         #   its gate-source zener (was 13.0 mm away)
 place_bbox("R730", 38.5, 110.0, 0, gap=1.5)  # 5 W discharge resistor (stood off)
 place_bbox("F701", 40.2, 136.4, 0)           # precharge fuse from PACK_PROT
 place_bbox("Q708", 47.0, 135.6, 0)           # precharge switch
 place_bbox("D709", 52.0, 119.0, 0)
-place_bbox("D717", 52.0, 123.5, 0)
-place_bbox("F702", 52.0, 127.5, 0)
+place_bbox("D717", 52.0, 123.7, 0)          # Draft11: SMB (4.5 mm courtyard)
+place_bbox("F702", 52.0, 128.4, 0)
 place_bbox("C209", 44.0, 3.0, 0)             # 3V3 buck output bulk (sheet 2, top of the strip)
 place_bbox("K1", 66.0, 100.0, 0)
 SILK_NOTES = [("R723, R730 5 W: 3 mm STAND-OFF.  F703: HAND-FIT, BONDED TO R723", 13.0, 93.3)]
@@ -119,6 +135,11 @@ PROX_LIMIT = {
     "C209": 14.0,   # 470 uF 3V3 bulk (8 x 10 mm can): on the 3V3 plane at the top of the strip; the small caps sit at U202
     "D723": 8.0,    # ES2D on SW_24V (inductive kick from the loads): on the SW_24V pour beside the ideal diode
     "R101": 6.0,    # Q101's 4.7M gate pull-down (static, uA): beside the gate clamp D101, which sits at the pin
+    "R2011": 7.0, "R2020": 7.0, "R2029": 7.0, "R2038": 7.0,   # Draft11: the wheel inputs' 100k pull-downs at the
+                    # ESP32 (static; a defined low with PERIPH off on a <= 1 kHz line). The module's left pins are
+                    # lined with its own support parts, as on an expander (7 mm, CLASS_LIMIT)
+    "D1003": 13.0,  # Draft11: pump-node TVS (SMBJ33A, PUMP_LO-GND) on the PUMP_LO pour at Q1001's drain; it is counted
+                    # against D1002 (the 3-pin anchor on PUMP_LO since the V10P10 fix), 10-13 mm along the same pour
 }
 # By class (a part in PROX_LIMIT above wins):
 CLASS_LIMIT = {
@@ -143,8 +164,8 @@ for _n, _c, _rb, _rt in MATCHED:
     PROX_LIMIT[_rt] = 11.0     # the filter C is at the pin (<= 5 mm), the 100k divider behind it in the same row
 
 # ---------------------------------------------------------------- holes and fiducials (board-only)
-HOLES = ((4.0, 156.0), (196.0, 4.0), (196.0, 156.0), (64.0, 4.0))
-FIDS = ((3.0, 60.0), (197.0, 62.0), (3.0, 120.0))
+HOLES = ((4.0, 156.0), (196.0, 4.0), (196.0, 156.0), (4.0, 4.0))   # Draft11: MH4 in the corner (was x 64)
+FIDS = ((3.0, 65.5), (182.0, 30.0), (3.0, 120.0))   # Draft11: FID2 moved in from the right edge (wheel ports)
 
 # ---------------------------------------------------------------- zones for everything else
 ZONES = {
@@ -156,8 +177,8 @@ ZONES = {
     "p6":  (58.0, 45.0, 104.0, 58.0),
     "p7":  (52.0, 58.0, 104.0, 125.0),
     "p8":  (40.0, 145.0, 62.0, 159.0),
-    "p9":  (13.0, 3.0, 40.0, 50.0),
-    "p10": (13.0, 50.0, 40.0, 72.0),
+    "p9":  (13.0, 8.5, 40.0, 55.5),
+    "p10": (13.0, 55.5, 40.0, 77.5),
     "p11": (176.0, 95.0, 197.0, 140.0),
     "p12": (76.0, 11.0, 104.0, 36.0),
     "p15": (104.0, 58.0, 160.0, 123.0),
@@ -165,10 +186,11 @@ ZONES = {
     "p17": (160.0, 58.0, 186.0, 123.0),
     "p18": (64.0, 123.0, 176.0, 147.0),
     "p19": (186.0, 58.0, 197.0, 95.0),
+    "p20": (140.0, 27.0, 189.0, 58.0),     # Draft11: wheel-speed inputs, under the ESP32 beside their ports
 }
 OVERFLOW = {"p1": "p7", "p2": "p6", "p3": "p12", "p4": "p17", "p5": "p6", "p6": "p7", "p7": "p18", "p8": "p18",
             "p9": "p10", "p10": "p1", "p11": "p17", "p12": "p5", "p15": "p17", "p16": "p15", "p17": "p16",
-            "p18": "p16", "p19": "p17"}
+            "p18": "p16", "p19": "p17", "p20": "p3"}
 
 # ---------------------------------------------------------------- planes and pours
 def rect(x0, y0, x1, y1): return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
@@ -194,13 +216,18 @@ POURS = [   # (net, (x0, y0, x1, y1), priority)
     ("PACK_PROT",  (37.0, 115.5, 44.0, 140.6), 4),   # C101.1, F701.1
     ("PACK_PROT",  (25.5, 113.8, 45.0, 118.6), 4),   # -> Q710.3
     ("SW_PRE",     (21.0, 105.5, 31.6, 113.3), 5),   # Q710 tab -> Q719 sources
-    ("SW_24V",     (32.4, 72.0, 38.2, 112.0), 3),    # Q719 drain -> up the strip
-    ("SW_24V",     (20.5, 72.0, 38.2, 77.6), 3),     # -> F1001.1, F901.1
-    ("PUMP_PWR",   (12.8, 56.4, 25.0, 68.0), 4),     # F1001.2 -> J1001.1
-    ("PUMP_PWR",   (11.5, 51.0, 17.9, 57.0), 4),     # J1001.1 leg
-    ("PUMP_LO",    (18.6, 50.6, 38.0, 56.0), 3),     # J1001.2 -> Q1001 drain (D1002: see README, pin map)
+    ("SW_24V",     (32.4, 77.5, 38.2, 112.0), 3),    # Q719 drain -> up the strip
+    ("SW_24V",     (20.5, 77.5, 38.2, 83.1), 3),     # -> F1001.1, F901.1
+    ("PUMP_PWR",   (12.8, 61.9, 25.0, 73.5), 4),     # F1001.2 -> J1001.1
+    ("PUMP_PWR",   (11.5, 56.5, 17.9, 62.5), 4),     # J1001.1 leg
+    ("PUMP_PWR",   (23.4, 59.1, 29.3, 67.5), 4),     # Draft11: D1002's cathode tab (pad 3) down to F1001.2
+    ("PUMP_LO",    (18.6, 52.0, 38.0, 58.5), 3),     # Draft11: D1002's anodes (pads 1, 2, top) -> Q1001 drain
+    ("PUMP_LO",    (18.6, 52.0, 23.0, 61.5), 3),     #   J1001.2 leg
+    ("PUMP_LO",    (29.6, 52.0, 38.0, 61.5), 3),     #   Q1001 drain pad
+    ("PUMP_LO",    (36.0, 56.9, 41.8, 61.5), 3),     #   Draft11: on to D1003's cathode pad
 ]
-mark((32.4, 77.6, 38.2, 100.0), 0.0)                 # keep the SW_24V corridor clear of parts
+mark((18.6, 52.0, 38.0, 56.1), 0.0)                 # keep the PUMP_LO pour clear of parts
+mark((32.4, 83.1, 38.2, 100.0), 0.0)                 # keep the SW_24V corridor clear of parts
 POUR_NETS = []                                       # one zone per net and layer: the union of its rectangles
 for n, r, pr in POURS:
     if n not in [m for m, _, _ in POUR_NETS]:
@@ -217,15 +244,16 @@ POWER_NETS = ["PACK_IN", "PACK_FUSED", "PACK_PROT", "SW_PRE", "SW_24V", "PUMP_PW
 
 # ---------------------------------------------------------------- notes
 FAB_NOTES = [
-    "ROBOT MAIN BOARD V1 - LAYOUT STAGE 1 (placement, planes, outline, holes; no tracks) - NOT FOR FAB - 2026-12-23",
+    "ROBOT MAIN BOARD V1 - LAYOUT STAGE 1b on schematic Draft11 (placement, planes, outline, holes; no tracks) - NOT FOR FAB - 2026-12-23",
     "4 layers, 1.6 mm, 1 oz outer / 0.5 oz inner, JLC04161H-7628 (JLCPCB default). Rules: JLCPCB V3 1 oz (RobotBoardV1.kicad_dru).",
     "Standard PCBA, every SMT part on top. JLCPCB fits the THT parts except F703 (hand-fit, bonded to R723). JLCPCB adds the panel rails.",
     "ASSUMED A1: two power boards, J1802 front / J1803 rear. One board: delete J1803 and the rear parts (bottom right).",
     "ASSUMED A4: H7 on a plug-in module over J1501. Builder ASSUMED: module 56 x 65 mm on M3 standoffs H1501/H1502; small SMT only under it.",
     "ASSUMED A7: BRAKE_RELEASE on TCA9535 P03. A8: e-stop wiring as Draft6 on J701. A9: the 2.5in TFT on J1901 (another display: J1901 pinout only).",
     "A2, A3, A5, A6: no effect on this board's layout (the contactor, bus bars and wheel current are off the board).",
-    "Builder ASSUMED: board 200 x 160 mm (no outline given). MH1-MH4: M3, unplated, no copper (chassis bonding not decided).",
+    "Board 200 x 160 mm: the Owner's ceiling, smaller studied and not worth it (README). MH1-MH4: M3 in the corners, unplated, no copper (chassis bonding not decided).",
     "Builder ASSUMED: ESP32 antenna on the board at the top edge (no overhang); no copper under it or 15 mm each side, any layer.",
     "Star ground is OFF the board, at the pack-negative bus bar (spec): J101 pin 2 is this board's return to it.",
-    "OPEN: D1002 (V10P10, TO-277A) pin map is wrong in the schematic (cathode tab unconnected, anodes on PUMP_PWR and PUMP_LO). Fix before routing.",
+    "Draft11: D1002 (V10P10, TO-277A) pads 1, 2 = anode (PUMP_LO), 3 = tab = cathode (PUMP_PWR). ES2D (SMB) for the S2M/ES1D/ES2D group.",
+    "Draft11: wheel-sensor ports J2001 (top) and J2002-J2004 (right edge), Micro-Fit 1x4: 1 PWR, 2 SIG, 3 spare, 4 GND. F101/F1001 ATO holders HAND-FIT.",
 ]
