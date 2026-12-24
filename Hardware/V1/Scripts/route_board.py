@@ -14,6 +14,9 @@ joining and the line-of-sight smoothing are theirs. What changed for this board 
   analog nets further out (also round the PUMP_LO pour). Analog nets prefer F.Cu (over In1 GND). Fast clocks pay a
   cost beside analog tracks. The REGEN / REF_SENSE pairs are drawn together.
 - Order: power, planes and supplies, safety, analog, digital.
+- The checker's rules R2 and R3 (README "Routing plan"), both hard: SPI, I2C-clock and analog nets never run on B.Cu
+  across an In2 split or void (B.Cu's return current is in In2); the high-impedance nodes (resistors >= 470k, and
+  0.1 % taps >= 50k) keep 1.0 mm from Power-class (24-29 V) copper.
 
 Run with KiCad's bundled Python, after build_layout.py:
     route_board.py [--board=RobotBoardV1.kicad_pcb] [--passes=3] [--png=DIR] [--only=NET,NET] [--verbose]
@@ -62,8 +65,12 @@ ANA_COST = 3.0
 CLASSES = {"sig": (0.20, 0.15, False, 0), "s4": (0.40, 0.15, False, 0),
            "p02": (0.20, 0.25, False, 0), "p04": (0.40, 0.25, False, 0),
            "p10": (1.00, 0.25, False, 0), "p20": (2.00, 0.25, False, 0),
-           "via": (0.60, 0.15, True, 0.30), "pvia": (0.80, 0.25, True, 0.40)}
-FALLBACK = {"p20": ["p20", "p10", "p04", "p02"], "p10": ["p10", "p04", "p02"], "s4": ["s4", "sig"],
+           "via": (0.60, 0.15, True, 0.30), "pvia": (0.80, 0.25, True, 0.40),
+           "hz": (0.20, 0.15, False, 0), "hzvia": (0.60, 0.15, True, 0.30),   # high-Z nets (R3)
+           "w10": (1.00, 0.15, False, 0)}     # R4: the wheel LDO outputs to their PTCs, 1.0 mm (Default clearance)
+HV_CLR = 1.0                      # R3: mm from a high-Z net to Power-class copper
+SPLIT_GUARD = 0.25                # R2: mm kept between a B.Cu track's edge and an In2 split or void
+FALLBACK = {"hz": ["hz"], "w10": ["w10", "s4", "sig"], "p20": ["p20", "p10", "p04", "p02"], "p10": ["p10", "p04", "p02"], "s4": ["s4", "sig"],
             "sig": ["sig"]}
 PLANE_NETS = {"GND": ("In1", "GND"), "3V3": ("In2", "3V3"), "3V3_PERIPH": ("In2", "3V3_PERIPH")}
 SUPPLY = {"MOD_3V3", "USB_3V3", "3V3_MOTOR", "3V3_BUCK", "TRK_5V", "SENS_VIN", "MOD_VIN", "USB_VBUS", "TRK_VIN",
@@ -75,6 +82,7 @@ ANALOG_RE = re.compile(r"^(DAC_(FL|FR|RL|RR)|(ISF|ISR)_[LR]_A|TEMP_[FR]_A|CHG3_A
                        r"P[FR]_(ISENSE_[LR]|TEMP|REGEN_I|REGEN_N|REF_SENSE|VREF_[LR])|VREF09|WS[1-4]_F|PACK_SENSE|"
                        r"MOTOR_POWER_SENSE|M_MB|M_PACK)$")
 FAST_CLK = {"M_SCK", "SCK_B", "SCK_E", "TFT_SCK", "TFT_SCK_E", "SAFE_SCL", "DAC_SCL", "M_SCL", "H7_SCL", "ISO_SCL", "OLED_SCL", "SCL"}
+SPI_RE = re.compile(r"^(M_(SCK|MISO|MOSI|CS)|H7_MISO|(MOSI|SCK|CS)_[BE]|TFT_(CS|MOSI|SCK)(_E)?)$")
 SAFETY_SHEETS = {"p6", "p7", "p8", "p9", "p17"}
 PAIRS = [("REGEN_F_A", "REFS_F_A"), ("REGEN_R_A", "REFS_R_A"), ("PF_REGEN_I", "PF_REF_SENSE"),
          ("PR_REGEN_I", "PR_REF_SENSE")]
@@ -93,8 +101,29 @@ for _q in design.PARTS:
         NET_SHEETS.setdefault(_n, set()).add(_q["sheet"])
 
 
+def _ohms(v):
+    m = re.match(r"^\s*([0-9.]+)\s*([kKM]?)", v or "")
+    if not m or not m.group(1).replace(".", "").isdigit():
+        return None
+    return float(m.group(1)) * {"": 1, "k": 1e3, "K": 1e3, "M": 1e6}[m.group(2)]
+
+
+HIGHZ = set()                      # R3: nets on a resistor >= 470k, or on a 0.1 % resistor >= 50k
+for _q in design.PARTS:
+    if not _q["ref"].startswith("R") or len(_q["pins"]) != 2:
+        continue
+    _v = str(_q.get("value", ""))
+    _o = _ohms(_v)
+    if _o is not None and (_o >= 470e3 or ("0.1%" in _v and _o >= 50e3)):
+        HIGHZ |= set(_q["pins"].values())
+
+
 def wclass(full):
     s = short(full)
+    if s in HIGHZ and not (full in POWER_FULL or s in POWER_FULL or s in SUPPLY or s in PLANE_NETS):
+        return "hz"
+    if re.match(r"^WS[1-4]_LDO$", s):
+        return "w10"
     if s == "BRAKE_PWR":
         return "p20"
     if full in POWER_FULL or s in POWER_FULL:
@@ -241,6 +270,7 @@ class Model:
                 if li is not None:
                     or_mask(self.ana[li], local_mask(item_rings(t, LAYS[li], ANA_NEAR)))
         self._switching()
+        self._hv_and_split()
         print("model: %.1f s" % (time.time() - t0), flush=True)
 
     def clr_of(self, net):
@@ -267,6 +297,8 @@ class Model:
             cache = {}
             for c, (wd, cc, _, _) in CLASSES.items():
                 rad = round(max(cc, ic) + wd / 2 + M_, 3)
+                if c in ("hz", "hzvia") and net in self.powercls:
+                    rad = round(HV_CLR + wd / 2 + M_, 3)
                 if rad not in cache:
                     cache[rad] = local_mask(item_rings(item, L, rad))
                 self._mark(self.occ[c][li], cache[rad], net)
@@ -327,6 +359,21 @@ class Model:
                         j0, i0, m = lm
                         tgt[j0:j0 + m.shape[0], i0:i0 + m.shape[1]][m] = 0
 
+    def _hv_and_split(self):
+        """R3: per outer layer, the cells within HV_CLR of a Power-class pour. R2: the cells where In2 is one net, not
+        a void, for a B.Cu track's full width plus SPLIT_GUARD."""
+        self.split = {nc for nc, s in self.nets.items() if ANALOG_RE.match(s) or s in FAST_CLK or SPI_RE.match(s)}
+        self.highz = {nc for nc, f in self.full.items() if wclass(f) == "hz"}
+        pw = np.array(sorted(self.powercls), dtype=np.int16)
+        self.hv = []
+        for li in range(len(LAYS)):
+            m = np.isin(self.eff[li], pw)
+            self.hv.append(_dilate(m, int(math.ceil((HV_CLR + 0.10 + M_) / RES))))
+        e2 = self.eff[3]
+        k = int(math.ceil((0.30 + SPLIT_GUARD + M_) / RES))     # half of a 0.6 mm via, the widest item these nets use
+        lo, hi = _minmax(e2, k)
+        self.in2ok = (lo == hi) & (lo != 0)
+
     def _switching(self):
         """Keep-out band round the switching-node copper (pads, and tracks of those nets), on both outer layers."""
         sw = {self.code[n] for n in SW_NETS if n in self.code}
@@ -349,6 +396,39 @@ class Model:
                 x0, y0 = p.ToMM(bb.GetX()) - OX - SW_COST_R, p.ToMM(bb.GetY()) - OY - SW_COST_R
                 x1, y1 = p.ToMM(bb.GetRight()) - OX + SW_COST_R, p.ToMM(bb.GetBottom()) - OY + SW_COST_R
                 self.swc[max(int(y0 / RES), 0):int(y1 / RES), max(int(x0 / RES), 0):int(x1 / RES)] = True
+
+
+def _shifts(k):
+    for d in range(1, k + 1):
+        yield (slice(d, None), slice(None, -d))
+        yield (slice(None, -d), slice(d, None))
+
+
+def _dilate(m, k):
+    """Square dilation by k cells (separable)."""
+    out = m.copy()
+    for ax in (0, 1):
+        acc = out.copy()
+        for dst, src in _shifts(k):
+            ix_d = (dst, slice(None)) if ax == 0 else (slice(None), dst)
+            ix_s = (src, slice(None)) if ax == 0 else (slice(None), src)
+            acc[ix_d] |= out[ix_s]
+        out = acc
+    return out
+
+
+def _minmax(e, k):
+    """Min and max of e over a (2k+1)-cell square round each cell (separable)."""
+    lo, hi = e.copy(), e.copy()
+    for ax in (0, 1):
+        l2, h2 = lo.copy(), hi.copy()
+        for dst, src in _shifts(k):
+            ix_d = (dst, slice(None)) if ax == 0 else (slice(None), dst)
+            ix_s = (src, slice(None)) if ax == 0 else (slice(None), src)
+            np.minimum(l2[ix_d], lo[ix_s], out=l2[ix_d])
+            np.maximum(h2[ix_d], hi[ix_s], out=h2[ix_d])
+        lo, hi = l2, h2
+    return lo, hi
 
 
 # ------------------------------------------------------------------ the search
@@ -377,6 +457,10 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
         f &= ~foreign | esc
         sk = M.swk[li][sl] & (M.swk_net[li][sl] != net)
         f &= ~sk | esc
+        if net in M.highz:                                # R3, hard: 1 mm from Power-class pours
+            f &= ~M.hv[li][sl] | esc
+        if net in M.split and LAYS[li] == p.B_Cu:         # R2, hard: no B.Cu over an In2 split or void
+            f &= M.in2ok[sl]
         free.append(f)
         c = np.zeros((h, w), np.uint8)
         if net in M.analog or group(M.full[net]) == 2:
@@ -391,6 +475,10 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
         e = M.eff[li][sl]
         vf &= ~((e != 0) & (e != net)) | esc
         vf &= ~(M.swk[li][sl] & (M.swk_net[li][sl] != net))
+        if net in M.highz:
+            vf &= ~M.hv[li][sl] | esc
+    if net in M.split:
+        vf &= M.in2ok[sl]
     cheap = None
     if partner is not None:
         cheap = np.zeros((NL, h, w), bool)
@@ -768,7 +856,7 @@ def route_net(M, net, log):
     name = M.nets[net]
     full = M.full[net]
     cls0 = wclass(full)
-    vcls = "pvia" if net in M.powercls else "via"
+    vcls = "pvia" if net in M.powercls else ("hzvia" if net in M.highz else "via")
     groups = islands_of(M, net)
     if len(groups) <= 1:
         return 0, 0

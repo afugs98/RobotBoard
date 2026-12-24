@@ -292,10 +292,19 @@ SEED_SKIP = set()                                    # Layout1d: those already s
 SERVE_OVERRIDE = {}
 for n_ in (1, 2, 3, 4):
     w_ = "WS%d" % n_
-    SERVE_OVERRIDE[_BYROLE["DZ_%s_PWR" % w_]] = (w_ + "_PWR", _BYROLE["F_" + w_], ["2"])
+    # the DNP 15 V clamp on WSn_PWR, the port side of the PTC: placed against the connector's pin 1 (the same net),
+    # so it clamps where the cable enters; the connector limit (8 mm) applies
+    SERVE_OVERRIDE[_BYROLE["DZ_%s_PWR" % w_]] = (w_ + "_PWR", _BYROLE["J_" + w_], ["1"])
     for role_, net_ in (("R_%s_S" % w_, w_ + "_SIG"), ("C_%s_F" % w_, w_ + "_F"), ("DZ_" + w_, w_ + "_F")):
         SERVE_OVERRIDE[_BYROLE[role_]] = (net_, _BYROLE["J_" + w_], ["2"])
 SEED_SKIP = set(SERVE_OVERRIDE)
+# Stage 2: three exceptions where the WS3 / WS4 port edge is full (F2004/F2005, R20xx, the U1902 / J1902 programming
+# cluster), measured on the Layout2 build. D2005 (DZ_WS4) sits behind R2035, the 10k series resistor that is at the
+# connector and takes the ESD hit; D2012 / D2013 are the DNP 15 V clamps. Freeing room there means moving the U1902
+# cluster (asked of the lead, not done).
+PROX_LIMIT[_BYROLE["DZ_WS4"]] = 20.0
+PROX_LIMIT[_BYROLE["DZ_WS3_PWR"]] = 12.0
+PROX_LIMIT[_BYROLE["DZ_WS4_PWR"]] = 23.0
 SEEDED, SAME_SPOT, RESEATED = [], [], []
 for _r, (_x, _y, _rot, _fp) in sorted(json.load(open(SEED_FILE)).items()):
     if _r not in PART or _r in PLACED or _r in _matched_cells or _r in SEED_SKIP:

@@ -555,6 +555,14 @@ if failed:
 
 # ------------------------------------------------------------------ repair: re-place, then swap, parts that are too far
 FIXED_REFS = set(FIXED_AT_START)
+# Stage 2: the parts re-placed against a named pad (SERVE_OVERRIDE) may evict seeded support parts that have
+# slack and sit within 9 mm of that pad; every evicted part must land back within its own limit, or nothing moves.
+_OV_T = [pad_xy(A_, pads_[0]) for (_n, A_, pads_) in SERVE_OVERRIDE.values() if A_ in PLACED]
+OV_MOVABLE = {r for r in FIXED_REFS if r in SUPPORT and r in SERVE and r in PLACED and not r.startswith("F") and
+              any(math.hypot((PLACED[r][0] + PLACED[r][2]) / 2 - x_, (PLACED[r][1] + PLACED[r][3]) / 2 - y_) < 9.0
+                  for x_, y_ in _OV_T)}
+OV_START = {r: tuple(PLACED[r]) for r in OV_MOVABLE}
+FIXED_REFS -= OV_MOVABLE
 def rot_of(ref):
     return int(round(FPS[ref].GetOrientationDegrees())) % 360
 
@@ -660,6 +668,8 @@ for _pass in range(2):
             for r in [X] + group:
                 place_bbox(r, saved[r][0], saved[r][1], saved[r][2])
 
+OV_MOVED = sorted(r for r in OV_MOVABLE if r in PLACED and tuple(PLACED[r]) != OV_START[r])
+print("stage 2: %d seeded support parts could make room near the re-placed parts; moved: %s" % (len(OV_MOVABLE), OV_MOVED))
 # ------------------------------------------------------------------ proximity check (fails the build)
 kinds = collections.Counter(v[0] for v in SERVE.values())
 too_far = []
