@@ -336,6 +336,13 @@ The two pairs mirror each other. Within a pair, the rows differ by 0.6 mm becaus
 
 The lead's decisions on the checker's Draft11 review (`Jobs/2026-12-RobotBoard/Reviews/2026-12-23-MainBoard-Draft11-CheckerReview.md`: no blockers, S1–S6, ten nits), plus the lead's ZF GS100502 sensor check. Numbers are from `design_calcs.py` (`draft11()`, `timing()`, `idle()`) unless a datasheet page is given.
 
+### Draft12c review fixes (2026-12-23, on branch MainBoardRouting; text only, no netlist change)
+
+The checker passed Draft12c with no blockers ("Draft12c review" in the review file). Fixed here:
+- **S12c-1:** a firmware rule for the H7 break (BK2E, active low, BK2F filter, OISx = 0, AOE = 0; MOE only after M_KBUF reads high and the flag is cleared), and the break's scope in the pin table: chain and K1 trips and not-armed only; short trips and low bus stay with DRV_RUN / DRV_SLEEP_EN.
+- **S12c-2:** the bootloader pins, now verified in ST AN2606 Rev 71 (downloaded from st.com, logged in `Downloads.tsv`). The address is **0x4E**, and I2C1's SDA is **PB9**, not PB7, which corrects the review's from-memory version. See "Bootloader pins" under the H7 pin table.
+- **Nits:** the PWM read-back stays plain GPIO (nit 1); PE6 can time K_BUF's edge in mode B (nit 2); the zener's dissipation is up to ~90 mW (nit 3, also in D2010–D2013's schematic note); the module's unused bootloader pins get defined levels (nit 4).
+
 ### Draft12c (the lead's calls, 2026-12-23)
 
 Mostly text, from the lead's "Draft12/12b review" (in `Reviews/2026-12-23-MainBoard-Draft11-CheckerReview.md`), plus an H7 pin audit.
@@ -475,13 +482,13 @@ The module isn't designed yet (A4): J1501's pin numbers are fixed here; which H7
 | MB (analog) | 23 (M_MB) | PC0 (28) | analog (ADC123_INP10) | |
 | PACK (analog) | 24 (M_PACK) | PB1 (50) | analog (ADC12_INP5) | |
 | MODE | 26 (M_MODE) | PD3 (115) | GPIO | |
-| PWM read-back L / R | 27 / 28 (M_RB_L / M_RB_R) | PD14 (84) / PD15 (85) | GPIO (or AF2 TIM4_CH3 / CH4) | |
+| PWM read-back L / R | 27 / 28 (M_RB_L / M_RB_R) | PD14 (84) / PD15 (85) | GPIO / EXTI | **Plain GPIO, not TIM4_CH3/CH4** (checker nit 1): TIM4 is WS3's capture timer, and slow wheel capture and 20 kHz duty want different prescalers |
 | WS1 (front-left) | 29 (M_WS1) | PA0 (37) | AF1 TIM2_CH1 | |
 | **WS2 (front-right)** | 30 (M_WS2) | **PB4 (131)** | **AF2 TIM3_CH1** | **Moved from PA6.** PB4 is NJTRST after reset: fine with SWD-only debug (PA13/PA14, PB3 SWO); no JTAG. TIM3_CH1's only other LQFP144 pins are PA6 (SPI1) and PC6 (PWM right) |
 | WS3 (rear-left) | 32 (M_WS3) | PD12 (82) | AF2 TIM4_CH1 | |
 | WS4 (rear-right) | 33 (M_WS4) | PE5 (4) | AF4 TIM15_CH1 | Agreed. TRACED2 is unused (no trace port) |
 | AT_LIMIT_N front / rear | 34 / 35 (M_ATL_F / M_ATL_R) | PD8 (76) / PD9 (77) | GPIO | |
-| **Chain closed (new, Draft12c)** | **37 (M_KBUF)** | **PE6 (5) and PA8 (97)**, joined on the module | **AF1 TIM1_BKIN2** and **AF3 TIM8_BKIN2** | K_BUF: high = chain closed, K1 on and armed (U717). Break active low (BKP = 0). The module pulls the line down, so an open line or an unpowered buffer means break. Low also when parked, which is fine: no drive then |
+| **Chain closed (new, Draft12c)** | **37 (M_KBUF)** | **PE6 (5) and PA8 (97)**, joined on the module | **AF1 TIM1_BKIN2** and **AF3 TIM8_BKIN2** | K_BUF: high = chain closed, K1 on and armed (U717). **Scope: chain and K1 trips, and not-armed, only.** A short trip (SHORT_OK) and low bus (BUS_GOOD_FAST) are **not** on this line; they stay with the board's DRV_RUN / DRV_SLEEP_EN and the brakes. Firmware rule below (S12c-1). In mode B the H7 can also read the line's level on PE6 (GPIOE IDR) to time rule 9 from K_BUF's edge with no expander poll (checker nit 2). Break active low (BKP = 0). The module pulls the line down, so an open line or an unpowered buffer means break. Low also when parked, which is fine: no drive then |
 | Spare | 38, 39 | – | – | |
 
 **Clashes found, and the fixes:**
@@ -491,6 +498,17 @@ The module isn't designed yet (A4): J1501's pin numbers are fixed here; which H7
 3. **There was no chain-open signal on J1501.** Firmware's break needs one. **Fix (netlist change):** J1501 pin 37 = **M_KBUF**: K_BUF through U_MODBUF4's spare channel 3 (now enabled; Ioff, on MOD_3V3) and a new 330R, R1566, as every other module input. K_BUF is U717's gate output, so one more CMOS input adds a negligible load.
 4. **PG3 (the DISCO's TIM8_BKIN2) isn't on the LQFP144.** It works only on the DISCO.
 5. **Smaller:** PB4 needs SWD-only debug (no JTAG). PE5's TRACED2 needs the trace port left off. PD12 is I2C4_SCL on the DISCO (its touch-panel bus), but not on the module.
+
+**Firmware rule for the H7 break (Draft12c review, S12c-1; TO AGREE with Firmware).** On TIM1 and TIM8 alike (RM0399, the advanced-control timer's break and BDTR):
+- **BK2E = 1** (break 2 on), **BK2P = 0** (active low: M_KBUF low = break), and a short **BK2F** digital filter (a few µs) against cable noise;
+- **OISx = 0** (outputs idle low: EN low = brake, the same as DRV_RUN low), and **AOE = 0** (no automatic output enable);
+- **set MOE only after M_KBUF reads high and the break flag (B2IF) is cleared;** never re-enable it automatically;
+- BKIN (break 1) is left for the internal system breaks (lockup, ECC, PVD) that RM0399 routes there.
+
+**Bootloader pins (S12c-2), verified in ST AN2606 Rev 71, Table 145 (STM32H74xxx/75xxx), `Datasheets/ST-AN2606.pdf`.** While BOOT0 is high, the system bootloader listens on USART1 (PA9/PA10 and PB14/PB15), USART2 (PA2/PA3), USART3 (PB10/PB11), **I2C1 (SCL PB6, SDA PB9)**, I2C2 (PF1/PF0), **I2C3 (SCL PA8, SDA PC9)**, SPI1 (PA4–PA7), SPI2 (PI0–PI3), SPI3 (PA15, PC10–PC12), SPI4 (PE11–PE14), USB DFU (PA11/PA12) and FDCAN1 (PH13/PH14). Each I²C is a 400 kHz target at **7-bit address 0b1001110 = 0x4E**, open-drain, no pull.
+- **Two corrections to the review's from-memory version:** the address is **0x4E**, not 0x5E; and the bootloader's I2C1 SDA is **PB9**, not PB7. So only our safety bus's SCL (PB6) reaches the bootloader's I2C1, and with PB9 held high it can never see a START. PA8 (our TIM8 break) is the bootloader's I2C3 SCL, an open-drain input; it can only drive low to stretch the clock after an address match on PC9.
+- **Rules that follow:** no safety-bus device may use **0x4E**. The bus holds 0x20, 0x21, 0x22, 0x3C, 0x4A, 0x4B and 0x4C, so it's free today, but 0x4E is one of the DAC7574's own straps (A1 = 1, A0 = 0), so U1604 must stay at 0x4C. The ESP32 must never address 0x4E. **The module pulls PB9 and PC9 up** and ties or pulls its other bootloader pins (USART1–3, I2C2, SPI2–4, USB, FDCAN, wherever unused) to defined levels, as ST advises (checker nit 4; module design).
+- SPI1 (our link, PA4–PA7) is the intended bootloader interface; nothing else in our table is a bootloader pin.
 
 **The DISCO path (H745I-DISCO, TFBGA240; bench only, through an adapter):** the DISCO exposes different pins, so it gets its own map (from `Stm32h7DocsChecked-2026-12-23.md`, DISCO Table 8/17).
 - PWM: PK1 TIM1_CH1 (D4) and PH15 TIM8_CH3N (D9).
@@ -503,7 +521,7 @@ The module isn't designed yet (A4): J1501's pin numbers are fixed here; which H7
 ### The ZF GS100502 (lead's sensor check)
 
 - **Pull-ups:** every channel has **10k** (R_WSn_PU, WSn_SIG to WSn_PWR). Kept. Draft12 adds a **DNP 2.2k in parallel** on each channel (R2039–R2042), for the bench. The effective pull-up is then 1.8k. **Fit it only if the bench shows the ZF needs it** (Draft12c).
-- **Draft12c: a DNP BZT52C15 from each port's sensor supply to GND** (D2010–D2013, DZ_WSn_PWR, on WSn_PWR), to be **fitted with the 2.2k, on the 11 V setting only.** The ZF draws at most 6 mA, so it can't absorb the 7.2 mA of back-feed below; the zener holds WSn_PWR at about 15 V, where the LDO's FB sees 15 × 20k / 188k = 1.6 V (< 2 V abs max), at about 60 mW. On the 5 V setting it wouldn't protect FB (3.4 V), so don't fit the 2.2k there.
+- **Draft12c: a DNP BZT52C15 from each port's sensor supply to GND** (D2010–D2013, DZ_WSn_PWR, on WSn_PWR), to be **fitted with the 2.2k, on the 11 V setting only.** The ZF draws at most 6 mA, so it can't absorb the 7.2 mA of back-feed below; the zener holds WSn_PWR at about 15 V, where the LDO's FB sees 15 × 20k / 188k = 1.6 V (< 2 V abs max; 1.68 V at the zener's 15.8 V top), at **up to about 90 mW** if the sensor draws nothing ((24 − 13.8) V / 1.8k ≈ 5.7 mA; checker's nit 3, corrected from ~60 mW), far inside the SOD-123's rating (370 mW at 25 °C ambient, Diodes BZT52C datasheet). On the 5 V setting it wouldn't protect FB (3.4 V), so don't fit the 2.2k there.
 - **24 V on the signal pin with 2.2k fitted:** (24 − 11) / 1.8k = **7.2 mA** back into WSn_PWR on the 11 V setting, and 10.5 mA on the 5 V setting (10k alone: 1.3 mA and 1.9 mA). The LDO can't sink current, so the sensor's own draw must absorb it. If it doesn't, the rail rises; FB's 2 V maximum sits at about 18.8 V OUT (11 V setting).
 - **Supply: run the ZF on the 11 V setting** (JP_WSn_5V open). The 5 V setting gives 5.11–5.21 V, only just above the ZF's 5 V minimum. **An LJ12A3 runs only on 11 V** (6–36 V).
 - **High level on 11 V with 2.2k fitted:** 7.2 V at the Schmitt node unclamped; the BZT52C5V1 holds it at ≤ 5.4 V (0.27 mA).

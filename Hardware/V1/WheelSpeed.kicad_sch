@@ -15853,7 +15853,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft12c: fit with R_WS1_PU2 (2.2k), on the 11 V setting only. Holds WS1_PWR at ~15 V if 24 V reaches SIG: LDO FB then sees 15 x 20k / 188k = 1.6 V (< 2 V abs max); ~60 mW. On the 5 V setting it would not protect FB (15 x 20k / 88k = 3.4 V): don't fit the 2.2k there"
+		(property "Notes" "Draft12c: fit with R_WS1_PU2 (2.2k), on the 11 V setting only. Holds WS1_PWR at ~15 V if 24 V reaches SIG: LDO FB then sees 15 x 20k / 188k = 1.6 V (< 2 V abs max); up to ~90 mW if the sensor draws nothing. On the 5 V setting it would not protect FB (15 x 20k / 88k = 3.4 V): don't fit the 2.2k there"
 			(at 54.61 313.63 0)
 			(hide yes)
 			(effects
@@ -16005,7 +16005,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft12c: fit with R_WS2_PU2 (2.2k), on the 11 V setting only. Holds WS2_PWR at ~15 V if 24 V reaches SIG: LDO FB then sees 15 x 20k / 188k = 1.6 V (< 2 V abs max); ~60 mW. On the 5 V setting it would not protect FB (15 x 20k / 88k = 3.4 V): don't fit the 2.2k there"
+		(property "Notes" "Draft12c: fit with R_WS2_PU2 (2.2k), on the 11 V setting only. Holds WS2_PWR at ~15 V if 24 V reaches SIG: LDO FB then sees 15 x 20k / 188k = 1.6 V (< 2 V abs max); up to ~90 mW if the sensor draws nothing. On the 5 V setting it would not protect FB (15 x 20k / 88k = 3.4 V): don't fit the 2.2k there"
 			(at 87.63 313.63 0)
 			(hide yes)
 			(effects
@@ -16157,7 +16157,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft12c: fit with R_WS3_PU2 (2.2k), on the 11 V setting only. Holds WS3_PWR at ~15 V if 24 V reaches SIG: LDO FB then sees 15 x 20k / 188k = 1.6 V (< 2 V abs max); ~60 mW. On the 5 V setting it would not protect FB (15 x 20k / 88k = 3.4 V): don't fit the 2.2k there"
+		(property "Notes" "Draft12c: fit with R_WS3_PU2 (2.2k), on the 11 V setting only. Holds WS3_PWR at ~15 V if 24 V reaches SIG: LDO FB then sees 15 x 20k / 188k = 1.6 V (< 2 V abs max); up to ~90 mW if the sensor draws nothing. On the 5 V setting it would not protect FB (15 x 20k / 88k = 3.4 V): don't fit the 2.2k there"
 			(at 121.92 313.63 0)
 			(hide yes)
 			(effects
@@ -16309,7 +16309,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft12c: fit with R_WS4_PU2 (2.2k), on the 11 V setting only. Holds WS4_PWR at ~15 V if 24 V reaches SIG: LDO FB then sees 15 x 20k / 188k = 1.6 V (< 2 V abs max); ~60 mW. On the 5 V setting it would not protect FB (15 x 20k / 88k = 3.4 V): don't fit the 2.2k there"
+		(property "Notes" "Draft12c: fit with R_WS4_PU2 (2.2k), on the 11 V setting only. Holds WS4_PWR at ~15 V if 24 V reaches SIG: LDO FB then sees 15 x 20k / 188k = 1.6 V (< 2 V abs max); up to ~90 mW if the sensor draws nothing. On the 5 V setting it would not protect FB (15 x 20k / 88k = 3.4 V): don't fit the 2.2k there"
 			(at 154.94 313.63 0)
 			(hide yes)
 			(effects

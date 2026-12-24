@@ -1712,7 +1712,7 @@ for n in (1, 2, 3, 4):
     DZ("p20", "BZT52C15", "GND", w + "_PWR", dnp=True, role="DZ_%s_PWR" % w,
        lcsc="C177014 (Diodes BZT52C15-7-F, as D101)",
        note="Draft12c: fit with R_%s_PU2 (2.2k), on the 11 V setting only. Holds %s_PWR at ~15 V if 24 V reaches "
-            "SIG: LDO FB then sees 15 x 20k / 188k = 1.6 V (< 2 V abs max); ~60 mW. On the 5 V setting it would not "
+            "SIG: LDO FB then sees 15 x 20k / 188k = 1.6 V (< 2 V abs max); up to ~90 mW if the sensor draws nothing. On the 5 V setting it would not "
             "protect FB (15 x 20k / 88k = 3.4 V): don't fit the 2.2k there" % (w, w))
 # Draft12c (lead): the chain-closed signal into the module for the H7's TIM1/TIM8 hardware breaks
 R("p15", "330R", "KBUF_B", "M_KBUF", role="R_MOD_KBUF",
