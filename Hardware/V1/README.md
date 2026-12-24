@@ -106,6 +106,59 @@ $K pcb render --side top -w 2400 -h 2000 --quality high -o $L-top3d.png RobotBoa
 
 `build_layout.py` is deterministic too: two runs gave a byte-identical board, project file and proximity report.
 
+## Routing plan (stage 2, branch MainBoardRouting, 2026-12-23)
+
+*Plan first, per the lead. Placement stays as Layout1e except the parts the lead named (D2010–D2013, and nit 2's cable-side parts). If anything needs a design change, I stop and tell the lead.*
+
+**Tools (headless, nothing installed):**
+- A new script, `Scripts/route_board.py`, adapted from the power board's router (`Hardware/V1/PowerBoard/Scripts/route_board.py` and `route_lib.py`, branch PowerBoardRouting at 4b916e7, by the power board builder; credited in the file headers).
+- It's a grid maze router: A* on a 0.05 mm grid, 45° moves and vias, using pcbnew for the geometry and numpy for the grid (both bundled with KiCad). It runs with KiCad's bundled Python, after `build_layout.py`.
+- Every obstacle is the item's own outline grown by its clearance plus half the track width, with 0.02 mm of margin for the grid. Clearances are the net classes': 0.15 mm (Default) and 0.25 mm wherever a Power-class net is involved. Vias are 0.6/0.3 mm (Default) and 0.8/0.4 mm (Power). DRC is the final word.
+
+**Stack-up and planes (unchanged from Layout1: JLC04161H-7628, 1 oz on every layer, 1.6 mm):**
+- **F.Cu:** components, the power pours as placed, and most signals. **Analog, safety-chain and fast digital lines prefer F.Cu**, because it lies over In1's solid GND, which gives each track its return path directly underneath.
+- **In1:** solid GND, no tracks. Every GND pad reaches it through its own via, beside the pad.
+- **In2:** the supply plane: 3V3 (x ≥ 64, y < 123), 3V3_PERIPH (y ≥ 123) and GND (x < 64). No tracks. 3V3 and 3V3_PERIPH pads reach it through a via beside the pad. A pad outside its own plane region is routed as a track instead.
+- **B.Cu:** the power-pour copies and the remaining signals. B.Cu lies over In2, a supply plane, so analog lines avoid it (a 4× cost in the router).
+- **In2 slivers round J1501 (stage-2 item 1):** a no-fill rule area on In2 over the socket's two pin rows, so no 3V3 slivers form between the pins. The other `isolated_copper` islands get a via or are cut back the same way.
+
+**Power paths.** The currents are from the fuses and the spec. The widths are from the IPC-2221 external-layer formula, 1 oz, 20 °C rise (`design_calcs.py`, `layout1()` and the new `routing()`). **IPC-2152 isn't in our document set,** so its charts can't be read here: IPC-2221 stands in for it, as in stage 1, and the widths are marked TO VERIFY against IPC-2152. For outer layers the two usually agree within a few tens of percent, and I've rounded up.
+
+| Path | Current (source) | IPC-2221 width, one layer | As routed |
+|---|---|---|---|
+| PACK_IN / PACK_FUSED / PACK_PROT | 15 A (F101 ATO) | 8.2 mm | The F.Cu + B.Cu pours, plus more stitching vias at the necks (PACK_PROT 4.8 mm, stage-2 item 2) |
+| SW_PRE / SW_24V | ≤ 12 A (spec budget) | 6.1 mm | The pours, plus more stitching vias in SW_24V's 5.8 mm corridor |
+| PUMP_PWR / PUMP_LO | 10 A (F1001) | 4.9 mm | The pours, as placed |
+| BRAKE_PWR | 4 A, fused 5 A (F901; brakes 4 × 1 A) | 1.8 mm at 5 A | **2.0 mm** tracks |
+| BRAKE1_LO–BRAKE4_LO | 1 A per coil | 0.20 mm | **1.0 mm** (the Power class width) |
+| MOTOR_BUS, MOTOR_BUS_IN, the precharge nets | 2 A (F103 / F701) | 0.51 mm | **1.0 mm** |
+| CHAIN_K, SAFETY_24V, STOP_RET, CON_LO, DIS_* | mA (the coil holds at ≤ 23 mA) | — | **1.0 mm**, the Power class width, necked down only at a pad |
+| 3V3, 3V3_PERIPH, MOD_3V3, USB_3V3, 3V3_MOTOR, 3V3_BUCK, TRK_5V | ≤ 3 A (L201 / L1101 rating) | — | Planes where they exist; otherwise 0.4 mm, or 1.0 mm on the buck outputs |
+
+- **Stitching (stage-2 item 2):** PACK_PROT and SW_24V get extra 0.8/0.4 mm stitching vias, as many as fit along each neck at about 1.5 mm pitch. I'll report each count and each narrowest width after the fill.
+
+**Order** (as the lead set it; each step routes what is still open):
+1. **Power:** the stitching vias; BRAKE_PWR, the brake low sides, MOTOR_BUS and the precharge and contactor nets; then a via from every GND, 3V3 and 3V3_PERIPH pad to its plane, decouplers first, so each cap gets the shortest loop.
+2. **Safety chain** (sheets 7, 16–18, the drive-enable and the brake gates): short and direct. The router keeps them out of a 3 mm band round the switching nodes: BUCK_SW, TRK_SW (L201 / L1101 and the LMR36520 SW pins), PUMP_LO and BRAKEn_LO. That's a hard keep-out on F.Cu and B.Cu for every other net, and a cost of 4× for safety and analog nets up to 6 mm away.
+3. **Analog:** DAC_FL/FR/RL/RR (U1604 to the drive ports), the ADS7828 inputs and references (ISF/ISR, TEMP, CHG3, REGEN/REFS, ADC1_REF/ADC2_REF), the sense dividers, and the wheel-speed front ends. F.Cu over In1, with their own GND vias at the filter caps. The REGEN_I / REF_SENSE pairs are routed together: the second net is drawn next to the first, as on the power board, so their lengths and paths match.
+4. **Digital:** the safety I²C (SAFE_SCL/SDA through U1605) and the DAC I²C; the ESP32–module SPI (M_SCK/MISO/MOSI/CS) and the TFT SPI; then everything else. SCK and the I²C clocks get a 3× cost within 0.8 mm of an analog track, so they don't run alongside one.
+
+**Keep-outs:**
+- **ESP32 antenna:** the rule area stays (x 135.7–184.3, y 0–6.4, every layer: no tracks, vias or fill). The router never enters it.
+- **Under the H7 module (A4):** tracks and vias are allowed, since only small parts sit there.
+
+**Placement moves (the lead's list):**
+- **D2010–D2013** move onto the PTC side of WSn_PWR, beside F2002–F2005's port-side pad.
+- **Checker nit 2, the cable-side parts:** R_WSn_S, C_WSn_F and DZ_WSn move to their wheel connector J2001–J2004 (the ESD entry point), within the 8 mm connector limit.
+- Nothing else moves; the proximity check is re-run.
+
+**Checks:**
+- DRC with `--refill-zones --exit-code-violations --severity-all`, to zero violations and 0 unconnected.
+- The canary, `RunTest-V3.sh`, with `cmp` against the V3 master rules.
+- The proximity check, re-run by `build_layout.py`.
+- One heavy job at a time, under `nice -n 15`.
+- The 15 `lib_footprint_mismatch` warnings are deliberate library changes (silk trims; see "Library fixes"). If they can't be cleared without undoing those fixes, I'll report them rather than hide them.
+
 ## Layout stage 1e (Layout1e, 2026-12-23)
 
 Layout1d re-run on Draft12c. The seed is Layout1d's own board (`Scripts/layout1d_seed.json`, read at commit 90f9448): 776 parts kept their spots; nothing was re-placed. U1505 keeps its spot (only its channel 3 nets changed). New, auto-placed:
