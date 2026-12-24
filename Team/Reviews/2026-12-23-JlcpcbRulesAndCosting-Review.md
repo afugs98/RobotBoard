@@ -523,3 +523,133 @@ I checked each line against the price breaks, SMT minimum (`leastPatchNumber`) a
 - **Quote list:** add "can 2 oz copper and 4-layer filled via-in-pad be combined?" (costing-check fix 6).
 - **Reflow remark:** say it's a request in the remark, not something JLCPCB has confirmed. Audit V2 notes that their time above 217 °C isn't published.
 - **Chart:** it shows central values only. Add "ranges in the table" to the subtitle, or whiskers.
+
+---
+
+# Wheel sensor check (Jobs/2026-12-RobotBoard/Research/2026-12-23-WheelSensorOptions.md)
+
+*Checker, 2026-12-23. Read-only. Saved datasheets read as text with pdftotext; three web pages fetched. Board circuit taken from `Reviews/2026-12-23-MainBoard-Draft11-CheckerReview.md` §3. No heavy runs.*
+
+## Result: **OK after fixes.** The recommendation (ZF for the first robot, ATS667 later, not the LJ12A3) stands. The sources are faithful. Four fixes, mainly the board notes and the cost.
+
+## 1. Sources spot-checked (7)
+
+| Source | Claim in the note | What the source says | Verdict |
+|---|---|---|---|
+| [S1] Lorentzzi | LJ12A3 500 Hz, 15×15×1 mm St37 target, 6–36 V, NPN NO, 200 mA | Same: "up to 500 Hz", 15×15×1 mm St37-2, 4.0 mm non-flush, DC 6–36 V, NPN NO, 200 mA. It doesn't say "open collector", and gives no residual voltage or leakage. Its cable length disagrees with itself (1.2 m vs 2 m) | OK |
+| [S2] datasheetcafe | 500 Hz, 12×12×1 mm mild steel, setting distance 0–3.2 mm, 300 mA | Same. No residual voltage, leakage or output-stage detail | OK |
+| [S11] ZF datasheet (saved PDF) | 15 kHz; 5–24 V; 3/6 mA; NPN open collector, sinking, 20 mA; 1.5 mm gap; pull-ups 1k @ 5 V, 2.4k @ 12 V; target 5 / 2.5 / 10 / 6.35 mm | All the same. Also: 30 V max input, 24 V reverse, "external pull-up resistor is required … between the output and Vcc". The GS100502 has 20 AWG × 1 m leads, -40 to 125 °C | OK |
+| [S12] Master Electronics, ZF GS100502 | "No longer being manufactured", 2,011 in stock, $34.85 / $29.50 | Same text and stock. Price breaks: 1 $34.85, **5 $30.69**, 10 $29.50. **But it also shows 357 on order and a 20-week factory lead time**, so the status is mixed; see fix 4 | OK, add the 5-off price |
+| [S6] Autonics PR (saved PDF) | PR12-2DN 1.5 kHz, 0–1.4 mm, low level up to 1.5 V; test target spaced 2× | Same (PR12-2D column, residual "Max. 1.5V"; note ※1 quoted correctly) | OK |
+| [S8] Allegro ATS667 (saved PDF) | 4.0–24 V, UVLO ≤3.95 V, open collector, 0–12,000 rpm on the 60-0 target, 0.5–2.5 mm (3.1 mm max) gap, reference target 120 mm OD, 3°/3°, 3 mm deep, 6 mm face | All the same | OK |
+| Arithmetic | 10 mph on a 15 cm wheel, 40 teeth → ~380 Hz, 11.8 mm | 4.47 m/s ÷ 0.471 m = 9.49 rev/s; × 40 = 380 Hz; 471/40 = 11.8 mm | OK, but see fix 2 |
+
+## 2. Board fit
+
+The board, per Draft11 §3: per-channel LDO at 5.16 V or 11 V. A pull-up to that same rail (about 10k; I inferred that from the review's 1.9 mA at 24 V, so check it in the schematic). Then a 10k series resistor, 1 nF, a 5.1 V zener and a Schmitt on 3V3_PERIPH with VT+ ≤ 2.22 V and VT− ≥ 0.84 V.
+
+**ZF GS100502: fits.** It's a three-wire NPN open collector (sinking), not push-pull and not a two-wire current output. ZF requires a pull-up from the output to Vcc, and that is what the board has.
+- **Use the 11 V setting.** 5.16 V is legal, but only 0.16 V above ZF's 5 V minimum, before LDO tolerance.
+- **Low:** ZF gives no saturation voltage. A Hall open collector sinking ~1 mA will be well under the 0.84 V VT− (EST). Measure it on the bench.
+- **High:** clamped to ≤ 5.4 V by the zener, as for the ATS667.
+- **Pull-up value:** ZF's chart says ~2.2k at 11 V (1.8k @ 9 V, 2.4k @ 12 V). The board's ~10k gives ~1.1 mA, well inside the 20 mA limit. ZF doesn't say why it wants a lower value; rise time with 10k + 10k into 1 nF is ~20 µs, which is fine at 380 Hz to 1 kHz.
+  - Either bench-test it with 10k, or fit 2.2k on the ZF ports.
+  - If you fit 2.2k: the 24 V-on-SIG back-feed (Draft11 nit 4) gets worse, (24 − 11)/2.2k ≈ 5.9 mA. That's more than the ZF's 3 mA typical draw, so WSn_PWR can rise even with the sensor connected. It's an unlikely fault, but keep it in mind.
+
+**LJ12A3 (NPN): fits on 11 V only, with one real risk.**
+- **It can't run on 5.16 V.** It needs at least 6 V.
+- **Internal pull-up or LED to V+:** harmless here, because the sensor's V+ and the board's pull-up are the same 11 V rail and the zener clamps the input. That answers the note's "no source either way" worry for this board. Keep the rule: never pull up to a different rail.
+- **The risk is the low level.** No LJ12A3 source gives a residual voltage. Clones with the indicator LED in series with the output can sit around 1–1.5 V when on (EST, the same issue as the PR12-2DN's 1.5 V). The Schmitt's VT− can be as low as 0.84 V, so a sensor sitting at 1–1.5 V might never read as low. Measure before trusting it.
+
+**Fix 1 — the note's "Board notes for the lead" are wrong for this board.** "Pull up to the board's logic rail" isn't what the board does, and it shouldn't change. Replace it with:
+- the board pulls up to the channel's own supply, which is right for all three open-collector options;
+- ZF: use 11 V, and pick the pull-up (10k or about 2.2k) on the bench;
+- LJ12A3: 11 V only, and measure the low level against VT− = 0.84 V.
+
+## 3. The derating argument: sound
+
+- IEC test geometry: target = face width (or 3 × Sn), spaced 2× apart, at Sn/2. That matches P+F and Autonics ※1. For a 12 mm, 4 mm-range sensor, 3 × Sn = 12 mm, so 12 mm teeth with 24 mm gaps is right.
+- Timing: 0.67 / 1.33 ms on the test target at 500 Hz, against 1.34 / 1.29 ms on the ring at 380 Hz. Both are correct, and "already marginal" is fair, since the off-time is about 3 % short.
+- The main point (a 5.8 mm gap is half the 12 mm face, so an unshielded sensor never fully releases) is the right one. It's correctly marked as reasoning, not a rating.
+- The 0.73 / 0.83 Siemens factor is flagged as unverified; fine.
+
+**Fix 2 — the tooth pitch assumes the ring is as big as the wheel.** 11.8 mm is the wheel's 471 mm circumference ÷ 40. A steel ring on the hub or inside the rim will be smaller, and the pitch shrinks in proportion (the frequency doesn't change):
+- 40 teeth on a 120 mm ring: 9.4 mm pitch;
+- 40 teeth on a 100 mm ring: 7.9 mm pitch.
+
+That makes both the derating and the ZF gap problem worse. State the ring OD the numbers assume, and redo the pitch once the mechanical team picks one.
+
+**Also say, for the ring design:** ZF's guideline isn't just the 10 mm gap. It also asks for 5 mm tooth height and a 6.35 mm thick target (the ATS667 reference: 3 mm deep, 6 mm face). A ring laser-cut from 2–3 mm sheet is under both, which is another "must test" item.
+
+## 4. Tooth count: my view
+
+Frequency depends only on tooth count: 9.49 rev/s × N, so 20 teeth → 190 Hz, 24 → 228 Hz, 40 → 380 Hz. Pitch depends on ring OD.
+
+| Ring OD | Max teeth meeting ZF's guideline (gap ≥ 10 mm, tooth ≥ 2.5 mm; ~5 mm teeth in brackets) | Max teeth at the LJ12A3's test geometry (36 mm pitch) |
+|---|---|---|
+| 150 mm | 37 (31) | 13 |
+| 120 mm | 30 (25) | 10 |
+| 100 mm | 25 (20) | 8 |
+
+- **ZF: yes, 20–24 teeth fixes the guideline** on any ring of about 100 mm OD or more. On a ring near wheel size, ~30 teeth also fits. A coarser ring is the cheapest way to turn "below guideline, must test" into "within guideline, confirm on the bench".
+- **LJ12A3: better, but still not good.** At 20–24 teeth the gaps (about 10–15 mm) are about the size of the sensor face, not twice it. Timing gets comfortable (about 2× the test's on/off times at 230 Hz). Release on the gap is likely at a 1–1.5 mm air gap, but it's unrated (EST). I'd call it "might work, bench-test", not a fix. Its other problems remain: clone quality, unknown low level, an unshielded field near a steel hub, and no IP rating you can rely on. Only ~10–13 teeth matches its test geometry.
+- **Resolution lost:** one count per 19.6 mm (24 teeth) or 23.6 mm (20) of travel, against 11.8 mm at 40 (half that if firmware counts both edges). That's 15–18° per tooth, against 9°.
+  - For odometry this doesn't matter; grass slip is bigger.
+  - For speed, firmware must time the period between edges, not count per window, at any tooth count: even 40 teeth gives under one count per 10 ms below ~2.6 mph.
+  - The real cost is low-speed lag. At 0.1 m/s an edge arrives every ~200 ms (24 teeth) against ~120 ms (40), so stopped/creeping detection is slower and the zero-speed timeout is longer.
+- **Recommendation:** keep the teeth variable as the Owner said. Make teeth-per-rev a firmware setting (the board doesn't care). For the first ring with the ZF, go to **about 24 teeth** with ≥ 10 mm gaps, 5 mm deep, in thick low-carbon steel, and bench-test 24 against 40 if a 40-tooth ring is cheap to cut too. The coarser ring also makes 1 kHz board headroom irrelevant: the max is ~230 Hz.
+
+## 5. Cost per robot
+
+- **The ZF figure is right:** 5 × $30.69 (the 5-off break) = $153.45 ≈ "~$150". Per robot, 4 × $30.69 ≈ $123. The note's $118–139 uses the 10 and 1 prices; fine.
+- **Missing (fix 3).** Add a line "not in the ZF price" with:
+  - shipping and tax (same point as costing check C1);
+  - **the tone rings**, 4 per robot (thick low-carbon steel, cut or machined; uncosted, maybe ~$10–30 each EST);
+  - **sensor brackets**, 4 per robot (printed or bent steel, ~$1–5 each EST). Check whether the GS100502 ships with M12 jam nuts; the datasheet text doesn't say;
+  - **the board-end connector**: mating housing and crimps rated for the ZF's 20 AWG leads (~$1–3 per channel EST), and a check that J2001–J2004 accept 20 AWG;
+  - **extension or splice** if the run from wheel to board is over the ZF's fixed 1 m lead;
+  - strain relief or glands where the cables enter the enclosure, and sleeving near the wheel.
+- **Worth one line:** the **GS100501** is the same sensor with an M12 4-pin connector (IEC 60947-5-2) instead of fixed leads. Off-the-shelf M12 cordsets set the length and make a wheel sensor a 1-minute swap. It's rated to 105 °C rather than 125 °C. Price not checked.
+
+**Fix 4 — "no longer manufactured" needs the full picture.** The same page shows 357 on order and a 20-week factory lead time, so it may be end-of-life with final builds still running. Advice either way: if the ZF is the long-term pick, buy the spares for the planned robots now. Otherwise treat it as a first-robot part and move to the ATS667, as the note already says.
+
+## Nits
+
+- The table's margin column judges the LJ12A3 at 1 kHz ("0.5× fails"). 1 kHz is board headroom, not a need at 40 teeth and 10 mph. Say so in the column note.
+- Name the Draft11 review as the source for the board's input thresholds, so the Owner sees the "fits" claim is checked.
+
+---
+
+# Sensor one-pager read (Reports/2026-12-23-WheelSensors.md, branch WheelSensors, 8cf7773)
+
+*Checker, 2026-12-23. Read-only: `git show` of the one-pager, its chart SVG, the PDF (pdftotext; 2 pages) and the Detail copy. I didn't run mk_sensor_chart.py; I checked the SVG it produced.*
+
+## Result: **OK after three fixes.** The prices, frequencies and tooth-count numbers match the sensor note and my check. The PDF text matches the markdown word for word. The chart bars are to scale (2.39 px per $ on every bar and range) and agree with the table.
+
+**Numbers I checked:**
+- **4 sensors:** LJ12A3 $16–28, ATS667 $32–48 (4 × $8–12), ZF $118–139 (4 × $29.50 / $34.85), PR12-2DN ≈ $164 (4 × $41).
+- **Buy 5 ZF, about $150:** 5 × $30.69 = $153.
+- **Frequencies:** 500 Hz / 12 kHz / 15 kHz / 1.5 kHz; 228 Hz at 24 teeth; 20 mm against 12 mm per count.
+- **ATS667 work:** "about 4 h" is 4 × 45–60 min, about 3–4 h. Fine.
+- **"About a third":** $32–48 against $118–139 is 27–35 %.
+- **ZF status:** "about 2,000 in stock, more on order".
+- **Gap guideline:** 10 mm; "≥ 100 mm ring" is right.
+- **Sources:** 21, and the corrections are at the top of the note, as claimed. The Detail copy has them too.
+
+## Fixes
+
+1. **"Detecting a stop takes about 200 ms instead of about 120 ms at walking pace" is wrong.** Those figures are at **0.1 m/s (creeping)**. At walking pace (1.4 m/s) a pulse comes every ~14 ms against ~8 ms. Say "when creeping at 0.1 m/s (a slow crawl)".
+2. **"Each wheel channel … is fused on its own" isn't true of Draft11.** Each channel has its own LDO current limit (51–200 mA), and all four share F2001 (1 A). A per-channel PTC is still the lead's open pick (Draft11 S2(a)). Say "current-limited on its own" unless the PTCs have gone in.
+3. **"The board takes any of these" overstates it, and contradicts the LJ12A3 bullet just above.**
+   - The board *powers* all four (the LJ12A3 and PR12-2DN on 11 V only).
+   - But the LJ12A3's "on" voltage is unknown, and the PR12-2DN's can be up to 1.5 V. Either may not read below the Schmitt's 0.84 V.
+   - Say: "The board powers any of these; the ZF and ATS667 read cleanly; the two inductive ones need a bench check of their 'on' voltage."
+
+## Nits
+
+- **Autonics "Works" at 380 Hz** (table and green bar): the note says "likely OK at 380 Hz on our ring; 1 kHz not assured". Make it "Likely works", or give the bar the amber colour. Zoro also lists it as discontinued.
+- **ATS667 cost:** add the one-off ~$60 potting kit, so "a third of the cost" isn't read as the whole saving. The hours are per robot.
+- **Chart subtitle** "Tone rings and brackets cost the same for every option": not quite. The ATS667's holder is its own bracket, and the LJ12A3 would want a far coarser ring. Say "Tone rings, brackets and shipping not included" instead.
+- **"Teeth about 6 mm wide with 6 mm gaps"** holds only if the ring is the full 15 cm across. Add "or smaller on a hub-sized ring".
+- **Not in the prices:** add "extension cable if a run is over the ZF's 1 m lead", as in the note's correction 3.
+- **"Detail and 21 sources" points at Jobs/… in ElectricalTeam.** The branch also carries `Reports/2026-12-23-WheelSensors-Detail.md`; point at that too, since it's next to the page.
