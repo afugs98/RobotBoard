@@ -86,7 +86,8 @@ CUTS = {'pump': lambda p: p['sheet'] == 'p10',
         'tft': lambda p: p['sheet'] == 'p19',
         'h7': lambda p: p['sheet'] == 'p15' and p['ref'] not in H7_KEEP,
         'wheel': lambda p: p['sheet'] == 'p20',
-        'pbonly': lambda p: p['ref'] in PB_ONLY}
+        'pbonly': lambda p: p['ref'] in PB_ONLY,
+        'brakes': lambda p: p['sheet'] == 'p9'}   # info only: kept fitted in every plan (V1.5 brake test)
 
 
 def without(parts, names):
@@ -124,8 +125,9 @@ B = MAIN_B + PWR3 + SHIP_B                      # 1113.39
 ELSE_PWR3, ELSE_PWR2, ELSE_GEN = 125.0, 85.0, 50.0     # EST: heatsinks + gap pads + terminal hardware; cables, fuses
 MDDS30, MDDS60, DRV_SHIP, MDDS_FUSES = 79.00, 180.00, 10.0, 20.0   # RobotShop US 2026-12-23; shipping/fuses EST
 
-ALLCUT = ['pump', 'tracker', 'tft', 'h7', 'wheel', 'pbonly']
-CUT_NOPB = ['pump', 'tracker', 'tft', 'h7', 'wheel']
+ALLCUT = ['pump', 'tracker', 'tft', 'h7', 'pbonly']     # wheel speed and brakes stay fitted in every plan
+CUT_NOPB = ['pump', 'tracker', 'tft', 'h7']
+WS_SENS, WS_LO, WS_HI = 10.0, 7.0, 14.0   # EST: 4-5 DRV5023-class Hall switches ($0.40-0.49 each, LCSC C2863758 / DigiKey) + magnets
 base = jlc_main(P)
 lean_mdds = main_plan(ALLCUT, 3)
 lean_own = main_plan(CUT_NOPB, 3)
@@ -148,10 +150,11 @@ JLC_SHIP_LEAN = 25.0
 steps = [
     ('start', 'As reported: JLCPCB, option B', B, 'FirstBuildCost-Data.csv'),
     ('add', 'Bought elsewhere, not in the $1,115 (EST)', ELSE_PWR3 + ELSE_GEN, 'checker EST $100-250'),
+    ('add', 'Hall wheel sensors and magnets (EST)', WS_SENS, 'DRV5023-class x4-5 + magnets'),
     ('cut', 'Spare power board off: assemble 2, not 3', -(PWR3 - PWR2) - (ELSE_PWR3 - ELSE_PWR2), 'CSV N=2 vs N=3; 2 heatsink sets'),
     ('cut', '2 Cytron MDDS30s instead of our 2 power boards', -PWR2 - ELSE_PWR2 + 2 * MDDS30 + DRV_SHIP + MDDS_FUSES
      - (SHIP_B - JLC_SHIP_LEAN), 'RobotShop $79 each; lighter JLCPCB parcel'),
-    ('cut', 'Main board: leave out 6 non-safety blocks', cut_only['total'] - MAIN_B, 'Draft12c model'),
+    ('cut', 'Main board: leave out 5 non-safety blocks', cut_only['total'] - MAIN_B, 'Draft12c model'),
     ('cut', 'Main board: hand-solder through-hole + rare parts', lean_mdds['total'] - cut_only['total'], 'LCSC kit EST'),
 ]
 REC = sum(s[2] for s in steps)
@@ -163,10 +166,10 @@ if __name__ == '__main__':
 
 # ------------------------------------------------------------------ the options, one robot set, all-in before tax
 opts = [
-    ('B', 'As reported + bought elsewhere', B + ELSE_PWR3 + ELSE_GEN, 1010 + 100, 1275 + 250),
-    ('P1', 'Lean main + our 2 power boards', lean_own['total'] + PWR2 + ELSE_PWR2 + ELSE_GEN + SHIP_B, None, None),
-    ('P2', 'Lean main + 2 MDDS60s', lean_mdds['total'] + 2 * MDDS60 + DRV_SHIP + MDDS_FUSES + ELSE_GEN + JLC_SHIP_LEAN, None, None),
-    ('P3', 'Lean main + 2 MDDS30s (pick)', REC, None, None),
+    ('B', 'As reported + bought elsewhere + sensors', B + ELSE_PWR3 + ELSE_GEN + WS_SENS, 1010 + 100 + WS_LO, 1275 + 250 + WS_HI),
+    ('P1', 'Lean main + our 2 power boards', lean_own['total'] + PWR2 + ELSE_PWR2 + ELSE_GEN + SHIP_B + WS_SENS, None, None),
+    ('P2', 'Lean main + 2 MDDS60s (pick if A5 must stand)', lean_mdds['total'] + 2 * MDDS60 + DRV_SHIP + MDDS_FUSES + ELSE_GEN + JLC_SHIP_LEAN + WS_SENS, None, None),
+    ('P3', 'Lean main + 2 MDDS30s (pick if A5 can bend)', REC, None, None),
 ]
 # ranges (EST): main PCB 40-75; JLCPCB parts +-20 %; LCSC kit +-30 %; kit shipping 10-30; JLCPCB shipping 20-60;
 # driver shipping 0-20; bought elsewhere: general 35-75, power (2 boards) 55-140; power PCBA (2) 326-416 (costing note).
@@ -175,16 +178,16 @@ def rng(mp, extra_lo, extra_hi):
     lo = j['total'] - 15 - 0.2 * j['parts'] + 0.7 * mp['kit'] + 10 + extra_lo
     hi = j['total'] + 20 + 0.2 * j['parts'] + 1.3 * mp['kit'] + 30 + extra_hi
     return lo, hi
-lo1, hi1 = rng(lean_own, 326 + 55 + 35 + 20, 416 + 140 + 75 + 60)
-lo2, hi2 = rng(lean_mdds, 2 * MDDS60 + 0 + 10 + 35 + 20, 2 * MDDS60 + 20 + 30 + 75 + 60)
-lo3, hi3 = rng(lean_mdds, 2 * MDDS30 + 0 + 10 + 35 + 20, 2 * MDDS30 + 20 + 30 + 75 + 60)
+lo1, hi1 = rng(lean_own, 326 + 55 + 35 + 20 + WS_LO, 416 + 140 + 75 + 60 + WS_HI)
+lo2, hi2 = rng(lean_mdds, 2 * MDDS60 + 0 + 10 + 35 + 20 + WS_LO, 2 * MDDS60 + 20 + 30 + 75 + 60 + WS_HI)
+lo3, hi3 = rng(lean_mdds, 2 * MDDS30 + 0 + 10 + 35 + 20 + WS_LO, 2 * MDDS30 + 20 + 30 + 75 + 60 + WS_HI)
 opts[1] = opts[1][:3] + (lo1, hi1)
 opts[2] = opts[2][:3] + (lo2, hi2)
 opts[3] = opts[3][:3] + (lo3, hi3)
 # P4 (not recommended): we hand-build the whole lean main board from bare boards + a stencil (EST: bare PCB x5 $45,
 # stencil $10, LCSC kit + $20 shipping, hot plate and paste $60), with MDDS30s.
 DIY_KIT = lcsc_cost(without(P, ALLCUT))
-P4 = 45 + 10 + DIY_KIT + 20 + 60 + 2 * MDDS30 + DRV_SHIP + MDDS_FUSES + ELSE_GEN + 20
+P4 = 45 + 10 + DIY_KIT + 20 + 60 + 2 * MDDS30 + DRV_SHIP + MDDS_FUSES + ELSE_GEN + 20 + WS_SENS
 opts.append(('P4', 'Hand-build the whole main board + 2 MDDS30s', P4, P4 - 110, P4 + 150))
 if __name__ == '__main__':
     print(f"DIY kit {DIY_KIT:.1f}, {len(without(P, ALLCUT))} parts")
@@ -214,7 +217,8 @@ if __name__ == '__main__':
         for k in CUTS:
             r = jlc_main(without(P, [k]))
             w.writerow(['main_cut', k, f'{base["total"] - r["total"]:.2f}', '', '',
-                        f'{sum(1 for p in P if CUTS[k](p))} parts/board, {base["lines"] - r["lines"]} part types; Draft12c model',
+                        f'{sum(1 for p in P if CUTS[k](p))} parts/board, {base["lines"] - r["lines"]} part types; Draft12c model'
+                        + ('' if k in ALLCUT else '; KEPT FITTED in every plan (saving shown for information only)'),
                         'yes'])
         for lab, mp in (('cuts only', cut_only), ('lean, MDDS path', lean_mdds), ('lean, own power boards', lean_own)):
             w.writerow(['main_plan', lab, f'{mp["total"]:.2f}', '', '',
@@ -228,7 +232,7 @@ if __name__ == '__main__':
 if __name__ == '__main__':
     INK, INK2, GRID = '#191919', '#666666', '#e6e6e6'
     C_TOT, C_ADD, C_CUT = '#257de0', '#f47230', '#00b894'
-    W, H = 860, 420
+    W, H = 860, 78 + (len(steps) + 1) * 40 + 62
     x0, x1, vmax = 330, 800, 1400
     X = lambda v: x0 + v / vmax * (x1 - x0)
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="Helvetica,Arial,sans-serif" font-size="13">',

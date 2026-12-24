@@ -1,15 +1,16 @@
 section,item,usd,low,high,basis,estimate
 waterfall_start,"As reported: JLCPCB, option B",1113.39,,,running total 1113.39; FirstBuildCost-Data.csv,no
 waterfall_add,"Bought elsewhere, not in the $1,115 (EST)",175.00,,,running total 1288.39; checker EST $100-250,yes
-waterfall_cut,"Spare power board off: assemble 2, not 3",-112.91,,,running total 1175.48; CSV N=2 vs N=3; 2 heatsink sets,yes
-waterfall_cut,2 Cytron MDDS30s instead of our 2 power boards,-270.49,,,running total 904.99; RobotShop $79 each; lighter JLCPCB parcel,yes
-waterfall_cut,Main board: leave out 6 non-safety blocks,-143.79,,,running total 761.20; Draft12c model,yes
-waterfall_cut,Main board: hand-solder through-hole + rare parts,-72.72,,,running total 688.47; LCSC kit EST,yes
-option,B: As reported + bought elsewhere,1288.39,1110,1525,"one robot set, all-in incl. bought-elsewhere EST, before tax/duty",yes
-option,P1: Lean main + our 2 power boards,997.66,815,1245,"one robot set, all-in incl. bought-elsewhere EST, before tax/duty",yes
-option,P2: Lean main + 2 MDDS60s,890.47,772,1054,"one robot set, all-in incl. bought-elsewhere EST, before tax/duty",yes
-option,P3: Lean main + 2 MDDS30s (pick),688.47,570,852,"one robot set, all-in incl. bought-elsewhere EST, before tax/duty",yes
-option,P4: Hand-build the whole main board + 2 MDDS30s,592.71,483,743,"one robot set, all-in incl. bought-elsewhere EST, before tax/duty",yes
+waterfall_add,Hall wheel sensors and magnets (EST),10.00,,,running total 1298.39; DRV5023-class x4-5 + magnets,yes
+waterfall_cut,"Spare power board off: assemble 2, not 3",-112.91,,,running total 1185.48; CSV N=2 vs N=3; 2 heatsink sets,yes
+waterfall_cut,2 Cytron MDDS30s instead of our 2 power boards,-270.49,,,running total 914.99; RobotShop $79 each; lighter JLCPCB parcel,yes
+waterfall_cut,Main board: leave out 5 non-safety blocks,-94.13,,,running total 820.86; Draft12c model,yes
+waterfall_cut,Main board: hand-solder through-hole + rare parts,-70.59,,,running total 750.27; LCSC kit EST,yes
+option,B: As reported + bought elsewhere + sensors,1298.39,1117,1539,"one robot set, all-in incl. bought-elsewhere EST, before tax/duty",yes
+option,P1: Lean main + our 2 power boards,1057.90,865,1317,"one robot set, all-in incl. bought-elsewhere EST, before tax/duty",yes
+option,P2: Lean main + 2 MDDS60s (pick if A5 must stand),952.27,823,1128,"one robot set, all-in incl. bought-elsewhere EST, before tax/duty",yes
+option,P3: Lean main + 2 MDDS30s (pick if A5 can bend),750.27,621,926,"one robot set, all-in incl. bought-elsewhere EST, before tax/duty",yes
+option,P4: Hand-build the whole main board + 2 MDDS30s,632.59,523,783,"one robot set, all-in incl. bought-elsewhere EST, before tax/duty",yes
 driver_B,"main: loading, 160 types x $1.53",244.80,,,FirstBuildCost-Data.csv,False
 driver_B,main: setup + stencil + fixtures,50.19,,,FirstBuildCost-Data.csv,False
 driver_B,"main: joints, through-hole, X-ray, confirm, packing",29.78,,,FirstBuildCost-Data.csv,False
@@ -26,9 +27,10 @@ main_cut,pump,26.42,,,"14 parts/board, 7 part types; Draft12c model",yes
 main_cut,tracker,19.56,,,"31 parts/board, 6 part types; Draft12c model",yes
 main_cut,tft,3.68,,,"12 parts/board, 1 part types; Draft12c model",yes
 main_cut,h7,12.32,,,"58 parts/board, 2 part types; Draft12c model",yes
-main_cut,wheel,46.63,,,"83 parts/board, 4 part types; Draft12c model",yes
+main_cut,wheel,46.63,,,"83 parts/board, 4 part types; Draft12c model; KEPT FITTED in every plan (saving shown for information only)",yes
 main_cut,pbonly,37.14,,,"50 parts/board, 3 part types; Draft12c model",yes
-main_plan,cuts only,498.20,,,"JLCPCB 498.20 (124 types, loading 189.72, parts 183.67, PCB 55 EST); LCSC kit 0.00 + ship 0 EST; hand SMT 0, THT 0",yes
-main_plan,"lean, MDDS path",425.47,,,"JLCPCB 292.98 (51 types, loading 78.03, parts 98.04, PCB 55 EST); LCSC kit 112.49 + ship 20 EST; hand SMT 92, THT 21",yes
-main_plan,"lean, own power boards",464.17,,,"JLCPCB 331.67 (55 types, loading 84.15, parts 130.19, PCB 55 EST); LCSC kit 112.49 + ship 20 EST; hand SMT 92, THT 21",yes
+main_cut,brakes,32.33,,,"69 parts/board, 7 part types; Draft12c model; KEPT FITTED in every plan (saving shown for information only)",yes
+main_plan,cuts only,547.86,,,"JLCPCB 547.86 (130 types, loading 198.90, parts 223.00, PCB 55 EST); LCSC kit 0.00 + ship 0 EST; hand SMT 0, THT 0",yes
+main_plan,"lean, MDDS path",477.27,,,"JLCPCB 341.79 (59 types, loading 90.27, parts 133.94, PCB 55 EST); LCSC kit 115.48 + ship 20 EST; hand SMT 87, THT 25",yes
+main_plan,"lean, own power boards",514.41,,,"JLCPCB 378.93 (62 types, loading 94.86, parts 166.07, PCB 55 EST); LCSC kit 115.48 + ship 20 EST; hand SMT 87, THT 25",yes
 main_plan,"Draft12c, everything at JLCPCB",648.87,,,150 SMT types (report: 160 on an earlier draft),yes

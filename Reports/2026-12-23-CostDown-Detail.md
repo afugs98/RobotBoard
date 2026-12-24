@@ -2,6 +2,14 @@
 
 *ElectricalTeam cost engineer. This is the backing for `2026-12-23-CostDown.md`. Every figure has a source or is marked **EST** (our estimate). All prices are US$ before tax, import duty and coupons. Nothing was quoted or ordered, and no accounts were used.*
 
+**Revision 2 (the lead's changes, 2026-12-23):**
+- The wheel-speed inputs stay in every plan, for the Owner's new Hall switches. Their cost is in every total.
+- The brakes aren't active in V1, which runs freewheel. Their parts stay fitted for the V1.5 test.
+- A5 is set out as an Owner decision.
+- Firmware's input: the MDDS30 code is already proven on the robot.
+
+The totals below are revision 2's.
+
 **Files:**
 - `2026-12-23-CostDown-Data.csv`: the waterfall, the options, the drivers, the main-board cuts and plans.
 - `2026-12-23-CostDown-Model.py`: the model that makes the CSV and the chart. Run it with `python3 -I 2026-12-23-CostDown-Model.py <dir with design.py> 2026-12-23-FirstBuildCost-Data.csv <out dir>`.
@@ -33,7 +41,14 @@
 | General: cable halves, crimps, XT60 plug, wire ($30–60), thermal fuse (< $10), blade fuses | $50 | $50 | $50 |
 | **Total** | **$175** (checker: $100–250) | **$135** | **$70** |
 
-The MDDS30 comes with its own heatsink, and its packing list includes a 5 V fan (manual, "Packing List"). So no heatsink is bought for it.
+The MDDS30 has its own heatsink, plus a header for an optional 5 V fan ("not included", manual §5). So no heatsink is bought for it.
+
+**Wheel sensors, in every plan (EST $10, range $7–14):**
+- 4–5 DRV5023-class Hall switches at about $0.40–0.49 each (LCSC C2863758, the DRV5023AJQDBZRQ1, about $0.40; DigiKey $0.49);
+- plus magnets for the Owner's printed targets (EST $5–10).
+- The ZF GS100502 ($123 for 4) is dropped (the Owner's call).
+- Firmware rule 17 also uses the wheel inputs.
+- The board's 5 V per-channel supply and its pull-up suit an open-drain Hall switch (sheet 20 note). The builder should confirm the DRV5023's 2.5–38 V supply and open-drain output against sheet 20 before ordering.
 
 ## Part 1. What drives the $1,115, line by line (option B)
 
@@ -79,7 +94,7 @@ The connectors and the ESP32 are small lines. The FETs, the capacitors and the 1
 **Outside the $1,115:**
 - the bought-elsewhere items, $100–250 (central $175, see above);
 - **the H7 module.** It's optional; V1 runs on the ESP32. We didn't price it, because no plan needs it;
-- the wheel sensors: 4 × ZF GS100502 at the 5-off price of $30.69 = **$123** (Master Electronics, from the wheel-sensor check);
+- the wheel sensors. The ZF option was $123 for 4; the Owner has since switched to Hall switches, about $10 with magnets (EST), which revision 2 adds to every total;
 - tax and import duty;
 - pre-order risk: about $10 or more per line that's out of JLCPCB stock on the day (checker's ceiling: +$290).
 
@@ -89,10 +104,10 @@ The connectors and the ESP32 are small lines. The FETs, the capacitors and the 1
 
 | What we solder by hand | Main-board saving | Hand work |
 |---|---|---|
-| Through-hole only (21–31 parts) | **≈ $6** (model: $648.9 → $642.9 with the parts bought at LCSC). Confirms the report's "about $9, not worth it" | 1 h EST |
-| Through-hole + types used once (54–66 SMT) | ≈ $85 before LCSC shipping, ≈ $65 after | 3–4 h EST |
-| **Through-hole + types used once or twice (92–104 SMT)** | ≈ $110 before LCSC shipping, ≈ **$90** after. In the lean plan: $498.2 → $425.5 = **$73** | **about 5 h EST** |
-| Through-hole + types used up to four times (133–147 SMT) | ≈ $130 before LCSC shipping, ≈ $110 after | 6–7 h EST |
+| Through-hole only (25–31 parts) | **≈ $6** (model: $648.9 → $642.9 with the parts bought at LCSC). Confirms the report's "about $9, not worth it" | 1 h EST |
+| Through-hole + types used once (55–66 SMT) | ≈ $85 before LCSC shipping, ≈ $65 after. Lean plan: $547.9 → $496.6 | 3–4 h EST |
+| **Through-hole + types used once or twice (87–104 SMT)** | ≈ $110 before LCSC shipping, ≈ **$90** after. In the lean plan: $547.9 → $477.3 = **$71** | **about 5 h EST** |
+| Through-hole + types used up to four times (138–147 SMT) | ≈ $130 before LCSC shipping, ≈ $110 after. Lean plan: $453.0 | 6–7 h EST |
 
 **Why it saves:**
 - Each type taken off JLCPCB's list saves $1.53 in loading.
@@ -102,20 +117,20 @@ The connectors and the ESP32 are small lines. The FETs, the capacitors and the 1
   - everything else: need + 1 at 1.15×.
 - Plus LCSC shipping, about $20 EST ($10–30).
 
-**What's in the recommended hand list,** on the lean set (92 SMT + 21 through-hole):
+**What's in the recommended hand list,** on the lean set (87 SMT + 25 through-hole, including the 4 wheel-sensor connectors):
 
 | Package | Parts |
 |---|---|
-| 0603 resistors | 31 |
+| 0603 resistors | 27 |
 | SOT-23-6 | 7 |
 | SOT-23 | 6 |
 | 0805 capacitors | 6 |
-| SOD-123 | 5 |
 | SOT-23-5 | 4 |
 | 0805 resistors | 4 |
+| SOD-123 | 4 |
 | TO-252 | 3 |
-| 2 each | SMB, 1210, 1206 resistors, LEDs, tactile switches, test pads, the two SMDIP-4 optocouplers |
-| 1 each | SOIC-16, SOT-223, SMC, SMA, 2010, 1812 fuse, the two electrolytics, the inductor, the blade-fuse holders |
+| 2 each | SMB, 1812 fuses, 1206 resistors, LEDs, tactile switches, test pads, the two SMDIP-4 optocouplers |
+| 1 each | SOIC-16, SOT-223, SMC, SMA, 2010, 0603 and 1206 capacitors, the two electrolytics, the inductor, the blade-fuse holders |
 
 **What stays with JLCPCB:**
 - every fine-pitch or hidden-pad part (VSSOP, TSSOP, SC-70, MSOP, SOT-583, TDSON, TO-277, LFPAK33, the ESP32, USB-C);
@@ -127,7 +142,7 @@ The connectors and the ESP32 are small lines. The FETs, the capacitors and the 1
 - The 16 hybrids per board could be hand-soldered, but that saves only $1.53 in loading. Not worth it.
 
 **What it costs us:**
-- A wrong value in the wrong place is the main risk: 92 different small parts. Kit them by reference designator.
+- A wrong value in the wrong place is the main risk: 87 different small parts. Kit them by reference designator.
 - The spare main board stays without the hand-soldered parts.
 - If nobody wants to solder, JLCPCB places them for about **+$75**.
 
@@ -152,7 +167,7 @@ The connectors and the ESP32 are small lines. The FETs, the capacitors and the 1
   - reflow fixed at 255 ± 5 °C.
 - **Main board:** the ESP32-WROOM-32E (C701341) is **"Standard Only"** (`sources/parts/C701341.txt`), which forces Standard.
   - Even with the ESP32 soldered by hand, Economic loses. About 145 of the 160 types are Extended or uncoded: about $445 on Economic, against $295 on Standard (Audit 2026-12-23 §1.2).
-  - In the lean plan, 51 types go to JLCPCB: 10 Basic, 18 Extended, 23 with no code yet.
+  - In the lean plan, 59 types go to JLCPCB: 10 Basic, 18 Extended, 31 with no code yet.
   - Economic might come out even there, but only with the ESP32 soldered by hand and the uncoded types checked. **Not worth the risk.**
 - **Power board:** 2 oz outer copper isn't a standard stackup, and the hybrids sit at the edge of their rating at Economic's 255 °C (Audit V2 §2.4). **Standard.**
 - **Basic-only parts:** these save cents on Standard, where Basic and Extended pay the same loading fee. None of the expensive parts has a Basic equivalent.
@@ -192,14 +207,14 @@ In P3 no power boards are built now, so the power-board rows don't apply yet.
 |---|---|
 | Bare main boards × 5, no PCBA rails | $45 |
 | Stencil | $10 (no saved JLCPCB stencil price) |
-| LCSC kit, 565 parts | **$200** (model) |
+| LCSC kit, 648 parts | **$230** (model) |
 | LCSC shipping | $20 |
 | Hot plate, solder paste and flux | $60 (Owner's purchase) |
-| **Main board** | **≈ $335**, against $425 in P3 |
+| **Main board** | **≈ $365**, against $477 in P3 |
 
-- **P4 total, with the MDDS30s:** **≈ $595 ($485–745)**.
+- **P4 total, with the MDDS30s:** **≈ $635 ($525–785)**.
 - **What it costs us:**
-  - About 565 parts and 1,560 SMD pads placed by hand.
+  - About 648 parts and 1,760 SMD pads placed by hand.
   - That includes 0.5 mm-pitch VSSOP/MSOP, the SOT-583 buck and the ESP32's ground pad.
   - Two to three days of careful work.
   - A first-pass defect rate that has to be debugged on a safety board.
@@ -215,9 +230,10 @@ Costs are from the Draft12c model, with everything else placed at JLCPCB. Each s
 | Tracker supply and header (11) | 31 | 6 | $20 | No | The tracker |
 | TFT header and backlight (19) | 12 | 1 | $4 | No | The local display |
 | H7 module parts (15; the mode-A links stay) | 58 | 2 | $12 | No, in mode A. M_KBUF goes only to the module | Mode B / the H7 |
-| Wheel-speed inputs (20) | 83 | 4 | **$47** | No: it isn't in the hardware safety chain | Wheel speed and odometry, and slip detection in firmware. This sets aside the Owner's Draft11 ask for the first robot. It also puts off $123 of sensors |
+| Wheel-speed inputs (20): **kept in every plan** | 83 | 4 | (would be $47) | No | Kept: the Owner's Hall switches, and firmware rule 17 uses them |
+| Brake switches and sense (9): **kept fitted** | 69 | 7 | (would be $32) | Not active in V1, which runs freewheel on the manual levers | Kept for the V1.5 brake test: the Owner said "don't add cost", not "remove". DNP-able for $32 if the Owner wants |
 | Power-board-only inputs (16): U1603 ADC, U1604 DAC, U1605 bus switch, the ISENSE/TEMP/REGEN/REF dividers, the 4 VREF clamps | 50 | 3 | **$37** | Only in P3 or P2, where there's no power board. **Keep them for P1** | The per-wheel cap, current, regen and temperature readings (the Cytron drivers don't provide them anyway). Refitting later means hand-soldering TSSOP and VSSOP parts |
-| **All six** | 248 | 26 | **$151** | | |
+| **The five we leave off** (pump, tracker, TFT, H7, power-board-only) | 165 | 20 | **$101** | | |
 
 **Must stay (safety, or needed to run):**
 
@@ -231,15 +247,16 @@ Costs are from the Draft12c model, with everything else placed at JLCPCB. Each s
 | 6 | Watchdog | Safety |
 | 7 | Safety chain | K1, Start logic, contactor, precharge, SW_24V, bus bleed |
 | 8 | Charge inhibit | An interlock; only $4 to keep |
-| 9 | Brakes | Safety |
+| 9 | Brakes | Kept fitted for the V1.5 test; not active in V1 (freewheel) |
 | 12 | 3V3_MOTOR and the MDDS buffers | Needed in MDDS30 mode |
 | 16 | TCA9535 0x21 (U1601) | Reads the brake sense, BUS_GOOD_FAST, DRIVE_EN and SHORT_TRIP |
 | 16 | ADS7828 U1602 | Also reads the charge-inhibit sense |
 | 17 | Driver enable, trip latch, BUS_GOOD | Safety |
 | 18 | Drive ports | MDDS_TX leaves on pin 22 |
+| 20 | Wheel-speed inputs | The Hall sensors; firmware rule 17 |
 
 - **With MDDS30s, the trip latch gets no driver-fault signals,** because the MDDS30 has no fault outputs. It stays fitted and works as before for everything else.
-- **TO CHECK before the BOM goes out:** the builder and the checker should confirm that each left-out block leaves no safety input floating. One example: GPIO34 has no pull with sheet 20 out; it's an input-only pin and firmware ignores it.
+- **TO CHECK before the BOM goes out:** the builder and the checker should confirm that each left-out block leaves no safety input floating. One example: with the ISENSE and TEMP dividers out, U1602's channels for them float. Firmware must ignore those channels.
 - **This list is a costing proposal, not a checked design change.**
 
 ### 2.9 Off-the-shelf drivers instead of our 2 power boards
@@ -259,9 +276,24 @@ Costs are from the Draft12c model, with everything else placed at JLCPCB. Each s
 - **Per-wheel ISENSE, bus REGEN_I and REF_SENSE,** and the firmware cross-checks built on them: the loose BUS− check and the dead-rail check.
 - **The power-board NTC temperatures.** The MDDS30 measures its own temperature but doesn't report it.
 - **DRV_SLEEP_EN, the fast hardware sleep.** In MDDS30 mode ONB_OK is low and our drivers aren't there. An MDDS30 stops when its bus drops (K1 opens) or when firmware sends stop.
-- **A command timeout.** In serial mode we found none in the manual: the 100 ms timeout described there is for RC/PWM "MCU mode". The stop path is therefore the hardware watchdog → K1 → bus off → brakes. That's slower than our drivers' sleep, and the wheels coast until the brakes engage.
+- **A command timeout.** In serial mode we found none in the manual: the 100 ms timeout described there is for RC/PWM "MCU mode".
+  - So if the controller hangs, the MDDS30 keeps obeying its last command until the watchdog reboot sends stop and the safety relay (K1) opens.
+  - V1 runs freewheel, so the robot then coasts to a stop. The brakes aren't active in V1.
+
+**At its limit (MDDS30 manual §7):**
+- "Current limit protection", plus an OC LED that "light[s] up if overcurrent happened".
+- Over temperature, it "will gradually lower down the duty cycle": 80 A below 50 °C, 50 A at 50–70 °C, 40 A at 70–100 °C, 30 A above 100 °C.
+- Its only stated shutdowns are over-voltage (above 35 V) and the input check at power-up.
+- So at A5's loads it limits and slows. **A performance risk, not a safety one:** the hardware chain (e-stop, watchdog, K1) is unchanged.
+
+**Proven code (Firmware's input, via the lead):** today's firmware already drives two MDDS30s, and it ran on the robot on 2026-12-05. P3 needs no new motor firmware.
 - **Still open:** whether the MDDS30's RX has its own pull-up, and what it does with RX held low (main README decision 9). Its manual doesn't say. Until that's known, firmware keeps PERIPH on while the bus is up.
-- **Still open (MDDS60):** whether its serial commands match the MDDS30's. Its RobotShop page says "UART (serial) command". **TO VERIFY** before choosing P2.
+- **Still open (MDDS60): is it a drop-in upgrade? TO VERIFY.**
+  - We found no MDDS60 manual. RobotShop's page has no documents and says only "UART (serial) command", with the "smart features of MDDS10".
+  - Cytron's site returned 403 for the MDDS30, so we didn't try it for the MDDS60.
+  - A guessed manual path on Cytron's CDN returned 404.
+  - A Farnell datasheet link from a search timed out.
+  - So we can't confirm that the MDDS60 takes the MDDS30's Simplified (1 byte: bit 7 channel, bit 6 direction, bits 0–5 speed) or Packetized commands. Check it before choosing P2.
 
 **Wiring, for both Cytron drivers:**
 - each driver: an adapter cable from the drive port's Micro-Fit 2×12 (pin 22 and GND) to IN1/GND;
@@ -278,27 +310,28 @@ Costs are from the Draft12c model, with everything else placed at JLCPCB. Each s
 
 ## Part 3. Recommendation
 
-**P3: lean main board + 2 Cytron MDDS30s, about $690 (EST $570–850).**
+**P3 if the Owner accepts less than A5's current: lean main board + 2 Cytron MDDS30s, about $750 (EST $620–925).**
 
 | Step | Change | Running total |
 |---|---|---|
 | As reported (option B, JLCPCB only) | | $1,113.39 |
 | Bought elsewhere, not in the $1,115 (EST) | +$175.00 | $1,288.39 |
-| Spare power board off (assemble 2, not 3), and one fewer heatsink set | −$112.91 | $1,175.48 |
-| 2 MDDS30s instead of our 2 power boards: −$363.49 PCBA, −$85 heatsinks and hardware, +$158 drivers, +$10 shipping, +$20 fuses and lugs, −$10 lighter JLCPCB parcel | −$270.49 | $904.99 |
-| Main board: leave out the six blocks (includes the +$6.9 Draft12c drift) | −$143.79 | $761.20 |
-| Main board: hand-solder the through-hole parts and the types used once or twice: JLCPCB $293.0 + LCSC kit $112.5 + $20 shipping | −$72.72 | **$688.47** |
+| Hall wheel sensors and magnets (EST) | +$10.00 | $1,298.39 |
+| Spare power board off (assemble 2, not 3), and one fewer heatsink set | −$112.91 | $1,185.48 |
+| 2 MDDS30s instead of our 2 power boards: −$363.49 PCBA, −$85 heatsinks and hardware, +$158 drivers, +$10 shipping, +$20 fuses and lugs, −$10 lighter JLCPCB parcel | −$270.49 | $914.99 |
+| Main board: leave out the five blocks (includes the +$6.9 Draft12c drift) | −$94.13 | $820.86 |
+| Main board: hand-solder the through-hole parts and the types used once or twice: JLCPCB $341.8 + LCSC kit $115.5 + $20 shipping | −$70.59 | **$750.27** |
 
 **The P3 main board at JLCPCB:**
 
 | Line | Cost |
 |---|---|
-| 51 part types × $1.53 | $78.03 |
+| 59 part types × $1.53 | $90.27 |
 | Setup, stencil and fixtures | $50.19 |
-| Other fees | $11.7 |
-| Parts for 2 boards | $98.0 |
+| Other fees | $12.39 |
+| Parts for 2 boards | $133.9 |
 | Bare PCB (EST) | $55 |
-| **Total** | **$293.0** |
+| **Total** | **$341.8** |
 
 **How the range was built:**
 - main PCB $40–75;
@@ -307,18 +340,19 @@ Costs are from the Draft12c model, with everything else placed at JLCPCB. Each s
 - LCSC shipping $10–30;
 - JLCPCB shipping $20–60;
 - driver shipping $0–20;
-- general bought-elsewhere items $35–75.
+- general bought-elsewhere items $35–75;
+- Hall sensors and magnets $7–14.
 
 **Risks the range doesn't cover:**
 - pre-orders, if a part runs out at JLCPCB (about $10 per line);
 - the MDDS30 backorder at RobotShop US;
 - tax and duty.
 
-**Runner-up: P2, about $890 ($770–1,055).** It's the same plan with MDDS60s, which meet the motors' ratings. Choose it if the first robot must mow at full load from day one.
+**P2 if A5 must stand: about $950 ($825–1,130).** It's the same plan with MDDS60s, which meet A5. Whether it's a drop-in for the MDDS30 code is TO VERIFY.
 
-**After that:** P1, at about $1,000 ($815–1,245), keeps every feature of our power boards. P4, at about $595, is cheaper than P3, but only if someone wants to hand-build a 565-part safety board.
+**After that:** P1, at about $1,060 ($865–1,315), keeps every feature of our power boards. P4, at about $635, is cheaper than P3, but only if someone wants to hand-build a 648-part safety board.
 
-**What would get to $300:** only removing the custom main board. That means an ESP32 dev board, the two MDDS30s ($158), a relay for the contactor and direct e-stop wiring. It drops the hardware watchdog, the trip latch, BUS_GOOD and the brake logic. **We don't recommend it.** The lean main board alone is about $425: about $293 at JLCPCB plus the $132 hand-solder kit.
+**What would get to $300:** only removing the custom main board. That means an ESP32 dev board, the two MDDS30s ($158), a relay for the contactor and direct e-stop wiring. It drops the hardware watchdog, the trip latch and BUS_GOOD. **We don't recommend it.** The lean main board alone is about $477: about $342 at JLCPCB plus the $135 hand-solder kit.
 
 ## What we couldn't price, or didn't verify
 
@@ -353,4 +387,6 @@ Costs are from the Draft12c model, with everything else placed at JLCPCB. Each s
 | REVIEW | `Tools/JlcpcbRules/Review-2026-12-23.md`, "Costing check" (bought-elsewhere EST, pre-order ceiling) |
 | AUDIT | `Tools/JlcpcbRules/Audit-2026-12-23.md` and `-V2.md` (Economic vs Standard, ESP32, hybrid reflow) |
 | DESIGN | Main: `Hardware/V1/Scripts/design.py`, README and DesignSpec on MainBoardRouting (17d69ba). Power: `Hardware/V1/PowerBoard/README.md` on PowerBoardRouting (4b916e7). Both read-only |
-| ZF | Wheel-sensor check (Review-2026-12-23, "Wheel sensor check"): ZF GS100502 5-off $30.69, Master Electronics |
+| ZF | Wheel-sensor check (Review-2026-12-23, "Wheel sensor check"): ZF GS100502 5-off $30.69, Master Electronics. Now dropped |
+| HALL | DRV5023AJQDBZRQ1, LCSC C2863758, about $0.40 each at 1 (web search of lcsc.com, 2026-12-23); DigiKey listing $0.49. Magnets EST |
+| FW | Firmware's input, via the lead: today's firmware drives two MDDS30s, ran on the robot 2026-12-05 |
