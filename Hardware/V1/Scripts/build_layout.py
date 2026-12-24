@@ -23,7 +23,7 @@ import design  # noqa: E402
 PROJECT = "RobotBoardV1"
 KCLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 FPLIB = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
-LAYOUT_REV = "Layout1e-2026-12-23"       # export name for this stage's proximity report: change it each stage
+LAYOUT_REV = "Layout2-2026-12-23"       # export name for this stage's proximity report: change it each stage
 DRU_MASTER = "/Users/afuglem/Initiatives/Projects/ElectricalTeam/Tools/JlcpcbRules/JLCPCB-2026-12-23-V3.kicad_dru"
 
 p.KIID.SeedGenerator(20261223)          # deterministic UUIDs: same inputs, same board file
@@ -309,6 +309,8 @@ for _ in range(4):                                     # chains: follow support 
                 o = min(nb, key=lambda o: abs(ORDER[o] - ORDER[r_]))
                 SERVE[r_] = ("chain", [(padnums(r_, n_)[0], o, padnums(o, n_))], SERVE[o][2])
                 break
+for r_, (n_, A_, pads_) in sorted(SERVE_OVERRIDE.items()):    # stage 2: parts re-placed against a named pad
+    SERVE[r_] = ("direct", [(padnums(r_, n_)[0], A_, pads_)], A_)
 _DEFAULT = float(os.environ.get("LAYOUT_PROX_DEFAULT", "5.0"))   # only for testing that the check bites
 LIMIT = collections.defaultdict(lambda: _DEFAULT)
 for r_, (kind_, tg_, home_) in SERVE.items():
@@ -753,6 +755,19 @@ for x, y in rect(*ANT_KEEPOUT): o.Append(mm(OX + x), mm(OY + y))
 ka.SetZoneName("ESP32 antenna keep-out")
 board.Add(ka)
 
+# Stage 2 (Layout2, stage-2 item 1): no In2 fill over J1501's two pin rows, so no 3V3 slivers form between the pins
+kj = p.ZONE(board); kj.SetIsRuleArea(True); kj.SetLayer(p.In2_Cu)
+kj.SetDoNotAllowZoneFills(True)
+for f in (kj.SetDoNotAllowTracks, kj.SetDoNotAllowVias, kj.SetDoNotAllowPads, kj.SetDoNotAllowFootprints):
+    f(False)
+_jp = [pd.GetPosition() for pd in FPS["J1501"].Pads()]
+_jx0, _jx1 = min(p.ToMM(c.x) for c in _jp) - 1.6, max(p.ToMM(c.x) for c in _jp) + 1.6
+_jy0, _jy1 = min(p.ToMM(c.y) for c in _jp) - 1.6, max(p.ToMM(c.y) for c in _jp) + 1.6
+o = kj.Outline(); o.NewOutline()
+for x, y in ((_jx0, _jy0), (_jx1, _jy0), (_jx1, _jy1), (_jx0, _jy1)): o.Append(mm(x), mm(y))
+kj.SetZoneName("No In2 fill over J1501's pins")
+board.Add(kj)
+
 # ------------------------------------------------------------------ notes
 for i, s in enumerate(FAB_NOTES):
     text(s, 0.0, H + 4.0 + i * 2.0, 1.2, p.F_Fab, 0.15)
@@ -781,6 +796,7 @@ for t_ in board.GetTracks():
     mark((x_, y_, x_, y_), 2 * 1.2, keep)
 mark(ANT_KEEPOUT, 2.0, keep)
 n_stitch = collections.Counter()
+STITCH_PITCH = {"PACK_PROT": 1.5, "SW_24V": 1.5}   # stage 2 (stage-2 item 2): more stitching where they are narrowest
 for n, (x0, y0, x1, y1), pr in POURS:
     others = [r for m, r, _ in POURS if m != n]
     y = y0 + 1.0
@@ -791,9 +807,9 @@ for n, (x0, y0, x1, y1), pr in POURS:
             if not inside_other and not keep[g(y - 0.8):gc(y + 0.8), g(x - 0.8):gc(x + 0.8)].any():
                 v = p.PCB_VIA(board); v.SetPosition(V(OX + x, OY + y)); v.SetWidth(mm(0.8)); v.SetDrill(mm(0.4))
                 v.SetNet(net(n)); board.Add(v); n_stitch[n] += 1
-                mark((x, y, x, y), 2 * 1.2, keep)
-            x += 2.0
-        y += 2.0
+                mark((x, y, x, y), 2 * (0.65 if n in STITCH_PITCH else 1.2), keep)
+            x += STITCH_PITCH.get(n, 2.0)
+        y += STITCH_PITCH.get(n, 2.0)
 
 no_via = {n for n, _, _ in POURS if not n_stitch[n]}
 for z_ in list(board.Zones()):                      # a B.Cu pour with no stitching via would be an island
