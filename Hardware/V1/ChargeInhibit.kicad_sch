@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft12")
+		(rev "Draft12b")
 		(company "ElectricalTeam")
 		(comment 1 "8. Charge port inhibit")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")

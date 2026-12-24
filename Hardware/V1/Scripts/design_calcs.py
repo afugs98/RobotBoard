@@ -78,16 +78,18 @@ def ratio_timer(R, C, k, leak, leak_dis=None):
 R_DB, C_DB = 10e3, 2.2e-6          # Start debounce (R703/C701)
 K1_OPERATE = (0.003, 0.006, 0.010)  # G5V-2 operate time, s (estimate)
 R_PW, C_PW = 1e6, 2e-6             # PRE_WIN timer R736 / C710 + C719 (C0G), from K_BUF (Draft4: no longer a '123)
-PW_A, PW_B = 1.00e6, 1.65e6        # PW_TAP divider
+PW_A, PW_B = 1.00e6, 1.65e6        # PW_TAP divider. Draft12b: PW_B = 1.5M + 150k in series, both 0.1 % (the worst case
+                                   # of two +-0.2 % parts in series is the same +-0.2 % on their sum)
 K_PW = PW_B / (PW_A + PW_B)
 # Draft12 (checker S4, lead decision 4): the divider tolerances now count. 0.1 % thin film: +-0.2 % over temperature
 # (0.1 % + 25 ppm/K, as the bus-ready model); 1 % thick film, 100 ppm/K: +-1.5 % (1 % + 100 ppm/K x 50 K, est).
 T01, T1 = 0.002, 0.015
 TOL0 = {"PW_A": T01, "PW_B": T01, "TMR_A": T01, "TMR_B": T01, "TMR_C": T01}
-TOLNAME = {"PW_B": "1.65M", "TMR_A": "1.96M", "TMR_C": "1.18M"}
-# Draft12 result: all three at 1 % gives 0.084 s < the lead's 0.10 s, so all three stay 0.1 % (TOL = TOL0)
+TOLNAME = {"PW_B": "1.5M+150k", "TMR_A": "2.00M", "TMR_C": "1.21M"}
+# Draft12: all three at 1 % gave 0.084 s < the lead's 0.10 s, so all stay 0.1 % (TOL = TOL0). Draft12b (lead): the
+# stocked 0.1 % set, kept only if the margin is >= 0.12 s
 TOL = dict(TOL0)
-TOL_LABEL = "1.96M, 1.18M, 1.65M stay 0.1 % (1 % on all three fails the lead's >= 0.10 s)"
+TOL_LABEL = "Draft12b stocked 0.1 % set: R_TMR_A 2.00M, R_TMR_B 825k, R_TMR_C 1.21M, R_PW_TAP_B 1.5M + 150k"
 
 
 def kdiv(top, bot, tol):
@@ -107,7 +109,7 @@ R_WDT, C_WDT = 165e3, 3e-6         # U601 (3 x 1 uF C0G)
 R_WDT_JP = {"open": R_WDT, "1-2 (default)": R_WDT / 2, "2-3": 1 / (1 / R_WDT + 1 / 71.5e3)}
 R_ST, C_ST = 49.9e3, 1e-6          # U701 Start one-shot (X7R)
 R_TMR, C_TMR = 1e6, 2e-6           # shared timer R717 / C706 + C_TMR2 (C0G), from K_BUF
-TMR_A, TMR_B, TMR_C = 1.96e6, 825e3, 1.18e6
+TMR_A, TMR_B, TMR_C = 2.00e6, 825e3, 1.21e6   # Draft12b: 2.00M / 1.21M (were 1.96M / 1.18M: not stocked at 0.1 %)
 K_CON = TMR_C / (TMR_A + TMR_B + TMR_C)
 K_PD = (TMR_B + TMR_C) / (TMR_A + TMR_B + TMR_C)
 R_SD, C_SD = 100e3, 1e-6           # SW delay R738/C712 (1 uF X7R), charges from PRE_DONE
@@ -148,9 +150,9 @@ def fmt(t):
 
 def timing():
     print("== Timing (min / typ / max)")
-    _opts = [("all three dividers at 0.1 % (Draft11 parts)", dict.fromkeys(TOL, T01)),
+    _opts = [("all three dividers at 0.1 % (as built)", dict.fromkeys(TOL, T01)),
              ("nominal taps (the Draft11 README's model)", dict.fromkeys(TOL, 0.0)),
-             ("all three of 1.96M / 1.18M / 1.65M at 1 % (checker S4)", dict(TOL0, PW_B=T1, TMR_A=T1, TMR_C=T1))]
+             ("all three of 2.00M / 1.21M / 1.5M+150k at 1 %", dict(TOL0, PW_B=T1, TMR_A=T1, TMR_C=T1))]
     for _names in (("PW_B",), ("TMR_A",), ("TMR_C",), ("PW_B", "TMR_A"), ("PW_B", "TMR_C"), ("TMR_A", "TMR_C")):
         _opts.append(("only %s at 1 %%" % " + ".join(TOLNAME[k] for k in _names),
                       dict(TOL0, **{k: T1 for k in _names})))
@@ -162,23 +164,22 @@ def timing():
                          ratio_timer(R_TMR, C_TMR, kd, I_BAS416))
         print("  [%s: PRE_WIN %s, contactor %s, PD_OK %s; PRE_WIN min - PD_OK max %.3f s, PRE_WIN min - (contactor max "
               "+ pull-in) %.2f s]" % (label, fmt(pw_), fmt(cd_), fmt(pd_), pw_[0] - pd_[2], pw_[0] - cd_[2] - CON_PULLIN))
-    # Draft12: none of 1.96M / 1.18M / 1.65M is stocked at 0.1 % or 0.5 % (researcher, LCSC/JLC, 2026-12-23).
-    # A stocked 0.1 % set for the lead to decide on (NOT built): R_TMR_A 2.00M, R_TMR_C 1.21M, R_TMR_B 825k as now.
+    # Draft12 values for comparison (1.96M / 1.18M / 1.65M 0.1 %: not stocked)
     global TMR_A, TMR_C
     _a, _c = TMR_A, TMR_C
-    TMR_A, TMR_C = 2.00e6, 1.21e6
+    TMR_A, TMR_C = 1.96e6, 1.18e6
     kp2, kc2, kd2 = tap_ratios(TOL0)
     pw2, cd2, pd2 = (ratio_timer(R_PW, C_PW, kp2, I_BAS416), ratio_timer(R_TMR, C_TMR, kc2, I_BAS416),
                      ratio_timer(R_TMR, C_TMR, kd2, I_BAS416))
     TMR_A, TMR_C = _a, _c
-    print("  [stocked 0.1 %% option, NOT built: R_TMR_A 2.00M (C4241878), R_TMR_C 1.21M (C2441253), 825k kept, 1.65M as "
-          "1.5M (C865285) + 150k in series: contactor %s, PD_OK %s; PRE_WIN min - PD_OK max %.3f s, PRE_WIN min - "
-          "(contactor max + pull-in) %.2f s]" % (fmt(cd2), fmt(pd2), pw2[0] - pd2[2], pw2[0] - cd2[2] - CON_PULLIN))
+    print("  [Draft12 values, 1.96M / 1.18M 0.1 %% (not stocked): contactor %s, PD_OK %s; PRE_WIN min - PD_OK max "
+          "%.3f s, PRE_WIN min - (contactor max + pull-in) %.2f s]" % (fmt(cd2), fmt(pd2), pw2[0] - pd2[2],
+                                                                   pw2[0] - cd2[2] - CON_PULLIN))
     kp, kc, kd = tap_ratios(TOL)
     pw = ratio_timer(R_PW, C_PW, kp, I_BAS416)
     cd = ratio_timer(R_TMR, C_TMR, kc, I_BAS416)
     pd = ratio_timer(R_TMR, C_TMR, kd, I_BAS416)
-    print("  Draft12 as built: " + TOL_LABEL + " (0.1 %% = +-0.2 %% with TCR; 1 %% thick film = +-1.5 %%). Tap ratios min/typ/max: PRE_WIN %.4f/%.4f/%.4f, contactor %.4f/%.4f/%.4f, "
+    print("  As built: " + TOL_LABEL + " (0.1 %% = +-0.2 %% with TCR; 1 %% thick film = +-1.5 %%). Tap ratios min/typ/max: PRE_WIN %.4f/%.4f/%.4f, contactor %.4f/%.4f/%.4f, "
           "PD_OK %.4f/%.4f/%.4f" % (kp + kc + kd))
     print("  PRE_WIN (U706 comparator, k=%.3f)            %s" % (K_PW, fmt(pw)))
     print("  contactor delay (U_CON_TMR, k=%.3f)          %s  (+ pull-in: max %.2f s)" % (K_CON, fmt(cd), cd[2] + CON_PULLIN))
@@ -428,9 +429,12 @@ def draft9():
             ilim = (pk - 1.8 - th(ck, 1, True)) / R_PRE
             print("      %4.1f V, %.2f mF: %.2f / %.2f / %.2f s; a standby bus load above %.0f mA would stop the close "
                   "(worst)" % (pk, cb * 1e3, out[0], out[1], out[2], ilim * 1e3))
-    print("    The contactor closes at max(CON_DLY 0.63-0.79 s, bus-ready) + pull-in 0.05 s: worst %.2f s vs PRE_WIN "
-          "min 1.72 s: margin %.2f s (need >= 0.20). TO MEASURE: the power boards' standby bus load during precharge "
-          "(the 16 V row allows only the mA shown)" % (max(0.79, worst_t) + 0.05, 1.72 - max(0.79, worst_t) - 0.05))
+    _cd = ratio_timer(R_TMR, C_TMR, tap_ratios(TOL)[1], I_BAS416)      # Draft12b: from the built divider
+    _pw = ratio_timer(R_PW, C_PW, tap_ratios(TOL)[0], I_BAS416)
+    print("    The contactor closes at max(CON_DLY %.2f-%.2f s, bus-ready) + pull-in 0.05 s: worst %.2f s vs PRE_WIN "
+          "min %.2f s: margin %.2f s (need >= 0.20). TO MEASURE: the power boards' standby bus load during precharge "
+          "(the 16 V row allows only the mA shown)" % (_cd[0], _cd[2], max(_cd[2], worst_t) + 0.05, _pw[0],
+                                                       _pw[0] - max(_cd[2], worst_t) - 0.05))
     t30 = R_PRE * 1.05 * 8.45e-3
     print("    Draft10 firmware checks from K_BUF high (MOTOR_POWER_SENSE vs PACK_SENSE, same /15 ratio): slowest healthy "
           "charge (27R +5 %%, 8.45 mF, 0.9 V diodes) at 16 V: %.0f %% of the pack at 0.3 s (check >= 40 %%); at 1.0 s "

@@ -1,0 +1,52 @@
+ERC report (2026-12-23T20:09:25, Encoding UTF8)
+Report includes: Errors, Warnings
+
+***** Sheet /
+
+***** Sheet /1. Pack input and protection/
+
+***** Sheet /2. Always-on 3.3 V, bench power mux, PERIPH switch/
+
+***** Sheet /3. USB-C programming and bench power/
+[pin_to_pin]: Pins of type Power output and Power output are connected
+    ; error
+    @(191.77 mm, 43.18 mm): Symbol U302 Pin 5 [VOUT, Power output, Line]
+    @(302.26 mm, 54.61 mm): Symbol U303 Pin 4 [V3, Power output, Line]
+
+***** Sheet /4. ESP32-WROOM-32E and its pins/
+
+***** Sheet /5. I/O expanders: TCA9534 0x20 (safety bus), TCA9535 0x22 (ESP32 segment); OLED isolator/
+
+***** Sheet /6. Hardware watchdog and H7 NRST stretcher/
+
+***** Sheet /7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/
+
+***** Sheet /8. Charge port inhibit/
+
+***** Sheet /9. Brake coil switches/
+
+***** Sheet /10. Sprayer pump switch/
+
+***** Sheet /11. Tracker supply and header/
+
+***** Sheet /12. 3V3_MOTOR and the MDDS30 fallback TX buffers (to the drive ports)/
+
+***** Sheet /15. H7 module socket, module power and the mode links (mode A fitted)/
+
+***** Sheet /16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/
+
+***** Sheet /17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/
+
+***** Sheet /18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/
+
+***** Sheet /19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/
+
+***** Sheet /20. Wheel-speed inputs: four sensor ports, per-channel 5 V / 11 V supply, conditioning/
+
+ ** ERC messages: 1  Errors 1  Warnings 0
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - SPICE model issue
+    - Assigned footprint doesn't match footprint filters

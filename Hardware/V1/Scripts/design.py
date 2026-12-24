@@ -782,9 +782,13 @@ D(s, "ES2D (2A 200V fast Si)", "GND", "SW_24V", fp=SMB, lib="Device:D", role="D_
 R(s, "100k", "CON_LSG", "GND", role="R_CON_LS_PD", note="Draft4 (6): Q_CON_LS off if R_CON_EN opens")
 # 2, 4: precision timer on TMR_RC (R_CON_T 1M x 2 uF C0G from K_BUF), thresholds as fixed fractions of K_BUF
 C(s, "1uF C0G 25V 5%", "TMR_RC", "GND", fp=C1206, role="C_TMR2", note="Draft4: 2nd of 2 x 1 uF C0G")
-R(s, "1.96M 0.1%", "K_BUF", "TMR_HI", role="R_TMR_A", note="Draft4: K_BUF tap divider (1 uA only while armed)")
-R(s, "825k 0.1%", "TMR_HI", "TMR_LO", role="R_TMR_B", note="TMR_HI = 0.506 x K_BUF (PD_OK 1.25/1.41/1.52 s)")
-R(s, "1.18M 0.1%", "TMR_LO", "GND", role="R_TMR_C", note="TMR_LO = 0.298 x K_BUF (contactor 0.63/0.71/0.76 s)")
+R(s, "2.00M 0.1%", "K_BUF", "TMR_HI", role="R_TMR_A",
+  lcsc="C4241878 (Vishay MCT0603MD2004BP500, 25 ppm; 6,350 in stock, 2026-12-23)",
+  note="Draft4: K_BUF tap divider (1 uA only while armed). Draft12b: 2.00M (was 1.96M, not stocked at 0.1 %)")
+R(s, "825k 0.1%", "TMR_HI", "TMR_LO", role="R_TMR_B", note="TMR_HI = 0.504 x K_BUF (Draft12b: PD_OK 1.24/1.40/1.59 s)")
+R(s, "1.21M 0.1%", "TMR_LO", "GND", fp=R0805, role="R_TMR_C",
+  lcsc="C2441253 (Viking ARG05BTC1214N, 25 ppm; 4,580 in stock, 2026-12-23)",
+  note="TMR_LO = 0.300 x K_BUF. Draft12b: 1.21M 0805 (was 1.18M, not stocked at 0.1 %)")
 part(s, "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
      {"5": "3V3", "2": "GND", "3": "TMR_RC", "4": "TMR_LO", "1": "CON_DLY"}, role="U_CON_TMR",
      note="Draft4 (4): contactor delay 0.63 / 0.71 / 0.76 s (ratio threshold, C0G: no Schmitt spread). "
@@ -800,7 +804,9 @@ R(s, "10k", "K_BUF", "PW_VCC", role="R_PW_VCC",
   note="U_PRE_WIN supply from K_BUF. Draft5 (1): 10k (was 100R): tau 1 ms, so U706 comes up after PD_OK has settled "
        "low; input-clamp current on a trip <= 0.33 mA; ~6 mV drop at 0.6 uA Iq (Iq max TO VERIFY)")
 R(s, "1.00M 0.1%", "K_BUF", "PW_TAP", role="R_PW_TAP_A", note="PW_TAP = 0.623 x K_BUF")
-R(s, "1.65M 0.1%", "PW_TAP", "GND", role="R_PW_TAP_B", note="Draft5: 1.65M (was 1.58M): PRE_WIN 1.72/1.95/2.21 s")
+R(s, "1.5M 0.1%", "PW_TAP", "PW_TAP_M", fp=R0805, role="R_PW_TAP_B",
+  lcsc="C865285 (YAGEO RT0805BRD071M5L, 25 ppm; 13,580 in stock, 2026-12-23)",
+  note="Draft5: 1.65M (was 1.58M). Draft12b: 1.65M made as this 1.5M + R_PW_TAP_B2 150k in series (no 1.65M stocked at 0.1 %)")
 D(s, LOWLEAK, "PW_RC", "PW_RST", fp=SOD323, lib="Device:D", role="D_PW_RST",
   note="Resets the PRE_WIN timer through R_PW_RST when K_BUF falls")
 R(s, "1k", "PW_RST", "K_BUF", role="R_PW_RST",
@@ -1697,11 +1703,11 @@ for n in (1, 2, 3, 4):
       note="Draft12 (lead): bench option in parallel with R_%s_PU, for a sensor that wants ~1.8-2.2k (ZF GS100502). "
            "24 V on SIG with it fitted: (24 - 11) / 1.8k = 7.2 mA back into %s_PWR (11 V setting)" % (w, w))
 
-# Draft12 (checker S4, lead decision 4): 1.96M / 1.18M / 1.65M stay 0.1 % (1 % on all three: 0.084 s < 0.10 s).
-# None is stocked at 0.1 % or 0.5 % (researcher, LCSC/JLC, 2026-12-23): see README "Draft12 vs Draft11", S4.
+# Draft12b (lead, S4): the second half of 1.65M, added here so every earlier designator keeps its part
+R("p7", "150k 0.1%", "PW_TAP_M", "GND", role="R_PW_TAP_B2",
+  lcsc="C326734 (YAGEO RT0603BRD07150KL, 25 ppm; 134,540 in stock, 2026-12-23)",
+  note="Draft12b: with R_PW_TAP_B 1.5M = 1.65M 0.1 %: PW_TAP = 0.623 x K_BUF")
 for _p in PARTS:
-    if _p["role"] in ("R_TMR_A", "R_TMR_C", "R_PW_TAP_B") and _p["lcsc"] == "unknown":
-        _p["lcsc"] = "NOT STOCKED at 0.1 % or 0.5 % (2026-12-23): lead to pick a stocked set, README S4"
     if _p["role"] in ("J_WS1", "J_WS2", "J_WS3", "J_WS4"):
         _p["note"] += (". Draft12: mates 43645-0400 (C277618) with 43030-0001 crimps (C259786, tin, 20-24 AWG: "
                        "takes the ZF GS100502's 20 AWG leads; LCSC listing + Molex-43030-viaFarnell.pdf)")
@@ -1938,7 +1944,7 @@ NOTES = {
         "ESTOP_SENSE: option A (fitted) = e-stop's 2nd contact on J_STOP 5-6; option B (DNP) = divider from STOP_RET.",
         "K_BUF = CHAIN_K live (K1_SENSE) AND K1's coil energised (U_K1_ON, Draft5) AND ARMED_L (U_ARM, Draft6: set by START_GATE,",
         "cleared whenever K1_ON is low): a welded K1 can't arm, nor re-arm after a trip without a real Start.",
-        "SEQUENCE: K_BUF up -> precharge for PRE_WIN (1.72-2.21 s, then OFF whatever happens) -> contactor after 0.63-0.79 s ->",
+        "SEQUENCE: K_BUF up -> precharge for PRE_WIN (1.72-2.21 s, then OFF whatever happens) -> contactor after 0.63-0.80 s ->",
         "  PRE_WIN ends -> PRE_DONE = PD_OK (independent timer, >= 1.25 s) -> SW delay 0.04-0.11 s -> SW_24V",
         "  (1.76 / 2.02 / 2.33 s after CHAIN_K, min > 1.2 s). Draft10: R_PRE 27R: >= 93.7 % of 8.45 mF at 0.63 s; Draft9 bus-ready gate.",
         "  only while MOTOR_BUS is within ~0.5 V of CHAIN_K (comparator) [or AUX contact, DNP]. Once on, OFF only below ~60 % (25 V).",

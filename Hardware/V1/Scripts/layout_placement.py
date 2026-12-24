@@ -244,7 +244,7 @@ POWER_NETS = ["PACK_IN", "PACK_FUSED", "PACK_PROT", "SW_PRE", "SW_24V", "PUMP_PW
 
 # ---------------------------------------------------------------- notes
 FAB_NOTES = [
-    "ROBOT MAIN BOARD V1 - LAYOUT STAGE 1c on schematic Draft12 (placement, planes, outline, holes; no tracks) - NOT FOR FAB - 2026-12-23",
+    "ROBOT MAIN BOARD V1 - LAYOUT STAGE 1d on schematic Draft12b (placement, planes, outline, holes; no tracks) - NOT FOR FAB - 2026-12-23",
     "4 layers, 1.6 mm, 1 oz outer / 0.5 oz inner, JLC04161H-7628 (JLCPCB default). Rules: JLCPCB V3 1 oz (RobotBoardV1.kicad_dru).",
     "Standard PCBA, every SMT part on top. JLCPCB fits the THT parts except F703 (hand-fit, bonded to R723). JLCPCB adds the panel rails.",
     "ASSUMED A1: two power boards, J1802 front / J1803 rear. One board: delete J1803 and the rear parts (bottom right).",
@@ -264,15 +264,18 @@ FAB_NOTES = [
 # Layout1b spot (layout1b_seed.json: footprint origin in board mm and rotation, read from the board at 2413cbf).
 # Only new parts and parts with a new footprint go through the auto-placer. The matched REGEN_I / REF_SENSE cells are
 # left to build_layout.py's matched block, which puts them back on the same rows.
-SEED_FILE = os.path.join(HERE, "layout1b_seed.json")
+# Draft12b (Layout1d): the seed is now Layout1c's board (layout1c_seed.json, read at commit 840522f). Only R762 and
+# R765 (0603 -> 0805) and the new R778 move. layout1b_seed.json is kept for history.
+SEED_FILE = os.path.join(HERE, "layout1c_seed.json")
 _matched_cells = {r for r, q in PART.items() if r != "U1603"
                   and set(q["pins"].values()) & {"REGEN_F_A", "REFS_F_A", "REGEN_R_A", "REFS_R_A"}}
 # Parts whose pins moved to a new net in Draft12 serve a different pin now, so the placer re-places them:
 # R_WSn_FB11 and JP_WSn_5V (now on WSn_LDO, the LDO's OUT pin) and R_WS4_PU (now serves J2004 alone: checker
 # nit 3). R909 too: U901 is a SOT-23-5 again (1G32), and its pin moved 0.01 mm past R909's 5 mm limit.
 _BYROLE = {q["role"]: r for r, q in PART.items() if q.get("role")}
-SEED_SKIP = ({_BYROLE["R_WS%d_FB11" % n_] for n_ in (1, 2, 3, 4)} | {_BYROLE["JP_WS%d_5V" % n_] for n_ in (1, 2, 3, 4)}
-             | {_BYROLE["R_WS4_PU"], "R909"})
+SEED_SKIP_LAYOUT1C = ({_BYROLE["R_WS%d_FB11" % n_] for n_ in (1, 2, 3, 4)}
+                      | {_BYROLE["JP_WS%d_5V" % n_] for n_ in (1, 2, 3, 4)} | {_BYROLE["R_WS4_PU"], "R909"})
+SEED_SKIP = set()                                    # Layout1d: those already sit at their Layout1c spots
 SEEDED, SAME_SPOT, RESEATED = [], [], []
 for _r, (_x, _y, _rot, _fp) in sorted(json.load(open(SEED_FILE)).items()):
     if _r not in PART or _r in PLACED or _r in _matched_cells or _r in SEED_SKIP:
@@ -289,7 +292,7 @@ for _r, (_x, _y, _rot, _fp) in sorted(json.load(open(SEED_FILE)).items()):
     PGAP[_r] = gap_of(_r)
     mark(_box, PGAP[_r])
     (SEEDED if PART[_r]["fp"].split(":")[-1] == _fp else SAME_SPOT).append(_r)
-print("Layout1c seed: %d parts at their Layout1b spots; new footprint on the same centre: %s; re-placed: %s; "
+print("Layout1d seed (from Layout1c): %d parts at their seed spots; new footprint on the same centre: %s; re-placed: %s; "
       "new parts: %s" % (len(SEEDED), SAME_SPOT, sorted(RESEATED + list(SEED_SKIP)),
       sorted(r for r in PART if r not in PLACED and r not in RESEATED and r not in SEED_SKIP
              and r not in _matched_cells)))

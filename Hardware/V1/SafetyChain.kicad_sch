@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft12")
+		(rev "Draft12b")
 		(company "ElectricalTeam")
 		(comment 1 "7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -31742,7 +31742,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1.96M 0.1%"
+		(property "Value" "2.00M 0.1%"
 			(at 327.66 455.194 90)
 			(effects
 				(font
@@ -31788,7 +31788,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "NOT STOCKED at 0.1 % or 0.5 % (2026-12-23): lead to pick a stocked set, README S4"
+		(property "LCSC" "C4241878 (Vishay MCT0603MD2004BP500, 25 ppm; 6,350 in stock, 2026-12-23)"
 			(at 327.66 457.394 0)
 			(hide yes)
 			(effects
@@ -31797,7 +31797,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft4: K_BUF tap divider (1 uA only while armed)"
+		(property "Notes" "Draft4: K_BUF tap divider (1 uA only while armed). Draft12b: 2.00M (was 1.96M, not stocked at 0.1 %)"
 			(at 327.66 457.394 0)
 			(hide yes)
 			(effects
@@ -31949,7 +31949,7 @@
 				)
 			)
 		)
-		(property "Notes" "TMR_HI = 0.506 x K_BUF (PD_OK 1.25/1.41/1.52 s)"
+		(property "Notes" "TMR_HI = 0.504 x K_BUF (Draft12b: PD_OK 1.24/1.40/1.59 s)"
 			(at 363.22 457.394 0)
 			(hide yes)
 			(effects
@@ -32035,7 +32035,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1.18M 0.1%"
+		(property "Value" "1.21M 0.1%"
 			(at 396.24 455.194 90)
 			(effects
 				(font
@@ -32044,7 +32044,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 396.24 457.394 0)
 			(hide yes)
 			(effects
@@ -32081,7 +32081,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "NOT STOCKED at 0.1 % or 0.5 % (2026-12-23): lead to pick a stocked set, README S4"
+		(property "LCSC" "C2441253 (Viking ARG05BTC1214N, 25 ppm; 4,580 in stock, 2026-12-23)"
 			(at 396.24 457.394 0)
 			(hide yes)
 			(effects
@@ -32090,7 +32090,7 @@
 				)
 			)
 		)
-		(property "Notes" "TMR_LO = 0.298 x K_BUF (contactor 0.63/0.71/0.76 s)"
+		(property "Notes" "TMR_LO = 0.300 x K_BUF. Draft12b: 1.21M 0805 (was 1.18M, not stocked at 0.1 %)"
 			(at 396.24 457.394 0)
 			(hide yes)
 			(effects
@@ -33257,7 +33257,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1.65M 0.1%"
+		(property "Value" "1.5M 0.1%"
 			(at 643.89 455.194 90)
 			(effects
 				(font
@@ -33266,7 +33266,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 643.89 457.394 0)
 			(hide yes)
 			(effects
@@ -33303,7 +33303,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "NOT STOCKED at 0.1 % or 0.5 % (2026-12-23): lead to pick a stocked set, README S4"
+		(property "LCSC" "C865285 (YAGEO RT0805BRD071M5L, 25 ppm; 13,580 in stock, 2026-12-23)"
 			(at 643.89 457.394 0)
 			(hide yes)
 			(effects
@@ -33312,7 +33312,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft5: 1.65M (was 1.58M): PRE_WIN 1.72/1.95/2.21 s"
+		(property "Notes" "Draft5: 1.65M (was 1.58M). Draft12b: 1.65M made as this 1.5M + R_PW_TAP_B2 150k in series (no 1.65M stocked at 0.1 %)"
 			(at 643.89 457.394 0)
 			(hide yes)
 			(effects
@@ -33369,31 +33369,20 @@
 		)
 		(uuid "132ef463-49c8-57cf-8266-8e03eee06a38")
 	)
-	(global_label "GND"
-		(shape passive)
+	(label "PW_TAP_M"
 		(at 662.94 461.01 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "286c5acf-8252-57b0-a0e6-fcc58d7c4d24")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 662.94 461.01 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 	)
 	(symbol
 		(lib_id "Device:D")
-		(at 689.61 461.01 0)
+		(at 690.88 461.01 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -33401,7 +33390,7 @@
 		(dnp no)
 		(uuid "2dfa18ff-b918-5121-ac8e-418b656a0e67")
 		(property "Reference" "D724"
-			(at 676.91 452.54 0)
+			(at 678.18 452.54 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -33410,7 +33399,7 @@
 			)
 		)
 		(property "Value" "BAS416 (low-leakage Si, SOD-323)"
-			(at 676.91 454.94 0)
+			(at 678.18 454.94 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -33419,7 +33408,7 @@
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_SOD-323"
-			(at 676.91 457.14 0)
+			(at 678.18 457.14 0)
 			(hide yes)
 			(effects
 				(font
@@ -33429,7 +33418,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 676.91 457.14 0)
+			(at 678.18 457.14 0)
 			(hide yes)
 			(effects
 				(font
@@ -33438,7 +33427,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 676.91 457.14 0)
+			(at 678.18 457.14 0)
 			(hide yes)
 			(effects
 				(font
@@ -33447,7 +33436,7 @@
 			)
 		)
 		(property "Role" "D_PW_RST"
-			(at 676.91 457.14 0)
+			(at 678.18 457.14 0)
 			(effects
 				(font
 					(size 1 1)
@@ -33456,7 +33445,7 @@
 			)
 		)
 		(property "LCSC" "C89953 (Nexperia BAS416,115)"
-			(at 676.91 457.14 0)
+			(at 678.18 457.14 0)
 			(hide yes)
 			(effects
 				(font
@@ -33465,7 +33454,7 @@
 			)
 		)
 		(property "Notes" "Resets the PRE_WIN timer through R_PW_RST when K_BUF falls"
-			(at 676.91 457.14 0)
+			(at 678.18 457.14 0)
 			(hide yes)
 			(effects
 				(font
@@ -33490,8 +33479,8 @@
 	)
 	(wire
 		(pts
-			(xy 685.8 461.01)
-			(xy 683.26 461.01)
+			(xy 687.07 461.01)
+			(xy 684.53 461.01)
 		)
 		(stroke
 			(width 0)
@@ -33500,7 +33489,7 @@
 		(uuid "4bf5eb65-1528-5271-b251-f3ca23f8eac6")
 	)
 	(label "PW_RST"
-		(at 683.26 461.01 180)
+		(at 684.53 461.01 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -33512,8 +33501,8 @@
 	)
 	(wire
 		(pts
-			(xy 693.42 461.01)
-			(xy 695.96 461.01)
+			(xy 694.69 461.01)
+			(xy 697.23 461.01)
 		)
 		(stroke
 			(width 0)
@@ -33522,7 +33511,7 @@
 		(uuid "91b910ae-e32a-5f6b-a8d1-029e0ff369a1")
 	)
 	(label "PW_RC"
-		(at 695.96 461.01 0)
+		(at 697.23 461.01 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -33534,7 +33523,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 737.87 461.01 90)
+		(at 740.41 461.01 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -33542,7 +33531,7 @@
 		(dnp no)
 		(uuid "88b4bd9b-a96d-56d1-ba84-3c5b2b05ccdd")
 		(property "Reference" "R766"
-			(at 725.17 452.794 90)
+			(at 727.71 452.794 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -33551,7 +33540,7 @@
 			)
 		)
 		(property "Value" "1k"
-			(at 725.17 455.194 90)
+			(at 727.71 455.194 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -33560,7 +33549,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 725.17 457.394 0)
+			(at 727.71 457.394 0)
 			(hide yes)
 			(effects
 				(font
@@ -33570,7 +33559,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 725.17 457.394 0)
+			(at 727.71 457.394 0)
 			(hide yes)
 			(effects
 				(font
@@ -33579,7 +33568,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 725.17 457.394 0)
+			(at 727.71 457.394 0)
 			(hide yes)
 			(effects
 				(font
@@ -33588,7 +33577,7 @@
 			)
 		)
 		(property "Role" "R_PW_RST"
-			(at 725.17 457.394 90)
+			(at 727.71 457.394 90)
 			(effects
 				(font
 					(size 1 1)
@@ -33597,7 +33586,7 @@
 			)
 		)
 		(property "LCSC" "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)"
-			(at 725.17 457.394 0)
+			(at 727.71 457.394 0)
 			(hide yes)
 			(effects
 				(font
@@ -33606,7 +33595,7 @@
 			)
 		)
 		(property "Notes" "Draft6 (2): 1k (was 100R): backup reset only (Q_PW_RST does it); limits D_PW_RST's dump to ~2.6 mA"
-			(at 725.17 457.394 0)
+			(at 727.71 457.394 0)
 			(hide yes)
 			(effects
 				(font
@@ -33631,8 +33620,8 @@
 	)
 	(wire
 		(pts
+			(xy 736.6 461.01)
 			(xy 734.06 461.01)
-			(xy 731.52 461.01)
 		)
 		(stroke
 			(width 0)
@@ -33641,7 +33630,7 @@
 		(uuid "45c577f5-564c-5015-ba08-423b4af32a6e")
 	)
 	(label "PW_RST"
-		(at 731.52 461.01 180)
+		(at 734.06 461.01 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -33653,8 +33642,8 @@
 	)
 	(wire
 		(pts
-			(xy 741.68 461.01)
 			(xy 744.22 461.01)
+			(xy 746.76 461.01)
 		)
 		(stroke
 			(width 0)
@@ -33664,7 +33653,7 @@
 	)
 	(global_label "K_BUF"
 		(shape passive)
-		(at 744.22 461.01 0)
+		(at 746.76 461.01 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -33674,7 +33663,7 @@
 		)
 		(uuid "48cb11cb-89e2-52d8-b68f-5bac2f842ebf")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 744.22 461.01 0)
+			(at 746.76 461.01 0)
 			(hide yes)
 			(effects
 				(font
@@ -33686,7 +33675,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 773.43 461.01 90)
+		(at 774.7 461.01 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -33694,7 +33683,7 @@
 		(dnp no)
 		(uuid "645b6fd0-ee14-5752-97ee-f4c089344227")
 		(property "Reference" "C726"
-			(at 760.73 451.778 90)
+			(at 762 451.778 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -33703,7 +33692,7 @@
 			)
 		)
 		(property "Value" "10nF C0G"
-			(at 760.73 454.178 90)
+			(at 762 454.178 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -33712,7 +33701,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 760.73 456.378 0)
+			(at 762 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -33722,7 +33711,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 760.73 456.378 0)
+			(at 762 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -33731,7 +33720,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 760.73 456.378 0)
+			(at 762 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -33740,7 +33729,7 @@
 			)
 		)
 		(property "Role" "C_TMR_HI"
-			(at 760.73 456.378 90)
+			(at 762 456.378 90)
 			(effects
 				(font
 					(size 1 1)
@@ -33749,7 +33738,7 @@
 			)
 		)
 		(property "LCSC" "C97905 (Murata GRM2195C1H103JA01D)"
-			(at 760.73 456.378 0)
+			(at 762 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -33758,7 +33747,7 @@
 			)
 		)
 		(property "Notes" "Draft5 (2): tap filter (with C_TMR_LO, tau ~6-8 ms)"
-			(at 760.73 456.378 0)
+			(at 762 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -33783,8 +33772,8 @@
 	)
 	(wire
 		(pts
-			(xy 769.62 461.01)
-			(xy 767.08 461.01)
+			(xy 770.89 461.01)
+			(xy 768.35 461.01)
 		)
 		(stroke
 			(width 0)
@@ -33793,7 +33782,7 @@
 		(uuid "308ff5bb-b28f-5068-91c6-f4524458e47e")
 	)
 	(label "TMR_HI"
-		(at 767.08 461.01 180)
+		(at 768.35 461.01 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -33805,8 +33794,8 @@
 	)
 	(wire
 		(pts
-			(xy 777.24 461.01)
-			(xy 779.78 461.01)
+			(xy 778.51 461.01)
+			(xy 781.05 461.01)
 		)
 		(stroke
 			(width 0)
@@ -33816,7 +33805,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 779.78 461.01 0)
+		(at 781.05 461.01 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -33826,7 +33815,7 @@
 		)
 		(uuid "fc30fde0-e181-5bca-b9a0-cff074fc5e7c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 779.78 461.01 0)
+			(at 781.05 461.01 0)
 			(hide yes)
 			(effects
 				(font
@@ -33838,7 +33827,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 806.45 461.01 90)
+		(at 807.72 461.01 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -33846,7 +33835,7 @@
 		(dnp no)
 		(uuid "b067878e-67a6-5a2f-aaa0-21c677f5a5ef")
 		(property "Reference" "C727"
-			(at 793.75 451.778 90)
+			(at 795.02 451.778 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -33855,7 +33844,7 @@
 			)
 		)
 		(property "Value" "1nF C0G"
-			(at 793.75 454.178 90)
+			(at 795.02 454.178 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -33864,7 +33853,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 793.75 456.378 0)
+			(at 795.02 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -33874,7 +33863,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 793.75 456.378 0)
+			(at 795.02 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -33883,7 +33872,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 793.75 456.378 0)
+			(at 795.02 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -33892,7 +33881,7 @@
 			)
 		)
 		(property "Role" "C_TMR_LO"
-			(at 793.75 456.378 90)
+			(at 795.02 456.378 90)
 			(effects
 				(font
 					(size 1 1)
@@ -33901,7 +33890,7 @@
 			)
 		)
 		(property "LCSC" "C1791 (Samsung CL21C102JBCNNNC)"
-			(at 793.75 456.378 0)
+			(at 795.02 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -33910,7 +33899,7 @@
 			)
 		)
 		(property "Notes" "Draft5 (2) tap filter; Draft6 (3): 1 nF (was 10 nF), so the CON_EN pulse at arming is ~0.1 ms"
-			(at 793.75 456.378 0)
+			(at 795.02 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -33935,8 +33924,8 @@
 	)
 	(wire
 		(pts
-			(xy 802.64 461.01)
-			(xy 800.1 461.01)
+			(xy 803.91 461.01)
+			(xy 801.37 461.01)
 		)
 		(stroke
 			(width 0)
@@ -33945,7 +33934,7 @@
 		(uuid "8c824ac5-2160-5c6c-b9bb-899d90a8c93d")
 	)
 	(label "TMR_LO"
-		(at 800.1 461.01 180)
+		(at 801.37 461.01 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -33957,8 +33946,8 @@
 	)
 	(wire
 		(pts
-			(xy 810.26 461.01)
-			(xy 812.8 461.01)
+			(xy 811.53 461.01)
+			(xy 814.07 461.01)
 		)
 		(stroke
 			(width 0)
@@ -33968,7 +33957,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 812.8 461.01 0)
+		(at 814.07 461.01 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -33978,7 +33967,7 @@
 		)
 		(uuid "039ae51a-5c29-5bae-bd34-edc2a5c8c8b2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 812.8 461.01 0)
+			(at 814.07 461.01 0)
 			(hide yes)
 			(effects
 				(font
@@ -33990,7 +33979,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 838.2 461.01 90)
+		(at 840.74 461.01 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -33998,7 +33987,7 @@
 		(dnp no)
 		(uuid "2b926093-ea27-59b8-b6e8-bca0960be9bd")
 		(property "Reference" "C728"
-			(at 825.5 451.778 90)
+			(at 828.04 451.778 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34007,7 +33996,7 @@
 			)
 		)
 		(property "Value" "10nF C0G"
-			(at 825.5 454.178 90)
+			(at 828.04 454.178 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34016,7 +34005,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 825.5 456.378 0)
+			(at 828.04 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -34026,7 +34015,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 825.5 456.378 0)
+			(at 828.04 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -34035,7 +34024,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 825.5 456.378 0)
+			(at 828.04 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -34044,7 +34033,7 @@
 			)
 		)
 		(property "Role" "C_PW_TAP"
-			(at 825.5 456.378 90)
+			(at 828.04 456.378 90)
 			(effects
 				(font
 					(size 1 1)
@@ -34053,7 +34042,7 @@
 			)
 		)
 		(property "LCSC" "C97905 (Murata GRM2195C1H103JA01D)"
-			(at 825.5 456.378 0)
+			(at 828.04 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -34062,7 +34051,7 @@
 			)
 		)
 		(property "Notes" "Draft5 (2): tap filter (tau ~6 ms)"
-			(at 825.5 456.378 0)
+			(at 828.04 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -34087,8 +34076,8 @@
 	)
 	(wire
 		(pts
+			(xy 836.93 461.01)
 			(xy 834.39 461.01)
-			(xy 831.85 461.01)
 		)
 		(stroke
 			(width 0)
@@ -34097,7 +34086,7 @@
 		(uuid "325fd330-7e57-52bf-9893-0f0120f720c9")
 	)
 	(label "PW_TAP"
-		(at 831.85 461.01 180)
+		(at 834.39 461.01 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -34109,8 +34098,8 @@
 	)
 	(wire
 		(pts
-			(xy 842.01 461.01)
 			(xy 844.55 461.01)
+			(xy 847.09 461.01)
 		)
 		(stroke
 			(width 0)
@@ -34120,7 +34109,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 844.55 461.01 0)
+		(at 847.09 461.01 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -34130,7 +34119,7 @@
 		)
 		(uuid "336aa657-d234-5650-bfcf-ef56146ff43b")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 844.55 461.01 0)
+			(at 847.09 461.01 0)
 			(hide yes)
 			(effects
 				(font
@@ -34142,7 +34131,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 876.3 461.01 90)
+		(at 878.84 461.01 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -34150,7 +34139,7 @@
 		(dnp no)
 		(uuid "7e1c44e4-510d-5367-89b7-517e5bb8e247")
 		(property "Reference" "C729"
-			(at 858.52 451.778 90)
+			(at 861.06 451.778 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34159,7 +34148,7 @@
 			)
 		)
 		(property "Value" "10nF"
-			(at 858.52 454.178 90)
+			(at 861.06 454.178 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34168,7 +34157,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 858.52 456.378 0)
+			(at 861.06 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -34178,7 +34167,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 858.52 456.378 0)
+			(at 861.06 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -34187,7 +34176,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 858.52 456.378 0)
+			(at 861.06 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -34196,7 +34185,7 @@
 			)
 		)
 		(property "Role" "C_K1S"
-			(at 858.52 456.378 90)
+			(at 861.06 456.378 90)
 			(effects
 				(font
 					(size 1 1)
@@ -34205,7 +34194,7 @@
 			)
 		)
 		(property "LCSC" "C1589 (Samsung CL10B103KB8NNNC, 50 V X7R; LCSC 704050, 2026-12-23)"
-			(at 858.52 456.378 0)
+			(at 861.06 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -34214,7 +34203,7 @@
 			)
 		)
 		(property "Notes" "Draft5 (3): with 100k/22k (18k Thevenin): tau 0.18 ms"
-			(at 858.52 456.378 0)
+			(at 861.06 456.378 0)
 			(hide yes)
 			(effects
 				(font
@@ -34239,8 +34228,8 @@
 	)
 	(wire
 		(pts
+			(xy 875.03 461.01)
 			(xy 872.49 461.01)
-			(xy 869.95 461.01)
 		)
 		(stroke
 			(width 0)
@@ -34250,7 +34239,7 @@
 	)
 	(global_label "K1_SENSE"
 		(shape passive)
-		(at 869.95 461.01 180)
+		(at 872.49 461.01 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -34260,7 +34249,7 @@
 		)
 		(uuid "20d432ff-1faa-5689-ba4e-c189bb1ec70d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 869.95 461.01 180)
+			(at 872.49 461.01 180)
 			(hide yes)
 			(effects
 				(font
@@ -34272,8 +34261,8 @@
 	)
 	(wire
 		(pts
-			(xy 880.11 461.01)
 			(xy 882.65 461.01)
+			(xy 885.19 461.01)
 		)
 		(stroke
 			(width 0)
@@ -34283,7 +34272,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 882.65 461.01 0)
+		(at 885.19 461.01 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -34293,7 +34282,7 @@
 		)
 		(uuid "e8a0a195-f2bd-5ea9-9f8e-90370a28fe9c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 882.65 461.01 0)
+			(at 885.19 461.01 0)
 			(hide yes)
 			(effects
 				(font
@@ -34305,7 +34294,7 @@
 	)
 	(symbol
 		(lib_id "Transistor_FET:Q_NMOS_GSD")
-		(at 911.86 472.44 0)
+		(at 914.4 472.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -34313,7 +34302,7 @@
 		(dnp no)
 		(uuid "595f810b-cf62-5d61-ade4-3a3c738581f0")
 		(property "Reference" "Q723"
-			(at 895.35 452.62 0)
+			(at 897.89 452.62 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34322,7 +34311,7 @@
 			)
 		)
 		(property "Value" "N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)"
-			(at 895.35 455.02 0)
+			(at 897.89 455.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34331,7 +34320,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 895.35 457.22 0)
+			(at 897.89 457.22 0)
 			(hide yes)
 			(effects
 				(font
@@ -34341,7 +34330,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 895.35 457.22 0)
+			(at 897.89 457.22 0)
 			(hide yes)
 			(effects
 				(font
@@ -34350,7 +34339,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 895.35 457.22 0)
+			(at 897.89 457.22 0)
 			(hide yes)
 			(effects
 				(font
@@ -34359,7 +34348,7 @@
 			)
 		)
 		(property "Role" "Q_KB_INV"
-			(at 895.35 457.22 0)
+			(at 897.89 457.22 0)
 			(effects
 				(font
 					(size 1 1)
@@ -34368,7 +34357,7 @@
 			)
 		)
 		(property "LCSC" "unknown"
-			(at 895.35 457.22 0)
+			(at 897.89 457.22 0)
 			(hide yes)
 			(effects
 				(font
@@ -34377,7 +34366,7 @@
 			)
 		)
 		(property "Notes" "Draft5: KB_N = NOT K_BUF. Draws nothing while parked"
-			(at 895.35 457.22 0)
+			(at 897.89 457.22 0)
 			(hide yes)
 			(effects
 				(font
@@ -34405,8 +34394,8 @@
 	)
 	(wire
 		(pts
+			(xy 909.32 472.44)
 			(xy 906.78 472.44)
-			(xy 904.24 472.44)
 		)
 		(stroke
 			(width 0)
@@ -34416,7 +34405,7 @@
 	)
 	(global_label "K_BUF"
 		(shape passive)
-		(at 904.24 472.44 180)
+		(at 906.78 472.44 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -34426,7 +34415,7 @@
 		)
 		(uuid "ef5becae-1888-522e-8b89-54317b1223f3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 904.24 472.44 180)
+			(at 906.78 472.44 180)
 			(hide yes)
 			(effects
 				(font
@@ -34438,8 +34427,8 @@
 	)
 	(wire
 		(pts
-			(xy 914.4 477.52)
-			(xy 914.4 480.06)
+			(xy 916.94 477.52)
+			(xy 916.94 480.06)
 		)
 		(stroke
 			(width 0)
@@ -34449,7 +34438,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 914.4 480.06 270)
+		(at 916.94 480.06 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -34459,7 +34448,7 @@
 		)
 		(uuid "0bcc2ff3-d221-5d4a-8cdb-b6ecbf5601f9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 914.4 480.06 270)
+			(at 916.94 480.06 270)
 			(hide yes)
 			(effects
 				(font
@@ -34471,8 +34460,8 @@
 	)
 	(wire
 		(pts
-			(xy 914.4 467.36)
-			(xy 914.4 464.82)
+			(xy 916.94 467.36)
+			(xy 916.94 464.82)
 		)
 		(stroke
 			(width 0)
@@ -34481,7 +34470,7 @@
 		(uuid "32040666-d730-55a7-93fd-3bd40c4fb292")
 	)
 	(label "KB_N"
-		(at 914.4 464.82 90)
+		(at 916.94 464.82 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -34493,7 +34482,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 982.98 461.01 90)
+		(at 984.25 461.01 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -34501,7 +34490,7 @@
 		(dnp no)
 		(uuid "f8bcf3c5-dea7-5576-acf9-e1d037453533")
 		(property "Reference" "R767"
-			(at 970.28 452.794 90)
+			(at 971.55 452.794 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34510,7 +34499,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 970.28 455.194 90)
+			(at 971.55 455.194 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34519,7 +34508,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 970.28 457.394 0)
+			(at 971.55 457.394 0)
 			(hide yes)
 			(effects
 				(font
@@ -34529,7 +34518,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 970.28 457.394 0)
+			(at 971.55 457.394 0)
 			(hide yes)
 			(effects
 				(font
@@ -34538,7 +34527,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 970.28 457.394 0)
+			(at 971.55 457.394 0)
 			(hide yes)
 			(effects
 				(font
@@ -34547,7 +34536,7 @@
 			)
 		)
 		(property "Role" "R_KB_PU"
-			(at 970.28 457.394 90)
+			(at 971.55 457.394 90)
 			(effects
 				(font
 					(size 1 1)
@@ -34556,7 +34545,7 @@
 			)
 		)
 		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
-			(at 970.28 457.394 0)
+			(at 971.55 457.394 0)
 			(hide yes)
 			(effects
 				(font
@@ -34565,7 +34554,7 @@
 			)
 		)
 		(property "Notes" "Draft5: 33 uA only while armed (Q_KB_INV on)"
-			(at 970.28 457.394 0)
+			(at 971.55 457.394 0)
 			(hide yes)
 			(effects
 				(font
@@ -34590,8 +34579,8 @@
 	)
 	(wire
 		(pts
-			(xy 979.17 461.01)
-			(xy 976.63 461.01)
+			(xy 980.44 461.01)
+			(xy 977.9 461.01)
 		)
 		(stroke
 			(width 0)
@@ -34601,7 +34590,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 976.63 461.01 180)
+		(at 977.9 461.01 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -34611,7 +34600,7 @@
 		)
 		(uuid "4f3b3f0a-2556-59cf-a207-89e5ee813417")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 976.63 461.01 180)
+			(at 977.9 461.01 180)
 			(hide yes)
 			(effects
 				(font
@@ -34623,8 +34612,8 @@
 	)
 	(wire
 		(pts
-			(xy 986.79 461.01)
-			(xy 989.33 461.01)
+			(xy 988.06 461.01)
+			(xy 990.6 461.01)
 		)
 		(stroke
 			(width 0)
@@ -34633,7 +34622,7 @@
 		(uuid "873cc844-c736-545e-a339-6725b9651d94")
 	)
 	(label "KB_N"
-		(at 989.33 461.01 0)
+		(at 990.6 461.01 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -34645,7 +34634,7 @@
 	)
 	(symbol
 		(lib_id "Transistor_FET:Q_NMOS_GSD")
-		(at 1012.19 473.71 0)
+		(at 1014.73 473.71 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -34653,7 +34642,7 @@
 		(dnp no)
 		(uuid "fff5649e-bed3-56f5-a4da-e981be6c1ea4")
 		(property "Reference" "Q724"
-			(at 999.49 451.89 0)
+			(at 1002.03 451.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34662,7 +34651,7 @@
 			)
 		)
 		(property "Value" "N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)"
-			(at 999.49 454.29 0)
+			(at 1002.03 454.29 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34671,7 +34660,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 999.49 456.49 0)
+			(at 1002.03 456.49 0)
 			(hide yes)
 			(effects
 				(font
@@ -34681,7 +34670,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 999.49 456.49 0)
+			(at 1002.03 456.49 0)
 			(hide yes)
 			(effects
 				(font
@@ -34690,7 +34679,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 999.49 456.49 0)
+			(at 1002.03 456.49 0)
 			(hide yes)
 			(effects
 				(font
@@ -34699,7 +34688,7 @@
 			)
 		)
 		(property "Role" "Q_TMR_RST"
-			(at 999.49 456.49 0)
+			(at 1002.03 456.49 0)
 			(effects
 				(font
 					(size 1 1)
@@ -34708,7 +34697,7 @@
 			)
 		)
 		(property "LCSC" "unknown"
-			(at 999.49 456.49 0)
+			(at 1002.03 456.49 0)
 			(hide yes)
 			(effects
 				(font
@@ -34717,7 +34706,7 @@
 			)
 		)
 		(property "Notes" "Draft5: holds the shared timer at 0 V while K_BUF is low"
-			(at 999.49 456.49 0)
+			(at 1002.03 456.49 0)
 			(hide yes)
 			(effects
 				(font
@@ -34745,8 +34734,8 @@
 	)
 	(wire
 		(pts
+			(xy 1009.65 473.71)
 			(xy 1007.11 473.71)
-			(xy 1004.57 473.71)
 		)
 		(stroke
 			(width 0)
@@ -34755,7 +34744,7 @@
 		(uuid "ae06b1e1-b5ca-5cde-96a3-ce8628b3db3e")
 	)
 	(label "KB_N"
-		(at 1004.57 473.71 180)
+		(at 1007.11 473.71 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -34767,8 +34756,8 @@
 	)
 	(wire
 		(pts
-			(xy 1014.73 478.79)
-			(xy 1014.73 481.33)
+			(xy 1017.27 478.79)
+			(xy 1017.27 481.33)
 		)
 		(stroke
 			(width 0)
@@ -34778,7 +34767,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 1014.73 481.33 270)
+		(at 1017.27 481.33 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -34788,7 +34777,7 @@
 		)
 		(uuid "44580f24-2ee1-51c5-be92-c440bd02de7e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 1014.73 481.33 270)
+			(at 1017.27 481.33 270)
 			(hide yes)
 			(effects
 				(font
@@ -34800,8 +34789,8 @@
 	)
 	(wire
 		(pts
-			(xy 1014.73 468.63)
-			(xy 1014.73 466.09)
+			(xy 1017.27 468.63)
+			(xy 1017.27 466.09)
 		)
 		(stroke
 			(width 0)
@@ -34810,7 +34799,7 @@
 		(uuid "73a8f7b0-98ff-570a-9981-23b4161cae25")
 	)
 	(label "TMR_RC"
-		(at 1014.73 466.09 90)
+		(at 1017.27 466.09 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -34822,7 +34811,7 @@
 	)
 	(symbol
 		(lib_id "Transistor_FET:Q_NMOS_GSD")
-		(at 1085.85 473.71 0)
+		(at 1088.39 473.71 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -34830,7 +34819,7 @@
 		(dnp no)
 		(uuid "948a20cf-a850-56aa-b3f8-48f759ce9356")
 		(property "Reference" "Q725"
-			(at 1073.15 452.89 0)
+			(at 1075.69 452.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34839,7 +34828,7 @@
 			)
 		)
 		(property "Value" "N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)"
-			(at 1073.15 455.29 0)
+			(at 1075.69 455.29 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -34848,7 +34837,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 1073.15 457.49 0)
+			(at 1075.69 457.49 0)
 			(hide yes)
 			(effects
 				(font
@@ -34858,7 +34847,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 1073.15 457.49 0)
+			(at 1075.69 457.49 0)
 			(hide yes)
 			(effects
 				(font
@@ -34867,7 +34856,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 1073.15 457.49 0)
+			(at 1075.69 457.49 0)
 			(hide yes)
 			(effects
 				(font
@@ -34876,7 +34865,7 @@
 			)
 		)
 		(property "Role" "Q_PW_RST"
-			(at 1073.15 457.49 0)
+			(at 1075.69 457.49 0)
 			(effects
 				(font
 					(size 1 1)
@@ -34885,7 +34874,7 @@
 			)
 		)
 		(property "LCSC" "unknown"
-			(at 1073.15 457.49 0)
+			(at 1075.69 457.49 0)
 			(hide yes)
 			(effects
 				(font
@@ -34894,7 +34883,7 @@
 			)
 		)
 		(property "Notes" "Draft5: holds the PRE_WIN timer at 0 V while K_BUF is low"
-			(at 1073.15 457.49 0)
+			(at 1075.69 457.49 0)
 			(hide yes)
 			(effects
 				(font
@@ -34922,8 +34911,8 @@
 	)
 	(wire
 		(pts
+			(xy 1083.31 473.71)
 			(xy 1080.77 473.71)
-			(xy 1078.23 473.71)
 		)
 		(stroke
 			(width 0)
@@ -34932,7 +34921,7 @@
 		(uuid "12194c3e-5649-5ce1-bc78-4781860ccc35")
 	)
 	(label "KB_N"
-		(at 1078.23 473.71 180)
+		(at 1080.77 473.71 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -34944,8 +34933,8 @@
 	)
 	(wire
 		(pts
-			(xy 1088.39 478.79)
-			(xy 1088.39 481.33)
+			(xy 1090.93 478.79)
+			(xy 1090.93 481.33)
 		)
 		(stroke
 			(width 0)
@@ -34955,7 +34944,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 1088.39 481.33 270)
+		(at 1090.93 481.33 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -34965,7 +34954,7 @@
 		)
 		(uuid "f91c690f-a7f8-5d7d-8b04-21f76c3e350c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 1088.39 481.33 270)
+			(at 1090.93 481.33 270)
 			(hide yes)
 			(effects
 				(font
@@ -34977,8 +34966,8 @@
 	)
 	(wire
 		(pts
-			(xy 1088.39 468.63)
-			(xy 1088.39 466.09)
+			(xy 1090.93 468.63)
+			(xy 1090.93 466.09)
 		)
 		(stroke
 			(width 0)
@@ -34987,7 +34976,7 @@
 		(uuid "f0d0ab84-89ab-5caa-929d-ca3f5021e473")
 	)
 	(label "PW_RC"
-		(at 1088.39 466.09 90)
+		(at 1090.93 466.09 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -40872,42 +40861,44 @@
 		)
 	)
 	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 326.39 576.58 0)
+		(lib_id "Device:R")
+		(at 340.36 577.85 90)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "72e8d7fc-0a97-5e06-adbd-c3a9ec014068")
-		(property "Reference" "#FLG008"
-			(at 326.39 570.58 0)
+		(uuid "2523134b-58a4-570c-b654-c701d33727af")
+		(property "Reference" "R778"
+			(at 325.12 569.634 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "150k 0.1%"
+			(at 325.12 572.034 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 325.12 574.234 0)
 			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 326.39 573.08 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 326.39 576.58 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(justify left)
 			)
 		)
 		(property "Datasheet" ""
-			(at 326.39 576.58 0)
+			(at 325.12 574.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -40916,7 +40907,157 @@
 			)
 		)
 		(property "Description" ""
-			(at 326.39 576.58 0)
+			(at 325.12 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "R_PW_TAP_B2"
+			(at 325.12 574.234 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "C326734 (YAGEO RT0603BRD07150KL, 25 ppm; 134,540 in stock, 2026-12-23)"
+			(at 325.12 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "Draft12b: with R_PW_TAP_B 1.5M = 1.65M 0.1 %: PW_TAP = 0.623 x K_BUF"
+			(at 325.12 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3137328e-796a-5ef5-81e5-d0d53cf82986")
+		)
+		(pin "2"
+			(uuid "1f075ab9-1245-5569-8b1f-8ec4946d6ba0")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/a3e3384c-89dd-5ab1-8620-dee9febad98f"
+					(reference "R778")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 336.55 577.85)
+			(xy 334.01 577.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f4d9e5df-e131-5e39-be1f-40bc8b5ac9fe")
+	)
+	(label "PW_TAP_M"
+		(at 334.01 577.85 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "66677e2e-375f-52f6-bbab-d95abf97139e")
+	)
+	(wire
+		(pts
+			(xy 344.17 577.85)
+			(xy 346.71 577.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e0ffd63c-0ab7-5ed8-b990-96e4eb308cd4")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 346.71 577.85 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "78726f6d-0bb5-56ba-9d97-45c78c81145a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 346.71 577.85 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 360.68 576.58 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "72e8d7fc-0a97-5e06-adbd-c3a9ec014068")
+		(property "Reference" "#FLG008"
+			(at 360.68 570.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 360.68 573.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 360.68 576.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 360.68 576.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 360.68 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -40938,8 +41079,8 @@
 	)
 	(wire
 		(pts
-			(xy 326.39 576.58)
-			(xy 326.39 579.12)
+			(xy 360.68 576.58)
+			(xy 360.68 579.12)
 		)
 		(stroke
 			(width 0)
@@ -40948,7 +41089,7 @@
 		(uuid "868d7159-f02b-54e3-a7c5-b77cbea81844")
 	)
 	(label "SW_PRE"
-		(at 326.39 579.12 0)
+		(at 360.68 579.12 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -40960,7 +41101,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 347.98 576.58 0)
+		(at 383.54 576.58 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -40968,7 +41109,7 @@
 		(dnp no)
 		(uuid "c669c6cc-2eaf-5dc8-ab08-bbfa6198cd00")
 		(property "Reference" "#FLG009"
-			(at 347.98 570.58 0)
+			(at 383.54 570.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -40977,7 +41118,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 347.98 573.08 0)
+			(at 383.54 573.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -40985,7 +41126,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 347.98 576.58 0)
+			(at 383.54 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -40994,7 +41135,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 347.98 576.58 0)
+			(at 383.54 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41003,7 +41144,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 347.98 576.58 0)
+			(at 383.54 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41025,8 +41166,8 @@
 	)
 	(wire
 		(pts
-			(xy 347.98 576.58)
-			(xy 347.98 579.12)
+			(xy 383.54 576.58)
+			(xy 383.54 579.12)
 		)
 		(stroke
 			(width 0)
@@ -41035,7 +41176,7 @@
 		(uuid "90fdd385-b6c7-5f3f-8141-6e4fd17eda94")
 	)
 	(label "PW_VCC"
-		(at 347.98 579.12 0)
+		(at 383.54 579.12 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -41047,7 +41188,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 370.84 576.58 0)
+		(at 405.13 576.58 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -41055,7 +41196,7 @@
 		(dnp no)
 		(uuid "9f0ddca4-a997-577a-850f-7a6a1b1bc555")
 		(property "Reference" "#FLG010"
-			(at 370.84 570.58 0)
+			(at 405.13 570.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41064,7 +41205,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 370.84 573.08 0)
+			(at 405.13 573.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -41072,7 +41213,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 370.84 576.58 0)
+			(at 405.13 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41081,7 +41222,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 370.84 576.58 0)
+			(at 405.13 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41090,7 +41231,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 370.84 576.58 0)
+			(at 405.13 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41112,8 +41253,8 @@
 	)
 	(wire
 		(pts
-			(xy 370.84 576.58)
-			(xy 370.84 579.12)
+			(xy 405.13 576.58)
+			(xy 405.13 579.12)
 		)
 		(stroke
 			(width 0)
@@ -41122,7 +41263,7 @@
 		(uuid "0b875042-cbde-51ca-a2fa-38cc7723393d")
 	)
 	(label "RDY_VCC"
-		(at 370.84 579.12 0)
+		(at 405.13 579.12 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -41300,7 +41441,7 @@
 		)
 		(uuid "b0691e3f-7c31-51b8-890a-41d3b478da0c")
 	)
-	(text "SEQUENCE: K_BUF up -> precharge for PRE_WIN (1.72-2.21 s, then OFF whatever happens) -> contactor after 0.63-0.79 s ->"
+	(text "SEQUENCE: K_BUF up -> precharge for PRE_WIN (1.72-2.21 s, then OFF whatever happens) -> contactor after 0.63-0.80 s ->"
 		(exclude_from_sim no)
 		(at 16 106 0)
 		(effects

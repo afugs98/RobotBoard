@@ -1,94 +1,4 @@
 {
-  "meta": {
-    "filename": "RobotBoardV1.kicad_pro",
-    "version": 3
-  },
-  "schematic": {
-    "drawing": {
-      "default_text_size": 50.0
-    },
-    "legacy_lib_dir": "",
-    "legacy_lib_list": []
-  },
-  "sheets": [
-    [
-      "7403e98a-8b95-539a-aa90-cbe6382544ae",
-      "Root"
-    ],
-    [
-      "d2fd4a91-6b26-5d03-89dc-c7c2715ca5ce",
-      "PowerInput"
-    ],
-    [
-      "20a232ca-ff56-51b3-b3b2-0261b9d9b9ee",
-      "Logic3V3"
-    ],
-    [
-      "8c996cb0-5891-5e43-a521-eda14673a1bb",
-      "UsbProgramming"
-    ],
-    [
-      "b7580753-d0ee-5f3a-96be-59fecbc602ae",
-      "Esp32"
-    ],
-    [
-      "04ea4acf-6cea-5772-8dca-728c2f943d4c",
-      "IoExpander"
-    ],
-    [
-      "a5af2f85-befe-541a-ba73-e5afe4b37597",
-      "Watchdog"
-    ],
-    [
-      "a3e3384c-89dd-5ab1-8620-dee9febad98f",
-      "SafetyChain"
-    ],
-    [
-      "bef1f7fa-0834-56ab-bbbd-6a1bd5081982",
-      "ChargeInhibit"
-    ],
-    [
-      "d5550954-a24f-57bd-a3a4-ea8da5b33a95",
-      "Brakes"
-    ],
-    [
-      "96c29c64-c347-5be0-b68a-d506b804a3cd",
-      "Pump"
-    ],
-    [
-      "a7aad4c1-1e81-53e6-8a89-cd49e14549d1",
-      "Tracker"
-    ],
-    [
-      "2d79e34f-2219-5e8d-971a-028207a5bc72",
-      "MotorPorts"
-    ],
-    [
-      "b35e8831-d64b-5a6a-adde-fc1bf149d039",
-      "H7Module"
-    ],
-    [
-      "966acda7-1c35-53c1-ba5f-904b031a6ed6",
-      "SafetyBus"
-    ],
-    [
-      "59d57ff2-9c19-5028-ba07-5d3234009672",
-      "DriveEnable"
-    ],
-    [
-      "2dea140a-a9ae-5283-a9aa-1086de70897f",
-      "DrivePorts"
-    ],
-    [
-      "a5ba5790-821a-59f3-b13b-d015184d5d55",
-      "TftProg"
-    ],
-    [
-      "7d48bc27-b4ba-56fd-bef8-3dde809797e6",
-      "WheelSpeed"
-    ]
-  ],
-  "text_variables": {},
   "board": {
     "3dviewports": [],
     "design_settings": {
@@ -353,6 +263,10 @@
     "pinned_footprint_libs": [],
     "pinned_symbol_libs": []
   },
+  "meta": {
+    "filename": "RobotBoardV1.kicad_pro",
+    "version": 3
+  },
   "net_settings": {
     "classes": [
       {
@@ -513,6 +427,14 @@
     },
     "page_layout_descr_file": ""
   },
+  "schematic": {
+    "bus_aliases": {},
+    "legacy_lib_dir": "",
+    "legacy_lib_list": [],
+    "top_level_sheets": []
+  },
+  "sheets": [],
+  "text_variables": {},
   "tuning_profiles": {
     "meta": {
       "version": 0
