@@ -399,7 +399,7 @@ The lead's decisions on the checker's Draft11 review (`Jobs/2026-12-RobotBoard/R
 
 The checker passed Draft12c with no blockers ("Draft12c review" in the review file). Fixed here:
 - **S12c-1:** a firmware rule for the H7 break, and the break's scope in the pin table: chain and K1 trips and not-armed only; short trips and low bus stay with DRV_RUN / DRV_SLEEP_EN. **Since replaced by Firmware's own rule** (OSSR = OSSI = 1, BK2F = 0, LOCK level 3, a stuck-high check; see the H7 pin table).
-- **Firmware's reply on the pin table:** the link moves from SPI1 to **SPI4 (PE11–PE14)**, because PA7 is Ethernet's CRS_DV. The bootloader note is corrected (PB6 and PA8 are bootloader pins; pull-ups only; PA11). There is a module requirements list and DISCO adapter rules. Each cited fact was checked against DS12923, RM0399 or AN2606; the PA4 pull-up and LD8's load are TO VERIFY.
+- **Firmware's reply on the pin table:** the link moves from SPI1 to **SPI4 (PE11–PE14)**, because PA7 is Ethernet's CRS_DV. The bootloader note is corrected (PB6 and PA8 are bootloader pins; pull-ups only; PA11). There is a module requirements list and DISCO adapter rules. Each cited fact was checked against DS12923, RM0399 or AN2606; LD8's load is TO VERIFY. **Firmware agreed the pin table at c26b723.**
 - **S12c-2:** the bootloader pins, now verified in ST AN2606 Rev 71 (downloaded from st.com, logged in `Downloads.tsv`). The address is **0x4E**, and I2C1's SDA is **PB9**, not PB7, which corrects the review's from-memory version. See "Bootloader pins" under the H7 pin table.
 - **Nits:** the PWM read-back stays plain GPIO (nit 1); PE6 can time K_BUF's edge in mode B (nit 2); the zener's dissipation is up to ~90 mW (nit 3, also in D2010–D2013's schematic note); the module's unused bootloader pins get defined levels (nit 4).
 
@@ -571,6 +571,16 @@ The module isn't designed yet (A4): J1501's pin numbers are fixed here; which H7
 - **Stuck-high check (checker S-PT-3):** with K1 off (K_BUF low), PE6 must read low; then clear B2IF on **both** TIM1 and TIM8, and both must read set again (that proves PA8's path to TIM8 as well as PE6's). Otherwise arming is blocked.
 - **Debug freeze (checker S-PT-1):** set DBG_TIM1 and DBG_TIM8 in **DBGMCU_APB2FZ1** (CPU1, the M7) only. RM0399's APB2FZ1 text says the timer "is frozen and TIM1 outputs are disabled" while the M7 is in debug. APB2FZ2's text (CPU2, the M4) says only "frozen", and a frozen timer with MOE set could hold an output high. **Use FZ2 only if the bench proves it also disables the outputs.** Firmware will scope it on the DISCO.
 
+**Safety layers when the H7 drives (mode B).** One row so far, from Firmware. The full layer table is in the dated options report, `Reports/2026-12-22-RobotBoardOptions.md`, which is kept as it was written.
+
+| Situation | What stops the wheels | What doesn't |
+|---|---|---|
+| **The H7's M4 halted by a debugger** | With only FZ1 set (the debug-freeze rule above), TIM1 and TIM8 **keep running at their last duty with MOE set**. Then: **IWDG2 resets the chip after ~0.1 s** (Firmware's setting), unless the debugger has set DBG_WDGLSD2, which freezes it while the M4 is halted (RM0399, DBGMCU). Otherwise **the heartbeat stops**: the chain watchdog (~0.15 / 0.25 / 0.5 s by jumper, U601) drops K1, K_BUF falls and the break kills the PWM. The e-stop works throughout. | **The controller's B button does nothing** in this state: only the e-stop and the chain act. |
+
+- **Bench rule:** never halt or step the M4 while K1 can be on. Debug with the e-stop pressed or the pack off.
+- **Firmware rule:** refuse to arm while a debugger is attached (DHCSR C_DEBUGEN). **TO VERIFY:** whether the M4 can read that bit.
+- **Firmware rule:** an SBIF that is set at arming blocks arming until a full reset, and is logged.
+
 **Bootloader pins (verified in ST AN2606 Rev 71, Table 145, STM32H74xxx/75xxx; `Datasheets/ST-AN2606.pdf`).**
 - **Firmware's reasoning, in one line:** the bootloader runs only with BOOT0 high, and only the ESP32 raises BOOT0, with the robot stopped.
 - **What the bootloader listens on while BOOT0 is high:**
@@ -589,7 +599,8 @@ The module isn't designed yet (A4): J1501's pin numbers are fixed here; which H7
   - **The module pulls up PB9 and PC9.**
   - **Unused bootloader inputs get pull-ups, never a tie to GND.** That means the receive pins PA10, PB15, PA3 and PB11, and the NSS pins of the unused SPIs. AN2606 Table 146 lists, for bootloaders V13.3 and V9.1: "If PB15 is set to GND, user cannot connect to BL interfaces" (USB still works). AN2606 §4 also asks for the RX pins of unused interfaces to be held at a known level.
   - **A pull-up on PA11.** AN2606 Table 146 says V9.0 needs an "additional reset … after power off/on", and gives the workaround "add a pull up on PA11 pin".
-  - **Pull-ups on PA4 and PA15** (SPI1 and SPI3 NSS; the bootloader leaves them no-pull, AN2606 Table 145). **The reason (checker S-PT-4):** AN2606 Figure 80 shows the bootloader taking the first interface where it detects its sync mechanism and then disabling all the others. So SPI1 and SPI3 must stay deselected, especially SPI1, whose MOSI is PA7, which the Ethernet PHY drives (CRS_DV). Firmware also tied the PA4 pull-up to the V9.0 extra-reset workaround; AN2606 names only PA11 for that, so that part is TO VERIFY.
+  - **Pull-ups on PA4 and PA15** (SPI1 and SPI3 NSS; the bootloader leaves them no-pull, AN2606 Table 145). **The reason (Firmware's, and checker S-PT-4):** AN2606 Figure 80 shows the bootloader taking the first interface where it detects its sync mechanism and then disabling all the others. So SPI1 and SPI3 must stay deselected, especially SPI1, whose MOSI is PA7, which the Ethernet PHY drives (CRS_DV). PA11 is the pull-up for bootloader V9.0's extra-reset issue (above).
+  - **Bootloader outputs are never tied to a rail (Firmware, after c26b723).** **PB14 stays unconnected on the module.** It is USART1's second transmit pin, push-pull, and bootloader V9.1 drives the same data on PA9 and PB14 (AN2606 Table 146: "Caution: take care to what PB14 is connected on your design"). Our log is on PA9/PA10. The same goes for the unused SPI MISO pins, **PA6 (SPI1) and PC11 (SPI3)**, which the bootloader runs as push-pull outputs (AN2606 Table 145).
 
 **Module requirements (A4; from Firmware's reply, for the module's design):**
 - **Ethernet (RMII on the M7):**
