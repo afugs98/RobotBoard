@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="20" y="28" font-size="17" font-weight="bold">Wheel-speed sensors: cost per robot (4 sensors)</text>
+<text x="20" y="48" fill="#555">US$, sensors only. Tone rings, brackets and shipping not included.</text>
+<line x1="330" y1="72" x2="330" y2="286" stroke="#eee"/>
+<text x="330" y="302" text-anchor="middle" fill="#555">$0</text>
+<line x1="402" y1="72" x2="402" y2="286" stroke="#eee"/>
+<text x="402" y="302" text-anchor="middle" fill="#555">$30</text>
+<line x1="473" y1="72" x2="473" y2="286" stroke="#eee"/>
+<text x="473" y="302" text-anchor="middle" fill="#555">$60</text>
+<line x1="545" y1="72" x2="545" y2="286" stroke="#eee"/>
+<text x="545" y="302" text-anchor="middle" fill="#555">$90</text>
+<line x1="617" y1="72" x2="617" y2="286" stroke="#eee"/>
+<text x="617" y="302" text-anchor="middle" fill="#555">$120</text>
+<line x1="688" y1="72" x2="688" y2="286" stroke="#eee"/>
+<text x="688" y="302" text-anchor="middle" fill="#555">$150</text>
+<line x1="760" y1="72" x2="760" y2="286" stroke="#eee"/>
+<text x="760" y="302" text-anchor="middle" fill="#555">$180</text>
+<text x="20" y="93">LJ12A3 (cheap inductive)</text><text x="20" y="110" fill="#555" font-size="12">rated 500 Hz on a coarse test target</text>
+<rect x="330" y="82" width="38.2" height="24" fill="#c98a1b"/>
+<rect x="368.2" y="82" width="28.7" height="24" fill="#c98a1b" opacity="0.45"/>
+<text x="405" y="99">$16–28</text>
+<text x="20" y="145">ATS667 chip, our own holder</text><text x="20" y="162" fill="#555" font-size="12">12 kHz; + about 4 h work per robot</text>
+<rect x="330" y="134" width="76.4" height="24" fill="#3a7d44"/>
+<rect x="406.4" y="134" width="38.2" height="24" fill="#3a7d44" opacity="0.45"/>
+<text x="453" y="151">$32–48</text>
+<text x="20" y="197" font-weight="bold">ZF GS100502, ready-made (pick)</text><text x="20" y="214" fill="#555" font-size="12">15 kHz; sealed M12 body</text>
+<rect x="330" y="186" width="281.9" height="24" fill="#3a7d44"/>
+<rect x="611.9" y="186" width="50.2" height="24" fill="#3a7d44" opacity="0.45"/>
+<text x="670" y="203" font-weight="bold">$118–139</text>
+<text x="20" y="249">Autonics PR12-2DN</text><text x="20" y="266" fill="#555" font-size="12">1.5 kHz; must sit 0–1.4 mm from the ring</text>
+<rect x="330" y="238" width="391.8" height="24" fill="#c98a1b"/>
+<text x="730" y="255">$164</text>
+<rect x="20" y="304" width="12" height="12" fill="#3a7d44"/><text x="37" y="314" font-size="12">Works at 10 mph on a 40-tooth ring (about 380 Hz)</text>
+<rect x="380" y="304" width="12" height="12" fill="#c98a1b"/><text x="397" y="314" font-size="12">Marginal or unconfirmed there</text>
+</svg>
