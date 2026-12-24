@@ -24,6 +24,7 @@ How it works (README "Routing plan"):
 """
 import array
 import heapq
+import json
 import math
 import os
 import sys
@@ -42,6 +43,7 @@ BOARD = OPT.get("board", os.path.join(HERE, "..", "PowerBoardV1.kicad_pcb"))
 PASSES = int(OPT.get("passes", "3"))
 PNG = OPT.get("png")
 ONLY = set(OPT["only"].split(",")) if "only" in OPT else None
+RIPUP = OPT.get("ripup", "1") == "1"
 VERBOSE = "verbose" in OPT
 
 LAYS = [p.F_Cu, p.In2_Cu, p.B_Cu]
@@ -53,9 +55,11 @@ VIA_D, VIA_DRILL = 0.60, 0.30
 VIA_COST = 1.6 / RES              # a via costs like 1.6 mm of top track
 ESCAPE = 2.5                      # mm around own pads where a power pour may be crossed
 VB_FIELD_Y = 58.85                # the hybrid field (VBUS pours crossable at a cost) is above this y
+ESC_LEN = 0.8                     # mm: the escape stub each fine-pitch pin owns
 HS_SRC_Y = 64.6                   # In2 phase copper above this y (over the high-side drains) is crossable at a cost
 NECK_BOX = (38.3, 59.5, 62.1)     # x0, y0, x1 of the bus necks (VBUS closed on every layer below y0 in x0..x1)
 PHASE_NETS = ("SH1_L", "SH2_L", "SH1_R", "SH2_R")
+RIP_COST = 25.0                   # cost factor per step across one of this run's tracks (rip-up search)
 POUR_COST = [8.0, 6.0, 1.0]       # cost factor per step across the VBUS pour: F, In2 (B: closed)
 WIDTH = {"sig": 0.20, "gate": 0.30, "pwr": 0.40}
 CLASSES = ["sig", "gate", "pwr", "via"]
@@ -80,13 +84,15 @@ def wclass(s):
 
 
 def group(s):
-    """Routing order: gate loops, then sense, then driver supplies, then logic, 3V3_PB, then the plane nets."""
+    """Routing order (the pours are already in place): the driver nets (gate loops, the charge pump and the
+    driver's own supplies, and the current-sense lines), shortest first so the parts next to each DRV8701E pin field
+    get their short links before the long gate runs pass by; then logic, 3V3_PB, then the plane nets."""
     if s.startswith(("GH", "GL")) or s in ("SH1_L", "SH2_L", "SH1_R", "SH2_R"):
         return 0
     if s.startswith(("SP", "SN", "BSNS", "KP", "KN", "SO_", "SC_IN", "VREF_F", "REGEN_I", "REF_")):
-        return 1
+        return 0
     if s.startswith(("VM_", "VCP_", "CPH", "CPL", "AVDD", "DVDD", "IDRIVE")):
-        return 2
+        return 0
     if s == "3V3_PB":
         return 4
     if s in ("GND", "VBUS", "BUS_NEG", "LSS_L", "LSS_R"):
@@ -190,6 +196,7 @@ class Model:
         self.vbus = self.code["VBUS"]
         t0 = time.time()
         self.occ = {c: [np.full((NY, NX), -1, np.int16) for _ in LAYS] for c in CLASSES}
+        self.occ_s = None                                          # static copy (no rip-up candidates), below
         self.kt = [np.zeros((NY, NX), bool) for _ in LAYS]        # track keep-out
         self.kv = np.zeros((NY, NX), bool)                         # via keep-out
         self.hole = np.zeros((NY, NX), bool)                       # via centres too near a drill
@@ -202,9 +209,26 @@ class Model:
         for fp in board.GetFootprints():
             for pad in fp.Pads():
                 self.add_item(pad, pad.GetNetCode())
+        self._escapes()
+        mine = []
         for t in board.GetTracks():
+            u = t.m_Uuid.AsString()
+            if (u in NEW_TRACKS and NEW_TRACKS[u] != "gate") or u in NEW_VIAS:
+                mine.append(t)
+            else:
+                self.add_item(t, t.GetNetCode())
+        self.occ_s = {c: [a.copy() for a in self.occ[c]] for c in CLASSES}
+        for t in mine:
             self.add_item(t, t.GetNetCode())
         print("model: %.1f s" % (time.time() - t0))
+
+    def rebuild_tracks(self):
+        """Occupancy again from the static copy plus this run's tracks and vias still on the board."""
+        self.occ = {c: [a.copy() for a in self.occ_s[c]] for c in CLASSES}
+        for t in self.b.GetTracks():
+            u = t.m_Uuid.AsString()
+            if (u in NEW_TRACKS and NEW_TRACKS[u] != "gate") or u in NEW_VIAS:
+                self.add_item(t, t.GetNetCode())
 
     # occupancy
     def _mark(self, arr, lm, net):
@@ -242,6 +266,47 @@ class Model:
             if lm:
                 j0, i0, m = lm
                 self.hole[j0:j0 + m.shape[0], i0:i0 + m.shape[1]] |= m
+
+    def _escapes(self):
+        """Fine-pitch parts (pin pitch <= 0.65 mm): each signal pin owns a stub ESC_LEN long straight out from its
+        pad, so a net routed early can't run along the pin row and shut its neighbours in."""
+        for fp in self.b.GetFootprints():
+            pads = [pd for pd in fp.Pads() if pd.IsOnLayer(p.F_Cu) and pd.GetNetCode() > 0]
+            if len(pads) < 8:
+                continue
+            xy = np.array([[p.ToMM(pd.GetPosition().x), p.ToMM(pd.GetPosition().y)] for pd in pads])
+            d = np.sqrt(((xy[:, None, :] - xy[None, :, :]) ** 2).sum(-1)) + np.eye(len(pads)) * 99
+            if d.min() > 0.66:
+                continue
+            c = p.ToMM(fp.GetPosition().x), p.ToMM(fp.GetPosition().y)
+            for pd, (x, y) in zip(pads, xy):
+                bb = pd.GetBoundingBox()
+                w_, h_ = p.ToMM(bb.GetWidth()), p.ToMM(bb.GetHeight())
+                if max(w_, h_) > 1.5:                  # the exposed pad
+                    continue
+                dx, dy = x - c[0], y - c[1]
+                if abs(dx) >= abs(dy):
+                    sx = 1 if dx > 0 else -1
+                    x0, x1 = sorted((x + sx * w_ / 2, x + sx * (w_ / 2 + ESC_LEN)))
+                    y0, y1 = y - h_ / 2, y + h_ / 2
+                else:
+                    sy = 1 if dy > 0 else -1
+                    y0, y1 = sorted((y + sy * h_ / 2, y + sy * (h_ / 2 + ESC_LEN)))
+                    x0, x1 = x - w_ / 2, x + w_ / 2
+                ring = np.array([[x0, y0], [x1, y0], [x1, y1], [x0, y1]])
+                for cl in CLASSES:
+                    if cl == "via":
+                        continue
+                    r = RADIUS[cl]
+                    rr = np.array([[x0 - r, y0 - r], [x1 + r, y0 - r], [x1 + r, y1 + r], [x0 - r, y1 + r]])
+                    lm = local_mask([(rr, [])])
+                    if lm is None:
+                        continue
+                    # other nets keep clear of the stub; the pin's own net keeps whatever it had
+                    j0, i0, m = lm
+                    w = self.occ[cl][0][j0:j0 + m.shape[0], i0:i0 + m.shape[1]]
+                    cur = w[m]
+                    w[m] = np.where((cur == -1) | (cur == pd.GetNetCode()), pd.GetNetCode(), -2).astype(np.int16)
 
     def _edges(self):
         for c in CLASSES:
@@ -305,7 +370,7 @@ DIRS = [(0, 1, 1.0), (0, -1, 1.0), (1, 0, 1.0), (-1, 0, 1.0),
         (1, 1, math.sqrt(2)), (1, -1, math.sqrt(2)), (-1, 1, math.sqrt(2)), (-1, -1, math.sqrt(2))]
 
 
-def astar(M, net, cls, win, src, tgt_mask, own_pads, partner, via_target=None):
+def astar(M, net, cls, win, src, tgt_mask, own_pads, partner, via_target=None, rip=False):
     """src: list of (li, j, i) global; tgt_mask: (3, h, w) bool in window coords; returns list of (li, j, i)."""
     j0, j1, i0, i1 = win
     h, w = j1 - j0, i1 - i0
@@ -333,13 +398,23 @@ def astar(M, net, cls, win, src, tgt_mask, own_pads, partner, via_target=None):
     field = (ys <= VB_FIELD_Y)[:, None] & np.ones((1, w), bool)
     upper = (ys <= HS_SRC_Y)[:, None] & np.ones((1, w), bool)
     neck = (ys >= NECK_BOX[1])[:, None] & ((xs >= NECK_BOX[0]) & (xs <= NECK_BOX[2]))[None, :]
-    phases = [M.code[n] for n in PHASE_NETS if n in M.code and M.code[n] != net]
+    # lead, 2026-12-23: only a half-bridge's own gate line may run over its phase on In2 (the switching node);
+    # sense, logic and other channels stay off the phase copper
+    nm = M.nets.get(net, "")
+    own = [ph for ph in PHASE_NETS if nm.startswith("GH" + ph[2]) and nm.endswith(ph[-2:])]
+    phases = [M.code[n] for n in own if n in M.code and M.code[n] != net]
     hard = list(M.power - {M.vbus, net})
     free, cost = [], []
     soft_l = []
     for li in range(3):
         o = M.occ[cls][li][sl]
         f = ((o == -1) | (o == net)) & ~M.kt[li][sl]
+        rp = np.zeros((h, w), bool)
+        if rip:                                       # this run's tracks may be crossed, at a price, and ripped up
+            os_ = M.occ_s[cls][li][sl]
+            fs = ((os_ == -1) | (os_ == net)) & ~M.kt[li][sl]
+            rp = fs & ~f
+            f = fs
         e = M.eff[li][sl]
         hp = np.isin(e, hard)
         vb = (e == M.vbus) if net != M.vbus else np.zeros((h, w), bool)
@@ -353,9 +428,9 @@ def astar(M, net, cls, win, src, tgt_mask, own_pads, partner, via_target=None):
         if li == 1:                                   # In2: its GND fill, the net's own pour, or a crossing
             f &= (e == M.gnd) | (e == net) | (e == 0) | soft | esc
         free.append(f)
-        cost.append(soft & ~esc)
+        cost.append(((soft & ~esc) * 1 + rp * 2).astype(np.uint8))
         soft_l.append(soft)
-    ov = [M.occ["via"][li][sl] for li in range(3)]
+    ov = [(M.occ_s if rip else M.occ)["via"][li][sl] for li in range(3)]
     vf = ~M.hole[sl] & ~M.kv[sl] & (~M.kvm[sl] | esc)
     for li in range(3):
         vf &= (ov[li] == -1) | (ov[li] == net)
@@ -525,7 +600,11 @@ def search(free, vf, tgt, vt, src, cheap, via_cost, cap, cost=None):
             if ch is not None and ch[nk]:
                 c *= 0.55
             if co is not None and co[nk]:
-                c *= pc
+                cv = co[nk]
+                if cv & 1:
+                    c *= pc
+                if cv & 2:
+                    c *= RIP_COST
             ng = gc + c
             if ng < gl[nk]:
                 gl[nk] = ng
@@ -560,12 +639,32 @@ def search(free, vf, tgt, vt, src, cheap, via_cost, cap, cost=None):
 
 # ------------------------------------------------------------------ islands
 def island_rings(M, items, layer):
+    """Copper rings of a connected group on one layer. A zone counts only with the fill fragments that hold one of
+    the group's own pads, vias or track ends: KiCad reports the zone as one item, but after a cut its fill can lie
+    in several fragments, and a join to a fragment that is not connected would be a false join."""
     out = []
+    pts = []
+    for it in items:
+        if it.Type() == p.PCB_ZONE_T or not it.IsOnLayer(layer):
+            continue
+        if it.Type() == p.PCB_TRACE_T:
+            pts += [it.GetStart(), it.GetEnd()]
+        else:
+            pts.append(it.GetPosition())
     for it in items:
         if not it.IsOnLayer(layer):
             continue
         if it.Type() == p.PCB_ZONE_T:
-            out.extend(R.poly_rings(it.GetFilledPolysList(layer)))
+            fp_ = it.GetFilledPolysList(layer)
+            for k in range(fp_.OutlineCount()):
+                ol = fp_.COutline(k)
+                if not any(ol.PointInside(q) for q in pts):
+                    continue
+                one = p.SHAPE_POLY_SET()
+                one.AddOutline(ol)
+                for hh in range(fp_.HoleCount(k)):
+                    one.AddHole(fp_.CHole(k, hh))
+                out.extend(R.poly_rings(one))
         else:
             out.extend(item_rings(it, layer, 0))
     return out
@@ -650,6 +749,7 @@ def commit(M, net, cls, path):
         t.SetLayer(LAYS[li])
         t.SetNetCode(net)
         M.b.Add(t)
+        NEW_TRACKS[t.m_Uuid.AsString()] = cls
         new.append((t, li))
 
     def via(a):
@@ -692,6 +792,8 @@ def commit(M, net, cls, path):
 
 
 NEW_VIAS = set()
+NEW_TRACKS = {}          # uuid -> width class of every track this run drew (rip-up candidates)
+RIPPED = {}              # island key -> rip-ups spent on it
 
 
 def add_via_at(M, net, li, j, i):
@@ -782,6 +884,22 @@ def route_net(M, net, log):
                     break
             if path:
                 break
+        if path is None and RIPUP:
+            # rip-up: search again with this run's (non-gate) tracks crossable at a price; rip what the path crosses
+            key = (name, fmt_bbox(g))
+            if RIPPED.get(key, 0) < 2:
+                RIPPED[key] = RIPPED.get(key, 0) + 1
+                win = window(x0, y0, x1, y1, 6.0)
+                src = np.argwhere(cells_of(M, g, win))
+                src = [(int(a), int(b) + win[0], int(c) + win[2]) for a, b, c in src]
+                tgt = cells_of(M, main, win)
+                use = "sig" if cls != "pwr" else cls
+                path = astar(M, net, use, win, src, tgt, own_pads(M, net), partner, rip=True)
+                if path:
+                    n_r = rip_up(M, net, use, path)
+                    log.append("RIPUP %s at %s: %d items ripped" % (name, fmt_bbox(g), n_r))
+                    if VERBOSE:
+                        print("  %-14s rip-up, %d items ripped" % (name, n_r))
         if path is None:
             fail += 1
             log.append("FAILED %s: island at %s" % (name, fmt_bbox(g)))
@@ -792,6 +910,46 @@ def route_net(M, net, log):
         main += g + [it for it, _ in new]
         ok += 1
     return ok, fail
+
+
+def rip_up(M, net, cls, path):
+    """Remove this run's tracks and vias (other nets, not gate tracks) whose clearance the path needs, then rebuild
+    the model's occupancy so the path can be committed; the ripped nets are rejoined later in the pass or the next."""
+    cells = {}
+    for li, j, i in path:
+        cells.setdefault(li, set()).add((j, i))
+    vcells = {(a[1], a[2]) for a, b in zip(path, path[1:]) if a[0] != b[0]}     # via sites: every layer
+    gone = []
+    for t in list(M.b.GetTracks()):
+        u = t.m_Uuid.AsString()
+        if t.GetNetCode() == net or not ((u in NEW_TRACKS and NEW_TRACKS[u] != "gate") or u in NEW_VIAS):
+            continue
+        hit = False
+        for li, L in enumerate(LAYS):
+            if not t.IsOnLayer(L):
+                continue
+            for grow, cs in ((RADIUS[cls], cells.get(li, ())), (RADIUS["via"], vcells)):
+                if not cs:
+                    continue
+                lm = local_mask(item_rings(t, L, grow))
+                if lm is None:
+                    continue
+                j0, i0, m = lm
+                for (j, i) in cs:
+                    jj, ii = j - j0, i - i0
+                    if 0 <= jj < m.shape[0] and 0 <= ii < m.shape[1] and m[jj, ii]:
+                        hit = True
+                        break
+                if hit:
+                    break
+            if hit:
+                break
+        if hit:
+            gone.append(t)
+    for t in gone:
+        M.b.Remove(t)
+    M.rebuild_tracks()
+    return len(gone)
 
 
 def own_pads(M, net):
@@ -875,8 +1033,46 @@ def unconnected(board):
     return board.GetConnectivity().GetUnconnectedCount(True)
 
 
+# GND pads whose thermal relief the routing leaves with one spoke (DRC starved_thermal, zone minimum 2): connected
+# solid to the pour instead. Small passives only; solid joints on 2 oz are a reflow-balance watch item, listed in
+# the README for JLCPCB's DFM.
+SOLID_PADS = [a for a in OPT.get("solid", "").split(",") if a]
+
+
+def apply_solid(board):
+    n = 0
+    for fp in board.GetFootprints():
+        for pd in fp.Pads():
+            if "%s.%s" % (fp.GetReference(), pd.GetNumber()) in SOLID_PADS:
+                pd.SetLocalZoneConnection(p.ZONE_CONNECTION_FULL)
+                n += 1
+    return n
+
+
+def span(M, net):
+    xs, ys = [], []
+    for fp in M.b.GetFootprints():
+        for pd in fp.Pads():
+            if pd.GetNetCode() == net:
+                xs.append(p.ToMM(pd.GetPosition().x))
+                ys.append(p.ToMM(pd.GetPosition().y))
+    return (max(xs) - min(xs) + max(ys) - min(ys)) if xs else 0
+
+
+def registry_path():
+    return os.path.splitext(BOARD)[0] + ".routed.json"
+
+
 def main():
     board = p.LoadBoard(BOARD)
+    # what earlier runs of this script drew on this board (so a later run may rip it up); a board rebuilt by
+    # build_layout.py has new uuids, so a stale registry matches nothing
+    if os.path.exists(registry_path()):
+        reg = json.load(open(registry_path()))
+        NEW_TRACKS.update(reg.get("tracks", {}))
+        NEW_VIAS.update(reg.get("vias", []))
+    if SOLID_PADS:
+        print("solid zone connection on %d pads" % apply_solid(board))
     filler = p.ZONE_FILLER(board)
     filler.Fill(board.Zones())
     print("unconnected before: %d" % unconnected(board))
@@ -884,7 +1080,7 @@ def main():
     log = []
     for ps in range(PASSES):
         board.BuildConnectivity()
-        nets = sorted(M.nets, key=lambda n: (group(M.nets[n]), M.nets[n]))
+        nets = sorted(M.nets, key=lambda n: (group(M.nets[n]), span(M, n), M.nets[n]))   # short nets first
         if ONLY:
             nets = [n for n in nets if M.nets[n] in ONLY]
         tok = tfail = 0
@@ -911,6 +1107,10 @@ def main():
     if PNG:
         png(M, os.path.join(PNG, "routed.png"))
     p.SaveBoard(BOARD, board)
+    live = {t.m_Uuid.AsString() for t in board.GetTracks()}
+    json.dump(dict(note="Written by Scripts/route_board.py: the tracks and vias it drew on this board.",
+                   tracks={u: c for u, c in NEW_TRACKS.items() if u in live},
+                   vias=sorted(u for u in NEW_VIAS if u in live)), open(registry_path(), "w"), indent=0)
     print("saved %s; tracks %d" % (BOARD, len([t for t in board.GetTracks() if t.Type() == p.PCB_TRACE_T])))
 
 

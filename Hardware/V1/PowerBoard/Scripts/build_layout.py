@@ -1707,25 +1707,27 @@ rect(p.F_Fab, HEATSINK[0], HEATSINK[1], HEATSINK[2], HEATSINK[3], w=0.3)
 # Which wheel each motor pair drives, so the harness can't be wired straight through by mistake: the rear board is
 # mounted turned 180 degrees, so its L terminals sit on the robot's right and the harness crosses (README "Harness").
 # JLCPCB silk minimums: text >= 1.0 mm high, stroke >= 0.15 mm (Tools/JlcpcbRules: the "JLC silkscreen text" rule).
-def silk(x, y, t, size=1.0, thick=0.16):
+def silk(x, y, t, size=1.0, thick=0.16, h=p.GR_TEXT_H_ALIGN_CENTER, v=p.GR_TEXT_V_ALIGN_CENTER):
     tx = p.PCB_TEXT(board)
     tx.SetText(t)
     tx.SetLayer(p.F_SilkS)
     tx.SetPosition(V(x, y))
     tx.SetTextSize(V(size, size))
     tx.SetTextThickness(mm(thick))
-    tx.SetHorizJustify(p.GR_TEXT_H_ALIGN_CENTER)
-    tx.SetVertJustify(p.GR_TEXT_V_ALIGN_CENTER)
+    tx.SetHorizJustify(h)
+    tx.SetVertJustify(v)
     board.Add(tx)
 
 
 tl = {k: p.ToMM(fps[R(k)].GetPosition().x) for k in TERM_X}
-silk((tl["J_MP_L"] + tl["J_MN_L"]) / 2, 85.35, "L = ROBOT'S LEFT MOTOR")      # in the 1.3 mm band above the pads
-silk((tl["J_MP_R"] + tl["J_MN_R"]) / 2, 85.35, "R = ROBOT'S RIGHT MOTOR")
+# The 1.3 mm band between the terminal rings and the parts above is too tight for 1.0 mm text, so the wheel legend
+# sits beside each outer terminal, above the corner hole (x 0.9-7.5 / 92.5-99.1, y 85-91).
+silk(0.9, 85.0, "L =\nROBOT'S\nLEFT\nMOTOR", h=p.GR_TEXT_H_ALIGN_LEFT, v=p.GR_TEXT_V_ALIGN_TOP)
+silk(99.1, 86.1, "R =\nROBOT'S\nRIGHT", h=p.GR_TEXT_H_ALIGN_RIGHT, v=p.GR_TEXT_V_ALIGN_TOP)
 silk(tl["J_BUS+"], 83.8, "BUS+")
 silk(tl["J_BUS-"], 84.2, "BUS-")
 for k, t in (("J_MP_L", "L M+"), ("J_MN_L", "L M-"), ("J_MP_R", "R M+"), ("J_MN_R", "R M-")):
-    silk(tl[k], 98.9, t)                                                      # below the M5 pads, 0.6 mm off the edge
+    silk(tl[k], 99.05, t)                                                     # below the rings, 0.35 mm off the edge
 
 # ------------------------------------------------------------------ DRC tidy-ups (checker N4)
 # Starved thermals: these GND pads get only one relief spoke where they sit (neighbours block the others), so they

@@ -979,7 +979,7 @@ Stock is quoted from `Exports/PowerBoardV1-Draft8-2026-12-23-bom-lcsc-stock.tsv`
 14. **Terminals:**
     - **BUS+ is M6 and BUS− is M5**, so they can't be swapped. Draft5: bolt-through plated holes, solid pour connections, stitching to every plane.
     - Motor pairs silkscreened "L M+ / L M−" and "R M+ / R M−" below the pads. JLCPCB silk is one colour, so the spec's red and black dots aren't on the board; mark the lugs instead.
-    - **Routing (lead): "L = ROBOT'S LEFT MOTOR" and "R = ROBOT'S RIGHT MOTOR"** sit above each pair, with "BUS+" and "BUS−" above the bus terminals. Text is 1.0 mm high with a 0.16 mm stroke (JLCPCB minimums: 1.0 mm and 0.15 mm).
+    - **Routing (lead): "L = ROBOT'S LEFT MOTOR" and "R = ROBOT'S RIGHT"** sit beside the outer terminal of each pair (the band above the rings is too tight for 1.0 mm text), with "BUS+" and "BUS−" above the bus terminals. Text is 1.0 mm high with a 0.16 mm stroke (JLCPCB minimums: 1.0 mm and 0.15 mm).
     - **Harness:** the rear board is mounted turned 180°, so its L terminals sit on the robot's right. The harness crosses: rear L goes to the robot's left rear motor.
 15. **Test points:** all 15 reachable with the heatsink fitted.
 
