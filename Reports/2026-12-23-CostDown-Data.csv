@@ -3,26 +3,26 @@ waterfall_start,"As reported: JLCPCB, option B",1113.39,,,running total 1113.39;
 waterfall_add,"Bought elsewhere, not in the $1,115 (EST)",175.00,,,running total 1288.39; first report / checker EST $100-250,yes
 waterfall_cut,Reuse the Owner's 2 MDDS30s: no power boards,-533.40,,,running total 754.99; power PCBA x3 and heatsinks out; MDDS30 fuses and adapter cables in,yes
 waterfall_cut,Main board: only what the first robot needs,-116.51,,,"running total 638.48; Draft12c model, 9 blocks left off",yes
-waterfall_cut,Hand-build 1 instead of JLCPCB assembling 2,-230.45,,,running total 408.03; bare boards + stencil + LCSC kit,yes
-waterfall_cut,Shipping and harness for one main board,-17.00,,,running total 391.03; small JLCPCB parcel; main-board harness; USB dongle,yes
-waterfall_add,Hall wheel sensors and magnets (EST),21.00,,,running total 412.03; 6 DRV5023-class Hall switches x $0.40-0.49 = $3; 70 magnets 6x3 mm N35 x ~$0.20-0.25 = $14-18; wire $3,yes
-waterfall_add,E-stop MCU and bumpers (EST placeholder),30.00,,,"running total 442.03; PLACEHOLDER until designed: e-stop MCU + passives, re-arm FET(s), bumper connector + protection; a red momentary e-stop button if the current one latches",yes
-ladder,"Hand-build one main board (5 bare boards, stencil, LCSC kit); reuse the 2 MDDS30s",442.03,301,626,running total 442.03,yes
-ladder,JLCPCB assembles 2 (fine-pitch and common parts); we hand-finish 1,174.15,,,running total 616.18,yes
-ladder,A usable spare main board: a second hand kit + about 5 h,111.20,,,running total 727.39,yes
-ladder,"Every main-board block fitted (pump, tracker, H7, OLED/TFT, USB-C, power-board inputs)",86.29,,,running total 813.68,yes
-ladder,"Our own 2 power boards (A5 met, per-wheel current cap); the MDDS30s become spares",458.49,,,running total 1272.17,yes
-main_option,M3: Hand-build 1 from an LCSC kit (5 bare boards + stencil),442.03,301,626,"one working main board, all-in (harness, MDDS30 feed, adapters, Hall sensors, dongle, e-stop placeholder); MDDS30s, motors, battery, contactor reused; tools and pre-order risk excluded",yes
-main_option,"M2: JLCPCB assembles 2, fine-pitch types only; we hand-solder the rest on 1",539.06,401,733,"one working main board, all-in (harness, MDDS30 feed, adapters, Hall sensors, dongle, e-stop placeholder); MDDS30s, motors, battery, contactor reused; tools and pre-order risk excluded",yes
-main_option,"M1: JLCPCB assembles 2, fine-pitch + common types; we hand-finish 1",616.18,480,808,"one working main board, all-in (harness, MDDS30 feed, adapters, Hall sensors, dongle, e-stop placeholder); MDDS30s, motors, battery, contactor reused; tools and pre-order risk excluded",yes
+waterfall_cut,Shipping and harness for one robot,-7.00,,,running total 631.48; one JLCPCB parcel; main-board harness; USB dongle,yes
+waterfall_add,Hall wheel sensors and magnets (EST),21.00,,,running total 652.48; 6 DRV5023-class Hall switches x $0.40-0.49 = $3; 70 magnets 6x3 mm N35 x ~$0.20-0.25 = $14-18; wire $3,yes
+waterfall_add,E-stop MCU and bumpers (EST placeholder),30.00,,,"running total 682.48; PLACEHOLDER until designed: e-stop MCU + passives, re-arm FET(s), bumper connector + protection; a red momentary e-stop button if the current one latches",yes
+ladder,"Lean main board, JLCPCB assembles 2 (every part); reuse the 2 MDDS30s",682.48,573,848,running total 682.48,yes
+ladder,The Owner fits the through-hole parts instead (adds an LCSC parcel),15.71,,,running total 698.19,yes
+ladder,"Every main-board block fitted (pump, tracker, H7, OLED/TFT, USB-C, power-board inputs)",115.38,,,running total 813.57,yes
+ladder,"Our own 2 power boards (A5 met, per-wheel current cap); the MDDS30s become spares",458.49,,,running total 1272.06,yes
+main_option,"MA: JLCPCB assembles 2 lean boards, every part (headline)",682.48,573,848,"one working main board, all-in (harness, MDDS30 feed, adapters, Hall sensors, dongle, e-stop placeholder); MDDS30s, motors, battery, contactor reused; tools and pre-order risk excluded",yes
+main_option,MB: JLCPCB assembles every SMD part on 2; the Owner fits the through-hole,698.19,573,879,"one working main board, all-in (harness, MDDS30 feed, adapters, Hall sensors, dongle, e-stop placeholder); MDDS30s, motors, battery, contactor reused; tools and pre-order risk excluded",yes
+main_option,"M1: RULED OUT by the Owner: JLCPCB assembles 2, we hand-solder 82 SMD + through-hole on 1",616.18,480,808,"one working main board, all-in (harness, MDDS30 feed, adapters, Hall sensors, dongle, e-stop placeholder); MDDS30s, motors, battery, contactor reused; tools and pre-order risk excluded",yes
+main_option,M2: RULED OUT by the Owner: JLCPCB places fine-pitch only; the rest by hand,539.06,401,733,"one working main board, all-in (harness, MDDS30 feed, adapters, Hall sensors, dongle, e-stop placeholder); MDDS30s, motors, battery, contactor reused; tools and pre-order risk excluded",yes
+main_option,M3: RULED OUT by the Owner: hand-build 1 from an LCSC kit (5 bare boards + stencil),442.03,301,626,"one working main board, all-in (harness, MDDS30 feed, adapters, Hall sensors, dongle, e-stop placeholder); MDDS30s, motors, battery, contactor reused; tools and pre-order risk excluded",yes
 extra,harness,45.00,30,60,"Micro-Fit housings + crimps for the board's cables, wire, XT60 plug, blade fuses, thermal fuse, M3 hardware",yes
 extra,mdds_feed,20.00,15,30,"2 inline fuse holders + fuses, each MDDS30 fed from the contactor's load-side bus (checker F2)",yes
 extra,adapters,8.00,5,12,"2 adapter cables: Micro-Fit 2x12 housing + crimps, pin 22 + GND only, BOARD_PRESENT_N open",yes
 extra,hall,21.00,15,28,6 DRV5023-class Hall switches x $0.40-0.49 = $3; 70 magnets 6x3 mm N35 x ~$0.20-0.25 = $14-18; wire $3,yes
 extra,dongle,8.00,5,10,"USB-UART dongle for programming (replaces USB-C/CH340), if the Owner has none",yes
 extra,estop,30.00,15,60,"PLACEHOLDER until designed: e-stop MCU + passives, re-arm FET(s), bumper connector + protection; a red momentary e-stop button if the current one latches",yes
-tools,hand-build tools if not owned,,100,250,"hot plate larger than the board (or reflow oven), paste, flux, tweezers, magnifier, Micro-Fit crimp tool, fine iron or hot air",yes
-scrap,a second hand-build attempt (first-timer risk),220.03,,,another LCSC kit; spare bare boards and stencil cover the rest,yes
+tools,hand-build tools if not owned (ruled-out options only),,100,250,"hot plate larger than the board (or reflow oven), paste, flux, tweezers, magnifier, Micro-Fit crimp tool, fine iron or hot air",yes
+scrap,a second hand-build attempt (ruled-out M3 only),220.03,,,another LCSC kit; spare bare boards and stencil cover the rest,yes
 optional,spare MDDS30,79.00,,,"RobotShop US, on backorder 2026-12-23",no
 optional,2 MDDS60s (if A5 must stand),360.00,,,RobotShop US $180 each,no
 driver_B,"main: loading, 160 types x $1.53",244.80,,,FirstBuildCost-Data.csv,False
