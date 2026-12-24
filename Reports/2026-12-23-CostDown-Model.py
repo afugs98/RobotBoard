@@ -84,6 +84,7 @@ PB_ONLY = {'U1603', 'C1604', 'C1605', 'U1604', 'C1617', 'C1618', 'U1605', 'C1619
            'R1618', 'R1619', 'C1612', 'R1620', 'R1621', 'C1613', 'R1622', 'R1623', 'C1614', 'R1624', 'R1625', 'C1615',
            'R1630', 'R1631', 'Q1601', 'R1632', 'R1633', 'Q1602', 'R1634', 'R1635', 'Q1603', 'R1636', 'R1637', 'Q1604'}
 BUSLOW = {'U1606', 'C1620', 'R1638'}                           # drives only the VREF clamps
+USB_KEEP = {'R308', 'R310'}                                    # USB_3V3 pull-down, U0RXD pull-up (DNP check rev 3)
 OLED = {'U502', 'C502', 'U503', 'C503', 'R508', 'R509', 'J502'}
 PORTGATES = {'U1801', 'U1802', 'U1803', 'U1804', 'U1805', 'U1806', 'C1802', 'C1803', 'C1804', 'C1809', 'C1810', 'C1811',
              'R1806', 'R1807', 'R1808', 'R1809', 'R1810', 'R1811', 'R1816', 'R1817', 'R1818', 'R1819', 'R1820', 'R1821'}
@@ -93,10 +94,10 @@ CUTS = {  # checked by the main checker ("Cost-down DNP check"), with its fixes 
         'tft': lambda p: p['sheet'] == 'p19',
         'h7': lambda p: p['sheet'] == 'p15' and p['ref'] not in H7_KEEP,
         'pbonly': lambda p: p['ref'] in PB_ONLY,
-        # new in revision 3, safety-neutral (EST), NOT yet checked:
+        # new in revision 3, checked in the checker's "Cost-down DNP check (rev 3)":
         'buslow': lambda p: p['ref'] in BUSLOW,
         'oled': lambda p: p['ref'] in OLED,
-        'usb': lambda p: p['sheet'] == 'p3',
+        'usb': lambda p: p['sheet'] == 'p3' and p['ref'] not in USB_KEEP,
         'portgates': lambda p: p['ref'] in PORTGATES,
         # information only: kept fitted in every plan
         'wheel': lambda p: p['sheet'] == 'p20',
@@ -154,7 +155,8 @@ XLO = sum(v[1] for v in X.values())
 XHI = sum(v[2] for v in X.values())
 
 PCB_BARE, STENCIL, LCSC_SHIP, JLC_SHIP_BARE, JLC_SHIP = 45.0, 10.0, 20.0, 15.0, 25.0   # all EST
-TOOLS = (60, 150)                               # EST: hot plate >= 200 mm, paste, flux, tweezers, magnifier; if not owned
+TOOLS = (100, 250)                              # EST, from nothing: hot plate > 200x160 mm (or reflow oven), paste, flux,
+                                                # tweezers, magnifier, Micro-Fit crimp tool, fine iron or hot air
 
 base = jlc_main(P)
 min_all_jlc = main_plan(MIN, 0)                 # JLCPCB assembles 2 of the minimal list, everything placed
@@ -257,7 +259,8 @@ if __name__ == '__main__':
                         'MDDS30s, motors, battery, contactor reused; tools and pre-order risk excluded', 'yes'])
         for k, v in X.items():
             w.writerow(['extra', k, f'{v[0]:.2f}', v[1], v[2], v[3], 'yes'])
-        w.writerow(['tools', 'hand-build tools if not owned', '', TOOLS[0], TOOLS[1], 'hot plate, paste, flux, tweezers, magnifier', 'yes'])
+        w.writerow(['tools', 'hand-build tools if not owned', '', TOOLS[0], TOOLS[1], 'hot plate larger than the board (or reflow oven), paste, flux, tweezers, magnifier, Micro-Fit crimp tool, fine iron or hot air', 'yes'])
+        w.writerow(['scrap', 'a second hand-build attempt (first-timer risk)', f'{KIT_FULL:.2f}', '', '', 'another LCSC kit; spare bare boards and stencil cover the rest', 'yes'])
         w.writerow(['optional', 'spare MDDS30', f'{MDDS30:.2f}', '', '', 'RobotShop US, on backorder 2026-12-23', 'no'])
         w.writerow(['optional', '2 MDDS60s (if A5 must stand)', f'{2 * MDDS60:.2f}', '', '', 'RobotShop US $180 each', 'no'])
         drivers = [('main', 'loading, 160 types x $1.53', 244.80), ('main', 'setup + stencil + fixtures', 50.19),
@@ -270,7 +273,7 @@ if __name__ == '__main__':
             w.writerow(['driver_B', f'{b}: {lab}', f'{v:.2f}', '', '', 'FirstBuildCost-Data.csv', 'EST' in lab])
         for k in CUTS:
             r = jlc_main(without(P, [k]))
-            tag = ('checked (with fixes)' if k in CHECKED else 'safety-neutral (EST), not yet checked' if k in NEW
+            tag = ('checked (with fixes)' if k in CHECKED else 'checked (DNP check rev 3)' if k in NEW
                    else 'KEPT FITTED in every plan (information only)')
             w.writerow(['main_cut', k, f'{base["total"] - r["total"]:.2f}', '', '',
                         f'{sum(1 for p in P if CUTS[k](p))} parts/board, {base["lines"] - r["lines"]} types, at JLCPCB; {tag}', 'yes'])
@@ -288,7 +291,7 @@ if __name__ == '__main__':
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="Helvetica,Arial,sans-serif" font-size="13">',
          '<rect width="100%" height="100%" fill="#ffffff"/>',
          f'<text x="20" y="28" font-size="17" font-weight="bold" fill="{INK}">From $1,115 to about ${5 * round(REC / 5):,}: one working robot set</text>',
-         f'<text x="20" y="48" fill="{INK2}">US$, before tax and duty. Reuses the Owner\'s MDDS30s. Central values; most are EST. Tools not included.</text>']
+         f'<text x="20" y="48" fill="{INK2}">US$, before tax and duty. Reuses the Owner\'s MDDS30s. Central values, rounded to $5; most are EST. Tools not included.</text>']
     for v in range(0, vmax + 1, 200):
         o.append(f'<line x1="{Xp(v):.0f}" y1="{top - 6}" x2="{Xp(v):.0f}" y2="{top + nrows * rowh}" stroke="{GRID}"/>')
         o.append(f'<text x="{Xp(v):.0f}" y="{top + nrows * rowh + 16}" text-anchor="middle" fill="{INK2}" font-size="12">${v:,}</text>')
@@ -303,8 +306,9 @@ if __name__ == '__main__':
         else:
             a, b = (run, run + v) if v >= 0 else (run + v, run)
             col = C_ADD if v > 0 else C_CUT
+            dv = 5 * round((run + v) / 5) - 5 * round(run / 5)     # labels add up to the rounded total
             run += v
-            txt = f'{"+" if v > 0 else "−"}${abs(5 * round(v / 5)):,}'
+            txt = f'{"+" if dv > 0 else "−"}${abs(dv):,}'
         bold = ' font-weight="bold"' if k in ('start', 'total') else ''
         o.append(f'<text x="20" y="{y + 20}" fill="{INK}"{bold}>{lab}</text>')
         o.append(f'<rect x="{Xp(a):.1f}" y="{y + 6}" width="{max(Xp(b) - Xp(a), 2):.1f}" height="22" rx="3" fill="{col}"/>')
