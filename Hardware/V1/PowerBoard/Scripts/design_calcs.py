@@ -360,7 +360,7 @@ CU_OZ_UM = 35.0        # um of copper per oz (EST: the usual 1 oz = 35 um; finis
 K_CU = 385.0           # W/m.K, copper (EST, handbook value)
 PLATING = 0.018        # mm hole-wall copper, 18 um average (JlcpcbCapabilities-2026-12-23.md 1.4, CAP)
 BOARD_T = 1.6          # mm (lead decision 1)
-GAP_PAD = (1.0, 3.0)   # mm, W/m.K: the addendum's HeatPath gap pad (ASSUMED H1)
+GAP_PAD = (1.0, 3.0)   # mm, W/m.K: the addendum's HeatPath gap pad (ASSUMED H1); unused here. Layout3 spec: 0.5 mm, >= 5
 R_HEATSINK = 2.0       # K/W, whole board (ASSUMED H1)
 # Narrowest copper cross-section on each high-current path, measured from the zone coordinates in build_layout.py
 # (Layout1): (layer, width mm, oz). Phase nodes: per wheel. Bus: per board. Layout2 moved the FET columns: these are
@@ -531,8 +531,22 @@ def section12(p):
     if not os.path.exists(path):
         p("   ThermalLayout2.json missing: run thermal_model.py (basis=1) and thermal_cases.py.")
         return
+    # Layout3 (checker S1): the "pair coupling 3.5 K/W" block is dropped. On Layout2 the model's own pair coupling is
+    # 1.5 K/W, so those rows double-counted; the heatsink bracket (2.0 / 2.5 K/W) is the spread that's left.
+    skip = False
     for line in json.load(open(path))["summary"]:
+        if line.startswith("== "):
+            skip = line.startswith("== pair coupling 3.5")
+        if skip or line.strip().startswith("pair 3.5"):
+            continue
+        if line.startswith("A5 peak") or line.strip().startswith("model coupling"):
+            line += "  [Layout2 copper: to re-run on Layout3 (checker)]"
         p("   " + line)
+    p("   Layout3 changed the copper (20 vias in each high-side drain pad, two rows beside it, more bare bottom): these")
+    p("   are Layout2's figures until the checker re-runs the cases on Layout3 (thermal model not run by the builder).")
+    p("   The checker's own Layout2 run of the 60 A x 2 s peak: 155-157 C on 2.0 K/W, about 164 C on 2.5 K/W (Layout2")
+    p("   review); its estimate with both via changes: about 135-146 C. Gap pad for the re-run: 0.5 mm, 5 W/m.K")
+    p("   (thermal_model.py gap_t=0.5 gap_k=5; the Layout2 runs used 1 mm, 3 W/m.K).")
 
 if __name__ == "__main__":
     main()

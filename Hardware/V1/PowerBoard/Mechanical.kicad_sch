@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot power board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft6")
+		(rev "Draft7")
 		(company "ElectricalTeam")
 		(comment 1 "6. Mechanical and test points")
 		(comment 2 "ASSUMED A1-A3 (N1, H1, H2b open); A5 DECIDED (Owner, 2026-12-23). Port = Draft 7 table, pin 24 REF_SENSE.")
@@ -2687,7 +2687,7 @@
 		)
 		(uuid "f6fecf42-c919-5533-acbc-fcbd5dedc1c4")
 	)
-	(text "FETs on top with thermal vias; heatsink underneath on an insulating 1 mm gap pad. 2 oz outer copper, 4 layers."
+	(text "FETs on top with thermal vias; heatsink underneath on an insulating gap pad, 0.5 mm, >= 5 W/m.K (Draft7 / Layout3 spec, checker B1; part TBD). 2 oz outer copper, 4 layers."
 		(exclude_from_sim no)
 		(at 16 34.5 0)
 		(effects

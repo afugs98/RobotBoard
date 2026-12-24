@@ -1,4 +1,4 @@
-"""Robot power board V1 -- DRAFT design data (Draft6: paired high sides, ASSUMED H2b; NTC re-bias; Layout2) (source of truth for the schematic).
+"""Robot power board V1 -- DRAFT design data (Draft7: Draft6's paired high sides, ASSUMED H2b, NTC re-bias, AT_LIMIT_N; Draft7 note fixes for Layout3) (source of truth for the schematic).
 
 Two identical boards are fitted (front and rear). Each drives one axle's two brushed 24 V wheel
 motors (L and R) through two H-bridges (DRV8701E + 4 FETs each).
@@ -265,9 +265,10 @@ C(s, "100nF 100V", "3V3_PB", "GND", lcsc=L_C100N)
 # Draft6 (checker's FET-package review S2, lead): drive-direction bus overcurrent onto the SHORT latch path. It reads
 # the same filtered INA240 output as the regen comparator (RG_IN); drive current reads ABOVE mid-scale.
 CMP(s, "SHORT_LOC", "OC_TH", "RG_IN", role="U_BUSOC",
-    note="Draft6: SHORT_LOC low when the bus current exceeds about 200 A drive (INA240 output > OC_TH). Catches "
-         "high-side faults that return through the board's GND but miss both wheel shunts; NOT a motor lead to the "
-         "battery's BUS- (that current never crosses the bus shunt). TO SET at the bench")
+    note="Draft6: SHORT_LOC low when the bus current exceeds about 202 A drive (INA240 output > OC_TH). Catches a "
+         "phase or heatsink shorted to the board's GND (that current misses both wheel shunts), and both wheels far "
+         "over their limit; NOT a motor lead to the battery's BUS- (that current never crosses the bus shunt). "
+         "Draft7: OC_TH 3.0 V is only ~0.1 V under the INA240's top swing (VS - 0.2 V). TO SET at the bench")
 R(s, "10k 1%", "3V3_PB", "OC_TH", lcsc=L_R10K, role="R_OC_TOP", note="Draft6: OC_TH = 3V3_PB x 100/110 = 2.99 V = ~200 A drive (design_calcs)")
 R(s, "100k 1%", "OC_TH", "GND", lcsc=L_R100K, role="R_OC_BOT")
 C(s, "100nF 100V", "OC_TH", "GND", lcsc=L_C100N)
@@ -275,7 +276,8 @@ C(s, "100nF 100V", "OC_TH", "GND", lcsc=L_C100N)
 # sides on) the motor current recirculates past the wheel shunt, so ISENSE reads low exactly at the limit. Both
 # drivers' SNSOUT (open-drain, low while chopping, SLVSCX5B 7.3.4.1) are wire-ORed on SNSOUT; each chop's falling
 # edge (re)triggers a monostable, so one 25 us chop (tOFF, p8) holds AT_LIMIT_N low for tw = K x Rext x Cext:
-# 100k x 470 nF = 47 ms nominal, >= ~38 ms (K 1.0-1.1, SCES586E p7; C -10 % and -10 % DC bias). Retriggerable: it
+# 100k x 470 nF = 47 ms nominal, >= ~35 ms (Draft7, checker S5: K 1.0-1.1, SCES586E p7; R -1 %; C -10 %, -10 % DC
+# bias and about -8 % X7R drift at 85 C). Retriggerable: it
 # stays low while chopping continues, then ~47 ms more.
 part(s, "U", "74xGxx:74LVC1G123", "SN74LVC1G123DCUR", DCU8,
      {"1": "SNSOUT", "2": "3V3_PB", "3": "3V3_PB", "4": "GND", "5": "AT_LIMIT_LOC", "6": "LIM_CX", "7": "LIM_RC",
@@ -504,7 +506,8 @@ NOTES = {
     ],
     "p6": [
         "ASSUMED A3: board about 100 x 100 mm to match the heatsink. 4 x M3 corners + 2 x M3 beside the FET row, no copper within 3 mm.",
-        "FETs on top with thermal vias; heatsink underneath on an insulating 1 mm gap pad. 2 oz outer copper, 4 layers.",
+        "FETs on top with thermal vias; heatsink underneath on an insulating gap pad, 0.5 mm, >= 5 W/m.K (Draft7 / Layout3 "
+        "spec, checker B1; part TBD). 2 oz outer copper, 4 layers.",
         "GROUND STAR: port GND pins, logic GND and driver GND join power GND at one point, beside the bus shunt's board-side pads.",
     ],
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Robot power board V1, Layout2: outline, holes, placement, planes, pours and vias (no signal routing).
+"""Robot power board V1, Layout3: outline, holes, placement, planes, pours and vias (no signal routing).
 
 Run with KiCad's bundled Python (pcbnew 10.0.6), headless:
   /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 \
@@ -16,8 +16,12 @@ each half-bridge a column (high side over low side) above its terminal, over the
 Layout2 also checks what it places (checker S6): support parts within a set distance of the pin they serve, Kelvin
 ties at their pads, the NTC at the hottest high side, clamp holes, nuts and bare copper against the heatsink. The
 table goes to LayoutChecks.txt; any miss makes the script exit 3 (after saving the board, so it can be inspected).
-Every assumption is marked on the fab layer and in README "Layout2".
+Layout3 (checker's Layout2 review): 20 filled vias in each high-side drain pad and as many as fit in each TOLL tab,
+two rows of vias beside each high-side drain pad, more bare bottom copper; and the every-IC rows (S6 built from the
+netlist for every IC, so a new part can't slip through), which also place each IC's parts at its pins.
+Every assumption is marked on the fab layer and in README "Layout2" and "Layout3".
 """
+import itertools
 import json
 import math
 import os
@@ -63,10 +67,13 @@ if DST != OUT:
 
 # ------------------------------------------------------------------ netlist
 net_of = {}          # (ref, pad) -> net name
+ptype_of = {}        # (ref, pad) -> KiCad pin type (power_in, power_out, input, passive, ...): Layout3's every-IC rows
 for net in findall(find(parse(open(ARGS[0]).read())[0], "nets"), "net"):
     name = find(net, "name")[1]
     for node in findall(net, "node"):
         net_of[(find(node, "ref")[1], find(node, "pin")[1])] = name
+        pt = find(node, "pintype")
+        ptype_of[(find(node, "ref")[1], find(node, "pin")[1])] = pt[1] if pt else ""
 
 board = p.CreateEmptyBoard()
 board.SetCopperLayerCount(4)
@@ -244,7 +251,9 @@ FET_CFG = dict(
     ls_shift=1.5,        # low sides moved outward from the channel between a wheel's columns (room for a clamp screw)
     centre=(39.2, 60.8), # the wheels' inner limits: left wheel's notch resistor <= 39.2, right wheel's high side >= 60.8
     inpad_via=(0.6, 0.3),            # filled and capped via-in-pad: 0.6 / 0.3 mm (2 oz floor; JLCPCB fills 0.2-0.5 mm)
-    inpad_pitch={"hs": 1.0, "ls": 1.2},
+    inpad_pitch={"hs": 0.9, "ls": 0.9},  # Layout3 (checker B1): 5 x 4 = 20 per SON drain pad; TOLL tab as many as fit
+    beside=dict(rows=2, pitch=0.9, first=0.6),  # Layout3 (B1): two rows of 0.6/0.3 vias beside each high-side drain
+                                                # pad, in its VBUS pour; first row 0.6 mm off the pad edge (centre)
 )
 if FIT.get("hs-per-switch"):
     FET_CFG["hs"]["per_switch"] = int(FIT["hs-per-switch"])
@@ -448,7 +457,11 @@ BUS_SHUNT_X0 = 49.4     # Draft6: 1 mm left of Layout1's 50.4, so the right whee
 for i in range(3):   # rot 270: GND pad up (toward the board), BUS_NEG pad down (toward the BUS- terminal)
     fixed(R("RS_BUS%d" % (i + 1)), BUS_SHUNT_X0 + 4.6 * i, BUS_SHUNT_Y, 270)
 fixed(R("U_BUSI"), 50.4, 64.4, 0)       # INA240: IN+/IN- (pins 2/3) face the shunts' tie side, GND/VS at the bottom
-fixed(R("U_REGEN"), 57.6, 64.4, 0)      # regen comparator beside it
+# Layout3 (checker B2): the regen comparator moves up into the centre column, where there's room for it, its
+# threshold divider and decoupler, with the bus OC comparator U204 right beside it, turned over so its RG_IN pin (4)
+# faces U102's (3) across the RG_IN filter. The INA240's output runs up to them through R113 / C109.
+fixed(R("U_REGEN"), 50.0, 41.6, 0)
+fixed(R("U_BUSOC"), 54.4, 41.6, 180)
 
 # ------------------------------------------------------------------ Kelvin net ties (checker S2)
 # Each tie sits beside its shunt pad's INNER edge (the side toward the resistor body). Its power-side pad has no zone
@@ -633,9 +646,13 @@ for ref in DESIG:
 
 
 # ------------------------------------------------------------------ place-near: support parts at the pin they serve
-def place_near(ref, anchor, net, maxr=6.0, region=None, rots=(0, 90, 180, 270), in_block=False):
+def place_near(ref, anchor, net, maxr=6.0, region=None, rots=(0, 90, 180, 270), in_block=False, ring=0.0, step=None,
+               also=None):
     """Put ref where its pad on `net` is nearest the anchor pad (ref, num), on a 0.25 mm grid, courtyard free.
-    Returns the distance (pad centre to the anchor pad's copper), or None."""
+    ring > 0 (Layout3, ICs): the courtyard plus that margin must be free (room for the IC's own support parts), but
+    only the courtyard is marked. also = [(anchor, limit), ...] plus this anchor's own limit first (Layout3): a part
+    that serves two pins goes where the worse of its distances / limits is least. Returns the distance (pad centre
+    to the anchor pad's copper), or None."""
     apd = pad_by_num(*anchor)
     ab = pbox(apd)
     f = fps[ref]
@@ -649,18 +666,25 @@ def place_near(ref, anchor, net, maxr=6.0, region=None, rots=(0, 90, 180, 270), 
             raise KeyError((ref, net))
         offs[rot] = (pxy(pd[0]), cy_box(ref, spacing(ref)))
     ax, ay = (ab[0] + ab[2]) / 2.0, (ab[1] + ab[3]) / 2.0
-    n = int(maxr / GRID) + 2
+    st = step or GRID
+    n = int(maxr / st) + 2
     cands = []
     for j in range(-n, n + 1):
         for i in range(-n, n + 1):
-            x, y = ax + i * GRID, ay + j * GRID
+            x, y = ax + i * st, ay + j * st
             dx = max(ab[0] - x, 0, x - ab[2])
             dy = max(ab[1] - y, 0, y - ab[3])
             d = math.hypot(dx, dy)
             if d <= maxr:
-                cands.append((d, math.hypot(x - ax, y - ay), x, y))
+                key = d
+                if also:
+                    key = d / also[0]
+                    for (anc2, lim2) in also[1:]:
+                        b2 = pbox(pad_by_num(*anc2))
+                        key = max(key, math.hypot(max(b2[0] - x, 0, x - b2[2]), max(b2[1] - y, 0, y - b2[3])) / lim2)
+                cands.append((key, math.hypot(x - ax, y - ay), x, y, d))
     cands.sort()
-    for d, _, x, y in cands:
+    for _, _, x, y, d in cands:
         ok = []
         for rot in rots:
             (px_, py_), (b0, b1, b2, b3) = offs[rot]
@@ -669,7 +693,8 @@ def place_near(ref, anchor, net, maxr=6.0, region=None, rots=(0, 90, 180, 270), 
             if region and not (region[0] <= box_[0] and region[1] <= box_[1] and box_[2] <= region[2]
                                and box_[3] <= region[3]):
                 continue
-            if free(box_, occ2 if in_block else None):
+            rbox = (box_[0] - ring, box_[1] - ring, box_[2] + ring, box_[3] + ring)
+            if free(rbox, occ2 if in_block else None):
                 # the most compact orientation: its courtyard reaches least far from the pin (leaves room for others)
                 far = max(math.hypot(cx_ - ax, cy_ - ay) for cx_ in (box_[0], box_[2]) for cy_ in (box_[1], box_[3]))
                 ok.append((far, rot, ox, oy, box_))
@@ -684,6 +709,18 @@ def place_near(ref, anchor, net, maxr=6.0, region=None, rots=(0, 90, 180, 270), 
     f.SetOrientationDegrees(0)
     return None
 
+
+def pad_dist(ref, net, aref, anum):
+    """Pad centre of ref (its pads on net, or any pad) to the nearest point of the anchor pad's copper."""
+    ab = pbox(pad_by_num(aref, anum))
+    best = 1e9
+    for pd in pads_on(ref, net) if net else [q for q in fps[ref].Pads() if q.GetNumber()]:
+        x, y = pxy(pd)
+        best = min(best, math.hypot(max(ab[0] - x, 0, x - ab[2]), max(ab[1] - y, 0, y - ab[3])))
+    return best
+
+
+DEC_MAX = 2.0        # every-IC decoupler limit (Layout3, below)
 
 NEAR = []        # (ref, anchor ref, anchor pad, net, max mm, what): the S6 table, also the placement order
 
@@ -703,17 +740,19 @@ for X in ("L", "R"):
                and (value is None or q["value"].startswith(value)) and q["ref"] not in DESIG]
         return out
     vmc = find_c("VM" + sfx, "GND", value="4.7uF")      # the third (D2) is the checker's "VM filter" capacitor
-    near(find_c("VM" + sfx, "GND", value="100nF")[0], u, "1", "VM" + sfx, 5.0, "VM 100 nF at VM (p3)")
-    near(vmc[2], u, "1", "VM" + sfx, 5.0, "VM filter 4.7 uF (D2, the checker's C426)")
-    near(R("R_VM" + sfx), u, "1", "VM" + sfx, 5.0, "VM filter 2.2 ohm")
+    # Layout3: the driver's own supply caps first (VCP, VM, AVDD, DVDD), then the current-sense pair, so they get the
+    # spots nearest their pins (every-IC rows: <= 2 mm for the supply caps)
     near(find_c("VCP" + sfx, "VM" + sfx)[0], u, "2", "VCP" + sfx, 5.0, "charge pump VCP-VM")
-    near(find_c("CPH" + sfx, "CPL" + sfx)[0], u, "3", "CPH" + sfx, 5.0, "charge pump flying cap")
+    near(find_c("VM" + sfx, "GND", value="100nF")[0], u, "1", "VM" + sfx, 5.0, "VM 100 nF at VM (p3)")
+    near(find_c("AVDD" + sfx, "GND")[0], u, "7", "AVDD" + sfx, 5.0, "AVDD 1 uF")
+    near(find_c("DVDD" + sfx, "GND")[0], u, "8", "DVDD" + sfx, 5.0, "DVDD 1 uF")
     near(find_c("SP" + sfx, "SN" + sfx)[0], u, "21", "SP" + sfx, 5.0, "SP-SN 1 nF")
     near(R("R_SN" + sfx), u, "20", "SN" + sfx, 5.0, "SN 0 ohm")
     near(R("R_SP" + sfx), u, "21", "SP" + sfx, 5.0, "SP 0 ohm")
+    near(vmc[2], u, "1", "VM" + sfx, 5.0, "VM filter 4.7 uF (D2, the checker's C426)")
+    near(R("R_VM" + sfx), u, "1", "VM" + sfx, 5.0, "VM filter 2.2 ohm")
+    near(find_c("CPH" + sfx, "CPL" + sfx)[0], u, "3", "CPH" + sfx, 5.0, "charge pump flying cap")
     near(R("R_IDRIVE" + sfx), u, "12", "IDRIVE" + sfx, 5.0, "IDRIVE 68k")
-    near(find_c("AVDD" + sfx, "GND")[0], u, "7", "AVDD" + sfx, 5.0, "AVDD 1 uF")
-    near(find_c("DVDD" + sfx, "GND")[0], u, "8", "DVDD" + sfx, 5.0, "DVDD 1 uF")
     for k, c in enumerate(vmc[:2]):                      # VM bulk (>= 10 uF with the third): near, not at the pin
         near(c, u, "1", "VM" + sfx, 12.0, "VM bulk 4.7 uF (%d of 2)" % (k + 1))
     near(find_c("VREF_F" + sfx, "GND")[0], u, "6", "VREF_F" + sfx, 8.0, "VREF filter 1 uF (10 ms RC)")
@@ -735,6 +774,9 @@ near(R("R_REF_S"), R("R_REF_TOP"), "2", "REF_MID", 5.0, "REF_SENSE 5k at the div
 near(R("R_RG_F"), R("U_REGEN"), [k for k, v in parts[R("U_REGEN")]["pins"].items() if v == "RG_IN"][0], "RG_IN",
      5.0, "regen RC 1k at the comparator input")
 near([q["ref"] for q in design.PARTS if q["sheet"] == "p1" and q["ref"].startswith("C") and "RG_IN" in q["pins"].values()][0],
+     R("U_BUSOC"), [k for k, v in parts[R("U_BUSOC")]["pins"].items() if v == "RG_IN"][0], "RG_IN", 5.0,
+     "regen RC 10 nF at U204's RG_IN as well (B2)")
+near([q["ref"] for q in design.PARTS if q["sheet"] == "p1" and q["ref"].startswith("C") and "RG_IN" in q["pins"].values()][0],
      R("U_REGEN"), [k for k, v in parts[R("U_REGEN")]["pins"].items() if v == "RG_IN"][0], "RG_IN", 5.0,
      "regen RC 10 nF at the comparator input")
 # paired high sides (Draft6): the S3 4.7 uF per half-bridge, and the DNP RC snubber across each low side (checker S1),
@@ -752,12 +794,107 @@ for X in ("L", "R"):
         near(cs_, q, pads_on(q, "LSS_" + X)[0].GetNumber(), "LSS_" + X, 8.0,
              "DNP snubber C at Q_LS%s_%s's source" % (leg, X))
         BLOCK.update((rs_, cs_))
-for (ref, aref, anum, net, maxd, what) in NEAR:
-    if ref in FIXED:
-        continue
-    d = place_near(ref, (aref, anum), net, maxr=max(maxd, 3.0) + 3.0, in_block=ref in BLOCK)
-    if d is None:
-        print("place_near: no spot for", ref, "near", aref, anum)
+def place_rows(rows):
+    for (ref, aref, anum, net, maxd, what) in rows:
+        if ref in FIXED:
+            continue
+        others = [((r[1], r[2]), r[4]) for r in NEAR if r[0] == ref and (r[1], r[2]) != (aref, anum) and r[3] == net]
+        d = place_near(ref, (aref, anum), net, maxr=max(maxd, 3.0) + 3.0, in_block=ref in BLOCK,
+                       also=[maxd] + others if others else None)
+        if d is None:
+            print("place_near: no spot for", ref, "near", aref, anum)
+
+
+def place_best_order(rows, limit):
+    """Layout3: a few parts that compete for the same pins (the driver's supply caps) are tried in every order; the
+    order whose worst distance / limit is smallest wins."""
+    best = None
+    for perm in itertools.permutations(rows):
+        o1, o2, pl, fx = bytes(occ), bytes(occ2), set(placed), set(FIXED)
+        place_rows(perm)
+        score = max(pad_dist(r[0], r[3], r[1], r[2]) / limit for r in perm)
+        if best is None or score < best[0]:
+            best = (score, perm)
+        occ[:], occ2[:] = o1, o2
+        placed.clear()
+        placed.update(pl)
+        FIXED.clear()
+        FIXED.update(fx)
+    place_rows(best[1])
+
+
+def place_drv_caps(grp):
+    """Layout3: the driver's four supply caps, laid out by hand so each is <= 2 mm from its pin (every-IC rows).
+    The VM cap lies flat beside pin 1, the VCP cap stands upright above it (VCP pad down, by pin 2); the AVDD and DVDD caps stand
+    upright side by side over pins 7 and 8, centred on the pair. Falls back to place_best_order if a spot is taken."""
+    by = {r[5].split(" ")[0]: r for r in grp}         # "charge", "VM", "AVDD", "DVDD"
+    EPS = GRID                                         # one grid cell clear of the neighbour's marked box
+    u = grp[0][1]
+    ub = cy_box(u, spacing(u))
+    p1, p2 = pxy(pad_by_num(u, "1")), pxy(pad_by_num(u, "2"))
+    p7, p8 = pxy(pad_by_num(u, "7")), pxy(pad_by_num(u, "8"))
+    plan = []
+    # VM cap flat beside pin 1; VCP cap upright right above it, its VCP pad at the bottom (nearest pin 2). The pair
+    # slides up or down together to where the worse of the two distances is least.
+    rv, rc = by["VM"][0], by["charge"][0]
+    fps[rv].SetOrientationDegrees(0)
+    fps[rv].SetPosition(V(0, 0))
+    bv = cy_box(rv, spacing(rv))
+    fps[rc].SetOrientationDegrees(90)
+    fps[rc].SetPosition(V(0, 0))
+    bc_ = cy_box(rc, spacing(rc))
+    if pxy(pads_on(rc, by["charge"][3])[0])[1] < (bc_[1] + bc_[3]) / 2:
+        fps[rc].SetOrientationDegrees(270)
+        bc_ = cy_box(rc, spacing(rc))
+    rot_c = fps[rc].GetOrientationDegrees()
+    best = None
+    for k in range(-8, 17):
+        fps[rv].SetPosition(V(0, 0))
+        xv = ub[2] + EPS - bv[0]
+        yv = p1[1] + k * GRID - pxy(pads_on(rv, by["VM"][3])[0])[1]
+        fps[rv].SetPosition(V(xv, yv))
+        boxv = (bv[0] + xv, bv[1] + yv, bv[2] + xv, bv[3] + yv)
+        fps[rc].SetPosition(V(0, 0))
+        xc, yc = ub[2] + EPS - bc_[0], boxv[1] - EPS - bc_[3]
+        fps[rc].SetPosition(V(xc, yc))
+        boxc = (bc_[0] + xc, bc_[1] + yc, bc_[2] + xc, bc_[3] + yc)
+        sc = max(pad_dist(rv, by["VM"][3], u, "1"), pad_dist(rc, by["charge"][3], u, "2"))
+        if best is None or sc < best[0]:
+            best = (sc, (rv, xv, yv, 0, boxv), (rc, xc, yc, rot_c, boxc))
+    plan += [best[1], best[2]]
+    mid = (p7[0] + p8[0]) / 2.0
+    for key, side in (("AVDD", 1 if p7[0] > p8[0] else -1), ("DVDD", -1 if p7[0] > p8[0] else 1)):
+        ref = by[key][0]
+        fps[ref].SetOrientationDegrees(90)
+        fps[ref].SetPosition(V(0, 0))
+        b = cy_box(ref, spacing(ref))
+        pad = pxy(pads_on(ref, by[key][3])[0])
+        if pad[1] < (b[1] + b[3]) / 2:                 # its supply pad must face the driver (down): turn it over
+            fps[ref].SetOrientationDegrees(270)
+            b = cy_box(ref, spacing(ref))
+        w = b[2] - b[0]
+        x = mid + side * w / 2.0 - (b[0] + b[2]) / 2.0
+        y = ub[1] - EPS - b[3]
+        plan.append((ref, x, y, fps[ref].GetOrientationDegrees(), (b[0] + x, b[1] + y, b[2] + x, b[3] + y)))
+    if all(free(bx) for (_, _, _, _, bx) in plan):
+        for (ref, x, y, rot, bx) in plan:
+            fps[ref].SetOrientationDegrees(rot)
+            fps[ref].SetPosition(V(x, y))
+            mark(bx)
+            placed.add(ref)
+            FIXED.add(ref)
+    else:
+        print("place_drv_caps: a spot is taken, trying every order instead:",
+              [(r_, [round(v, 2) for v in bx]) for (r_, _, _, _, bx) in plan if not free(bx)])
+        place_best_order(grp, DEC_MAX)
+
+
+done_rows = set()
+for X in ("L", "R"):
+    grp = [r for r in NEAR if r[1] == R("U_DRV_" + X) and r[5].startswith(("charge pump VCP", "VM 100 nF", "AVDD", "DVDD"))]
+    place_drv_caps(grp)
+    done_rows.update(r[0] for r in grp)
+place_rows([r for r in NEAR if r[0] not in done_rows])
 # REF_MID pair: R114 and R115 side by side (lead): checked below
 
 # ------------------------------------------------------------------ packer for the rest of the small parts
@@ -794,7 +931,6 @@ def size_key(ref):
     return -(b[2] - b[0]) * (b[3] - b[1])
 
 
-rest = [r for r in parts if r not in placed]
 DCL = DRV_COL
 groups = {
     # wheel: the driver column first, then the slow-signal band beside the top hybrid
@@ -806,6 +942,189 @@ groups = {
     "p3": [(70.8, 0.6, 91.2, 12.4), (41.0, 12.6, 59.0, 44.0)],
     "p6": [(70.8, 0.6, 91.2, 12.4), (41.0, 12.6, 59.0, 44.0)],
 }
+GROUPS = groups
+
+
+# ------------------------------------------------------------------ every IC (Layout3, checker B2)
+# Layout2's S6 table listed parts by hand, and the Draft6 ICs' parts slipped through it. These rows are built from the
+# netlist for EVERY IC on the board (refs U<n>), so a new part is covered the moment it's in the schematic:
+#   D (decoupling): every IC pin KiCad types power_in or power_out (not GND) has its own capacitor on that net within
+#     DEC_MAX of the pin (each capacitor counts for one pin only; nearest first).
+#   S (support): every R or C on an IC-local net (a net that reaches only IC pins, R, C and test points: no connector,
+#     FET, diode or net tie) is within SUP_MAX of the nearest IC pin on that net.
+# Two kinds of part are not given an S row, and LayoutChecks.txt lists each one with the reason:
+#   - a part with a hand-table row (NEAR, gate, Kelvin): it's checked there, against its own anchor;
+#   - a pull-up, pull-down or divider resistor to GND or 3V3_PB on a net shared by two or more ICs: there's one per
+#     net, and at DC it makes no difference where it sits (its filter capacitor, if any, still gets a row).
+# The same rows place the parts: each IC's capacitors, then its other support parts, go at its pins; an IC not placed
+# yet goes next to a part or IC of its own sheet that it shares a local net with, else into its sheet's region, with
+# a ring of free space for its parts. (U204 is placed by hand beside U102, above.)
+# DEC_MAX = 2.0 (set above): checker B2 (TI places the 100 nF at the VCC pin, e.g. SCES586E sect. 8.2 / 10)
+SUP_MAX = 5.0        # as Layout2's table for parts at a pin
+RAILS = ("GND", "3V3_PB")
+LOCAL_KINDS = {"U", "R", "C", "TP"}
+
+
+def refkind(ref):
+    return re.match(r"[A-Z]+", ref).group(0)
+
+
+IC_REFS = [q["ref"] for q in design.PARTS if q["ref"] in fps and refkind(q["ref"]) == "U"]
+ORDER = [q["ref"] for q in design.PARTS if q["ref"] in fps]
+pins_on_net = {}
+for (r_, pn), n in net_of.items():
+    if r_ in fps:
+        pins_on_net.setdefault(short(n), []).append((r_, pn))
+
+
+def nets_of(ref):
+    return sorted({short(n) for (r_, pn), n in net_of.items() if r_ == ref})
+
+
+LOCAL = {}           # IC-local net -> its IC pins [(ref, pin)]
+for n, lst in pins_on_net.items():
+    if n in RAILS or n.startswith("unconnected"):
+        continue
+    ics = [(r_, pn) for (r_, pn) in lst if refkind(r_) == "U"]
+    if ics and {refkind(r_) for r_, _ in lst} <= LOCAL_KINDS:
+        LOCAL[n] = ics
+# a "line": an IC-local net with a resistor in series to a net (not GND or 3V3_PB) that reaches a connector: the
+# port's inputs and outputs, and the LDO's feed from VBUS. Its resistors may sit at the connector; its capacitors
+# still get rows.
+LINES = {}
+for n in LOCAL:
+    for (r_, pn) in pins_on_net[n]:
+        if refkind(r_) != "R":
+            continue
+        for (a, b), v in net_of.items():
+            if a == r_ and short(v) != n and short(v) not in RAILS:
+                js = sorted({x for (x, _) in pins_on_net.get(short(v), []) if refkind(x) == "J"})
+                if js:
+                    LINES[n] = (r_, js[0])
+HAND = {row[0] for row in NEAR} | set(DESIG) | {t[0] for t in TIE_CHECK}
+POWER_PINS = sorted([(u, pn, short(n)) for (u, pn), n in net_of.items() if u in IC_REFS and short(n) != "GND"
+                     and ptype_of.get((u, pn)) in ("power_in", "power_out")],
+                    key=lambda t: (ORDER.index(t[0]), int(t[1]) if t[1].isdigit() else 0))
+SUP_ROWS = []        # (ref, net, ic pins on the net, max, what)
+SUP_INFO = []        # (ref, net, why no S row)
+for n in sorted(LOCAL):
+    ics = LOCAL[n]
+    for (r_, pn) in pins_on_net[n]:
+        if refkind(r_) not in ("R", "C"):
+            continue
+        other = [short(v) for (a, b), v in net_of.items() if a == r_ and short(v) != n]
+        if r_ in HAND:
+            SUP_INFO.append((r_, n, "checked by its hand-table row"))
+        elif refkind(r_) == "R" and n in LINES:
+            SUP_INFO.append((r_, n, "R on a line to connector %s (via %s): its series R and pull-down may sit at the "
+                                    "connector" % (LINES[n][1], LINES[n][0])))
+        elif refkind(r_) == "R" and len({u for u, _ in ics}) >= 2 and other and other[0] in RAILS:
+            SUP_INFO.append((r_, n, "pull-up/down or divider R to %s on a net shared by %s" %
+                             (other[0], ", ".join(sorted({u for u, _ in ics})))))
+        else:
+            SUP_ROWS.append((r_, n, ics, SUP_MAX, "%s on %s" % ("cap" if refkind(r_) == "C" else "R", n)))
+
+
+def dec_caps(net):
+    return [r_ for (r_, pn) in pins_on_net.get(net, []) if refkind(r_) == "C"]
+
+
+# placement: which capacitor is each power pin's (the first free one after the IC in design.py order, as design.py
+# writes each IC's 100 nF right after it); parts already placed by hand (the drivers' VM/VCP/AVDD/DVDD caps) count
+DEC_PLAN = {}
+taken = set()
+for (u, pn, n) in POWER_PINS:
+    cands = dec_caps(n)
+    near_placed = [c for c in cands if c in placed and c not in taken and pad_dist(c, n, u, pn) <= DEC_MAX]
+    if near_placed:
+        DEC_PLAN[(u, pn)] = near_placed[0]
+        taken.add(near_placed[0])
+        continue
+    i = ORDER.index(u)
+    after = [c for c in ORDER[i + 1:] + ORDER[:i] if c in cands and c not in taken and c not in placed
+             and c not in HAND and set(nets_of(c)) == {n, "GND"}]
+    if after:
+        DEC_PLAN[(u, pn)] = after[0]
+        taken.add(after[0])
+
+
+def place_ic_parts(u, dec=True, sup=True):
+    for (u2, pn, n) in (POWER_PINS if dec else []):
+        c = DEC_PLAN.get((u2, pn))
+        if u2 == u and c and c not in placed:
+            if place_near(c, (u, pn), n, maxr=DEC_MAX + 3.0) is None:
+                print("every-IC: no spot for decoupler", c, "at", u, pn)
+    rows = [r for r in SUP_ROWS if sup and any(a == u for a, _ in r[2]) and r[0] not in placed]
+    rows.sort(key=lambda r: (refkind(r[0]) != "C", ORDER.index(r[0])))
+    for (r_, n, ics, mx, what) in rows:
+        if r_ in placed:
+            continue
+        pn = [b for a, b in ics if a == u][0]
+        if place_near(r_, (u, pn), n, maxr=mx + 3.0) is None:
+            print("every-IC: no spot for", r_, "at", u, pn)
+
+
+def pack_ring(ref, regions, ring):
+    f = fps[ref]
+    f.SetOrientationDegrees(0)
+    f.SetPosition(V(0, 0))
+    bx0, by0, bx1, by1 = cy_box(ref, spacing(ref))
+    w, h = bx1 - bx0, by1 - by0
+    for (x0, y0, x1, y1) in regions:
+        y = y0
+        while y + h <= y1 + 1e-6:
+            x = x0
+            while x + w <= x1 + 1e-6:
+                if free((x - ring, y - ring, x + w + ring, y + h + ring)):
+                    f.SetPosition(V(x - bx0, y - by0))
+                    mark((x, y, x + w, y + h))
+                    placed.add(ref)
+                    FIXED.add(ref)
+                    return True
+                x += 0.5
+            y += 0.5
+    return False
+
+
+HAND_ICS = [u for u in IC_REFS if u in placed]
+for u in HAND_ICS:                    # ICs placed by hand: their decouplers first, then their other parts
+    place_ic_parts(u, sup=False)
+for u in HAND_ICS:
+    place_ic_parts(u, dec=False)
+for u in IC_REFS:
+    # then the rest: next to a part or IC of its own sheet that it shares a local net with, else in its sheet's region
+    if u in placed:
+        continue
+    anchors = []
+    for n in nets_of(u):
+        if n not in LOCAL:
+            continue
+        for r_ in [r[0] for r in SUP_ROWS if r[1] == n] + [r[0] for r in NEAR if r[3] == n]:
+            if r_ in placed and parts[r_]["sheet"] == parts[u]["sheet"]:
+                anchors.append((0, (r_, pads_on(r_, n)[0].GetNumber()), n))
+        if len(LOCAL[n]) == 2:        # point to point between two ICs
+            for (a, b) in LOCAL[n]:
+                if a != u and a in placed and parts[a]["sheet"] == parts[u]["sheet"]:
+                    anchors.append((1, (a, b), n))
+    done = False
+    for ring in (1.5, 1.0, 0.0):
+        for _, anc, n in sorted(anchors):
+            if place_near(u, anc, n, maxr=10.0, ring=ring, step=0.25) is not None:
+                done = True
+                break
+        if done:
+            break
+    if not done:
+        for ring in (2.5, 1.5, 0.0):
+            if pack_ring(u, GROUPS[parts[u]["sheet"]], ring):
+                done = True
+                break
+    if not done:
+        print("every-IC: no spot for", u)
+        continue
+    place_ic_parts(u)
+
+rest = [r for r in parts if r not in placed]
 leftover = []
 for sheet, regions in groups.items():
     refs = sorted([r for r in rest if parts[r]["sheet"] == sheet], key=size_key)
@@ -895,6 +1214,7 @@ gL, gR = GEOM["L"], GEOM["R"]
 zone(p.In2_Cu, "VBUS", box(E, 25.4, W - E, min(gL["phase_top"], gR["phase_top"])), 1, name="In2 VBUS plane")
 zone(p.In2_Cu, "VBUS", box(38.8, 60.0, 49.2, H - E), 2, name="In2 VBUS to BUS+")
 HS_PADS = []        # (x0, y0, x1, y1, net): bare heatsink pads on the bottom
+BARE_EXTRA = []     # Layout3: more bare bottom VBUS (mask only, no field vias)
 PHASE = {}
 for X, mx in (("L", lambda x: x), ("R", mirror)):
     g = GEOM[X]
@@ -946,6 +1266,12 @@ for X, mx in (("L", lambda x: x), ("R", mirror)):
     zone(p.B_Cu, "GND", box(*mb(*DRV_COL)), 4, connect=GNDCON, name="Bottom GND, driver column " + X)
     if BOTTOM_HS:
         HS_PADS.append(mb(E, 58.9, 38.6, g["phase_top"] - 0.5) + ("VBUS",))
+        # Layout3 (checker B1): the rest of the bottom VBUS pour is bare too (mask open against the gap pad), as far
+        # as the heatsink allows: the hybrids' area above the FET block, less the driver column's GND (0.3 mm back
+        # from it, so no laminate shows at the pour gap). Mask only: no extra vias here.
+        dx0, dy0, dx1, dy1 = DRV_COL
+        for bx_ in ((E, 25.4, dx0 - 0.3, 59.5), (dx1 + 0.3, 25.4, 40.9, 59.5), (dx0 - 0.3, 25.4, dx1 + 0.3, dy0 - 0.3)):
+            BARE_EXTRA.append(mb(*bx_) + ("VBUS",))
 
 # top and bottom: GND fill everywhere else; VBUS to BUS+
 zone(p.F_Cu, "GND", FULL, 0, connect=GNDCON, name="Top GND fill")
@@ -955,7 +1281,7 @@ zone(p.B_Cu, "VBUS", box(38.8, 60.9, 49.2, H - E), 3, name="Bottom BUS+")
 zone(p.B_Cu, "VBUS", box(38.4, 60.9, 61.6, 65.3), 2, name="Bottom VBUS bridge, wheel to wheel")
 # solder-mask openings: bare copper against the gap pad, >= 2 mm inside the heatsink edges (S1)
 MASKS = []
-for (x0, y0, x1, y1, nm) in HS_PADS:
+for (x0, y0, x1, y1, nm) in HS_PADS + BARE_EXTRA:
     m = (max(x0 + 0.3, BARE[0]), max(y0 + 0.3, BARE[1]), min(x1 - 0.3, BARE[2]), min(y1 - 0.3, BARE[3]))
     if m[2] > m[0] and m[3] > m[1]:
         MASKS.append(m + (nm,))         # drawn after the vias: a foreign-net via inside gets a mask hole (tented)
@@ -1132,6 +1458,43 @@ if BOTTOM_HS:
                     INPAD[r] = cnt
                     n_inpad += cnt
 
+HS_REFS = {q for X in ("L", "R") for (_, _, hs, _) in COLS[X] for q in hs}
+# beside the high-side drain pads (Layout3, checker B1): two rows of standard vias in the VBUS pour on every free side
+# of each die's drain pad (top, left, right; the source row is below). Each via passes the same test as the field
+# vias (clear of other pads, holes, lanes and Kelvin tracks, inside the top VBUS pour); the count per die is the fit
+# check (LayoutStats.json "beside_per_fet").
+BESIDE = {}
+BESIDE_SIDES = {}
+if BOTTOM_HS:
+    bc = FET_CFG["beside"]
+    vbus = net_by_short("VBUS")
+    for X in ("L", "R"):
+        for (cx, leg, hs, ls) in COLS[X]:
+            for r in hs:
+                bxs = [pbox(q) for q in pads_on(r, "VBUS")]      # the whole drain land, fingers included
+                x0, y0 = min(b_[0] for b_ in bxs), min(b_[1] for b_ in bxs)
+                x1, y1 = max(b_[2] for b_ in bxs), max(b_[3] for b_ in bxs)
+                cnt = 0
+                cand = []
+                for k in range(bc["rows"]):
+                    off = bc["first"] + k * bc["pitch"]
+                    n_ = int((x1 - x0 + 2 * off) / bc["pitch"]) + 1      # top row, spanning the corners
+                    sx = (x0 + x1) / 2 - (n_ - 1) * bc["pitch"] / 2
+                    cand += [(sx + a * bc["pitch"], y0 - off, "top") for a in range(n_)]
+                    m_ = int((y1 - y0) / bc["pitch"]) + 1                # left and right columns, down the pad
+                    cand += [(xx, y0 + a * bc["pitch"], sd) for a in range(m_) for xx, sd in ((x0 - off, "left"),
+                                                                                          (x1 + off, "right"))]
+                sides = {"top": [0, 0], "left": [0, 0], "right": [0, 0]}     # placed, tried
+                for (x, y, sd) in cand:
+                    sides[sd][1] += 1
+                    if all(math.hypot(x - a, y - c) >= bc["pitch"] - 1e-6 for (a, c) in VIAS[-600:]) and \
+                            via_ok(x, y, vbus.GetNetCode()):
+                        add_via(x, y, vbus)
+                        cnt += 1
+                        sides[sd][0] += 1
+                BESIDE[r] = cnt
+                BESIDE_SIDES[r] = {k_: "%d of %d" % tuple(v_) for k_, v_ in sides.items()}
+
 # thermal vias (open-barrel, tented on top) through the field around the FETs into the bottom heatsink pads
 n_vias = 0
 VIA_COUNT = []      # per heatsink pad, for design_calcs.py section 9 (LayoutStats.json)
@@ -1161,11 +1524,16 @@ for (x0, y0, x1, y1, nm) in MASKS:
         vx, vy = p.ToMM(v.GetPosition().x), p.ToMM(v.GetPosition().y)
         if x0 - 0.6 < vx < x1 + 0.6 and y0 - 0.6 < vy < y1 + 0.6:
             r_ = p.ToMM(v.GetWidth(p.B_Cu)) / 2 + 0.3
-            hi = ps.NewHole(0)
+            hs_ = p.SHAPE_POLY_SET()
+            hs_.NewOutline()
             for k in range(12):
                 a_ = 2 * math.pi * k / 12
-                ps.Append(mm(vx + r_ * math.cos(a_)), mm(vy + r_ * math.sin(a_)), 0, hi)
+                hs_.Append(mm(vx + r_ * math.cos(a_)), mm(vy + r_ * math.sin(a_)))
+            # Layout3: subtract (not NewHole): a hole that crossed the opening's edge or touched another hole made
+            # an invalid polygon, and KiCad dropped two of the right wheel's new openings (seen in the render)
+            ps.BooleanSubtract(hs_)
             n_mask_holes += 1
+    ps.Fracture()
     s_ = p.PCB_SHAPE(board)
     s_.SetShape(p.SHAPE_T_POLY)
     s_.SetLayer(p.B_Mask)
@@ -1173,24 +1541,26 @@ for (x0, y0, x1, y1, nm) in MASKS:
     s_.SetFilled(True)
     s_.SetWidth(0)
     board.Add(s_)
-json.dump(dict(note="Written by Scripts/build_layout.py (Layout2); read by Scripts/design_calcs.py section 9.",
+json.dump(dict(note="Written by Scripts/build_layout.py (Layout3); read by Scripts/design_calcs.py section 9.",
                via=dict(d=VIA_D, hole=VIA_H), inpad=dict(d=FET_CFG["inpad_via"][0], hole=FET_CFG["inpad_via"][1],
                                                          per_fet=INPAD),
+               beside_per_fet=BESIDE, beside_sides=BESIDE_SIDES,
                heatsink_pads=VIA_COUNT, masks=[[round(v, 2) for v in m[:4]] + [m[4]] for m in MASKS]),
           open(os.path.join(DST, "LayoutStats.json"), "w"), indent=1)
 
 # ------------------------------------------------------------------ S6: check what was placed (fail on any miss)
 FAILS = []
 CHECK_ROWS = []
+# --break=REF[,REF...] (Layout3, proof that the every-IC rows catch a misplaced part): move those parts 30 mm away
+# just before the checks. Only with --out (never the project board); the script must then exit 3.
+if OPTS.get("break"):
+    if DST == OUT:
+        raise SystemExit("--break must write elsewhere: add --out=<dir>")
+    for r_ in OPTS["break"].split(","):
+        f_ = fps[r_]
+        f_.SetPosition(V(p.ToMM(f_.GetPosition().x), (p.ToMM(f_.GetPosition().y) + 30.0) % 95.0))
+        print("--break: moved", r_, "30 mm")
 
-
-def pad_dist(ref, net, aref, anum):
-    ab = pbox(pad_by_num(aref, anum))
-    best = 1e9
-    for pd in pads_on(ref, net) if net else [q for q in fps[ref].Pads() if q.GetNumber()]:
-        x, y = pxy(pd)
-        best = min(best, math.hypot(max(ab[0] - x, 0, x - ab[2]), max(ab[1] - y, 0, y - ab[3])))
-    return best
 
 
 for (ref, aref, anum, net, maxd, what) in NEAR:
@@ -1199,6 +1569,28 @@ for (ref, aref, anum, net, maxd, what) in NEAR:
     CHECK_ROWS.append((ref, what, "%s pin %s (%s)" % (aref, anum, net), d, maxd, ok))
     if not ok:
         FAILS.append("%s %s: %.1f mm from %s pin %s (max %.1f)" % (ref, what, d, aref, anum, maxd))
+# every IC (Layout3): its own capacitor at each power pin (one-to-one, nearest first), then its local support parts
+pairs = sorted((pad_dist(c, n, u, pn), u, pn, n, c) for (u, pn, n) in POWER_PINS for c in dec_caps(n))
+got, used_c = {}, set()
+for d, u, pn, n, c in pairs:
+    if (u, pn) not in got and c not in used_c:
+        got[(u, pn)] = (c, d)
+        used_c.add(c)
+for (u, pn, n) in POWER_PINS:
+    c, d = got.get((u, pn), ("-", 1e9))
+    ok = d <= DEC_MAX
+    CHECK_ROWS.append((c, "every IC: own capacitor at %s's power pin" % u, "%s pin %s (%s)" % (u, pn, n), min(d, 999.0),
+                       DEC_MAX, ok))
+    if not ok:
+        FAILS.append("every IC: %s pin %s (%s) has no capacitor of its own within %.1f mm (nearest free: %s %.1f mm)"
+                     % (u, pn, n, DEC_MAX, c, d))
+for (r_, n, ics, mx, what) in SUP_ROWS:
+    d, (u, pn) = min((pad_dist(r_, n, a, b), (a, b)) for (a, b) in ics)
+    ok = d <= mx
+    CHECK_ROWS.append((r_, "every IC: " + what, "%s pin %s (%s)" % (u, pn, n), d, mx, ok))
+    if not ok:
+        FAILS.append("every IC: %s (%s) %.1f mm from the nearest IC pin on %s, %s pin %s (max %.1f)"
+                     % (r_, what, d, n, u, pn, mx))
 for X in ("L", "R"):                  # gate parts at the FET pins
     for (cx, leg, hs, ls) in COLS[X]:
         gate_rows = [(R("R_GH%s_%s%s" % (leg, X, "" if k == 0 else "_%d" % (k + 1))), q,
@@ -1261,18 +1653,28 @@ with open(os.path.join(DST, "LayoutChecks.txt"), "w") as fh:
         fh.write("%-6s %-46s %-36s %6.2f mm (max/min %4.1f) %s\n" % (row[0], row[1][:46], row[2][:36], row[3], row[4],
                                                                      "OK" if row[5] else "FAIL"))
     fh.write("%d checks, %d failed\n" % (len(CHECK_ROWS), len(FAILS)))
+    fh.write("\nEvery-IC rows cover %d ICs (%s), %d power pins and %d support parts. Parts on IC-local nets with no "
+             "every-IC row, and why:\n" % (len(IC_REFS), " ".join(IC_REFS), len(POWER_PINS), len(SUP_ROWS)))
+    for (r_, n, why) in SUP_INFO:
+        fh.write("  %-6s on %-14s %s\n" % (r_, n, why))
+    for f_ in FAILS:
+        fh.write("FAIL: %s\n" % f_)
 print("S6 checks: %d, failed %d" % (len(CHECK_ROWS), len(FAILS)))
 for f_ in FAILS:
     print("  FAIL:", f_)
 
 # ------------------------------------------------------------------ fab notes
 fab = [
-    "ROBOT POWER BOARD V1 -- LAYOUT2 (placement, planes, holes, vias). NOT ROUTED. NOT FOR FAB.",
+    "ROBOT POWER BOARD V1 -- LAYOUT3 (placement, planes, holes, vias). NOT ROUTED. NOT FOR FAB.",
     "4 layers 1.6 mm: 2 oz outer, 1 oz INNER (order 1 oz inner: JLCPCB's 4-layer default is 0.5 oz; checker S4).",
     "  Rules: JLCPCB-2oz-2026-12-23-V3.kicad_dru.",
-    "VIA-IN-PAD: every FET drain pad has 0.3/0.6 mm vias, EPOXY FILLED AND CAPPED (IPC-4761 type VII; JLCPCB",
-    "  'via-in-pad' / POFV: a PAID option on 4 layers, price not published). Other vias: standard, tented on top.",
-    "ASSUMED H1: 100 x 74 mm heatsink (2 C/W) + 1 mm gap pad under the board, y %.1f-%.1f mm (Fab rectangle)." % HEATSINK[1::2],
+    "VIA-IN-PAD: every FET drain pad has 0.3/0.6 mm vias at 0.9 mm pitch (%d per high-side die, %d per TOLL tab)," %
+    (min(v for r_, v in INPAD.items() if r_ in HS_REFS), min(v for r_, v in INPAD.items() if r_ not in HS_REFS)),
+    "  EPOXY FILLED AND CAPPED (IPC-4761 type VII; JLCPCB 'via-in-pad' / POFV: a PAID option on 4 layers, price",
+    "  not published). Other vias: standard 0.3/0.6, tented on top, incl. two rows beside each high-side drain pad.",
+    "  Paste: window the stencil on the dual-land drain pads; ask JLCPCB's DFM about voiding over the filled vias.",
+    "ASSUMED H1: 100 x 74 mm heatsink (2 C/W) under the board, y %.1f-%.1f mm (Fab rectangle)." % HEATSINK[1::2],
+    "GAP PAD (Layout3 spec, checker B1): 0.5 mm thick, >= 5 W/m.K, electrically insulating, 100 x 74 mm. Part TBD.",
     "  4 x M3 clamp holes inside it, >= 4 mm from its edges. Bare copper >= 2 mm inside its edges.",
     "  Bottom heatsink pads are bare copper (mask open) at VBUS / phase potential: the gap pad must insulate.",
     "  Meter heatsink to VBUS and to each motor terminal after assembly.",
@@ -1303,6 +1705,14 @@ for ref, num in solid + STARVED[2:]:
     pad_by_num(ref, num).SetLocalZoneConnection(p.ZONE_CONNECTION_FULL)
 for pd in PATCHED:
     pd.SetLocalZoneConnection(p.ZONE_CONNECTION_FULL)
+# Layout3: the every-IC clusters are packed tight, and a GND relief among them can end on one spoke (DRC starved
+# thermal; Layout3's first build found U101.6, C108.2, C109.2). Their GND pads connect solid instead: the logic ICs'
+# GND pins and the GND pads of every part the every-IC rows place or check (all 0603 or smaller, as before).
+for ref in sorted({u for u in IC_REFS if u not in (R("U_DRV_L"), R("U_DRV_R"))} | set(DEC_PLAN.values())
+                  | {r[0] for r in SUP_ROWS} | {r[0] for r in NEAR if r[1] in IC_REFS and r[1] not in
+                                                (R("U_DRV_L"), R("U_DRV_R"))}):
+    for pd in pads_on(ref, "GND"):
+        pd.SetLocalZoneConnection(p.ZONE_CONNECTION_FULL)
 for ref in [R("RS_L"), R("RS_R")] + [row[0] for row in PAIR_NEAR]:   # GND pads squeezed between keep-outs (DRC)
     for pd in pads_on(ref, "GND"):
         pd.SetLocalZoneConnection(p.ZONE_CONNECTION_FULL)
@@ -1355,6 +1765,8 @@ r.update(min_clearance=0.16, min_track_width=0.10, min_connection=0.0, min_coppe
          min_text_height=1.0, min_text_thickness=0.15, solder_mask_to_copper_clearance=0.09, min_groove_width=0.0,
          min_resolved_spokes=2)
 bd.setdefault("rule_severities", {})["hole_to_hole"] = "error"
+# "missing_courtyard" stays "ignore" (BoardSetup V2): only the stock NetTie footprints (NT101-106, NT401/402,
+# NT501/502) lack a courtyard; every project footprint has one (checker N2)
 bd["track_widths"] = [0.0, 0.25, 0.5, 1.0, 2.0]
 bd["via_dimensions"] = [{"diameter": 0.0, "drill": 0.0}, {"diameter": 0.6, "drill": 0.3}, {"diameter": 0.8, "drill": 0.4}]
 ns = d.setdefault("net_settings", {})

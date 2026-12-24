@@ -1,0 +1,13 @@
+Layout3 S6 proof (2026-12-23): build_layout.py on the Draft7 netlist with --out=<scratch> --break=C214,R212,C211
+C214 = U206's own 100 nF, R212 = U205's Rext, C211 = U204's OC_TH cap: none of them is in any hand-written S6 row.
+Expected: exit 3, each named. Output:
+FET block: high-side group 15.03 mm wide; outer copper margin L 2.89 mm, R 2.89 mm; columns {'L': ((10.905000000000001, '1'), (29.585, '2')), 'R': ((68.315, '1'), (86.995, '2'))}
+--break: moved C214 30 mm
+--break: moved R212 30 mm
+--break: moved C211 30 mm
+S6 checks: 134, failed 3
+  FAIL: every IC: U206 pin 5 (3V3_PB) has no capacitor of its own within 2.0 mm (nearest free: C208 13.4 mm)
+  FAIL: every IC: R212 (R on LIM_RC) 27.9 mm from the nearest IC pin on LIM_RC, U205 pin 7 (max 5.0)
+  FAIL: every IC: C211 (cap on OC_TH) 29.7 mm from the nearest IC pin on OC_TH, U204 pin 3 (max 5.0)
+footprints 226, placed 226, nets 109, zones 80, thermal vias 70, via-in-pad 456, GND vias 111
+exit code: 3

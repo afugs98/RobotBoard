@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot power board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
-		(rev "Draft6")
+		(rev "Draft7")
 		(company "ElectricalTeam")
 		(comment 1 "2. Local 3.3 V rail, NTC, fault buffer, short threshold")
 		(comment 2 "ASSUMED A1-A3 (N1, H1, H2b open); A5 DECIDED (Owner, 2026-12-23). Port = Draft 7 table, pin 24 REF_SENSE.")
@@ -5557,7 +5557,7 @@
 				)
 			)
 		)
-		(property "Notes" "260 ns, open drain to 6 V regardless of VCC, inputs to 6 V regardless of VCC, POR = high-Z (TLV7021 SLVSDM5F p1, p5, sect. 7.4). Draft6: SHORT_LOC low when the bus current exceeds about 200 A drive (INA240 output > OC_TH). Catches high-side faults that return through the board's GND but miss both wheel shunts; NOT a motor lead to the battery's BUS- (that current never crosses the bus shunt). TO SET at the bench"
+		(property "Notes" "260 ns, open drain to 6 V regardless of VCC, inputs to 6 V regardless of VCC, POR = high-Z (TLV7021 SLVSDM5F p1, p5, sect. 7.4). Draft6: SHORT_LOC low when the bus current exceeds about 202 A drive (INA240 output > OC_TH). Catches a phase or heatsink shorted to the board's GND (that current misses both wheel shunts), and both wheels far over their limit; NOT a motor lead to the battery's BUS- (that current never crosses the bus shunt). Draft7: OC_TH 3.0 V is only ~0.1 V under the INA240's top swing (VS - 0.2 V). TO SET at the bench"
 			(at 337.82 128.37 0)
 			(hide yes)
 			(effects

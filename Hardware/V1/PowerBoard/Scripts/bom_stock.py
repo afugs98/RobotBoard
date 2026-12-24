@@ -30,6 +30,11 @@ ALTERNATES = {  # stocked alternates named in the README (checked the same way)
     "C2073667": "CSS2H-2512R-L500F 0.5 mOhm (for a 2-part bus shunt)",
 }
 
+OFF_BOARD = [  # bought separately, not at LCSC: listed so the order isn't missed (Draft7 / Layout3)
+    ("GAP PAD: 0.5 mm thick, >= 5 W/m.K, electrically insulating (the bare bottom copper is at VBUS and phase "
+     "potential), cut to 100 x 74 mm, one per board under the heatsink (Layout3 spec, checker B1). Part TBD", 1),
+]
+
 
 def stock(code):
     req = urllib.request.Request("https://wmsc.lcsc.com/ftps/wm/product/detail?productCode=" + code,
@@ -72,6 +77,8 @@ def main():
         model, st = ("", "") if offline else stock(code)
         rows.append(["ALTERNATE: " + desc, "", code, model or "", str(st), "0", "0",
                      "OUT OF STOCK" if st == 0 else "", today, ""])
+    for desc, n in OFF_BOARD:
+        rows.append(["OFF-BOARD: " + desc, "", "n/a", "", "", str(n), str(n * 10), "NOT LCSC: part to pick", today, ""])
     with open(out, "w") as f:
         f.write("value\tfootprint\tlcsc\tlcsc_model\tlcsc_stock\tqty_per_board\tqty_10_boards\tflag\tdate\trefs\n")
         for r in rows:

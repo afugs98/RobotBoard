@@ -34,6 +34,6 @@ mode with the adapter cable (no power board on that cable).
 | 19 | SHORT_N | in | open-drain, from the power board's short comparator(s) |
 | 20 | REGEN_N | in | open-drain, regen above the threshold (TO SET, clearly above what the decel limit allows) |
 | 21 | GND | | |
-| 22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only) | in | **Draft6 (lead + Firmware, 2026-12-23):** open-drain, low while either driver is chopping at its current limit (both SNSOUT wire-ORed, stretched to >= ~38 ms, 47 ms nominal), through an Ioff-specified SN74LVC1G06; pull-up on the main board. On the main board, MDDS_TX only in MDDS30 fallback mode (adapter cable) |
+| 22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only) | in | **Draft6 (lead + Firmware, 2026-12-23):** open-drain, low while either driver is chopping at its current limit (both SNSOUT wire-ORed, stretched to >= ~35 ms worst case (Draft7, checker S5), 47 ms nominal), through an Ioff-specified SN74LVC1G06; pull-up on the main board. On the main board, MDDS_TX only in MDDS30 fallback mode (adapter cable) |
 | 23 | BOARD_PRESENT_N | in | tied to GND on the power board; pull-up on the main board (3V3_PERIPH) |
 | 24 | REF_SENSE | in | the power board's INA240 mid-rail reference (VS/2), through about 10 kΩ; the main board reads REGEN_I − REF_SENSE, and REF_SENSE against its own ground shows the ground offset (lead with Firmware, 2026-12-23; was GND) |
