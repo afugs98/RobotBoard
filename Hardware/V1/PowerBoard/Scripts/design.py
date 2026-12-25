@@ -276,8 +276,9 @@ C(s, "100nF 100V", "OC_TH", "GND", lcsc=L_C100N)
 # sides on) the motor current recirculates past the wheel shunt, so ISENSE reads low exactly at the limit. Both
 # drivers' SNSOUT (open-drain, low while chopping, SLVSCX5B 7.3.4.1) are wire-ORed on SNSOUT; each chop's falling
 # edge (re)triggers a monostable, so one 25 us chop (tOFF, p8) holds AT_LIMIT_N low for tw = K x Rext x Cext:
-# 100k x 470 nF = 47 ms nominal, >= ~35 ms (Draft7, checker S5: K 1.0-1.1, SCES586E p7; R -1 %; C -10 %, -10 % DC
-# bias and about -8 % X7R drift at 85 C). Retriggerable: it
+# 100k x 470 nF = 47 ms nominal, >= 30 ms worst case (2026-12-25: K 1.0-1.1, SCES586E p7; R -1 %; C -10 %, -10 % DC
+# bias (EST), -15 % X7R class limit, -5 % aging (EST) = 30.4 ms. Draft7, checker S5, said >= ~35 ms with about -8 %
+# typical X7R drift at 85 C). Retriggerable: it
 # stays low while chopping continues, then ~47 ms more.
 part(s, "U", "74xGxx:74LVC1G123", "SN74LVC1G123DCUR", DCU8,
      {"1": "SNSOUT", "2": "3V3_PB", "3": "3V3_PB", "4": "GND", "5": "AT_LIMIT_LOC", "6": "LIM_CX", "7": "LIM_RC",

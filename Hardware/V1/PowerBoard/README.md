@@ -184,7 +184,7 @@ Notes only; no part, value or net changes (226 parts, 14 DNP; 103 nets).
 | Item | Draft6 | Draft7 |
 |---|---|---|
 | U204 note (checker S4) | "Catches high-side faults that return through the board's GND" | **Catches a phase or heatsink shorted to the board's GND at about 202 A** (and both wheels far over their limit); not a motor lead to the pack's BUS−. **OC_TH 3.0 V is only ~0.1 V under the INA240's top swing (VS − 0.2 V)** |
-| AT_LIMIT_N stretch (checker S5) | ≥ ~38 ms worst case | **≥ ~35 ms**: K 1.0–1.1 (SCES586E p7), R −1 %, C −10 %, −10 % DC bias and about −8 % X7R drift at 85 °C. Also in `DrivePortTable.md` |
+| AT_LIMIT_N stretch (checker S5) | ≥ ~38 ms worst case | **≥ 30 ms worst case, 47 ms nominal** (2026-12-25; Draft7 said ≥ ~35 ms): K 1.0–1.1 (SCES586E p7), R −1 %, C −10 %, −10 % DC bias (EST), −15 % X7R class limit and −5 % aging (EST) = 30.4 ms. The ≥ ~35 ms figure used about −8 % typical X7R drift at 85 °C and no aging. Also in `DrivePortTable.md` |
 | Gap pad (checker B1) | "insulating 1 mm" | **0.5 mm, ≥ 5 W/m·K, insulating** (part number to pick before ordering) |
 | Title block | Draft6 | Draft7 |
 
@@ -217,7 +217,7 @@ Refs mostly stable; new parts were appended. 220 → **226 parts** (14 DNP), 91 
 - **Wire-OR:** both drivers' SNSOUT (open-drain, low while chopping; SLVSCX5B §7.3.4.1) on one net, SNSOUT, with R_SNSOUT_L/R (10 k each, 5 k total). That's 0.66 mA, inside the 2 mA VOL spec (p6).
 - **Stretch:** U205, SN74LVC1G123DCUR (C352969, 2,769 in stock), a retriggerable monostable with Schmitt inputs (SCES586E p1).
   - A = SNSOUT; each chop's falling edge triggers it. B and CLR are held high (p3).
-  - tw = K × Rext × Cext = 100 k (R212) × 470 nF (C212) = **47 ms nominal, ≥ ~35 ms** worst case: K 1.0–1.1 (p7), R −1 %, C −10 %, −10 % DC bias, and about −8 % X7R drift at 85 °C (Draft7, checker S5; Draft6 said ≥ ~38 ms, without the drift).
+  - tw = K × Rext × Cext = 100 k (R212) × 470 nF (C212) = **47 ms nominal, ≥ 30 ms** worst case: K 1.0–1.1 (p7), R −1 %, C −10 %, −10 % DC bias (EST), −15 % X7R class limit and −5 % aging (EST) = 30.4 ms (2026-12-25, to agree with the main board. Draft7, checker S5, said ≥ ~35 ms with about −8 % typical drift at 85 °C; Draft6 said ≥ ~38 ms, without the drift).
   - One 25 µs chop (tOFF, DRV8701 p8) is enough to trigger it. While chopping continues it keeps retriggering, so the output stays low and then holds ~47 ms more.
   - TI's DCU land (SCES586E p27, 0.3 mm pads) as `TI_DCU0008A_Land`: KiCad's 0.35 mm pads leave 0.15 mm, under JLCPCB's 0.16 mm for 2 oz.
 - **Out:** U206, **SN74LVC1G06DBVR** (C840103, 4,545 in stock), drives pin 22.
@@ -729,7 +729,7 @@ All figures are from `design_calcs.py` §2–§4 and §8.
 | Driver VDS OCP, high side | 0.8–1.0 V (p8) across **two paralleled NTMFS5C628NL**, 1.0–1.9 mΩ = **about 414–1,000 A** (Draft6; Draft5's single CSD: 240–560 A; the CSD-pair fallback: 485–1,111 A) | After tOCP 4.5 µs. The bridge goes off, nFAULT pulls low (so the main board latches), and it retries every 3 ms (p8, p21) | **A motor lead shorted to BUS−**, eventually; any high-side overcurrent above about 414 A | Anything below about 414 A. **Paired high sides halve its sensitivity (checker S2)** |
 | **Motor lead shorted to BUS− (or a frame bonded to it), Draft6 row (checker S2)** | Only the high-side VDS monitor: **about 414–1,000 A** with paired dies (calcs §8) | 4.5 µs, then 3 ms retries | A bolted short, eventually | **Everything below ~414 A:** that current leaves through a high side and returns to the pack's BUS− outside the board, so it crosses neither the wheel shunt nor the bus shunt. The pack fuse / breaker is the real backstop. Catching it lower needs a high-side shunt or a VDS threshold the DRV8701 doesn't offer (fixed 0.8–1.0 V), so not in V1 |
 | **Bus drive overcurrent U204 (Draft6, checker S2; kept, Layout3)** | ~202 A drive on the bus shunt (OC_TH 2.985 V; calcs §11). **OC_TH is only ~0.1 V under the INA240's top swing** (VS − 0.2 V = 3.1 V, 216 A; SBOS662C p5): little headroom for a low 3V3_PB or offset. TO SET on the bench | 10 µs RC + 260 ns, then SHORT_LOC → SHORT_N → the main board's latch | Overcurrent returning through the board's GND and BUS− that misses both wheel shunts (e.g. a phase shorted to board GND or the heatsink if it's bonded to GND), and both wheels together far above their limits | **The S2 case above** (it never crosses the bus shunt); anything under ~202 A. Added because it's 4 parts; the lead can drop it |
-| **AT_LIMIT_N (Draft6, lead + Firmware)** | Either driver's chopper active (SNSOUT) | Immediate; held ≥ ~35 ms (47 ms nominal) after the last chop | Firmware's "at limit" view, since ISENSE reads low during slow-decay chopping | Which wheel; a dead 3V3_PB (reads "not at limit"; the dead-rail check covers it). Not a protection layer: information for Firmware |
+| **AT_LIMIT_N (Draft6, lead + Firmware)** | Either driver's chopper active (SNSOUT) | Immediate; held ≥ 30 ms worst case, 47 ms nominal, after the last chop | Firmware's "at limit" view, since ISENSE reads low during slow-decay chopping | Which wheel; a dead 3V3_PB (reads "not at limit"; the dead-rail check covers it). Not a protection layer: information for Firmware |
 | Driver VDS OCP, low side | 0.8–1.0 V across an IPT at 0.66–1.0 mΩ = about 800–1,500 A | 4.5 µs | Bolted faults only | Practically everything else |
 | Driver SP OCP | 0.8–1.0 V on 1 mΩ = 800–1,000 A (p8) | — | Nothing useful | Everything |
 | Regen flag (REGEN_N) | 146 A board total (TO SET) | 10 µs RC + 260 ns | Pump-up while rolling downhill; firmware brakes | One wheel regenerating while the other drives (the total masks it) |
@@ -905,7 +905,7 @@ The short-time overload test is 5 × rated power for 5 s (p1).
 - **REGEN_I:** read it as REGEN_I − REF_SENSE (0 A = 0 V; 6.67 mV/A; regen negative).
 - **The two checks above:** the loose-BUS− cross-check (stored idle REF_SENSE or shift per amp, not a fixed threshold) and the dead-rail check.
 - **REGEN_I and REF_SENSE:** read them single-ended, back to back (a fraction of a millisecond apart), subtract, and zero at PWM 0 every time (section "REF_SENSE: what it needs to work").
-- **Draft6: AT_LIMIT_N (pin 22, open-drain, active low):** low while either wheel's driver is chopping at its current limit, and for ~47 ms (≥ ~35 ms worst case, Draft7) after the last chop.
+- **Draft6: AT_LIMIT_N (pin 22, open-drain, active low):** low while either wheel's driver is chopping at its current limit, and for ~47 ms (≥ 30 ms worst case, 47 ms nominal; 2026-12-25, was ≥ ~35 ms in Draft7) after the last chop.
   - While it's low, ISENSE under-reads: the recirculating current bypasses the wheel shunt.
   - It doesn't say which wheel.
   - Needs a pull-up on the main board, like NFAULT_N.
