@@ -1,6 +1,12 @@
-# Cost-down detail: one robot set, 2026-12-23 (revision 3a)
+# Cost-down detail: one robot set, 2026-12-23 (revision 3b)
 
 *ElectricalTeam cost engineer. This is the backing for `2026-12-23-CostDown.md`. Every figure has a source or is marked **EST** (our estimate). All prices are US$ before tax, import duty and coupons. Nothing was quoted or ordered, and no accounts were used.*
+
+**Revision 3b (the Owner's assembly rule, via the lead):**
+- **JLCPCB assembles every SMD part.** In the Owner's words: "anything SMD has to be done there". The Owner hand-solders only big through-hole parts.
+- **The headline is now the lean board with JLCPCB assembling 2: about $682 (EST $573–848).**
+- The hand-build routes are ruled out by the Owner. They stay in the CSV, marked so.
+- The Owner called the numbers "way out of bounds". This report feeds Saturday's deep dive (2026-12-26), where the decision is made.
 
 **Revision 3a (both checks passed revision 3 with fixes; nothing else changed):**
 - The report check ("Cost-down check (rev 3)", `Tools/JlcpcbRules/Review-2026-12-23.md`):
@@ -181,54 +187,26 @@ Running our own power boards later means fitting the gates: 6 SOT-23/VSSOP parts
 - Ignore AT_LIMIT_N (it's TX data), U1602 CH0–CH5, nFAULT and SHORT. They always read OK, and they give no coverage.
 - Rule 17's trip in MDDS30 mode: stop, then drop the heartbeat (K1 and the contactor open, the bus falls), then PERIPH off. PERIPH is never cut while the bus is up (decision 9).
 
-### 2.2 Three ways to build one working main board
+### 2.2 Building it under the Owner's rule: every SMD part at JLCPCB
 
-Each total covers one working main board, all-in, with the extras in 2.3.
+Each total covers one working robot set, all-in, with the extras in 2.3.
 
-| | M3: hand-build 1 (cheapest) | M2: JLCPCB places only fine-pitch | M1: JLCPCB assembles 2; we hand-finish 1 |
-|---|---|---|---|
-| Bare boards ×5 | $45 (EST, no PCBA rails) | in JLCPCB's $55 | in JLCPCB's $55 |
-| JLCPCB assembly | none | 13 types, $206.9 (fees $78.4 + parts $73.5 + PCB $55) | 55 types, $328.0 (fees $146.3, of which loading $84.2; parts $126.7; PCB $55) |
-| Stencil | $10 (EST) | in the fees | in the fees |
-| LCSC kit for 1 board | **$220.0** (603 parts) | $155.2 (556 SMT + 24 through-hole) | $111.2 (82 SMT + 24 through-hole) |
-| LCSC shipping | $20 (EST) | $20 | $20 |
-| **Main board** | **$295.0** | **$382.1** | **$459.2** |
-| JLCPCB shipping | $15 (bare boards, EST) | $25 (EST) | $25 (EST) |
-| Extras (2.3) | $132 | $132 | $132 |
-| **One working set** | **≈ $442 (EST $301–626)** | ≈ $539 ($401–733) | ≈ $616 ($480–808) |
-| Hand work (EST) | Experienced: 2–3 days: 12–18 h of assembly (kitting 3–4, placing 4–8 in batches within the paste's open time, reflow, inspection and rework 2–4), plus 4–10 h of bring-up. First-timer: 3–5 days, and a real chance of a second attempt (another kit, $220) | 10–15 h by iron, plus bring-up | about 5 h, plus bring-up |
-| Tools if not owned | a hot plate clearly larger than the 200 × 160 mm board (or a reflow oven), paste, flux, fine tweezers, magnifier, a fine iron or hot air for rework, a Micro-Fit crimp tool: **$100–250 EST from nothing** (not in the total) | fine iron tip, flux, magnifier, crimp tool | an ordinary iron, crimp tool |
-| Spare boards | 4 bare | 1 assembled (no hand parts) + 3 bare | 1 assembled (no hand parts) + 3 bare |
+| | **MA: JLCPCB assembles 2, every part (headline)** | MB: JLCPCB assembles every SMD part; the Owner fits the through-hole |
+|---|---|---|
+| JLCPCB assembly, 2 boards | $525.5: loading 123 types × $1.53 = $188.2; setup, stencil, fixtures, joints, through-hole, X-ray = $70.3; parts $212.0; bare boards ×5 $55 (EST) | $471.4: the same without the 24 through-hole parts and their manual-joint fees |
+| Through-hole parts from LCSC | none | $49.7 for one board, plus $20 shipping (EST) |
+| JLCPCB shipping (EST) | $25 | $25 |
+| Extras (2.3) | $132 | $132 |
+| **One working set** | **≈ $682 (EST $573–848)** | ≈ $698 ($573–879) |
+| Hand work | none: harness and wiring only | 24 through-hole parts on one board, about 1 h |
+| Spare | **the second board is complete** | the second board lacks its through-hole parts |
 
-**The hard parts in M3,** all on the stencil and hot plate:
+**MB isn't a saving.** Buying the 24 through-hole parts separately (2 Micro-Fit 2×12, 16 small Micro-Fits, the XT60, the relay, two 5 W resistors, the thermal fuse and 4 pin headers) costs more than JLCPCB fitting them, once the LCSC parcel is added. So the headline is MA. The Owner can still fit them if they prefer.
 
-| Kind | Parts |
-|---|---|
-| 0.5 mm-pitch VSSOP-8 | 6: SN74LVC1G123 ×3, SN74AUP1G74 ×2, SN74LVC2G08 |
-| Exposed-pad parts | 7: TPS7A4001 DGN ×4, the LMR36520 HTSOP buck, the HYG025N06 TDSON FET, the ESP32 module's ground pad |
-| LFPAK33 brake FETs | 4 |
-| SOT-583 | 1: TPS2116 |
-| 0.65 mm TSSOP | 4: TCA9535 ×2, TCA9534, ADS7828 |
-| 0402 | 1 |
-
-All of these are hand-solderable with paste and a hot plate. A first-pass defect on a safety board has to be found at bring-up, and the board's own bring-up checklist covers that.
-
-**M2 doesn't pay.** It saves only $77 against M1, but it adds about 470 small parts by iron. M3 does all of them with paste, for $97 less again.
-
-**M1's hand list** (types used once or twice; nothing fine-pitch):
-
-| Package | Parts |
-|---|---|
-| 0603 resistors | 25 |
-| SOT-23-6 | 6 |
-| 0805 capacitors | 6 |
-| SOT-23 | 4 |
-| 0805 resistors | 4 |
-| SOD-123 | 4 |
-| TO-252 | 3 |
-| SOT-23-5 | 3 |
-| 2 each | SMB, SMA, 1812 fuses, LEDs, tactile switches, test pads |
-| Through-hole | The 24 through-hole parts |
+**Ruled out by the Owner** (they put SMD parts on us; kept in the CSV):
+- hand-build 1 from 5 bare boards, a stencil and an LCSC kit, ≈ $442;
+- JLCPCB places only the fine-pitch parts, ≈ $539;
+- JLCPCB places all but 82 SMD parts, ≈ $616.
 
 ### 2.3 The extras in every total (EST)
 
@@ -252,34 +230,23 @@ All of these are hand-solderable with paste and a hot plate. A first-pass defect
   - **BOARD_PRESENT_N stays open.** A cable that grounds it would make the interlock see a power board and hold MDDS_OE_N high. That fails safe, but the robot won't drive.
 - Set the DIP switches to Serial Simplified or Packetized.
 
-### 2.4 The ladder, from the cheapest
+### 2.4 The ladder, every SMD part at JLCPCB
 
 | Step | Adds | Running total (EST) | Notes |
 |---|---|---|---|
-| Hand-build 1 main board; reuse the 2 MDDS30s (M3) | | $442 | 2–3 days if experienced (3–5 for a first-timer), plus tools if not owned |
-| JLCPCB assembles 2 instead (M1) | +$174 | $616 | About 5 h; no hot plate |
-| A usable spare main board | +$111 | $727 | A second hand kit ($111) plus about 5 h. Otherwise the spare is missing its hand-soldered parts |
-| Every main-board block fitted | +$86 | $814 | Pump, tracker, H7 support, OLED/TFT, USB-C, the power-board inputs |
-| Our own 2 power boards | +$459 | $1,272 | $363 PCBA + $85 heatsinks + $10 shipping. Meets A5 and adds the per-wheel cap. The MDDS30s become spares |
+| Lean main board ×2 at JLCPCB; reuse the 2 MDDS30s (MA) | | $682 | One robot set plus a complete spare main board |
+| Every main-board block fitted | +$115 | $798 | Pump, tracker, H7 support, OLED/TFT, USB-C and the power-board inputs: Draft12c's full $648.9 at JLCPCB, less the dongle |
+| Our own 2 power boards | +$459 | $1,256 | $363 PCBA + $85 heatsinks + $10 shipping. Meets A5 and adds the per-wheel cap. The MDDS30s become spares |
 | Optional: a spare MDDS30 | +$79 | | RobotShop US, on backorder on 2026-12-23 |
-
-**The step from M3 to a spare board is different.** In M3, a second hand-built board needs a second full kit ($220) and another 12–18 h of assembly plus bring-up.
 
 ### 2.5 The ranges, and what they leave out
 
-**How the ranges were built:**
-- **M3:** bare PCB $35–60, stencil $7–20, kit ±30 %, LCSC shipping $10–30, JLCPCB shipping $10–30, extras $85–200.
-- **M1 and M2:** JLCPCB total −$15 to +$20, JLCPCB parts ±20 %, kit ±30 %, LCSC shipping $10–30, JLCPCB shipping $20–60, extras $85–200.
+**How the ranges were built:** JLCPCB total −$15 to +$20; JLCPCB parts ±20 %; JLCPCB shipping $20–60; extras $85–200. MB adds the through-hole kit at ±30 % and LCSC shipping at $10–30.
+
+**The low end is every estimate at its cheapest at once.** Plan on the central figure.
 
 **Left out, and said so:**
-- **Pre-order risk.** If a part runs out at JLCPCB on the day, a pre-order costs about $10 or more per line (the checker's ceiling is +$290 on the full board).
-  - M3 has none of it: LCSC sells cut tape.
-  - M1 has 55 JLCPCB lines; M2 has 13.
-  - The known one is LMR36520ADDAR: C1858395 (FADDAR) shows 0 stock, so the BOM needs an in-stock code.
-- **Hand-build tools,** $100–250 from nothing.
-- **Scrap:** a failed first hand-build costs another kit, about $220. The 4 spare bare boards and the stencil cover the rest.
-
-**The $301 low end is every estimate at its cheapest at once.** Plan on about $440.
+- **Pre-order risk.** If a part runs out at JLCPCB on the day, a pre-order costs about $10 or more per line. MA has 123 lines; the checker's ceiling is +$290 on the full board. The known one is LMR36520ADDAR: C1858395 (FADDAR) shows 0 stock, so the BOM needs an in-stock code.
 - **Tax and duty.**
 
 ### 2.6 Economic vs Standard, Basic-only parts, merging part types
@@ -291,8 +258,7 @@ All of these are hand-solderable with paste and a hot plate. A first-pass defect
   - reflow fixed at 255 ± 5 °C.
 - **Main board:** the ESP32-WROOM-32E (C701341) is **"Standard Only"** (`sources/parts/C701341.txt`), which forces Standard.
   - Even with the ESP32 soldered by hand, Economic loses. About 145 of the 160 types are Extended or uncoded: about $445 on Economic, against $295 on Standard (Audit 2026-12-23 §1.2).
-  - In M1, 55 types go to JLCPCB, many with no LCSC code yet.
-  - Economic might come out even there, but only with the ESP32 soldered by hand and the uncoded types checked. **Not worth the risk.**
+  - Soldering the ESP32 by hand is ruled out anyway under the Owner's rule (it's SMD). **Standard.**
 - **Power board:** 2 oz outer copper isn't a standard stackup, and the hybrids sit at the edge of their rating at Economic's 255 °C (Audit V2 §2.4). **Standard.**
 - **Basic-only parts:** these save cents on Standard, where Basic and Extended pay the same loading fee. None of the expensive parts has a Basic equivalent.
 - **Merging part types:**
@@ -358,26 +324,22 @@ No plan below the power-board step builds power boards, so those rows don't appl
 
 | Parcel | EST |
 |---|---|
-| JLCPCB, bare boards only (M3) | $15 ($10–30) |
-| JLCPCB, assembled boards (M1, M2) | $25 ($20–60). JLCPCB's shipping page returned 404 for the costing note |
-| LCSC kit | $20 ($10–30). Forum reports put a small parcel to the US at $8–30 |
+| JLCPCB, assembled boards | $25 ($20–60). JLCPCB's shipping page returned 404 for the costing note |
+| LCSC through-hole parts (MB only) | $20 ($10–30). Forum reports put a small parcel to the US at $8–30 |
 
-## Part 3. Recommendation
+## Part 3. Where this leaves us
 
-**Cheapest real option: M3, about $442 (EST $301–626), if someone will hand-build the board.**
+**The cheapest set with every SMD part assembled at JLCPCB is MA: about $682 (EST $573–848).** The Owner called the numbers "way out of bounds". This report feeds Saturday's deep dive, and the decision is made there.
 
 | Step | Change | Running total |
 |---|---|---|
 | As reported (option B, JLCPCB only) | | $1,113.39 |
 | Bought elsewhere, not in the $1,115 (EST) | +$175.00 | $1,288.39 |
 | Reuse the Owner's 2 MDDS30s: no power boards (−$436.40 PCBA, −$125 power hardware, +$28 MDDS30 fuses and adapters) | −$533.40 | $754.99 |
-| Main board: only what the first robot needs, still at JLCPCB (2 boards) | −$116.51 | $638.48 |
-| Hand-build 1 from 5 bare boards, a stencil and an LCSC kit | −$230.45 | $408.03 |
-| Shipping and harness for one main board (smaller JLCPCB parcel, the main-board harness, a USB dongle) | −$17.00 | $391.03 |
-| Hall wheel sensors and magnets (EST, re-priced) | +$21.00 | $412.03 |
-| E-stop MCU and bumpers (EST placeholder) | +$30.00 | **$442.03** |
-
-**If nobody wants to hand-build a 603-part board, take the runner-up: M1, about $616 ($480–808).** JLCPCB places all the fine-pitch parts and the common types, and we hand-finish one board in about 5 h with an ordinary iron.
+| Main board: only what the first robot needs, still JLCPCB assembling 2 | −$116.51 | $638.48 |
+| Shipping and harness for one robot (JLCPCB parcel $25 instead of $35, the main-board harness, a USB dongle) | −$7.00 | $631.48 |
+| Hall wheel sensors and magnets (EST, re-priced) | +$21.00 | $652.48 |
+| E-stop MCU and bumpers (EST placeholder) | +$30.00 | **$682.48** |
 
 **What would get to $300:** only removing the custom main board.
 - That means an ESP32 dev board, a relay for the contactor and direct e-stop wiring, with the two MDDS30s reused.

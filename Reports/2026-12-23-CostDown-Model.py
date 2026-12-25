@@ -196,7 +196,6 @@ RNG = {'MA': rng_jlc(dict(jlc=ma_jlc, kit=0.0)), 'MB': rng_jlc(dict(jlc=mb_jlc, 
 # ladder, from the cheapest option with every SMD part assembled at JLCPCB
 ladder = [
     ('Lean main board, JLCPCB assembles 2 (every part); reuse the 2 MDDS30s', opt['MA'], RNG['MA']),
-    ('The Owner fits the through-hole parts instead (adds an LCSC parcel)', opt['MB'] - opt['MA'], None),
     ('Every main-board block fitted (pump, tracker, H7, OLED/TFT, USB-C, power-board inputs)',
      full_all['total'] - ma_jlc['total'] - X['dongle'][0], None),
     ('Our own 2 power boards (A5 met, per-wheel current cap); the MDDS30s become spares',
