@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 412" font-family="Helvetica,Arial,sans-serif" font-size="13">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="20" y="26" font-size="17" font-weight="bold" fill="#191919">What one robot's controller set costs, every SMD part assembled at JLCPCB</text>
+<text x="20" y="46" fill="#666666">US$ EST, before tax and duty. Rows marked ● make the lean set (≈ $680 with an $8 USB dongle); all rows make our full design (≈ $1,255).</text>
+<line x1="330" y1="66" x2="330" y2="300" stroke="#e6e6e6"/>
+<text x="330" y="316" text-anchor="middle" fill="#666666" font-size="12">$0</text>
+<line x1="415" y1="66" x2="415" y2="300" stroke="#e6e6e6"/>
+<text x="415" y="316" text-anchor="middle" fill="#666666" font-size="12">$100</text>
+<line x1="501" y1="66" x2="501" y2="300" stroke="#e6e6e6"/>
+<text x="501" y="316" text-anchor="middle" fill="#666666" font-size="12">$200</text>
+<line x1="586" y1="66" x2="586" y2="300" stroke="#e6e6e6"/>
+<text x="586" y="316" text-anchor="middle" fill="#666666" font-size="12">$300</text>
+<line x1="672" y1="66" x2="672" y2="300" stroke="#e6e6e6"/>
+<text x="672" y="316" text-anchor="middle" fill="#666666" font-size="12">$400</text>
+<line x1="757" y1="66" x2="757" y2="300" stroke="#e6e6e6"/>
+<text x="757" y="316" text-anchor="middle" fill="#666666" font-size="12">$500</text>
+<text x="20" y="94" fill="#191919" font-weight="bold">● Main board ×2, lean part</text>
+<rect x="330.0" y="79" width="45.0" height="24" fill="#257de0"/>
+<rect x="377.0" y="79" width="218.9" height="24" fill="#f47230"/>
+<rect x="597.9" y="79" width="77.2" height="24" fill="#00b894"/>
+<rect x="677.1" y="79" width="4.4" height="24" fill="#f2a600"/>
+<rect x="683.5" y="79" width="37.8" height="24" fill="#ee7fac"/>
+<rect x="723.3" y="79" width="55.8" height="24" fill="#008a17"/>
+<text x="785" y="96" fill="#191919" font-weight="bold">$525</text>
+<text x="20" y="140" fill="#191919">Main board ×2, blocks the lean board leaves off</text>
+<rect x="330.0" y="125" width="42.4" height="24" fill="#f47230"/>
+<rect x="374.4" y="125" width="38.4" height="24" fill="#00b894"/>
+<rect x="414.8" y="125" width="2.5" height="24" fill="#ee7fac"/>
+<rect x="419.3" y="125" width="16.1" height="24" fill="#008a17"/>
+<text x="441" y="142" fill="#191919" font-weight="bold">$123</text>
+<text x="20" y="186" fill="#191919">Our power boards ×2</text>
+<rect x="330.0" y="171" width="81.7" height="24" fill="#257de0"/>
+<rect x="413.7" y="171" width="108.9" height="24" fill="#f47230"/>
+<rect x="524.6" y="171" width="99.7" height="24" fill="#00b894"/>
+<rect x="626.3" y="171" width="1.4" height="24" fill="#ee7fac"/>
+<rect x="629.7" y="171" width="10.9" height="24" fill="#008a17"/>
+<text x="647" y="188" fill="#191919" font-weight="bold">$363</text>
+<text x="20" y="232" fill="#191919">Power-board heatsinks, pads, lugs, shipping</text>
+<rect x="330.0" y="217" width="81.2" height="24" fill="#6a4ce2"/>
+<text x="417" y="234" fill="#191919" font-weight="bold">$95</text>
+<text x="20" y="278" fill="#191919" font-weight="bold">● Harness, feeds, sensors, e-stop (EST), shipping</text>
+<rect x="330.0" y="263" width="60.4" height="24" fill="#ee7fac"/>
+<rect x="392.4" y="263" width="64.9" height="24" fill="#6a4ce2"/>
+<text x="463" y="280" fill="#191919" font-weight="bold">$149</text>
+<rect x="20" y="329" width="12" height="12" rx="2" fill="#257de0"/><text x="37" y="340" font-size="12" fill="#191919">Bare PCB</text>
+<rect x="235" y="329" width="12" height="12" rx="2" fill="#f47230"/><text x="252" y="340" font-size="12" fill="#191919">Assembly and setup fees</text>
+<rect x="450" y="329" width="12" height="12" rx="2" fill="#00b894"/><text x="467" y="340" font-size="12" fill="#191919">Costly parts (≥ $0.50 each)</text>
+<rect x="665" y="329" width="12" height="12" rx="2" fill="#f2a600"/><text x="682" y="340" font-size="12" fill="#191919">Modules (ESP32)</text>
+<rect x="20" y="351" width="12" height="12" rx="2" fill="#ee7fac"/><text x="37" y="362" font-size="12" fill="#191919">Connectors and harness</text>
+<rect x="235" y="351" width="12" height="12" rx="2" fill="#008a17"/><text x="252" y="362" font-size="12" fill="#191919">Small parts</text>
+<rect x="450" y="351" width="12" height="12" rx="2" fill="#6a4ce2"/><text x="467" y="362" font-size="12" fill="#191919">Off-board hardware, sensors, shipping</text>
+</svg>
