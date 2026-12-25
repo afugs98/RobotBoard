@@ -781,6 +781,18 @@ def draft11():
     print("  high at U504: 3.3 x 100k / (10k + 10k + 100k) = %.2f V (VIH 0.7 x 3.6 = %.2f V)" % (3.3 * 100 / 120, 0.7 * 3.6))
     print("  RC 10k x 1 nF = 10 us vs the >= 30 ms stretched flag; buffer-vs-open-drain fight current 3.6 V / 330R = "
           "%.1f mA" % (3.6 / 330 * 1e3))
+    # 2026-12-25: the stretch itself, on the power board: U205 SN74LVC1G123, tw = K x R212 x C212 (power board
+    # design.py). K 1.0-1.1 at 3.3 V (TI SCES586E p7; specified only at 10k / 0.1 uF, EST for 100k / 470 nF).
+    # R212 100k 1 %. C212 470 nF 25 V X7R 0603 (CL10B474KA8NNNC): -10 % tolerance, -10 % DC bias at <= 3.3 V (EST),
+    # X7R temperature: -8 % typical at 85 C (the power board checker's S5 figure) or -15 % (the X7R class limit),
+    # aging -5 % (EST). All documents state the class-limit figure, >= 30 ms.
+    tw_nom = 100e3 * 470e-9
+    tw_typ_drift = 1.0 * 100e3 * 0.99 * 470e-9 * 0.90 * 0.90 * 0.92
+    tw_min = 1.0 * 100e3 * 0.99 * 470e-9 * 0.90 * 0.90 * 0.85 * 0.95
+    tw_max = 1.1 * 100e3 * 1.01 * 470e-9 * 1.10
+    print("  stretch tw = K x 100k x 470 nF: nominal %.0f ms; %.1f ms with typical X7R drift; %.1f ms at the X7R "
+          "class limit with aging -> state >= 30 ms; max ~%.0f ms. Poll U504 every <= 20 ms (rule 14)"
+          % (tw_nom * 1e3, tw_typ_drift * 1e3, tw_min * 1e3, tw_max * 1e3))
 
 
 if __name__ == "__main__":

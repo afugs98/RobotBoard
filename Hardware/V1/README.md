@@ -972,7 +972,7 @@ The spec row is now **"22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only
 - **Read path, each port:** 10k pull-up to 3V3_PERIPH (R_PF_ATL_PU / R_PR_ATL_PU), then 10k series and 1 nF to PF_ATL / PR_ATL. A 100k pull-down there (R514, R515) holds a defined low with PERIPH off.
   - **Inputs:** U504 **P06 (front) and P07 (rear)**, never 0x48. Also U_MODBUF4, which drives J1501 pins 34/35 through 330R for mode B.
   - **Back-feed:** the same rules as the other port pins: one pull-up, to 3V3_PERIPH only, and no pull-up on the MDDS buffer side.
-- **Level and timing:** high at U504 = 3.3 × 100k / 120k = 2.75 V, against VIH 0.7 × 3.6 = 2.52 V. The RC is 10 µs, against a flag stretched to ≥ 30 ms (`design_calcs.py`, `draft11()`).
+- **Level and timing:** high at U504 = 3.3 × 100k / 120k = 2.75 V, against VIH 0.7 × 3.6 = 2.52 V. The RC is 10 µs, against a flag stretched to ≥ 30 ms worst case, 47 ms nominal (the power board's U205 with R212 100k 1 % and C212 470 nF X7R; `design_calcs.py`, `draft11()`). All documents state ≥ 30 ms; see rule 14.
 - **MDDS_TX can't fight a power board.** The buffers' OE_N is pulled up to 3V3_MOTOR, so they are off at power-up. It is pulled low only by two FETs in series:
   - Q_MDDS_OE1, gate MDDS_EN = U1709 (74LVC1G11): jumper in MDDS30 AND ONB_N AND front board absent (PF_BOARD_PRESENT_N high);
   - Q_MDDS_OE2, gate PR_BOARD_PRESENT_N: rear board absent.
@@ -1000,7 +1000,7 @@ The spec row is now **"22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only
 - **Moved to U504 (TCA9535PWR, 0x22; A0 = GND, A1 = 3V3, A2 = GND; INT not used):**
   - P10 TRK_PWR_EN (out; R408 4.7k pull-down holds the tracker off at reset);
   - P11 MODEM_PWRKEY (out; R407 10k);
-  - P12 CHARGER_PRESENT (in).
+  - P12 CHARGER_PRESENT (in). **HIGH = charger plugged in.** The charger ties XLR pin 3 to pack negative, which pulls CHG_INH_N to ~0.44 V; U801 (74LVC1G14, inverting) then drives CHARGER_PRESENT high through R803. With no charger, R802 holds CHG_INH_N high and P12 reads LOW (so does a broken inhibit wire). This replaces the 2026-12-22 pin plan's "low = plugged in" (`Research/PinPlanFromFirmware.md`, GPIO34 row).
   - P00–P07 keep their Draft10 jobs, except P06/P07, which are now AT_LIMIT_N; P13–P17 are spare, with 100k pull-downs.
   - **Address:** 0x22, so nothing at 0x48. The bus now holds 0x20, 0x21, 0x22, 0x3C, 0x4A, 0x4B, 0x4C.
 - **CHARGER_PRESENT wake: Firmware to decide.** It no longer wakes the ESP32 from deep sleep (the spec had ext1 "any high" on GPIO34 + GPIO39).
@@ -1212,7 +1212,7 @@ From the checker's "Re-check (Draft9)" (pass after fixes, no hardware blockers) 
 11. **BUS_GOOD_FAST** is TCA9535 P11. The brakes use their own ~30 ms copy, so **command no torque until about 50 ms after BUS_GOOD_FAST returns, and for 50 ms after every arm** (agreed with Firmware; the brakes may release up to 30 ms after the drivers re-enable).
 12. **Weld detection (GPIO35):** allow ~4.4 s after a trip. In mode B, the module must be powered.
 13. **U504 at boot (Draft12, checker S5 (a), word for word):** At boot, read U504's configuration register. If every pin is an input (a power-on reset), write the output registers (all off) and then the configuration. If the pins are already outputs (a warm reset), keep TRK_PWR_EN as it is and release MODEM_PWRKEY first thing. (For U504 this replaces rule 3; rule 3 stays for U1601.)
-14. **(S5 (b))** Poll U504 at least every 25 ms, for AT_LIMIT_N's ≥ 35 ms flag.
+14. **(S5 (b))** Poll U504 at least every 20 ms, for AT_LIMIT_N's ≥ 30 ms flag (47 ms nominal). A U504 reading older than 30 ms counts as AT_LIMIT_N low. (2026-12-25: was "every 25 ms" for "≥ 35 ms". 35 ms used X7R's typical drift at 85 °C; 30 ms holds at its ±15 % class limit and with ~5 % aging, EST: `design_calcs.py`, `draft11()`. The 10 ms margin is kept.)
 15. **(S5 (c))** Gate AT_LIMIT_N (and CHARGER_PRESENT's meaning) on PERIPH_OK.
 16. **(S5 (d))** Charger wake by timer (Option 1).
 17. **Wheel channels (Draft12, the S2 backstop; Draft12b, as Firmware will build it):**
@@ -1857,7 +1857,7 @@ Each one is printed on the sheet it affects as "ASSUMED A<n>: …".
 - **VREF:** write 0 whenever the bus is down; the clamps also force it. The DAC resets to zero at power-up; read back after writing.
 - **GPIO25/33:** low or hi-Z in deep sleep. R1804/R1805 are 4.7k pull-downs, so each pin draws 0.7 mA if driven high.
 - **GPIO13:** reads low in mode A (R409) and high in mode B (R419, DNP). Check this fits its board-ID / RMT-invert use.
-- **GPIO14 is shared:** ONB_N sense (47k + 1 nF) in mode A; SPI CS in mode B, when the M4 reads the jumper through R1550.
+- **GPIO14 is shared:** wheel sensor 4 (WS4, through R1547 and 1k, with a 100k pull-down) in mode A since Draft11; SPI CS in mode B. The ONB_N sense it had in Draft7 is gone: U1601 P04/P05 read the jumper.
 - **GPIO2/15/5:** see item 14. Keep the TFT's SCK free of pull-ups.
 - **ADS7828:**
   - PD1 = 1 (reference on) in every command while awake; PD1-0 = 00 only before deep sleep (Draft9, as firmware rule 4);
@@ -2244,7 +2244,7 @@ All designators below are Draft2's.
 13. LED resistors R732 and R733 are 15 k 0805, about 50 mW at 29.4 V.
 14. F102 is noted as not field-replaceable, with a PTC suggested.
 15. Bus-fall time reads "about 3 s (depends on the drivers' capacitance; measure)" everywhere.
-16. R408 (TRK_EN pull-down) is now 4.7 k, so TRK_EN idles at ~0.3 V. Firmware should disable GPIO27's internal pull-up.
+16. R408 (TRK_EN pull-down) is now 4.7 k, so TRK_EN idles at ~0.3 V. ~~Firmware should disable GPIO27's internal pull-up.~~ **Draft11:** TRK_PWR_EN is on U504 P10 (no internal pull-ups) and GPIO27 is wheel sensor 1 (WS1). Keep GPIO27's internal pull-up off for that reason: with PERIPH off, WS1's 100k pull-down (R2011) must hold the pin low.
 17. Readable safety chain:
     - the SVG above;
     - sheet 7's notes now state the sequence;
@@ -2451,7 +2451,7 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 | 42 | **DAC7574 cost** ($10.07): DAC5574/DAC6574 are pin-compatible; check their stock. | Sourcing |
 | 43 | ~~Trip latch U1718 at power-up~~ **Closed in Draft8 (S1):** it powers up tripped (U1719/U1720 power-on window, ~4–10 ms); a normal power-up then clears it. Draft9: U1719 is a TPS3808G30 supervisor (12–28 ms, re-trips on any dip below ~2.75 V). | Closed |
 | 44 | **ESP-Prog pinout** (J1902) against Espressif's ESP-Prog guide. | Unverified pinout |
-| 45 | **GPIO13 mode strap** (R409/R419) vs Firmware's board-ID / RMT-invert use; **GPIO14 shared** (ONB_N sense / SPI CS). | Firmware |
+| 45 | **GPIO13 mode strap** (R409/R419) vs Firmware's board-ID / RMT-invert use; **GPIO14 shared** (WS4 in mode A since Draft11 / SPI CS in mode B). | Firmware |
 | 46 | **'123 K for U602** (2.2 µF X7R, Draft8 R610 180k: 0.29–0.50 s): measure the stretch on the first board, as item 26. | Measure |
 | 47 | **Bench: K1 holds at the lowest pack voltage** (16 V, coil hot, through R770: 12.2–12.5 V, 9.6 mA = 46 % of rated). Omron gives no must-hold figure. | Measure |
 | 48 | **TO VERIFY: the LEV100 coil's maximum against 29.4 V.** The contactor coil sees the full pack; the LEV100 datasheet hasn't been read (SRC snippets only). | Values to verify |
