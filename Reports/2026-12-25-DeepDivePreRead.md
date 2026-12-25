@@ -6,6 +6,8 @@
 - **the cheapest robot set is about $680 (EST $575–850):** the lean main board, with your two MDDS30s reused;
 - **our full design is about $1,255:** every main-board block, plus our own two power boards.
 
+**The $300 target: no version of this design gets there.** The floor is a bare-minimum main board (not designed; EST from the model) at about $625, or $525 at the low end with every estimate at its cheapest at once. About $160 of any set is fixed: harness, sensors, e-stop items, shipping. Getting close would take a new, much smaller 2-layer safety board (watchdog, K1, trip latch, contactor drive, e-stop loop) carrying an off-the-shelf ESP32 dev board, with the MDDS30s reused: rough EST $300–350, not designed. It keeps the hardware chain but drops most monitoring.
+
 **What drives the cost:**
 - **JLCPCB's assembly fees.** The biggest piece is the $1.53 charged for each part type. The lean main board has 123 part types, which comes to $188 before a single part is bought.
 - **The power boards' copper, filled vias and power parts.**
@@ -42,14 +44,13 @@ The modules are a small line: the two ESP32s cost $7.
 | Option | Price (EST) | What it keeps | What it drops |
 |---|---|---|---|
 | **1. Lean main board ×2, your two MDDS30s reused** | **$682 ($573–848)** | The whole safety chain, the wheel inputs, the brake provisions, a complete spare main board | A5's 60 A for 2 s; per-wheel current limits; current and temperature readings; driver-fault and short-trip coverage; pump, tracker, H7, OLED/TFT, USB-C. The board is MDDS30-only |
+| 0. Bare-minimum main board ×2, MDDS30s reused. **Not designed; EST from the model** | $624 ($523–782) | Power input, the hardware chain (K1, e-stop loop, watchdog, trip latch, contactor drive, BUS_GOOD, SHORT_OK), the ESP32, the MDDS30 link, 4 wheel inputs. 111 types, loading $170 | Beyond lean: brake provisions (−$37), charge-inhibit interlock (−$5; a safety function outside the chain list), ADC U1602 (−$13), U504 (−$3). 2-layer and smaller looks realistic (EST −$40, ≈ $585), as a new layout |
 | 2. Every main-board block ×2, MDDS30s reused | $798 | All of option 1, plus the pump, tracker, H7 support, OLED/TFT, USB-C and the power-board inputs (ready for power boards later) | The same driver limits as option 1 |
 | 3. Lean main board, two new MDDS60s | $1,052 | Option 1, plus A5's current (60 A continuous, 100 A for 1 s) | The readings and fault coverage, as in option 1. **TO VERIFY:** that the MDDS60 takes the same serial commands |
 | 4. Main board ready for power boards (no pump, tracker, TFT, H7, OLED, USB-C), with our 2 power boards | $1,185 | A5, the per-wheel current cap, current and temperature readings, driver-fault and short-trip coverage | The pump, tracker, H7 and displays |
 | 5. Our full design: every block, plus our 2 power boards | $1,256 | Everything | Nothing |
 
-Options 2–5 carry about −15 % / +25 %, built the same way as option 1. Every option includes the harness, the Hall wheel sensors and magnets ($21) and a $30 EST placeholder for the new e-stop MCU and bumpers. None includes pre-order risk (about $10 for each JLCPCB part type that runs out) or tax and duty.
-
-<div style="page-break-before: always"></div>
+Options 2–5 carry about −15 % / +25 %, built the same way as option 1. Every option includes the harness, the Hall wheel sensors and magnets ($21) and a $30 EST placeholder for the new e-stop MCU and bumpers. The builder's e-stop and bumper study (DRAFT, unchecked) puts the on-board parts at about $1.50–3 (EST); the rest of the $30 covers the button, bumpers and wiring. None includes pre-order risk (about $10 for each JLCPCB part type that runs out) or tax and duty.
 
 ## What could be cut or simplified
 
@@ -63,6 +64,7 @@ Options 2–5 carry about −15 % / +25 %, built the same way as option 1. Every
 | **Leave non-V1 blocks off the main board** (pump, tracker, TFT, H7, OLED, USB-C, power-board inputs) | **−$115** | Checked twice by our checker. The board becomes MDDS30-only, and refitting later means hand-soldering. Chain intact |
 | Power board without filled via-in-pad | −$45 of the $98 PCB | **No.** The 143.6 °C worst-case peak (6.4 K under target) was modeled with the 456 filled vias. A 6-layer stack, where filled vias are free, might save $0–40, but 2 oz copper on 6 layers is UNVERIFIED |
 | Power board at 1 oz outer copper | −$35 | **No, at A5.** The 70 A bus necks and the FET heat path are sized for 2 oz. Only with a lower A5 |
+| Bare-minimum board instead of the lean board (not designed; EST) | −$58 | Drops the brake provisions, the charge-inhibit interlock, ADC U1602 and U504. The hardware chain, the ESP32, the MDDS30 link and the four wheel inputs stay. A new design, still about twice $300 |
 | Merge main-board part types (42 resistor and 16 capacitor values; 24 are used once) | −$15–30 | Each type merged saves $1.53. No function lost if the values tolerate it. The 0.1 % safety-threshold resistors stay |
 | Main board, 4 layers to 2 | −$15–25 | Weeks of re-layout for 782 parts, and the ground plane goes, which costs noise margin on the safety comparators and timers. Not recommended |
 | One shared 5 V regulator for the 4 wheel ports (not four TPS7A4001s) | −$19 | A short on one port's supply could drop all four. The per-port PTCs limit it. Chain intact |
@@ -71,11 +73,10 @@ Options 2–5 carry about −15 % / +25 %, built the same way as option 1. Every
 | Fewer 4.7 µF 100 V ceramics on the power boards (19 per board) | −$5–10 | Less ripple margin on the bus; needs the builder's check |
 | Smaller main board | −$1–5 | It would fail the courtyard-fill limit; needs a re-plan |
 | Cheaper ESP32 module (a C3 class) | −$3–4 | A firmware port and a pin re-map. Not worth it |
-| H7 module | $0 | No plan buys it. Its support parts are already off the lean board |
 | Power board, 4 layers to 2 | **Likely impossible** | In1 is the GND plane and In2 the VBUS plane. The bus necks need In2 plus the bottom copper to carry 70 A, and the FET heat path runs through the planes and filled vias. The board would have to be redesigned and re-modeled, and the 2 oz copper and filled vias would still be paid for |
 | Merge the two power boards into one | +$100–150 (costs more) | JLCPCB assembles at least 2, so one 4-channel board means paying for a spare double board. The motor wiring also runs front to rear |
 | Merge main and power onto one PCB | More, not less | The 2 oz copper and filled vias would cover the whole 200 × 160 mm board. One assembly setup ($50) is saved, but the bare PCB grows far more |
-| X-ray on the power boards ($23 for 2) | $0 | It follows the leadless FET, SON and QFN packages; it can't be skipped |
+| H7 module; X-ray on the power boards ($23) | $0 | No plan buys the H7, and its support parts are off the lean board. X-ray follows the leadless packages |
 
 *Sources: JLCPCB's PCBA price page (updated Oct 22, 2026); the checked first-build costing (2026-12-23-FirstBuildCost-Data.csv); the CostDown model on Draft12c; the power board README (Routing1 paused: cost notes, BOM, the checker's thermal runs); the Cytron MDDS30 manual Rev 1.11 (saved); RobotShop US (MDDS30 $79, MDDS60 $180). PCB, shipping, heatsink and e-stop placeholder figures are EST.*
 

@@ -133,7 +133,7 @@ if MAKE_PDF:
     body = body.replace('src="2026-12-25-DeepDivePreRead-Chart.svg"',
                         'src="file://' + os.path.join(HERE, '2026-12-25-DeepDivePreRead-Chart.svg') + '"')
     css = ("@page{size:Letter;margin:0.5in 0.6in}body{font-family:Helvetica,Arial,sans-serif;font-size:10pt;line-height:1.3;"
-           "color:#191919}h1{font-size:16pt;margin:0 0 4px}h2{font-size:12.5pt;margin:10px 0 4px}img{width:100%;display:block;"
+           "color:#191919}h1{font-size:16pt;margin:0 0 4px}h2{font-size:12.5pt;margin:10px 0 4px;break-after:avoid}img{width:100%;display:block;"
            "margin:4px auto}table{border-collapse:collapse;width:100%;font-size:8.4pt;margin:4px 0}th,td{border:1px solid #ccc;"
            "padding:2px 4px;text-align:left;vertical-align:top}th{background:#f2f2f2}p{margin:5px 0}ul,ol{margin:3px 0 5px;"
            "padding-left:20px}li{margin:1px 0}li p{margin:0}em{color:#555}")
