@@ -4,9 +4,14 @@
 
 **Decisions for you on Saturday** (our recommendation in bold; nothing is ordered until you choose):
 
-1. **Which board for V1.** Either the lean main board, designed and checked, at about $680 for the set; or a new, much smaller safety-only board carrying an off-the-shelf ESP32 board, at a rough $300–350 EST, not yet designed. **Recommend: let us design the small board far enough to firm its price, keeping the lean board ready as the fallback.** It would keep the hardware safety chain, and we would design it to keep the charger lock-out and the four wheel inputs too. It drops most monitoring. It needs a new design and check cycle before it can be ordered. 
+1. **Which board for V1.** Three choices, all estimates (EST) for one robot set:
+    - **the lean main board,** designed and checked: about $680;
+    - **a new small safety-only board** carrying an off-the-shelf ESP32 board, reusing today's checked safety circuits plus the charger lock-out and the four wheel inputs: about $530, not yet designed;
+    - **the same small board with simplified safety circuits** (about 30–40 part types instead of 94): a $300–350 target, not an estimate. It would mean redesigning the chain itself.
 
-    *Basis (EST):* with about $160 of any set fixed, $300–350 needs the board pair near $140–190 (about $50 setup, 30–40 part types ≈ $55 loading, ≈ $40 of parts, a small 2-layer PCB ≈ $15, two ESP32 dev boards ≈ $12). **That's a target, not yet an estimate:** today's chain circuits carried over (86 types) make a set of about $475, or about $530 with the charger lock-out and the four wheel inputs (94 types). $300–350 needs those circuits simplified to about 30–40 types.
+    **Recommend: let us design the small board from today's circuits, and look in the same pass for simplifications that keep everything the chain catches. Keep the lean board ready as the fallback.** Either small board needs a new design and check cycle before it can be ordered, and it drops most monitoring.
+
+    *Basis (EST):* about $160 of any set is fixed. So $300–350 needs the board pair near $140–190: about $50 setup, ≈ $55 loading for 30–40 part types, ≈ $40 of parts, a small 2-layer PCB ≈ $15, and two ESP32 dev boards ≈ $12. Today's circuits carried over are 86–94 part types.
 2. **Drive V1 with your two MDDS30s.** Their 80 A peak may last only 1 s (you asked for 60 A for 2 s), and the board can't see motor current, temperature or driver faults. **Recommend: yes for V1, and park our own power boards until the robot shows it needs them.** Their routing is paused part-way: 243 of 257 connections, with rule errors still to fix, so they're not ready to order anyway. That saves about $460 a set.
 3. **Build in the e-stop and bumper design** from the builder's study, which is a draft and not yet checked. It's about $30 in all (EST): the button, bumpers, wiring and about $1.50–3 of board parts. It also brings the remote re-arm. **Recommend: yes**, on whichever board you pick.
 
