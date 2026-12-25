@@ -4,10 +4,10 @@
 
 **Decisions for you on Saturday** (our recommendation in bold; nothing is ordered until you choose):
 
-1. **Which board for V1.** Either the lean main board, designed and checked, at about $680 for the set; or a new, much smaller safety-only board carrying an off-the-shelf ESP32 board, at a rough $300–350 EST, not yet designed. **Recommend: let us design the small board far enough to firm its price, keeping the lean board ready as the fallback.** The small board keeps the hardware safety chain and the charger lock-out ($5), and drops most monitoring.
-2. **Drive V1 with your two MDDS30s.** Their 80 A peak may last only 1 s (you asked for 60 A for 2 s), and the board can't see motor current, temperature or driver faults. **Recommend: yes for V1, and park our own power boards (95 % routed) until the robot shows it needs them.** That saves about $460 a set.
-3. **Build in the e-stop and bumper design** from the study: about $1.50–3 on the board, plus about $30 for the button, bumpers and wiring (EST). **Recommend: yes**, on whichever board you pick.
-4. **The slow-speed wheel check (rule 17).** With the MDDS30s the board can't see current. So at slow speed the check either stops the robot needlessly now and then, latched until re-arm, or is switched off below a speed. **Recommend: accept the occasional needless stop on V1, since re-arm is remote; with our power boards later, judge only above a duty threshold.**
+1. **Which board for V1.** Either the lean main board, designed and checked, at about $680 for the set; or a new, much smaller safety-only board carrying an off-the-shelf ESP32 board, at a rough $300–350 EST, not yet designed. **Recommend: let us design the small board far enough to firm its price, keeping the lean board ready as the fallback.** It would keep the hardware safety chain, and we would design it to keep the charger lock-out and the four wheel inputs too. It drops most monitoring. It needs a new design and check cycle before it can be ordered. <!-- BASIS -->
+2. **Drive V1 with your two MDDS30s.** Their 80 A peak may last only 1 s (you asked for 60 A for 2 s), and the board can't see motor current, temperature or driver faults. **Recommend: yes for V1, and park our own power boards until the robot shows it needs them.** Their routing is paused part-way: 243 of 257 connections, with rule errors still to fix, so they're not ready to order anyway. That saves about $460 a set.
+3. **Build in the e-stop and bumper design** from the builder's study, which is a draft and not yet checked. It's about $30 in all (EST): the button, bumpers, wiring and about $1.50–3 of board parts. It also brings the remote re-arm. **Recommend: yes**, on whichever board you pick.
+4. **The slow-speed wheel check (rule 17).** With the MDDS30s the board can't see current. So at slow speed the check either stops the robot needlessly now and then, latched until re-arm, or is switched off below a speed. **Recommend: accept the occasional needless stop on V1; with our power boards later, judge only above a duty threshold.** Until the remote re-arm from item 3 is built, each needless stop waits for someone to press Start at the robot.
 
 **With every SMD part assembled at JLCPCB:**
 - **the cheapest robot set is about $680 (EST $575–850):** the lean main board, with your two MDDS30s reused;
@@ -85,7 +85,7 @@ Options 2–5 carry about −15 % / +25 %, built the same way as option 1. Every
 
 ## Open questions
 
-**Firmware's eight questions, answered and checked** (settled between our two teams; nothing for you to decide except item 4 above):
+**Firmware's eight questions, answered** (our checker's review is in progress) (settled between our two teams; nothing for you to decide except item 4 above):
 - the charger signal reads high when plugged in;
 - reading the current-limit flags every 20 ms is enough, because the flag holds at least 30 ms;
 - a wheel stopped between magnets doesn't trip the stop rule;
