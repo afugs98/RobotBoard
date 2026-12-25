@@ -1,6 +1,13 @@
 # Controller cost: pre-read for the deep dive (2026-12-26)
 
-*ElectricalTeam, cost sections. Every price is from JLCPCB's and distributors' public pages (via the checked first-build costing), or marked EST. Nothing has been quoted or ordered. The backing is in 2026-12-23-CostDown-Detail.md and -Data.csv.*
+*ElectricalTeam, for the controller-board deep dive, Saturday 2026-12-26, 1–5 pm Mountain. Every price is from JLCPCB's and distributors' public pages (via the checked first-build costing), or marked EST. Nothing has been quoted or ordered. The backing is in 2026-12-23-CostDown-Detail.md and -Data.csv.*
+
+**Decisions for you on Saturday** (our recommendation in bold; nothing is ordered until you choose):
+
+1. **Which board for V1.** Either the lean main board, designed and checked, at about $680 for the set; or a new, much smaller safety-only board carrying an off-the-shelf ESP32 board, at a rough $300–350 EST, not yet designed. **Recommend: let us design the small board far enough to firm its price, keeping the lean board ready as the fallback.** The small board keeps the hardware safety chain and the charger lock-out ($5), and drops most monitoring.
+2. **Drive V1 with your two MDDS30s.** Their 80 A peak may last only 1 s (you asked for 60 A for 2 s), and the board can't see motor current, temperature or driver faults. **Recommend: yes for V1, and park our own power boards (95 % routed) until the robot shows it needs them.** That saves about $460 a set.
+3. **Build in the e-stop and bumper design** from the study: about $1.50–3 on the board, plus about $30 for the button, bumpers and wiring (EST). **Recommend: yes**, on whichever board you pick.
+4. **The slow-speed wheel check (rule 17).** With the MDDS30s the board can't see current. So at slow speed the check either stops the robot needlessly now and then, latched until re-arm, or is switched off below a speed. **Recommend: accept the occasional needless stop on V1, since re-arm is remote; with our power boards later, judge only above a duty threshold.**
 
 **With every SMD part assembled at JLCPCB:**
 - **the cheapest robot set is about $680 (EST $575–850):** the lean main board, with your two MDDS30s reused;
@@ -14,10 +21,6 @@
 - **The harness and off-board items.**
 
 The modules are a small line: the two ESP32s cost $7.
-
-## Decisions for the Owner
-
-<!-- DECISIONS -->
 
 ![What one robot's controller set costs](2026-12-25-DeepDivePreRead-Chart.svg)
 
@@ -82,4 +85,23 @@ Options 2–5 carry about −15 % / +25 %, built the same way as option 1. Every
 
 ## Open questions
 
-<!-- OPEN -->
+**Firmware's eight questions, answered and checked** (settled between our two teams; nothing for you to decide except item 4 above):
+- the charger signal reads high when plugged in;
+- reading the current-limit flags every 20 ms is enough, because the flag holds at least 30 ms;
+- a wheel stopped between magnets doesn't trip the stop rule;
+- bench logs at 50 a second are enough;
+- if the safety relay opens, Firmware waits 20 ms before blaming a low battery;
+- the driver chip wakes in about 1 ms; the 10 ms allowance stays.
+
+**Still open, and not yours to decide yet:**
+- **Neither board is ready to order.** Both routings are paused for this review.
+- **Bare-board prices need a real JLCPCB quote.** That's your account.
+- **Not yet confirmed:**
+  - whether an MDDS60 takes the same commands;
+  - the MDDS30's current-limit value, which isn't published;
+  - whether JLCPCB can preprogram the e-stop chip;
+  - the contactor's drop-out time;
+  - an in-stock code for one regulator (LMR36520).
+- **Bench measurements needed:** motor resistance and torque per amp. They set the slow-speed threshold in item 4 and the current calibration.
+- **For V1.5's brake test only:** a pin mismatch on BRAKE_RELEASE (P03 vs GPIO23).
+
