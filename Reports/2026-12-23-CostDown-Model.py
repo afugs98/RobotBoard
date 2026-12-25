@@ -216,6 +216,37 @@ steps = [
 REC = sum(s[2] for s in steps)
 assert abs(REC - opt['MA']) < 0.01, (REC, opt['MA'])
 
+# ------------------------------------------------------------------ deep-dive pre-read scenarios (2026-12-25), all assembled
+# Option 0: bare-minimum main board (NOT DESIGNED; EST). From the lean list, also leave off these blocks:
+BARE_BLOCKS = {
+    'brakes (sheets 9, 10)': lambda p: p['sheet'] in ('p9', 'p10'),
+    'charge-inhibit interlock (sheet 8)': lambda p: p['sheet'] == 'p8',
+    'ADC U1602 + its caps, CHG3 divider and bottom legs': lambda p: p['ref'] in {
+        'U1602', 'C1602', 'C1603', 'C1616', 'R1626', 'R1627', 'R1607', 'R1609', 'R1611', 'R1613', 'R1615', 'R1617'},
+    'expander U504 + C504': lambda p: p['ref'] in {'U504', 'C504'},
+}
+bare_parts = [p for p in min_parts if not any(f(p) for f in BARE_BLOCKS.values())]
+bare_jlc = jlc_main(bare_parts)
+BARE_CUT = {k: (ma_jlc['total'] - jlc_main([p for p in min_parts if not f(p)])['total'],
+                ma_jlc['lines'] - jlc_main([p for p in min_parts if not f(p)])['lines'],
+                sum(1 for p in min_parts if f(p))) for k, f in BARE_BLOCKS.items()}
+opt['O0'] = bare_jlc['total'] + JLC_SHIP + XTRA
+RNG['O0'] = rng_jlc(dict(jlc=bare_jlc, kit=0.0))
+opt['O3'] = opt['MA'] + 2 * MDDS60 + 10.0                       # lean board + 2 MDDS60s + RobotShop shipping (EST)
+pb_ready = jlc_main(without(P, [c for c in MIN if c not in ('pbonly', 'portgates', 'buslow')]))
+opt['O4'] = pb_ready['total'] + JLC_SHIP + XTRA + PWR2 + ELSE_PWR2 + 10.0
+# The small safety-only board, carried over from today's circuits (NOT DESIGNED; EST): power input (p1), watchdog (p6),
+# K1/contactor/start/precharge/bleed (p7), MDDS30 link (p12), driver enable/trip latch/BUS_GOOD/interlock (p17) and
+# the drive-port connectors (p18), on a small 2-layer PCB (EST $15 for 5), with an ESP32 dev board plugged on.
+DEVBOARD = 6.0                                                   # EST per ESP32 dev board
+FIXED_NO_DONGLE = XTRA - X['dongle'][0] + JLC_SHIP               # harness, feeds, adapters, Hall, e-stop, shipping
+SMALL_CORE = ['p1', 'p6', 'p7', 'p12', 'p17', 'p18']
+small_core = jlc_main([p for p in min_parts if p['sheet'] in SMALL_CORE], pcb=15.0)
+small_full = jlc_main([p for p in min_parts if p['sheet'] in SMALL_CORE + ['p8', 'p20']], pcb=15.0)
+opt['S0'] = small_core['total'] + 2 * DEVBOARD + FIXED_NO_DONGLE
+opt['S1'] = small_full['total'] + 2 * DEVBOARD + FIXED_NO_DONGLE
+SMALL_TARGET = (140.0, 190.0)    # board pair needed for a $300-350 set: ~$50 setup, 30-40 types, ~$40 parts, 2L PCB, dev boards
+
 if __name__ == '__main__':
     print(f"B {B:.2f}; Draft12c main all at JLCPCB {base['total']:.1f} ({base['lines']} types)")
     for k in CUTS:
@@ -230,6 +261,9 @@ if __name__ == '__main__':
               f" + 20 = {mp['total']:.1f}; hand {mp['hand_smt']} SMT + {mp['hand_tht']} THT")
     print(f"  M3 main: PCB {PCB_BARE} + stencil {STENCIL} + kit {KIT_FULL:.1f} + LCSC ship {LCSC_SHIP} = {M3_MAIN:.1f}")
     print(f"  extras {XTRA} ({XLO}-{XHI}); full-feature all at JLCPCB {full_all['total']:.1f}; MB: JLC {mb_jlc['total']:.1f} + THT kit {THT_KIT:.1f}")
+    print(f"O0 {opt['O0']:.2f} {RNG['O0']} types {bare_jlc['lines']} loading {bare_jlc['loading']:.2f}; cuts {BARE_CUT}")
+    print(f"O3 {opt['O3']:.2f}; O4 {opt['O4']:.2f}; S0 {opt['S0']:.2f} (pair {small_core['total']:.2f}, {small_core['lines']} types); "
+          f"S1 {opt['S1']:.2f} (pair {small_full['total']:.2f}, {small_full['lines']} types); fixed {FIXED_NO_DONGLE}")
     for k in ('MA', 'MB', 'M1', 'M2', 'M3'):
         print(f"OPTION {k}: {opt[k]:.1f} ({RNG[k][0]:.0f}-{RNG[k][1]:.0f})")
     run = 0
@@ -269,6 +303,19 @@ if __name__ == '__main__':
         w.writerow(['tools', 'hand-build tools if not owned (ruled-out options only)', '', TOOLS[0], TOOLS[1], 'hot plate larger than the board (or reflow oven), paste, flux, tweezers, magnifier, Micro-Fit crimp tool, fine iron or hot air', 'yes'])
         w.writerow(['scrap', 'a second hand-build attempt (ruled-out M3 only)', f'{KIT_FULL:.2f}', '', '', 'another LCSC kit; spare bare boards and stencil cover the rest', 'yes'])
         w.writerow(['optional', 'spare MDDS30', f'{MDDS30:.2f}', '', '', 'RobotShop US, on backorder 2026-12-23', 'no'])
+        w.writerow(['preread_option', '0: bare-minimum main board x2, MDDS30s reused (NOT DESIGNED; EST)', f"{opt['O0']:.2f}",
+                    f"{RNG['O0'][0]:.0f}", f"{RNG['O0'][1]:.0f}",
+                    f"{len(bare_parts)} parts, {bare_jlc['lines']} SMT types, loading {bare_jlc['loading']:.2f}; JLCPCB {bare_jlc['total']:.2f} + shipping + extras; 4-layer", 'yes'])
+        for k, (sv, ty, n) in BARE_CUT.items():
+            w.writerow(['bare_cut', k, f'{sv:.2f}', '', '', f'{n} parts/board, {ty} types, vs the lean board at JLCPCB', 'yes'])
+        w.writerow(['preread_option', '3: lean main board x2 + 2 new MDDS60s', f"{opt['O3']:.2f}", '', '',
+                    'option MA + 2 x $180 (RobotShop US) + $10 shipping (EST); MDDS60 commands TO VERIFY', 'yes'])
+        w.writerow(['preread_option', '4: power-board-ready main x2 + our 2 power boards', f"{opt['O4']:.2f}", '', '',
+                    f"main {pb_ready['total']:.2f} ({pb_ready['lines']} types) + shipping + extras + power PCBA x2 + $85 hardware + $10", 'yes'])
+        w.writerow(['preread_option', 'small safety board x2 from today\'s circuits (NOT DESIGNED; EST)', f"{opt['S0']:.2f}", '', '',
+                    f"sheets {'/'.join(SMALL_CORE)}; {small_core['lines']} types; JLCPCB {small_core['total']:.2f} (2L PCB $15 EST) + 2 dev boards + fixed", 'yes'])
+        w.writerow(['preread_option', 'small safety board x2 + charger lock-out + 4 wheel inputs (NOT DESIGNED; EST)', f"{opt['S1']:.2f}", '', '',
+                    f"adds sheets p8/p20; {small_full['lines']} types; JLCPCB {small_full['total']:.2f} + 2 dev boards + fixed", 'yes'])
         w.writerow(['optional', '2 MDDS60s (if A5 must stand)', f'{2 * MDDS60:.2f}', '', '', 'RobotShop US $180 each', 'no'])
         drivers = [('main', 'loading, 160 types x $1.53', 244.80), ('main', 'setup + stencil + fixtures', 50.19),
                    ('main', 'joints, through-hole, X-ray, confirm, packing', 29.78), ('main', 'bare PCB x5 (EST)', 55.0),

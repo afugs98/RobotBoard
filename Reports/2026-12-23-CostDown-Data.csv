@@ -23,6 +23,15 @@ extra,estop,30.00,15,60,"PLACEHOLDER until designed: e-stop MCU + passives, re-a
 tools,hand-build tools if not owned (ruled-out options only),,100,250,"hot plate larger than the board (or reflow oven), paste, flux, tweezers, magnifier, Micro-Fit crimp tool, fine iron or hot air",yes
 scrap,a second hand-build attempt (ruled-out M3 only),220.03,,,another LCSC kit; spare bare boards and stencil cover the rest,yes
 optional,spare MDDS30,79.00,,,"RobotShop US, on backorder 2026-12-23",no
+preread_option,"0: bare-minimum main board x2, MDDS30s reused (NOT DESIGNED; EST)",624.48,523,782,"506 parts, 111 SMT types, loading 169.83; JLCPCB 467.48 + shipping + extras; 4-layer",yes
+bare_cut,"brakes (sheets 9, 10)",37.12,,,"74 parts/board, 9 types, vs the lean board at JLCPCB",yes
+bare_cut,charge-inhibit interlock (sheet 8),4.96,,,"9 parts/board, 1 types, vs the lean board at JLCPCB",yes
+bare_cut,"ADC U1602 + its caps, CHG3 divider and bottom legs",13.28,,,"12 parts/board, 2 types, vs the lean board at JLCPCB",yes
+bare_cut,expander U504 + C504,2.64,,,"2 parts/board, 0 types, vs the lean board at JLCPCB",yes
+preread_option,3: lean main board x2 + 2 new MDDS60s,1052.48,,,option MA + 2 x $180 (RobotShop US) + $10 shipping (EST); MDDS60 commands TO VERIFY,yes
+preread_option,4: power-board-ready main x2 + our 2 power boards,1184.66,,,main 569.17 (127 types) + shipping + extras + power PCBA x2 + $85 hardware + $10,yes
+preread_option,small safety board x2 from today's circuits (NOT DESIGNED; EST),474.84,,,sheets p1/p6/p7/p12/p17/p18; 86 types; JLCPCB 313.84 (2L PCB $15 EST) + 2 dev boards + fixed,yes
+preread_option,small safety board x2 + charger lock-out + 4 wheel inputs (NOT DESIGNED; EST),530.93,,,adds sheets p8/p20; 94 types; JLCPCB 369.93 + 2 dev boards + fixed,yes
 optional,2 MDDS60s (if A5 must stand),360.00,,,RobotShop US $180 each,no
 driver_B,"main: loading, 160 types x $1.53",244.80,,,FirstBuildCost-Data.csv,False
 driver_B,main: setup + stencil + fixtures,50.19,,,FirstBuildCost-Data.csv,False

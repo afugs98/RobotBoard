@@ -327,6 +327,33 @@ No plan below the power-board step builds power boards, so those rows don't appl
 | JLCPCB, assembled boards | $25 ($20–60). JLCPCB's shipping page returned 404 for the costing note |
 | LCSC through-hole parts (MB only) | $20 ($10–30). Forum reports put a small parcel to the US at $8–30 |
 
+### 2.11 The full cut list (from the deep-dive pre-read, 2026-12-25)
+
+Savings are per robot set, measured from our full design ($1,256), with every SMD part assembled. **No cut touches the hardware safety chain** (K1, the e-stop cut, the watchdog, the contactor and the trip latch), with two exceptions:
+- the MDDS30 swap: the latch stays, but it gets no driver-fault input;
+- the bare minimum: it drops the charge-inhibit interlock, and firmware loses three monitoring lines unless they're re-pinned.
+
+| Cut | Saving (EST) | What it costs in safety or function |
+|---|---|---|
+| **Reuse the MDDS30s instead of our 2 power boards** | **−$459** | Loses A5 (the MDDS30's 80 A peak "must not exceed 1 second"; A5 wants 60 A for 2 s), the per-wheel cap, the current and temperature readings, and driver-fault and short-trip coverage. A short is caught by the MDDS30's own current limit plus a fuse per driver. Chain intact; the trip latch gets no driver faults |
+| **Leave non-V1 blocks off the main board** (pump, tracker, TFT, H7, OLED, USB-C, power-board inputs, drive-port gates) | **−$115** | Checked twice by our checker. The board becomes MDDS30-only, and refitting later means hand-soldering. Chain intact |
+| Power board without filled via-in-pad | −$45 of the $98 PCB | **No.** The 143.6 °C worst-case peak (6.4 K under target) was modeled with the 456 filled vias. A 6-layer stack, where filled vias are free, might save $0–40, but 2 oz copper on 6 layers is UNVERIFIED |
+| Power board at 1 oz outer copper | −$35 | **No, at A5.** The 70 A bus necks and the FET heat path are sized for 2 oz. Only with a lower A5 |
+| Bare-minimum board instead of the lean board (not designed; EST; scenario O0 in the model) | −$58 | Drops the brake provisions (−$37), **the charge-inhibit interlock (−$5)**, ADC U1602 (−$13) and U504 (−$3): firmware loses CHARGER_PRESENT, PERIPH_OK and the CHG3 monitor unless re-pinned. U501 and U1601 keep the e-stop, K1, BUS_GOOD and short-trip lines. Priced on 4 layers. A new design, still about twice $300 |
+| Small safety-only board from today's circuits (not designed; EST; scenarios S0/S1) | −$150 (set ≈ $530) | Power input, watchdog, K1 and contactor drive, trip latch, BUS_GOOD, MDDS30 link, charger lock-out and 4 wheel inputs: 94 types, on a small 2-layer PCB with ESP32 dev boards. $300–350 needs about 30–40 types |
+| Merge main-board part types (42 resistor and 16 capacitor values; 24 are used once) | −$15–30 | Each type merged saves $1.53. No function lost if the values tolerate it. The 0.1 % safety-threshold resistors stay |
+| Main board, 4 layers to 2 | −$15–25 (today's 200 × 160 board); about −$40 for a new, much smaller board | Weeks of re-layout for 782 parts, and the ground plane goes, which costs noise margin on the safety comparators and timers. Not recommended. The −$40 for option 0 is a smaller board as well as fewer layers; the ground-plane verdict is the same, so option 0 is priced on 4 layers |
+| One shared 5 V regulator for the 4 wheel ports (not four TPS7A4001s) | −$19 | A short on one port's supply could drop all four. The per-port PTCs limit it. Chain intact |
+| Two wheel-sensor ports instead of four | −$20–25 | Loses the per-wheel slip check (firmware rule 17 uses all four). Chain intact |
+| Standard (not vibration-rated) hybrid capacitors on the power boards | −$5–15 | Loses the vibration rating on a mower. The price of the alternative (EEH-ZU1H221P) isn't checked, and LCSC had only 185 in stock |
+| Fewer 4.7 µF 100 V ceramics on the power boards (19 per board) | −$5–10 | Less ripple margin on the bus; needs the builder's check |
+| Smaller main board | −$1–5 | It would fail the courtyard-fill limit; needs a re-plan |
+| Cheaper ESP32 module (a C3 class) | −$3–4 | A firmware port and a pin re-map. Not worth it |
+| Power board, 4 layers to 2 | **Likely impossible** | In1 is the GND plane and In2 the VBUS plane. The bus necks need In2 plus the bottom copper to carry 70 A, and the FET heat path runs through the planes and filled vias. The board would have to be redesigned and re-modeled, and the 2 oz copper and filled vias would still be paid for |
+| Merge the two power boards into one | +$100–150 (costs more) | JLCPCB assembles at least 2, so one 4-channel board means paying for a spare double board. The motor wiring also runs front to rear |
+| Merge main and power onto one PCB | More, not less | The 2 oz copper and filled vias would cover the whole 200 × 160 mm board. One assembly setup ($50) is saved, but the bare PCB grows far more |
+| H7 module; X-ray on the power boards ($23) | $0 | No plan buys the H7, and its support parts are off the lean board. X-ray follows the leadless packages |
+
 ## Part 3. Where this leaves us
 
 **The cheapest set with every SMD part assembled at JLCPCB is MA: about $682 (EST $573–848).** The Owner called the numbers "way out of bounds". This report feeds Saturday's deep dive, and the decision is made there.
