@@ -1213,7 +1213,7 @@ From the checker's "Re-check (Draft9)" (pass after fixes, no hardware blockers) 
 12. **Weld detection (GPIO35):** allow ~4.4 s after a trip. In mode B, the module must be powered.
 13. **U504 at boot (Draft12, checker S5 (a), word for word):** At boot, read U504's configuration register. If every pin is an input (a power-on reset), write the output registers (all off) and then the configuration. If the pins are already outputs (a warm reset), keep TRK_PWR_EN as it is and release MODEM_PWRKEY first thing. (For U504 this replaces rule 3; rule 3 stays for U1601.)
 14. **(S5 (b))** Poll U504 at least every 20 ms, for AT_LIMIT_N's ≥ 30 ms flag (47 ms nominal). A U504 reading older than 30 ms counts as AT_LIMIT_N low. (2026-12-25: was "every 25 ms" for "≥ 35 ms". 35 ms used X7R's typical drift at 85 °C; 30 ms holds at its ±15 % class limit and with ~5 % aging, EST: `design_calcs.py`, `draft11()`. The 10 ms margin is kept.)
-15. **(S5 (c))** Gate AT_LIMIT_N (and CHARGER_PRESENT's meaning) on PERIPH_OK.
+15. **(S5 (c))** Gate AT_LIMIT_N on PERIPH_OK. (2026-12-25: CHARGER_PRESENT is no longer gated. Its whole path, R802's pull-up, U801 and U504, is on always-on 3V3, so it reads true with PERIPH off, and the gate would stop Firmware reading the charger early in a timer wake, before PERIPH is on.)
 16. **(S5 (d))** Charger wake by timer (Option 1).
 17. **Wheel channels (Draft12, the S2 backstop; Draft12b, as Firmware will build it):**
     - It trips on **"dead and low"**, and only while that wheel is commanded to turn, its same-side partner counts above 2 Hz, and it isn't at its limit.
@@ -2471,6 +2471,7 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 | 62 | **Draft12c: the WS1–WS4 wheel-position map** (front-left, front-right, rear-left, rear-right by J2001–J2004). | Closed: agreed with Firmware (via the lead) |
 | 63 | **Harness note on the silkscreen** beside J1802/J1803 (stage 2, at routing) and in the power board README. It is in J1803's schematic note since Draft12c. | Stage 2 |
 | 64 | **Draft12c: the H7 pin table for J1501** ("Draft12 vs Draft11"): WS2 moved to PB4 TIM3_CH1; the safety I²C on I2C1 PB6/PB7; breaks TIM1_BKIN2 PE6 + TIM8_BKIN2 PA8 from the new M_KBUF (J1501 pin 37); SWD-only debug; the link on SPI4 (PE11–PE14, Firmware's reply). Plus the separate DISCO map. | TO AGREE with Firmware |
+| 65 | **ChargeInhibit sheet: R803's note** says "GPIO34 active high = charger in". The polarity is right, but CHARGER_PRESENT moved to U504 P12 in Draft11. Fix the pin name at the next schematic pass (2026-12-25). | Next schematic pass |
 
 ## Idle-current audit
 
