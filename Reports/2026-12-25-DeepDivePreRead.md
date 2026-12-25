@@ -11,7 +11,7 @@
 
     **Recommend: let us design the small board from today's circuits, and look in the same pass for simplifications that keep everything the chain catches. Keep the lean board ready as the fallback.** Either small board needs a new design and check cycle before it can be ordered, and it drops most monitoring.
 
-    *Basis (EST):* about $160 of any set is fixed. So $300–350 needs the board pair near $140–190: about $50 setup, ≈ $55 loading for 30–40 part types, ≈ $40 of parts, a small 2-layer PCB ≈ $15, and two ESP32 dev boards ≈ $12. Today's circuits carried over are 86–94 part types.
+    *Basis (EST):* about $160 of any set is fixed. So $300–350 needs the board pair near $140–190: about $50 setup, ≈ $55 loading for 30–40 part types, ≈ $40 of parts, a small 2-layer PCB ≈ $15, and two ESP32 dev boards ≈ $12. Today's circuits carried over are 86–94 part types. Both small-board prices assume 2 layers with a solid ground pour, which the builder confirms at layout; on 4 layers add about $10–20 (EST).
 2. **Drive V1 with your two MDDS30s.** Their 80 A peak may last only 1 s (you asked for 60 A for 2 s), and the board can't see motor current, temperature or driver faults. **Recommend: yes for V1, and park our own power boards until the robot shows it needs them.** Their routing is paused part-way: 243 of 257 connections, with rule errors still to fix, so they're not ready to order anyway. That saves about $460 a set.
 3. **Build in the e-stop and bumper design** from the builder's study, which is a draft and not yet checked. It's about $30 in all (EST): the button, bumpers, wiring and about $1.50–3 of board parts. It also brings the remote re-arm. **Recommend: yes**, on whichever board you pick.
 
@@ -46,7 +46,7 @@ Options 2–5 carry about −15 % / +25 %, built the same way as option 1. Every
 
 ## What could be cut or simplified
 
-**Savings are per robot set, every SMD part assembled.** The full list (17 rows) is in 2026-12-23-CostDown-Detail.md, section 2.11.
+**Savings are per robot set, every SMD part assembled.** The full list (18 rows) is in 2026-12-23-CostDown-Detail.md, section 2.11.
 
 **No cut touches the hardware safety chain** (K1, the e-stop cut, the watchdog, the contactor and the trip latch), with two exceptions:
 - **the MDDS30 swap:** the latch stays, but it gets no driver-fault input;
@@ -65,7 +65,7 @@ Options 2–5 carry about −15 % / +25 %, built the same way as option 1. Every
 
 ## Open questions
 
-**Firmware's eight questions, answered** (checked) (settled between our two teams; nothing for you to decide):
+**Firmware's eight questions, answered and checked** (settled between our two teams; nothing for you to decide):
 - the charger signal reads high when plugged in;
 - reading the current-limit flags every 20 ms is enough, because the flag holds at least 30 ms;
 - a wheel stopped between magnets doesn't trip the stop rule;
