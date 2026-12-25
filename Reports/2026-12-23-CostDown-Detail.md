@@ -194,14 +194,14 @@ Each total covers one working robot set, all-in, with the extras in 2.3.
 | | **MA: JLCPCB assembles 2, every part (headline)** | MB: JLCPCB assembles every SMD part; the Owner fits the through-hole |
 |---|---|---|
 | JLCPCB assembly, 2 boards | $525.5: loading 123 types × $1.53 = $188.2; setup, stencil, fixtures, joints, through-hole, X-ray = $70.3; parts $212.0; bare boards ×5 $55 (EST) | $471.4: the same without the 24 through-hole parts and their manual-joint fees |
-| Through-hole parts from LCSC | none | $49.7 for one board, plus $20 shipping (EST) |
+| Through-hole parts from LCSC | none | $75.8 for both boards, plus $20 shipping (EST) |
 | JLCPCB shipping (EST) | $25 | $25 |
 | Extras (2.3) | $132 | $132 |
-| **One working set** | **≈ $682 (EST $573–848)** | ≈ $698 ($573–879) |
-| Hand work | none: harness and wiring only | 24 through-hole parts on one board, about 1 h |
-| Spare | **the second board is complete** | the second board lacks its through-hole parts |
+| **One working set** | **≈ $682 (EST $573–848)** | ≈ $724 ($591–913) |
+| Hand work | none: harness and wiring only | 24 through-hole parts on each of 2 boards, about 2 h |
+| Spare | **the second board is complete** | complete once its through-hole parts are fitted |
 
-**MB isn't a saving.** Buying the 24 through-hole parts separately (2 Micro-Fit 2×12, 16 small Micro-Fits, the XT60, the relay, two 5 W resistors, the thermal fuse and 4 pin headers) costs more than JLCPCB fitting them, once the LCSC parcel is added. So the headline is MA. The Owner can still fit them if they prefer.
+**MB isn't a saving.** Buying the 24 through-hole parts per board separately (2 Micro-Fit 2×12, 16 small Micro-Fits, the XT60, the relay, two 5 W resistors, the thermal fuse and 4 pin headers) for both boards, plus the LCSC parcel, costs about $40–60 more than JLCPCB fitting them (EST; $42 in our model, about $65 if each board is kitted separately). The checker's rev 3b review caught that an earlier one-board kit understated it. So the headline is MA. The Owner can still fit them if they prefer.
 
 **Ruled out by the Owner** (they put SMD parts on us; kept in the CSV):
 - hand-build 1 from 5 bare boards, a stencil and an LCSC kit, ≈ $442;
@@ -235,7 +235,7 @@ Each total covers one working robot set, all-in, with the extras in 2.3.
 | Step | Adds | Running total (EST) | Notes |
 |---|---|---|---|
 | Lean main board ×2 at JLCPCB; reuse the 2 MDDS30s (MA) | | $682 | One robot set plus a complete spare main board |
-| Every main-board block fitted | +$115 | $798 | Pump, tracker, H7 support, OLED/TFT, USB-C and the power-board inputs: Draft12c's full $648.9 at JLCPCB, less the dongle |
+| Every main-board block fitted | +$115 | $798 | Pump, tracker, H7 support, OLED/TFT, USB-C, the power-board inputs and the drive-port gates (which is why the power-board step needs this one): Draft12c's full $648.9 at JLCPCB, less the dongle |
 | Our own 2 power boards | +$459 | $1,256 | $363 PCBA + $85 heatsinks + $10 shipping. Meets A5 and adds the per-wheel cap. The MDDS30s become spares |
 | Optional: a spare MDDS30 | +$79 | | RobotShop US, on backorder on 2026-12-23 |
 
@@ -376,6 +376,7 @@ No plan below the power-board step builds power boards, so those rows don't appl
 | MDDS60 | Serial-protocol compatibility: TO VERIFY |
 | MDDS30 stock | On backorder at RobotShop US on 2026-12-23 (spare only) |
 | Tax and import duty | Not included |
+| Micro-Fit crimp tool | Not included: about $30–40 EST if the Owner has none; the harness and adapters need crimping |
 
 ## Sources (read 2026-12-23)
 

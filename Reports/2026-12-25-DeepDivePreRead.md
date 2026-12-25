@@ -45,12 +45,12 @@ The modules are a small line: the two ESP32s cost $7.
 |---|---|---|---|
 | **1. Lean main board ×2, your two MDDS30s reused** | **$682 ($573–848)** | The whole safety chain, the wheel inputs, the brake provisions, a complete spare main board | A5's 60 A for 2 s; per-wheel current limits; current and temperature readings; driver-fault and short-trip coverage; pump, tracker, H7, OLED/TFT, USB-C. The board is MDDS30-only |
 | 0. Bare-minimum main board ×2, MDDS30s reused. **Not designed; EST from the model** | $624 ($523–782) | Power input, the hardware chain (K1, e-stop loop, watchdog, trip latch, contactor drive, BUS_GOOD, SHORT_OK), the ESP32, the MDDS30 link, 4 wheel inputs. 111 types, loading $170 | Beyond lean: brake provisions (−$37), charge-inhibit interlock (−$5; a safety function outside the chain list), ADC U1602 (−$13), U504 (−$3). 2-layer and smaller looks realistic (EST −$40, ≈ $585), as a new layout |
-| 2. Every main-board block ×2, MDDS30s reused | $798 | All of option 1, plus the pump, tracker, H7 support, OLED/TFT, USB-C and the power-board inputs (ready for power boards later) | The same driver limits as option 1 |
+| 2. Every main-board block ×2, MDDS30s reused | $798 | All of option 1, plus the pump, tracker, H7 support, OLED/TFT, USB-C, the power-board inputs and the drive-port gates (ready for power boards later) | The same driver limits as option 1 |
 | 3. Lean main board, two new MDDS60s | $1,052 | Option 1, plus A5's current (60 A continuous, 100 A for 1 s) | The readings and fault coverage, as in option 1. **TO VERIFY:** that the MDDS60 takes the same serial commands |
 | 4. Main board ready for power boards (no pump, tracker, TFT, H7, OLED, USB-C), with our 2 power boards | $1,185 | A5, the per-wheel current cap, current and temperature readings, driver-fault and short-trip coverage | The pump, tracker, H7 and displays |
 | 5. Our full design: every block, plus our 2 power boards | $1,256 | Everything | Nothing |
 
-Options 2–5 carry about −15 % / +25 %, built the same way as option 1. Every option includes the harness, the Hall wheel sensors and magnets ($21) and a $30 EST placeholder for the new e-stop MCU and bumpers. The builder's e-stop and bumper study (DRAFT, unchecked) puts the on-board parts at about $1.50–3 (EST); the rest of the $30 covers the button, bumpers and wiring. None includes pre-order risk (about $10 for each JLCPCB part type that runs out) or tax and duty.
+Options 2–5 carry about −15 % / +25 %, built the same way as option 1. Every option includes the harness, the Hall wheel sensors and magnets ($21) and a $30 EST placeholder for the new e-stop MCU and bumpers. The builder's e-stop and bumper study (DRAFT, unchecked) puts the on-board parts at about $1.50–3 (EST); the rest of the $30 covers the button, bumpers and wiring. None includes pre-order risk (about $10 for each JLCPCB part type that runs out), a Micro-Fit crimp tool (about $30–40 EST, if the Owner has none) or tax and duty.
 
 ## What could be cut or simplified
 
@@ -61,7 +61,7 @@ Options 2–5 carry about −15 % / +25 %, built the same way as option 1. Every
 | Cut | Saving (EST) | What it costs in safety or function |
 |---|---|---|
 | **Reuse the MDDS30s instead of our 2 power boards** | **−$459** | Loses A5 (the MDDS30's 80 A peak "must not exceed 1 second"; A5 wants 60 A for 2 s), the per-wheel cap, the current and temperature readings, and driver-fault and short-trip coverage. A short is caught by the MDDS30's own current limit plus a fuse per driver. Chain intact; the trip latch gets no driver faults |
-| **Leave non-V1 blocks off the main board** (pump, tracker, TFT, H7, OLED, USB-C, power-board inputs) | **−$115** | Checked twice by our checker. The board becomes MDDS30-only, and refitting later means hand-soldering. Chain intact |
+| **Leave non-V1 blocks off the main board** (pump, tracker, TFT, H7, OLED, USB-C, power-board inputs, drive-port gates) | **−$115** | Checked twice by our checker. The board becomes MDDS30-only, and refitting later means hand-soldering. Chain intact |
 | Power board without filled via-in-pad | −$45 of the $98 PCB | **No.** The 143.6 °C worst-case peak (6.4 K under target) was modeled with the 456 filled vias. A 6-layer stack, where filled vias are free, might save $0–40, but 2 oz copper on 6 layers is UNVERIFIED |
 | Power board at 1 oz outer copper | −$35 | **No, at A5.** The 70 A bus necks and the FET heat path are sized for 2 oz. Only with a lower A5 |
 | Bare-minimum board instead of the lean board (not designed; EST) | −$58 | Drops the brake provisions, the charge-inhibit interlock, ADC U1602 and U504. The hardware chain, the ESP32, the MDDS30 link and the four wheel inputs stay. A new design, still about twice $300 |

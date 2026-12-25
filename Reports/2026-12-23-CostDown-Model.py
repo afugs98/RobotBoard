@@ -170,7 +170,7 @@ full_m1 = main_plan([], 3)                      # every block fitted, same hand-
 # The Owner's rule (2026-12-23): JLCPCB assembles every SMD part; the Owner hand-solders only big through-hole parts.
 ma_jlc = min_all_jlc['jlc']                         # JLCPCB assembles 2: every part, through-hole included
 mb_jlc = jlc_main(min_parts, jlc_tht=False)     # JLCPCB assembles 2: every SMD part; the Owner fits the through-hole
-THT_KIT = lcsc_cost([p for p in min_parts if tht(p['fp'])])
+THT_KIT = lcsc_cost([p for p in min_parts if tht(p['fp'])] * 2)   # both boards (checker, rev 3b)
 full_all = jlc_main(P)                          # every block fitted, all at JLCPCB
 
 opt = {
@@ -256,7 +256,7 @@ if __name__ == '__main__':
             w.writerow(['ladder', lab, f'{v:.2f}', f'{r[0]:.0f}' if r else '', f'{r[1]:.0f}' if r else '',
                         f'running total {run:.2f}', 'yes'])
         names = {'MA': 'JLCPCB assembles 2 lean boards, every part (headline)',
-                 'MB': 'JLCPCB assembles every SMD part on 2; the Owner fits the through-hole',
+                 'MB': 'JLCPCB assembles every SMD part on 2; the Owner fits the through-hole on both',
                  'M1': 'RULED OUT by the Owner: JLCPCB assembles 2, we hand-solder 82 SMD + through-hole on 1',
                  'M2': 'RULED OUT by the Owner: JLCPCB places fine-pitch only; the rest by hand',
                  'M3': 'RULED OUT by the Owner: hand-build 1 from an LCSC kit (5 bare boards + stencil)'}
