@@ -15,13 +15,11 @@
 2. **Drive V1 with your two MDDS30s.** Their 80 A peak may last only 1 s (you asked for 60 A for 2 s), and the board can't see motor current, temperature or driver faults. **Recommend: yes for V1, and park our own power boards until the robot shows it needs them.** Their routing is paused part-way: 243 of 257 connections, with rule errors still to fix, so they're not ready to order anyway. That saves about $460 a set.
 3. **Build in the e-stop and bumper design** from the builder's study, which is a draft and not yet checked. It's about $30 in all (EST): the button, bumpers, wiring and about $1.50–3 of board parts. It also brings the remote re-arm. **Recommend: yes**, on whichever board you pick.
 
-**With every SMD part assembled at JLCPCB:**
-- **the cheapest robot set is about $680 (EST $575–850):** the lean main board, with your two MDDS30s reused;
-- **our full design is about $1,255:** every main-board block, plus our own two power boards.
+4. **A free safety fix to the MDDS30 command line.** If the board's sensor power dips while the drivers are powered, a glitch could read as a fast command on one wheel, which the MDDS30 holds until our chain cuts its power (about 0.4 s EST, to be measured on the bench). Moving two resistors to the drivers' own supply closes it: $0, no new parts. We also recommend Firmware use the MDDS30's checksummed serial mode, which rejects garbled commands. **Recommend: yes.** At $0 Wags may approve it himself; it's here so you see it.
 
-**The $300 target: no version of this design gets there yet.** Designed: about $680. A bare-minimum main board (not designed): about $625, or $525 at the low end with every estimate at its cheapest. A small safety-only board from today's circuits: about $475–530. About $160 of any set is fixed; getting near $300 needs the small board simplified to 30–40 part types (item 1).
+**The $300 target: no version of this design gets there yet** (every SMD part assembled at JLCPCB). Designed: about $680 (EST $575–850) lean, or about $1,255 for our full design with our own power boards. A bare-minimum main board (not designed): about $625, or $525 at the low end with every estimate at its cheapest. A small safety-only board from today's circuits: about $475–530. About $160 of any set is fixed; getting near $300 needs the small board simplified to 30–40 part types (item 1).
 
-![What one robot's controller set costs](2026-12-25-DeepDivePreRead-Chart.svg)
+<img alt="What one robot's controller set costs" src="2026-12-25-DeepDivePreRead-Chart.svg" style="width:78%">
 
 **What drives the cost:**
 - **JLCPCB's assembly fees.** The biggest piece is the $1.53 charged for each part type. The lean main board has 123 part types, which comes to $188 before a single part is bought.
@@ -72,17 +70,12 @@ Options 2–5 carry about −15 % / +25 %, built the same way as option 1. Every
 - bench logs at 50 a second are enough;
 - if the safety relay opens, Firmware waits 20 ms before blaming a low battery;
 - the driver chip wakes in about 1 ms; the 10 ms allowance stays;
-- the slow-speed wheel check (rule 17): with the MDDS30s the board can't see current, so we and Firmware recommend accepting an occasional needless stop on V1 (each waits for a press of Start until the remote re-arm is built); Wags approves.
+- the slow-speed wheel check (rule 17): with the MDDS30s the board can't see current, so V1 accepts an occasional needless stop (each waits for Start until the remote re-arm is built). Approved by Wags 2026-12-25; he'll ask you to confirm it with Firmware's other safety calls.
 
 **Still open, and not yours to decide yet:**
 - **Neither board is ready to order.** Both routings are paused for this review.
 - **Bare-board prices need a real JLCPCB quote.** That's your account.
-- **Not yet confirmed:**
-  - whether an MDDS60 takes the same commands;
-  - the MDDS30's current-limit value, which isn't published;
-  - whether JLCPCB can preprogram the e-stop chip;
-  - the contactor's drop-out time;
-  - an in-stock code for one regulator (LMR36520).
+- **Not yet confirmed:** whether an MDDS60 takes the same commands; the MDDS30's current limit (unpublished); whether JLCPCB can preprogram the e-stop chip; the contactor's drop-out time; an in-stock code for the LMR36520 regulator.
 - **Bench measurements needed:** motor resistance and torque per amp. They set the slow-speed wheel check's threshold (rule 17) and the current calibration.
 - **For V1.5's brake test only:** a pin mismatch on BRAKE_RELEASE (P03 vs GPIO23).
 
