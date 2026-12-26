@@ -838,20 +838,31 @@
 		)
 		(uuid "2dba31ee-cb92-51fa-8fbb-df5619373bc8")
 	)
-	(label "3V3_MOTOR"
+	(global_label "3V3_MOTOR"
+		(shape passive)
 		(at 52.07 64.77 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "62895188-6920-5e90-9709-b64449cb8296")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 52.07 64.77 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 87.63 62.23 90)
+		(at 90.17 62.23 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -859,7 +870,7 @@
 		(dnp no)
 		(uuid "6e350259-131b-5c81-910a-75633c00c708")
 		(property "Reference" "C1201"
-			(at 68.58 55.498 90)
+			(at 71.12 55.498 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -868,7 +879,7 @@
 			)
 		)
 		(property "Value" "100nF 100V"
-			(at 68.58 57.898 90)
+			(at 71.12 57.898 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -877,7 +888,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 68.58 60.098 0)
+			(at 71.12 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -887,7 +898,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 68.58 60.098 0)
+			(at 71.12 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -896,7 +907,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 68.58 60.098 0)
+			(at 71.12 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -905,7 +916,7 @@
 			)
 		)
 		(property "LCSC" "C28233 (Samsung CL21B104KCFNNNE, X7R; Basic)"
-			(at 68.58 60.098 0)
+			(at 71.12 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -930,8 +941,8 @@
 	)
 	(wire
 		(pts
+			(xy 86.36 62.23)
 			(xy 83.82 62.23)
-			(xy 81.28 62.23)
 		)
 		(stroke
 			(width 0)
@@ -941,7 +952,7 @@
 	)
 	(global_label "MOTOR_BUS"
 		(shape passive)
-		(at 81.28 62.23 180)
+		(at 83.82 62.23 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -951,7 +962,7 @@
 		)
 		(uuid "05e1aa99-c11d-5d26-b9ea-054c3d0425de")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 81.28 62.23 180)
+			(at 83.82 62.23 180)
 			(hide yes)
 			(effects
 				(font
@@ -963,8 +974,8 @@
 	)
 	(wire
 		(pts
-			(xy 91.44 62.23)
 			(xy 93.98 62.23)
+			(xy 96.52 62.23)
 		)
 		(stroke
 			(width 0)
@@ -974,7 +985,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 93.98 62.23 0)
+		(at 96.52 62.23 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -984,7 +995,7 @@
 		)
 		(uuid "6ee5cfd7-7982-5d90-8a12-af8f57f046d4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 93.98 62.23 0)
+			(at 96.52 62.23 0)
 			(hide yes)
 			(effects
 				(font
@@ -996,7 +1007,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 123.19 62.23 90)
+		(at 129.54 62.23 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1004,7 +1015,7 @@
 		(dnp no)
 		(uuid "2c9e71eb-0688-5a49-b293-01425fa00062")
 		(property "Reference" "C1202"
-			(at 107.95 55.498 90)
+			(at 110.49 55.498 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1013,7 +1024,7 @@
 			)
 		)
 		(property "Value" "10uF"
-			(at 107.95 57.898 90)
+			(at 110.49 57.898 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1022,7 +1033,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 107.95 60.098 0)
+			(at 110.49 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1032,7 +1043,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 107.95 60.098 0)
+			(at 110.49 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1041,7 +1052,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 107.95 60.098 0)
+			(at 110.49 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1050,7 +1061,7 @@
 			)
 		)
 		(property "LCSC" "C15850 (Samsung CL21A106KAYNNNE, 25 V X5R; Basic)"
-			(at 107.95 60.098 0)
+			(at 110.49 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1075,8 +1086,8 @@
 	)
 	(wire
 		(pts
-			(xy 119.38 62.23)
-			(xy 116.84 62.23)
+			(xy 125.73 62.23)
+			(xy 123.19 62.23)
 		)
 		(stroke
 			(width 0)
@@ -1084,21 +1095,32 @@
 		)
 		(uuid "98041aa3-5c25-5c94-b711-53862c43a4ea")
 	)
-	(label "3V3_MOTOR"
-		(at 116.84 62.23 180)
+	(global_label "3V3_MOTOR"
+		(shape passive)
+		(at 123.19 62.23 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "b9ce6f51-4121-5df6-a6d5-553a1ed8ba83")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 123.19 62.23 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
 	)
 	(wire
 		(pts
-			(xy 127 62.23)
-			(xy 129.54 62.23)
+			(xy 133.35 62.23)
+			(xy 135.89 62.23)
 		)
 		(stroke
 			(width 0)
@@ -1108,7 +1130,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 129.54 62.23 0)
+		(at 135.89 62.23 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1118,7 +1140,7 @@
 		)
 		(uuid "d6ea1f2c-24ea-5d66-ba53-813870a1edc7")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 129.54 62.23 0)
+			(at 135.89 62.23 0)
 			(hide yes)
 			(effects
 				(font
@@ -1130,7 +1152,7 @@
 	)
 	(symbol
 		(lib_id "74xGxx:74LVC1G240")
-		(at 168.91 88.9 0)
+		(at 175.26 88.9 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1138,7 +1160,7 @@
 		(dnp no)
 		(uuid "9f817d39-dbe0-5d7f-9500-0408fe6bc794")
 		(property "Reference" "U1202"
-			(at 142.24 56 0)
+			(at 148.59 56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1147,7 +1169,7 @@
 			)
 		)
 		(property "Value" "SN74LVC1G240DBVR"
-			(at 142.24 58.4 0)
+			(at 148.59 58.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1156,7 +1178,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
-			(at 142.24 60.6 0)
+			(at 148.59 60.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -1166,7 +1188,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 142.24 60.6 0)
+			(at 148.59 60.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -1175,7 +1197,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 142.24 60.6 0)
+			(at 148.59 60.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -1184,7 +1206,7 @@
 			)
 		)
 		(property "Role" "U_MDDS_F"
-			(at 142.24 60.6 0)
+			(at 148.59 60.6 0)
 			(effects
 				(font
 					(size 1 1)
@@ -1193,7 +1215,7 @@
 			)
 		)
 		(property "LCSC" "C7837 (LCSC 5780 in stock, 2026-12-23)"
-			(at 142.24 60.6 0)
+			(at 148.59 60.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -1202,7 +1224,7 @@
 			)
 		)
 		(property "Notes" "Draft7 (8): inverting tri-state buffer (was a 1G125 in Draft6: designator changed job). Ioff: an unpowered buffer blocks back-feed. Firmware sends inverted serial (RMT invert flag)"
-			(at 142.24 60.6 0)
+			(at 148.59 60.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -1236,8 +1258,8 @@
 	)
 	(wire
 		(pts
-			(xy 168.91 78.74)
-			(xy 168.91 76.2)
+			(xy 175.26 78.74)
+			(xy 175.26 76.2)
 		)
 		(stroke
 			(width 0)
@@ -1247,7 +1269,7 @@
 	)
 	(global_label "MDDS_OE_N"
 		(shape passive)
-		(at 168.91 76.2 90)
+		(at 175.26 76.2 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1257,7 +1279,7 @@
 		)
 		(uuid "17dd785c-f0c5-5fbd-9708-387a2a56c12c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 168.91 76.2 90)
+			(at 175.26 76.2 90)
 			(hide yes)
 			(effects
 				(font
@@ -1269,8 +1291,8 @@
 	)
 	(wire
 		(pts
-			(xy 153.67 88.9)
-			(xy 151.13 88.9)
+			(xy 160.02 88.9)
+			(xy 157.48 88.9)
 		)
 		(stroke
 			(width 0)
@@ -1280,7 +1302,7 @@
 	)
 	(global_label "PWM_L"
 		(shape passive)
-		(at 151.13 88.9 180)
+		(at 157.48 88.9 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1290,7 +1312,7 @@
 		)
 		(uuid "c7b52b35-c30d-5507-862e-4fc839d2f25e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 151.13 88.9 180)
+			(at 157.48 88.9 180)
 			(hide yes)
 			(effects
 				(font
@@ -1302,8 +1324,8 @@
 	)
 	(wire
 		(pts
-			(xy 163.83 99.06)
-			(xy 163.83 101.6)
+			(xy 170.18 99.06)
+			(xy 170.18 101.6)
 		)
 		(stroke
 			(width 0)
@@ -1313,7 +1335,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 163.83 101.6 270)
+		(at 170.18 101.6 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1323,7 +1345,7 @@
 		)
 		(uuid "b90da148-1c2f-57a2-a73f-0196b6cfbbd0")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 163.83 101.6 270)
+			(at 170.18 101.6 270)
 			(hide yes)
 			(effects
 				(font
@@ -1335,8 +1357,8 @@
 	)
 	(wire
 		(pts
-			(xy 181.61 88.9)
-			(xy 184.15 88.9)
+			(xy 187.96 88.9)
+			(xy 190.5 88.9)
 		)
 		(stroke
 			(width 0)
@@ -1345,7 +1367,7 @@
 		(uuid "be357784-70d6-51c7-b5d5-ea70b987f258")
 	)
 	(label "MDDS_F_BUF"
-		(at 184.15 88.9 0)
+		(at 190.5 88.9 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1357,8 +1379,8 @@
 	)
 	(wire
 		(pts
-			(xy 163.83 78.74)
-			(xy 163.83 76.2)
+			(xy 170.18 78.74)
+			(xy 170.18 76.2)
 		)
 		(stroke
 			(width 0)
@@ -1366,20 +1388,31 @@
 		)
 		(uuid "d74babbe-64e0-57db-92b2-584c66c52844")
 	)
-	(label "3V3_MOTOR"
-		(at 163.83 76.2 90)
+	(global_label "3V3_MOTOR"
+		(shape passive)
+		(at 170.18 76.2 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "df380f4e-688e-5d08-9029-955fead5e917")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 170.18 76.2 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 218.44 62.23 90)
+		(at 227.33 62.23 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1387,7 +1420,7 @@
 		(dnp no)
 		(uuid "30ccaf13-ea08-5778-af90-fceff0de4a2c")
 		(property "Reference" "C1203"
-			(at 203.2 55.498 90)
+			(at 208.28 55.498 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1396,7 +1429,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 203.2 57.898 90)
+			(at 208.28 57.898 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1405,7 +1438,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 203.2 60.098 0)
+			(at 208.28 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1415,7 +1448,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 203.2 60.098 0)
+			(at 208.28 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1424,7 +1457,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 203.2 60.098 0)
+			(at 208.28 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1433,7 +1466,7 @@
 			)
 		)
 		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
-			(at 203.2 60.098 0)
+			(at 208.28 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1458,8 +1491,8 @@
 	)
 	(wire
 		(pts
-			(xy 214.63 62.23)
-			(xy 212.09 62.23)
+			(xy 223.52 62.23)
+			(xy 220.98 62.23)
 		)
 		(stroke
 			(width 0)
@@ -1467,21 +1500,32 @@
 		)
 		(uuid "0564a444-f3b7-5899-a057-7bc0f85664ee")
 	)
-	(label "3V3_MOTOR"
-		(at 212.09 62.23 180)
+	(global_label "3V3_MOTOR"
+		(shape passive)
+		(at 220.98 62.23 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "5c3bbacb-f325-59ec-b416-c5f0e1aaf8fb")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 220.98 62.23 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
 	)
 	(wire
 		(pts
-			(xy 222.25 62.23)
-			(xy 224.79 62.23)
+			(xy 231.14 62.23)
+			(xy 233.68 62.23)
 		)
 		(stroke
 			(width 0)
@@ -1491,7 +1535,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 224.79 62.23 0)
+		(at 233.68 62.23 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1501,7 +1545,7 @@
 		)
 		(uuid "28544901-64f8-5a07-a186-f428873a92bb")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 224.79 62.23 0)
+			(at 233.68 62.23 0)
 			(hide yes)
 			(effects
 				(font
@@ -1513,7 +1557,7 @@
 	)
 	(symbol
 		(lib_id "74xGxx:74LVC1G240")
-		(at 264.16 88.9 0)
+		(at 273.05 88.9 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1521,7 +1565,7 @@
 		(dnp no)
 		(uuid "c3109e81-e3a9-5953-bb1e-cad36e51f12a")
 		(property "Reference" "U1203"
-			(at 237.49 56 0)
+			(at 246.38 56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1530,7 +1574,7 @@
 			)
 		)
 		(property "Value" "SN74LVC1G240DBVR"
-			(at 237.49 58.4 0)
+			(at 246.38 58.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1539,7 +1583,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
-			(at 237.49 60.6 0)
+			(at 246.38 60.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -1549,7 +1593,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 237.49 60.6 0)
+			(at 246.38 60.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -1558,7 +1602,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 237.49 60.6 0)
+			(at 246.38 60.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -1567,7 +1611,7 @@
 			)
 		)
 		(property "Role" "U_MDDS_R"
-			(at 237.49 60.6 0)
+			(at 246.38 60.6 0)
 			(effects
 				(font
 					(size 1 1)
@@ -1576,7 +1620,7 @@
 			)
 		)
 		(property "LCSC" "C7837 (LCSC 5780 in stock, 2026-12-23)"
-			(at 237.49 60.6 0)
+			(at 246.38 60.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -1585,7 +1629,7 @@
 			)
 		)
 		(property "Notes" "Draft7 (8): inverting tri-state buffer (was a 1G125 in Draft6: designator changed job). Ioff: an unpowered buffer blocks back-feed. Firmware sends inverted serial (RMT invert flag)"
-			(at 237.49 60.6 0)
+			(at 246.38 60.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -1619,8 +1663,8 @@
 	)
 	(wire
 		(pts
-			(xy 264.16 78.74)
-			(xy 264.16 76.2)
+			(xy 273.05 78.74)
+			(xy 273.05 76.2)
 		)
 		(stroke
 			(width 0)
@@ -1630,7 +1674,7 @@
 	)
 	(global_label "MDDS_OE_N"
 		(shape passive)
-		(at 264.16 76.2 90)
+		(at 273.05 76.2 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1640,7 +1684,7 @@
 		)
 		(uuid "9ca8451f-5164-54cf-9666-ebecd4732d52")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 264.16 76.2 90)
+			(at 273.05 76.2 90)
 			(hide yes)
 			(effects
 				(font
@@ -1652,8 +1696,8 @@
 	)
 	(wire
 		(pts
-			(xy 248.92 88.9)
-			(xy 246.38 88.9)
+			(xy 257.81 88.9)
+			(xy 255.27 88.9)
 		)
 		(stroke
 			(width 0)
@@ -1663,7 +1707,7 @@
 	)
 	(global_label "PWM_R"
 		(shape passive)
-		(at 246.38 88.9 180)
+		(at 255.27 88.9 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1673,7 +1717,7 @@
 		)
 		(uuid "6300c07c-b391-5126-aff7-66fdb64f9c02")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 246.38 88.9 180)
+			(at 255.27 88.9 180)
 			(hide yes)
 			(effects
 				(font
@@ -1685,8 +1729,8 @@
 	)
 	(wire
 		(pts
-			(xy 259.08 99.06)
-			(xy 259.08 101.6)
+			(xy 267.97 99.06)
+			(xy 267.97 101.6)
 		)
 		(stroke
 			(width 0)
@@ -1696,7 +1740,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 259.08 101.6 270)
+		(at 267.97 101.6 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1706,7 +1750,7 @@
 		)
 		(uuid "75b40c2f-21ec-5105-9dd9-b54669cb13a9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 259.08 101.6 270)
+			(at 267.97 101.6 270)
 			(hide yes)
 			(effects
 				(font
@@ -1718,8 +1762,8 @@
 	)
 	(wire
 		(pts
-			(xy 276.86 88.9)
-			(xy 279.4 88.9)
+			(xy 285.75 88.9)
+			(xy 288.29 88.9)
 		)
 		(stroke
 			(width 0)
@@ -1728,7 +1772,7 @@
 		(uuid "c3b8d1aa-fe39-50d7-bbc7-d50ade4d9cde")
 	)
 	(label "MDDS_R_BUF"
-		(at 279.4 88.9 0)
+		(at 288.29 88.9 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1740,8 +1784,8 @@
 	)
 	(wire
 		(pts
-			(xy 259.08 78.74)
-			(xy 259.08 76.2)
+			(xy 267.97 78.74)
+			(xy 267.97 76.2)
 		)
 		(stroke
 			(width 0)
@@ -1749,20 +1793,31 @@
 		)
 		(uuid "bfad97b6-fb0a-5102-a2be-8da1505b3fa0")
 	)
-	(label "3V3_MOTOR"
-		(at 259.08 76.2 90)
+	(global_label "3V3_MOTOR"
+		(shape passive)
+		(at 267.97 76.2 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "a634f145-5314-53fc-b3e7-487c058b87ce")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 267.97 76.2 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 312.42 62.23 90)
+		(at 325.12 62.23 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1770,7 +1825,7 @@
 		(dnp no)
 		(uuid "0e591ca2-e786-5726-bf2e-3adf9fff0dba")
 		(property "Reference" "C1204"
-			(at 297.18 55.498 90)
+			(at 306.07 55.498 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1779,7 +1834,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 297.18 57.898 90)
+			(at 306.07 57.898 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1788,7 +1843,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 297.18 60.098 0)
+			(at 306.07 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1798,7 +1853,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 297.18 60.098 0)
+			(at 306.07 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1807,7 +1862,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 297.18 60.098 0)
+			(at 306.07 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1816,7 +1871,7 @@
 			)
 		)
 		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
-			(at 297.18 60.098 0)
+			(at 306.07 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1841,8 +1896,8 @@
 	)
 	(wire
 		(pts
-			(xy 308.61 62.23)
-			(xy 306.07 62.23)
+			(xy 321.31 62.23)
+			(xy 318.77 62.23)
 		)
 		(stroke
 			(width 0)
@@ -1850,21 +1905,32 @@
 		)
 		(uuid "41526cf7-0da3-5c90-8233-95b1ffa4b732")
 	)
-	(label "3V3_MOTOR"
-		(at 306.07 62.23 180)
+	(global_label "3V3_MOTOR"
+		(shape passive)
+		(at 318.77 62.23 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "222b6627-b405-58be-9f16-4d0757e6547a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 318.77 62.23 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
 	)
 	(wire
 		(pts
-			(xy 316.23 62.23)
-			(xy 318.77 62.23)
+			(xy 328.93 62.23)
+			(xy 331.47 62.23)
 		)
 		(stroke
 			(width 0)
@@ -1874,7 +1940,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 318.77 62.23 0)
+		(at 331.47 62.23 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1884,7 +1950,7 @@
 		)
 		(uuid "0b30e6b0-8d23-5353-8c96-ffb30ed0c101")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 318.77 62.23 0)
+			(at 331.47 62.23 0)
 			(hide yes)
 			(effects
 				(font
@@ -1896,7 +1962,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 349.25 63.5 90)
+		(at 361.95 63.5 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1904,7 +1970,7 @@
 		(dnp no)
 		(uuid "22402700-258d-5251-969f-4a2fdaa4b9a8")
 		(property "Reference" "R1209"
-			(at 332.74 55.284 90)
+			(at 345.44 55.284 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1913,7 +1979,7 @@
 			)
 		)
 		(property "Value" "330R"
-			(at 332.74 57.684 90)
+			(at 345.44 57.684 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1922,7 +1988,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 332.74 59.884 0)
+			(at 345.44 59.884 0)
 			(hide yes)
 			(effects
 				(font
@@ -1932,7 +1998,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 332.74 59.884 0)
+			(at 345.44 59.884 0)
 			(hide yes)
 			(effects
 				(font
@@ -1941,7 +2007,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 332.74 59.884 0)
+			(at 345.44 59.884 0)
 			(hide yes)
 			(effects
 				(font
@@ -1950,7 +2016,7 @@
 			)
 		)
 		(property "Role" "R_MDDS_F"
-			(at 332.74 59.884 90)
+			(at 345.44 59.884 90)
 			(effects
 				(font
 					(size 1 1)
@@ -1959,7 +2025,7 @@
 			)
 		)
 		(property "LCSC" "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)"
-			(at 332.74 59.884 0)
+			(at 345.44 59.884 0)
 			(hide yes)
 			(effects
 				(font
@@ -1968,7 +2034,7 @@
 			)
 		)
 		(property "Notes" "Draft11: 330R (was 100R) to front port pin 22: if the buffer were ever on against a power board's open-drain AT_LIMIT_N, <= 3.6 V / 330R = 11 mA, inside both drivers' ratings"
-			(at 332.74 59.884 0)
+			(at 345.44 59.884 0)
 			(hide yes)
 			(effects
 				(font
@@ -1993,8 +2059,8 @@
 	)
 	(wire
 		(pts
-			(xy 345.44 63.5)
-			(xy 342.9 63.5)
+			(xy 358.14 63.5)
+			(xy 355.6 63.5)
 		)
 		(stroke
 			(width 0)
@@ -2003,7 +2069,7 @@
 		(uuid "5f6d7a6a-5604-5f67-a57c-d7a558f54455")
 	)
 	(label "MDDS_F_BUF"
-		(at 342.9 63.5 180)
+		(at 355.6 63.5 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2015,8 +2081,8 @@
 	)
 	(wire
 		(pts
-			(xy 353.06 63.5)
-			(xy 355.6 63.5)
+			(xy 365.76 63.5)
+			(xy 368.3 63.5)
 		)
 		(stroke
 			(width 0)
@@ -2026,7 +2092,7 @@
 	)
 	(global_label "PF_AT_LIM_N"
 		(shape passive)
-		(at 355.6 63.5 0)
+		(at 368.3 63.5 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2036,7 +2102,7 @@
 		)
 		(uuid "f51ce305-a72f-5f91-8f58-803f1b05ccf1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 355.6 63.5 0)
+			(at 368.3 63.5 0)
 			(hide yes)
 			(effects
 				(font
@@ -2339,16 +2405,27 @@
 		)
 		(uuid "b303bb7f-5c7e-5335-bda7-0ed79b1bf5bf")
 	)
-	(label "3V3_MOTOR"
+	(global_label "3V3_MOTOR"
+		(shape passive)
 		(at 88.9 123.19 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "be1d9484-bc52-5399-9ce8-feb6543e7a7d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 88.9 123.19 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 	)
 	(text "12. 3V3_MOTOR and the MDDS30 fallback TX buffers (to the drive ports)"
 		(exclude_from_sim no)
@@ -2384,7 +2461,7 @@
 		)
 		(uuid "c04b78f8-428b-5a65-b912-a6dd2a6a2dbf")
 	)
-	(text "Draft11: pin 22 = AT_LIMIT_N (power board, open-drain) / MDDS_TX (MDDS30 mode only). One pull-up, to 3V3_PERIPH"
+	(text "Draft11: pin 22 = AT_LIMIT_N (power board, open-drain) / MDDS_TX (MDDS30 mode only). H7Main: one pull-up, to 3V3_MOTOR"
 		(exclude_from_sim no)
 		(at 16 40 0)
 		(effects
@@ -2395,7 +2472,7 @@
 		)
 		(uuid "b4c2ac0c-0c23-5e9d-b7ef-84941631b366")
 	)
-	(text "  (sheet 18); 330R from each buffer. With PERIPH off in MDDS30 mode the MDDS30's RX sits low (Draft10: high)."
+	(text "  (sheet 18); 330R from each buffer. With PERIPH off in MDDS30 mode the MDDS30's RX idles high while the bus is up."
 		(exclude_from_sim no)
 		(at 16 45.5 0)
 		(effects

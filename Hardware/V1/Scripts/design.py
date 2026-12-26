@@ -1136,8 +1136,8 @@ for side, src in (("F", "PWM_L"), ("R", "PWM_R")):
          note="Draft7 (8): inverting tri-state buffer (was a 1G125 in Draft6: designator changed job). Ioff: an "
               "unpowered buffer blocks back-feed. Firmware sends inverted serial (RMT invert flag)")
     C(s, "100nF", "3V3_MOTOR", "GND")
-    skip(s, "R")  # Draft11: the 10k MDDS_x_BUF -> 3V3_MOTOR idle pull-up is gone: pin 22 now has one pull-up, to
-                  # 3V3_PERIPH (sheet 18), so nothing ties 3V3_MOTOR and 3V3_PERIPH together through pin 22
+    skip(s, "R")  # Draft11: the 10k MDDS_x_BUF -> 3V3_MOTOR idle pull-up is gone: pin 22 has one pull-up. H7Main:
+                  # it goes to 3V3_MOTOR (sheet 18), so nothing ties 3V3_MOTOR and 3V3_PERIPH together through pin 22
     skip(s, "J")  # Draft6 J1201/J1202 (HY2.0 MDDS30 ports): the MDDS30 TX now leaves on drive-port pin 22
 skip(s, "J")      # Draft6 J1203 J_POWERSTAGE: removed (Draft7 1)
 R(s, "330R", "MDDS_F_BUF", "PF_AT_LIM_N", role="R_MDDS_F",
@@ -1583,9 +1583,12 @@ R(s, "1M", "MDD_N", "GND", role="R_MDD_PD")
 # ---------------- Draft11 additions: pin 22 = AT_LIMIT_N from the power board (open-drain, Ioff-buffered, stretched
 # >= ~30 ms: a DRV8701 chopping at its current limit). MDDS_TX drives the same pin only in MDDS30 mode (sheet 12).
 for port in ("PF", "PR"):
-    R(s, "10k", port + "_AT_LIM_N", "3V3_PERIPH", role="R_%s_ATL_PU" % port,
-      note="Draft11: AT_LIMIT_N pull-up, awake only (3V3_PERIPH, as the other flags). In MDDS30 mode it is also the "
-           "UART idle-high while the buffer is off")
+    R(s, "10k", port + "_AT_LIM_N", "3V3_MOTOR", role="R_%s_ATL_PU" % port,
+      note="H7Main (MDDS30 RX safe state, research 2026-12-25): pin-22 pull-up to 3V3_MOTOR (was 3V3_PERIPH). "
+           "Live exactly while the motor bus is up, so in MDDS30 mode it holds the MDDS30's RX at UART idle (high) "
+           "whenever the MDDS30 is powered, whatever PERIPH, the ESP32 or the buffer does. No path from pin 22 to "
+           "3V3_PERIPH. On-board mode: AT_LIMIT_N reads LOW (ignore it) with the bus down (rule 15: gate on PERIPH_OK "
+           "and BUS_GOOD_FAST). Place beside R_MDDS_%s." % ("F" if port == "PF" else "R"))
     R(s, "10k", port + "_AT_LIM_N", port + "_ATL", role="R_%s_ATL_S" % port,
       note="Draft11: series R to U504 P06/P07 and the module buffer. With the 100k pull-down there: HIGH = "
            "3.3 x 100/120 = 2.75 V (TCA9535 VIH 2.31 V), LOW <= 0.1 V + drop")
@@ -1999,8 +2002,8 @@ NOTES = {
     "p11": ["Draft7: Q_TRK switches the tracker buck's input (its shutdown current is 5.3 uA typ, no max); EN tied to VIN."],
     "p12": ["Draft7: J_POWERSTAGE and the HY2.0 MDDS30 ports are gone; the MDDS30 TX leaves on drive-port pin 22 (adapter cable).",
             "Inverting Ioff buffers from 3V3_MOTOR, enabled only with the jumper in 'MDDS30' AND no power board present (sheet 17).",
-            "Draft11: pin 22 = AT_LIMIT_N (power board, open-drain) / MDDS_TX (MDDS30 mode only). One pull-up, to 3V3_PERIPH",
-            "  (sheet 18); 330R from each buffer. With PERIPH off in MDDS30 mode the MDDS30's RX sits low (Draft10: high)."],
+            "Draft11: pin 22 = AT_LIMIT_N (power board, open-drain) / MDDS_TX (MDDS30 mode only). H7Main: one pull-up, to 3V3_MOTOR",
+            "  (sheet 18); 330R from each buffer. With PERIPH off in MDDS30 mode the MDDS30's RX idles high while the bus is up."],
     "p5": ["Draft7: U_EXP (0x20) is on the SAFETY bus (mode links, sheet 15); U_EXP3 (0x22) on the ESP32's own segment.",
            "Address map (Draft8, B1): safety bus 0x20 (U501), 0x21 (TCA9535), 0x4A/0x4B (ADS7828), 0x4C (DAC7574); ESP segment 0x22, OLED 0x3C.",
            "  0x48 is RESERVED: the DAC7574's broadcast address (write only, any A1/A0). NEVER WRITE TO 0x48. No general-call responders.",

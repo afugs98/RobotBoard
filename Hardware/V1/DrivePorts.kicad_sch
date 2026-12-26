@@ -12764,7 +12764,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft11: AT_LIMIT_N pull-up, awake only (3V3_PERIPH, as the other flags). In MDDS30 mode it is also the UART idle-high while the buffer is off"
+		(property "Notes" "H7Main (MDDS30 RX safe state, research 2026-12-25): pin-22 pull-up to 3V3_MOTOR (was 3V3_PERIPH). Live exactly while the motor bus is up, so in MDDS30 mode it holds the MDDS30's RX at UART idle (high) whenever the MDDS30 is powered, whatever PERIPH, the ESP32 or the buffer does. No path from pin 22 to 3V3_PERIPH. On-board mode: AT_LIMIT_N reads LOW (ignore it) with the bus down (rule 15: gate on PERIPH_OK and BUS_GOOD_FAST). Place beside R_MDDS_F."
 			(at 293.37 302.454 0)
 			(hide yes)
 			(effects
@@ -12832,7 +12832,7 @@
 		)
 		(uuid "52e5fc42-89e1-53ec-91b5-214a8a9f9f24")
 	)
-	(global_label "3V3_PERIPH"
+	(global_label "3V3_MOTOR"
 		(shape passive)
 		(at 320.04 306.07 0)
 		(fields_autoplaced yes)
@@ -12856,7 +12856,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 361.95 306.07 90)
+		(at 360.68 306.07 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12864,7 +12864,7 @@
 		(dnp no)
 		(uuid "c34a8de8-a13b-5518-82b3-d308cd0f8ab6")
 		(property "Reference" "R1829"
-			(at 341.63 297.854 90)
+			(at 340.36 297.854 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12873,7 +12873,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 341.63 300.254 90)
+			(at 340.36 300.254 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12882,7 +12882,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 341.63 302.454 0)
+			(at 340.36 302.454 0)
 			(hide yes)
 			(effects
 				(font
@@ -12892,7 +12892,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 341.63 302.454 0)
+			(at 340.36 302.454 0)
 			(hide yes)
 			(effects
 				(font
@@ -12901,7 +12901,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 341.63 302.454 0)
+			(at 340.36 302.454 0)
 			(hide yes)
 			(effects
 				(font
@@ -12910,7 +12910,7 @@
 			)
 		)
 		(property "Role" "R_PF_ATL_S"
-			(at 341.63 302.454 90)
+			(at 340.36 302.454 90)
 			(effects
 				(font
 					(size 1 1)
@@ -12919,7 +12919,7 @@
 			)
 		)
 		(property "LCSC" "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)"
-			(at 341.63 302.454 0)
+			(at 340.36 302.454 0)
 			(hide yes)
 			(effects
 				(font
@@ -12928,7 +12928,7 @@
 			)
 		)
 		(property "Notes" "Draft11: series R to U504 P06/P07 and the module buffer. With the 100k pull-down there: HIGH = 3.3 x 100/120 = 2.75 V (TCA9535 VIH 2.31 V), LOW <= 0.1 V + drop"
-			(at 341.63 302.454 0)
+			(at 340.36 302.454 0)
 			(hide yes)
 			(effects
 				(font
@@ -12953,8 +12953,8 @@
 	)
 	(wire
 		(pts
-			(xy 358.14 306.07)
-			(xy 355.6 306.07)
+			(xy 356.87 306.07)
+			(xy 354.33 306.07)
 		)
 		(stroke
 			(width 0)
@@ -12964,7 +12964,7 @@
 	)
 	(global_label "PF_AT_LIM_N"
 		(shape passive)
-		(at 355.6 306.07 180)
+		(at 354.33 306.07 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12974,7 +12974,7 @@
 		)
 		(uuid "96e19c99-db20-5179-9476-a5111ea475ff")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 355.6 306.07 180)
+			(at 354.33 306.07 180)
 			(hide yes)
 			(effects
 				(font
@@ -12986,8 +12986,8 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 306.07)
-			(xy 368.3 306.07)
+			(xy 364.49 306.07)
+			(xy 367.03 306.07)
 		)
 		(stroke
 			(width 0)
@@ -12997,7 +12997,7 @@
 	)
 	(global_label "PF_ATL"
 		(shape passive)
-		(at 368.3 306.07 0)
+		(at 367.03 306.07 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13007,7 +13007,7 @@
 		)
 		(uuid "04f3ce7d-cb76-5547-8227-8d4420de7ae1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 368.3 306.07 0)
+			(at 367.03 306.07 0)
 			(hide yes)
 			(effects
 				(font
@@ -13019,7 +13019,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 400.05 304.8 90)
+		(at 398.78 304.8 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13027,7 +13027,7 @@
 		(dnp no)
 		(uuid "fbbbe1a2-774a-56cf-8edf-1ef5be295e55")
 		(property "Reference" "C1816"
-			(at 384.81 298.068 90)
+			(at 383.54 298.068 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13036,7 +13036,7 @@
 			)
 		)
 		(property "Value" "1nF"
-			(at 384.81 300.468 90)
+			(at 383.54 300.468 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13045,7 +13045,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 384.81 302.668 0)
+			(at 383.54 302.668 0)
 			(hide yes)
 			(effects
 				(font
@@ -13055,7 +13055,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 384.81 302.668 0)
+			(at 383.54 302.668 0)
 			(hide yes)
 			(effects
 				(font
@@ -13064,7 +13064,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 384.81 302.668 0)
+			(at 383.54 302.668 0)
 			(hide yes)
 			(effects
 				(font
@@ -13073,7 +13073,7 @@
 			)
 		)
 		(property "LCSC" "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)"
-			(at 384.81 302.668 0)
+			(at 383.54 302.668 0)
 			(hide yes)
 			(effects
 				(font
@@ -13082,7 +13082,7 @@
 			)
 		)
 		(property "Notes" "Draft11: 10 us RC against cable spikes; the flag is stretched >= 30 ms"
-			(at 384.81 302.668 0)
+			(at 383.54 302.668 0)
 			(hide yes)
 			(effects
 				(font
@@ -13107,8 +13107,8 @@
 	)
 	(wire
 		(pts
-			(xy 396.24 304.8)
-			(xy 393.7 304.8)
+			(xy 394.97 304.8)
+			(xy 392.43 304.8)
 		)
 		(stroke
 			(width 0)
@@ -13118,7 +13118,7 @@
 	)
 	(global_label "PF_ATL"
 		(shape passive)
-		(at 393.7 304.8 180)
+		(at 392.43 304.8 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13128,7 +13128,7 @@
 		)
 		(uuid "742a0360-d765-5908-a966-c0b23e3001f3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 393.7 304.8 180)
+			(at 392.43 304.8 180)
 			(hide yes)
 			(effects
 				(font
@@ -13140,8 +13140,8 @@
 	)
 	(wire
 		(pts
-			(xy 403.86 304.8)
-			(xy 406.4 304.8)
+			(xy 402.59 304.8)
+			(xy 405.13 304.8)
 		)
 		(stroke
 			(width 0)
@@ -13151,7 +13151,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 406.4 304.8 0)
+		(at 405.13 304.8 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13161,7 +13161,7 @@
 		)
 		(uuid "ba9d983d-270c-5586-a347-3ddf8b0209a5")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 406.4 304.8 0)
+			(at 405.13 304.8 0)
 			(hide yes)
 			(effects
 				(font
@@ -13173,7 +13173,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 440.69 306.07 90)
+		(at 439.42 306.07 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13181,7 +13181,7 @@
 		(dnp no)
 		(uuid "d5dfd360-9c7f-517a-80dd-5b94ed01c888")
 		(property "Reference" "R1830"
-			(at 420.37 297.854 90)
+			(at 419.1 297.854 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13190,7 +13190,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 420.37 300.254 90)
+			(at 419.1 300.254 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13199,7 +13199,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 420.37 302.454 0)
+			(at 419.1 302.454 0)
 			(hide yes)
 			(effects
 				(font
@@ -13209,7 +13209,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 420.37 302.454 0)
+			(at 419.1 302.454 0)
 			(hide yes)
 			(effects
 				(font
@@ -13218,7 +13218,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 420.37 302.454 0)
+			(at 419.1 302.454 0)
 			(hide yes)
 			(effects
 				(font
@@ -13227,7 +13227,7 @@
 			)
 		)
 		(property "Role" "R_PR_ATL_PU"
-			(at 420.37 302.454 90)
+			(at 419.1 302.454 90)
 			(effects
 				(font
 					(size 1 1)
@@ -13236,7 +13236,7 @@
 			)
 		)
 		(property "LCSC" "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)"
-			(at 420.37 302.454 0)
+			(at 419.1 302.454 0)
 			(hide yes)
 			(effects
 				(font
@@ -13244,8 +13244,8 @@
 				)
 			)
 		)
-		(property "Notes" "Draft11: AT_LIMIT_N pull-up, awake only (3V3_PERIPH, as the other flags). In MDDS30 mode it is also the UART idle-high while the buffer is off"
-			(at 420.37 302.454 0)
+		(property "Notes" "H7Main (MDDS30 RX safe state, research 2026-12-25): pin-22 pull-up to 3V3_MOTOR (was 3V3_PERIPH). Live exactly while the motor bus is up, so in MDDS30 mode it holds the MDDS30's RX at UART idle (high) whenever the MDDS30 is powered, whatever PERIPH, the ESP32 or the buffer does. No path from pin 22 to 3V3_PERIPH. On-board mode: AT_LIMIT_N reads LOW (ignore it) with the bus down (rule 15: gate on PERIPH_OK and BUS_GOOD_FAST). Place beside R_MDDS_R."
+			(at 419.1 302.454 0)
 			(hide yes)
 			(effects
 				(font
@@ -13270,8 +13270,8 @@
 	)
 	(wire
 		(pts
-			(xy 436.88 306.07)
-			(xy 434.34 306.07)
+			(xy 435.61 306.07)
+			(xy 433.07 306.07)
 		)
 		(stroke
 			(width 0)
@@ -13281,7 +13281,7 @@
 	)
 	(global_label "PR_AT_LIM_N"
 		(shape passive)
-		(at 434.34 306.07 180)
+		(at 433.07 306.07 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13291,7 +13291,7 @@
 		)
 		(uuid "1066242d-b852-5b53-b870-e5676bce865c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 434.34 306.07 180)
+			(at 433.07 306.07 180)
 			(hide yes)
 			(effects
 				(font
@@ -13303,8 +13303,8 @@
 	)
 	(wire
 		(pts
-			(xy 444.5 306.07)
-			(xy 447.04 306.07)
+			(xy 443.23 306.07)
+			(xy 445.77 306.07)
 		)
 		(stroke
 			(width 0)
@@ -13312,9 +13312,9 @@
 		)
 		(uuid "d478b825-11e5-5fa8-afce-88a9b8be3fc6")
 	)
-	(global_label "3V3_PERIPH"
+	(global_label "3V3_MOTOR"
 		(shape passive)
-		(at 447.04 306.07 0)
+		(at 445.77 306.07 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13324,7 +13324,7 @@
 		)
 		(uuid "f240cfab-c203-50f5-9033-36410b182362")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 447.04 306.07 0)
+			(at 445.77 306.07 0)
 			(hide yes)
 			(effects
 				(font
@@ -13336,7 +13336,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 488.95 306.07 90)
+		(at 486.41 306.07 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13344,7 +13344,7 @@
 		(dnp no)
 		(uuid "d4211e25-a843-59a8-99e1-ef32dcf18aee")
 		(property "Reference" "R1831"
-			(at 468.63 297.854 90)
+			(at 466.09 297.854 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13353,7 +13353,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 468.63 300.254 90)
+			(at 466.09 300.254 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13362,7 +13362,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 468.63 302.454 0)
+			(at 466.09 302.454 0)
 			(hide yes)
 			(effects
 				(font
@@ -13372,7 +13372,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 468.63 302.454 0)
+			(at 466.09 302.454 0)
 			(hide yes)
 			(effects
 				(font
@@ -13381,7 +13381,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 468.63 302.454 0)
+			(at 466.09 302.454 0)
 			(hide yes)
 			(effects
 				(font
@@ -13390,7 +13390,7 @@
 			)
 		)
 		(property "Role" "R_PR_ATL_S"
-			(at 468.63 302.454 90)
+			(at 466.09 302.454 90)
 			(effects
 				(font
 					(size 1 1)
@@ -13399,7 +13399,7 @@
 			)
 		)
 		(property "LCSC" "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)"
-			(at 468.63 302.454 0)
+			(at 466.09 302.454 0)
 			(hide yes)
 			(effects
 				(font
@@ -13408,7 +13408,7 @@
 			)
 		)
 		(property "Notes" "Draft11: series R to U504 P06/P07 and the module buffer. With the 100k pull-down there: HIGH = 3.3 x 100/120 = 2.75 V (TCA9535 VIH 2.31 V), LOW <= 0.1 V + drop"
-			(at 468.63 302.454 0)
+			(at 466.09 302.454 0)
 			(hide yes)
 			(effects
 				(font
@@ -13433,8 +13433,8 @@
 	)
 	(wire
 		(pts
-			(xy 485.14 306.07)
 			(xy 482.6 306.07)
+			(xy 480.06 306.07)
 		)
 		(stroke
 			(width 0)
@@ -13444,7 +13444,7 @@
 	)
 	(global_label "PR_AT_LIM_N"
 		(shape passive)
-		(at 482.6 306.07 180)
+		(at 480.06 306.07 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13454,7 +13454,7 @@
 		)
 		(uuid "9202c904-1f5b-5aa2-aaeb-05c6c1167dc7")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 482.6 306.07 180)
+			(at 480.06 306.07 180)
 			(hide yes)
 			(effects
 				(font
@@ -13466,8 +13466,8 @@
 	)
 	(wire
 		(pts
+			(xy 490.22 306.07)
 			(xy 492.76 306.07)
-			(xy 495.3 306.07)
 		)
 		(stroke
 			(width 0)
@@ -13477,7 +13477,7 @@
 	)
 	(global_label "PR_ATL"
 		(shape passive)
-		(at 495.3 306.07 0)
+		(at 492.76 306.07 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13487,7 +13487,7 @@
 		)
 		(uuid "fd999758-4161-5b64-9c15-7a5ab592e2e9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 495.3 306.07 0)
+			(at 492.76 306.07 0)
 			(hide yes)
 			(effects
 				(font
@@ -13499,7 +13499,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 527.05 304.8 90)
+		(at 524.51 304.8 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13507,7 +13507,7 @@
 		(dnp no)
 		(uuid "dc09519f-51ab-587c-9888-0fd90e4526e5")
 		(property "Reference" "C1817"
-			(at 511.81 298.068 90)
+			(at 509.27 298.068 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13516,7 +13516,7 @@
 			)
 		)
 		(property "Value" "1nF"
-			(at 511.81 300.468 90)
+			(at 509.27 300.468 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13525,7 +13525,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 511.81 302.668 0)
+			(at 509.27 302.668 0)
 			(hide yes)
 			(effects
 				(font
@@ -13535,7 +13535,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 511.81 302.668 0)
+			(at 509.27 302.668 0)
 			(hide yes)
 			(effects
 				(font
@@ -13544,7 +13544,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 511.81 302.668 0)
+			(at 509.27 302.668 0)
 			(hide yes)
 			(effects
 				(font
@@ -13553,7 +13553,7 @@
 			)
 		)
 		(property "LCSC" "C1588 (Samsung CL10B102KB8NNNC, 50 V X7R; LCSC 51100, 2026-12-23)"
-			(at 511.81 302.668 0)
+			(at 509.27 302.668 0)
 			(hide yes)
 			(effects
 				(font
@@ -13562,7 +13562,7 @@
 			)
 		)
 		(property "Notes" "Draft11: 10 us RC against cable spikes; the flag is stretched >= 30 ms"
-			(at 511.81 302.668 0)
+			(at 509.27 302.668 0)
 			(hide yes)
 			(effects
 				(font
@@ -13587,8 +13587,8 @@
 	)
 	(wire
 		(pts
-			(xy 523.24 304.8)
 			(xy 520.7 304.8)
+			(xy 518.16 304.8)
 		)
 		(stroke
 			(width 0)
@@ -13598,7 +13598,7 @@
 	)
 	(global_label "PR_ATL"
 		(shape passive)
-		(at 520.7 304.8 180)
+		(at 518.16 304.8 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13608,7 +13608,7 @@
 		)
 		(uuid "bd4eae66-355b-5927-b58b-7cda65ef90f3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 520.7 304.8 180)
+			(at 518.16 304.8 180)
 			(hide yes)
 			(effects
 				(font
@@ -13620,8 +13620,8 @@
 	)
 	(wire
 		(pts
+			(xy 528.32 304.8)
 			(xy 530.86 304.8)
-			(xy 533.4 304.8)
 		)
 		(stroke
 			(width 0)
@@ -13631,7 +13631,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 533.4 304.8 0)
+		(at 530.86 304.8 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13641,7 +13641,7 @@
 		)
 		(uuid "0df86f92-00ed-515b-8511-c313b3c29b77")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 533.4 304.8 0)
+			(at 530.86 304.8 0)
 			(hide yes)
 			(effects
 				(font

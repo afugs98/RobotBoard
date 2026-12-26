@@ -424,7 +424,7 @@ Mark each on the schematic as a text note, "ASSUMED A<n>: …", on the sheet it 
 | 19 | SHORT_N | in | open-drain, from the power board's short comparator(s) |
 | 20 | REGEN_N | in | open-drain, regen above the threshold (TO SET, clearly above what the decel limit allows) |
 | 21 | GND | | |
-| 22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only) | in / out | Draft11 (lead, 2026-12-23): from the power board, open-drain, Ioff-buffered, low while a DRV8701 chops at its current limit, stretched to ≥ ~30 ms; pull-up on the main board to 3V3_PERIPH, read on U504 P06 (front) / P07 (rear). MDDS_TX drives this pin only in MDDS30 mode (jumper MDDS30 and no power board present); 330 Ω from the buffer |
+| 22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only) | in / out | Draft11 (lead, 2026-12-23): from the power board, open-drain, Ioff-buffered, low while a DRV8701 chops at its current limit, stretched to ≥ ~30 ms; pull-up on the main board to 3V3_MOTOR (H7Main, 2026-12-26; was 3V3_PERIPH), read on U504 P06 (front) / P07 (rear). MDDS_TX drives this pin only in MDDS30 mode (jumper MDDS30 and no power board present); 330 Ω from the buffer |
 | 23 | BOARD_PRESENT_N | in | tied to GND on the power board; pull-up on the main board (3V3_PERIPH) |
 | 24 | REF_SENSE | in | analog: the power board's INA240 mid-rail reference through about 10 kΩ. Firmware reads REGEN_I − REF_SENSE (cancels a ground shift) and REF_SENSE against main-board ground (shows the shift). Was GND until the lead's change of 2026-12-23, agreed with Firmware. **Rule (added 2026-12-23, main-board Draft8, checker S6): REGEN_I and REF_SENSE leave the power board through equal series resistance, matched to 1 % or better** |
 

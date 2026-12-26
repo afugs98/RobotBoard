@@ -110,7 +110,7 @@ CASES = [
      lambda r: (move(r, ROLE["U_ESP32"], "12", "TFT_CS_E"), move(r, ROLE["U_ESP32"], "23", "WS1_E")),
      ["WS1 is not on GPIO27", "a wheel sensor on a strapping pin (module pin 23)"]),
     ("AT_LIMIT_N front pulled up to always-on 3V3", lambda r: move(r, ROLE["R_PF_ATL_PU"], "2", "3V3"),
-     ["PF_AT_LIM_N must pull up to 3V3_PERIPH only"]),
+     ["PF_AT_LIM_N must pull up to 3V3_MOTOR only"]),
     ("MDDS buffer enabled with a rear power board present (interlock FET gate to 3V3_PERIPH)",
      lambda r: move(r, ROLE["Q_MDDS_OE2"], "1", "3V3_PERIPH"),
      ["MDDS_OE_N is not pulled low through Q_MDDS_OE1"]),

@@ -137,9 +137,13 @@ for X, port in (("F", "PF"), ("R", "PR")):
         q = "Q_VREF_%s%s" % (X, side)
         check(pin_net(q, "1") == "BUS_LOW" and pin_net(q, "3") == "%s_VREF_%s" % (port, side)
               and pin_net(q, "2") == "GND", "%s does not clamp %s_VREF_%s on BUS_LOW" % (q, port, side))
-    for n in ("NFAULT_N", "SHORT_N", "REGEN_N", "BOARD_PRESENT_N", "AT_LIM_N"):
+    for n in ("NFAULT_N", "SHORT_N", "REGEN_N", "BOARD_PRESENT_N"):
         check(res(port + "_" + n, "3V3_PERIPH") and not res(port + "_" + n, "3V3"),
               "%s_%s must pull up to 3V3_PERIPH only" % (port, n))
+    # H7Main (MDDS30 RX safe state, 2026-12-25): pin 22 pulls up to 3V3_MOTOR, so the MDDS30's RX idles high
+    # whenever the motor bus is up, whatever PERIPH does
+    check(res(port + "_AT_LIM_N", "3V3_MOTOR") and not res(port + "_AT_LIM_N", "3V3_PERIPH")
+          and not res(port + "_AT_LIM_N", "3V3"), "%s_AT_LIM_N must pull up to 3V3_MOTOR only" % port)
     for g in ("U_PWM_", "U_DIR_"):
         check(pin_net(g + X, "8") == "3V3_PERIPH", g + X + " not on 3V3_PERIPH")
 check(res("DSE_INT", "GND"), "DSE_INT has no pull-down")
@@ -297,8 +301,8 @@ check({(r_, pn_) for r_, pn_ in members.get("MDDS_OE_N", ())} == {
           (BYROLE["R_MDDS_OE_PU"]["ref"], "1")} and pin_net("R_MDDS_OE_PU", "2") == "3V3_MOTOR",
       "MDDS_OE_N has another driver, or its pull-up isn't to 3V3_MOTOR (buffers off at power-up)")
 check(bool(res("MDDS_EN", "GND")), "MDDS_EN has no pull-down (buffers must stay off with PERIPH off)")
-# Draft11: AT_LIMIT_N on pin 22: one pull-up (3V3_PERIPH), no pull-up on the MDDS buffer side (no 3V3_MOTOR <->
-# 3V3_PERIPH path), 330R from the buffer, a series R to U504 P06/P07 and the module buffer, 100k pull-down there
+# Draft11: AT_LIMIT_N on pin 22: one pull-up (3V3_MOTOR since H7Main, was 3V3_PERIPH), no pull-up on the MDDS buffer
+# side (no 3V3_MOTOR <-> 3V3_PERIPH path), 330R from the buffer, a series R to U504 P06/P07 and the module buffer, 100k pull-down there
 for X, port, pin in (("F", "PF", "10"), ("R", "PR", "11")):
     net = port + "_AT_LIM_N"
     check({BYREF[r_]["value"] for r_, _ in members.get(net, ()) if BYREF[r_]["lib"] == "Device:R"} >= {"10k", "330R"}

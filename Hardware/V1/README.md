@@ -969,7 +969,8 @@ From the lead's messages since commit 408366a: the D1002 fix and a pin-map audit
 
 The spec row is now **"22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only)"**.
 
-- **Read path, each port:** 10k pull-up to 3V3_PERIPH (R_PF_ATL_PU / R_PR_ATL_PU), then 10k series and 1 nF to PF_ATL / PR_ATL. A 100k pull-down there (R514, R515) holds a defined low with PERIPH off.
+- **H7Main (2026-12-26): the pull-up moved to 3V3_MOTOR** (R1828/R1830; `Research/2026-12-25-Mdds30RxSafeState.md`, section 7). It holds the MDDS30's RX at UART idle whenever the MDDS30 is powered, whatever PERIPH does, and leaves no path from pin 22 to 3V3_PERIPH. The high level at U504 is now 3.201 V (LM2936 minimum, TI-LM2936.pdf p.6) × 100/120 = 2.67 V against the TCA9535's VIH of 0.7 × 3.4 V (3V3 at its high corner) = 2.38 V (figures from the research note, section 7): **only 0.29 V of margin at the corners** (was 2.75 V). A later change to the 3V3_MOTOR regulator must keep that margin. U1505 (VIH 2.0 V) is fine. The text below is Draft11's, kept for history.
+- **Read path, each port:** 10k pull-up to 3V3_PERIPH (R_PF_ATL_PU / R_PR_ATL_PU; **3V3_MOTOR since H7Main**), then 10k series and 1 nF to PF_ATL / PR_ATL. A 100k pull-down there (R514, R515) holds a defined low with PERIPH off.
   - **Inputs:** U504 **P06 (front) and P07 (rear)**, never 0x48. Also U_MODBUF4, which drives J1501 pins 34/35 through 330R for mode B.
   - **Back-feed:** the same rules as the other port pins: one pull-up, to 3V3_PERIPH only, and no pull-up on the MDDS buffer side.
 - **Level and timing:** high at U504 = 3.3 × 100k / 120k = 2.75 V, against VIH 0.7 × 3.6 = 2.52 V. The RC is 10 µs, against a flag stretched to ≥ 30 ms worst case, 47 ms nominal (the power board's U205 with R212 100k 1 % and C212 470 nF X7R; `design_calcs.py`, `draft11()`). All documents state ≥ 30 ms; see rule 14.
@@ -979,7 +980,7 @@ The spec row is now **"22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only
   - So a power board on either port turns both buffers off, whatever the jumper says.
 - **Series resistors:** the MDDS series resistors (R1209, R1210) are now 330R. If a buffer ever drives against the open-drain low, it is limited to 3.6 V / 330R = 11 mA.
 - **Firmware rule:** **while AT_LIMIT_N is low, firmware takes both of that board's wheels at the cap.**
-- **Flag: MDDS30 mode with PERIPH off.** Draft10's 10k pull-ups from the MDDS buffers to 3V3_MOTOR are gone, because they would back-feed 3V3_PERIPH through pin 22. So with PERIPH off, the MDDS30's RX now sits low instead of idling high. **TO VERIFY** what the MDDS30 does with RX held low; otherwise firmware keeps PERIPH on whenever the bus is up in MDDS30 mode.
+- **Flag: MDDS30 mode with PERIPH off.** (Closed in H7Main, 2026-12-26: with the pull-up on 3V3_MOTOR, RX idles high whenever the bus is up.) Draft10's 10k pull-ups from the MDDS buffers to 3V3_MOTOR are gone, because they would back-feed 3V3_PERIPH through pin 22. So with PERIPH off, the MDDS30's RX now sits low instead of idling high. **TO VERIFY** what the MDDS30 does with RX held low; otherwise firmware keeps PERIPH on whenever the bus is up in MDDS30 mode.
 - **D1705 is gone** (its job is done by the FET pair). U1702 (U_JMP) is now a 74LVC1G14 (ONB_N → ONB), and U_JMP2 makes MDD from MDD_N.
 
 ### Task C: the four wheel-speed inputs (sheet 20)
@@ -1133,7 +1134,7 @@ The spec row is now **"22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only
 
 **New checks:**
 - the two pad rules and the audit (above);
-- **AT_LIMIT_N:** pull-up to 3V3_PERIPH only; the 330R from each MDDS buffer; no pull-up on the buffer side; series R to U504 P06/P07 with a pull-down;
+- **AT_LIMIT_N:** pull-up to 3V3_PERIPH only (H7Main: 3V3_MOTOR only); the 330R from each MDDS buffer; no pull-up on the buffer side; series R to U504 P06/P07 with a pull-down;
 - **the MDDS OE interlock:** gate inputs; two FETs in series; nothing else on MDDS_OE_N; a pull-down on MDDS_EN;
 - **the moved signals:** on U504 P10–P12, with pull-downs on its outputs;
 - **wheel inputs, each channel:** on GPIO27/26/34/14; none on a strapping pin; Schmitt on 3V3_PERIPH; series R and pull-down at the GPIO; pull-up only to its own supply; RC, divider and clamp; LDO IN/EN on SENS_VIN; the connector pinout;
@@ -1214,7 +1215,7 @@ From the checker's "Re-check (Draft9)" (pass after fixes, no hardware blockers) 
 13. **U504 at boot (Draft12, checker S5 (a), word for word):** At boot, read U504's configuration register. If every pin is an input (a power-on reset), write the output registers (all off) and then the configuration. If the pins are already outputs (a warm reset), keep TRK_PWR_EN as it is and release MODEM_PWRKEY first thing. (For U504 this replaces rule 3; rule 3 stays for U1601.)
 14. **(S5 (b))** Poll U504 at least every 20 ms, for AT_LIMIT_N's ≥ 30 ms flag (47 ms nominal). A U504 reading older than 30 ms counts as AT_LIMIT_N low. (2026-12-25: was "every 25 ms" for "≥ 35 ms". 35 ms used X7R's typical drift at 85 °C; 30 ms holds at its ±15 % class limit and with ~5 % aging, EST: `design_calcs.py`, `draft11()`. The 10 ms margin is kept.)
     - **Bench calibration is the exception (2026-12-25, checker):** there, a U504 reading older than 30 ms during a hold **aborts the hold**. Counting it as "low" would let a stale reading pass the "low by the first poll ≥ 10 ms after enable" chop check without the chop ever being seen (`Research/2026-12-23-CurrentCapCalibration.md`, the stop and abort lists).
-15. **(S5 (c))** Gate AT_LIMIT_N on PERIPH_OK. (2026-12-25: CHARGER_PRESENT is no longer gated. Its whole path, R802's pull-up, U801 and U504, is on always-on 3V3, so it reads true with PERIPH off, and the gate would stop Firmware reading the charger early in a timer wake, before PERIPH is on.)
+15. **(S5 (c))** Gate AT_LIMIT_N on PERIPH_OK and BUS_GOOD_FAST. (H7Main, 2026-12-26: "and BUS_GOOD_FAST" added with the re-net of R1828/R1830 to 3V3_MOTOR. With the bus down, pin 22 has no pull-up, so AT_LIMIT_N reads low ("at limit") and must be ignored. This covers both reads: U504 P06/P07 and the module's (U1505 → J1501 pins 34/35). Without the gate, a bus-down "at limit" would fill Firmware's A5/I² bucket and heat estimate. Source: `Jobs/2026-12-RobotBoard/Research/2026-12-25-Mdds30RxSafeState.md`, section 7.) (2026-12-25: CHARGER_PRESENT is no longer gated. Its whole path, R802's pull-up, U801 and U504, is on always-on 3V3, so it reads true with PERIPH off, and the gate would stop Firmware reading the charger early in a timer wake, before PERIPH is on.)
 16. **(S5 (d))** Charger wake by timer (Option 1).
 17. **Wheel channels (Draft12, the S2 backstop; Draft12b, as Firmware will build it):**
     - It trips on **"dead and low"**, and only while that wheel is commanded to turn, its same-side partner counts above 2 Hz, and it isn't at its limit.
