@@ -182,7 +182,7 @@ No spare pin is left.
 
 **Partly.** K_BUF = K_SCH AND K1_ON AND ARMED_L (U717). K_SCH is a Schmitt copy of K1_SENSE, the divider on CHAIN_K, which is K1's pole-B contact output. So K_BUF falls when K1's contact opens, when the coil is off, or when the board isn't armed. It **does not** show the motor bus itself: when K_BUF falls, Q706 turns the contactor coil off at once, but the contactor takes its release time to open, and the bus then decays through the bleed in about 3 s. A welded contactor keeps the bus up indefinitely. For the motor supply, the M4 already has **M_MB (pin 23, MOTOR_POWER_SENSE, /15, analog)** and **BUS_GOOD_FAST (U1601 P11 on the safety bus)**. Use K_BUF for "K1 is out" and M_MB / BUS_GOOD_FAST for "motor power is gone".
 
-### The arming interlocks, all still in hardware (new check_netlist rules guard them)
+### The arming interlocks and where each lives (new check_netlist rules guard the hardware ones)
 
 | Interlock | Where it lives | Check |
 |---|---|---|
