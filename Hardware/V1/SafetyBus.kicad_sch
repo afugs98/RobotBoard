@@ -10462,7 +10462,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "820k 1%"
+		(property "Value" "1M"
 			(at 95.25 199.924 90)
 			(effects
 				(font
@@ -10508,7 +10508,16 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "C141684 (YAGEO RC0603FR-07820KL)"
+		(property "LCSC" "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)"
+			(at 95.25 202.124 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "H7Main (part-type merge): 1M (was 820k 1%): x 0.0909. The inhibit line's 0-3.3 V reads 0-0.30 V; a miswired 29.4 V reads 2.67 V: above the ADS7828's 2.5 V full scale (TI SBAS181C) but under its 3.3 V supply, so it just reads full scale"
 			(at 95.25 202.124 0)
 			(hide yes)
 			(effects

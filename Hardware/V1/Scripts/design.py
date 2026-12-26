@@ -656,10 +656,11 @@ NFET(s, "N-FET 60V >=0.5A, Rds(on) spec'd at Vgs 2.5V (TBD)", "DIS_G", "DIS_D", 
 R(s, "1M", "3V3", "DIS_G", note="Biased on from always-on 3V3: holds a dead bus at 0 V")
 NFET(s, "2N7002", "SW_ON_K", "DIS_G", "KOFF_S", role="Q_DIS_OFF",
      note="CHAIN_K live AND (Draft5 5a) K1 coil on (Q_KOFF in series) turn the bleed off")
-# LEDs (nit 13: 15k 0805, ~50 mW at 29.4 V)
-R(s, "15k", "CHAIN_K", "ARM_A", fp=R0805)
+# LEDs (nit 13: 15k 0805, ~50 mW at 29.4 V). H7Main (part-type merge): 10k 0.25 W 1206, the R_OPT line: 2.7 mA and
+# 86 mW at 29.4 V, a third of its 0.25 W; the LEDs get a little brighter
+R(s, "10k 0.25W", "CHAIN_K", "ARM_A", fp=R1206)
 LED(s, "ARMED (green)", "ARM_A", "GND", role="LED_ARMED")
-R(s, "15k", "SAFETY_24V", "TRIP_A", fp=R0805)
+R(s, "10k 0.25W", "SAFETY_24V", "TRIP_A", fp=R1206)
 LED(s, "TRIPPED (red)", "TRIP_A", "TRIP_K", role="LED_TRIPPED")
 LLFET(s, "TRIP_G", "TRIP_K", "GND", role="Q_TRIP")
 R(s, "100k", "3V3_PERIPH", "TRIP_G", note="DEVIATION: TRIPPED lit only while awake (idle budget)")
@@ -1082,7 +1083,7 @@ part(s, "U", "Driver_FET:UCC27511ADBV", "UCC27511ADBVR", SOT23_6,
      {"1": "GATE_12V", "2": "PUMP_GH", "3": "PUMP_GL", "4": "GND", "5": "GND", "6": "PUMP_ON"},
      role="U_PUMP_DRV", note="3.3 V logic in, 12 V gate drive out (input thresholds VDD-independent: VERIFY)")
 R(s, "10R", "PUMP_GH", "PUMP_G")
-R(s, "4.7R", "PUMP_GL", "PUMP_G")
+R(s, "10R", "PUMP_GL", "PUMP_G", note="H7Main (part-type merge): 10R (was 4.7R): pump turn-off a little slower; pump only")
 R(s, "10k", "PUMP_G", "GND", role="R_PUMP_PD")
 R(s, "680R 0.75W", "G12_IN", "GATE_12V", fp=R2010,
   note="Shunt supply: live only while SW_24V is on. Draft4 (9): 680R (was 1.5k): ~4.4 mA at a 16 V pack; "
@@ -1116,7 +1117,8 @@ R(s, "1M 1%", "TRK_5V", "TRK_FB")
 R(s, "249k 1%", "TRK_FB", "GND")
 R(s, "1k", "TRK_PWR_EN", "TRK_ENG",
   note="Draft7: drives Q_TRK_DRV's gate (was the buck's EN, now tied to TRK_VIN). Pulled OFF by R408 (4.7k). Draft11: TRK_PWR_EN is U504 P10 (was GPIO27)")
-R(s, "1k 0.25W", "TRK_5V", "GND", fp=R1206, role="R_TRK_BLEED", note="Bleed: rail collapses after any reset")
+R(s, "1k", "TRK_5V", "GND", role="R_TRK_BLEED",
+  note="Bleed: rail collapses after any reset. H7Main (part-type merge): 0603 (was 1206 0.25 W): 25 mW at 5 V, under 0603's 0.1 W (UniRoyal-0603WAF p.4)")
 R(s, "1k", "MODEM_TX_B", "MODEM_TX_O")
 R(s, "1k", "MODEM_RX_I", "MODEM_RX")
 R(s, "1k", "GPS_TX_B", "GPS_TX_O")
@@ -1147,8 +1149,9 @@ R(s, "47k", "TRK_PG", "TRK_DRV")
 LLFET(s, "TRK_ENG", "TRK_DRV", "GND", role="Q_TRK_DRV",
       note="Draft7: gate from TRK_PWR_EN (U504 P10 since Draft11) through 1k; R408 4.7k keeps it off at power-up "
            "(U504 has no internal pull-ups)")
-R(s, "100k 0.25W", "TRK_VIN", "GND", fp=R1206, role="R_TRK_VIN_BLEED",
-  note="Draft7: holds TRK_VIN near 0 V against Q_TRK's off-state leakage (no hiccup starts). 0.29 mA while on")
+R(s, "100k", "TRK_VIN", "GND", role="R_TRK_VIN_BLEED",
+  note="Draft7: holds TRK_VIN near 0 V against Q_TRK's off-state leakage (no hiccup starts). 0.29 mA while on. H7Main "
+       "(part-type merge): 0603 (was 1206 0.25 W): 8.6 mW and 29.4 V, under 0603's 0.1 W and 75 V (UniRoyal-0603WAF p.4-5)")
 
 # ===================================================================== 12. 3V3_MOTOR, MDDS30 fallback TX buffers
 s = "p12"
@@ -1376,7 +1379,10 @@ for src, node, rv, cv in (("PF_TEMP", "TEMP_F_A", "1M 1%", "100nF"), ("PR_TEMP",
 # charger third pin (CHG_INH_RAW, up to ~29 V): 10M / 820k (29.4 V -> 2.23 V), 0.3 uA parked
 R(s, "10M 1%", "CHG_INH_RAW", "CHG3_A", role="R_CHG3_TOP",
   note="Draft7 (12): charger pin 3 analog read. 0.3 uA from 3V3 parked (through R802 + R801)")
-R(s, "820k 1%", "CHG3_A", "GND", role="R_CHG3_BOT")
+R(s, "1M", "CHG3_A", "GND", role="R_CHG3_BOT",
+  note="H7Main (part-type merge): 1M (was 820k 1%): x 0.0909. The inhibit line's 0-3.3 V reads 0-0.30 V; a miswired "
+       "29.4 V reads 2.67 V: above the ADS7828's 2.5 V full scale (TI SBAS181C) but under its 3.3 V supply, so it just reads "
+       "full scale")
 C(s, "100nF", "CHG3_A", "GND")
 # DAC7574: powers up and resets to zero scale. On 3V3_PERIPH (550 uA when on), behind an I2C switch so the
 # unpowered DAC isn't back-fed by the always-on bus. Draft9: outputs x 0.625 (10k / 20k || the power board's 100k): 0-2.15 V

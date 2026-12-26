@@ -19116,7 +19116,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "15k"
+		(property "Value" "10k 0.25W"
 			(at 571.5 290.054 90)
 			(effects
 				(font
@@ -19125,7 +19125,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 571.5 292.254 0)
 			(hide yes)
 			(effects
@@ -19153,7 +19153,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17475 (UNI-ROYAL 0805W8F1502T5E; Basic)"
+		(property "LCSC" "C17902 (UNI-ROYAL 1206W4F1002T5E; Basic)"
 			(at 571.5 292.254 0)
 			(hide yes)
 			(effects
@@ -19382,7 +19382,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "15k"
+		(property "Value" "10k 0.25W"
 			(at 635 290.054 90)
 			(effects
 				(font
@@ -19391,7 +19391,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
 			(at 635 292.254 0)
 			(hide yes)
 			(effects
@@ -19419,7 +19419,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17475 (UNI-ROYAL 0805W8F1502T5E; Basic)"
+		(property "LCSC" "C17902 (UNI-ROYAL 1206W4F1002T5E; Basic)"
 			(at 635 292.254 0)
 			(hide yes)
 			(effects

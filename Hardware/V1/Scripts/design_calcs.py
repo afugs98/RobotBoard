@@ -559,8 +559,8 @@ def draft7():
           "differential: the ADS7828's -IN must stay within +-0.2 V of GND (SRC TI SBAS181C) and REF_SENSE sits near "
           "mid-rail. The two reads (~0.1 ms apart at 400 kHz, est) are well inside the 203 Hz filter, so a ground shift "
           "still cancels")
-    print("    charger pin 3 (10M / 820k): 29.4 V -> %.2f V; 3.3 V parked -> %.2f V" %
-          (29.4 * 0.82 / 10.82, 3.3 * 0.82 / 10.82))
+    print("    charger pin 3 (10M / 1M; H7Main, was 820k): 29.4 V -> %.2f V (full scale 2.5 V: reads full scale); "
+          "3.3 V open wire -> %.2f V" % (29.4 * 1 / 11, 3.3 * 1 / 11))
 
 
 R_K1_HOLD = 330.0

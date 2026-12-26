@@ -4348,7 +4348,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1k 0.25W"
+		(property "Value" "1k"
 			(at 92.71 83.084 90)
 			(effects
 				(font
@@ -4357,7 +4357,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 92.71 85.284 0)
 			(hide yes)
 			(effects
@@ -4394,7 +4394,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "C4410 (UNI-ROYAL 1206W4F1001T5E; Basic)"
+		(property "LCSC" "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)"
 			(at 92.71 85.284 0)
 			(hide yes)
 			(effects
@@ -4403,7 +4403,7 @@
 				)
 			)
 		)
-		(property "Notes" "Bleed: rail collapses after any reset"
+		(property "Notes" "Bleed: rail collapses after any reset. H7Main (part-type merge): 0603 (was 1206 0.25 W): 25 mW at 5 V, under 0603's 0.1 W (UniRoyal-0603WAF p.4)"
 			(at 92.71 85.284 0)
 			(hide yes)
 			(effects
@@ -7311,7 +7311,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100k 0.25W"
+		(property "Value" "100k"
 			(at 92.71 173.254 90)
 			(effects
 				(font
@@ -7320,7 +7320,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 92.71 175.454 0)
 			(hide yes)
 			(effects
@@ -7357,7 +7357,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "C17900 (UNI-ROYAL 1206W4F1003T5E; Basic)"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
 			(at 92.71 175.454 0)
 			(hide yes)
 			(effects
@@ -7366,7 +7366,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft7: holds TRK_VIN near 0 V against Q_TRK's off-state leakage (no hiccup starts). 0.29 mA while on"
+		(property "Notes" "Draft7: holds TRK_VIN near 0 V against Q_TRK's off-state leakage (no hiccup starts). 0.29 mA while on. H7Main (part-type merge): 0603 (was 1206 0.25 W): 8.6 mW and 29.4 V, under 0603's 0.1 W and 75 V (UniRoyal-0603WAF p.4-5)"
 			(at 92.71 175.454 0)
 			(hide yes)
 			(effects

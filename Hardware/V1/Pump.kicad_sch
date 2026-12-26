@@ -2768,7 +2768,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "4.7R"
+		(property "Value" "10R"
 			(at 190.5 41.134 90)
 			(effects
 				(font
@@ -2805,7 +2805,16 @@
 				)
 			)
 		)
-		(property "LCSC" "C23164 (UNI-ROYAL 0603WAF470KT5E; Basic)"
+		(property "LCSC" "C22859 (UNI-ROYAL 0603WAF100JT5E; Basic)"
+			(at 190.5 43.334 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "H7Main (part-type merge): 10R (was 4.7R): pump turn-off a little slower; pump only"
 			(at 190.5 43.334 0)
 			(hide yes)
 			(effects
