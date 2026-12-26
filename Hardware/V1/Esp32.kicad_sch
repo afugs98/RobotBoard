@@ -6371,7 +6371,7 @@
 				)
 			)
 		)
-		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Board-ID / mode strap. Mode A: GPIO13 reads low"
+		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Board-ID / mode strap. Mode A: GPIO13 reads low. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 59.69 208.474 0)
 			(hide yes)
 			(effects
@@ -9177,7 +9177,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft7 (3): mode B strap: GPIO13 reads high (fitted in H7Main). Firmware to confirm it reads this as 'mode B' alongside its board-ID / RMT-invert use of GPIO13 (FLAGGED)"
+		(property "Notes" "Draft7 (3): mode B strap: GPIO13 reads high (fitted in H7Main). Firmware to confirm it reads this as 'mode B' alongside its board-ID / RMT-invert use of GPIO13 (FLAGGED). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 283.21 258.004 0)
 			(hide yes)
 			(effects

@@ -12537,7 +12537,7 @@
 				)
 			)
 		)
-		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. GPIO25 -> left PWM. Three-pad with LNK_PWML_B"
+		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. GPIO25 -> left PWM. Three-pad with LNK_PWML_B. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 180.34 233.874 0)
 			(hide yes)
 			(effects
@@ -12700,7 +12700,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. H7 -> left PWM; in MDDS30 mode the M4's UART TX (inverted) to the front MDDS30 command buffer U1202 (J1501 pin 13). Fitted in H7Main"
+		(property "Notes" "Mode B link. H7 -> left PWM; in MDDS30 mode the M4's UART TX (inverted) to the front MDDS30 command buffer U1202 (J1501 pin 13). Fitted in H7Main. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 217.17 233.874 0)
 			(hide yes)
 			(effects
@@ -12852,7 +12852,7 @@
 				)
 			)
 		)
-		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. GPIO33 -> right PWM. Three-pad with LNK_PWMR_B"
+		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. GPIO33 -> right PWM. Three-pad with LNK_PWMR_B. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 254 233.874 0)
 			(hide yes)
 			(effects
@@ -13015,7 +13015,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. H7 -> right PWM; in MDDS30 mode the M4's UART TX (inverted) to the rear MDDS30 command buffer U1203 (J1501 pin 14). Fitted in H7Main"
+		(property "Notes" "Mode B link. H7 -> right PWM; in MDDS30 mode the M4's UART TX (inverted) to the rear MDDS30 command buffer U1203 (J1501 pin 14). Fitted in H7Main. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 290.83 233.874 0)
 			(hide yes)
 			(effects
@@ -13167,7 +13167,7 @@
 				)
 			)
 		)
-		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. safety bus SDA from the ESP32 segment"
+		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. safety bus SDA from the ESP32 segment. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 327.66 233.874 0)
 			(hide yes)
 			(effects
@@ -13330,7 +13330,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. safety bus SDA from the M4"
+		(property "Notes" "Mode B link. safety bus SDA from the M4. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 365.76 233.874 0)
 			(hide yes)
 			(effects
@@ -13482,7 +13482,7 @@
 				)
 			)
 		)
-		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. "
+		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. . SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 403.86 233.874 0)
 			(hide yes)
 			(effects
@@ -13645,7 +13645,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. "
+		(property "Notes" "Mode B link. . SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 440.69 233.874 0)
 			(hide yes)
 			(effects
@@ -13797,7 +13797,7 @@
 				)
 			)
 		)
-		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. safety-bus pull-up to always-on 3V3"
+		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. safety-bus pull-up to always-on 3V3. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 478.79 233.874 0)
 			(hide yes)
 			(effects
@@ -13960,7 +13960,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. safety-bus pull-up to the module's 3.3 V (no back-feed)"
+		(property "Notes" "Mode B link. safety-bus pull-up to the module's 3.3 V (no back-feed). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 516.89 233.874 0)
 			(hide yes)
 			(effects
@@ -14123,7 +14123,7 @@
 				)
 			)
 		)
-		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. "
+		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. . SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 557.53 233.874 0)
 			(hide yes)
 			(effects
@@ -14286,7 +14286,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. "
+		(property "Notes" "Mode B link. . SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 595.63 233.874 0)
 			(hide yes)
 			(effects
@@ -14449,7 +14449,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. GPIO25 = SPI SCK to the H7"
+		(property "Notes" "Mode B link. GPIO25 = SPI SCK to the H7. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 637.54 233.874 0)
 			(hide yes)
 			(effects
@@ -14601,7 +14601,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. GPIO33 = SPI MOSI"
+		(property "Notes" "Mode B link. GPIO33 = SPI MOSI. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 670.56 233.874 0)
 			(hide yes)
 			(effects
@@ -14753,7 +14753,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. H7 MISO -> GPIO4. Three-pad with R_HB_A (sheet 6)"
+		(property "Notes" "Mode B link. H7 MISO -> GPIO4. Three-pad with R_HB_A (sheet 6). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 706.12 233.874 0)
 			(hide yes)
 			(effects
@@ -14905,7 +14905,7 @@
 				)
 			)
 		)
-		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. Draft11: GPIO14 = wheel sensor 4 (was the ONB_N sense; the jumper is read on U1601 P04/P05). Three-pad with LNK_E14_B"
+		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. Draft11: GPIO14 = wheel sensor 4 (was the ONB_N sense; the jumper is read on U1601 P04/P05). Three-pad with LNK_E14_B. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 740.41 233.874 0)
 			(hide yes)
 			(effects
@@ -15068,7 +15068,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. GPIO14 = SPI CS. FLAG for Firmware: GPIO14 is shared"
+		(property "Notes" "Mode B link. GPIO14 = SPI CS. FLAG for Firmware: GPIO14 is shared. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 777.24 233.874 0)
 			(hide yes)
 			(effects
@@ -15220,7 +15220,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. 10k CS pull-up (Firmware) on the ESP32 side of U_MODBUF1, to always-on 3V3: holds CS high through an ESP32 reset. Not a back-feed path: the Ioff buffer isolates the module"
+		(property "Notes" "Mode B link. 10k CS pull-up (Firmware) on the ESP32 side of U_MODBUF1, to always-on 3V3: holds CS high through an ESP32 reset. Not a back-feed path: the Ioff buffer isolates the module. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 19.05 249.114 0)
 			(hide yes)
 			(effects
@@ -15372,7 +15372,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. mode sense to the M4"
+		(property "Notes" "Mode B link. mode sense to the M4. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 50.8 249.114 0)
 			(hide yes)
 			(effects
@@ -15524,7 +15524,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. Start sense to the M4"
+		(property "Notes" "Mode B link. Start sense to the M4. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 87.63 249.114 0)
 			(hide yes)
 			(effects
@@ -15676,7 +15676,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. charger present to the M4"
+		(property "Notes" "Mode B link. charger present to the M4. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 128.27 249.114 0)
 			(hide yes)
 			(effects
@@ -15828,7 +15828,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. bus sense (analog, /15) to the M4: <= 0.25 mA into an unpowered module. Draft8 (nit 4): with the module off this loads GPIO35 to ~0.5 V: in mode B, weld detection on GPIO35 needs the module powered"
+		(property "Notes" "Mode B link. bus sense (analog, /15) to the M4: <= 0.25 mA into an unpowered module. Draft8 (nit 4): with the module off this loads GPIO35 to ~0.5 V: in mode B, weld detection on GPIO35 needs the module powered. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 172.72 249.114 0)
 			(hide yes)
 			(effects
@@ -15980,7 +15980,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. pack sense (analog, /15; only while PERIPH_EN is on) to the M4"
+		(property "Notes" "Mode B link. pack sense (analog, /15; only while PERIPH_EN is on) to the M4. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 215.9 249.114 0)
 			(hide yes)
 			(effects
@@ -16132,7 +16132,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. PWM read-back, bridge side of the links (Firmware: loose-pin check)"
+		(property "Notes" "Mode B link. PWM read-back, bridge side of the links (Firmware: loose-pin check). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 256.54 249.114 0)
 			(hide yes)
 			(effects
@@ -16284,7 +16284,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. "
+		(property "Notes" "Mode B link. . SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 289.56 249.114 0)
 			(hide yes)
 			(effects
@@ -16436,7 +16436,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. enables the NRST stretcher (sheet 6)"
+		(property "Notes" "Mode B link. enables the NRST stretcher (sheet 6). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 323.85 249.114 0)
 			(hide yes)
 			(effects
@@ -16588,7 +16588,7 @@
 				)
 			)
 		)
-		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. the M4's own strap reads low = mode A"
+		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. the M4's own strap reads low = mode A. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 360.68 249.114 0)
 			(hide yes)
 			(effects
@@ -16740,7 +16740,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link. the M4's strap reads high = mode B"
+		(property "Notes" "Mode B link. the M4's strap reads high = mode B. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 394.97 249.114 0)
 			(hide yes)
 			(effects

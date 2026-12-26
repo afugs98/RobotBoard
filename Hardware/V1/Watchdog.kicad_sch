@@ -1050,7 +1050,7 @@
 				)
 			)
 		)
-		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A: ESP32 GPIO4 feeds the watchdog. Shares a three-pad either/or footprint with LNK_E4_B (layout)"
+		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A: ESP32 GPIO4 feeds the watchdog. Shares a three-pad either/or footprint with LNK_E4_B (layout). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 19.05 66.234 0)
 			(hide yes)
 			(effects
@@ -1202,7 +1202,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B: the H7's M4 feeds the watchdog (fitted in H7Main)"
+		(property "Notes" "Mode B: the H7's M4 feeds the watchdog (fitted in H7Main). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 59.69 66.234 0)
 			(hide yes)
 			(effects
@@ -4551,7 +4551,7 @@
 				)
 			)
 		)
-		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Draft9: THREE-PAD PAIR with LNK_STRPU_B (one footprint, either/or: both fitted would feed MOD_3V3 from 3V3). Draft8 (S8): mode A link: keeps the stretcher idle in mode A (LNK_STR_B open). In mode B it is NOT fitted (LNK_STRPU_B pulls up to MOD_3V3 instead), so nothing feeds a dead module's NRST"
+		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Draft9: THREE-PAD PAIR with LNK_STRPU_B (one footprint, either/or: both fitted would feed MOD_3V3 from 3V3). Draft8 (S8): mode A link: keeps the stretcher idle in mode A (LNK_STR_B open). In mode B it is NOT fitted (LNK_STRPU_B pulls up to MOD_3V3 instead), so nothing feeds a dead module's NRST. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 52.07 183.074 0)
 			(hide yes)
 			(effects
@@ -5253,7 +5253,7 @@
 				)
 			)
 		)
-		(property "Notes" "H7Main: fitted (mode B build). Draft9: three-pad pair with LNK_STRPU_A. Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. Module power-down: STR_IN falls with MOD_3V3 -> one stretch (K1 drops; the heartbeat source is gone anyway), then STR_IN stays low with no edges; the '123 times out and Q_STR closes again"
+		(property "Notes" "H7Main: fitted (mode B build). Draft9: three-pad pair with LNK_STRPU_A. Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. Module power-down: STR_IN falls with MOD_3V3 -> one stretch (K1 drops; the heartbeat source is gone anyway), then STR_IN stays low with no edges; the '123 times out and Q_STR closes again. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 212.09 183.074 0)
 			(hide yes)
 			(effects

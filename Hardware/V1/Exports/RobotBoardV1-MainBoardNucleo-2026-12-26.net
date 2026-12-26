@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/private/tmp/claude-501/s/859286711241/scratchpad/RobotBoardNucleo/Hardware/V1/RobotBoardV1.kicad_sch")
-		(date "2026-12-26T17:01:54")
+		(date "2026-12-26T17:05:24")
 		(tool "Eeschema 10.0.6")
 		(sheet
 			(number "1")
@@ -6366,7 +6366,7 @@
 				(field
 					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
-					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Board-ID / mode strap. Mode A: GPIO13 reads low")
+					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Board-ID / mode strap. Mode A: GPIO13 reads low. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -6391,7 +6391,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Board-ID / mode strap. Mode A: GPIO13 reads low")
+				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Board-ID / mode strap. Mode A: GPIO13 reads low. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -7005,7 +7005,7 @@
 				(field
 					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
-					(name "Notes") "Draft7 (3): mode B strap: GPIO13 reads high (fitted in H7Main). Firmware to confirm it reads this as 'mode B' alongside its board-ID / RMT-invert use of GPIO13 (FLAGGED)")
+					(name "Notes") "Draft7 (3): mode B strap: GPIO13 reads high (fitted in H7Main). Firmware to confirm it reads this as 'mode B' alongside its board-ID / RMT-invert use of GPIO13 (FLAGGED). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -7030,7 +7030,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Draft7 (3): mode B strap: GPIO13 reads high (fitted in H7Main). Firmware to confirm it reads this as 'mode B' alongside its board-ID / RMT-invert use of GPIO13 (FLAGGED)")
+				(value "Draft7 (3): mode B strap: GPIO13 reads high (fitted in H7Main). Firmware to confirm it reads this as 'mode B' alongside its board-ID / RMT-invert use of GPIO13 (FLAGGED). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -9815,7 +9815,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A: ESP32 GPIO4 feeds the watchdog. Shares a three-pad either/or footprint with LNK_E4_B (layout)")
+					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A: ESP32 GPIO4 feeds the watchdog. Shares a three-pad either/or footprint with LNK_E4_B (layout). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -9840,7 +9840,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A: ESP32 GPIO4 feeds the watchdog. Shares a three-pad either/or footprint with LNK_E4_B (layout)")
+				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A: ESP32 GPIO4 feeds the watchdog. Shares a three-pad either/or footprint with LNK_E4_B (layout). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -9890,7 +9890,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B: the H7's M4 feeds the watchdog (fitted in H7Main)")
+					(name "Notes") "Mode B: the H7's M4 feeds the watchdog (fitted in H7Main). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -9915,7 +9915,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B: the H7's M4 feeds the watchdog (fitted in H7Main)")
+				(value "Mode B: the H7's M4 feeds the watchdog (fitted in H7Main). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -10508,7 +10508,7 @@
 				(field
 					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
-					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Draft9: THREE-PAD PAIR with LNK_STRPU_B (one footprint, either/or: both fitted would feed MOD_3V3 from 3V3). Draft8 (S8): mode A link: keeps the stretcher idle in mode A (LNK_STR_B open). In mode B it is NOT fitted (LNK_STRPU_B pulls up to MOD_3V3 instead), so nothing feeds a dead module's NRST")
+					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Draft9: THREE-PAD PAIR with LNK_STRPU_B (one footprint, either/or: both fitted would feed MOD_3V3 from 3V3). Draft8 (S8): mode A link: keeps the stretcher idle in mode A (LNK_STR_B open). In mode B it is NOT fitted (LNK_STRPU_B pulls up to MOD_3V3 instead), so nothing feeds a dead module's NRST. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -10533,7 +10533,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Draft9: THREE-PAD PAIR with LNK_STRPU_B (one footprint, either/or: both fitted would feed MOD_3V3 from 3V3). Draft8 (S8): mode A link: keeps the stretcher idle in mode A (LNK_STR_B open). In mode B it is NOT fitted (LNK_STRPU_B pulls up to MOD_3V3 instead), so nothing feeds a dead module's NRST")
+				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Draft9: THREE-PAD PAIR with LNK_STRPU_B (one footprint, either/or: both fitted would feed MOD_3V3 from 3V3). Draft8 (S8): mode A link: keeps the stretcher idle in mode A (LNK_STR_B open). In mode B it is NOT fitted (LNK_STRPU_B pulls up to MOD_3V3 instead), so nothing feeds a dead module's NRST. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -10655,7 +10655,7 @@
 				(field
 					(name "LCSC") "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)")
 				(field
-					(name "Notes") "H7Main: fitted (mode B build). Draft9: three-pad pair with LNK_STRPU_A. Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. Module power-down: STR_IN falls with MOD_3V3 -> one stretch (K1 drops; the heartbeat source is gone anyway), then STR_IN stays low with no edges; the '123 times out and Q_STR closes again")
+					(name "Notes") "H7Main: fitted (mode B build). Draft9: three-pad pair with LNK_STRPU_A. Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. Module power-down: STR_IN falls with MOD_3V3 -> one stretch (K1 drops; the heartbeat source is gone anyway), then STR_IN stays low with no edges; the '123 times out and Q_STR closes again. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -10680,7 +10680,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "H7Main: fitted (mode B build). Draft9: three-pad pair with LNK_STRPU_A. Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. Module power-down: STR_IN falls with MOD_3V3 -> one stretch (K1 drops; the heartbeat source is gone anyway), then STR_IN stays low with no edges; the '123 times out and Q_STR closes again")
+				(value "H7Main: fitted (mode B build). Draft9: three-pad pair with LNK_STRPU_A. Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. Module power-down: STR_IN falls with MOD_3V3 -> one stretch (K1 drops; the heartbeat source is gone anyway), then STR_IN stays low with no edges; the '123 times out and Q_STR closes again. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -23031,7 +23031,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link (MainBoardNucleo, Firmware): a fixed 'allow' level on Q_K1_ALLOW's gate. THREE-PAD either/or with LNK_KALLOW_B (shared pad K1_ALLOW), so a mode-B build can't have both. Was a D-S bypass across Q_K1_ALLOW. Mode A drops K1 through the heartbeat and the chain watchdog only. Costs 33 uA on always-on 3V3 into R779 (mode A only)")
+					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link (MainBoardNucleo, Firmware): a fixed 'allow' level on Q_K1_ALLOW's gate. THREE-PAD either/or with LNK_KALLOW_B (shared pad K1_ALLOW), so a mode-B build can't have both. Was a D-S bypass across Q_K1_ALLOW. Mode A drops K1 through the heartbeat and the chain watchdog only. Costs 33 uA on always-on 3V3 into R779 (mode A only). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -23056,7 +23056,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link (MainBoardNucleo, Firmware): a fixed 'allow' level on Q_K1_ALLOW's gate. THREE-PAD either/or with LNK_KALLOW_B (shared pad K1_ALLOW), so a mode-B build can't have both. Was a D-S bypass across Q_K1_ALLOW. Mode A drops K1 through the heartbeat and the chain watchdog only. Costs 33 uA on always-on 3V3 into R779 (mode A only)")
+				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link (MainBoardNucleo, Firmware): a fixed 'allow' level on Q_K1_ALLOW's gate. THREE-PAD either/or with LNK_KALLOW_B (shared pad K1_ALLOW), so a mode-B build can't have both. Was a D-S bypass across Q_K1_ALLOW. Mode A drops K1 through the heartbeat and the chain watchdog only. Costs 33 uA on always-on 3V3 into R779 (mode A only). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -23106,7 +23106,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link (MainBoardNucleo, Firmware): the M4's K1_ALLOW (PE0, CN10-33, through R1568 330R) to Q_K1_ALLOW's gate. THREE-PAD either/or with LNK_KALLOW_A. With neither fitted, R779 holds 'drop'")
+					(name "Notes") "Mode B link (MainBoardNucleo, Firmware): the M4's K1_ALLOW (PE0, CN10-33, through R1568 330R) to Q_K1_ALLOW's gate. THREE-PAD either/or with LNK_KALLOW_A. With neither fitted, R779 holds 'drop'. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -23131,7 +23131,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link (MainBoardNucleo, Firmware): the M4's K1_ALLOW (PE0, CN10-33, through R1568 330R) to Q_K1_ALLOW's gate. THREE-PAD either/or with LNK_KALLOW_A. With neither fitted, R779 holds 'drop'")
+				(value "Mode B link (MainBoardNucleo, Firmware): the M4's K1_ALLOW (PE0, CN10-33, through R1568 330R) to Q_K1_ALLOW's gate. THREE-PAD either/or with LNK_KALLOW_A. With neither fitted, R779 holds 'drop'. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -38191,7 +38191,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. GPIO25 -> left PWM. Three-pad with LNK_PWML_B")
+					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. GPIO25 -> left PWM. Three-pad with LNK_PWML_B. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38216,7 +38216,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. GPIO25 -> left PWM. Three-pad with LNK_PWML_B")
+				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. GPIO25 -> left PWM. Three-pad with LNK_PWML_B. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -38266,7 +38266,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. H7 -> left PWM; in MDDS30 mode the M4's UART TX (inverted) to the front MDDS30 command buffer U1202 (J1501 pin 13). Fitted in H7Main")
+					(name "Notes") "Mode B link. H7 -> left PWM; in MDDS30 mode the M4's UART TX (inverted) to the front MDDS30 command buffer U1202 (J1501 pin 13). Fitted in H7Main. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38291,7 +38291,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. H7 -> left PWM; in MDDS30 mode the M4's UART TX (inverted) to the front MDDS30 command buffer U1202 (J1501 pin 13). Fitted in H7Main")
+				(value "Mode B link. H7 -> left PWM; in MDDS30 mode the M4's UART TX (inverted) to the front MDDS30 command buffer U1202 (J1501 pin 13). Fitted in H7Main. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -38338,7 +38338,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. GPIO33 -> right PWM. Three-pad with LNK_PWMR_B")
+					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. GPIO33 -> right PWM. Three-pad with LNK_PWMR_B. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38363,7 +38363,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. GPIO33 -> right PWM. Three-pad with LNK_PWMR_B")
+				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. GPIO33 -> right PWM. Three-pad with LNK_PWMR_B. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -38413,7 +38413,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. H7 -> right PWM; in MDDS30 mode the M4's UART TX (inverted) to the rear MDDS30 command buffer U1203 (J1501 pin 14). Fitted in H7Main")
+					(name "Notes") "Mode B link. H7 -> right PWM; in MDDS30 mode the M4's UART TX (inverted) to the rear MDDS30 command buffer U1203 (J1501 pin 14). Fitted in H7Main. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38438,7 +38438,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. H7 -> right PWM; in MDDS30 mode the M4's UART TX (inverted) to the rear MDDS30 command buffer U1203 (J1501 pin 14). Fitted in H7Main")
+				(value "Mode B link. H7 -> right PWM; in MDDS30 mode the M4's UART TX (inverted) to the rear MDDS30 command buffer U1203 (J1501 pin 14). Fitted in H7Main. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -38485,7 +38485,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. safety bus SDA from the ESP32 segment")
+					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. safety bus SDA from the ESP32 segment. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38510,7 +38510,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. safety bus SDA from the ESP32 segment")
+				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. safety bus SDA from the ESP32 segment. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -38560,7 +38560,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. safety bus SDA from the M4")
+					(name "Notes") "Mode B link. safety bus SDA from the M4. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38585,7 +38585,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. safety bus SDA from the M4")
+				(value "Mode B link. safety bus SDA from the M4. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -38632,7 +38632,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. ")
+					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. . SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38657,7 +38657,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. ")
+				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. . SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -38707,7 +38707,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. ")
+					(name "Notes") "Mode B link. . SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38732,7 +38732,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. ")
+				(value "Mode B link. . SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -38779,7 +38779,7 @@
 				(field
 					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
-					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. safety-bus pull-up to always-on 3V3")
+					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. safety-bus pull-up to always-on 3V3. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38804,7 +38804,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. safety-bus pull-up to always-on 3V3")
+				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. safety-bus pull-up to always-on 3V3. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -38854,7 +38854,7 @@
 				(field
 					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. safety-bus pull-up to the module's 3.3 V (no back-feed)")
+					(name "Notes") "Mode B link. safety-bus pull-up to the module's 3.3 V (no back-feed). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38879,7 +38879,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. safety-bus pull-up to the module's 3.3 V (no back-feed)")
+				(value "Mode B link. safety-bus pull-up to the module's 3.3 V (no back-feed). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -38926,7 +38926,7 @@
 				(field
 					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
-					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. ")
+					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. . SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -38951,7 +38951,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. ")
+				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. . SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -39001,7 +39001,7 @@
 				(field
 					(name "LCSC") "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. ")
+					(name "Notes") "Mode B link. . SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39026,7 +39026,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. ")
+				(value "Mode B link. . SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -39073,7 +39073,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. GPIO25 = SPI SCK to the H7")
+					(name "Notes") "Mode B link. GPIO25 = SPI SCK to the H7. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39098,7 +39098,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. GPIO25 = SPI SCK to the H7")
+				(value "Mode B link. GPIO25 = SPI SCK to the H7. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -39145,7 +39145,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. GPIO33 = SPI MOSI")
+					(name "Notes") "Mode B link. GPIO33 = SPI MOSI. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39170,7 +39170,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. GPIO33 = SPI MOSI")
+				(value "Mode B link. GPIO33 = SPI MOSI. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -39217,7 +39217,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. H7 MISO -> GPIO4. Three-pad with R_HB_A (sheet 6)")
+					(name "Notes") "Mode B link. H7 MISO -> GPIO4. Three-pad with R_HB_A (sheet 6). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39242,7 +39242,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. H7 MISO -> GPIO4. Three-pad with R_HB_A (sheet 6)")
+				(value "Mode B link. H7 MISO -> GPIO4. Three-pad with R_HB_A (sheet 6). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -39289,7 +39289,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. Draft11: GPIO14 = wheel sensor 4 (was the ONB_N sense; the jumper is read on U1601 P04/P05). Three-pad with LNK_E14_B")
+					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. Draft11: GPIO14 = wheel sensor 4 (was the ONB_N sense; the jumper is read on U1601 P04/P05). Three-pad with LNK_E14_B. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39314,7 +39314,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. Draft11: GPIO14 = wheel sensor 4 (was the ONB_N sense; the jumper is read on U1601 P04/P05). Three-pad with LNK_E14_B")
+				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. Draft11: GPIO14 = wheel sensor 4 (was the ONB_N sense; the jumper is read on U1601 P04/P05). Three-pad with LNK_E14_B. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -39364,7 +39364,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. GPIO14 = SPI CS. FLAG for Firmware: GPIO14 is shared")
+					(name "Notes") "Mode B link. GPIO14 = SPI CS. FLAG for Firmware: GPIO14 is shared. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39389,7 +39389,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. GPIO14 = SPI CS. FLAG for Firmware: GPIO14 is shared")
+				(value "Mode B link. GPIO14 = SPI CS. FLAG for Firmware: GPIO14 is shared. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -39436,7 +39436,7 @@
 				(field
 					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. 10k CS pull-up (Firmware) on the ESP32 side of U_MODBUF1, to always-on 3V3: holds CS high through an ESP32 reset. Not a back-feed path: the Ioff buffer isolates the module")
+					(name "Notes") "Mode B link. 10k CS pull-up (Firmware) on the ESP32 side of U_MODBUF1, to always-on 3V3: holds CS high through an ESP32 reset. Not a back-feed path: the Ioff buffer isolates the module. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39461,7 +39461,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. 10k CS pull-up (Firmware) on the ESP32 side of U_MODBUF1, to always-on 3V3: holds CS high through an ESP32 reset. Not a back-feed path: the Ioff buffer isolates the module")
+				(value "Mode B link. 10k CS pull-up (Firmware) on the ESP32 side of U_MODBUF1, to always-on 3V3: holds CS high through an ESP32 reset. Not a back-feed path: the Ioff buffer isolates the module. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -39508,7 +39508,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. mode sense to the M4")
+					(name "Notes") "Mode B link. mode sense to the M4. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39533,7 +39533,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. mode sense to the M4")
+				(value "Mode B link. mode sense to the M4. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -39580,7 +39580,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. Start sense to the M4")
+					(name "Notes") "Mode B link. Start sense to the M4. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39605,7 +39605,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. Start sense to the M4")
+				(value "Mode B link. Start sense to the M4. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -39652,7 +39652,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. charger present to the M4")
+					(name "Notes") "Mode B link. charger present to the M4. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39677,7 +39677,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. charger present to the M4")
+				(value "Mode B link. charger present to the M4. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -39724,7 +39724,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. bus sense (analog, /15) to the M4: <= 0.25 mA into an unpowered module. Draft8 (nit 4): with the module off this loads GPIO35 to ~0.5 V: in mode B, weld detection on GPIO35 needs the module powered")
+					(name "Notes") "Mode B link. bus sense (analog, /15) to the M4: <= 0.25 mA into an unpowered module. Draft8 (nit 4): with the module off this loads GPIO35 to ~0.5 V: in mode B, weld detection on GPIO35 needs the module powered. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39749,7 +39749,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. bus sense (analog, /15) to the M4: <= 0.25 mA into an unpowered module. Draft8 (nit 4): with the module off this loads GPIO35 to ~0.5 V: in mode B, weld detection on GPIO35 needs the module powered")
+				(value "Mode B link. bus sense (analog, /15) to the M4: <= 0.25 mA into an unpowered module. Draft8 (nit 4): with the module off this loads GPIO35 to ~0.5 V: in mode B, weld detection on GPIO35 needs the module powered. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -39796,7 +39796,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. pack sense (analog, /15; only while PERIPH_EN is on) to the M4")
+					(name "Notes") "Mode B link. pack sense (analog, /15; only while PERIPH_EN is on) to the M4. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39821,7 +39821,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. pack sense (analog, /15; only while PERIPH_EN is on) to the M4")
+				(value "Mode B link. pack sense (analog, /15; only while PERIPH_EN is on) to the M4. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -39868,7 +39868,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. PWM read-back, bridge side of the links (Firmware: loose-pin check)")
+					(name "Notes") "Mode B link. PWM read-back, bridge side of the links (Firmware: loose-pin check). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39893,7 +39893,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. PWM read-back, bridge side of the links (Firmware: loose-pin check)")
+				(value "Mode B link. PWM read-back, bridge side of the links (Firmware: loose-pin check). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -39940,7 +39940,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. ")
+					(name "Notes") "Mode B link. . SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -39965,7 +39965,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. ")
+				(value "Mode B link. . SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -40012,7 +40012,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. enables the NRST stretcher (sheet 6)")
+					(name "Notes") "Mode B link. enables the NRST stretcher (sheet 6). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -40037,7 +40037,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. enables the NRST stretcher (sheet 6)")
+				(value "Mode B link. enables the NRST stretcher (sheet 6). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -40084,7 +40084,7 @@
 				(field
 					(name "LCSC") "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)")
 				(field
-					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. the M4's own strap reads low = mode A")
+					(name "Notes") "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. the M4's own strap reads low = mode A. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -40109,7 +40109,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. the M4's own strap reads low = mode A")
+				(value "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link. the M4's own strap reads low = mode A. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")
@@ -40159,7 +40159,7 @@
 				(field
 					(name "LCSC") "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)")
 				(field
-					(name "Notes") "Mode B link. the M4's strap reads high = mode B")
+					(name "Notes") "Mode B link. the M4's strap reads high = mode B. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
@@ -40184,7 +40184,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "Mode B link. the M4's strap reads high = mode B")
+				(value "Mode B link. the M4's strap reads high = mode B. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 			)
 			(property
 				(name "Sheetname")

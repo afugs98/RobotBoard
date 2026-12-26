@@ -75,7 +75,9 @@ def mode_dnp(mode):
 
 
 def mode_note(mode, note):
-    return (FALLBACK if mode != BUILD_MODE and mode == "A" else "") + note
+    # MainBoardNucleo (Firmware): every mode link carries the silkscreen rule
+    return ((FALLBACK if mode != BUILD_MODE and mode == "A" else "") + note +
+            ". SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF")
 
 
 # ---------------------------------------------------------------- sheets
@@ -1833,6 +1835,9 @@ R("p12", "1R", "3V3_MOTOR", "3V3M_ESR", role="R_3V3M_ESR",
        "§8.2.2.2 p.15). LCSC code TO FIND (UNI-ROYAL 0603 1 ohm)")
 C("p12", "22uF 10V", "3V3M_ESR", "GND", fp=C1210, note="H7Main (checker fix 5): second of the two ESR-damped output caps")
 # ======================================================================= MainBoardNucleo (2026-12-26)
+for _p in PARTS:   # MainBoardNucleo (Firmware): the silkscreen rule on the mode links not built through mode_note()
+    if (_p["role"].startswith("LNK_") or _p["role"] in ("R_HB_A", "R_HB_B")) and "POWER OFF" not in _p["note"]:
+        _p["note"] += ". SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 # Zio socket map (UM2408 Rev 6 Table 17 p.38-41; Research/2026-12-26-NucleoPinMap-V2.md, V2.1 + Firmware's agreement).
 # "NC" = socket contact left unconnected on purpose (reason in ZIO_NC).
 ZIO = {

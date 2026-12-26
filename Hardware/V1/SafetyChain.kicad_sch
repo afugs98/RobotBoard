@@ -41403,7 +41403,7 @@
 				)
 			)
 		)
-		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link (MainBoardNucleo, Firmware): a fixed 'allow' level on Q_K1_ALLOW's gate. THREE-PAD either/or with LNK_KALLOW_B (shared pad K1_ALLOW), so a mode-B build can't have both. Was a D-S bypass across Q_K1_ALLOW. Mode A drops K1 through the heartbeat and the chain watchdog only. Costs 33 uA on always-on 3V3 into R779 (mode A only)"
+		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link (MainBoardNucleo, Firmware): a fixed 'allow' level on Q_K1_ALLOW's gate. THREE-PAD either/or with LNK_KALLOW_B (shared pad K1_ALLOW), so a mode-B build can't have both. Was a D-S bypass across Q_K1_ALLOW. Mode A drops K1 through the heartbeat and the chain watchdog only. Costs 33 uA on always-on 3V3 into R779 (mode A only). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 445.77 574.234 0)
 			(hide yes)
 			(effects
@@ -41555,7 +41555,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B link (MainBoardNucleo, Firmware): the M4's K1_ALLOW (PE0, CN10-33, through R1568 330R) to Q_K1_ALLOW's gate. THREE-PAD either/or with LNK_KALLOW_A. With neither fitted, R779 holds 'drop'"
+		(property "Notes" "Mode B link (MainBoardNucleo, Firmware): the M4's K1_ALLOW (PE0, CN10-33, through R1568 330R) to Q_K1_ALLOW's gate. THREE-PAD either/or with LNK_KALLOW_A. With neither fitted, R779 holds 'drop'. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 			(at 481.33 574.234 0)
 			(hide yes)
 			(effects
