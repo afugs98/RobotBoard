@@ -3,7 +3,7 @@
 	(generator "eeschema")
 	(generator_version "9.0")
 	(uuid "976e377e-5ff9-58e6-8caf-0d5129df57cf")
-	(paper "A4")
+	(paper "A3")
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-23")
@@ -1222,10 +1222,430 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Comparator:TLV7031DBV"
+			(pin_names
+				(offset 0.127)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at -1.27 6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "TLV7031DBV"
+				(at -1.27 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+				(at -2.54 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv7031.pdf"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Single, 1.6V-6.5V, 315nA Quiescent, Push-Pull Output, Comparator, SOT-23-5/SC-70"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cmp"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SOT?23*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TLV7031DBV_0_1"
+				(polyline
+					(pts
+						(xy -5.08 5.08)
+						(xy 5.08 0)
+						(xy -5.08 -5.08)
+						(xy -5.08 5.08)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin power_in line
+					(at -2.54 -7.62 90)
+					(length 3.81)
+					(name "V-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -2.54 7.62 270)
+					(length 3.81)
+					(name "V+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "TLV7031DBV_1_1"
+				(pin output line
+					(at 7.62 0 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 2.54 0)
+					(length 2.54)
+					(name "+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 -2.54 0)
+					(length 2.54)
+					(name "-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "74xGxx:74LVC1G11"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at -5.08 10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "74LVC1G11"
+				(at 7.62 -10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Single AND 3-Input Gate, Low-Voltage CMOS"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "Single Gate AND triple LVC CMOS"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SOT* SG-*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "74LVC1G11_0_1"
+				(arc
+					(start 0 6.35)
+					(mid 6.3224 0)
+					(end 0 -6.35)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -6.35)
+						(xy -7.62 -6.35)
+						(xy -7.62 6.35)
+						(xy 0 6.35)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "74LVC1G11_1_1"
+				(pin input line
+					(at -15.24 0 0)
+					(length 7.62)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -10.16 90)
+					(length 3.81)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -15.24 -5.08 0)
+					(length 7.62)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 12.7 0 180)
+					(length 6.35)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 10.16 270)
+					(length 3.81)
+					(name "VCC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -15.24 5.08 0)
+					(length 7.62)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x02")
-		(at 41.91 53.34 0)
+		(at 41.91 64.77 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1233,7 +1653,7 @@
 		(dnp no)
 		(uuid "b308bf79-ae50-53b9-85b1-b91316581c0f")
 		(property "Reference" "J801"
-			(at 20.32 44.87 0)
+			(at 20.32 56.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1242,7 +1662,7 @@
 			)
 		)
 		(property "Value" "J_CHG_INH"
-			(at 20.32 47.27 0)
+			(at 20.32 58.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1251,7 +1671,7 @@
 			)
 		)
 		(property "Footprint" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal"
-			(at 20.32 49.47 0)
+			(at 20.32 60.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -1261,7 +1681,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 20.32 49.47 0)
+			(at 20.32 60.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -1270,7 +1690,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 20.32 49.47 0)
+			(at 20.32 60.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -1279,7 +1699,7 @@
 			)
 		)
 		(property "Role" "J_CHG_INH"
-			(at 20.32 49.47 0)
+			(at 20.32 60.9 0)
 			(effects
 				(font
 					(size 1 1)
@@ -1288,7 +1708,7 @@
 			)
 		)
 		(property "LCSC" "C192562 (Molex 436500200)"
-			(at 20.32 49.47 0)
+			(at 20.32 60.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -1297,7 +1717,7 @@
 			)
 		)
 		(property "Notes" "XLR pin 3 and pack negative only. PINOUT TO BE METERED (pin 2 vs 3 disputed)"
-			(at 20.32 49.47 0)
+			(at 20.32 60.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -1322,8 +1742,8 @@
 	)
 	(wire
 		(pts
-			(xy 36.83 53.34)
-			(xy 34.29 53.34)
+			(xy 36.83 64.77)
+			(xy 34.29 64.77)
 		)
 		(stroke
 			(width 0)
@@ -1333,7 +1753,7 @@
 	)
 	(global_label "CHG_INH_RAW"
 		(shape passive)
-		(at 34.29 53.34 180)
+		(at 34.29 64.77 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1343,7 +1763,7 @@
 		)
 		(uuid "1b6a7210-0bf8-51f3-95cd-32f5740aaab3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 34.29 53.34 180)
+			(at 34.29 64.77 180)
 			(hide yes)
 			(effects
 				(font
@@ -1355,8 +1775,8 @@
 	)
 	(wire
 		(pts
-			(xy 36.83 55.88)
-			(xy 34.29 55.88)
+			(xy 36.83 67.31)
+			(xy 34.29 67.31)
 		)
 		(stroke
 			(width 0)
@@ -1366,7 +1786,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 34.29 55.88 180)
+		(at 34.29 67.31 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1376,7 +1796,7 @@
 		)
 		(uuid "79c1fc4e-bf84-554a-bb6e-0a0cd37b90d6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 34.29 55.88 180)
+			(at 34.29 67.31 180)
 			(hide yes)
 			(effects
 				(font
@@ -1388,7 +1808,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 69.85 50.8 90)
+		(at 69.85 60.96 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1396,7 +1816,7 @@
 		(dnp no)
 		(uuid "aaa92c34-4924-588d-9acd-ad4c450c716f")
 		(property "Reference" "R801"
-			(at 49.53 45.084 90)
+			(at 49.53 55.244 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1405,7 +1825,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 49.53 47.484 90)
+			(at 49.53 57.644 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1414,7 +1834,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 49.53 49.684 0)
+			(at 49.53 59.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -1424,7 +1844,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 49.53 49.684 0)
+			(at 49.53 59.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -1433,7 +1853,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 49.53 49.684 0)
+			(at 49.53 59.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -1442,7 +1862,7 @@
 			)
 		)
 		(property "LCSC" "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)"
-			(at 49.53 49.684 0)
+			(at 49.53 59.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -1451,7 +1871,7 @@
 			)
 		)
 		(property "Notes" "Draft2: 10k (was 1k) so 29 V on the pin is limited to ~2.4 mA into DZ_CHG"
-			(at 49.53 49.684 0)
+			(at 49.53 59.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -1476,8 +1896,8 @@
 	)
 	(wire
 		(pts
-			(xy 66.04 50.8)
-			(xy 63.5 50.8)
+			(xy 66.04 60.96)
+			(xy 63.5 60.96)
 		)
 		(stroke
 			(width 0)
@@ -1487,7 +1907,7 @@
 	)
 	(global_label "CHG_INH_RAW"
 		(shape passive)
-		(at 63.5 50.8 180)
+		(at 63.5 60.96 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1497,7 +1917,7 @@
 		)
 		(uuid "6fc36590-954d-5a84-a3d3-f5fd4d5616c0")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 63.5 50.8 180)
+			(at 63.5 60.96 180)
 			(hide yes)
 			(effects
 				(font
@@ -1509,8 +1929,8 @@
 	)
 	(wire
 		(pts
-			(xy 73.66 50.8)
-			(xy 76.2 50.8)
+			(xy 73.66 60.96)
+			(xy 76.2 60.96)
 		)
 		(stroke
 			(width 0)
@@ -1518,31 +1938,20 @@
 		)
 		(uuid "ad3eec05-9942-5609-afc3-5d8588be774e")
 	)
-	(global_label "CHG_INH_N"
-		(shape passive)
-		(at 76.2 50.8 0)
+	(label "CHG_INH_N"
+		(at 76.2 60.96 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "655dea12-c3cf-569c-ad55-1195607cc01c")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 76.2 50.8 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 109.22 50.8 90)
+		(at 105.41 60.96 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1550,7 +1959,7 @@
 		(dnp no)
 		(uuid "badd4bbe-8b4e-54e8-acd8-468a298300ba")
 		(property "Reference" "R802"
-			(at 96.52 45.084 90)
+			(at 92.71 55.244 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1559,7 +1968,7 @@
 			)
 		)
 		(property "Value" "68k"
-			(at 96.52 47.484 90)
+			(at 92.71 57.644 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1568,7 +1977,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 96.52 49.684 0)
+			(at 92.71 59.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -1578,7 +1987,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 96.52 49.684 0)
+			(at 92.71 59.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -1587,7 +1996,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 96.52 49.684 0)
+			(at 92.71 59.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -1596,7 +2005,7 @@
 			)
 		)
 		(property "LCSC" "C23231 (UNI-ROYAL 0603WAF6802T5E; Basic)"
-			(at 96.52 49.684 0)
+			(at 92.71 59.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -1605,7 +2014,7 @@
 			)
 		)
 		(property "Notes" "Draft3 (3): 68k (was 100k) so zener + two LVC inputs at datasheet-max leakage (~13.4 uA) still read >= 2.29 V. 49 uA only while a charger is plugged in"
-			(at 96.52 49.684 0)
+			(at 92.71 59.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -1630,8 +2039,8 @@
 	)
 	(wire
 		(pts
-			(xy 105.41 50.8)
-			(xy 102.87 50.8)
+			(xy 101.6 60.96)
+			(xy 99.06 60.96)
 		)
 		(stroke
 			(width 0)
@@ -1641,7 +2050,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 102.87 50.8 180)
+		(at 99.06 60.96 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1651,7 +2060,7 @@
 		)
 		(uuid "54a1762e-2bac-539e-bb32-15178d5330e4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 102.87 50.8 180)
+			(at 99.06 60.96 180)
 			(hide yes)
 			(effects
 				(font
@@ -1663,8 +2072,8 @@
 	)
 	(wire
 		(pts
-			(xy 113.03 50.8)
-			(xy 115.57 50.8)
+			(xy 109.22 60.96)
+			(xy 111.76 60.96)
 		)
 		(stroke
 			(width 0)
@@ -1672,31 +2081,20 @@
 		)
 		(uuid "9138d413-7b2a-56ac-998a-0d6718dee7f6")
 	)
-	(global_label "CHG_INH_N"
-		(shape passive)
-		(at 115.57 50.8 0)
+	(label "CHG_INH_N"
+		(at 111.76 60.96 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "20fff84a-7b58-5956-87fa-7b5d008d90d3")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 115.57 50.8 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 153.67 52.07 90)
+		(at 144.78 62.23 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1704,7 +2102,7 @@
 		(dnp no)
 		(uuid "94ce83d3-dd95-5031-9946-7525cca8b4e6")
 		(property "Reference" "C801"
-			(at 134.62 45.338 90)
+			(at 129.54 55.498 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1713,7 +2111,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 134.62 47.738 90)
+			(at 129.54 57.898 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1722,7 +2120,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 134.62 49.938 0)
+			(at 129.54 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1732,7 +2130,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 134.62 49.938 0)
+			(at 129.54 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1741,7 +2139,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 134.62 49.938 0)
+			(at 129.54 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1750,7 +2148,7 @@
 			)
 		)
 		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
-			(at 134.62 49.938 0)
+			(at 129.54 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -1775,8 +2173,8 @@
 	)
 	(wire
 		(pts
-			(xy 149.86 52.07)
-			(xy 147.32 52.07)
+			(xy 140.97 62.23)
+			(xy 138.43 62.23)
 		)
 		(stroke
 			(width 0)
@@ -1784,32 +2182,21 @@
 		)
 		(uuid "2559a80b-e4bb-51d6-9149-595e0ae2a897")
 	)
-	(global_label "CHG_INH_N"
-		(shape passive)
-		(at 147.32 52.07 180)
+	(label "CHG_INH_N"
+		(at 138.43 62.23 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "673603ab-a012-5761-85b5-30b029ab560a")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 147.32 52.07 180)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
 	)
 	(wire
 		(pts
-			(xy 157.48 52.07)
-			(xy 160.02 52.07)
+			(xy 148.59 62.23)
+			(xy 151.13 62.23)
 		)
 		(stroke
 			(width 0)
@@ -1819,7 +2206,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 160.02 52.07 0)
+		(at 151.13 62.23 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1829,7 +2216,7 @@
 		)
 		(uuid "7fdc3ca6-e555-515f-8507-c39255599001")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 160.02 52.07 0)
+			(at 151.13 62.23 0)
 			(hide yes)
 			(effects
 				(font
@@ -1841,7 +2228,7 @@
 	)
 	(symbol
 		(lib_id "74xGxx:74LVC1G14")
-		(at 203.2 71.12 0)
+		(at 191.77 82.55 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1849,7 +2236,7 @@
 		(dnp no)
 		(uuid "527cec6d-b396-5394-b2fa-adac50f81122")
 		(property "Reference" "U801"
-			(at 172.72 44.22 0)
+			(at 165.1 55.65 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1858,7 +2245,7 @@
 			)
 		)
 		(property "Value" "SN74LVC1G14DBVR"
-			(at 172.72 46.62 0)
+			(at 165.1 58.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1867,7 +2254,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
-			(at 172.72 48.82 0)
+			(at 165.1 60.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -1877,7 +2264,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 172.72 48.82 0)
+			(at 165.1 60.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -1886,7 +2273,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 172.72 48.82 0)
+			(at 165.1 60.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -1895,7 +2282,7 @@
 			)
 		)
 		(property "Role" "U_CHG_INV"
-			(at 172.72 48.82 0)
+			(at 165.1 60.25 0)
 			(effects
 				(font
 					(size 1 1)
@@ -1904,7 +2291,7 @@
 			)
 		)
 		(property "LCSC" "C7835 (LCSC 11940 in stock, 2026-12-23)"
-			(at 172.72 48.82 0)
+			(at 165.1 60.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -1913,7 +2300,7 @@
 			)
 		)
 		(property "Notes" "Draft4 (12): Schmitt inverter (was 1G04): CHG_INH_N is an RC/zener node. Same pinout"
-			(at 172.72 48.82 0)
+			(at 165.1 60.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -1946,13 +2333,13 @@
 		)
 	)
 	(no_connect
-		(at 195.58 66.04)
+		(at 184.15 77.47)
 		(uuid "2c4a2022-a510-5d8f-8685-6644b9d26436")
 	)
 	(wire
 		(pts
-			(xy 187.96 71.12)
-			(xy 185.42 71.12)
+			(xy 176.53 82.55)
+			(xy 173.99 82.55)
 		)
 		(stroke
 			(width 0)
@@ -1960,9 +2347,9 @@
 		)
 		(uuid "f2a27091-a3c4-5f3d-9af8-0903d75fbef4")
 	)
-	(global_label "CHG_INH_N"
+	(global_label "CHG_OK"
 		(shape passive)
-		(at 185.42 71.12 180)
+		(at 173.99 82.55 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1972,7 +2359,7 @@
 		)
 		(uuid "98ef05a1-1743-5c3e-a178-0a7352320ef7")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 185.42 71.12 180)
+			(at 173.99 82.55 180)
 			(hide yes)
 			(effects
 				(font
@@ -1984,8 +2371,8 @@
 	)
 	(wire
 		(pts
-			(xy 198.12 81.28)
-			(xy 198.12 83.82)
+			(xy 186.69 92.71)
+			(xy 186.69 95.25)
 		)
 		(stroke
 			(width 0)
@@ -1995,7 +2382,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 198.12 83.82 270)
+		(at 186.69 95.25 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2005,7 +2392,7 @@
 		)
 		(uuid "8facadd4-a257-5a05-8e57-aa093cc918e4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 198.12 83.82 270)
+			(at 186.69 95.25 270)
 			(hide yes)
 			(effects
 				(font
@@ -2017,8 +2404,8 @@
 	)
 	(wire
 		(pts
-			(xy 215.9 71.12)
-			(xy 218.44 71.12)
+			(xy 204.47 82.55)
+			(xy 207.01 82.55)
 		)
 		(stroke
 			(width 0)
@@ -2027,7 +2414,7 @@
 		(uuid "6105bbbc-a598-5585-aba0-7db01882a5c2")
 	)
 	(label "CHG_INV"
-		(at 218.44 71.12 0)
+		(at 207.01 82.55 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2039,8 +2426,8 @@
 	)
 	(wire
 		(pts
-			(xy 198.12 60.96)
-			(xy 198.12 58.42)
+			(xy 186.69 72.39)
+			(xy 186.69 69.85)
 		)
 		(stroke
 			(width 0)
@@ -2050,7 +2437,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 198.12 58.42 90)
+		(at 186.69 69.85 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2060,7 +2447,7 @@
 		)
 		(uuid "1c0f23f6-a43c-5eec-9fce-795491e2523a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 198.12 58.42 90)
+			(at 186.69 69.85 90)
 			(hide yes)
 			(effects
 				(font
@@ -2072,7 +2459,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 246.38 52.07 90)
+		(at 234.95 62.23 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2080,7 +2467,7 @@
 		(dnp no)
 		(uuid "54f556bc-3ebc-56f9-9888-21240251dd70")
 		(property "Reference" "C802"
-			(at 233.68 45.338 90)
+			(at 222.25 55.498 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2089,7 +2476,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 233.68 47.738 90)
+			(at 222.25 57.898 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2098,7 +2485,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 233.68 49.938 0)
+			(at 222.25 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -2108,7 +2495,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 233.68 49.938 0)
+			(at 222.25 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -2117,7 +2504,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 233.68 49.938 0)
+			(at 222.25 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -2126,7 +2513,7 @@
 			)
 		)
 		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
-			(at 233.68 49.938 0)
+			(at 222.25 60.098 0)
 			(hide yes)
 			(effects
 				(font
@@ -2151,8 +2538,8 @@
 	)
 	(wire
 		(pts
-			(xy 242.57 52.07)
-			(xy 240.03 52.07)
+			(xy 231.14 62.23)
+			(xy 228.6 62.23)
 		)
 		(stroke
 			(width 0)
@@ -2162,7 +2549,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 240.03 52.07 180)
+		(at 228.6 62.23 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2172,7 +2559,7 @@
 		)
 		(uuid "8e19b43a-f3fd-52cb-b8f9-3ea7a299316b")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 240.03 52.07 180)
+			(at 228.6 62.23 180)
 			(hide yes)
 			(effects
 				(font
@@ -2184,8 +2571,8 @@
 	)
 	(wire
 		(pts
-			(xy 250.19 52.07)
-			(xy 252.73 52.07)
+			(xy 238.76 62.23)
+			(xy 241.3 62.23)
 		)
 		(stroke
 			(width 0)
@@ -2195,7 +2582,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 252.73 52.07 0)
+		(at 241.3 62.23 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2205,7 +2592,7 @@
 		)
 		(uuid "840eaebb-63fd-5df6-be9a-9d5e17cc75a2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 252.73 52.07 0)
+			(at 241.3 62.23 0)
 			(hide yes)
 			(effects
 				(font
@@ -2217,7 +2604,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 33.02 104.14 90)
+		(at 267.97 60.96 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2225,7 +2612,7 @@
 		(dnp no)
 		(uuid "836acdf9-0611-55bb-99c1-fb118d7c2a35")
 		(property "Reference" "R803"
-			(at 19.05 98.424 90)
+			(at 254 55.244 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2234,7 +2621,7 @@
 			)
 		)
 		(property "Value" "10k"
-			(at 19.05 100.824 90)
+			(at 254 57.644 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2243,7 +2630,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 19.05 103.024 0)
+			(at 254 59.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -2253,7 +2640,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 19.05 103.024 0)
+			(at 254 59.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -2262,7 +2649,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 19.05 103.024 0)
+			(at 254 59.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -2271,7 +2658,7 @@
 			)
 		)
 		(property "LCSC" "C25804 (UNI-ROYAL 0603WAF1002T5E, 1 %; LCSC 3629000, 2026-12-23)"
-			(at 19.05 103.024 0)
+			(at 254 59.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -2280,7 +2667,7 @@
 			)
 		)
 		(property "Notes" "CHARGER_PRESENT, HIGH = charger in: U504 P12 (Draft11, was GPIO34), and the M4 through LNK_CHG_B in mode B. H7Main: note fixed (open item 65)"
-			(at 19.05 103.024 0)
+			(at 254 59.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -2305,8 +2692,8 @@
 	)
 	(wire
 		(pts
-			(xy 29.21 104.14)
-			(xy 26.67 104.14)
+			(xy 264.16 60.96)
+			(xy 261.62 60.96)
 		)
 		(stroke
 			(width 0)
@@ -2315,7 +2702,7 @@
 		(uuid "baa885bc-3feb-5fd7-b966-b55c70cd6b4b")
 	)
 	(label "CHG_INV"
-		(at 26.67 104.14 180)
+		(at 261.62 60.96 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2327,8 +2714,8 @@
 	)
 	(wire
 		(pts
-			(xy 36.83 104.14)
-			(xy 39.37 104.14)
+			(xy 271.78 60.96)
+			(xy 274.32 60.96)
 		)
 		(stroke
 			(width 0)
@@ -2338,7 +2725,7 @@
 	)
 	(global_label "CHARGER_PRESENT"
 		(shape passive)
-		(at 39.37 104.14 0)
+		(at 274.32 60.96 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2348,7 +2735,7 @@
 		)
 		(uuid "7157211b-9dc0-5475-94cf-724b2b4f4311")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 39.37 104.14 0)
+			(at 274.32 60.96 0)
 			(hide yes)
 			(effects
 				(font
@@ -2360,7 +2747,7 @@
 	)
 	(symbol
 		(lib_id "Diode:BAT54S")
-		(at 81.28 106.68 0)
+		(at 316.23 64.77 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2368,7 +2755,7 @@
 		(dnp no)
 		(uuid "e5cd9f81-025a-59b5-85ff-3163c1a38e11")
 		(property "Reference" "D801"
-			(at 64.77 98.21 0)
+			(at 299.72 56.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2377,7 +2764,7 @@
 			)
 		)
 		(property "Value" "BAT54S"
-			(at 64.77 100.61 0)
+			(at 299.72 58.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2386,7 +2773,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 64.77 102.81 0)
+			(at 299.72 60.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -2396,7 +2783,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 64.77 102.81 0)
+			(at 299.72 60.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -2405,7 +2792,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 64.77 102.81 0)
+			(at 299.72 60.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -2414,7 +2801,7 @@
 			)
 		)
 		(property "Role" "D_CHG_CLAMP"
-			(at 64.77 102.81 0)
+			(at 299.72 60.9 0)
 			(effects
 				(font
 					(size 1 1)
@@ -2423,7 +2810,7 @@
 			)
 		)
 		(property "LCSC" "C83574 (Diodes BAT54S-7-F)"
-			(at 64.77 102.81 0)
+			(at 299.72 60.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -2451,8 +2838,8 @@
 	)
 	(wire
 		(pts
-			(xy 73.66 106.68)
-			(xy 71.12 106.68)
+			(xy 308.61 64.77)
+			(xy 306.07 64.77)
 		)
 		(stroke
 			(width 0)
@@ -2462,7 +2849,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 71.12 106.68 180)
+		(at 306.07 64.77 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2472,7 +2859,7 @@
 		)
 		(uuid "dbf3c531-2822-52bf-9b58-1c4fb1a51e6f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 71.12 106.68 180)
+			(at 306.07 64.77 180)
 			(hide yes)
 			(effects
 				(font
@@ -2484,8 +2871,8 @@
 	)
 	(wire
 		(pts
-			(xy 88.9 106.68)
-			(xy 91.44 106.68)
+			(xy 323.85 64.77)
+			(xy 326.39 64.77)
 		)
 		(stroke
 			(width 0)
@@ -2495,7 +2882,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 91.44 106.68 0)
+		(at 326.39 64.77 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2505,7 +2892,7 @@
 		)
 		(uuid "fa89c637-6862-540f-8e76-ea41fafb5758")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 91.44 106.68 0)
+			(at 326.39 64.77 0)
 			(hide yes)
 			(effects
 				(font
@@ -2517,8 +2904,8 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 111.76)
-			(xy 81.28 114.3)
+			(xy 316.23 69.85)
+			(xy 316.23 72.39)
 		)
 		(stroke
 			(width 0)
@@ -2528,7 +2915,7 @@
 	)
 	(global_label "CHARGER_PRESENT"
 		(shape passive)
-		(at 81.28 114.3 270)
+		(at 316.23 72.39 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2538,7 +2925,7 @@
 		)
 		(uuid "10659566-3bef-5a10-b4c7-cdaa283eda52")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 81.28 114.3 270)
+			(at 316.23 72.39 270)
 			(hide yes)
 			(effects
 				(font
@@ -2550,7 +2937,7 @@
 	)
 	(symbol
 		(lib_id "Device:D_Zener")
-		(at 124.46 106.68 0)
+		(at 355.6 64.77 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2558,7 +2945,7 @@
 		(dnp no)
 		(uuid "6378ff71-9b22-5876-a42e-10a0ac24c635")
 		(property "Reference" "D802"
-			(at 105.41 98.21 0)
+			(at 340.36 56.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2567,7 +2954,7 @@
 			)
 		)
 		(property "Value" "BZT52C5V6 (IR at 3.3 V TO VERIFY)"
-			(at 105.41 100.61 0)
+			(at 340.36 58.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2576,7 +2963,7 @@
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_SOD-123"
-			(at 105.41 102.81 0)
+			(at 340.36 60.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -2586,7 +2973,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 105.41 102.81 0)
+			(at 340.36 60.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -2595,7 +2982,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 105.41 102.81 0)
+			(at 340.36 60.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -2604,7 +2991,7 @@
 			)
 		)
 		(property "Role" "DZ_CHG"
-			(at 105.41 102.81 0)
+			(at 340.36 60.9 0)
 			(effects
 				(font
 					(size 1 1)
@@ -2613,7 +3000,7 @@
 			)
 		)
 		(property "LCSC" "unknown"
-			(at 105.41 102.81 0)
+			(at 340.36 60.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -2622,7 +3009,7 @@
 			)
 		)
 		(property "Notes" "Draft2 (S5): protects U801, U702 and Q_CHG's gate if the XLR pinout puts 29 V here. A zener, not a BAT54S: a BAT54S would push ~2.5 mA into 3V3, which the buck can't sink"
-			(at 105.41 102.81 0)
+			(at 340.36 60.9 0)
 			(hide yes)
 			(effects
 				(font
@@ -2647,8 +3034,8 @@
 	)
 	(wire
 		(pts
-			(xy 120.65 106.68)
-			(xy 118.11 106.68)
+			(xy 351.79 64.77)
+			(xy 349.25 64.77)
 		)
 		(stroke
 			(width 0)
@@ -2656,9 +3043,161 @@
 		)
 		(uuid "076df071-6c1f-520c-826a-0a152a093b4c")
 	)
-	(global_label "CHG_INH_N"
+	(label "CHG_INH_N"
+		(at 349.25 64.77 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5993c486-9b15-5dbe-aaa0-f1d93a3f42a6")
+	)
+	(wire
+		(pts
+			(xy 359.41 64.77)
+			(xy 361.95 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bfb147a4-fbff-5332-8526-9c92d0fd1b61")
+	)
+	(global_label "GND"
 		(shape passive)
-		(at 118.11 106.68 180)
+		(at 361.95 64.77 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "d1375b74-9dc7-5b43-be78-a2828dd02e1c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 361.95 64.77 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 31.75 116.84 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "820cf82f-59c2-5900-8d47-ab781329495a")
+		(property "Reference" "R804"
+			(at 19.05 108.624 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "1M"
+			(at 19.05 111.024 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 19.05 113.224 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 19.05 113.224 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 19.05 113.224 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "R_CHG_W_TOP"
+			(at 19.05 113.224 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)"
+			(at 19.05 113.224 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "CHARGER DETECT PROPOSAL (H7Main, pending the checker): window divider top: CHG_VHI = 0.714 x 3V3"
+			(at 19.05 113.224 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3874c1ea-1a4e-57fd-b55f-0286367ffac2")
+		)
+		(pin "2"
+			(uuid "fba33c73-9608-5de2-b433-2b0f1934fba7")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/bef1f7fa-0834-56ab-bbbd-6a1bd5081982"
+					(reference "R804")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 27.94 116.84)
+			(xy 25.4 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4df00b49-8818-51dd-bd2a-8c170612b8d9")
+	)
+	(global_label "3V3"
+		(shape passive)
+		(at 25.4 116.84 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2666,9 +3205,9 @@
 			)
 			(justify right)
 		)
-		(uuid "5993c486-9b15-5dbe-aaa0-f1d93a3f42a6")
+		(uuid "b1447204-3e2e-5f7c-9515-55389a42b3a5")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 118.11 106.68 180)
+			(at 25.4 116.84 180)
 			(hide yes)
 			(effects
 				(font
@@ -2680,18 +3219,300 @@
 	)
 	(wire
 		(pts
-			(xy 128.27 106.68)
-			(xy 130.81 106.68)
+			(xy 35.56 116.84)
+			(xy 38.1 116.84)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "bfb147a4-fbff-5332-8526-9c92d0fd1b61")
+		(uuid "44606a1f-638a-5c1f-8a68-ab2b4a86cfcb")
+	)
+	(label "CHG_VHI"
+		(at 38.1 116.84 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "88667179-ec49-5534-8a8c-98559a0ae2d5")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 67.31 116.84 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a8c29ff6-a8a7-5b78-876e-6b097f705826")
+		(property "Reference" "R805"
+			(at 53.34 108.624 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "1.5M 0.1%"
+			(at 53.34 111.024 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 53.34 113.224 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 113.224 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 53.34 113.224 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "R_CHG_W_MID"
+			(at 53.34 113.224 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "C865285 (YAGEO RT0805BRD071M5L, 25 ppm; 13,580 in stock, 2026-12-23)"
+			(at 53.34 113.224 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "CHARGER DETECT PROPOSAL (H7Main, pending the checker): window divider middle"
+			(at 53.34 113.224 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3c8edcd6-e705-525f-8605-13e30bf43fd1")
+		)
+		(pin "2"
+			(uuid "df3e7acf-b3a4-57dd-8d2f-1e9c91010e72")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/bef1f7fa-0834-56ab-bbbd-6a1bd5081982"
+					(reference "R805")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 63.5 116.84)
+			(xy 60.96 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "56318f0a-f29f-5a1a-be27-0591ef59712e")
+	)
+	(label "CHG_VHI"
+		(at 60.96 116.84 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "81a73678-4342-5a93-b446-20461bf36301")
+	)
+	(wire
+		(pts
+			(xy 71.12 116.84)
+			(xy 73.66 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "67e968e6-1973-5db2-9f33-d65cf60320cc")
+	)
+	(label "CHG_VLO"
+		(at 73.66 116.84 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "74fa4d81-95c0-544c-8dda-fc689fbf98c1")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 101.6 116.84 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "faefe2dd-d570-51f3-b44a-ee56de01f8da")
+		(property "Reference" "R806"
+			(at 87.63 108.624 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "1M"
+			(at 87.63 111.024 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 87.63 113.224 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 87.63 113.224 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 87.63 113.224 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "R_CHG_W_BOT"
+			(at 87.63 113.224 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)"
+			(at 87.63 113.224 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "CHARGER DETECT PROPOSAL (H7Main, pending the checker): window divider bottom: CHG_VLO = 0.286 x 3V3"
+			(at 87.63 113.224 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "255ab278-f88b-5965-b648-e2202b9952a3")
+		)
+		(pin "2"
+			(uuid "dda16ed0-649c-55b6-941e-5a2f88545303")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/bef1f7fa-0834-56ab-bbbd-6a1bd5081982"
+					(reference "R806")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 97.79 116.84)
+			(xy 95.25 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fbfc417c-6a32-578b-8592-5602d24777f1")
+	)
+	(label "CHG_VLO"
+		(at 95.25 116.84 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "7c847648-f588-503d-9900-33106c168094")
+	)
+	(wire
+		(pts
+			(xy 105.41 116.84)
+			(xy 107.95 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2760c43a-bd2d-597a-98a0-f01a855bed1d")
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 130.81 106.68 0)
+		(at 107.95 116.84 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2699,9 +3520,1227 @@
 			)
 			(justify left)
 		)
-		(uuid "d1375b74-9dc7-5b43-be78-a2828dd02e1c")
+		(uuid "c9a21cb1-8623-555d-abab-0038f50cb43f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 130.81 106.68 0)
+			(at 107.95 116.84 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Comparator:TLV7031DBV")
+		(at 140.97 133.35 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9568ace0-71e6-51b7-9bde-48afcfc562b2")
+		(property "Reference" "U802"
+			(at 121.92 108.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "TLV7031DBVR"
+			(at 121.92 111.39 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+			(at 121.92 113.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 121.92 113.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 121.92 113.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "U_CHG_WLO"
+			(at 121.92 113.59 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "C2869832 (LCSC 78985 in stock, 2026-12-23)"
+			(at 121.92 113.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "CHARGER DETECT PROPOSAL (H7Main, pending the checker): HIGH = above the low threshold = no charger. Always-on 3V3, 335 nA typ (TI SLVSE13J p.8)"
+			(at 121.92 113.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f8edab5b-3335-5187-a086-657e46c8f3dd")
+		)
+		(pin "3"
+			(uuid "7533867f-1f03-5667-9295-5614aec146a7")
+		)
+		(pin "4"
+			(uuid "bd9083a5-983f-5bc5-be9f-e0da7d5ad831")
+		)
+		(pin "2"
+			(uuid "d7e00b45-a5bc-5fd4-80f0-c6be4019f4d2")
+		)
+		(pin "5"
+			(uuid "f0a4c96a-d0de-5d4f-9f88-06f5dbac4101")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/bef1f7fa-0834-56ab-bbbd-6a1bd5081982"
+					(reference "U802")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 148.59 133.35)
+			(xy 151.13 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9106fed6-135e-53c0-8b5a-7c964437de9f")
+	)
+	(label "CHG_NOT_IN"
+		(at 151.13 133.35 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6a6fa719-7396-581f-a576-d13fb8aa58d0")
+	)
+	(wire
+		(pts
+			(xy 133.35 130.81)
+			(xy 130.81 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d7ffebb4-2588-5dd5-9a51-2969b62cba2d")
+	)
+	(label "CHG_INH_N"
+		(at 130.81 130.81 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8727a673-676b-50ed-9c1a-18c2e995264a")
+	)
+	(wire
+		(pts
+			(xy 133.35 135.89)
+			(xy 130.81 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "485904ee-758a-5f3f-b302-b7c6b86274b8")
+	)
+	(label "CHG_VLO"
+		(at 130.81 135.89 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "e503668e-bf1f-53cb-80ec-93558502a60b")
+	)
+	(wire
+		(pts
+			(xy 138.43 140.97)
+			(xy 138.43 143.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eb07d863-a92d-5237-949e-c852db856418")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 138.43 143.51 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "48f789c6-62e6-5db0-8ed3-deb1c89d9b20")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 138.43 143.51 270)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 138.43 125.73)
+			(xy 138.43 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c05c5ddc-ddb8-5633-ad7f-05d503b5206c")
+	)
+	(global_label "3V3"
+		(shape passive)
+		(at 138.43 123.19 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "6fe90321-054b-57f4-9843-d10d1873c4d7")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 138.43 123.19 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 181.61 115.57 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8455a531-1056-56d6-b2cb-6468c0826a06")
+		(property "Reference" "C803"
+			(at 168.91 108.838 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "100nF"
+			(at 168.91 111.238 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 168.91 113.438 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 168.91 113.438 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 168.91 113.438 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
+			(at 168.91 113.438 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d239e452-0ea9-559d-86d1-25c9d9193ad0")
+		)
+		(pin "2"
+			(uuid "f7398e4d-8075-5c3a-a822-4d33bd52cf0d")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/bef1f7fa-0834-56ab-bbbd-6a1bd5081982"
+					(reference "C803")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 177.8 115.57)
+			(xy 175.26 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f2695b7a-312d-53b2-88f7-1d959caee9e0")
+	)
+	(global_label "3V3"
+		(shape passive)
+		(at 175.26 115.57 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "64b9cdc4-e97c-5432-ba66-556aa5f8a50d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 175.26 115.57 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 185.42 115.57)
+			(xy 187.96 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "97927412-73bb-5799-8c93-f687a5988a3c")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 187.96 115.57 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "cda77d2e-28e0-5f83-96a4-6b9cd0cce904")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 187.96 115.57 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Comparator:TLV7031DBV")
+		(at 220.98 133.35 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "60b61901-ad7c-5cf0-bec6-fcbdaab8cf94")
+		(property "Reference" "U803"
+			(at 201.93 108.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "TLV7031DBVR"
+			(at 201.93 111.39 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+			(at 201.93 113.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 201.93 113.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 201.93 113.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "U_CHG_WHI"
+			(at 201.93 113.59 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "C2869832 (LCSC 78985 in stock, 2026-12-23)"
+			(at 201.93 113.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "CHARGER DETECT PROPOSAL (H7Main, pending the checker): HIGH = below the high threshold = inhibit wire and end-of-line resistor intact. Also U504 P13"
+			(at 201.93 113.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ae7672b2-92f3-5eb4-ba33-20b79217c355")
+		)
+		(pin "3"
+			(uuid "f306a64f-f4d1-589e-a023-ca3bcffc3675")
+		)
+		(pin "4"
+			(uuid "a313e5ee-c3d4-5e21-ae7d-a78210b55476")
+		)
+		(pin "2"
+			(uuid "237f7396-ef6e-5cdb-bdaa-88f6e9fed86f")
+		)
+		(pin "5"
+			(uuid "803242d0-d588-5768-8b8d-c6171fe9f06e")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/bef1f7fa-0834-56ab-bbbd-6a1bd5081982"
+					(reference "U803")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 228.6 133.35)
+			(xy 231.14 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f3ea6dbb-bce5-50e4-9a4c-ec975fd3ba23")
+	)
+	(global_label "CHG_WIRE_OK"
+		(shape passive)
+		(at 231.14 133.35 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "418fc8b1-e33b-536d-8297-0b3e80cff82a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 231.14 133.35 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 213.36 130.81)
+			(xy 210.82 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e3ea33a1-f421-55d9-b2b1-2a59e072c032")
+	)
+	(label "CHG_VHI"
+		(at 210.82 130.81 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "9be6a8b9-43c4-5488-a303-e2c2310d20d7")
+	)
+	(wire
+		(pts
+			(xy 213.36 135.89)
+			(xy 210.82 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "406e1568-b1bf-5801-a002-c067054a75f0")
+	)
+	(label "CHG_INH_N"
+		(at 210.82 135.89 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a96febb6-5cc7-54d2-9a5a-c7b5f1a1669f")
+	)
+	(wire
+		(pts
+			(xy 218.44 140.97)
+			(xy 218.44 143.51)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0ab4700b-4887-54fe-a0c0-886d04787cee")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 218.44 143.51 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3ed55b98-a9ab-51c2-a8cd-9b53c0a0540c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 218.44 143.51 270)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 218.44 125.73)
+			(xy 218.44 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b33aa27e-bd13-58b7-bef3-fa9a51ab4733")
+	)
+	(global_label "3V3"
+		(shape passive)
+		(at 218.44 123.19 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "142ca89b-6bf0-530c-b7cc-398e013504a8")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 218.44 123.19 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 265.43 115.57 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c80094ff-60b6-5656-a15e-5576dbbc452b")
+		(property "Reference" "C804"
+			(at 252.73 108.838 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "100nF"
+			(at 252.73 111.238 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 252.73 113.438 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 252.73 113.438 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 252.73 113.438 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
+			(at 252.73 113.438 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6c567415-f622-579b-becc-acf1404b988c")
+		)
+		(pin "2"
+			(uuid "ec750cb0-03a2-50ac-ba4a-145516b1208b")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/bef1f7fa-0834-56ab-bbbd-6a1bd5081982"
+					(reference "C804")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 261.62 115.57)
+			(xy 259.08 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0292d730-27d0-5eca-84ad-a27947989028")
+	)
+	(global_label "3V3"
+		(shape passive)
+		(at 259.08 115.57 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "87b3a2b7-132e-5892-b6a3-772e1537920e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 259.08 115.57 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 269.24 115.57)
+			(xy 271.78 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e135175b-0695-50fc-aa48-d1d60a0eb4c6")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 271.78 115.57 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "0cab752e-6c88-528b-bba3-da2212362fd1")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 271.78 115.57 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "74xGxx:74LVC1G11")
+		(at 317.5 135.89 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "6e471e4d-7fc7-5552-b334-23b3cde32776")
+		(property "Reference" "U804"
+			(at 285.75 108.99 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "SN74LVC1G11DBVR"
+			(at 285.75 111.39 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+			(at 285.75 113.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 285.75 113.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 285.75 113.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "U_CHG_OK"
+			(at 285.75 113.59 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "C22046 (LCSC 31965 in stock, 2026-12-23)"
+			(at 285.75 113.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "CHARGER DETECT PROPOSAL (H7Main, pending the checker): CHG_OK = no charger AND wire intact: Q_CHG's gate, U_SCHMITT B and U801"
+			(at 285.75 113.59 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "13a570ef-892c-5b51-88a5-69a9fa87a780")
+		)
+		(pin "2"
+			(uuid "67addb39-5356-542d-9b95-dd057781fa80")
+		)
+		(pin "3"
+			(uuid "83ecc18e-1955-5b94-bf6f-d6a51f9f585b")
+		)
+		(pin "4"
+			(uuid "77148a96-7fef-5b2f-b50a-9aba05757291")
+		)
+		(pin "5"
+			(uuid "40a8136b-8477-5415-8be6-f9200c8ad12b")
+		)
+		(pin "6"
+			(uuid "78db49ec-f001-59e8-8715-d875068da970")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/bef1f7fa-0834-56ab-bbbd-6a1bd5081982"
+					(reference "U804")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 302.26 135.89)
+			(xy 299.72 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fc5ecff8-42ef-521a-a262-ba0d48300939")
+	)
+	(label "CHG_NOT_IN"
+		(at 299.72 135.89 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a3e7da54-2394-5cbf-b070-18583ff00f7b")
+	)
+	(wire
+		(pts
+			(xy 317.5 146.05)
+			(xy 317.5 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6973c727-01ae-5224-b4ff-626668c5afab")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 317.5 148.59 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "bfec2d88-7435-556a-b761-b81f8398b668")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 317.5 148.59 270)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 302.26 140.97)
+			(xy 299.72 140.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4b8a512a-1897-5bf7-acc7-4c6652cb4763")
+	)
+	(global_label "CHG_WIRE_OK"
+		(shape passive)
+		(at 299.72 140.97 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "add7066e-4aba-50ae-9da7-19aa31b5f5d5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 299.72 140.97 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 330.2 135.89)
+			(xy 332.74 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ff22c34a-3f25-5600-a893-01d2df0cdfde")
+	)
+	(global_label "CHG_OK"
+		(shape passive)
+		(at 332.74 135.89 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "733961d0-6209-5c43-b780-ba372e924929")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 332.74 135.89 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 317.5 125.73)
+			(xy 317.5 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c0033b5a-8b87-5e9d-b099-8cf3afcd04d4")
+	)
+	(global_label "3V3"
+		(shape passive)
+		(at 317.5 123.19 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "0aab344b-8def-5c37-8579-0117fb850f02")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 317.5 123.19 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 302.26 130.81)
+			(xy 299.72 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ea4c2f87-a2d4-5678-a7e0-23fa07b96cd1")
+	)
+	(global_label "3V3"
+		(shape passive)
+		(at 299.72 130.81 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "aef26240-3fc2-55e5-a996-fdd699c3a985")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 299.72 130.81 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 361.95 115.57 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "6d4dc9d2-fb20-5b72-8544-cbc7af0a1710")
+		(property "Reference" "C805"
+			(at 349.25 108.838 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "100nF"
+			(at 349.25 111.238 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 349.25 113.438 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 349.25 113.438 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 349.25 113.438 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
+			(at 349.25 113.438 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7f683ab7-26dc-5653-9597-73e32fb0bb50")
+		)
+		(pin "2"
+			(uuid "da0e12e8-392f-5cda-9f67-25b9a5eb8aac")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/bef1f7fa-0834-56ab-bbbd-6a1bd5081982"
+					(reference "C805")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 358.14 115.57)
+			(xy 355.6 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5abb105d-7776-5430-8463-0a0d2e5e9b7b")
+	)
+	(global_label "3V3"
+		(shape passive)
+		(at 355.6 115.57 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "7e8afde3-c373-536d-aa5a-e52bce292715")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 355.6 115.57 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 365.76 115.57)
+			(xy 368.3 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cef89658-d75b-5bc7-ab60-955c514f298f")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 368.3 115.57 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f4e50435-a077-5bad-8a8b-8b93cfec84d6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 368.3 115.57 0)
 			(hide yes)
 			(effects
 				(font
@@ -2723,7 +4762,7 @@
 		)
 		(uuid "f00e9dd3-c4d3-587a-a030-a9b2839977d2")
 	)
-	(text "A BROKEN INHIBIT WIRE READS AS 'NO CHARGER' (chain allowed)."
+	(text "H7Main PROPOSAL (pending the checker): a BROKEN INHIBIT WIRE now reads as 'CHARGER IN' (K1 can't arm). Needs a 68k"
 		(exclude_from_sim no)
 		(at 16 29 0)
 		(effects
@@ -2734,7 +4773,7 @@
 		)
 		(uuid "f480a3a0-618b-5383-ae0f-3b70c860406e")
 	)
-	(text "Connector pinout to be metered: XLR pin 2 vs 3 is disputed."
+	(text "  END-OF-LINE RESISTOR in the robot's XLR charge socket, pin 3 to pack negative. Without it the board reads 'open wire'."
 		(exclude_from_sim no)
 		(at 16 34.5 0)
 		(effects
@@ -2745,9 +4784,31 @@
 		)
 		(uuid "7d9cc011-2599-5bee-92b8-e8a6ffe9f831")
 	)
+	(text "  CHG_INH_N: charger in ~0.4 V / unplugged ~1.8 V / open ~3.2 V; window 0.286-0.714 x 3V3 -> CHG_OK. P13 = CHG_WIRE_OK."
+		(exclude_from_sim no)
+		(at 16 40 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "0d0df5f2-2152-5a12-bb62-6de52c52e97a")
+	)
+	(text "Connector pinout to be metered: XLR pin 2 vs 3 is disputed."
+		(exclude_from_sim no)
+		(at 16 45.5 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "688cf9be-41f0-526d-bcde-8a4135e237c0")
+	)
 	(rectangle
 		(start 14 14)
-		(end 283 141.29)
+		(end 406 163.8)
 		(stroke
 			(width 0.3)
 			(type dash)

@@ -128,7 +128,7 @@ box(880, 80, 190, 70, "K1 coil (G5V-2)", [r("D_K1_FLY") + " flyback", r("U_K1_CO
 wire([(840, 115), (880, 115)], "K1_COIL_HI", ["K1", "D_K1_FLY", "R_OPT"], P, 3)
 box(1090, 80, 130, 60, r("Q_WDT") + " Q_WDT", ["gate WDT_OK (" + r("U_WDT") + ")"], fill="#fde")
 box(1240, 80, 130, 60, r("Q_STR") + " Q_STR", ["gate STR_OK (Draft7)", "NRST stretch, below"], fill="#fde")
-box(1390, 80, 130, 60, r("Q_CHG") + " Q_CHG", ["gate CHG_INH_N"], fill="#fde")
+box(1390, 80, 130, 60, r("Q_CHG") + " Q_CHG", ["gate CHG_OK (window,", "open wire = charger)"], fill="#fde")
 wire([(1070, 110), (1090, 110)], "K1_COIL_LO", ["K1", "Q_WDT", "U_K1_ON"], P, 3)
 wire([(1220, 110), (1240, 110)], "K1_Q2", ["Q_WDT", "Q_STR"], P, 3)
 wire([(1370, 110), (1390, 110)], "K1_Q3", ["Q_STR", "Q_CHG"], P, 3)

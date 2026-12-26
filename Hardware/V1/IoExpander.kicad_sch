@@ -5613,16 +5613,27 @@
 		)
 		(uuid "52287eb0-f08b-52d0-8032-449c0b96213f")
 	)
-	(label "EXP3_P13"
+	(global_label "CHG_WIRE_OK"
+		(shape passive)
 		(at 218.44 182.88 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify left)
 		)
 		(uuid "9c843efb-653b-5642-a02f-083c33fe932d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 218.44 182.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -7129,8 +7140,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "255c46f0-44bb-50c9-a571-ecd9e8bad504")
-		(property "Reference" "R517"
+		(uuid "916e44fe-b803-5de4-ae3b-fba0794da067")
+		(property "Reference" "R518"
 			(at 175.26 216.534 90)
 			(effects
 				(font
@@ -7195,15 +7206,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "e6058649-893c-504b-a06c-89d8c57ae511")
+			(uuid "850f97bb-18da-51a4-96ff-c455200ef33b")
 		)
 		(pin "2"
-			(uuid "1937de38-e439-52d3-8122-303ea948805d")
+			(uuid "2245b0f2-11f2-5a35-9122-0a34827770c0")
 		)
 		(instances
 			(project "RobotBoardV1"
 				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/04ea4acf-6cea-5772-8dca-728c2f943d4c"
-					(reference "R517")
+					(reference "R518")
 					(unit 1)
 				)
 			)
@@ -7218,9 +7229,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f06682df-57db-5757-b27e-46ae18610507")
+		(uuid "6186b668-9ec0-54d2-b212-e37498ec5d8a")
 	)
-	(label "EXP3_P13"
+	(label "EXP3_P14"
 		(at 184.15 222.25 180)
 		(fields_autoplaced yes)
 		(effects
@@ -7229,7 +7240,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "589ea4e7-af5d-50c4-a177-461b21665e63")
+		(uuid "867f5891-964e-52ed-ad7f-3ea9135ffbfe")
 	)
 	(wire
 		(pts
@@ -7240,7 +7251,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "23f339f2-545b-55c8-be41-04037877f781")
+		(uuid "e922f818-83d8-5f2c-b400-375b160d239a")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -7252,7 +7263,7 @@
 			)
 			(justify left)
 		)
-		(uuid "96f09ea3-e070-5105-bbae-62bd6beaf7c6")
+		(uuid "0eb83c6a-94ef-595f-91c9-a0de7e7dbe3f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 196.85 222.25 0)
 			(hide yes)
@@ -7272,8 +7283,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "916e44fe-b803-5de4-ae3b-fba0794da067")
-		(property "Reference" "R518"
+		(uuid "9709d00a-1d91-56de-ac5a-e1dfece25752")
+		(property "Reference" "R519"
 			(at 209.55 216.534 90)
 			(effects
 				(font
@@ -7338,15 +7349,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "850f97bb-18da-51a4-96ff-c455200ef33b")
+			(uuid "e257637c-80b1-558e-86a7-8a826d3d0651")
 		)
 		(pin "2"
-			(uuid "2245b0f2-11f2-5a35-9122-0a34827770c0")
+			(uuid "134899d1-11c7-503c-a113-dbfa66054181")
 		)
 		(instances
 			(project "RobotBoardV1"
 				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/04ea4acf-6cea-5772-8dca-728c2f943d4c"
-					(reference "R518")
+					(reference "R519")
 					(unit 1)
 				)
 			)
@@ -7361,9 +7372,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6186b668-9ec0-54d2-b212-e37498ec5d8a")
+		(uuid "ff1b43f1-1a92-5f3d-8709-eea6e85f0d30")
 	)
-	(label "EXP3_P14"
+	(label "EXP3_P15"
 		(at 218.44 222.25 180)
 		(fields_autoplaced yes)
 		(effects
@@ -7372,7 +7383,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "867f5891-964e-52ed-ad7f-3ea9135ffbfe")
+		(uuid "f4526aa7-bbef-5411-a30e-a082c1c9f6d9")
 	)
 	(wire
 		(pts
@@ -7383,7 +7394,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e922f818-83d8-5f2c-b400-375b160d239a")
+		(uuid "11594d72-2d72-53dc-aeb5-c93b2c21026a")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -7395,7 +7406,7 @@
 			)
 			(justify left)
 		)
-		(uuid "0eb83c6a-94ef-595f-91c9-a0de7e7dbe3f")
+		(uuid "746c5a1a-2688-5cba-a8cc-3374c39d5b30")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 231.14 222.25 0)
 			(hide yes)
@@ -7415,8 +7426,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "9709d00a-1d91-56de-ac5a-e1dfece25752")
-		(property "Reference" "R519"
+		(uuid "df4da634-cc1c-50a4-906c-b07b7eb02a88")
+		(property "Reference" "R520"
 			(at 243.84 216.534 90)
 			(effects
 				(font
@@ -7481,15 +7492,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "e257637c-80b1-558e-86a7-8a826d3d0651")
+			(uuid "4f9f1f5b-f049-5aae-a8b2-827e8e4e2515")
 		)
 		(pin "2"
-			(uuid "134899d1-11c7-503c-a113-dbfa66054181")
+			(uuid "da326888-e6cc-5849-9075-c51752e396bd")
 		)
 		(instances
 			(project "RobotBoardV1"
 				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/04ea4acf-6cea-5772-8dca-728c2f943d4c"
-					(reference "R519")
+					(reference "R520")
 					(unit 1)
 				)
 			)
@@ -7504,9 +7515,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ff1b43f1-1a92-5f3d-8709-eea6e85f0d30")
+		(uuid "d98c72f2-7454-5125-8a91-ae82030d4873")
 	)
-	(label "EXP3_P15"
+	(label "EXP3_P16"
 		(at 252.73 222.25 180)
 		(fields_autoplaced yes)
 		(effects
@@ -7515,7 +7526,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "f4526aa7-bbef-5411-a30e-a082c1c9f6d9")
+		(uuid "1fb2103a-bbd0-5c83-b1e8-faa759a9e81e")
 	)
 	(wire
 		(pts
@@ -7526,7 +7537,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "11594d72-2d72-53dc-aeb5-c93b2c21026a")
+		(uuid "f4580be5-0227-5254-874d-17535ed26e60")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -7538,7 +7549,7 @@
 			)
 			(justify left)
 		)
-		(uuid "746c5a1a-2688-5cba-a8cc-3374c39d5b30")
+		(uuid "fd08d00e-c898-564a-8656-f10bd3ed84c4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 265.43 222.25 0)
 			(hide yes)
@@ -7558,8 +7569,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "df4da634-cc1c-50a4-906c-b07b7eb02a88")
-		(property "Reference" "R520"
+		(uuid "bf19cb65-f0ce-5f2c-a8ac-a2b4d6b80a61")
+		(property "Reference" "R521"
 			(at 279.4 216.534 90)
 			(effects
 				(font
@@ -7624,149 +7635,6 @@
 			)
 		)
 		(pin "1"
-			(uuid "4f9f1f5b-f049-5aae-a8b2-827e8e4e2515")
-		)
-		(pin "2"
-			(uuid "da326888-e6cc-5849-9075-c51752e396bd")
-		)
-		(instances
-			(project "RobotBoardV1"
-				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/04ea4acf-6cea-5772-8dca-728c2f943d4c"
-					(reference "R520")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 290.83 222.25)
-			(xy 288.29 222.25)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d98c72f2-7454-5125-8a91-ae82030d4873")
-	)
-	(label "EXP3_P16"
-		(at 288.29 222.25 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "1fb2103a-bbd0-5c83-b1e8-faa759a9e81e")
-	)
-	(wire
-		(pts
-			(xy 298.45 222.25)
-			(xy 300.99 222.25)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f4580be5-0227-5254-874d-17535ed26e60")
-	)
-	(global_label "GND"
-		(shape passive)
-		(at 300.99 222.25 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "fd08d00e-c898-564a-8656-f10bd3ed84c4")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 300.99 222.25 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 328.93 222.25 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "bf19cb65-f0ce-5f2c-a8ac-a2b4d6b80a61")
-		(property "Reference" "R521"
-			(at 313.69 216.534 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "100k"
-			(at 313.69 218.934 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 313.69 221.134 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Datasheet" ""
-			(at 313.69 221.134 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 313.69 221.134 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
-			(at 313.69 221.134 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Notes" "Draft11: spare U504 pin, pulled down"
-			(at 313.69 221.134 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
 			(uuid "71aaee43-f8fe-5757-855e-fdfe4df2cccc")
 		)
 		(pin "2"
@@ -7783,8 +7651,8 @@
 	)
 	(wire
 		(pts
-			(xy 325.12 222.25)
-			(xy 322.58 222.25)
+			(xy 290.83 222.25)
+			(xy 288.29 222.25)
 		)
 		(stroke
 			(width 0)
@@ -7793,7 +7661,7 @@
 		(uuid "bc15948c-0817-5fce-a7fb-13f5d7731066")
 	)
 	(label "EXP3_P17"
-		(at 322.58 222.25 180)
+		(at 288.29 222.25 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7805,8 +7673,8 @@
 	)
 	(wire
 		(pts
-			(xy 332.74 222.25)
-			(xy 335.28 222.25)
+			(xy 298.45 222.25)
+			(xy 300.99 222.25)
 		)
 		(stroke
 			(width 0)
@@ -7816,7 +7684,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 335.28 222.25 0)
+		(at 300.99 222.25 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7826,7 +7694,7 @@
 		)
 		(uuid "654296a1-8f03-526b-b815-a2c2e9623cf8")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 335.28 222.25 0)
+			(at 300.99 222.25 0)
 			(hide yes)
 			(effects
 				(font

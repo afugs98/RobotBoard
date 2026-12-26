@@ -437,7 +437,7 @@ part(s, "U", "Interface_Expansion:TCA9535PWR", "TCA9535PWR", TSSOP24,
      {"1": "NC", "2": "3V3", "3": "GND", "21": "GND", "22": "SCL", "23": "SDA", "24": "3V3", "12": "GND",
       "4": "MODULE_PWR_EN", "5": "NRST_PULL", "6": "H7_BOOT0", "7": "TFT_RST_E", "8": "TFT_BL", "9": "PERIPH_OK",
       "10": "PF_ATL", "11": "PR_ATL",
-      "13": "TRK_PWR_EN", "14": "MODEM_PWRKEY", "15": "CHARGER_PRESENT", "16": "EXP3_P13", "17": "EXP3_P14",
+      "13": "TRK_PWR_EN", "14": "MODEM_PWRKEY", "15": "CHARGER_PRESENT", "16": "CHG_WIRE_OK", "17": "EXP3_P14",
       "18": "EXP3_P15", "19": "EXP3_P16", "20": "EXP3_P17"},
      lcsc="C130204 (LCSC 13428 in stock, 2026-12-23)", role="U_EXP3",
      note="Draft11: TCA9535 (16 I/O; was a TCA9534) at 0x22 (A1 high, A0/A2 low), so four ESP32 GPIOs could go to "
@@ -466,6 +466,9 @@ R(s, "1M", "PERIPH_OK", "GND", role="R_PERIPH_OK_PD",
 
 # ---------------- Draft11 additions: U504 is a TCA9535; its five spare pins are pulled down
 for _n in ("EXP3_P13", "EXP3_P14", "EXP3_P15", "EXP3_P16", "EXP3_P17"):
+    if _n == "EXP3_P13":      # H7Main: P13 now reads CHG_WIRE_OK (push-pull comparator, sheet 8): no pull-down
+        skip(s, "R")
+        continue
     R(s, "100k", _n, "GND", note="Draft11: spare U504 pin, pulled down")
 
 # ===================================================================== 6. watchdog
@@ -567,10 +570,12 @@ part(s, "K", "Relay:G5V-2", "G5V-2 DC24", "Relay_THT:Relay_DPDT_Omron_G5V-2",
           "under its 28.8 V max; pull-in through Q_START still gets the full loop voltage")
 D(s, "1N4148W", "K1_COIL_LO", "K1_COIL_HI", lib="Diode:1N4148W", role="D_K1_FLY")
 NFET(s, LL_NFET, "WDT_OK", "K1_COIL_LO", "K1_Q2", lib="Transistor_FET:Q_NMOS_GSD", role="Q_WDT")
-NFET(s, "BSS138 (Vth 0.8-1.5 V: TO VERIFY)", "CHG_INH_N", "K1_Q3", "K1_Q4", lib="Transistor_FET:BSS138", role="Q_CHG",
+NFET(s, "BSS138 (Vth 0.8-1.5 V: TO VERIFY)", "CHG_OK", "K1_Q3", "K1_Q4", lib="Transistor_FET:BSS138", role="Q_CHG",
      note="Draft4 (8): Vth(min) >= 0.7 V, so 0.44 V on CHG_INH_N (charger in) keeps it off. 50 V; K1 coil ~20 mA. "
-          "H7Main: source to K1_Q4 (Q_K1_ALLOW below it), a few mV above GND")
-R(s, "10M", "CHG_INH_N", "GND", role="R_CHG_PD", note="Q_CHG gate pull-down. Draft2: 10M so CHG_INH_N sits at ~3.27 V")
+          "H7Main: source to K1_Q4 (Q_K1_ALLOW below it), a few mV above GND. Gate now CHG_OK (3.3 V push-pull, "
+          "charger detect proposal): conducts only with the wire supervised as 'no charger'")
+R(s, "10M", "CHG_OK", "GND", role="R_CHG_PD",
+  note="Q_CHG gate pull-down. H7Main (charger detect proposal): on CHG_OK, the window AND's output (was CHG_INH_N)")
 R(s, "0R", "START_GATE", "EN_PULSE", dnp=True, note="OWNER TO WEIGH: reboot on re-arm (conflicts with the watchdog)")
 R(s, "100k", "EN_PULSE", "GND", dnp=True)
 NFET(s, LL_NFET, "EN_PULSE", "ESP_EN", "GND", lib="Transistor_FET:Q_NMOS_GSD", dnp=True, role="Q_EN_PULSE")
@@ -666,7 +671,7 @@ D(s, "Schottky 1A 60V (e.g. SS16, TBD)", "GND", "CHAIN_K", fp=SMA, role="D_CHAIN
   note="Carries the contactor coil current (0.25 A) for the few us until Q_CON is off")
 # Timing logic, all on always-on 3V3. K_BUF = squared-up CHAIN_K (3.3 V, independent of pack voltage)
 part(s, "U", "74xGxx:74LVC2G17", "SN74LVC2G17DBVR", SOT23_6,
-     {"1": "K1_SENSE", "6": "K_SCH", "3": "CHG_INH_N", "4": "CHG_OK_BUF", "2": "GND", "5": "3V3"}, role="U_SCHMITT",
+     {"1": "K1_SENSE", "6": "K_SCH", "3": "CHG_OK", "4": "CHG_OK_BUF", "2": "GND", "5": "3V3"}, role="U_SCHMITT",
      note="A: K1_SENSE -> K_SCH (K_BUF = K_SCH AND K1_ON AND ARMED_L, via U_KBUF_AND). B: Draft4 (12): CHG_INH_N -> CHG_OK_BUF, a clean edge for U_AND (the contactor "
           "delay moved to U_CON_TMR)")
 C(s, "100nF", "3V3", "GND")
@@ -954,7 +959,7 @@ R(s, "68k", "3V3", "CHG_INH_N",
        "49 uA only while a charger is plugged in")
 C(s, "100nF", "CHG_INH_N", "GND")
 part(s, "U", "74xGxx:74LVC1G14", "SN74LVC1G14DBVR", SOT23_5,
-     {"1": "NC", "2": "CHG_INH_N", "3": "GND", "4": "CHG_INV", "5": "3V3"}, role="U_CHG_INV",
+     {"1": "NC", "2": "CHG_OK", "3": "GND", "4": "CHG_INV", "5": "3V3"}, role="U_CHG_INV",
      note="Draft4 (12): Schmitt inverter (was 1G04): CHG_INH_N is an RC/zener node. Same pinout")
 C(s, "100nF", "3V3", "GND")
 R(s, "10k", "CHG_INV", "CHARGER_PRESENT", note="CHARGER_PRESENT, HIGH = charger in: U504 P12 (Draft11, was GPIO34), and the M4 through LNK_CHG_B in mode B. H7Main: note fixed (open item 65)")
@@ -1774,6 +1779,28 @@ LLFET("p7", "K1_ALLOW", "K1_Q4", "GND", role="Q_K1_ALLOW",
 R("p7", "0R", "K1_Q4", "GND", dnp=mode_dnp("A"), role="LNK_KALLOW_A",
   note=mode_note("A", "Mode A link: bypasses Q_K1_ALLOW when no H7 drives pin 39. NEVER fit it in a mode-B build: "
                       "it would defeat the M4's drop-K1 line"))
+PROP = "CHARGER DETECT PROPOSAL (H7Main, pending the checker): "
+# H7Main (Wags, 2026-12-26): CHARGER DETECT THAT FAILS SAFE (PROPOSAL, pending the checker). An end-of-line resistor
+# (68k, off-board, in the robot's XLR charge socket, pin 3 to pack negative) makes the inhibit line three-state at
+# CHG_INH_N: charger in ~0.4 V, unplugged ~1.8 V (mid), open wire ~3.2 V (R802). A window comparator on always-on
+# 3V3 gives CHG_OK = "unplugged and wire intact". Q_CHG (K1's coil chain), U_SCHMITT B (the Start AND) and U801
+# (CHARGER_PRESENT, so U504 P12 and J1501 pin 22) all take CHG_OK, so an open wire reads exactly like "charger in".
+# CHG_WIRE_OK (LOW = open wire) is the diagnostic bit on U504 P13. Thresholds 0.286 / 0.714 x 3V3 (design_calcs.py).
+R("p8", "1M", "3V3", "CHG_VHI", role="R_CHG_W_TOP", note=PROP + "window divider top: CHG_VHI = 0.714 x 3V3")
+R("p8", "1.5M 0.1%", "CHG_VHI", "CHG_VLO", fp=R0805, role="R_CHG_W_MID", note=PROP + "window divider middle")
+R("p8", "1M", "CHG_VLO", "GND", role="R_CHG_W_BOT", note=PROP + "window divider bottom: CHG_VLO = 0.286 x 3V3")
+part("p8", "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
+     {"5": "3V3", "2": "GND", "3": "CHG_INH_N", "4": "CHG_VLO", "1": "CHG_NOT_IN"}, role="U_CHG_WLO",
+     note=PROP + "HIGH = above the low threshold = no charger. Always-on 3V3, 335 nA typ (TI SLVSE13J p.8)")
+C("p8", "100nF", "3V3", "GND")
+part("p8", "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
+     {"5": "3V3", "2": "GND", "3": "CHG_VHI", "4": "CHG_INH_N", "1": "CHG_WIRE_OK"}, role="U_CHG_WHI",
+     note=PROP + "HIGH = below the high threshold = inhibit wire and end-of-line resistor intact. Also U504 P13")
+C("p8", "100nF", "3V3", "GND")
+part("p8", "U", "74xGxx:74LVC1G08", "SN74LVC1G08DBVR", SOT23_5,
+     {"1": "CHG_NOT_IN", "2": "CHG_WIRE_OK", "3": "GND", "4": "CHG_OK", "5": "3V3"}, role="U_CHG_OK",
+     note=PROP + "CHG_OK = no charger AND wire intact: Q_CHG's gate, U_SCHMITT B and U801")
+C("p8", "100nF", "3V3", "GND")
 # Draft12b (lead, S4): the second half of 1.65M, added here so every earlier designator keeps its part
 R("p7", "150k 0.1%", "PW_TAP_M", "GND", role="R_PW_TAP_B2",
   lcsc="C326734 (YAGEO RT0603BRD07150KL, 25 ppm; 134,540 in stock, 2026-12-23)",
@@ -2038,7 +2065,9 @@ NOTES = {
         "FIRMWARE PRECONDITION: no driving on V1 until 'loss of motor power = B' firmware is built and reviewed.",
     ],
     "p8": [
-        "A BROKEN INHIBIT WIRE READS AS 'NO CHARGER' (chain allowed).",
+        "H7Main PROPOSAL (pending the checker): a BROKEN INHIBIT WIRE now reads as 'CHARGER IN' (K1 can't arm). Needs a 68k",
+        "  END-OF-LINE RESISTOR in the robot's XLR charge socket, pin 3 to pack negative. Without it the board reads 'open wire'.",
+        "  CHG_INH_N: charger in ~0.4 V / unplugged ~1.8 V / open ~3.2 V; window 0.286-0.714 x 3V3 -> CHG_OK. P13 = CHG_WIRE_OK.",
         "Connector pinout to be metered: XLR pin 2 vs 3 is disputed.",
     ],
     "p9": ["ASSUMED A7: BRAKE_RELEASE is TCA9535 P03 (was GPIO23). HIGH = release (polarity change from today's relay: tell Firmware).",

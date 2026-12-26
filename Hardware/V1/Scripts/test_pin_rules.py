@@ -132,6 +132,9 @@ CASES = [
      ["K1_ALLOW: J1501 39 -> 330R -> K1_ALLOW with a pull-down"]),
     ("H7Main: Q_K1_ALLOW bypassed (Q_CHG source on GND)", lambda r: move(r, ROLE["Q_CHG"], "2", "GND"),
      ["Q_CHG is not K1_Q3 -> K1_Q4"]),
+    ("H7Main: Q_CHG gate back on the raw inhibit line (open wire = 'no charger')",
+     lambda r: move(r, ROLE["Q_CHG"], "1", "CHG_INH_N"),
+     ["Q_CHG, U_SCHMITT B and U801 must all take CHG_OK", "a charger-state reader still sits on the raw CHG_INH_N"]),
 ]
 
 

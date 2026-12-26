@@ -11992,7 +11992,7 @@
 	)
 	(symbol
 		(lib_id "Transistor_FET:BSS138")
-		(at 906.78 203.2 0)
+		(at 904.24 203.2 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12000,7 +12000,7 @@
 		(dnp no)
 		(uuid "96b6ccd3-08ce-5afb-b15c-675100ba3ea6")
 		(property "Reference" "Q704"
-			(at 886.46 182.38 0)
+			(at 887.73 182.38 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12009,7 +12009,7 @@
 			)
 		)
 		(property "Value" "BSS138 (Vth 0.8-1.5 V: TO VERIFY)"
-			(at 886.46 184.78 0)
+			(at 887.73 184.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12018,7 +12018,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 886.46 186.98 0)
+			(at 887.73 186.98 0)
 			(hide yes)
 			(effects
 				(font
@@ -12028,7 +12028,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 886.46 186.98 0)
+			(at 887.73 186.98 0)
 			(hide yes)
 			(effects
 				(font
@@ -12037,7 +12037,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 886.46 186.98 0)
+			(at 887.73 186.98 0)
 			(hide yes)
 			(effects
 				(font
@@ -12046,7 +12046,7 @@
 			)
 		)
 		(property "Role" "Q_CHG"
-			(at 886.46 186.98 0)
+			(at 887.73 186.98 0)
 			(effects
 				(font
 					(size 1 1)
@@ -12055,7 +12055,7 @@
 			)
 		)
 		(property "LCSC" "C82045 (onsemi BSS138LT1G)"
-			(at 886.46 186.98 0)
+			(at 887.73 186.98 0)
 			(hide yes)
 			(effects
 				(font
@@ -12063,8 +12063,8 @@
 				)
 			)
 		)
-		(property "Notes" "Draft4 (8): Vth(min) >= 0.7 V, so 0.44 V on CHG_INH_N (charger in) keeps it off. 50 V; K1 coil ~20 mA. H7Main: source to K1_Q4 (Q_K1_ALLOW below it), a few mV above GND"
-			(at 886.46 186.98 0)
+		(property "Notes" "Draft4 (8): Vth(min) >= 0.7 V, so 0.44 V on CHG_INH_N (charger in) keeps it off. 50 V; K1 coil ~20 mA. H7Main: source to K1_Q4 (Q_K1_ALLOW below it), a few mV above GND. Gate now CHG_OK (3.3 V push-pull, charger detect proposal): conducts only with the wire supervised as 'no charger'"
+			(at 887.73 186.98 0)
 			(hide yes)
 			(effects
 				(font
@@ -12092,8 +12092,8 @@
 	)
 	(wire
 		(pts
-			(xy 901.7 203.2)
 			(xy 899.16 203.2)
+			(xy 896.62 203.2)
 		)
 		(stroke
 			(width 0)
@@ -12101,9 +12101,9 @@
 		)
 		(uuid "f5ca150e-c291-5b50-b997-31b3d54ea3cc")
 	)
-	(global_label "CHG_INH_N"
+	(global_label "CHG_OK"
 		(shape passive)
-		(at 899.16 203.2 180)
+		(at 896.62 203.2 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12113,7 +12113,7 @@
 		)
 		(uuid "5a9e2ebf-a125-5ca7-aeda-bb3e2730aedb")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 899.16 203.2 180)
+			(at 896.62 203.2 180)
 			(hide yes)
 			(effects
 				(font
@@ -12125,8 +12125,8 @@
 	)
 	(wire
 		(pts
-			(xy 909.32 208.28)
-			(xy 909.32 210.82)
+			(xy 906.78 208.28)
+			(xy 906.78 210.82)
 		)
 		(stroke
 			(width 0)
@@ -12135,7 +12135,7 @@
 		(uuid "e2698120-b3cf-5512-820f-47f7a8a54266")
 	)
 	(label "K1_Q4"
-		(at 909.32 210.82 270)
+		(at 906.78 210.82 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12147,8 +12147,8 @@
 	)
 	(wire
 		(pts
-			(xy 909.32 198.12)
-			(xy 909.32 195.58)
+			(xy 906.78 198.12)
+			(xy 906.78 195.58)
 		)
 		(stroke
 			(width 0)
@@ -12157,7 +12157,7 @@
 		(uuid "eac93920-234f-54fe-b0cd-d24357e1690b")
 	)
 	(label "K1_Q3"
-		(at 909.32 195.58 90)
+		(at 906.78 195.58 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12169,7 +12169,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 956.31 190.5 90)
+		(at 953.77 190.5 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12177,7 +12177,7 @@
 		(dnp no)
 		(uuid "bc3743b2-70a2-594e-989f-75050146624f")
 		(property "Reference" "R708"
-			(at 937.26 182.284 90)
+			(at 938.53 182.284 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12186,7 +12186,7 @@
 			)
 		)
 		(property "Value" "10M"
-			(at 937.26 184.684 90)
+			(at 938.53 184.684 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12195,7 +12195,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 937.26 186.884 0)
+			(at 938.53 186.884 0)
 			(hide yes)
 			(effects
 				(font
@@ -12205,7 +12205,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 937.26 186.884 0)
+			(at 938.53 186.884 0)
 			(hide yes)
 			(effects
 				(font
@@ -12214,7 +12214,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 937.26 186.884 0)
+			(at 938.53 186.884 0)
 			(hide yes)
 			(effects
 				(font
@@ -12223,7 +12223,7 @@
 			)
 		)
 		(property "Role" "R_CHG_PD"
-			(at 937.26 186.884 90)
+			(at 938.53 186.884 90)
 			(effects
 				(font
 					(size 1 1)
@@ -12232,7 +12232,7 @@
 			)
 		)
 		(property "LCSC" "C7250 (UNI-ROYAL 0603WAF1005T5E; Basic)"
-			(at 937.26 186.884 0)
+			(at 938.53 186.884 0)
 			(hide yes)
 			(effects
 				(font
@@ -12240,8 +12240,8 @@
 				)
 			)
 		)
-		(property "Notes" "Q_CHG gate pull-down. Draft2: 10M so CHG_INH_N sits at ~3.27 V"
-			(at 937.26 186.884 0)
+		(property "Notes" "Q_CHG gate pull-down. H7Main (charger detect proposal): on CHG_OK, the window AND's output (was CHG_INH_N)"
+			(at 938.53 186.884 0)
 			(hide yes)
 			(effects
 				(font
@@ -12266,8 +12266,8 @@
 	)
 	(wire
 		(pts
-			(xy 952.5 190.5)
 			(xy 949.96 190.5)
+			(xy 947.42 190.5)
 		)
 		(stroke
 			(width 0)
@@ -12275,9 +12275,9 @@
 		)
 		(uuid "01e35b3d-5029-547e-9c7c-570991c45160")
 	)
-	(global_label "CHG_INH_N"
+	(global_label "CHG_OK"
 		(shape passive)
-		(at 949.96 190.5 180)
+		(at 947.42 190.5 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12287,7 +12287,7 @@
 		)
 		(uuid "88a7b313-7283-5b56-ab21-5fb80084f1ab")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 949.96 190.5 180)
+			(at 947.42 190.5 180)
 			(hide yes)
 			(effects
 				(font
@@ -12299,8 +12299,8 @@
 	)
 	(wire
 		(pts
+			(xy 957.58 190.5)
 			(xy 960.12 190.5)
-			(xy 962.66 190.5)
 		)
 		(stroke
 			(width 0)
@@ -12310,7 +12310,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 962.66 190.5 0)
+		(at 960.12 190.5 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12320,7 +12320,7 @@
 		)
 		(uuid "22bdfa9f-893e-5548-a23e-9f2ef16ea223")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 962.66 190.5 0)
+			(at 960.12 190.5 0)
 			(hide yes)
 			(effects
 				(font
@@ -12332,7 +12332,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 993.14 187.96 90)
+		(at 990.6 187.96 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12340,7 +12340,7 @@
 		(dnp yes)
 		(uuid "5ad8b22d-302e-512d-b9e4-c5219b896e3e")
 		(property "Reference" "R709"
-			(at 976.63 182.244 90)
+			(at 974.09 182.244 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12349,7 +12349,7 @@
 			)
 		)
 		(property "Value" "0R (DNP)"
-			(at 976.63 184.644 90)
+			(at 974.09 184.644 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12358,7 +12358,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 976.63 186.844 0)
+			(at 974.09 186.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -12368,7 +12368,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 976.63 186.844 0)
+			(at 974.09 186.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -12377,7 +12377,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 976.63 186.844 0)
+			(at 974.09 186.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -12386,7 +12386,7 @@
 			)
 		)
 		(property "LCSC" "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)"
-			(at 976.63 186.844 0)
+			(at 974.09 186.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -12395,7 +12395,7 @@
 			)
 		)
 		(property "Notes" "OWNER TO WEIGH: reboot on re-arm (conflicts with the watchdog)"
-			(at 976.63 186.844 0)
+			(at 974.09 186.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -12420,8 +12420,8 @@
 	)
 	(wire
 		(pts
-			(xy 989.33 187.96)
 			(xy 986.79 187.96)
+			(xy 984.25 187.96)
 		)
 		(stroke
 			(width 0)
@@ -12430,7 +12430,7 @@
 		(uuid "1e72ace7-311c-548a-830e-6c6363166d9b")
 	)
 	(label "START_GATE"
-		(at 986.79 187.96 180)
+		(at 984.25 187.96 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12442,8 +12442,8 @@
 	)
 	(wire
 		(pts
+			(xy 994.41 187.96)
 			(xy 996.95 187.96)
-			(xy 999.49 187.96)
 		)
 		(stroke
 			(width 0)
@@ -12452,7 +12452,7 @@
 		(uuid "60f91565-b843-5f27-b9c4-232912643367")
 	)
 	(label "EN_PULSE"
-		(at 999.49 187.96 0)
+		(at 996.95 187.96 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12464,7 +12464,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 1029.97 187.96 90)
+		(at 1027.43 187.96 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12472,7 +12472,7 @@
 		(dnp yes)
 		(uuid "8778efa6-0a50-5c26-a6b0-a83a586c16f8")
 		(property "Reference" "R710"
-			(at 1014.73 182.244 90)
+			(at 1012.19 182.244 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12481,7 +12481,7 @@
 			)
 		)
 		(property "Value" "100k (DNP)"
-			(at 1014.73 184.644 90)
+			(at 1012.19 184.644 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12490,7 +12490,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 1014.73 186.844 0)
+			(at 1012.19 186.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -12500,7 +12500,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 1014.73 186.844 0)
+			(at 1012.19 186.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -12509,7 +12509,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 1014.73 186.844 0)
+			(at 1012.19 186.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -12518,7 +12518,7 @@
 			)
 		)
 		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
-			(at 1014.73 186.844 0)
+			(at 1012.19 186.844 0)
 			(hide yes)
 			(effects
 				(font
@@ -12543,8 +12543,8 @@
 	)
 	(wire
 		(pts
-			(xy 1026.16 187.96)
 			(xy 1023.62 187.96)
+			(xy 1021.08 187.96)
 		)
 		(stroke
 			(width 0)
@@ -12553,7 +12553,7 @@
 		(uuid "17f0e49b-c03a-5e8d-bf6a-cc07c315d0cf")
 	)
 	(label "EN_PULSE"
-		(at 1023.62 187.96 180)
+		(at 1021.08 187.96 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12565,8 +12565,8 @@
 	)
 	(wire
 		(pts
+			(xy 1031.24 187.96)
 			(xy 1033.78 187.96)
-			(xy 1036.32 187.96)
 		)
 		(stroke
 			(width 0)
@@ -12576,7 +12576,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 1036.32 187.96 0)
+		(at 1033.78 187.96 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12586,7 +12586,7 @@
 		)
 		(uuid "69ab9f99-5b4f-59e9-8ee0-dd7fb8590172")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 1036.32 187.96 0)
+			(at 1033.78 187.96 0)
 			(hide yes)
 			(effects
 				(font
@@ -12598,7 +12598,7 @@
 	)
 	(symbol
 		(lib_id "Transistor_FET:Q_NMOS_GSD")
-		(at 1065.53 207.01 0)
+		(at 1062.99 207.01 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12606,7 +12606,7 @@
 		(dnp yes)
 		(uuid "a5941477-dfc5-5862-9c5c-c4aa1f9c8dd9")
 		(property "Reference" "Q705"
-			(at 1049.02 182.19 0)
+			(at 1046.48 182.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12615,7 +12615,7 @@
 			)
 		)
 		(property "Value" "N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD) (DNP)"
-			(at 1049.02 184.59 0)
+			(at 1046.48 184.59 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12624,7 +12624,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 1049.02 186.79 0)
+			(at 1046.48 186.79 0)
 			(hide yes)
 			(effects
 				(font
@@ -12634,7 +12634,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 1049.02 186.79 0)
+			(at 1046.48 186.79 0)
 			(hide yes)
 			(effects
 				(font
@@ -12643,7 +12643,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 1049.02 186.79 0)
+			(at 1046.48 186.79 0)
 			(hide yes)
 			(effects
 				(font
@@ -12652,7 +12652,7 @@
 			)
 		)
 		(property "Role" "Q_EN_PULSE"
-			(at 1049.02 186.79 0)
+			(at 1046.48 186.79 0)
 			(effects
 				(font
 					(size 1 1)
@@ -12661,7 +12661,7 @@
 			)
 		)
 		(property "LCSC" "unknown"
-			(at 1049.02 186.79 0)
+			(at 1046.48 186.79 0)
 			(hide yes)
 			(effects
 				(font
@@ -12689,8 +12689,8 @@
 	)
 	(wire
 		(pts
-			(xy 1060.45 207.01)
 			(xy 1057.91 207.01)
+			(xy 1055.37 207.01)
 		)
 		(stroke
 			(width 0)
@@ -12699,7 +12699,7 @@
 		(uuid "75e5ba6a-8c4d-520d-b44a-5170161c9f58")
 	)
 	(label "EN_PULSE"
-		(at 1057.91 207.01 180)
+		(at 1055.37 207.01 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12711,8 +12711,8 @@
 	)
 	(wire
 		(pts
-			(xy 1068.07 212.09)
-			(xy 1068.07 214.63)
+			(xy 1065.53 212.09)
+			(xy 1065.53 214.63)
 		)
 		(stroke
 			(width 0)
@@ -12722,7 +12722,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 1068.07 214.63 270)
+		(at 1065.53 214.63 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12732,7 +12732,7 @@
 		)
 		(uuid "799780ff-f40c-54e8-b382-1ea51bbc187a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 1068.07 214.63 270)
+			(at 1065.53 214.63 270)
 			(hide yes)
 			(effects
 				(font
@@ -12744,8 +12744,8 @@
 	)
 	(wire
 		(pts
-			(xy 1068.07 201.93)
-			(xy 1068.07 199.39)
+			(xy 1065.53 201.93)
+			(xy 1065.53 199.39)
 		)
 		(stroke
 			(width 0)
@@ -12755,7 +12755,7 @@
 	)
 	(global_label "ESP_EN"
 		(shape passive)
-		(at 1068.07 199.39 90)
+		(at 1065.53 199.39 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12765,7 +12765,7 @@
 		)
 		(uuid "d2419765-aff1-51b2-a1e9-df75bb2c8de1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 1068.07 199.39 90)
+			(at 1065.53 199.39 90)
 			(hide yes)
 			(effects
 				(font
@@ -12777,7 +12777,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 1145.54 190.5 90)
+		(at 1141.73 190.5 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12785,7 +12785,7 @@
 		(dnp no)
 		(uuid "ac4bf66b-55e3-5a60-8eb7-3fcd636b3653")
 		(property "Reference" "R711"
-			(at 1131.57 182.284 90)
+			(at 1127.76 182.284 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12794,7 +12794,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 1131.57 184.684 90)
+			(at 1127.76 184.684 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12803,7 +12803,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 1131.57 186.884 0)
+			(at 1127.76 186.884 0)
 			(hide yes)
 			(effects
 				(font
@@ -12813,7 +12813,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 1131.57 186.884 0)
+			(at 1127.76 186.884 0)
 			(hide yes)
 			(effects
 				(font
@@ -12822,7 +12822,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 1131.57 186.884 0)
+			(at 1127.76 186.884 0)
 			(hide yes)
 			(effects
 				(font
@@ -12831,7 +12831,7 @@
 			)
 		)
 		(property "Role" "R_K1S_TOP"
-			(at 1131.57 186.884 90)
+			(at 1127.76 186.884 90)
 			(effects
 				(font
 					(size 1 1)
@@ -12840,7 +12840,7 @@
 			)
 		)
 		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
-			(at 1131.57 186.884 0)
+			(at 1127.76 186.884 0)
 			(hide yes)
 			(effects
 				(font
@@ -12865,8 +12865,8 @@
 	)
 	(wire
 		(pts
-			(xy 1141.73 190.5)
-			(xy 1139.19 190.5)
+			(xy 1137.92 190.5)
+			(xy 1135.38 190.5)
 		)
 		(stroke
 			(width 0)
@@ -12875,7 +12875,7 @@
 		(uuid "c2e07e5d-be75-5cad-a156-3bba2e34c282")
 	)
 	(label "CHAIN_K"
-		(at 1139.19 190.5 180)
+		(at 1135.38 190.5 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12887,8 +12887,8 @@
 	)
 	(wire
 		(pts
-			(xy 1149.35 190.5)
-			(xy 1151.89 190.5)
+			(xy 1145.54 190.5)
+			(xy 1148.08 190.5)
 		)
 		(stroke
 			(width 0)
@@ -12898,7 +12898,7 @@
 	)
 	(global_label "K1_SENSE"
 		(shape passive)
-		(at 1151.89 190.5 0)
+		(at 1148.08 190.5 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12908,7 +12908,7 @@
 		)
 		(uuid "70688e7a-b962-5dc9-b2e7-ec8ce334112e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 1151.89 190.5 0)
+			(at 1148.08 190.5 0)
 			(hide yes)
 			(effects
 				(font
@@ -20413,7 +20413,7 @@
 	)
 	(symbol
 		(lib_id "74xGxx:74LVC2G17")
-		(at 984.25 300.99 0)
+		(at 980.44 300.99 0)
 		(unit 2)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -20510,8 +20510,8 @@
 	)
 	(wire
 		(pts
-			(xy 969.01 300.99)
-			(xy 966.47 300.99)
+			(xy 965.2 300.99)
+			(xy 962.66 300.99)
 		)
 		(stroke
 			(width 0)
@@ -20519,9 +20519,9 @@
 		)
 		(uuid "2edcc197-27e2-593c-bf61-e1b125329d7f")
 	)
-	(global_label "CHG_INH_N"
+	(global_label "CHG_OK"
 		(shape passive)
-		(at 966.47 300.99 180)
+		(at 962.66 300.99 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20531,7 +20531,7 @@
 		)
 		(uuid "52cc3638-1265-5c2d-a792-263c32dad214")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 966.47 300.99 180)
+			(at 962.66 300.99 180)
 			(hide yes)
 			(effects
 				(font
@@ -20543,8 +20543,8 @@
 	)
 	(wire
 		(pts
-			(xy 996.95 300.99)
-			(xy 999.49 300.99)
+			(xy 993.14 300.99)
+			(xy 995.68 300.99)
 		)
 		(stroke
 			(width 0)
@@ -20553,7 +20553,7 @@
 		(uuid "923cd2aa-3936-55f4-9765-d114a7a04601")
 	)
 	(label "CHG_OK_BUF"
-		(at 999.49 300.99 0)
+		(at 995.68 300.99 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20565,7 +20565,7 @@
 	)
 	(symbol
 		(lib_id "74xGxx:74LVC2G17")
-		(at 1023.62 313.69 0)
+		(at 1021.08 313.69 0)
 		(unit 3)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -20573,7 +20573,7 @@
 		(dnp no)
 		(uuid "f887e3aa-3902-57c8-9c21-6bcf07ae7c00")
 		(property "Reference" "U703"
-			(at 1016 286.79 0)
+			(at 1013.46 286.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20582,7 +20582,7 @@
 			)
 		)
 		(property "Value" "SN74LVC2G17DBVR"
-			(at 1016 289.19 0)
+			(at 1013.46 289.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20591,7 +20591,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
-			(at 1016 291.39 0)
+			(at 1013.46 291.39 0)
 			(hide yes)
 			(effects
 				(font
@@ -20601,7 +20601,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 1016 291.39 0)
+			(at 1013.46 291.39 0)
 			(hide yes)
 			(effects
 				(font
@@ -20610,7 +20610,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 1016 291.39 0)
+			(at 1013.46 291.39 0)
 			(hide yes)
 			(effects
 				(font
@@ -20619,7 +20619,7 @@
 			)
 		)
 		(property "Role" "U_SCHMITT"
-			(at 1016 291.39 0)
+			(at 1013.46 291.39 0)
 			(effects
 				(font
 					(size 1 1)
@@ -20628,7 +20628,7 @@
 			)
 		)
 		(property "LCSC" "C10429 (LCSC 55570 in stock, 2026-12-23)"
-			(at 1016 291.39 0)
+			(at 1013.46 291.39 0)
 			(hide yes)
 			(effects
 				(font
@@ -20637,7 +20637,7 @@
 			)
 		)
 		(property "Notes" "A: K1_SENSE -> K_SCH (K_BUF = K_SCH AND K1_ON AND ARMED_L, via U_KBUF_AND). B: Draft4 (12): CHG_INH_N -> CHG_OK_BUF, a clean edge for U_AND (the contactor delay moved to U_CON_TMR)"
-			(at 1016 291.39 0)
+			(at 1013.46 291.39 0)
 			(hide yes)
 			(effects
 				(font
@@ -20662,8 +20662,8 @@
 	)
 	(wire
 		(pts
-			(xy 1023.62 323.85)
-			(xy 1023.62 326.39)
+			(xy 1021.08 323.85)
+			(xy 1021.08 326.39)
 		)
 		(stroke
 			(width 0)
@@ -20673,7 +20673,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 1023.62 326.39 270)
+		(at 1021.08 326.39 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20683,7 +20683,7 @@
 		)
 		(uuid "b7101f41-150b-5d80-b8f3-5773ad52c2fc")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 1023.62 326.39 270)
+			(at 1021.08 326.39 270)
 			(hide yes)
 			(effects
 				(font
@@ -20695,8 +20695,8 @@
 	)
 	(wire
 		(pts
-			(xy 1023.62 303.53)
-			(xy 1023.62 300.99)
+			(xy 1021.08 303.53)
+			(xy 1021.08 300.99)
 		)
 		(stroke
 			(width 0)
@@ -20706,7 +20706,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 1023.62 300.99 90)
+		(at 1021.08 300.99 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20716,7 +20716,7 @@
 		)
 		(uuid "ead55fe2-4ad3-5e68-9e8f-dc7c6b2144be")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 1023.62 300.99 90)
+			(at 1021.08 300.99 90)
 			(hide yes)
 			(effects
 				(font
@@ -20728,7 +20728,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 1055.37 293.37 90)
+		(at 1052.83 293.37 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -20736,7 +20736,7 @@
 		(dnp no)
 		(uuid "b6a20821-328b-564f-8800-4d7e5fa875c3")
 		(property "Reference" "C707"
-			(at 1042.67 286.638 90)
+			(at 1040.13 286.638 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20745,7 +20745,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 1042.67 289.038 90)
+			(at 1040.13 289.038 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20754,7 +20754,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 1042.67 291.238 0)
+			(at 1040.13 291.238 0)
 			(hide yes)
 			(effects
 				(font
@@ -20764,7 +20764,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 1042.67 291.238 0)
+			(at 1040.13 291.238 0)
 			(hide yes)
 			(effects
 				(font
@@ -20773,7 +20773,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 1042.67 291.238 0)
+			(at 1040.13 291.238 0)
 			(hide yes)
 			(effects
 				(font
@@ -20782,7 +20782,7 @@
 			)
 		)
 		(property "LCSC" "C14663 (Yageo CC0603KRX7R9BB104, 50 V X7R; LCSC 4000 in stock, 2026-12-23: enough for 5 boards)"
-			(at 1042.67 291.238 0)
+			(at 1040.13 291.238 0)
 			(hide yes)
 			(effects
 				(font
@@ -20807,8 +20807,8 @@
 	)
 	(wire
 		(pts
-			(xy 1051.56 293.37)
 			(xy 1049.02 293.37)
+			(xy 1046.48 293.37)
 		)
 		(stroke
 			(width 0)
@@ -20818,7 +20818,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 1049.02 293.37 180)
+		(at 1046.48 293.37 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20828,7 +20828,7 @@
 		)
 		(uuid "55897865-cdfd-5d00-b377-e53b891c1fa4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 1049.02 293.37 180)
+			(at 1046.48 293.37 180)
 			(hide yes)
 			(effects
 				(font
@@ -20840,8 +20840,8 @@
 	)
 	(wire
 		(pts
+			(xy 1056.64 293.37)
 			(xy 1059.18 293.37)
-			(xy 1061.72 293.37)
 		)
 		(stroke
 			(width 0)
@@ -20851,7 +20851,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 1061.72 293.37 0)
+		(at 1059.18 293.37 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20861,7 +20861,7 @@
 		)
 		(uuid "10cbcf69-ddd1-5242-b69a-53b90957793e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 1061.72 293.37 0)
+			(at 1059.18 293.37 0)
 			(hide yes)
 			(effects
 				(font
@@ -20873,7 +20873,7 @@
 	)
 	(symbol
 		(lib_id "74xGxx:74LVC2G17")
-		(at 1098.55 300.99 0)
+		(at 1096.01 300.99 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -20881,7 +20881,7 @@
 		(dnp no)
 		(uuid "66f9ac0a-3a38-55d4-b4e1-6672e54dfa46")
 		(property "Reference" "U704"
-			(at 1075.69 287.44 0)
+			(at 1073.15 287.44 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20890,7 +20890,7 @@
 			)
 		)
 		(property "Value" "SN74LVC2G17DBVR"
-			(at 1075.69 289.84 0)
+			(at 1073.15 289.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20899,7 +20899,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
-			(at 1075.69 292.04 0)
+			(at 1073.15 292.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -20909,7 +20909,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 1075.69 292.04 0)
+			(at 1073.15 292.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -20918,7 +20918,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 1075.69 292.04 0)
+			(at 1073.15 292.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -20927,7 +20927,7 @@
 			)
 		)
 		(property "Role" "U_SW_SCHMITT"
-			(at 1075.69 292.04 0)
+			(at 1073.15 292.04 0)
 			(effects
 				(font
 					(size 1 1)
@@ -20936,7 +20936,7 @@
 			)
 		)
 		(property "LCSC" "C10429 (LCSC 55570 in stock, 2026-12-23)"
-			(at 1075.69 292.04 0)
+			(at 1073.15 292.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -20945,7 +20945,7 @@
 			)
 		)
 		(property "Notes" "SW_24V delay RC -> SW_DLY"
-			(at 1075.69 292.04 0)
+			(at 1073.15 292.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -20970,8 +20970,8 @@
 	)
 	(wire
 		(pts
-			(xy 1083.31 300.99)
 			(xy 1080.77 300.99)
+			(xy 1078.23 300.99)
 		)
 		(stroke
 			(width 0)
@@ -20980,7 +20980,7 @@
 		(uuid "5f58fdd4-9d72-5400-afe9-1c31de53eff5")
 	)
 	(label "SW_RC"
-		(at 1080.77 300.99 180)
+		(at 1078.23 300.99 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20992,8 +20992,8 @@
 	)
 	(wire
 		(pts
+			(xy 1108.71 300.99)
 			(xy 1111.25 300.99)
-			(xy 1113.79 300.99)
 		)
 		(stroke
 			(width 0)
@@ -21002,7 +21002,7 @@
 		(uuid "0076e49c-43f2-5ca7-a00d-0c21ebe522fc")
 	)
 	(label "SW_DLY"
-		(at 1113.79 300.99 0)
+		(at 1111.25 300.99 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -21014,7 +21014,7 @@
 	)
 	(symbol
 		(lib_id "74xGxx:74LVC2G17")
-		(at 1151.89 300.99 0)
+		(at 1149.35 300.99 0)
 		(unit 2)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -21022,7 +21022,7 @@
 		(dnp no)
 		(uuid "0f10fcac-38af-5d70-bf04-fb16f525615d")
 		(property "Reference" "U704"
-			(at 1127.76 287.44 0)
+			(at 1125.22 287.44 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -21031,7 +21031,7 @@
 			)
 		)
 		(property "Value" "SN74LVC2G17DBVR"
-			(at 1127.76 289.84 0)
+			(at 1125.22 289.84 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -21040,7 +21040,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
-			(at 1127.76 292.04 0)
+			(at 1125.22 292.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -21050,7 +21050,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 1127.76 292.04 0)
+			(at 1125.22 292.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -21059,7 +21059,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 1127.76 292.04 0)
+			(at 1125.22 292.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -21068,7 +21068,7 @@
 			)
 		)
 		(property "Role" "U_SW_SCHMITT"
-			(at 1127.76 292.04 0)
+			(at 1125.22 292.04 0)
 			(effects
 				(font
 					(size 1 1)
@@ -21077,7 +21077,7 @@
 			)
 		)
 		(property "LCSC" "C10429 (LCSC 55570 in stock, 2026-12-23)"
-			(at 1127.76 292.04 0)
+			(at 1125.22 292.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -21086,7 +21086,7 @@
 			)
 		)
 		(property "Notes" "SW_24V delay RC -> SW_DLY"
-			(at 1127.76 292.04 0)
+			(at 1125.22 292.04 0)
 			(hide yes)
 			(effects
 				(font
@@ -21111,8 +21111,8 @@
 	)
 	(wire
 		(pts
-			(xy 1136.65 300.99)
 			(xy 1134.11 300.99)
+			(xy 1131.57 300.99)
 		)
 		(stroke
 			(width 0)
@@ -21122,7 +21122,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 1134.11 300.99 180)
+		(at 1131.57 300.99 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -21132,7 +21132,7 @@
 		)
 		(uuid "acf681d6-a3da-5648-90c5-5debd03fef41")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 1134.11 300.99 180)
+			(at 1131.57 300.99 180)
 			(hide yes)
 			(effects
 				(font
@@ -21143,7 +21143,7 @@
 		)
 	)
 	(no_connect
-		(at 1164.59 300.99)
+		(at 1162.05 300.99)
 		(uuid "756534ca-bc22-5382-bdd2-fb7a98d3f346")
 	)
 	(symbol

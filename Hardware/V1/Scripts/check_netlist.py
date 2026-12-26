@@ -466,6 +466,24 @@ check(pin_net("U_MODBUF4", "12") == "PERIPH_OK" and pin_net("U_MODBUF4", "13") =
       "M_PERIPH_OK: PERIPH_OK -> U_MODBUF4 ch4 (OE low) -> 330R -> J1501 38")
 check(pin_net("U_EXP3", "9") == "PERIPH_OK" and [BYREF[r_]["value"] for r_ in res("3V3_PERIPH", "PERIPH_OK")] == ["10k"],
       "PERIPH_OK: U504 P5 keeps it, pulled up by one 10k from 3V3_PERIPH (high margin with the module buffer's Ioff)")
+# H7Main (Wags; PROPOSAL pending the checker): the charger detect fails safe. A window on CHG_INH_N makes CHG_OK =
+# no charger AND wire intact; every reader of the charger state takes CHG_OK, so an open wire reads "charger in"
+check(pin_net("U_CHG_WLO", "3") == "CHG_INH_N" and pin_net("U_CHG_WLO", "4") == "CHG_VLO"
+      and pin_net("U_CHG_WLO", "1") == "CHG_NOT_IN" and pin_net("U_CHG_WLO", "5") == "3V3",
+      "U_CHG_WLO is not CHG_INH_N > CHG_VLO -> CHG_NOT_IN on always-on 3V3")
+check(pin_net("U_CHG_WHI", "3") == "CHG_VHI" and pin_net("U_CHG_WHI", "4") == "CHG_INH_N"
+      and pin_net("U_CHG_WHI", "1") == "CHG_WIRE_OK" and pin_net("U_CHG_WHI", "5") == "3V3",
+      "U_CHG_WHI is not CHG_INH_N < CHG_VHI -> CHG_WIRE_OK on always-on 3V3")
+check(gate("U_CHG_OK") == ({"CHG_NOT_IN", "CHG_WIRE_OK"}, "CHG_OK") and kind("U_CHG_OK") == "AND"
+      and pin_net("U_CHG_OK", "5") == "3V3", "CHG_OK is not CHG_NOT_IN AND CHG_WIRE_OK")
+check(bool(res("3V3", "CHG_VHI")) and bool(res("CHG_VHI", "CHG_VLO")) and bool(res("CHG_VLO", "GND")),
+      "charger window divider 3V3 -> CHG_VHI -> CHG_VLO -> GND")
+check(pin_net("Q_CHG", "1") == "CHG_OK" and pin_net("U_SCHMITT", "3") == "CHG_OK" and pin_net("U_CHG_INV", "2") == "CHG_OK"
+      and bool(res("CHG_OK", "GND")), "Q_CHG, U_SCHMITT B and U801 must all take CHG_OK (pulled down)")
+check({r_ for r_, _ in members.get("CHG_INH_N", ())} & {BYROLE[x]["ref"] for x in ("Q_CHG", "U_SCHMITT", "U_CHG_INV")} == set(),
+      "a charger-state reader still sits on the raw CHG_INH_N (an open wire would read 'no charger')")
+check(pin_net("U_EXP3", "16") == "CHG_WIRE_OK" and pin_net("U_EXP3", "15") == "CHARGER_PRESENT"
+      and pin_net("J_MODULE", "22") == "M_CHG", "charger bits: U504 P12 CHARGER_PRESENT, P13 CHG_WIRE_OK, J1501 22")
 print("structure: %d checks" % nstruct)
 
 # ---------------------------------------------------------------- Draft11: every pad on a net; pin-map audit

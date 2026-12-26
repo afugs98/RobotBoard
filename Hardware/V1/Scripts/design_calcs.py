@@ -802,7 +802,41 @@ def draft11():
           % (tw_nom * 1e3, tw_typ_drift * 1e3, tw_min * 1e3, tw_max * 1e3))
 
 
+def h7main():
+    """H7Main (2026-12-26): the fail-safe charger detect (PROPOSAL, pending the checker). Ratios of the 3V3 rail, so
+    the rail tolerance cancels except through leakage. EST: R801/R802/EOL 1 % (UniRoyal 0603WAF class), the EOL
+    resistor 68k 1 % off-board, the charger's inhibit contact <= 0.1 V (EST), zener IR hot <= 7.4 uA (as Draft7)."""
+    print("H7Main: charger detect window (CHG_INH_N as a fraction of 3V3)")
+    tol, rs, rp, re = 0.01, 10e3, 68e3, 68e3
+    thi_t, tmid_t = 1e6, 1.5e6
+    # thresholds: 1M (1 %) / 1.5M (0.1 %) / 1M (1 %)
+    th = []
+    for a, b, c in ((1 - tol, 1 + 0.001, 1 + tol), (1 + tol, 1 - 0.001, 1 - tol)):
+        tot = a * 1e6 + b * 1.5e6 + c * 1e6
+        th.append(((b * 1.5e6 + c * 1e6) / tot, c * 1e6 / tot))
+    vhi = sorted(x[0] for x in th); vlo = sorted(x[1] for x in th)
+    print("  thresholds: high %.3f-%.3f, low %.3f-%.3f of 3V3 (+-8 mV offset, 2-17 mV hysteresis: TI SLVSE13J p.8)"
+          % (vhi[0], vhi[1], vlo[0], vlo[1]))
+    # unplugged: 3V3 - Rp - node - Rs - EOL - GND (node = CHG_INH_N, measured above Rs)
+    un = []
+    for k1 in (1 - tol, 1 + tol):
+        for k2 in (1 - tol, 1 + tol):
+            for k3 in (1 - tol, 1 + tol):
+                un.append((rs * k2 + re * k3) / (rp * k1 + rs * k2 + re * k3))
+    print("  unplugged: %.3f-%.3f (needs to sit between the low max %.3f and the high min %.3f): margins %.3f / %.3f"
+          % (min(un), max(un), vlo[1], vhi[0], min(un) - vlo[1], vhi[0] - max(un)))
+    cin = max((rs * (1 + tol)) / (rp * (1 - tol) + rs * (1 + tol)) + 0.1 / 3.2 * rp / (rp + rs) for _ in (0,))
+    print("  charger in: <= %.3f (low threshold min %.3f): margin %.3f" % (cin, vlo[0], vlo[0] - cin))
+    for vcc in (3.2, 3.4):
+        op = (vcc - 7.4e-6 * rp * (1 + tol)) / vcc
+        print("  open wire at %.1f V: >= %.3f with 7.4 uA zener leakage (high threshold max %.3f): margin %.3f"
+              % (vcc, op, vhi[1], op - vhi[1]))
+    print("  idle (always-on 3V3): EOL path 3.3 V / 146k = %.1f uA unplugged (%.0f uA with a charger in), window divider "
+          "%.2f uA, 2 x TLV7031 0.67 uA typ (1.8 max), 1G08 ~0.1 uA typ" % (3.3 / 146e3 * 1e6, 3.3 / 78e3 * 1e6, 3.3 / 3.5e6 * 1e6))
+
+
 if __name__ == "__main__":
+    h7main()
     draft11()
     layout1()
     timing()
