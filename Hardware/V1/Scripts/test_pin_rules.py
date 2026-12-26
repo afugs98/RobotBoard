@@ -94,6 +94,21 @@ def fet_symbol(r):
     set_field(r, "Q101", "3", "pinfunction", "D_3")
 
 
+def _r_between(a, b):
+    for p in design.PARTS:
+        if p["lib"] == "Device:R" and set(p["pins"].values()) == {a, b}:
+            return p["ref"]
+    raise KeyError((a, b))
+
+
+def _enc_bypass(r):
+    return _r_between("ENC1A_B", "N_ENC1_A")   # the 330R; its pin 1 then moves onto the header net
+
+
+def _bump_pu(k):
+    return _r_between("BUMP%d_IN" % k, "MOD_3V3")
+
+
 CASES = [
     ("D1002 Draft10 pin map", d1002_draft10,
      ["PAD: D1002 pad 3 (TO-277A) has no net", "AUDIT: D1002 pad 1 is symbol pin 'K', datasheet says A"]),
@@ -149,6 +164,23 @@ CASES = [
      ["MODE_E pull-down must be one 1M"]),
     ("H7Main fix 5: LM2936 output cap straight on 3V3_MOTOR", lambda r: move(r, "C1202", "1", "3V3_MOTOR"),
      ["U1201 LM2936 output: two 22 uF behind R_3V3M_ESR 1R"]),
+    ("MainBoardNucleo: the Nucleo's 5V pin (CN8-9) tied to 5V_AUX", lambda r: move(r, ROLE["J_CN8"], "9", "5V_AUX"),
+     ["CN8-9 (5V) unconnected"]),
+    ("MainBoardNucleo: NUC_VIN moved to a signal contact (CN8-15 -> CN8-16)",
+     lambda r: (move(r, ROLE["J_CN8"], "15", "unconnected-(J1503-Pin_16-Pad16)"), move(r, ROLE["J_CN8"], "16", "NUC_VIN")),
+     ["Nucleo power: MOD_3V3 on CN8-7 and NUC_VIN on CN8-15 only"]),
+    ("MainBoardNucleo: K1_ALLOW mode-A link moved to bypass Q_K1_ALLOW (K1_Q4 -> GND)",
+     lambda r: (move(r, ROLE["LNK_KALLOW_A"], "1", "K1_Q4"), move(r, ROLE["LNK_KALLOW_A"], "2", "GND")),
+     ["K1_Q4 has extra members", "K1_ALLOW links: A (3V3 -> gate)"]),
+    ("MainBoardNucleo: encoder 1 A buffer bypassed (header straight to the 330R)",
+     lambda r: move(r, _enc_bypass(r), "1", "EXP_ENC1_A"),
+     ["N_ENC1_A is not driven by an Ioff buffer on MOD_3V3"]),
+    ("MainBoardNucleo: PWM 2 pull-down removed", lambda r: move(r, ROLE["R_PWM2_PD"], "2", "N_PWM2"),
+     ["expansion PWM 2 has no pull-down"]),
+    ("MainBoardNucleo: bumper 1 pull-up to always-on 3V3", lambda r: move(r, _bump_pu(1), "2", "3V3"),
+     ["bumper 1: pull-up to MOD_3V3 only"]),
+    ("MainBoardNucleo: CAN transceiver VIO on 5V_AUX (RXD at 5 V into the Nucleo)",
+     lambda r: move(r, ROLE["U_CAN"], "5", "5V_AUX"), ["CAN: MCP2562FD VIO on MOD_3V3"]),
 ]
 
 

@@ -22,7 +22,7 @@ if len(sys.argv) != 3:
     sys.exit(__doc__)
 
 ROLE = {p["role"]: p["ref"] for p in design.PARTS if p.get("role")}
-REV = "H7Main"
+REV = "MainBoardNucleo"
 # timing text (min-max or min/typ/max), from Scripts/design_calcs.py
 T_CON = "0.63-0.79 s"
 T_PD = "1.25 s"
@@ -132,7 +132,7 @@ box(1390, 80, 130, 60, r("Q_CHG") + " Q_CHG", ["gate CHG_OK (window,", "open wir
 wire([(1070, 110), (1090, 110)], "K1_COIL_LO", ["K1", "Q_WDT", "U_K1_ON"], P, 3)
 wire([(1220, 110), (1240, 110)], "K1_Q2", ["Q_WDT", "Q_STR"], P, 3)
 wire([(1370, 110), (1390, 110)], "K1_Q3", ["Q_STR", "Q_CHG"], P, 3)
-box(1540, 80, 115, 60, r("Q_K1_ALLOW") + " K1_ALLOW", ["gate J1501 39 (M4)", "pull-down = drop"], fill="#fde")
+box(1540, 80, 115, 60, r("Q_K1_ALLOW") + " K1_ALLOW", ["gate PE0 (M4) via LNK_KALLOW_B", "pull-down = drop"], fill="#fde")
 wire([(1520, 110), (1540, 110)], "K1_Q4", ["Q_CHG", "Q_K1_ALLOW"], P, 3)
 wire([(1655, 110), (1665, 110)], "GND", ["Q_K1_ALLOW"], G, 3)
 label(1660, 135, "GND", 13, G, bold=True)

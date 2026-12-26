@@ -865,7 +865,40 @@ def h7main():
           "~0.03 V, unplugged ~0.16 V, open wire ~0.30 V (EST from the window fractions x 3.3 V / 11)")
 
 
+def nucleo():
+    """MainBoardNucleo (2026-12-26): the Nucleo's power and the new I/O. Loads are EST until the display, relay board
+    and expansion modules are chosen. Pack 20.0-29.2 V (as draft11). Buck efficiency 85 % EST."""
+    print("MainBoardNucleo: Nucleo power and I/O")
+    vfb = 1.0                                           # SRC: TI LMR36520 VFB 1 V (as U1101)
+    for top, bot, tol in ((1e6, 150e3, (0.01, 0.001)),):
+        nom = vfb * (1 + top / bot)
+        lo = 0.985 * (1 + top * (1 - tol[0]) / (bot * (1 + tol[1])))   # VFB +-1.5 % EST (TI: check the sheet's max)
+        hi = 1.015 * (1 + top * (1 + tol[0]) / (bot * (1 - tol[1])))
+        print("  NUC_VIN = 1 V x (1 + 1M/150k) = %.2f V nominal, %.2f-%.2f V with 1 %% / 0.1 %% and VFB +-1.5 %% (EST); "
+              "UM2408 Table 5 p.19 asks 7-11 V on VIN (JP2 on 3-4)" % (nom, lo, hi))
+    nuc_i = 0.45                                        # SRC: UM2408 Table 5 p.19, VIN 7-9 V: 450 mA
+    loads5 = [("display, backlight on (EST)", 0.25), ("relay board, 4 coils (EST)", 0.30),
+              ("expansion 5 V (PTC hold, worst)", 0.50)]
+    p_nuc = 7.67 * nuc_i
+    p_5 = 5.0 * sum(i for _, i in loads5)
+    pin = (p_nuc + p_5) / 0.85
+    print("  loads: Nucleo %.2f W (450 mA at 7.67 V, UM2408 max); 5V_AUX %.2f W (%s)"
+          % (p_nuc, p_5, ", ".join("%s %.2f A" % x for x in loads5)))
+    for vin in (20.0, 29.2):
+        print("  MOD_VIN in at %.1f V: %.2f A worst EST through F_MOD (1 A) and Q_MOD (>= 1.5 A)" % (vin, pin / vin))
+    ripple = 7.67 * (1 - 7.67 / 29.2) / (15e-6 * 400e3)
+    print("  NUC_VIN buck ripple with 15 uH at 400 kHz (EST fsw for the A variant), 29.2 V in: %.2f A p-p; peak %.2f A "
+          "at 450 mA (LMR36520: 2 A part)" % (ripple, nuc_i + ripple / 2))
+    print("  bumpers: 10k series x 100 nF = %.1f ms; switch closed costs 3.3 V / 10k = %.2f mA each from MOD_3V3"
+          % (10e3 * 100e-9 * 1e3, 3.3 / 10e3 * 1e3))
+    print("  idle (parked): sheet 21 is all on MOD_VIN / MOD_3V3 / EXP_3V3 (U_CHAINOK too), off while parked = 0. "
+          "Unchanged: 41.5 uA typ, 52.7-69.2 hot from the pack")
+    print("  mode A only: LNK_KALLOW_A holds Q_K1_ALLOW's gate at 3V3 through R779 100k: %.0f uA on always-on 3V3, "
+          "~%.1f uA from the pack at the 3V3 buck's ratio (as R611 in Draft7)" % (3.3 / 100e3 * 1e6, 3.3 / 100e3 * 1e6 * 0.19))
+
+
 if __name__ == "__main__":
+    nucleo()
     h7main()
     draft11()
     layout1()

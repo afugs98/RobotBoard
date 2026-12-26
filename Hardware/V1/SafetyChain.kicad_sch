@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-26")
-		(rev "H7Main")
+		(rev "MainBoardNucleo")
 		(company "ElectricalTeam")
 		(comment 1 "7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -41003,7 +41003,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 378.46 577.85 90)
+		(at 375.92 577.85 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -41100,8 +41100,8 @@
 	)
 	(wire
 		(pts
-			(xy 374.65 577.85)
 			(xy 372.11 577.85)
+			(xy 369.57 577.85)
 		)
 		(stroke
 			(width 0)
@@ -41109,32 +41109,21 @@
 		)
 		(uuid "60e35308-5749-51e3-82c7-055f6e76849f")
 	)
-	(global_label "K1_ALLOW"
-		(shape passive)
-		(at 372.11 577.85 180)
+	(label "K1_ALLOW"
+		(at 369.57 577.85 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "d8811d4b-ec53-5a65-b071-1bb754368219")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 372.11 577.85 180)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
 	)
 	(wire
 		(pts
+			(xy 379.73 577.85)
 			(xy 382.27 577.85)
-			(xy 384.81 577.85)
 		)
 		(stroke
 			(width 0)
@@ -41144,7 +41133,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 384.81 577.85 0)
+		(at 382.27 577.85 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -41154,7 +41143,7 @@
 		)
 		(uuid "ce185b79-8c5e-5eb5-a63c-fa95e2eb0395")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 384.81 577.85 0)
+			(at 382.27 577.85 0)
 			(hide yes)
 			(effects
 				(font
@@ -41166,7 +41155,7 @@
 	)
 	(symbol
 		(lib_id "Transistor_FET:BSS138")
-		(at 417.83 590.55 0)
+		(at 411.48 590.55 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -41174,7 +41163,7 @@
 		(dnp no)
 		(uuid "92c442eb-a222-5136-af26-2b566ae1cde1")
 		(property "Reference" "Q729"
-			(at 398.78 569.73 0)
+			(at 394.97 569.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -41183,7 +41172,7 @@
 			)
 		)
 		(property "Value" "BSS138 (Vth 0.8-1.5 V: TO VERIFY)"
-			(at 398.78 572.13 0)
+			(at 394.97 572.13 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -41192,7 +41181,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 398.78 574.33 0)
+			(at 394.97 574.33 0)
 			(hide yes)
 			(effects
 				(font
@@ -41202,7 +41191,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 398.78 574.33 0)
+			(at 394.97 574.33 0)
 			(hide yes)
 			(effects
 				(font
@@ -41211,7 +41200,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 398.78 574.33 0)
+			(at 394.97 574.33 0)
 			(hide yes)
 			(effects
 				(font
@@ -41220,7 +41209,7 @@
 			)
 		)
 		(property "Role" "Q_K1_ALLOW"
-			(at 398.78 574.33 0)
+			(at 394.97 574.33 0)
 			(effects
 				(font
 					(size 1 1)
@@ -41229,7 +41218,7 @@
 			)
 		)
 		(property "LCSC" "C82045 (onsemi BSS138LT1G)"
-			(at 398.78 574.33 0)
+			(at 394.97 574.33 0)
 			(hide yes)
 			(effects
 				(font
@@ -41238,7 +41227,7 @@
 			)
 		)
 		(property "Notes" "H7Main: in series in K1's coil path below Q_CHG; on only while J1501 pin 39 is driven high (M4). 21-28 mA coil. Checker nit 13: BSS138, the Q_CHG line (no new type): VGS(th) 0.8-1.5 V, VDSS 50 V (onsemi BSS138/D Rev 7 p.2). RDS(on) is specified only at 4.5 V (6 ohm max); at ~3.29 V on the gate and <= 28 mA the drop is under 0.2 V (EST from p.3's curves). Never the 2N7002 line (C8545, VGS(th) up to 2.5 V)"
-			(at 398.78 574.33 0)
+			(at 394.97 574.33 0)
 			(hide yes)
 			(effects
 				(font
@@ -41266,8 +41255,8 @@
 	)
 	(wire
 		(pts
-			(xy 412.75 590.55)
-			(xy 410.21 590.55)
+			(xy 406.4 590.55)
+			(xy 403.86 590.55)
 		)
 		(stroke
 			(width 0)
@@ -41275,32 +41264,21 @@
 		)
 		(uuid "5d372248-9fca-5835-8111-b0f35dab0047")
 	)
-	(global_label "K1_ALLOW"
-		(shape passive)
-		(at 410.21 590.55 180)
+	(label "K1_ALLOW"
+		(at 403.86 590.55 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "aa73d3bb-d5e6-5b7d-8691-08e234587614")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 410.21 590.55 180)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
 	)
 	(wire
 		(pts
-			(xy 420.37 595.63)
-			(xy 420.37 598.17)
+			(xy 414.02 595.63)
+			(xy 414.02 598.17)
 		)
 		(stroke
 			(width 0)
@@ -41310,7 +41288,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 420.37 598.17 270)
+		(at 414.02 598.17 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -41320,7 +41298,7 @@
 		)
 		(uuid "90195454-7f21-5c81-b800-c880e8d9a048")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 420.37 598.17 270)
+			(at 414.02 598.17 270)
 			(hide yes)
 			(effects
 				(font
@@ -41332,8 +41310,8 @@
 	)
 	(wire
 		(pts
-			(xy 420.37 585.47)
-			(xy 420.37 582.93)
+			(xy 414.02 585.47)
+			(xy 414.02 582.93)
 		)
 		(stroke
 			(width 0)
@@ -41342,7 +41320,7 @@
 		(uuid "bd49ebfc-1cec-54c9-913e-242ed456fe27")
 	)
 	(label "K1_Q4"
-		(at 420.37 582.93 90)
+		(at 414.02 582.93 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -41354,7 +41332,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 461.01 577.85 90)
+		(at 458.47 577.85 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -41362,7 +41340,7 @@
 		(dnp yes)
 		(uuid "24883179-5db0-5b86-b585-86faa56fcece")
 		(property "Reference" "R780"
-			(at 449.58 569.634 90)
+			(at 445.77 569.634 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -41371,7 +41349,7 @@
 			)
 		)
 		(property "Value" "0R (DNP)"
-			(at 449.58 572.034 90)
+			(at 445.77 572.034 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -41380,7 +41358,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 449.58 574.234 0)
+			(at 445.77 574.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -41390,7 +41368,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 449.58 574.234 0)
+			(at 445.77 574.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -41399,7 +41377,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 449.58 574.234 0)
+			(at 445.77 574.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -41408,7 +41386,7 @@
 			)
 		)
 		(property "Role" "LNK_KALLOW_A"
-			(at 449.58 574.234 90)
+			(at 445.77 574.234 90)
 			(effects
 				(font
 					(size 1 1)
@@ -41417,7 +41395,7 @@
 			)
 		)
 		(property "LCSC" "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)"
-			(at 449.58 574.234 0)
+			(at 445.77 574.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -41425,8 +41403,8 @@
 				)
 			)
 		)
-		(property "Notes" "MODE-A FALLBACK (DNP, H7Main: Firmware deciding whether mode A stays). Mode A link: bypasses Q_K1_ALLOW when no H7 drives pin 39. NEVER fit it in a mode-B build: it would defeat the M4's drop-K1 line"
-			(at 449.58 574.234 0)
+		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Mode A link (MainBoardNucleo, Firmware): a fixed 'allow' level on Q_K1_ALLOW's gate. THREE-PAD either/or with LNK_KALLOW_B (shared pad K1_ALLOW), so a mode-B build can't have both. Was a D-S bypass across Q_K1_ALLOW. Mode A drops K1 through the heartbeat and the chain watchdog only. Costs 33 uA on always-on 3V3 into R779 (mode A only)"
+			(at 445.77 574.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -41451,8 +41429,8 @@
 	)
 	(wire
 		(pts
-			(xy 457.2 577.85)
 			(xy 454.66 577.85)
+			(xy 452.12 577.85)
 		)
 		(stroke
 			(width 0)
@@ -41460,21 +41438,32 @@
 		)
 		(uuid "a58e5e1c-cc8a-5ff4-8236-2fd541618075")
 	)
-	(label "K1_Q4"
-		(at 454.66 577.85 180)
+	(global_label "3V3"
+		(shape passive)
+		(at 452.12 577.85 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "fcc10733-f135-5f81-be4d-af1dd6848d8e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 452.12 577.85 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
 	)
 	(wire
 		(pts
+			(xy 462.28 577.85)
 			(xy 464.82 577.85)
-			(xy 467.36 577.85)
 		)
 		(stroke
 			(width 0)
@@ -41482,19 +41471,46 @@
 		)
 		(uuid "04c42dc8-29d0-50ce-a6a0-8dc6db24df6b")
 	)
-	(global_label "GND"
-		(shape passive)
-		(at 467.36 577.85 0)
+	(label "K1_ALLOW"
+		(at 464.82 577.85 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "92ee5eaf-3c60-54aa-bab1-5ebf478cdfda")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 467.36 577.85 0)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 496.57 577.85 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "79596e88-c732-5eff-8776-01b13f0342c1")
+		(property "Reference" "R781"
+			(at 481.33 569.634 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "0R"
+			(at 481.33 572.034 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 481.33 574.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -41503,44 +41519,8 @@
 				(justify left)
 			)
 		)
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 481.33 576.58 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "72e8d7fc-0a97-5e06-adbd-c3a9ec014068")
-		(property "Reference" "#FLG008"
-			(at 481.33 570.58 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 481.33 573.08 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 481.33 576.58 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
 		(property "Datasheet" ""
-			(at 481.33 576.58 0)
+			(at 481.33 574.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -41549,7 +41529,157 @@
 			)
 		)
 		(property "Description" ""
-			(at 481.33 576.58 0)
+			(at 481.33 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "LNK_KALLOW_B"
+			(at 481.33 574.234 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)"
+			(at 481.33 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "Mode B link (MainBoardNucleo, Firmware): the M4's K1_ALLOW (PE0, CN10-33, through R1568 330R) to Q_K1_ALLOW's gate. THREE-PAD either/or with LNK_KALLOW_A. With neither fitted, R779 holds 'drop'"
+			(at 481.33 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7c5a3dd5-cb48-5908-bc39-9d732aee3ebb")
+		)
+		(pin "2"
+			(uuid "666d77a3-5686-50c6-95eb-ff913008dd06")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/a3e3384c-89dd-5ab1-8620-dee9febad98f"
+					(reference "R781")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 492.76 577.85)
+			(xy 490.22 577.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "63a958e2-9ee4-5bc7-9bce-8b3def30f5df")
+	)
+	(global_label "K1A_H7"
+		(shape passive)
+		(at 490.22 577.85 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "84ab899f-6a43-59fb-a618-44331933b365")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 490.22 577.85 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 500.38 577.85)
+			(xy 502.92 577.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "baabcbbb-0935-565e-bf6b-f1471f3d2ea8")
+	)
+	(label "K1_ALLOW"
+		(at 502.92 577.85 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3f7c8464-6a20-5bd0-b518-46acc522b5b1")
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 518.16 576.58 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "72e8d7fc-0a97-5e06-adbd-c3a9ec014068")
+		(property "Reference" "#FLG008"
+			(at 518.16 570.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 518.16 573.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 518.16 576.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 518.16 576.58 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 518.16 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41571,8 +41701,8 @@
 	)
 	(wire
 		(pts
-			(xy 481.33 576.58)
-			(xy 481.33 579.12)
+			(xy 518.16 576.58)
+			(xy 518.16 579.12)
 		)
 		(stroke
 			(width 0)
@@ -41581,7 +41711,7 @@
 		(uuid "868d7159-f02b-54e3-a7c5-b77cbea81844")
 	)
 	(label "SW_PRE"
-		(at 481.33 579.12 0)
+		(at 518.16 579.12 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -41593,7 +41723,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 502.92 576.58 0)
+		(at 541.02 576.58 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -41601,7 +41731,7 @@
 		(dnp no)
 		(uuid "c669c6cc-2eaf-5dc8-ab08-bbfa6198cd00")
 		(property "Reference" "#FLG009"
-			(at 502.92 570.58 0)
+			(at 541.02 570.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41610,7 +41740,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 502.92 573.08 0)
+			(at 541.02 573.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -41618,7 +41748,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 502.92 576.58 0)
+			(at 541.02 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41627,7 +41757,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 502.92 576.58 0)
+			(at 541.02 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41636,7 +41766,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 502.92 576.58 0)
+			(at 541.02 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41658,8 +41788,8 @@
 	)
 	(wire
 		(pts
-			(xy 502.92 576.58)
-			(xy 502.92 579.12)
+			(xy 541.02 576.58)
+			(xy 541.02 579.12)
 		)
 		(stroke
 			(width 0)
@@ -41668,7 +41798,7 @@
 		(uuid "90fdd385-b6c7-5f3f-8141-6e4fd17eda94")
 	)
 	(label "PW_VCC"
-		(at 502.92 579.12 0)
+		(at 541.02 579.12 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -41680,7 +41810,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 524.51 576.58 0)
+		(at 562.61 576.58 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -41688,7 +41818,7 @@
 		(dnp no)
 		(uuid "9f0ddca4-a997-577a-850f-7a6a1b1bc555")
 		(property "Reference" "#FLG010"
-			(at 524.51 570.58 0)
+			(at 562.61 570.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41697,7 +41827,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 524.51 573.08 0)
+			(at 562.61 573.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -41705,7 +41835,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 524.51 576.58 0)
+			(at 562.61 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41714,7 +41844,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 524.51 576.58 0)
+			(at 562.61 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41723,7 +41853,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 524.51 576.58 0)
+			(at 562.61 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41745,8 +41875,8 @@
 	)
 	(wire
 		(pts
-			(xy 524.51 576.58)
-			(xy 524.51 579.12)
+			(xy 562.61 576.58)
+			(xy 562.61 579.12)
 		)
 		(stroke
 			(width 0)
@@ -41755,7 +41885,7 @@
 		(uuid "0b875042-cbde-51ca-a2fa-38cc7723393d")
 	)
 	(label "RDY_VCC"
-		(at 524.51 579.12 0)
+		(at 562.61 579.12 0)
 		(fields_autoplaced yes)
 		(effects
 			(font

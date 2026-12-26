@@ -55,6 +55,12 @@ def check(ok, msg):
         bad += 1
 
 
+def jpin(k):
+    """MainBoardNucleo: the net on the Zio contact that carries J1501's old logical pin k."""
+    role_, pn_ = design.MODULE_TO_ZIO[k]
+    return pin_net(role_, pn_)
+
+
 def pin_net(role, pn):
     p = BYROLE.get(role)
     return got.get((p["ref"], pn)) if p else None
@@ -172,15 +178,21 @@ check(pin_net("Q_CHG", "3") == "K1_Q3" and pin_net("Q_CHG", "2") == "K1_Q4", "Q_
 # H7Main (Firmware): Q_K1_ALLOW at the bottom of the coil chain, gate from J1501 pin 39 through 330R, pulled to DROP
 check(pin_net("Q_K1_ALLOW", "3") == "K1_Q4" and pin_net("Q_K1_ALLOW", "2") == "GND" and pin_net("Q_K1_ALLOW", "1") == "K1_ALLOW",
       "Q_K1_ALLOW is not K1_Q4 -> GND with gate K1_ALLOW")
-check({r for r, _ in members.get("K1_Q4", ())} == {BYROLE[x]["ref"] for x in ("Q_CHG", "Q_K1_ALLOW", "LNK_KALLOW_A")},
-      "K1_Q4 has extra members")
-check(BYROLE["LNK_KALLOW_A"]["dnp"] == (design.BUILD_MODE != "A"), "LNK_KALLOW_A (bypass) must be DNP in a mode-B build")
+check({r for r, _ in members.get("K1_Q4", ())} == {BYROLE[x]["ref"] for x in ("Q_CHG", "Q_K1_ALLOW")},
+      "K1_Q4 has extra members (nothing may bypass Q_K1_ALLOW)")
+# MainBoardNucleo (Firmware): the gate is a 3-pad either/or: LNK_KALLOW_B (the M4's PE0 via 330R) or LNK_KALLOW_A (a
+# fixed allow level, mode A only); with neither fitted the pull-down holds 'drop'
+check(BYROLE["LNK_KALLOW_A"]["dnp"] == (design.BUILD_MODE != "A") and BYROLE["LNK_KALLOW_B"]["dnp"] == (design.BUILD_MODE != "B")
+      and {got.get((BYROLE["LNK_KALLOW_A"]["ref"], k)) for k in "12"} == {"3V3", "K1_ALLOW"}
+      and {got.get((BYROLE["LNK_KALLOW_B"]["ref"], k)) for k in "12"} == {"K1A_H7", "K1_ALLOW"},
+      "K1_ALLOW links: A (3V3 -> gate) fitted only in mode A, B (K1A_H7 -> gate) only in mode B")
 check(bool(res("K1_ALLOW", "GND")) and pin_net("R_MOD_K1_ALLOW", "1") == "M_K1_ALLOW"
-      and pin_net("R_MOD_K1_ALLOW", "2") == "K1_ALLOW" and pin_net("J_MODULE", "39") == "M_K1_ALLOW",
+      and pin_net("R_MOD_K1_ALLOW", "2") == "K1A_H7" and jpin(39) == "M_K1_ALLOW",
       "K1_ALLOW: J1501 39 -> 330R -> K1_ALLOW with a pull-down")
-check({(r, pn) for r, pn in members.get("K1_ALLOW", ())} == {(BYROLE["R_MOD_K1_ALLOW"]["ref"], "2"),
-      (BYROLE["R_K1_ALLOW_PD"]["ref"], "1"), (BYROLE["Q_K1_ALLOW"]["ref"], "1")},
-      "K1_ALLOW has another member (nothing may pull it toward 'allow' but the M4)")
+check({(r, pn) for r, pn in members.get("K1_ALLOW", ())} == {(BYROLE["R_K1_ALLOW_PD"]["ref"], "1"),
+      (BYROLE["Q_K1_ALLOW"]["ref"], "1")} | {(BYROLE[x]["ref"], pn_) for x in ("LNK_KALLOW_A", "LNK_KALLOW_B")
+                                             for pn_ in "12" if got.get((BYROLE[x]["ref"], pn_)) == "K1_ALLOW"},
+      "K1_ALLOW has another member (nothing may pull it toward 'allow' but the M4 or the mode-A link)")
 check({r for r, _ in members.get("K1_Q2", ())} == {BYROLE["Q_WDT"]["ref"], BYROLE["Q_STR"]["ref"]},
       "K1_Q2 has extra members")
 check({r for r, _ in members.get("K1_Q3", ())} == {BYROLE["Q_STR"]["ref"], BYROLE["Q_CHG"]["ref"]},
@@ -210,7 +222,7 @@ check(got.get((q["ref"], "2")) == "GND", "Q_NRST source not GND")
 for net in ("H7_NRST", "M_NRST"):
     for ref, pn in members.get(net, ()):
         p = BYREF[ref]
-        ok = (p["lib"] == "Device:R" or (ref == q["ref"] and pn == "3") or p["role"] == "J_MODULE")
+        ok = (p["lib"] == "Device:R" or (ref == q["ref"] and pn == "3") or p["role"] == "J_CN8")
         check(ok, "%s: %s.%s (%s) could drive NRST high" % (net, ref, pn, p["lib"]))
 check(any(r == q["ref"] and pn == "3" for r, pn in members.get("H7_NRST", ())), "Q_NRST drain not on H7_NRST")
 
@@ -290,7 +302,7 @@ check(0x48 not in addr.values(), "a device sits at 0x48, the DAC7574's broadcast
 for n in ("DAC_SDA", "DAC_SCL"):
     check(not res(n, "3V3_PERIPH"), n + " has a pull-up to 3V3_PERIPH (feeds a dead module in mode B)")
 # S3 and item 2: every line INTO the module leaves a buffer powered from MOD_3V3, then a series R
-for mnet in ("M_SCK", "M_MOSI", "M_CS", "M_RB_L", "M_RB_R", "M_START", "M_CHG", "M_MODE", "M_BOOT0",
+for mnet in ("M_SCK", "M_MOSI", "M_CS", "M_RB_L", "M_RB_R", "M_START", "M_CHG", "M_MODE",
              "M_WS1", "M_WS2", "M_WS3", "M_WS4", "M_ATL_F", "M_ATL_R", "M_PERIPH_OK", "M_KBUF"):
     rs = [r for r, _ in members.get(mnet, ()) if BYREF[r]["lib"] == "Device:R"]
     ok = False
@@ -298,8 +310,9 @@ for mnet in ("M_SCK", "M_MOSI", "M_CS", "M_RB_L", "M_RB_R", "M_START", "M_CHG", 
         other = ({got.get((r, "1")), got.get((r, "2"))} - {mnet}).pop()
         for ref, pn in members.get(other, ()):
             p = BYREF[ref]
-            if p["lib"].startswith(("74xx:", "74xGxx:")) and "MOD_3V3" in [got.get((ref, k)) for k in p["pins"]]:
-                ok = True
+            outs_ = {"74xx:74LVC125": ("3", "6", "8", "11"), "74xGxx:74LVC1G125": ("4",)}.get(p["lib"], ())
+            if pn in outs_ and got.get((ref, "14" if p["lib"] == "74xx:74LVC125" else "5")) == "MOD_3V3":
+                ok = True   # MainBoardNucleo: a buffer OUTPUT on the line, the buffer powered from MOD_3V3
     check(ok, mnet + " is not driven by an Ioff buffer on MOD_3V3")
 # S8: the mode-B stretcher pull-up is from MOD_3V3
 lb = BYROLE["LNK_STRPU_B"]
@@ -312,7 +325,7 @@ if design.BUILD_MODE == "B":
           and pin_net("U_MDDS_F", "2") == "PWM_L", "front MDDS30 buffer is not fed from J1501 pin 13 through LNK_PWML_B")
     check(bool(res("H7_PWM_R", "PWM_R")) and not res("ESP33", "PWM_R") and bool(res("M_PWM_R", "H7_PWM_R"))
           and pin_net("U_MDDS_R", "2") == "PWM_R", "rear MDDS30 buffer is not fed from J1501 pin 14 through LNK_PWMR_B")
-    check(pin_net("J_MODULE", "13") == "M_PWM_L" and pin_net("J_MODULE", "14") == "M_PWM_R", "J1501 13/14 moved")
+    check(jpin(13) == "M_PWM_L" and jpin(14) == "M_PWM_R", "J1501 13/14 moved")
     check(bool(res("H7_HB", "HEARTBEAT_SEL")) and not res("ESP4", "HEARTBEAT_SEL"), "heartbeat is not the M4's alone")
     check(not res("SDA", "SAFE_SDA") and not res("SCL", "SAFE_SCL") and bool(res("H7_SDA", "SAFE_SDA"))
           and bool(res("H7_SCL", "SAFE_SCL")), "safety bus is not the M4's alone")
@@ -454,7 +467,7 @@ for pn_ in ("14", "23", "24", "25", "29"):            # GPIO12, 15, 2, 0, 5: str
 for k_, m_ in ((29, "M_WS1"), (30, "M_WS2"), (32, "M_WS3"), (33, "M_WS4"), (34, "M_ATL_F"), (35, "M_ATL_R"),
                (37, "M_KBUF"), (38, "M_PERIPH_OK"), (27, "M_RB_L"), (28, "M_RB_R"), (13, "M_PWM_L"), (14, "M_PWM_R"),
                (22, "M_CHG")):
-    check(pin_net("J_MODULE", str(k_)) == m_, "J1501 pin %d is not %s" % (k_, m_))
+    check(jpin(k_) == m_, "J1501 pin %d is not %s" % (k_, m_))
 # Draft12c: the H7 break line is K_BUF through an Ioff buffer on MOD_3V3 (enabled) and 330R
 check(pin_net("U_MODBUF4", "9") == "K_BUF" and pin_net("U_MODBUF4", "10") == "GND"
       and pin_net("U_MODBUF4", "8") == "KBUF_B" and pin_net("R_MOD_KBUF", "1") == "KBUF_B"
@@ -462,7 +475,7 @@ check(pin_net("U_MODBUF4", "9") == "K_BUF" and pin_net("U_MODBUF4", "10") == "GN
 # H7Main (Firmware, 2026-12-26): PERIPH_OK to the M4 on J1501 pin 38, through U_MODBUF4 ch4 (OE low) and 330R
 check(pin_net("U_MODBUF4", "12") == "PERIPH_OK" and pin_net("U_MODBUF4", "13") == "GND"
       and pin_net("U_MODBUF4", "11") == "PERIPHOK_B" and pin_net("R_MOD_PERIPH_OK", "1") == "PERIPHOK_B"
-      and pin_net("R_MOD_PERIPH_OK", "2") == "M_PERIPH_OK" and pin_net("J_MODULE", "38") == "M_PERIPH_OK",
+      and pin_net("R_MOD_PERIPH_OK", "2") == "M_PERIPH_OK" and jpin(38) == "M_PERIPH_OK",
       "M_PERIPH_OK: PERIPH_OK -> U_MODBUF4 ch4 (OE low) -> 330R -> J1501 38")
 check(pin_net("U_EXP3", "9") == "PERIPH_OK" and [BYREF[r_]["value"] for r_ in res("3V3_PERIPH", "PERIPH_OK")] == ["10k"],
       "PERIPH_OK: U504 P5 keeps it, pulled up by one 10k from 3V3_PERIPH (high margin with the module buffer's Ioff)")
@@ -502,7 +515,7 @@ check({r_ for r_, _ in members.get("CHG_INH_N", ())} ==
       "CHG_INH_N may hold only R801, R802, C801, D802, U802, U803 (a reader on the raw node would read an open wire "
       "as 'no charger')")
 check(pin_net("U_EXP3", "16") == "CHG_WIRE_OK" and pin_net("U_EXP3", "15") == "CHARGER_PRESENT"
-      and pin_net("J_MODULE", "22") == "M_CHG", "charger bits: U504 P12 CHARGER_PRESENT, P13 CHG_WIRE_OK, J1501 22")
+      and jpin(22) == "M_CHG", "charger bits: U504 P12 CHARGER_PRESENT, P13 CHG_WIRE_OK, J1501 22")
 # H7Main (checker fix 1): every 0.1 % part keeps its designator, value and nets, so a layout update can't re-link a
 # placed precision part to another part (symbol UUIDs follow the designator)
 comp_value = {}
@@ -519,6 +532,7 @@ PRECISION = {
     "R772": ("1M 0.1%", {"MOTOR_BUS", "RDY_MB"}), "R773": ("64.9k 0.1%", {"RDY_MB", "GND"}),
     "R774": ("1M 0.1%", {"CHAIN_K", "RDY_CK"}), "R775": ("54.2k 0.1%", {"RDY_CK", "GND"}),
     "R778": ("150k 0.1%", {"PW_TAP_M", "GND"}),
+    "R2102": ("150k 0.1%", {"NVB_FB", "GND"}),   # MainBoardNucleo: NUC_VIN buck feedback (7.67 V)
     "R1618": ("100k 0.1%", {"PF_REGEN_I", "REGEN_F_A"}), "R1619": ("100k 0.1%", {"REGEN_F_A", "GND"}),
     "R1620": ("100k 0.1%", {"PF_REF_SENSE", "REFS_F_A"}), "R1621": ("100k 0.1%", {"REFS_F_A", "GND"}),
     "R1622": ("100k 0.1%", {"PR_REGEN_I", "REGEN_R_A"}), "R1623": ("100k 0.1%", {"REGEN_R_A", "GND"}),
@@ -539,6 +553,50 @@ check(pin_net("U_3V3_MOTOR", "3") == "3V3_MOTOR" and res("3V3_MOTOR", "3V3M_ESR"
       and comp_value.get(_esr) == "1R"
       and sorted(comp_value.get(r, "") for r, _ in members.get("3V3M_ESR", ()) if r != _esr) == ["22uF 10V", "22uF 10V"],
       "U1201 LM2936 output: two 22 uF behind R_3V3M_ESR 1R (TI SNOSC48O 8.2.2.2)")
+# MainBoardNucleo: the Nucleo's power pins. Only MOD_3V3 (CN8-7) and NUC_VIN (CN8-15) touch our rails; CN8-9 (5V) is open
+_zio_nets = {}
+for cn_ in ("CN7", "CN8", "CN9", "CN10"):
+    for k_ in design.ZIO[cn_]:
+        _zio_nets[(cn_, k_)] = pin_net("J_" + cn_, str(k_))
+RAILS_ = {"3V3", "3V3_PERIPH", "3V3_MOTOR", "MOD_VIN", "5V_AUX", "5V_EXP", "EXP_3V3", "PACK_PROT", "TRK_5V", "USB_VBUS"}
+check(_zio_nets[("CN8", 7)] == "MOD_3V3" and _zio_nets[("CN8", 15)] == "NUC_VIN"
+      and not str(_zio_nets[("CN8", 9)] or "").startswith(("5V", "MOD", "3V3"))
+      and sorted(k for k, n in _zio_nets.items() if n in ("MOD_3V3", "NUC_VIN")) == [("CN8", 7), ("CN8", 15)]
+      and not any(n in RAILS_ for n in _zio_nets.values()),
+      "Nucleo power: MOD_3V3 on CN8-7 and NUC_VIN on CN8-15 only; CN8-9 (5V) unconnected; no other rail on a socket")
+check(sorted(k for k, n in _zio_nets.items() if n == "GND") ==
+      sorted([("CN7", 8), ("CN8", 11), ("CN8", 13), ("CN9", 12), ("CN9", 23), ("CN10", 5), ("CN10", 17), ("CN10", 22),
+              ("CN10", 27)]), "Nucleo grounds are CN7-8, CN8-11/13, CN9-12/23, CN10-5/17/22/27 (UM2408 Table 17)")
+# every signal contact: no pull to any rail but MOD_3V3 (no back-feed into an unpowered Nucleo)
+for (cn_, k_), n_ in sorted(_zio_nets.items()):
+    if n_ and n_ not in ("GND", "MOD_3V3", "NUC_VIN") and not n_.startswith("unconnected-"):
+        for rail_ in sorted(RAILS_):
+            check(not res(n_, rail_), "%s-%d (%s) is pulled to %s (back-feeds an unpowered Nucleo)" % (cn_, k_, n_, rail_))
+# expansion inputs into the Nucleo: an Ioff buffer on MOD_3V3, then 330R (as the old module lines)
+for mnet in ("N_UARTA_RX", "N_UARTB_RX", "N_TOUCH_INT", "N_ENC1_A", "N_ENC1_B", "N_ENC2_A", "N_ENC2_B"):
+    rs = [r for r, _ in members.get(mnet, ()) if BYREF[r]["lib"] == "Device:R" and BYREF[r]["value"] == "330R"]
+    ok = False
+    for r in rs:
+        other = ({got.get((r, "1")), got.get((r, "2"))} - {mnet}).pop()
+        for ref, pn in members.get(other, ()):
+            p = BYREF[ref]
+            outs_ = {"74xx:74LVC125": ("3", "6", "8", "11"), "74xGxx:74LVC1G125": ("4",)}.get(p["lib"], ())
+            if pn in outs_ and got.get((ref, "14" if p["lib"] == "74xx:74LVC125" else "5")) == "MOD_3V3":
+                ok = True   # MainBoardNucleo: a buffer OUTPUT on the line, the buffer powered from MOD_3V3
+    check(ok, mnet + " is not driven by an Ioff buffer on MOD_3V3")
+check(pin_net("U_CAN", "5") == "MOD_3V3" and pin_net("U_CAN", "4") == "N_CAN_RX" and pin_net("U_CAN", "1") == "N_CAN_TX"
+      and pin_net("U_CAN", "8") == "GND" and bool(res("N_CAN_TX", "MOD_3V3")),
+      "CAN: MCP2562FD VIO on MOD_3V3 (RXD can't exceed it), STBY low, TXD pulled up to MOD_3V3")
+for k_ in (1, 2):
+    n_ = "BUMP%d_IN" % k_
+    check(bool(res(n_, "MOD_3V3")) and not any(res(n_, r_) for r_ in RAILS_) and pin_net("J_BUMP%d" % k_, "2") == "GND"
+          and bool(res(n_, "N_BUMP%d" % k_)), "bumper %d: pull-up to MOD_3V3 only, series R to N_BUMP%d, switch to GND" % (k_, k_))
+for k_ in (1, 2, 3, 4):
+    check(bool(res("N_PWM%d" % k_, "GND")), "expansion PWM %d has no pull-down (must rest low through a reset)" % k_)
+# MainBoardNucleo (Firmware, mode A kept): every shared line has exactly one source, through a 3-pad A/B pair
+for name_ in ("R_HB", "LNK_PWML", "LNK_PWMR", "LNK_SDA", "LNK_SCL", "LNK_SDAPU", "LNK_SCLPU", "LNK_KALLOW", "LNK_E14",
+              "LNK_STRAP", "LNK_STRPU", "LNK_ID"):
+    check(name_ in links and set(links[name_]) == {"A", "B"}, "%s: needs an A/B either/or pair" % name_)
 print("structure: %d checks" % nstruct)
 
 # ---------------------------------------------------------------- Draft11: every pad on a net; pin-map audit

@@ -86,6 +86,10 @@
     [
       "7d48bc27-b4ba-56fd-bef8-3dde809797e6",
       "WheelSpeed"
+    ],
+    [
+      "188dbc2b-42d2-5b71-85d7-dc8059168ba9",
+      "NucleoIo"
     ]
   ],
   "text_variables": {},

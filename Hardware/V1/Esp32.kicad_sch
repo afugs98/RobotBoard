@@ -7,7 +7,7 @@
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
 		(date "2026-12-26")
-		(rev "H7Main")
+		(rev "MainBoardNucleo")
 		(company "ElectricalTeam")
 		(comment 1 "4. ESP32-WROOM-32E and its pins")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -6371,7 +6371,7 @@
 				)
 			)
 		)
-		(property "Notes" "MODE-A FALLBACK (DNP, H7Main: Firmware deciding whether mode A stays). Board-ID / mode strap. Mode A: GPIO13 reads low"
+		(property "Notes" "MODE-A FALLBACK (DNP; the Owner keeps mode A as unfitted links, 2026-12-26). Board-ID / mode strap. Mode A: GPIO13 reads low"
 			(at 59.69 208.474 0)
 			(hide yes)
 			(effects

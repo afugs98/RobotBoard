@@ -50,6 +50,9 @@ AUDIT = [
     dict(sel=dict(lib="Power_Protection:USBLC6-2SC6"), package="SOT-23-6",
          pads={"1": "I/O1", "2": "GND", "3": "I/O2", "4": "I/O2", "5": "VBUS", "6": "I/O1"},
          src="ST-USBLC6-2.pdf p1 (functional diagram, top view)", result="OK"),
+    dict(sel=dict(lib="Power_Protection:NUP2105L"), package="SOT-23", pads={"1": "K", "2": "K", "3": "A"},
+         src="onsemi-NUP2105L.pdf p1 (Rev. 13: pins 1, 2 = the two lines, pin 3 = common, to GND)",
+         result="OK (MainBoardNucleo)"),
     # ------------------------------------------------------------------ transistors
     dict(sel=dict(lib="Transistor_FET:BSS138"), package="SOT-23", pads={"1": "G", "2": "S", "3": "D"},
          src="onsemi-BSS138.pdf p1 (marking diagram: 1 gate, 2 source, 3 drain)", result="OK"),
@@ -242,7 +245,14 @@ NC = {
 }
 for _w in ("WS1", "WS2", "WS3", "WS4"):
     NC[("J_" + _w, "3")] = "wheel port spare pin: room for a second sensor (direction) later"
-# Draft12c: 37 is M_KBUF; H7Main: 38 is M_PERIPH_OK, 39 is M_K1_ALLOW: J1501 has no spare pin left
+# MainBoardNucleo (2026-12-26): J1501 is gone. The unused Zio socket contacts (reasons in design.ZIO_NC), the Nucleo
+# footprint's 2 x 72 morpho pads (no morpho headers on the Nucleo: UM2408 p.46) and U_EXPBUF1's spare output
+import design as _design  # noqa: E402
+for (_cn, _k), _why in _design.ZIO_NC.items():
+    NC[("J_" + _cn, str(_k))] = "Zio %s-%d: %s" % (_cn, _k, _why)
+for _k in range(1, 149):   # 148 numbered pads in KiCad's footprint
+    NC[("H_NUCLEO", str(_k))] = "morpho pad: the Nucleo ships without morpho headers (UM2408 p.46); nothing plugs in"
+NC[("U_EXPBUF1", "11")] = "4Y: spare channel (4OE high, 4A low)"
 
 
 def selected(entry, part):
