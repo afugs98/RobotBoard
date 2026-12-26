@@ -2279,7 +2279,7 @@
 				)
 			)
 		)
-		(property "Notes" "GPIO34 active high = charger in"
+		(property "Notes" "CHARGER_PRESENT, HIGH = charger in: U504 P12 (Draft11, was GPIO34), and the M4 through LNK_CHG_B in mode B. H7Main: note fixed (open item 65)"
 			(at 19.05 103.024 0)
 			(hide yes)
 			(effects

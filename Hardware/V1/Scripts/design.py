@@ -931,7 +931,7 @@ part(s, "U", "74xGxx:74LVC1G14", "SN74LVC1G14DBVR", SOT23_5,
      {"1": "NC", "2": "CHG_INH_N", "3": "GND", "4": "CHG_INV", "5": "3V3"}, role="U_CHG_INV",
      note="Draft4 (12): Schmitt inverter (was 1G04): CHG_INH_N is an RC/zener node. Same pinout")
 C(s, "100nF", "3V3", "GND")
-R(s, "10k", "CHG_INV", "CHARGER_PRESENT", note="GPIO34 active high = charger in")
+R(s, "10k", "CHG_INV", "CHARGER_PRESENT", note="CHARGER_PRESENT, HIGH = charger in: U504 P12 (Draft11, was GPIO34), and the M4 through LNK_CHG_B in mode B. H7Main: note fixed (open item 65)")
 CLAMP(s, "CHARGER_PRESENT", role="D_CHG_CLAMP")
 ZCLAMP(s, "CHG_INH_N", val="BZT52C5V6 (IR at 3.3 V TO VERIFY)", role="DZ_CHG",
        note="Draft2 (S5): protects U801, U702 and Q_CHG's gate if the XLR pinout puts 29 V here. A zener, not a BAT54S: "
@@ -1084,7 +1084,7 @@ C(s, "22uF 10V", "TRK_5V", "GND", fp=C1210)
 R(s, "1M 1%", "TRK_5V", "TRK_FB")
 R(s, "249k 1%", "TRK_FB", "GND")
 R(s, "1k", "TRK_PWR_EN", "TRK_ENG",
-  note="Draft7: drives Q_TRK_DRV's gate (was the buck's EN, now tied to TRK_VIN). Pulled OFF at GPIO27 (4.7k)")
+  note="Draft7: drives Q_TRK_DRV's gate (was the buck's EN, now tied to TRK_VIN). Pulled OFF by R408 (4.7k). Draft11: TRK_PWR_EN is U504 P10 (was GPIO27)")
 R(s, "1k 0.25W", "TRK_5V", "GND", fp=R1206, role="R_TRK_BLEED", note="Bleed: rail collapses after any reset")
 R(s, "1k", "MODEM_TX_B", "MODEM_TX_O")
 R(s, "1k", "MODEM_RX_I", "MODEM_RX")
@@ -1109,12 +1109,13 @@ for sig in ("MODEM_TX", "GPS_TX"):
 #   as 5.3 uA typ with no max (Draft6 assumed 1 uA); an off P-FET leaks ~0.1 uA. EN now tied to VIN, which also
 #   meets "EN <= VIN + 0.3 V" in every state (BUILDER CHANGE).
 PFET_DPAK(s, "P-FET 60V >=3A (TBD)", "TRK_PG", "TRK_VIN", "TRK_FUSED", role="Q_TRK",
-          note="Draft7: tracker supply switch from GPIO27 via Q_TRK_DRV")
+          note="Draft7: tracker supply switch from TRK_PWR_EN (U504 P10 since Draft11; was GPIO27) via Q_TRK_DRV")
 R(s, "100k", "TRK_PG", "TRK_FUSED", note="Q_TRK off by default")
 DZ(s, "BZT52C15", "TRK_PG", "TRK_FUSED", note="Vgs clamp 15 V")
 R(s, "47k", "TRK_PG", "TRK_DRV")
 LLFET(s, "TRK_ENG", "TRK_DRV", "GND", role="Q_TRK_DRV",
-      note="Draft7: gate from GPIO27 through 1k; GPIO27's 4.7k pull-down keeps it off (~0.3 V vs the internal pull-up)")
+      note="Draft7: gate from TRK_PWR_EN (U504 P10 since Draft11) through 1k; R408 4.7k keeps it off at power-up "
+           "(U504 has no internal pull-ups)")
 R(s, "100k 0.25W", "TRK_VIN", "GND", fp=R1206, role="R_TRK_VIN_BLEED",
   note="Draft7: holds TRK_VIN near 0 V against Q_TRK's off-state leakage (no hiccup starts). 0.29 mA while on")
 
