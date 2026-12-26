@@ -2814,7 +2814,7 @@
 				)
 			)
 		)
-		(property "Notes" "H7Main (part-type merge): 10R (was 4.7R): pump turn-off a little slower; pump only"
+		(property "Notes" "H7Main (part-type merge): 10R (was 4.7R): pump turn-off a little slower, so a little more switching loss in Q1001 under the soft-start PWM; OUTH/OUTL drive now symmetric"
 			(at 190.5 43.334 0)
 			(hide yes)
 			(effects

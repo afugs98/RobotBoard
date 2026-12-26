@@ -11745,7 +11745,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 287.02 243.84 90)
+		(at 287.02 246.38 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -11753,7 +11753,7 @@
 		(dnp no)
 		(uuid "a390ddb4-07bd-5a17-a97c-3327da979b02")
 		(property "Reference" "R1529"
-			(at 274.32 238.124 90)
+			(at 274.32 238.164 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11761,8 +11761,8 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100k"
-			(at 274.32 240.524 90)
+		(property "Value" "1M"
+			(at 274.32 240.564 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11771,7 +11771,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 274.32 242.724 0)
+			(at 274.32 242.764 0)
 			(hide yes)
 			(effects
 				(font
@@ -11781,7 +11781,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 274.32 242.724 0)
+			(at 274.32 242.764 0)
 			(hide yes)
 			(effects
 				(font
@@ -11790,7 +11790,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 274.32 242.724 0)
+			(at 274.32 242.764 0)
 			(hide yes)
 			(effects
 				(font
@@ -11798,8 +11798,17 @@
 				)
 			)
 		)
-		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
-			(at 274.32 242.724 0)
+		(property "Role" "R_MODE_E_PD"
+			(at 274.32 242.764 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)"
+			(at 274.32 242.764 0)
 			(hide yes)
 			(effects
 				(font
@@ -11807,8 +11816,8 @@
 				)
 			)
 		)
-		(property "Notes" "Draft7: buffer input defined while its B link is open (mode A) or the ESP32 resets"
-			(at 274.32 242.724 0)
+		(property "Notes" "Draft7: buffer input defined while its B link is open. H7Main (checker fix 2): 1M (was 100k): MODE_E's high comes from 3V3_PERIPH through R1801 10k + R1803 47k, so 100k gave ~1.7-1.85 V with the LVC125A's 5 uA, under VIH 2.0 V. 1M gives >= 2.8 V (design_calcs.py)"
+			(at 274.32 242.764 0)
 			(hide yes)
 			(effects
 				(font
@@ -11833,8 +11842,8 @@
 	)
 	(wire
 		(pts
-			(xy 283.21 243.84)
-			(xy 280.67 243.84)
+			(xy 283.21 246.38)
+			(xy 280.67 246.38)
 		)
 		(stroke
 			(width 0)
@@ -11843,7 +11852,7 @@
 		(uuid "6839b545-31af-5179-9249-9a1381225adb")
 	)
 	(label "MODE_E"
-		(at 280.67 243.84 180)
+		(at 280.67 246.38 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -11855,8 +11864,8 @@
 	)
 	(wire
 		(pts
-			(xy 290.83 243.84)
-			(xy 293.37 243.84)
+			(xy 290.83 246.38)
+			(xy 293.37 246.38)
 		)
 		(stroke
 			(width 0)
@@ -11866,7 +11875,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 293.37 243.84 0)
+		(at 293.37 246.38 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -11876,7 +11885,7 @@
 		)
 		(uuid "cc471a77-aa2f-53f2-8db6-ea44aa69433a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 293.37 243.84 0)
+			(at 293.37 246.38 0)
 			(hide yes)
 			(effects
 				(font

@@ -633,7 +633,10 @@ def idle():
     on3v3 = [
         ("R201/R202 buck FB divider 1M / 432k (Ohm)", 2.3, 2.3, 2.3, 2.3),
         ("R203/R204 TPS2116 PR1 divider (Ohm)", 1.65, 1.65, 1.65, 1.65),
-        ("R802 68k + R708 10M on CHG_INH_N (Ohm)", 0.33, 0.33, 0.33, 0.33),
+        ("H7Main: R802 68k + R801 10k + the 68k end-of-line resistor at the XLR socket, unplugged (Ohm: 3.3 V / 146k)",
+         22.6, 22.6, 22.6, 22.6),
+        ("R708 10M on CHG_OK, high while unplugged (Ohm)", 0.33, 0.33, 0.33, 0.33),
+        ("H7Main: charger window divider R804/R805/R806 1M + 1.5M + 1M (Ohm)", 0.94, 0.94, 0.94, 0.94),
         ("R714 ESTOP pull-up: Draft8 on 3V3_PERIPH (BUILDER CHANGE; was 33 uA with the contact closed)", 0, 0, 0, 0),
         ("D802, D720 zeners at <= 3.3 V (est)", 0.1, 0.5, 0.5, 1),
         ("ESP32 deep sleep (est)", 10, 15, 15, 20),
@@ -641,11 +644,12 @@ def idle():
         ("TCA9534 x2 U501/U504 standby (TI: 4 max with inputs at the rails)", 2, 3, 3, 8),
         ("TCA9535 U1601 standby (SRC SCPS201F: 0.9 typ, 4 max)", 0.9, 1.5, 1.5, 4),
         ("ADS7828 x2 full power-down (SRC SBAS181C: 0.4 typ, 3 max each)", 0.8, 1.5, 1.5, 6),
-        ("LVC/AUP logic on 3V3: 25 gates (Draft6's 15 + U718, U719, U602, U603, U1605, U_BRK_OK, U_SW24_BUF; Draft9 "
-         "U_BRK_SB, U_CON_OR, U_CON_AND) (est)", 2.5, 5.0, 5.0, 250),
-        ("TLV7031 x4 U707, U711, U713, U714 (SRC SLVSE13J: 335 nA typ, 900 nA max)", 1.34, 3.6, 3.6, 3.6),
+        ("LVC/AUP logic on 3V3: 26 gates (Draft6's 15 + U718, U719, U602, U603, U1605, U_BRK_OK, U_SW24_BUF; Draft9 "
+         "U_BRK_SB, U_CON_OR, U_CON_AND; H7Main U804) (est)", 2.6, 5.2, 5.2, 260),
+        ("TLV7031 x6 U707, U711, U713, U714 + H7Main U802, U803 (SRC SLVSE13J p.8: 335 nA typ, 900 nA max)",
+         2.01, 5.4, 5.4, 5.4),
         ("R747 10M MB_SEL pull-down (Ohm, worst)", 0.33, 0.33, 0.33, 0.33),
-        ("CHG3 divider 10M + 820k (Ohm)", 0.3, 0.3, 0.3, 0.3),
+        ("CHG3 divider 10M + 1M (H7Main; Ohm, at most 3.3 V / 11M)", 0.3, 0.3, 0.3, 0.3),
         ("BAS416 clamps reverse (est)", 0.02, 0.5, 0.5, 0.5),
         ("C209 470 uF polymer leakage (est; class max 0.1CV)", 2, 5, 5, 300),
     ]
@@ -660,11 +664,15 @@ def idle():
         s3 = sum(x[k] for x in on3v3)
         tot.append((s3, sum(x[k] for x in from_pack) + s3 * to_pack))
     print("  on 3V3: %.1f / %.1f / %.1f / %.0f uA" % tuple(t[0] for t in tot))
-    print("  TOTAL from the pack, mode A: %.1f typ, %.1f-%.1f hot, %.0f at datasheet/class max (target < 60)"
+    print("  TOTAL from the pack, mode B: %.1f typ, %.1f-%.1f hot, %.0f at datasheet/class max (target < 60)"
           % tuple(t[1] for t in tot))
     print("  PLAINLY: the hot case still tops 60 uA at its upper end (%.1f uA), and only because of the estimated hot "
           "leakage of Q708 + Q710 (20 uA, est). With 5 uA of it, %.1f uA. Fix if the bench shows it: low-IDSS parts for "
           "Q708/Q710 (open item 20). Datasheet maximums exceed 60 uA (C209, C101 and LVC max alone)" % (tot[2][1], tot[1][1]))
+    print("  H7Main (2026-12-26): the charger detect that fails safe adds ~24 uA typ on always-on 3V3 parked and "
+          "unplugged (22.6 end-of-line path, 0.94 divider, 0.67 comparators, 0.1 gate), ~+4.6 uA from the pack. Was "
+          "36.9 typ / 47.9-64.4 hot before H7Main. A 150k end-of-line resistor with a 150k pull-up would halve it, "
+          "and halve the leakage tolerance too")
     print("  Mode B adds ~0 now: R611 (LNK_STRPU_A) is not fitted and LNK_STRPU_B pulls up from MOD_3V3 (Draft7 fed "
           "17-28 uA on 3V3 into a dead module's NRST = +3-5 uA from the pack). R1628/R1629 are gone. The other mode-B "
           "links on always-on 3V3 face Ioff inputs (~0 typ, <= 10 uA DS max each)")
@@ -785,7 +793,11 @@ def draft11():
           % (11 * 22 / 33.8, 11 * 22 / 33.8, (11 * 22 / 33.8 - 5.1) / (11.8 * 22 / 33.8 * 1e3) * 1e3))
 
     print("\nDraft11: AT_LIMIT_N")
-    print("  high at U504: 3.3 x 100k / (10k + 10k + 100k) = %.2f V (VIH 0.7 x 3.6 = %.2f V)" % (3.3 * 100 / 120, 0.7 * 3.6))
+    th = 20e3 * 100e3 / 120e3
+    print("  H7Main: high at U504 from 3V3_MOTOR (LM2936 3.201 V min, TI SNOSC48O p.6): 3.201 x 100k / 120k = %.2f V; "
+          "less U1505's 10 uA Ioff (module off) + U504's 1 uA through the %.1fk Thevenin = %.2f V worst, vs VIH "
+          "0.7 x 3.4 = %.2f V: margin %.2f V" % (3.201 * 100 / 120, th / 1e3, 3.201 * 100 / 120 - 11e-6 * th, 0.7 * 3.4,
+                                                3.201 * 100 / 120 - 11e-6 * th - 0.7 * 3.4))
     print("  RC 10k x 1 nF = 10 us vs the >= 30 ms stretched flag; buffer-vs-open-drain fight current 3.6 V / 330R = "
           "%.1f mA" % (3.6 / 330 * 1e3))
     # 2026-12-25: the stretch itself, on the power board: U205 SN74LVC1G123, tw = K x R212 x C212 (power board
@@ -803,7 +815,7 @@ def draft11():
 
 
 def h7main():
-    """H7Main (2026-12-26): the fail-safe charger detect (PROPOSAL, pending the checker). Ratios of the 3V3 rail, so
+    """H7Main (2026-12-26): the fail-safe charger detect (checker 2026-12-26: keep). Ratios of the 3V3 rail, so
     the rail tolerance cancels except through leakage. EST: R801/R802/EOL 1 % (UniRoyal 0603WAF class), the EOL
     resistor 68k 1 % off-board, the charger's inhibit contact <= 0.1 V (EST), zener IR hot <= 7.4 uA (as Draft7)."""
     print("H7Main: charger detect window (CHG_INH_N as a fraction of 3V3)")
@@ -832,7 +844,25 @@ def h7main():
         print("  open wire at %.1f V: >= %.3f with 7.4 uA zener leakage (high threshold max %.3f): margin %.3f"
               % (vcc, op, vhi[1], op - vhi[1]))
     print("  idle (always-on 3V3): EOL path 3.3 V / 146k = %.1f uA unplugged (%.0f uA with a charger in), window divider "
-          "%.2f uA, 2 x TLV7031 0.67 uA typ (1.8 max), 1G08 ~0.1 uA typ" % (3.3 / 146e3 * 1e6, 3.3 / 78e3 * 1e6, 3.3 / 3.5e6 * 1e6))
+          "%.2f uA, 2 x TLV7031 0.67 uA typ (1.8 max), 1G11 ~0.1 uA typ" % (3.3 / 146e3 * 1e6, 3.3 / 78e3 * 1e6, 3.3 / 3.5e6 * 1e6))
+    print("  blind band (checker nit 7): a broken wire whose loose end leaks to pack negative through ~17.5k-157k, or "
+          "> ~12.5 uA of leakage on CHG_INH_N, reads 'unplugged, wire intact'")
+    # checker fix 2: MODE_E high. 3V3_PERIPH -> R1801 10k -> ONB_N (R1826 1M down) -> R1803 47k -> ONB_SNS -> R1550 0R
+    # -> MODE_E, pull-down R1529. LVC125A input current +-5 uA (TI SCAS290). EST rail 3.2 V min
+    for rpd in (100e3, 1e6):
+        v_onb = 3.2 * 1e6 / (1e6 + 10e3)
+        rth = (10e3 * 1e6 / 1.01e6) + 47e3
+        vh = v_onb * rpd / (rpd + rth) - 5e-6 * (rth * rpd / (rth + rpd))
+        print("  MODE_E high with a %s pull-down: >= %.2f V (VIH 2.0 V)" % ("100k" if rpd < 5e5 else "1M", vh))
+    # checker fix 5: LM2936 output network
+    print("  U1201 LM2936-3.3 output: 2 x 22 uF 25 V X7R 1210 (44 uF nominal; >= 30 uF EST after DC bias at 3.3 V, "
+          "-15 %% temperature, -10 %% tolerance) behind R1212 1R: ESR ~1 ohm, inside 0.3-8 ohm (TI SNOSC48O §8.2 p.14, "
+          "§8.2.2.2 p.15). A 20 mA load step costs %.0f mV at the 3V3M_ESR node before the loop responds" % (20e-3 * 1 * 1e3))
+    # checker nits 10 and 11: ratios Firmware must use
+    print("  Mode B /15 dividers: 140k / (10k || 1M) -> 1 / %.2f (R1530/R1531 1M across the 10k 0.1 %% bottoms)"
+          % ((140e3 + 10e3 * 1e6 / 1.01e6) / (10e3 * 1e6 / 1.01e6)))
+    print("  CHG3 (ADS7828 CH6): 1M / 11M = 1/11 (was 0.82/10.82). Levels with the end-of-line resistor: charger in "
+          "~0.03 V, unplugged ~0.16 V, open wire ~0.30 V (EST from the window fractions x 3.3 V / 11)")
 
 
 if __name__ == "__main__":

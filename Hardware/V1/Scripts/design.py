@@ -453,8 +453,10 @@ R(s, "100k", "TFT_RST_E", "GND", note="TFT held in reset until firmware writes P
 R(s, "10k", "3V3_PERIPH", "PERIPH_OK", role="R_PERIPH_OK",
   note="Draft9 (Firmware): PERIPH_OK on U504 P5 (was a spare's pull-down). H7Main: 10k (was 100k), because PERIPH_OK now "
        "also feeds U_MODBUF4 ch4 (J1501 pin 38). Module off, its LVC input may leak up to 10 uA (Ioff, TI SCES223U p.6, "
-       "1G125 figure; the quad EST the same) plus U504's 1 uA (IIH, TI SCPS201F p.7): HIGH >= 3.06 V at a 3.2 V rail "
-       "(100k would give 1.91 V, under VIH 2.38 V). design_calcs.py. 3 uA, PERIPH on only")
+       "1G125 figure; the SN74LVC125A's own sheet, SCAS290, gives the same Ioff) plus U504's 1 uA (IIH, TI SCPS201F p.7): "
+       "HIGH >= 3.06 V at a 3.2 V rail (100k would give 1.91 V, under VIH 2.38 V). design_calcs.py. 3.3 uA, PERIPH on "
+       "only. Side effect: PERIPH_OK now reads high from ~2.4 V on 3V3_PERIPH (was ~2.6 V): a rail-present flag, not "
+       "a supervisor")
 R(s, "100k", "PF_ATL", "GND", role="R_ATLF_PD",
   note="Draft11: AT_LIMIT_N front, expander side: LOW (= at limit, ignored) with PERIPH off, never floating")
 R(s, "100k", "PR_ATL", "GND", role="R_ATLR_PD", note="Draft11: AT_LIMIT_N rear, as R_ATLF_PD")
@@ -956,8 +958,9 @@ CONN(s, 2, ["CHG_INH_RAW", "GND"], MF2, role="J_CHG_INH",
      note="XLR pin 3 and pack negative only. PINOUT TO BE METERED (pin 2 vs 3 disputed)")
 R(s, "10k", "CHG_INH_RAW", "CHG_INH_N", note="Draft2: 10k (was 1k) so 29 V on the pin is limited to ~2.4 mA into DZ_CHG")
 R(s, "68k", "3V3", "CHG_INH_N",
-  note="Draft3 (3): 68k (was 100k) so zener + two LVC inputs at datasheet-max leakage (~13.4 uA) still read >= 2.29 V. "
-       "49 uA only while a charger is plugged in")
+  note="Draft3 (3): 68k (was 100k). H7Main: with the 68k end-of-line resistor at the XLR socket it now draws ~23 uA "
+       "while unplugged (the idle budget counts it) and ~42 uA with a charger in. Its readers are the two TLV7031 "
+       "window inputs (2 pA, TI SLVSE13J p.8), so leakage above ~12.5 uA (zener, dirt) is the blind band (README)")
 C(s, "100nF", "CHG_INH_N", "GND")
 part(s, "U", "74xGxx:74LVC1G14", "SN74LVC1G14DBVR", SOT23_5,
      {"1": "NC", "2": "CHG_OK", "3": "GND", "4": "CHG_INV", "5": "3V3"}, role="U_CHG_INV",
@@ -966,7 +969,8 @@ C(s, "100nF", "3V3", "GND")
 R(s, "10k", "CHG_INV", "CHARGER_PRESENT", note="CHARGER_PRESENT, HIGH = charger in: U504 P12 (Draft11, was GPIO34), and the M4 through LNK_CHG_B in mode B. H7Main: note fixed (open item 65)")
 CLAMP(s, "CHARGER_PRESENT", role="D_CHG_CLAMP")
 ZCLAMP(s, "CHG_INH_N", val="BZT52C5V6 (IR at 3.3 V TO VERIFY)", role="DZ_CHG",
-       note="Draft2 (S5): protects U801, U702 and Q_CHG's gate if the XLR pinout puts 29 V here. A zener, not a BAT54S: "
+       note="Draft2 (S5): protects the inputs on CHG_INH_N (H7Main: U802/U803, which take 7 V at any supply, TI "
+            "SLVSE13J §6.4.1) if the XLR pinout puts 29 V here. A zener, not a BAT54S: "
             "a BAT54S would push ~2.5 mA into 3V3, which the buck can't sink")
 
 # ===================================================================== 9. brakes
@@ -1083,7 +1087,8 @@ part(s, "U", "Driver_FET:UCC27511ADBV", "UCC27511ADBVR", SOT23_6,
      {"1": "GATE_12V", "2": "PUMP_GH", "3": "PUMP_GL", "4": "GND", "5": "GND", "6": "PUMP_ON"},
      role="U_PUMP_DRV", note="3.3 V logic in, 12 V gate drive out (input thresholds VDD-independent: VERIFY)")
 R(s, "10R", "PUMP_GH", "PUMP_G")
-R(s, "10R", "PUMP_GL", "PUMP_G", note="H7Main (part-type merge): 10R (was 4.7R): pump turn-off a little slower; pump only")
+R(s, "10R", "PUMP_GL", "PUMP_G", note="H7Main (part-type merge): 10R (was 4.7R): pump turn-off a little slower, so a "
+  "little more switching loss in Q1001 under the soft-start PWM; OUTH/OUTL drive now symmetric")
 R(s, "10k", "PUMP_G", "GND", role="R_PUMP_PD")
 R(s, "680R 0.75W", "G12_IN", "GATE_12V", fp=R2010,
   note="Shunt supply: live only while SW_24V is on. Draft4 (9): 680R (was 1.5k): ~4.4 mA at a 16 V pack; "
@@ -1157,9 +1162,13 @@ R(s, "100k", "TRK_VIN", "GND", role="R_TRK_VIN_BLEED",
 s = "p12"
 part(s, "U", "Regulator_Linear:LM2936-3.3", "LM2936MP-3.3", "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
      {"1": "MOTOR_BUS", "2": "GND", "3": "3V3_MOTOR"}, role="U_3V3_MOTOR",
-     note="3V3_MOTOR from MOTOR_BUS (40 V, 60 V transient). Output-cap ESR window TO CHECK")
+     note="3V3_MOTOR from MOTOR_BUS (40 V, 60 V transient). H7Main (checker fix 5): output cap >= 22 uF with ESR "
+          "0.3-8 ohm (TI SNOSC48O §8.2 p.14 and §8.2.2.2 p.15): two 22 uF MLCCs behind a 1R series resistor")
 C(s, "100nF 100V", "MOTOR_BUS", "GND", fp=C0805)
-C(s, "10uF", "3V3_MOTOR", "GND", fp=C0805)
+C(s, "22uF 10V", "3V3M_ESR", "GND", fp=C1210,
+  note="H7Main (checker fix 5): was 10 uF 0805 straight on 3V3_MOTOR (mOhm ESR: likely to oscillate). With R_3V3M_ESR "
+       "1R and its twin: 44 uF nominal, >= 30 uF EST after DC bias (25 V X7R at 3.3 V) and temperature; ESR ~1 ohm, "
+       "inside 0.3-8 ohm. TI: an MLCC needs a 0.5-1 ohm series resistor (SNOSC48O §8.2.2.2 p.15)")
 skip(s, "R", 6)   # Draft6 R1201-R1206 (MDDS select links and pull-ups): replaced by the mode links (sheet 15)
 # Draft7 (8): one INVERTING Ioff buffer per port, from 3V3_MOTOR (dead with the bus), enabled only with the jumper in
 # "MDDS30" (MDDS_OE_N, sheet 17). Front port <- PWM_L net (GPIO25 = front MDDS30 TX); rear port <- PWM_R (GPIO33).
@@ -1243,6 +1252,12 @@ for b_, m_ in (("SCK_B", "M_SCK"), ("MOSI_B", "M_MOSI"), ("CS_B", "M_CS"), ("RBL
     R(s, "330R", b_, m_, note="Draft7 (2): series R on every module line")
 # buffer inputs defined in both modes (B links open in mode A)
 for n in ("SCK_E", "MOSI_E", "RBL_E", "RBR_E", "START_E", "CHG_E", "MODE_E"):
+    if n == "MODE_E":
+        R(s, "1M", n, "GND", role="R_MODE_E_PD",
+          note="Draft7: buffer input defined while its B link is open. H7Main (checker fix 2): 1M (was 100k): MODE_E's "
+               "high comes from 3V3_PERIPH through R1801 10k + R1803 47k, so 100k gave ~1.7-1.85 V with the LVC125A's "
+               "5 uA, under VIH 2.0 V. 1M gives >= 2.8 V (design_calcs.py)")
+        continue
     R(s, "100k", n, "GND", note="Draft7: buffer input defined while its B link is open (mode A) or the ESP32 resets")
 R(s, "1M", "MB_M", "GND", note="Draft7: analog line defined while LNK_MB_B is open")
 R(s, "1M", "PACK_M", "GND", note="Draft7: analog line defined while LNK_PACK_B is open")
@@ -1778,15 +1793,8 @@ R("p15", "330R", "PERIPHOK_B", "M_PERIPH_OK", role="R_MOD_PERIPH_OK",
 # only open the coil path, never hold K1 in (the coil's only supply is STOP_RET); re-arming still needs a Start edge.
 R("p15", "330R", "M_K1_ALLOW", "K1_ALLOW", role="R_MOD_K1_ALLOW",
   note="H7Main: series R on the module line (out of the module), like every other")
-R("p7", "100k", "K1_ALLOW", "GND", role="R_K1_ALLOW_PD",
-  note="H7Main: pull to DROP: an open, unpowered or resetting M4 line turns Q_K1_ALLOW off, so K1 can't hold")
-LLFET("p7", "K1_ALLOW", "K1_Q4", "GND", role="Q_K1_ALLOW",
-      note="H7Main: in series in K1's coil path below Q_CHG; on only while J1501 pin 39 is driven high (M4). ~20 mA coil")
-R("p7", "0R", "K1_Q4", "GND", dnp=mode_dnp("A"), role="LNK_KALLOW_A",
-  note=mode_note("A", "Mode A link: bypasses Q_K1_ALLOW when no H7 drives pin 39. NEVER fit it in a mode-B build: "
-                      "it would defeat the M4's drop-K1 line"))
-PROP = "CHARGER DETECT PROPOSAL (H7Main, pending the checker): "
-# H7Main (Wags, 2026-12-26): CHARGER DETECT THAT FAILS SAFE (PROPOSAL, pending the checker). An end-of-line resistor
+PROP = "CHARGER DETECT (H7Main; checker 2026-12-26: keep): "
+# H7Main (Wags, 2026-12-26): CHARGER DETECT THAT FAILS SAFE (checker 2026-12-26: keep). An end-of-line resistor
 # (68k, off-board, in the robot's XLR charge socket, pin 3 to pack negative) makes the inhibit line three-state at
 # CHG_INH_N: charger in ~0.4 V, unplugged ~1.8 V (mid), open wire ~3.2 V (R802). A window comparator on always-on
 # 3V3 gives CHG_OK = "unplugged and wire intact". Q_CHG (K1's coil chain), U_SCHMITT B (the Start AND) and U801
@@ -1803,14 +1811,31 @@ part("p8", "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
      {"5": "3V3", "2": "GND", "3": "CHG_VHI", "4": "CHG_INH_N", "1": "CHG_WIRE_OK"}, role="U_CHG_WHI",
      note=PROP + "HIGH = below the high threshold = inhibit wire and end-of-line resistor intact. Also U504 P13")
 C("p8", "100nF", "3V3", "GND")
-part("p8", "U", "74xGxx:74LVC1G08", "SN74LVC1G08DBVR", SOT23_5,
-     {"1": "CHG_NOT_IN", "2": "CHG_WIRE_OK", "3": "GND", "4": "CHG_OK", "5": "3V3"}, role="U_CHG_OK",
+part("p8", "U", "74xGxx:74LVC1G11", "SN74LVC1G11DBVR", SOT23_6,
+     {"1": "CHG_NOT_IN", "3": "CHG_WIRE_OK", "6": "3V3", "2": "GND", "4": "CHG_OK", "5": "3V3"}, role="U_CHG_OK",
      note=PROP + "CHG_OK = no charger AND wire intact: Q_CHG's gate, U_SCHMITT B and U801")
 C("p8", "100nF", "3V3", "GND")
 # Draft12b (lead, S4): the second half of 1.65M, added here so every earlier designator keeps its part
 R("p7", "150k 0.1%", "PW_TAP_M", "GND", role="R_PW_TAP_B2",
   lcsc="C326734 (YAGEO RT0603BRD07150KL, 25 ppm; 134,540 in stock, 2026-12-23)",
   note="Draft12b: with R_PW_TAP_B 1.5M = 1.65M 0.1 %: PW_TAP = 0.623 x K_BUF")
+# H7Main (checker fix 1): the K1_ALLOW parts sit below the Draft12b line so R778 stays the 150k 0.1 % tap
+R("p7", "100k", "K1_ALLOW", "GND", role="R_K1_ALLOW_PD",
+  note="H7Main: pull to DROP: an open, unpowered or resetting M4 line turns Q_K1_ALLOW off, so K1 can't hold. If "
+       "this part is open the gate may float: not detected (README layer table; firmware proof-test, rule 18)")
+NFET("p7", "BSS138 (Vth 0.8-1.5 V: TO VERIFY)", "K1_ALLOW", "K1_Q4", "GND", lib="Transistor_FET:BSS138", role="Q_K1_ALLOW",
+     note="H7Main: in series in K1's coil path below Q_CHG; on only while J1501 pin 39 is driven high (M4). 21-28 mA "
+          "coil. Checker nit 13: BSS138, the Q_CHG line (no new type): VGS(th) 0.8-1.5 V, VDSS 50 V (onsemi BSS138/D "
+          "Rev 7 p.2). RDS(on) is specified only at 4.5 V (6 ohm max); at ~3.29 V on the gate and <= 28 mA the drop is "
+          "under 0.2 V (EST from p.3's curves). Never the 2N7002 line (C8545, VGS(th) up to 2.5 V)")
+R("p7", "0R", "K1_Q4", "GND", dnp=mode_dnp("A"), role="LNK_KALLOW_A",
+  note=mode_note("A", "Mode A link: bypasses Q_K1_ALLOW when no H7 drives pin 39. NEVER fit it in a mode-B build: "
+                      "it would defeat the M4's drop-K1 line"))
+# H7Main (checker fix 5): the rest of U1201's output network, added here so every earlier designator keeps its part
+R("p12", "1R", "3V3_MOTOR", "3V3M_ESR", role="R_3V3M_ESR",
+  note="H7Main (checker fix 5): series ESR for the LM2936's MLCC output caps, 0.5-1 ohm as TI advises (SNOSC48O "
+       "§8.2.2.2 p.15). LCSC code TO FIND (UNI-ROYAL 0603 1 ohm)")
+C("p12", "22uF 10V", "3V3M_ESR", "GND", fp=C1210, note="H7Main (checker fix 5): second of the two ESR-damped output caps")
 for _p in PARTS:
     if _p["role"] in ("J_WS1", "J_WS2", "J_WS3", "J_WS4"):
         _p["note"] += (". Draft12: mates 43645-0400 (C277618) with 43030-0001 crimps (C259786, tin, 20-24 AWG: "
@@ -2021,7 +2046,7 @@ NOTES = {
         "H7Main (Wags, 2026-12-26): the H7 is a NUCLEO-H755ZI-Q on a 2-layer carrier, on a keyed latching ribbon to J1501 (sheet 15).",
         "ASSUMED A6: the B stop is Firmware's choice: no board effect.",
         "FIRMWARE PRECONDITION (their C1): no driving on V1 until Firmware's 'loss of motor power = B' handling is built and reviewed.",
-        "A BROKEN CHARGER-INHIBIT WIRE READS AS 'NO CHARGER' (CHG_INH_N is pulled up).",
+        "H7Main: A BROKEN CHARGER-INHIBIT WIRE READS AS 'CHARGER IN' (won't arm): the 68k end-of-line resistor at the XLR socket and the window on sheet 8.",
         "H7Main: MODE B (fitted): the H7 module drives the PWM / MDDS30 serial, the heartbeat and the safety I2C bus; the ESP32 talks to it over SPI.",
         "  Mode A (ESP32 does it all) links stay as DNP footprints marked MODE-A FALLBACK until Firmware decides. Never both.",
         "GROUND: one star point at the pack-negative bus bar: this board's PACK- and both power boards' BUS- on one bolt (see sheet 18).",
@@ -2071,7 +2096,7 @@ NOTES = {
         "FIRMWARE PRECONDITION: no driving on V1 until 'loss of motor power = B' firmware is built and reviewed.",
     ],
     "p8": [
-        "H7Main PROPOSAL (pending the checker): a BROKEN INHIBIT WIRE now reads as 'CHARGER IN' (K1 can't arm). Needs a 68k",
+        "H7Main (checker: keep): a BROKEN INHIBIT WIRE now reads as 'CHARGER IN' (K1 can't arm). Needs a 68k",
         "  END-OF-LINE RESISTOR in the robot's XLR charge socket, pin 3 to pack negative. Without it the board reads 'open wire'.",
         "  CHG_INH_N: charger in ~0.4 V / unplugged ~1.8 V / open ~3.2 V; window 0.286-0.714 x 3V3 -> CHG_OK. P13 = CHG_WIRE_OK.",
         "Connector pinout to be metered: XLR pin 2 vs 3 is disputed.",

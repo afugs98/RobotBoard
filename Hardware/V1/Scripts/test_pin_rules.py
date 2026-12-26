@@ -57,6 +57,14 @@ def set_field(root, ref, pin, key, value):
         nd.insert(3, [Sym(key), value])
 
 
+def set_value(root, ref, value):
+    for c in findall(find(root, "components"), "comp"):
+        if find(c, "ref")[1] == ref:
+            find(c, "value")[1] = value
+            return
+    raise KeyError(ref)
+
+
 def new_unconnected(root, ref, pin, name):
     n, nd = node(root, ref, pin)
     n.remove(nd)
@@ -134,7 +142,13 @@ CASES = [
      ["Q_CHG is not K1_Q3 -> K1_Q4"]),
     ("H7Main: Q_CHG gate back on the raw inhibit line (open wire = 'no charger')",
      lambda r: move(r, ROLE["Q_CHG"], "1", "CHG_INH_N"),
-     ["Q_CHG, U_SCHMITT B and U801 must all take CHG_OK", "a charger-state reader still sits on the raw CHG_INH_N"]),
+     ["Q_CHG, U_SCHMITT B and U801 must all take CHG_OK", "CHG_INH_N may hold only R801"]),
+    ("H7Main fix 1: R778 renumbered (the 150k 0.1 % tap's designator given to another part)",
+     lambda r: set_value(r, "R778", "100k"), ["precision part R778 must stay 150k 0.1%"]),
+    ("H7Main fix 2: MODE_E pull-down back to 100k", lambda r: set_value(r, ROLE["R_MODE_E_PD"], "100k"),
+     ["MODE_E pull-down must be one 1M"]),
+    ("H7Main fix 5: LM2936 output cap straight on 3V3_MOTOR", lambda r: move(r, "C1202", "1", "3V3_MOTOR"),
+     ["U1201 LM2936 output: two 22 uF behind R_3V3M_ESR 1R"]),
 ]
 
 

@@ -2013,7 +2013,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft3 (3): 68k (was 100k) so zener + two LVC inputs at datasheet-max leakage (~13.4 uA) still read >= 2.29 V. 49 uA only while a charger is plugged in"
+		(property "Notes" "Draft3 (3): 68k (was 100k). H7Main: with the 68k end-of-line resistor at the XLR socket it now draws ~23 uA while unplugged (the idle budget counts it) and ~42 uA with a charger in. Its readers are the two TLV7031 window inputs (2 pA, TI SLVSE13J p.8), so leakage above ~12.5 uA (zener, dirt) is the blind band (README)"
 			(at 92.71 59.844 0)
 			(hide yes)
 			(effects
@@ -3008,7 +3008,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft2 (S5): protects U801, U702 and Q_CHG's gate if the XLR pinout puts 29 V here. A zener, not a BAT54S: a BAT54S would push ~2.5 mA into 3V3, which the buck can't sink"
+		(property "Notes" "Draft2 (S5): protects the inputs on CHG_INH_N (H7Main: U802/U803, which take 7 V at any supply, TI SLVSE13J §6.4.1) if the XLR pinout puts 29 V here. A zener, not a BAT54S: a BAT54S would push ~2.5 mA into 3V3, which the buck can't sink"
 			(at 340.36 60.9 0)
 			(hide yes)
 			(effects
@@ -3160,7 +3160,7 @@
 				)
 			)
 		)
-		(property "Notes" "CHARGER DETECT PROPOSAL (H7Main, pending the checker): window divider top: CHG_VHI = 0.714 x 3V3"
+		(property "Notes" "CHARGER DETECT (H7Main; checker 2026-12-26: keep): window divider top: CHG_VHI = 0.714 x 3V3"
 			(at 19.05 113.224 0)
 			(hide yes)
 			(effects
@@ -3312,7 +3312,7 @@
 				)
 			)
 		)
-		(property "Notes" "CHARGER DETECT PROPOSAL (H7Main, pending the checker): window divider middle"
+		(property "Notes" "CHARGER DETECT (H7Main; checker 2026-12-26: keep): window divider middle"
 			(at 53.34 113.224 0)
 			(hide yes)
 			(effects
@@ -3453,7 +3453,7 @@
 				)
 			)
 		)
-		(property "Notes" "CHARGER DETECT PROPOSAL (H7Main, pending the checker): window divider bottom: CHG_VLO = 0.286 x 3V3"
+		(property "Notes" "CHARGER DETECT (H7Main; checker 2026-12-26: keep): window divider bottom: CHG_VLO = 0.286 x 3V3"
 			(at 87.63 113.224 0)
 			(hide yes)
 			(effects
@@ -3605,7 +3605,7 @@
 				)
 			)
 		)
-		(property "Notes" "CHARGER DETECT PROPOSAL (H7Main, pending the checker): HIGH = above the low threshold = no charger. Always-on 3V3, 335 nA typ (TI SLVSE13J p.8)"
+		(property "Notes" "CHARGER DETECT (H7Main; checker 2026-12-26: keep): HIGH = above the low threshold = no charger. Always-on 3V3, 335 nA typ (TI SLVSE13J p.8)"
 			(at 121.92 113.59 0)
 			(hide yes)
 			(effects
@@ -3988,7 +3988,7 @@
 				)
 			)
 		)
-		(property "Notes" "CHARGER DETECT PROPOSAL (H7Main, pending the checker): HIGH = below the high threshold = inhibit wire and end-of-line resistor intact. Also U504 P13"
+		(property "Notes" "CHARGER DETECT (H7Main; checker 2026-12-26: keep): HIGH = below the high threshold = inhibit wire and end-of-line resistor intact. Also U504 P13"
 			(at 201.93 113.59 0)
 			(hide yes)
 			(effects
@@ -4382,7 +4382,7 @@
 				)
 			)
 		)
-		(property "Notes" "CHARGER DETECT PROPOSAL (H7Main, pending the checker): CHG_OK = no charger AND wire intact: Q_CHG's gate, U_SCHMITT B and U801"
+		(property "Notes" "CHARGER DETECT (H7Main; checker 2026-12-26: keep): CHG_OK = no charger AND wire intact: Q_CHG's gate, U_SCHMITT B and U801"
 			(at 285.75 113.59 0)
 			(hide yes)
 			(effects
@@ -4762,7 +4762,7 @@
 		)
 		(uuid "f00e9dd3-c4d3-587a-a030-a9b2839977d2")
 	)
-	(text "H7Main PROPOSAL (pending the checker): a BROKEN INHIBIT WIRE now reads as 'CHARGER IN' (K1 can't arm). Needs a 68k"
+	(text "H7Main (checker: keep): a BROKEN INHIBIT WIRE now reads as 'CHARGER IN' (K1 can't arm). Needs a 68k"
 		(exclude_from_sim no)
 		(at 16 29 0)
 		(effects

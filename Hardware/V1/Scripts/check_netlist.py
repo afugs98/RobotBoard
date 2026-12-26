@@ -480,7 +480,7 @@ check(pin_net("U_START", "2") == "START_DB" and bool(res("START_RAW", "START_DB"
       and pin_net("D_RS", "1") == "START_RAW" and pin_net("J_STOP", "8") == "START_RAW"
       and gate("U_AND") == ({"START_PULSE", "WDT_OK", "CHG_OK_BUF"}, "START_GATE"),
       "Start path: START_RAW (button, REMOTE_START via D_RS) -> RC -> '123 B (edge) -> U_AND with WDT_OK, CHG_OK_BUF")
-# H7Main (Wags; PROPOSAL pending the checker): the charger detect fails safe. A window on CHG_INH_N makes CHG_OK =
+# H7Main (Wags; checker 2026-12-26: keep): the charger detect fails safe. A window on CHG_INH_N makes CHG_OK =
 # no charger AND wire intact; every reader of the charger state takes CHG_OK, so an open wire reads "charger in"
 check(pin_net("U_CHG_WLO", "3") == "CHG_INH_N" and pin_net("U_CHG_WLO", "4") == "CHG_VLO"
       and pin_net("U_CHG_WLO", "1") == "CHG_NOT_IN" and pin_net("U_CHG_WLO", "5") == "3V3",
@@ -494,10 +494,51 @@ check(bool(res("3V3", "CHG_VHI")) and bool(res("CHG_VHI", "CHG_VLO")) and bool(r
       "charger window divider 3V3 -> CHG_VHI -> CHG_VLO -> GND")
 check(pin_net("Q_CHG", "1") == "CHG_OK" and pin_net("U_SCHMITT", "3") == "CHG_OK" and pin_net("U_CHG_INV", "2") == "CHG_OK"
       and bool(res("CHG_OK", "GND")), "Q_CHG, U_SCHMITT B and U801 must all take CHG_OK (pulled down)")
-check({r_ for r_, _ in members.get("CHG_INH_N", ())} & {BYROLE[x]["ref"] for x in ("Q_CHG", "U_SCHMITT", "U_CHG_INV")} == set(),
-      "a charger-state reader still sits on the raw CHG_INH_N (an open wire would read 'no charger')")
+# H7Main (checker nit 18): a whitelist, so any future reader on the raw node is caught. R801/R802/C801 have no role:
+# R801 is the series R from J_CHG_INH, R802 the pull-up from 3V3, C801 the filter cap
+check({r_ for r_, _ in members.get("CHG_INH_N", ())} ==
+      {"R801", "R802", "C801", BYROLE["DZ_CHG"]["ref"], BYROLE["U_CHG_WLO"]["ref"], BYROLE["U_CHG_WHI"]["ref"]}
+      and res("CHG_INH_RAW", "CHG_INH_N") == ["R801"] and res("3V3", "CHG_INH_N") == ["R802"],
+      "CHG_INH_N may hold only R801, R802, C801, D802, U802, U803 (a reader on the raw node would read an open wire "
+      "as 'no charger')")
 check(pin_net("U_EXP3", "16") == "CHG_WIRE_OK" and pin_net("U_EXP3", "15") == "CHARGER_PRESENT"
       and pin_net("J_MODULE", "22") == "M_CHG", "charger bits: U504 P12 CHARGER_PRESENT, P13 CHG_WIRE_OK, J1501 22")
+# H7Main (checker fix 1): every 0.1 % part keeps its designator, value and nets, so a layout update can't re-link a
+# placed precision part to another part (symbol UUIDs follow the designator)
+comp_value = {}
+for c_ in findall(find(root, "components"), "comp"):
+    comp_value[find(c_, "ref")[1]] = find(c_, "value")[1]
+PRECISION = {
+    "R413": ("140k 0.1%", {"MOTOR_BUS", "MOTOR_POWER_SENSE"}), "R414": ("10k 0.1%", {"MOTOR_POWER_SENSE", "GND"}),
+    "R417": ("140k 0.1%", {"PS_TOP", "PACK_SENSE"}), "R418": ("10k 0.1%", {"PACK_SENSE", "GND"}),
+    "R740": ("1M 0.1%", {"MOTOR_BUS", "MB_DIV"}), "R741": ("64.9k 0.1%", {"MB_DIV", "GND"}),
+    "R742": ("24.3k 0.1%", {"CK_DIV", "CK_DIV60"}), "R743": ("1M 0.1%", {"CHAIN_K", "CK_DIV"}),
+    "R744": ("39.2k 0.1%", {"CK_DIV60", "GND"}), "R760": ("2.00M 0.1%", {"K_BUF", "TMR_HI"}),
+    "R761": ("825k 0.1%", {"TMR_HI", "TMR_LO"}), "R762": ("1.21M 0.1%", {"TMR_LO", "GND"}),
+    "R764": ("1M 0.1%", {"K_BUF", "PW_TAP"}), "R765": ("1.5M 0.1%", {"PW_TAP", "PW_TAP_M"}),
+    "R772": ("1M 0.1%", {"MOTOR_BUS", "RDY_MB"}), "R773": ("64.9k 0.1%", {"RDY_MB", "GND"}),
+    "R774": ("1M 0.1%", {"CHAIN_K", "RDY_CK"}), "R775": ("54.2k 0.1%", {"RDY_CK", "GND"}),
+    "R778": ("150k 0.1%", {"PW_TAP_M", "GND"}),
+    "R1618": ("100k 0.1%", {"PF_REGEN_I", "REGEN_F_A"}), "R1619": ("100k 0.1%", {"REGEN_F_A", "GND"}),
+    "R1620": ("100k 0.1%", {"PF_REF_SENSE", "REFS_F_A"}), "R1621": ("100k 0.1%", {"REFS_F_A", "GND"}),
+    "R1622": ("100k 0.1%", {"PR_REGEN_I", "REGEN_R_A"}), "R1623": ("100k 0.1%", {"REGEN_R_A", "GND"}),
+    "R1624": ("100k 0.1%", {"PR_REF_SENSE", "REFS_R_A"}), "R1625": ("100k 0.1%", {"REFS_R_A", "GND"}),
+    "R805": ("1.5M 0.1%", {"CHG_VHI", "CHG_VLO"}),
+}
+for ref_, (val_, nets_) in PRECISION.items():
+    check(comp_value.get(ref_) == val_ and {got.get((ref_, "1")), got.get((ref_, "2"))} == nets_,
+          "precision part %s must stay %s on %s (designators keep their part)" % (ref_, val_, "/".join(sorted(nets_))))
+check({r for r, v in comp_value.items() if "0.1%" in v} == set(PRECISION),
+      "a 0.1 % part was added or renumbered: add it to PRECISION in check_netlist.py")
+# H7Main (checker fix 2): MODE_E's pull-down must be one 1M (its high comes through 57k from 3V3_PERIPH)
+check(res("MODE_E", "GND") == [BYROLE["R_MODE_E_PD"]["ref"]] and comp_value.get(BYROLE["R_MODE_E_PD"]["ref"]) == "1M",
+      "MODE_E pull-down must be one 1M (100k gives a high under VIH)")
+# H7Main (checker fix 5): LM2936 output: two 22 uF behind a 1 ohm series R, no bare MLCC on its output pin
+_esr = BYROLE["R_3V3M_ESR"]["ref"]
+check(pin_net("U_3V3_MOTOR", "3") == "3V3_MOTOR" and res("3V3_MOTOR", "3V3M_ESR") == [_esr]
+      and comp_value.get(_esr) == "1R"
+      and sorted(comp_value.get(r, "") for r, _ in members.get("3V3M_ESR", ()) if r != _esr) == ["22uF 10V", "22uF 10V"],
+      "U1201 LM2936 output: two 22 uF behind R_3V3M_ESR 1R (TI SNOSC48O 8.2.2.2)")
 print("structure: %d checks" % nstruct)
 
 # ---------------------------------------------------------------- Draft11: every pad on a net; pin-map audit
