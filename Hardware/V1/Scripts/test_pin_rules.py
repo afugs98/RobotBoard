@@ -121,6 +121,11 @@ CASES = [
      ["D_WS1_RV: anode WS1_LDO, cathode SENS_VIN"]),
     ("Draft12: wheel port 3 fed straight from its LDO (PTC bypassed)", lambda r: move(r, ROLE["J_WS3"], "1", "WS3_LDO"),
      ["WS3_LDO: only the LDO", "J_WS3 pinout"]),
+    ("H7Main: front MDDS30 buffer fed from the ESP32 (LNK_PWML_B moved to GPIO25)",
+     lambda r: move(r, ROLE["LNK_PWML_B"], "1", "ESP25"),
+     ["front MDDS30 buffer is not fed from J1501 pin 13 through LNK_PWML_B"]),
+    ("H7Main: safety-bus SDA pull-up to always-on 3V3 in mode B", lambda r: move(r, ROLE["LNK_SDAPU_B"], "2", "3V3"),
+     ["safety-bus pull-ups must be to MOD_3V3 only in mode B"]),
 ]
 
 

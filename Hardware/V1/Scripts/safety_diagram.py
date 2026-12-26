@@ -323,7 +323,7 @@ box(930, 1240, 290, 95, "Brake at once on a trip", [r("U_RUN") + ": DRV_RUN = K_
 wire([(1220, 1290), (1500, 1290), (1500, 1210)], "PF_PWM_L", ["J_PORT_F"], L, 2, arrow=True)
 box(20, 1345, 330, 60, "Bus bleed waits out the hold", [r("Q_DIS_HOLD") + " holds " + r("Q_DIS") + " off while DRV_HELD",
                                                          "then the bleed runs as Draft6"], fill="#fde")
-box(1100, 1345, 330, 65, "NRST stretcher (mode B) " + r("U_STR"), ["H7 NRST falls (" + r("LNK_STR_B") + ", DNP) ->",
+box(1100, 1345, 330, 65, "NRST stretcher (mode B) " + r("U_STR"), ["H7 NRST falls (" + r("LNK_STR_B") + ", fitted, mode B) ->",
                                                                    "0.29-0.50 s, " + r("U_STR_INV") + " -> STR_OK -> Q_STR"],
     fill="#e8f0ff")
 wire([(1430, 1378), (1692, 1378), (1692, 160), (1305, 160), (1305, 140)], "STR_OK", ["U_STR_INV", "Q_STR", "R_STR_PD"],

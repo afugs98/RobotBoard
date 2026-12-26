@@ -984,7 +984,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "87699cca-20f8-5ffb-9c97-c07a0eb7b81d")
 		(property "Reference" "R601"
 			(at 19.05 61.634 90)
@@ -995,7 +995,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "0R"
+		(property "Value" "0R (DNP)"
 			(at 19.05 64.034 90)
 			(effects
 				(font
@@ -1050,7 +1050,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode A: ESP32 GPIO4 feeds the watchdog. Shares a three-pad either/or footprint with LNK_E4_B (layout)"
+		(property "Notes" "MODE-A FALLBACK (DNP, H7Main: Firmware deciding whether mode A stays). Mode A: ESP32 GPIO4 feeds the watchdog. Shares a three-pad either/or footprint with LNK_E4_B (layout)"
 			(at 19.05 66.234 0)
 			(hide yes)
 			(effects
@@ -1136,7 +1136,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "10d6e002-be43-5377-b1ed-246c23255636")
 		(property "Reference" "R602"
 			(at 59.69 61.634 90)
@@ -1147,7 +1147,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "0R (DNP)"
+		(property "Value" "0R"
 			(at 59.69 64.034 90)
 			(effects
 				(font
@@ -1202,7 +1202,7 @@
 				)
 			)
 		)
-		(property "Notes" "Mode B: the H7's M4 feeds the watchdog"
+		(property "Notes" "Mode B: the H7's M4 feeds the watchdog (fitted in H7Main)"
 			(at 59.69 66.234 0)
 			(hide yes)
 			(effects
@@ -4485,7 +4485,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "85f42170-cac4-5ab6-8718-98ce07af4bae")
 		(property "Reference" "R611"
 			(at 52.07 178.474 90)
@@ -4496,7 +4496,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "100k (DNP)"
 			(at 52.07 180.874 90)
 			(effects
 				(font
@@ -4551,7 +4551,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft9: THREE-PAD PAIR with LNK_STRPU_B (one footprint, either/or: both fitted would feed MOD_3V3 from 3V3). Draft8 (S8): mode A link: keeps the stretcher idle in mode A (LNK_STR_B open). In mode B it is NOT fitted (LNK_STRPU_B pulls up to MOD_3V3 instead), so nothing feeds a dead module's NRST"
+		(property "Notes" "MODE-A FALLBACK (DNP, H7Main: Firmware deciding whether mode A stays). Draft9: THREE-PAD PAIR with LNK_STRPU_B (one footprint, either/or: both fitted would feed MOD_3V3 from 3V3). Draft8 (S8): mode A link: keeps the stretcher idle in mode A (LNK_STR_B open). In mode B it is NOT fitted (LNK_STRPU_B pulls up to MOD_3V3 instead), so nothing feeds a dead module's NRST"
 			(at 52.07 183.074 0)
 			(hide yes)
 			(effects
@@ -5187,7 +5187,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "33d3899c-f275-54ed-889f-7b7e775c1e2a")
 		(property "Reference" "R613"
 			(at 212.09 178.474 90)
@@ -5198,7 +5198,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100k (DNP)"
+		(property "Value" "100k"
 			(at 212.09 180.874 90)
 			(effects
 				(font
@@ -5253,7 +5253,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft9: three-pad pair with LNK_STRPU_A. Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. Module power-down: STR_IN falls with MOD_3V3 -> one stretch (K1 drops; the heartbeat source is gone anyway), then STR_IN stays low with no edges; the '123 times out and Q_STR closes again"
+		(property "Notes" "H7Main: fitted (mode B build). Draft9: three-pad pair with LNK_STRPU_A. Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. Module power-down: STR_IN falls with MOD_3V3 -> one stretch (K1 drops; the heartbeat source is gone anyway), then STR_IN stays low with no edges; the '123 times out and Q_STR closes again"
 			(at 212.09 183.074 0)
 			(hide yes)
 			(effects
@@ -5366,7 +5366,7 @@
 		)
 		(uuid "6fce90b6-fd8b-545f-823d-93fc8cc45f5c")
 	)
-	(text "Draft8: 0.29-0.49 s. Pull-up: LNK_STRPU_A (3V3, mode A) / LNK_STRPU_B (MOD_3V3, mode B): no feed into a dead module."
+	(text "Draft8: 0.29-0.49 s. Pull-up: LNK_STRPU_B (MOD_3V3, mode B, fitted) / LNK_STRPU_A (3V3, mode A, DNP): no feed into a dead module."
 		(exclude_from_sim no)
 		(at 16 34.5 0)
 		(effects

@@ -6305,7 +6305,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "62ad629e-5339-5e35-b9ad-0396ea3c2eff")
 		(property "Reference" "R409"
 			(at 59.69 203.874 90)
@@ -6316,7 +6316,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "4.7k (DNP)"
 			(at 59.69 206.274 90)
 			(effects
 				(font
@@ -6371,7 +6371,7 @@
 				)
 			)
 		)
-		(property "Notes" "Board-ID / mode strap. Mode A (fitted): V1 reads low"
+		(property "Notes" "MODE-A FALLBACK (DNP, H7Main: Firmware deciding whether mode A stays). Board-ID / mode strap. Mode A: GPIO13 reads low"
 			(at 59.69 208.474 0)
 			(hide yes)
 			(effects
@@ -9111,7 +9111,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "5ea9508e-bb03-52e2-b85b-e2a03b283b5f")
 		(property "Reference" "R419"
 			(at 283.21 253.404 90)
@@ -9122,7 +9122,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "4.7k (DNP)"
+		(property "Value" "4.7k"
 			(at 283.21 255.804 90)
 			(effects
 				(font
@@ -9177,7 +9177,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft7 (3): mode B strap: GPIO13 reads high. Firmware to confirm it reads this as 'mode B' alongside its board-ID / RMT-invert use of GPIO13 (FLAGGED)"
+		(property "Notes" "Draft7 (3): mode B strap: GPIO13 reads high (fitted in H7Main). Firmware to confirm it reads this as 'mode B' alongside its board-ID / RMT-invert use of GPIO13 (FLAGGED)"
 			(at 283.21 258.004 0)
 			(hide yes)
 			(effects
@@ -9336,7 +9336,7 @@
 		)
 		(uuid "6ada4c9e-5931-5ff4-94e7-40da74fe9dd5")
 	)
-	(text "GPIO13: LNK_ID_A (fitted) reads low = mode A; LNK_ID_B (DNP) reads high = mode B."
+	(text "GPIO13: LNK_ID_B (fitted, H7Main) reads high = mode B; LNK_ID_A (DNP, mode-A fallback) reads low = mode A."
 		(exclude_from_sim no)
 		(at 16 62 0)
 		(effects

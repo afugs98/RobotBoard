@@ -55,8 +55,28 @@ TSSOP16 = "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
 TSSOP24 = "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
 MSOP10 = "Package_SO:MSOP-10_3x3mm_P0.5mm"
 MF24 = "Connector_Molex:Molex_Micro-Fit_3.0_43045-2400_2x12_P3.00mm_Horizontal"
-SOCK2X20 = "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical"
+SOCK2X20 = "Connector_PinSocket_2.54mm:PinSocket_2x20_P2.54mm_Vertical"   # Draft7-Draft12c J1501 (plug-in module)
+# H7Main (Wags, 2026-12-26): J1501 is a shrouded, keyed 2x20 box header with ejector latches (DIN 41651), for a keyed,
+# latching ribbon to the NUCLEO-H755ZI-Q carrier board. Same 2.54 mm grid, same pin numbers and nets.
+BOX2X20 = "Connector_IDC:IDC-Header_2x20_P2.54mm_Latch_Vertical"
 MH_M3 = "MountingHole:MountingHole_3.2mm_M3_Pad"
+
+# ---------------------------------------------------------------- build mode
+# H7Main (2026-12-26): V1 is built in MODE B (the H7 module runs the motors, the heartbeat and the safety bus; the ESP32
+# talks to it over SPI). Every mode-B link is fitted; every mode-A link stays on the board as a DNP footprint, marked
+# MODE-A FALLBACK, until Firmware decides whether mode A stays as a fallback (TO AGREE). check_netlist.py reads this.
+BUILD_MODE = "B"
+FALLBACK = "MODE-A FALLBACK (DNP, H7Main: Firmware deciding whether mode A stays). "
+
+
+def mode_dnp(mode):
+    """A link for `mode` ("A" or "B") is fitted only in that build."""
+    return mode != BUILD_MODE
+
+
+def mode_note(mode, note):
+    return (FALLBACK if mode != BUILD_MODE and mode == "A" else "") + note
+
 
 # ---------------------------------------------------------------- sheets
 # (key, file stem, title)
@@ -75,7 +95,7 @@ SHEETS = [
     ("p12", "MotorPorts", "12. 3V3_MOTOR and the MDDS30 fallback TX buffers (to the drive ports)"),
     # Draft7: sheet 13 (STM32) and sheet 14 (power-stage placeholder) removed; keys p13/p14 left unused so the
     # surviving designators keep their numbers
-    ("p15", "H7Module", "15. H7 module socket, module power and the mode links (mode A fitted)"),
+    ("p15", "H7Module", "15. H7 module socket, module power and the mode links (mode B fitted)"),
     ("p16", "SafetyBus", "16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C"),
     ("p17", "DriveEnable", "17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator"),
     ("p18", "DrivePorts", "18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper"),
@@ -348,7 +368,8 @@ R(s, "4.7k", "BRAKE_RELEASE", "GND", role="R_BRK_PD",
        "write U1601's outputs low first on boot")
 R(s, "10k", "MODEM_PWRKEY", "GND", note="'Not pressed' ASSUMED LOW: verify the tracker's PWRKEY. Draft11: driven by U504 P11 (was GPIO26)")
 R(s, "4.7k", "TRK_PWR_EN", "GND", note="Tracker off by default (U504 is all inputs at power-up). Draft11: driven by U504 P10 (was GPIO27); 4.7k kept, 0.7 mA while on")
-R(s, "4.7k", "GPIO13_ID", "GND", role="LNK_ID_A", note="Board-ID / mode strap. Mode A (fitted): V1 reads low")
+R(s, "4.7k", "GPIO13_ID", "GND", role="LNK_ID_A", dnp=mode_dnp("A"),
+  note=mode_note("A", "Board-ID / mode strap. Mode A: GPIO13 reads low"))
 part(s, "TP", "Connector:TestPoint", "GPIO13", "TestPoint:TestPoint_Pad_D1.5mm", {"1": "GPIO13_ID"})
 CONN(s, 2, ["START_SUP2", "START_RAW2"], MF2, role="J_START_SENSE",
      note="Start button's SECOND contact (sense/wake). Builder addition: J_STOP has no spare pins")
@@ -373,8 +394,8 @@ R(s, "10k 0.1%", "PACK_SENSE", "GND")
 CLAMP(s, "PACK_SENSE")
 C(s, "100nF", "PACK_SENSE", "GND")
 # ---------------- Draft7 additions
-R(s, "4.7k", "GPIO13_ID", "3V3", dnp=True, role="LNK_ID_B",
-  note="Draft7 (3): mode B strap: GPIO13 reads high. Firmware to confirm it reads this as 'mode B' alongside its "
+R(s, "4.7k", "GPIO13_ID", "3V3", dnp=mode_dnp("B"), role="LNK_ID_B",
+  note="Draft7 (3): mode B strap: GPIO13 reads high (fitted in H7Main). Firmware to confirm it reads this as 'mode B' alongside its "
        "board-ID / RMT-invert use of GPIO13 (FLAGGED)")
 
 # ===================================================================== 5. IO expander + OLED isolator
@@ -446,9 +467,10 @@ for _n in ("EXP3_P13", "EXP3_P14", "EXP3_P15", "EXP3_P16", "EXP3_P17"):
 
 # ===================================================================== 6. watchdog
 s = "p6"
-R(s, "0R", "ESP4", "HEARTBEAT_SEL", role="R_HB_A",
-  note="Mode A: ESP32 GPIO4 feeds the watchdog. Shares a three-pad either/or footprint with LNK_E4_B (layout)")
-R(s, "0R", "H7_HB", "HEARTBEAT_SEL", dnp=True, role="R_HB_B", note="Mode B: the H7's M4 feeds the watchdog")
+R(s, "0R", "ESP4", "HEARTBEAT_SEL", role="R_HB_A", dnp=mode_dnp("A"),
+  note=mode_note("A", "Mode A: ESP32 GPIO4 feeds the watchdog. Shares a three-pad either/or footprint with LNK_E4_B (layout)"))
+R(s, "0R", "H7_HB", "HEARTBEAT_SEL", dnp=mode_dnp("B"), role="R_HB_B",
+  note="Mode B: the H7's M4 feeds the watchdog (fitted in H7Main)")
 C(s, "10nF", "HEARTBEAT_SEL", "WDT_AC", role="C_HB_AC",
   note="AC coupling: a stuck level gives no edges. 6f: 10 nF x R603 100k = 1 ms vs the 10 ms toggle: full-height edges")
 R(s, "100k", "WDT_AC", "GND")
@@ -485,8 +507,8 @@ C(s, "2.2uF X7R 10V", "STR_CX", "STR_RC", fp=C0805, role="C_STR")
 R(s, "180k 1%", "3V3", "STR_RC", role="R_STR_T",
   note="Draft8 (nit 2): 180k (was 150k): 0.29-0.49 s, inside the 0.3-0.5 s aim. Rt inside TI's range (<= 200k)")
 C(s, "100nF", "3V3", "GND")
-R(s, "100k", "3V3", "STR_IN", role="LNK_STRPU_A",
-  note="Draft9: THREE-PAD PAIR with LNK_STRPU_B (one footprint, either/or: both fitted would feed MOD_3V3 from 3V3). "
+R(s, "100k", "3V3", "STR_IN", role="LNK_STRPU_A", dnp=mode_dnp("A"),
+  note=FALLBACK + "Draft9: THREE-PAD PAIR with LNK_STRPU_B (one footprint, either/or: both fitted would feed MOD_3V3 from 3V3). "
        "Draft8 (S8): mode A link: keeps the stretcher idle in mode A (LNK_STR_B open). In mode B it is NOT fitted "
        "(LNK_STRPU_B pulls up to MOD_3V3 instead), so nothing feeds a dead module's NRST")
 part(s, "U", "74xGxx:74LVC1G14", "SN74LVC1G14DBVR", SOT23_5,
@@ -495,8 +517,8 @@ part(s, "U", "74xGxx:74LVC1G14", "SN74LVC1G14DBVR", SOT23_5,
 C(s, "100nF", "3V3", "GND")
 R(s, "100k", "STR_OK", "GND", role="R_STR_PD", note="Q_STR off if U_STR_INV is unpowered or open: K1 can't energise")
 # ---------------- Draft8 additions
-R(s, "100k", "MOD_3V3", "STR_IN", dnp=True, role="LNK_STRPU_B",
-  note="Draft9: three-pad pair with LNK_STRPU_A. Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. "
+R(s, "100k", "MOD_3V3", "STR_IN", dnp=mode_dnp("B"), role="LNK_STRPU_B",
+  note="H7Main: fitted (mode B build). Draft9: three-pad pair with LNK_STRPU_A. Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. "
        "Module power-down: STR_IN falls with MOD_3V3 -> one stretch (K1 drops; the heartbeat source is gone anyway), "
        "then STR_IN stays low with no edges; the '123 times out and Q_STR closes again")
 
@@ -1160,12 +1182,15 @@ MODULE_PINS = {
     31: "GND", 32: "M_WS3", 33: "M_WS4", 34: "M_ATL_F", 35: "M_ATL_R", 36: "GND", 37: "NC", 38: "NC", 39: "NC",
     40: "GND",
 }
-part(s, "J", "Connector_Generic:Conn_02x20_Odd_Even", "2x20 2.54 mm socket, gold (H7 module)", SOCK2X20,
-     {str(k): v for k, v in MODULE_PINS.items()}, role="J_MODULE",
-     note="Draft7 (2): plug-in H7 module (ASSUMED A4). 1-2 MOD_VIN (pack, switched, 1 A), 5-6 MOD_3V3 = the module's "
-          "own 3.3 V OUTPUT (powers the Ioff buffers and mode-B pull-ups), 8 grounds spread along it, 19 signals, "
-          "9 spare. Gold contacts; M3 screws threadlocked (Firmware's condition for outdoor driving)")
-part(s, "H", "Mechanical:MountingHole_Pad", "M3 standoff", MH_M3, {"1": "GND"}, role="H_MOD1")
+part(s, "J", "Connector_Generic:Conn_02x20_Odd_Even", "2x20 2.54 mm box header, keyed, latching (H7 carrier ribbon)",
+     BOX2X20, {str(k): v for k, v in MODULE_PINS.items()}, role="J_MODULE",
+     note="H7Main (Wags, 2026-12-26): shrouded, keyed box header with ejector latches (was a 2x20 socket for a plug-in "
+          "module). A keyed, latching 40-way ribbon goes to the NUCLEO-H755ZI-Q carrier, which maps these pins to the "
+          "Nucleo; pin numbers and nets unchanged. 1-2 MOD_VIN (pack, switched, 1 A fuse; the carrier has the buck), "
+          "5-6 MOD_3V3 = the Nucleo's 3.3 V coming back (powers the Ioff buffers and mode-B pull-ups), 8 grounds, "
+          "13/14 = the two MDDS30 TX lines. Ribbon rating for MOD_VIN TO VERIFY. LCSC code TO FIND at the BOM step")
+part(s, "H", "Mechanical:MountingHole_Pad", "M3 standoff", MH_M3, {"1": "GND"}, role="H_MOD1",
+     note="H7Main: no module sits over J1501 now (ribbon to the carrier). Kept for now; drop or reuse at layout (open)")
 part(s, "H", "Mechanical:MountingHole_Pad", "M3 standoff", MH_M3, {"1": "GND"}, role="H_MOD2")
 # module power: high-side P-FET switch from PACK_PROT (before the contactor), own fuse, enable from U_EXP3 P0
 FUSE(s, "1A", "PACK_PROT", "MOD_FUSED", role="F_MOD")
@@ -1209,15 +1234,18 @@ for n in ("SCK_E", "MOSI_E", "RBL_E", "RBR_E", "START_E", "CHG_E", "MODE_E"):
     R(s, "100k", n, "GND", note="Draft7: buffer input defined while its B link is open (mode A) or the ESP32 resets")
 R(s, "1M", "MB_M", "GND", note="Draft7: analog line defined while LNK_MB_B is open")
 R(s, "1M", "PACK_M", "GND", note="Draft7: analog line defined while LNK_PACK_B is open")
-# ---- the mode links: role LNK_<name>_A fitted (mode A), LNK_<name>_B DNP. An _A/_B pair on the same node shares a
-#      three-pad either/or footprint at layout, so only one can be fitted.
+# ---- the mode links: role LNK_<name>_A (mode A) and LNK_<name>_B (mode B); only BUILD_MODE's are fitted (H7Main:
+#      mode B; was mode A). An _A/_B pair on the same node shares a three-pad either/or footprint at layout, so only
+#      one can be fitted.
 def LNK(name, mode, a, b, val="0R", note=""):
-    return R(s, val, a, b, dnp=(mode == "B"), role="LNK_%s_%s" % (name, mode),
-             note=("Mode %s link. " % mode) + note)
+    return R(s, val, a, b, dnp=mode_dnp(mode), role="LNK_%s_%s" % (name, mode),
+             note=mode_note(mode, ("Mode %s link. " % mode) + note))
 LNK("PWML", "A", "ESP25", "PWM_L", note="GPIO25 -> left PWM. Three-pad with LNK_PWML_B")
-LNK("PWML", "B", "H7_PWM_L", "PWM_L", note="H7 -> left PWM")
+LNK("PWML", "B", "H7_PWM_L", "PWM_L", note="H7 -> left PWM; in MDDS30 mode the M4's UART TX (inverted) to the front "
+    "MDDS30 command buffer U1202 (J1501 pin 13). Fitted in H7Main")
 LNK("PWMR", "A", "ESP33", "PWM_R", note="GPIO33 -> right PWM. Three-pad with LNK_PWMR_B")
-LNK("PWMR", "B", "H7_PWM_R", "PWM_R", note="H7 -> right PWM")
+LNK("PWMR", "B", "H7_PWM_R", "PWM_R", note="H7 -> right PWM; in MDDS30 mode the M4's UART TX (inverted) to the rear "
+    "MDDS30 command buffer U1203 (J1501 pin 14). Fitted in H7Main")
 LNK("SDA", "A", "SDA", "SAFE_SDA", note="safety bus SDA from the ESP32 segment")
 LNK("SDA", "B", "H7_SDA", "SAFE_SDA", note="safety bus SDA from the M4")
 LNK("SCL", "A", "SCL", "SAFE_SCL")
@@ -1890,6 +1918,8 @@ CODES = {
     ("BOOT (IO0)", "Button_Switch_SMD:SW_SPST_EVQP0"): "C713479 (Panasonic EVQP0N02B)",
     ("USB-C 16P", "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"): "C165948 (HRO TYPE-C-31-M-12; the datasheet's LCSC code)",
     ("2x20 2.54 mm socket, gold (H7 module)", SOCK2X20): "C5124634 (BOOMELE 2.54-2*20P, 8.5 mm; gold TO VERIFY)",
+    ("2x20 2.54 mm box header, keyed, latching (H7 carrier ribbon)", BOX2X20):
+        "unknown (H7Main: a 2x20 2.54 mm box header with ejector latches, DIN 41651; TO FIND, stock to check)",
 }
 CONN_CODES = {MF4: "C277684 (Molex 436500400)", MF2: "C192562 (Molex 436500200)",
               "Connector_Molex:Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal": "C240832 (Molex 39301020 = 5569-02A2)",
@@ -1933,11 +1963,12 @@ NOTES = {
         "PINS ARE FIRMWARE'S 2026-12-23 PLAN. ASSUMPTIONS A1-A9 ARE PENDING THE OWNER (see the README's table).",
         "ASSUMED A1: split -- this main board plus two identical power boards (front, rear) on locking 24-pin cables.",
         "ASSUMED A2, A3: power-board FETs and heatsink are the power board's (no effect on this board).",
-        "ASSUMED A4: the H7 lives on a plug-in module (sheet 15); the on-board STM32 block is gone.",
+        "H7Main (Wags, 2026-12-26): the H7 is a NUCLEO-H755ZI-Q on a 2-layer carrier, on a keyed latching ribbon to J1501 (sheet 15).",
         "ASSUMED A6: the B stop is Firmware's choice: no board effect.",
         "FIRMWARE PRECONDITION (their C1): no driving on V1 until Firmware's 'loss of motor power = B' handling is built and reviewed.",
         "A BROKEN CHARGER-INHIBIT WIRE READS AS 'NO CHARGER' (CHG_INH_N is pulled up).",
-        "Mode A (fitted): the ESP32 drives the PWM, the heartbeat and the safety I2C bus. Mode B (DNP links): the H7 module does. Never both.",
+        "H7Main: MODE B (fitted): the H7 module drives the PWM / MDDS30 serial, the heartbeat and the safety I2C bus; the ESP32 talks to it over SPI.",
+        "  Mode A (ESP32 does it all) links stay as DNP footprints marked MODE-A FALLBACK until Firmware decides. Never both.",
         "GROUND: one star point at the pack-negative bus bar: this board's PACK- and both power boards' BUS- on one bolt (see sheet 18).",
         "(DNP) = not fitted. TBD / TO SIZE / TO VERIFY values are open items: see Hardware/V1/README.md.",
     ],
@@ -1948,7 +1979,7 @@ NOTES = {
         "GPIO25/33/4/14: mode A = PWM L/R, heartbeat, wheel sensor 4; mode B = SPI SCK/MOSI/MISO/CS to the H7 (links, sheet 15).",
         "Draft11: GPIO27/26/34 = wheel sensors 1-3 (PCNT). TRK_PWR_EN, MODEM_PWRKEY, CHARGER_PRESENT moved to U504 P10-P12.",
         "  CHARGER_PRESENT no longer wakes the ESP32 from deep sleep (it was ext1 on GPIO34): Firmware to decide.",
-        "GPIO13: LNK_ID_A (fitted) reads low = mode A; LNK_ID_B (DNP) reads high = mode B.",
+        "GPIO13: LNK_ID_B (fitted, H7Main) reads high = mode B; LNK_ID_A (DNP, mode-A fallback) reads low = mode A.",
         "J_UART0 has NO POWER PIN on purpose (a USB-serial adapter can't back-feed 5 V).",
         "GPIO35/36: matched /15 dividers, 0.1 %. PACK_SENSE divider is switched on its top (P-FET) from PERIPH_EN.",
         "GPIO35 = motor supply after the contactor: still present ~3 s after the bleed starts (drivers' capacitance; measure) = welded contactor.",
@@ -2008,16 +2039,20 @@ NOTES = {
     "p5": ["Draft7: U_EXP (0x20) is on the SAFETY bus (mode links, sheet 15); U_EXP3 (0x22) on the ESP32's own segment.",
            "Address map (Draft8, B1): safety bus 0x20 (U501), 0x21 (TCA9535), 0x4A/0x4B (ADS7828), 0x4C (DAC7574); ESP segment 0x22, OLED 0x3C.",
            "  0x48 is RESERVED: the DAC7574's broadcast address (write only, any A1/A0). NEVER WRITE TO 0x48. No general-call responders.",
-           "  In mode A the two segments are one bus through LNK_SDA_A/LNK_SCL_A; the map holds for both.",
+           "  In mode A (fallback) the two segments are one bus through LNK_SDA_A/LNK_SCL_A; the map holds for both. Mode B: separate.",
            "Draft9 (Firmware): PERIPH_OK on U504 P5 (100k from 3V3_PERIPH, 1M to GND): LOW with PERIPH off, HIGH with it on.",
            "  Check it before trusting P1 (ESTOP_SENSE) or the jumper bits P04/P05."],
     "p6": ["Draft7: U_STR NRST stretcher (mode B only, LNK_STR_B). 10 nF on NRST on the module; scope a software reset.",
-           "Draft8: 0.29-0.49 s. Pull-up: LNK_STRPU_A (3V3, mode A) / LNK_STRPU_B (MOD_3V3, mode B): no feed into a dead module.",
+           "Draft8: 0.29-0.49 s. Pull-up: LNK_STRPU_B (MOD_3V3, mode B, fitted) / LNK_STRPU_A (3V3, mode A, DNP): no feed into a dead module.",
            "In mode B, powering the module off (MODULE_PWR_EN low) makes one NRST edge: K1 drops (a dead module = stop).",
            "FIRMWARE RULE (agreed, S4): both cores set WW1RSC = WW2RSC = 1 at every boot and read it back each tick; a 0 blocks",
            "  arming. No CPU-local resets in the field (they don't reach NRST). Bench scope test includes an M4 SYSRESETREQ."],
-    "p15": ["ASSUMED A4: module optional; the board runs fully in mode A without it. Module not designed in Draft7.",
-            "LINKS: LNK_<name>_A = mode A (fitted), LNK_<name>_B = mode B (DNP). An A/B pair on one node shares a 3-pad footprint.",
+    "p15": ["H7Main (2026-12-26): V1 is built in MODE B: the module is required to drive (the H7 owns the heartbeat and the safety bus).",
+            "LINKS: LNK_<name>_B = mode B (FITTED), LNK_<name>_A = mode A (DNP, MODE-A FALLBACK: Firmware deciding). An A/B pair on",
+            "  one node shares a 3-pad footprint. The 58 module support parts on this sheet are all fitted.",
+            "J1501 (H7Main): keyed, latching 2x20 box header; a ribbon to the Nucleo carrier. Pin numbers and nets unchanged.",
+            "  MOD_VIN = switched pack (carrier has the buck); MOD_3V3 = the Nucleo's 3.3 V back. Nucleo/ST-LINK resets pull NRST low:",
+            "  the stretcher (LNK_STR_B, fitted) drops K1 on every one.",
             "Every line between this board and the module has a 100-330R series resistor; lines into the module are buffered from",
             "  the module's own 3.3 V (Ioff), so a powered board can't back-feed an unpowered module.",
             "H7 NRST: open-drain only (Q_NRST from U_EXP3 P1), never driven high. BOOT0 from U_EXP3 P2.",

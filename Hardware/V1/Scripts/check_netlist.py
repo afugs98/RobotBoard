@@ -160,7 +160,10 @@ check(gate("U_RUN") == ({"K_BUF", "BUS_GOOD_FAST"}, "DRV_RUN") and kind("U_RUN")
 # 3. NRST stretcher: STR_IN on the '123's ~A, Q_STR in series in K1's coil path, fail-safe gate pull-down
 check(pin_net("U_STR", "1") == "STR_IN", "U_STR pin 1 (~A) is not STR_IN")
 check(pin_net("U_STR", "2") == "3V3" and pin_net("U_STR", "3") == "3V3", "U_STR B / ~CLR not tied high")
-check(bool(res("STR_IN", "3V3")), "STR_IN has no pull-up")
+# H7Main: the fitted pull-up is the build mode's: 3V3 (mode A, LNK_STRPU_A) or MOD_3V3 (mode B, LNK_STRPU_B), never both
+check(bool(res("STR_IN", "3V3" if design.BUILD_MODE == "A" else "MOD_3V3"))
+      and not res("STR_IN", "MOD_3V3" if design.BUILD_MODE == "A" else "3V3"),
+      "STR_IN has no pull-up to its build mode's rail (or has both)")
 check(pin_net("U_STR_INV", "2") == "STR_Q" and pin_net("U_STR_INV", "4") == "STR_OK", "U_STR_INV wrong")
 check(pin_net("Q_WDT", "3") == "K1_COIL_LO" and pin_net("Q_WDT", "2") == "K1_Q2", "Q_WDT moved")
 check(pin_net("Q_STR", "1") == "STR_OK" and pin_net("Q_STR", "3") == "K1_Q2" and pin_net("Q_STR", "2") == "K1_Q3",
@@ -172,8 +175,8 @@ check({r for r, _ in members.get("K1_Q3", ())} == {BYROLE["Q_STR"]["ref"], BYROL
       "K1_Q3 has extra members")
 check(bool(res("STR_OK", "GND")), "STR_OK has no pull-down (Q_STR must fail off)")
 lnk = BYROLE["LNK_STR_B"]
-check(lnk["dnp"] and {got.get((lnk["ref"], "1")), got.get((lnk["ref"], "2"))} == {"H7_NRST", "STR_IN"},
-      "LNK_STR_B must be DNP between H7_NRST and STR_IN")
+check(lnk["dnp"] == (design.BUILD_MODE != "B") and {got.get((lnk["ref"], "1")), got.get((lnk["ref"], "2"))} == {"H7_NRST", "STR_IN"},
+      "LNK_STR_B must sit between H7_NRST and STR_IN, fitted only in a mode-B build")
 
 # 4. short-trip latch: S-R from the AUP1G74 (7 ~PRE, 6 ~CLR, 5 Q, 3 ~Q; CLK and D low)
 for pn, want in (("7", "TRIP_PRE_N"), ("6", "TRIP_CLR_N"), ("5", "SHORT_TRIP"), ("3", "SHORT_OK"),
@@ -199,17 +202,18 @@ for net in ("H7_NRST", "M_NRST"):
         check(ok, "%s: %s.%s (%s) could drive NRST high" % (net, ref, pn, p["lib"]))
 check(any(r == q["ref"] and pn == "3" for r, pn in members.get("H7_NRST", ())), "Q_NRST drain not on H7_NRST")
 
-# 6. mode links: _A fitted, _B DNP; an A/B pair shares one node
+# 6. mode links: the build mode's links fitted, the other mode's DNP (H7Main: mode B fitted); an A/B pair shares one node
 links = {}
 for p in design.PARTS:
     if p["role"].startswith("LNK_") or p["role"] in ("R_HB_A", "R_HB_B"):
         name, mode = p["role"].rsplit("_", 1)
         links.setdefault(name, {})[mode] = p
 for name, d in sorted(links.items()):
-    if "A" in d:
-        check(not d["A"]["dnp"], name + "_A must be fitted (mode A)")
-    if "B" in d:
-        check(d["B"]["dnp"], name + "_B must be DNP (mode A build)")
+    for m in ("A", "B"):
+        if m in d:
+            want_fit = (m == design.BUILD_MODE)
+            check(d[m]["dnp"] != want_fit, "%s_%s must be %s (mode %s build)" % (
+                name, m, "fitted" if want_fit else "DNP", design.BUILD_MODE))
     if "A" in d and "B" in d:
         na = {got.get((d["A"]["ref"], "1")), got.get((d["A"]["ref"], "2"))}
         nb = {got.get((d["B"]["ref"], "1")), got.get((d["B"]["ref"], "2"))}
@@ -287,7 +291,21 @@ for mnet in ("M_SCK", "M_MOSI", "M_CS", "M_RB_L", "M_RB_R", "M_START", "M_CHG", 
     check(ok, mnet + " is not driven by an Ioff buffer on MOD_3V3")
 # S8: the mode-B stretcher pull-up is from MOD_3V3
 lb = BYROLE["LNK_STRPU_B"]
-check(lb["dnp"] and {got.get((lb["ref"], "1")), got.get((lb["ref"], "2"))} == {"MOD_3V3", "STR_IN"}, "LNK_STRPU_B wrong")
+check(lb["dnp"] == (design.BUILD_MODE != "B") and {got.get((lb["ref"], "1")), got.get((lb["ref"], "2"))} == {"MOD_3V3", "STR_IN"},
+      "LNK_STRPU_B wrong")
+# H7Main (mode B build): the M4 is the only fitted driver of the MDDS30 command buffers (J1501 13/14 -> U1202/U1203),
+# the heartbeat and the safety bus; nothing ties the ESP32 segment to the safety bus
+if design.BUILD_MODE == "B":
+    check(bool(res("H7_PWM_L", "PWM_L")) and not res("ESP25", "PWM_L") and bool(res("M_PWM_L", "H7_PWM_L"))
+          and pin_net("U_MDDS_F", "2") == "PWM_L", "front MDDS30 buffer is not fed from J1501 pin 13 through LNK_PWML_B")
+    check(bool(res("H7_PWM_R", "PWM_R")) and not res("ESP33", "PWM_R") and bool(res("M_PWM_R", "H7_PWM_R"))
+          and pin_net("U_MDDS_R", "2") == "PWM_R", "rear MDDS30 buffer is not fed from J1501 pin 14 through LNK_PWMR_B")
+    check(pin_net("J_MODULE", "13") == "M_PWM_L" and pin_net("J_MODULE", "14") == "M_PWM_R", "J1501 13/14 moved")
+    check(bool(res("H7_HB", "HEARTBEAT_SEL")) and not res("ESP4", "HEARTBEAT_SEL"), "heartbeat is not the M4's alone")
+    check(not res("SDA", "SAFE_SDA") and not res("SCL", "SAFE_SCL") and bool(res("H7_SDA", "SAFE_SDA"))
+          and bool(res("H7_SCL", "SAFE_SCL")), "safety bus is not the M4's alone")
+    check(bool(res("SAFE_SDA", "MOD_3V3")) and bool(res("SAFE_SCL", "MOD_3V3")) and not res("SAFE_SDA", "3V3")
+          and not res("SAFE_SCL", "3V3"), "safety-bus pull-ups must be to MOD_3V3 only in mode B")
 # nit 3 / Draft11: MDDS_OE_N is pulled down only, open-drain, by two FETs in series: MDDS_EN (jumper MDDS30 AND no
 # front board) and PR_BOARD_PRESENT_N (no rear board). Its only other members: the buffers' OE pins and the pull-up.
 check(gate("U_MDDS_OE") == ({"MDD", "ONB_N", "PF_BOARD_PRESENT_N"}, "MDDS_EN") and kind("U_MDDS_OE") == "AND",

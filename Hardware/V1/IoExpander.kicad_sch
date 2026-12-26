@@ -7848,7 +7848,7 @@
 		)
 		(uuid "888ec826-9ef8-5502-a3cf-dffe33e72162")
 	)
-	(text "  In mode A the two segments are one bus through LNK_SDA_A/LNK_SCL_A; the map holds for both."
+	(text "  In mode A (fallback) the two segments are one bus through LNK_SDA_A/LNK_SCL_A; the map holds for both. Mode B: separate."
 		(exclude_from_sim no)
 		(at 16 45.5 0)
 		(effects
