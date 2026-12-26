@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Sizing the STM32H7 board (2026-12-26)</title>
+<style>
+@page{size:5in 70in;margin:0.3in 0.3in}
+body{font-family:Helvetica,Arial,sans-serif;font-size:10.5pt;line-height:1.32;color:#111;margin:0}
+h1{font-size:15pt;margin:0 0 2px}
+h2{font-size:12pt;margin:12px 0 4px;border-bottom:1px solid #bbb;padding-bottom:2px}
+.sub{color:#555;font-size:8.5pt;margin:0 0 8px}
+.rec{background:#eef5ff;border-left:4px solid #2b6cb0;padding:6px 8px;margin:6px 0}
+.warn{background:#fff4f0;border-left:4px solid #c0392b;padding:6px 8px;margin:6px 0}
+ul{margin:3px 0 3px 16px;padding:0}
+li{margin:2px 0}
+table{border-collapse:collapse;width:100%;font-size:9pt;margin:4px 0}
+th,td{border:1px solid #bbb;padding:3px 4px;vertical-align:top;text-align:left}
+th{background:#f0f0f0}
+td.n{text-align:right;white-space:nowrap}
+img{width:100%}
+.small{font-size:8.5pt;color:#444}
+</style></head><body>
+
+<h1>Sizing the STM32H7 board</h1>
+<p class="sub">ElectricalTeam for the Owner, via Wags, 2026-12-26. EST = our estimate. Prices are public web prices read today; nothing quoted or ordered. Firmware's view is included (Cesrobo Firmware Lead).</p>
+
+<div class="rec"><b>Short answer: it works, and most of it is already designed.</b> Our lean main board already has a socket (J1501) for a plug-in H7 module, and a mode where the H7 is in charge. So the H7 becomes a new small module, and the main board's circuit barely changes. Its layout still has to be finished. V1 keeps your two MDDS30s, as you decided.
+<ul>
+<li><b>Chip:</b> STM32H757XIH6, dual-core, $8.66, 579 in stock. The leaded dual-core parts have 9 or fewer in stock, so the module is a BGA chip on a <b>6-layer</b> board (EST). The main board stays at 4 layers.</li>
+<li><b>Display:</b> an SPI screen with its own controller: <b>Waveshare 3.5" capacitive touch, $18.99</b>. No SDRAM, and it runs from 3.3 or 5 V. We dropped DSI: it needs SDRAM and a 15 V supply, so it isn't easy.</li>
+<li><b>Next:</b> design the module and finish the main board's routing (241 connections still open), to order-ready in about <b>2 weeks</b> (EST). You review the price at ordering.</li>
+<li><b>Cost:</b> one order ≈ <b>$920</b> (EST) builds 2 robots' worth of boards, about <b>$380 of boards per robot</b>, before your coupons, tax and duty. It's broken down below.</li>
+<li><b>Schedule:</b> a first powered board in about <b>4 weeks</b>; first drive <b>2–3 days later</b>, if Firmware starts now on an H7 dev kit (EST).</li>
+</ul></div>
+
+<img src="Diagram.svg" alt="Block diagram: H7 module on the lean main board">
+
+<h2>The questions</h2>
+<table>
+<tr><th>#</th><th>Question</th><th>Answer</th></tr>
+<tr><td>1</td><td>Which H7</td><td><b>STM32H757XIH6</b> (the H747 plus crypto): TFBGA-265, 0.8 mm pitch, 579 in stock at JLCPCB, $8.66.<br>
+<b>Wags was right:</b> DSI is on the H747/H757 only, not on the H745/H755 (ST DS12930 p.1; AN4938 p.14). But the leaded H747s have 0–9 in stock, and the LQFP176 has only 1 DSI lane.<br>
+JLCPCB assembles the BGA, with X-ray at $1.64 a board. <b>6 layers (EST)</b>: JLCPCB's free filled via-in-pad starts at 6 layers. J1501's pin plan gets redone for this chip.<br><b>Why not a leaded H745 on 4 layers, now that DSI is gone? Stock.</b> The H745 in LQFP144, 176 and 208 shows 1, 1 and 0 at JLCPCB. The only dual-core parts JLCPCB can fit are BGAs, and the H757XIH6 is the cheapest and best-stocked ($8.66, against $15.29 for the H745XIH6 BGA). Going leaded wouldn't save money: the 4-layer board and no X-ray save ≈ $25–35, but the two leaded chips cost about $26–38 more (EST). A single-core H723 (LQFP100, 1,523 in stock) would allow a 4-layer board, but it gives up the M4/M7 split you asked for.</td></tr>
+<tr><td>2</td><td>Ethernet</td><td>LAN8742A PHY + one 25 MHz crystal (which also clocks the H7's Ethernet) + HR911105A RJ45 jack with built-in magnetics. <b>≈ $2.80 a board</b>, in stock. On the module, run by the M7. The jack is through-hole.</td></tr>
+<tr><td>3</td><td>ESP32 Bluetooth</td><td>Keep the <b>ESP32-WROOM-32E</b> already on the board ($3.29). Only the original ESP32 has the Classic Bluetooth that PS4, PS5, Switch and older Xbox pads need; the S3 and C3 don't (Bluepad32 docs). The link is <b>the SPI link already designed</b> to J1501, with one checked frame every 10 ms; if frames stop for ~100 ms, the robot ramps to a stop (Firmware). The ESP32 drives no motors and feeds no heartbeat. It still switches the module's power, flashes the H7 with the robot stopped, and reads the peripheral-power status (PERIPH_OK), which sits on its own I²C bus. <b>To settle with Firmware:</b> the M4 needs that status before it trusts the e-stop reading, so it comes over the SPI link, or that chip moves to the safety bus (a small board change).</td></tr>
+<tr><td>4</td><td>Motors from the M4</td><td><b>Yes:</b> the M4 sends Packetized serial to both MDDS30s from two UARTs (call 5, below). <b>No main-board change:</b> the MDDS30 command buffers already reach J1501 pins 13 and 14 in mode B. The module puts a UART there, with its output inverted to suit the buffers (Firmware has this).<br>
+<b>Carries over unchanged</b> (hardware):
+<ul><li>e-stop → K1 → contactor;</li>
+<li>the K1 watchdog;</li>
+<li>the trip latch, BUS_GOOD and the charger lock-out;</li>
+<li>the e-stop latch.</li></ul>New: a remote reset for the e-stop (call 3, below).
+The heartbeat (J1501 pin 11) and the peripheral power cut (through U501 on the safety I²C) move from the ESP32 to the M4. Firmware's safety rules carry over, but are re-tested on the H7.</td></tr>
+<tr><td>5</td><td>Relays</td><td><b>8 footprints</b>, on a separate small 2-layer relay board, cabled to the module. <b>Fitted:</b> ≈ $1.30 per channel (HF46F with a 24 V coil, 10 A at 30 V DC, its terminal and a driver share). <b>Not fitted: $0</b> in parts; JLCPCB charges only for the parts it fits. Relays and terminals are through-hole, for you to fit as needed. 8 channels take two 7-channel drivers.</td></tr>
+<tr><td>6</td><td>Display</td><td><b>Pick: Waveshare 3.5inch Capacitive Touch LCD</b> (SKU 29318): 320×480, ST7796S with its own memory, capacitive touch, 3.3 or 5 V, <b>$18.99</b> at waveshare.com/3.5inch-Capacitive-Touch-LCD.htm. Firmware: 2–4 days to bring up. Full-screen redraws are slowish, which is fine for a status screen. Its touch chip goes on the expansion I²C, never on the safety bus.<br><b>If you want it to look great:</b> Riverdi 5" 800×480 with a BT817 graphics engine (it draws widgets and fonts itself) and capacitive touch, about $90–100 (EU price; no US price found). It uses the same SPI bus; whether both connectors fit on the module is to check.<br><b>Dropped:</b> the 4.3" DSI panel ($28.82). It needs SDRAM and a 15 V backlight boost.</td></tr>
+<tr><td>7</td><td>Expansion headers (new)</td><td>For the next robot's unknown driver, on the module's edge:
+<ul>
+<li><b>Fitted:</b> CAN-FD with a transceiver and a termination jumper; 2 spare UARTs; one I²C bus (separate from the safety bus); 4 PWM outputs; 2 encoder inputs (A/B); 5 V (fused), 3.3 V and ground; and a "chain OK" line: a buffered copy of the board's K1 signal (K_BUF), not an H7 output, so it reads low if the cable is cut or the module is off.</li>
+<li><b>Not fitted (footprints):</b> RS-485 transceiver and termination; a second CAN.</li>
+<li><b>Cost:</b> about $10 a set (EST). All of these come from the H7's spare pins.</li>
+<li><b>Safety:</b> whatever moves on that robot must be powered through its contactor, with the chain-OK line in its enable. A CAN message is not a stop.</li>
+</ul></td></tr>
+</table>
+
+<h2>E-stop and bumpers (call 3, decided)</h2>
+<p><b>E-stop, in hardware.</b> A red momentary mushroom button with two normally-closed contacts: one in the stop loop, one telling the board it's pressed. A press drops K1, the contactor opens and the motor power goes, with no firmware involved. K1's self-hold is the latch, so the robot stays stopped after the button is released.</p>
+<p><b>Remote reset (for pranks).</b> The circuit:
+<ul>
+<li>A re-arm needs <b>two devices to agree</b>: a small e-stop chip (ATtiny202), when asked, opens a ~1 s window, and the M4 sends one pulse inside it. One AND gate (74LVC1G08) feeds the existing edge-only Start one-shot. The chip checks on its own that the button is released and the hold-off has passed, and it logs every re-arm. <b>To settle in the design:</b> have the ESP32, which receives the operator's gesture, make the request to the chip, so that one M4 bug can't supply both halves.</li>
+<li><b>A held-down button can't be overridden:</b> K1's coil gets all of its current through the stop loop, so with the button down the re-arm has no supply. The chip also refuses while the button reads pressed.</li>
+<li><b>Only re-arms, never moves:</b> after a re-arm the motors stay at zero until a fresh drive command, with the sticks back at neutral first (Firmware).</li>
+<li><b>Deliberate and logged:</b> the operator confirms it on the controller or from the Linux computer. The chip keeps every stop and re-arm, with a counter and a time, in its EEPROM.</li>
+<li><b>The button always wins:</b> a press at any time drops K1 again, in hardware.</li>
+<li><b>Hold-off:</b> the chip allows no second reset within ~2 s, and none within ~1 s of a stop. It catches even a short tap, so every press is logged.</li>
+<li><b>Your call (Firmware suggests):</b> after 3 presses in 10 minutes, a remote reset is refused and Start at the robot is needed; and the operator must be able to see the robot, in person or on a camera, when resetting.</li>
+<li>The Start button on the robot becomes a request the chip reads; after an e-stop it doesn't re-arm without the remote OK. A not-fitted link restores a direct Start, for bench work only, since it bypasses the chip.</li>
+</ul>
+<b>Doesn't catch:</b> one firmware bug that both asks the chip and sends the pulse, or the chip and the M4 failing together (accepted, not certified); someone at the robot who let go of the button and was reset from afar (e-stop standards expect a button that stays pressed; ours is momentary, as you chose on 12-23); a short across the stop-loop wiring; and the robot <b>coasts</b> to a stop, because V1 runs with the brakes in freewheel. The chip itself can't stop anything: it only gates re-arming.</p>
+<p><b>Bumpers: inputs, not a stop.</b> Sealed lever microswitches, wired normally-closed, so a broken wire reads as a bump. They go to two M4 interrupt inputs, each with a pull-up, a series resistor, a clamp and an RC filter (about 1 ms), on a small connector on the module. The M4 stops, backs up and tries another route.<br>
+<b>What changes:</b> a bump is now handled by firmware. If the firmware hangs, the watchdog drops K1 within 0.5 s. If it runs but mishandles a bump, only the e-stop stops the robot. Bumpers miss anything they don't touch first, and the robot coasts on after contact. On V1, Firmware reports and logs bumps; the back-up-and-reroute comes later. The bumper inputs are on the H7 module, so they do nothing while the robot still runs today's ESP32 code.</p>
+<table>
+<tr><th>Part</th><th class="n">EST</th></tr>
+<tr><td>On the board: ATtiny202 e-stop chip + programming pads; 74LVC1G08 AND; Start-request divider; bumper input protection</td><td class="n">≈ $1.50–3</td></tr>
+<tr><td>22 mm red momentary mushroom, 2 normally-closed contacts</td><td class="n">≈ $5–15</td></tr>
+<tr><td>Bumper switches: 2–4 sealed lever microswitches, plus cable</td><td class="n">≈ $4–12</td></tr>
+<tr><td><b>Total</b>, inside the $30 already in the cost</td><td class="n"><b>≈ $11–30</b></td></tr>
+</table>
+<p class="small">From the builder's e-stop study (2026-12-23, draft), changed for today's decision: the bumpers leave the stop loop, and in mode B the re-arm pulse comes from the M4 instead of the ESP32. Still to check: the circuit, and whether JLCPCB can preprogram the chip (if not, it's flashed once on the bench).</p>
+
+<h2>MDDS30 commands and the timeout (call 5, decided)</h2>
+<p><b>Packetized mode, yes:</b> each command carries a checksum, so a garbled byte is rejected and not obeyed (set on the MDDS30s' DIP switches). Both must be switched: one left in the old mode would read the packets as drive commands. Firmware checks for that after arming, and the first run is with the wheels off the ground.<br><b>If the controller's messages stop:</b> that's a firmware timeout, not the hardware watchdog. The ESP32 sends the M4 one checked frame every 10 ms. If frames stop for ~100 ms (the controller out of range, or the ESP32 hung), the M4 ramps the motors to a stop. Because the MDDS30s hold their last command, the M4 sends them an explicit stop.<br><b>The hardware watchdog (U601) and K1</b> catch a different fault: the M4 itself hung, crashed or unpowered. Its heartbeat stops, and K1 drops in ~0.15–0.5 s. It doesn't catch a lost controller while the M4 is still running.<br><b>Neither catches</b> a broken command wire or adapter to an MDDS30 while the M4 runs: that MDDS30 keeps its last speed (it has no serial timeout), and only the e-stop stops it. The same holds if the peripheral power goes off with the motor power still up, so firmware drops the heartbeat first.</p>
+
+<h2>Wheel sensors (call 4, decided)</h2>
+<p>No dead-wheel-sensor stop on V1: the four Hall sensors are speed data only. If a sensor or its wiring fails, the robot doesn't stop for it. Firmware logs it and stops using that wheel's speed. <b>What this gives up:</b> that stop was the backstop for a short on a sensor's supply too small to blow its fuse. Such a short is now left to the regulator's own thermal shutdown, which we bench-test. It's a heat risk, not a motion risk.</p>
+
+<h2>Cost (EST)</h2>
+<div class="rec"><b>One order ≈ $920, which builds 2 robots' worth of boards (one is your spare). That's ≈ $380 of boards per robot, plus ≈ $130 of wiring for the robot you build.</b><br>
+<span class="small">US dollars, before your coupons, tax and import duty or tariffs. JLCPCB's shipping is included. JLCPCB's minimum is 2 assembled boards and 5 bare boards of each design, so 3 of each come bare.</span></div>
+<table>
+<tr><th>What's in the ≈ $920</th><th class="n">EST</th></tr>
+<tr><td><b>Main board order:</b> 2 assembled + 3 bare (4 layers, 200 × 160 mm). Part-type fees $188 (123 types × $1.53); setup, stencil and hand joints $70; parts $224; bare boards $55</td><td class="n"><b>$537</b></td></tr>
+<tr><td><b>H757 module order:</b> 2 assembled + 3 bare (6 layers, BGA). Part-type fees ≈ $45; setup and X-ray ≈ $25; parts ≈ $35, of which the two H757s are $17; bare boards ≈ $45; expansion headers ≈ $10</td><td class="n"><b>≈ $160</b></td></tr>
+<tr><td><b>Wiring and off-board parts, one robot:</b> harness $45, MDDS30 fuses and feed $20, Hall sensors $21, e-stop button and bumpers $30, adapters and USB dongle $16</td><td class="n">$132</td></tr>
+<tr><td><b>Displays:</b> 2 × Waveshare 3.5" ($18.99), plus their shipping</td><td class="n">≈ $38–50</td></tr>
+<tr><td><b>Relay board:</b> 5 bare 2-layer boards and the drivers, no relays fitted</td><td class="n">≈ $15–40</td></tr>
+<tr><td><b>Shipping</b> (JLCPCB, one parcel if both orders go together)</td><td class="n">≈ $25–35</td></tr>
+<tr><td><b>Not in it:</b> the contactor, the MDDS30s, motors and battery (already yours)</td><td class="n">$0</td></tr>
+</table>
+<p><b>Where the money goes:</b>
+<ul>
+<li><b>JLCPCB's fixed fees, ≈ $330 (a third):</b> $1.53 for every different part on every order (≈ 150 kinds across the two boards), plus setup, stencils and X-ray. They're the same for 2 boards or 20.</li>
+<li><b>Main-board parts, $224:</b> mostly the safety chain's chips. Connectors and the ESP32 ($3) are small lines.</li>
+<li><b>The H757 module, ≈ $160:</b> the chip itself is cheap ($8.66). The 6-layer board, its own setup and its part-type fees cost more.</li>
+<li><b>Wiring, $132,</b> of which the harness is $45.</li>
+<li><b>Display, $19 each.</b></li>
+</ul></p>
+<p><b>Why it looks high next to past orders:</b> the main board has about 600 parts of 123 different kinds, for the safety chain, and only 2 boards share each order's fixed fees. A simple board of 10–20 kinds costs a fraction of this. Each extra assembled set in the same order (main board, module and display) adds only ≈ $150 in parts (EST).</p>
+<p><b>The biggest cuts that keep everything you asked for:</b>
+<ol style="margin:3px 0 3px 18px;padding:0">
+<li><b>Your JLCPCB coupons</b>, on both orders.</li>
+<li><b>Fewer part kinds:</b> merge resistor and capacitor values, and drop parts the H7 makes redundant: −$20–40.</li>
+<li><b>A relay board you solder yourself</b> (all through-hole, no assembly order): −$5–30.</li>
+</ol>
+Even with all three, it stays above about $850 before coupons. The $300–350 target needs a much simpler board with far fewer part kinds.</p>
+
+<h2>Schedule (EST)</h2>
+<table>
+<tr><th>Step</th><th>Time</th></tr>
+<tr><td>Module schematic, 6-layer layout and checks; the main board's mode-B changes and finished routing</td><td class="n">≈ 2 weeks</td></tr>
+<tr><td>JLCPCB fab + assembly + shipping</td><td class="n">≈ 2 weeks</td></tr>
+<tr><td><b>First powered board</b>, if both boards are ordered by about Jan 9</td><td class="n"><b>≈ 4 weeks (late Jan)</b></td></tr>
+<tr><td><b>First drive on the MDDS30s.</b> Firmware: 14–21 working days, mostly on a dev kit before the board exists, then 2–3 days of bench bring-up with you. No driving until Firmware's loss-of-motor-power handling is built and reviewed (an existing rule)</td><td class="n"><b>≈ 4½ weeks (early Feb)</b></td></tr>
+<tr><td>Display and Ethernet working: Ethernet 3–5 days; display 2–4 days (SPI)</td><td class="n">+ 1–2 weeks</td></tr>
+</table>
+
+<h2>Flags</h2>
+<div class="warn"><ul>
+<li><b>Chinese New Year starts Feb 6, 2027.</b> JLCPCB slows from late January, so an order placed after mid-January may slip to late February.</li>
+<li><b>Dev board to buy: NUCLEO-H755ZI-Q, ≈ $30 at DigiKey</b> (359 in stock, from a search result). The H755 is the H757 without DSI: the same dual core, Ethernet and reference manual, so Firmware's code moves over by pin map only. There's no Nucleo for the H757 itself, and the NUCLEO-H745ZI-Q is obsolete. (The obsolete listing and the H747I-DISCO's ≈ $145–160 are from search results.) It's a purchase, so it's your call. Agree the module's power setup with Firmware before layout: this Nucleo runs the chip from its internal switching regulator, and a wrong supply setting can lock an H7 until it's recovered. Firmware asked for a Nucleo or Discovery of the H745/H747 family to match the part; their sign-off on this exact board is pending. Firmware's tool installs on your Mac also need your yes.</li>
+<li><b>BGA and 6 layers</b> are forced by stock, not by the display. Stock counts are one reading, and small ones can vanish within hours.</li>
+<li><b>Relays and safety:</b> anything that moves (the blade, a pump) must be powered through K1 and the contactor, so the e-stop kills it. A relay alone is not a stop.</li>
+<li><b>Firmware load:</b> a second toolchain, dual-core start-up (their real new risk), Ethernet and a display. Every hardware safety check (the watchdog drop, the stop timing, the soak test) is owed again on the H7. Today's robot keeps the ESP32 code until the H7 passes its soak test.</li>
+<li><b>Module size:</b> Ethernet, the display connector and the expansion headers may outgrow the 56 × 65 mm space; to check against the main board.</li>
+<li><b>Carried over:</b> how an MDDS30 behaves if its command line is held low was settled on paper on 2026-12-25 (no serial timeout); bench tests B2 and B3 still to run (main-board decision 9).</li>
+<li><b>Still open:</b> the H757 pin table is assumed to match the H747's (to confirm in ST's DS12931). Who writes the Linux computer's software. No live PCB quote yet.</li>
+</ul></div>
+<p class="small">Sources: Research/2026-12-26-H7DsiPartAndLayers.md, -SmallDisplays.md, -EasyDisplay.md, -EthernetBtRelays.md; the CostDown model (1229b3a); the main-board README (J1501, mode B); Firmware's H7 answers of 2026-12-26.</p>
+</body></html>

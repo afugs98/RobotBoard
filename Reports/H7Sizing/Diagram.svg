@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 470" font-family="Helvetica, Arial, sans-serif" font-size="10">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+  </defs>
+  <style>
+    .box{fill:#fff;stroke:#333;stroke-width:1.2}
+    .new{fill:#eef5ff;stroke:#2b6cb0;stroke-width:1.4}
+    .ext{fill:#f4f4f4;stroke:#777;stroke-width:1;stroke-dasharray:3 2}
+    .safe{fill:#fff4f0;stroke:#c0392b;stroke-width:1.4}
+    .t{font-weight:bold;font-size:11px}
+    .s{font-size:9px;fill:#333}
+    .l{stroke:#333;stroke-width:1.2;fill:none}
+    .lr{stroke:#c0392b;stroke-width:1.4;fill:none}
+    .lb{font-size:8.5px;fill:#333}
+  </style>
+
+  <!-- External: Linux computer and display -->
+  <rect class="ext" x="10" y="8" width="150" height="38" rx="5"/>
+  <text class="t" x="85" y="24" text-anchor="middle">Linux computer</text>
+  <text class="s" x="85" y="37" text-anchor="middle">off the board</text>
+  <rect class="ext" x="240" y="8" width="150" height="38" rx="5"/>
+  <text class="t" x="315" y="24" text-anchor="middle">Small display</text>
+  <text class="s" x="315" y="37" text-anchor="middle">SPI, Waveshare 3.5"</text>
+
+  <!-- H7 module -->
+  <rect class="new" x="10" y="70" width="380" height="96" rx="6"/>
+  <text class="t" x="20" y="86">NEW: H7 module (plugs into J1501), 6 layers</text>
+  <rect class="box" x="20" y="94" width="170" height="62" rx="4"/>
+  <text class="t" x="105" y="109" text-anchor="middle">M7 core</text>
+  <text class="s" x="105" y="122" text-anchor="middle">display + Ethernet</text>
+  <text class="s" x="105" y="134" text-anchor="middle">Ethernet PHY + RJ45 jack</text>
+  <text class="s" x="105" y="146" text-anchor="middle">+ expansion headers (CAN-FD etc.)</text>
+  <rect class="box" x="210" y="94" width="170" height="62" rx="4"/>
+  <text class="t" x="295" y="109" text-anchor="middle">M4 core</text>
+  <text class="s" x="295" y="122" text-anchor="middle">motor commands (UART)</text>
+  <text class="s" x="295" y="134" text-anchor="middle">heartbeat, safety I²C, bumpers,</text>
+  <text class="s" x="295" y="146" text-anchor="middle">wheel sensors, chain readback</text>
+
+  <!-- links up -->
+  <line class="l" x1="85" y1="94" x2="85" y2="46" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text class="lb" x="90" y="62">Ethernet</text>
+  <path class="l" d="M150 94 L150 56 L315 56 L315 46" marker-end="url(#a)"/>
+  <text class="lb" x="200" y="66">SPI</text>
+
+  <!-- Main board -->
+  <rect class="box" x="10" y="196" width="380" height="150" rx="6"/>
+  <text class="t" x="110" y="212">Main board (lean), mode B, part-routed</text>
+
+  <rect class="box" x="20" y="220" width="130" height="56" rx="4"/>
+  <text class="t" x="85" y="236" text-anchor="middle">ESP32-WROOM-32E</text>
+  <text class="s" x="85" y="249" text-anchor="middle">Bluetooth controller</text>
+  <text class="s" x="85" y="261" text-anchor="middle">(Classic BT)</text>
+  <text class="s" x="85" y="272" text-anchor="middle">no motors; module power, flashing</text>
+
+  <rect class="safe" x="170" y="220" width="210" height="116" rx="4"/>
+  <text class="t" x="275" y="236" text-anchor="middle">Safety chain (unchanged)</text>
+  <text class="s" x="180" y="250">• e-stop loop → K1 → contactor</text>
+  <text class="s" x="180" y="263">• watchdog U601 on the heartbeat</text>
+  <text class="s" x="180" y="276">• trip latch, BUS_GOOD, charger lock-out</text>
+  <text class="s" x="180" y="289">• e-stop chip: remote reset (new)</text>
+  <text class="s" x="180" y="302">• MDDS30 command buffers</text>
+  <text class="s" x="180" y="315">   via J1501 pins 13/14</text>
+  <text class="s" x="180" y="328">   (already wired)</text>
+
+  <text class="s" x="20" y="300">J1501: the module socket</text>
+  <text class="s" x="20" y="313">(mode B links fitted,</text>
+  <text class="s" x="20" y="326">H7 support parts refitted)</text>
+  <!-- links module to main -->
+  <line class="l" x1="85" y1="166" x2="85" y2="220" marker-end="url(#a)" marker-start="url(#a)"/>
+  <text class="lb" x="90" y="186">SPI link (existing)</text>
+  <line class="lr" x1="295" y1="166" x2="295" y2="220" marker-end="url(#a)"/>
+  <text class="lb" x="300" y="182" fill="#c0392b">heartbeat, UART TX ×2,</text>
+  <text class="lb" x="300" y="193" fill="#c0392b">I²C, K_BUF</text>
+
+  <!-- below main -->
+  <rect class="ext" x="200" y="370" width="190" height="40" rx="5"/>
+  <text class="t" x="295" y="386" text-anchor="middle">MDDS30 ×2 → 4 motors</text>
+  <text class="s" x="295" y="399" text-anchor="middle">fed through K1 and the contactor</text>
+  <line class="lr" x1="295" y1="336" x2="295" y2="370" marker-end="url(#a)"/>
+
+  <rect class="new" x="10" y="370" width="170" height="40" rx="5"/>
+  <text class="t" x="95" y="386" text-anchor="middle">NEW: relay board</text>
+  <text class="s" x="95" y="399" text-anchor="middle">8 relays, I²C, mostly not fitted</text>
+  <path class="l" d="M15 166 L15 180 L4 180 L4 390 L10 390" marker-end="url(#a)"/>
+  <text class="lb" x="6" y="432" transform="rotate(-90 6 432)"></text>
+  <!-- legend -->
+  <rect class="new" x="10" y="432" width="14" height="10"/><text class="s" x="28" y="441">new design</text>
+  <rect class="safe" x="100" y="432" width="14" height="10"/><text class="s" x="118" y="441">safety: unchanged</text>
+  <rect class="ext" x="215" y="432" width="14" height="10"/><text class="s" x="233" y="441">bought or owned</text>
+  <line class="lr" x1="310" y1="437" x2="335" y2="437"/><text class="s" x="340" y="441">safety path</text>
+</svg>

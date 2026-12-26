@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Sizing the STM32H7 main board (2026-12-26)</title>
+<style>
+@page{size:5in 27in;margin:0.3in 0.3in}
+body{font-family:Helvetica,Arial,sans-serif;font-size:10.5pt;line-height:1.32;color:#111;margin:0}
+h1{font-size:15pt;margin:0 0 2px}
+h2{font-size:12pt;margin:12px 0 4px;border-bottom:1px solid #bbb;padding-bottom:2px}
+.sub{color:#555;font-size:8.5pt;margin:0 0 8px}
+.rec{background:#eef5ff;border-left:4px solid #2b6cb0;padding:6px 8px;margin:6px 0}
+.warn{background:#fff4f0;border-left:4px solid #c0392b;padding:6px 8px;margin:6px 0}
+ul{margin:3px 0 3px 16px;padding:0}
+li{margin:2px 0}
+table{border-collapse:collapse;width:100%;font-size:9pt;margin:4px 0}
+th,td{border:1px solid #bbb;padding:3px 4px;vertical-align:top;text-align:left}
+th{background:#f0f0f0}
+td.n{text-align:right;white-space:nowrap}
+img{width:100%}
+.small{font-size:8.5pt;color:#444}
+</style></head><body>
+
+<h1>Sizing the STM32H7 board</h1>
+<p class="sub">ElectricalTeam for the Owner, via Wags, 2026-12-26. EST = our estimate. Prices are public web prices read today. Nothing quoted or ordered. Firmware's view included (Cesrobo Firmware Lead).</p>
+
+<div class="rec"><b>Short answer: it works, and most of it is already designed.</b> Our lean main board already has a socket (J1501) for a plug-in H7 module, and a "mode B" where the H7 is in charge. So the H7 becomes a new small module, and the main board barely changes.
+<ul>
+<li><b>Chip:</b> STM32H757XIH6, dual-core, with DSI. It's the cheapest dual-core H7 in stock ($8.66). Every leaded dual-core part is out of stock, so the module is a BGA on <b>6 layers</b>.</li>
+<li><b>Cost:</b> about <b>$870–930</b> for the robot set (EST), against $680 for the lean board alone. That's <b>far from the $300–350 target</b>.</li>
+<li><b>Schedule:</b> a first powered board in about <b>4 weeks</b>; first drive <b>2–3 days after power-up</b>, if Firmware starts now on an H7 dev kit (EST).</li>
+</ul></div>
+
+<img src="Diagram.svg" alt="Block diagram: H7 module on the lean main board">
+
+<h2>The eight questions</h2>
+<table>
+<tr><th>#</th><th>Question</th><th>Answer</th></tr>
+<tr><td>1</td><td>Which H7</td><td><b>STM32H757XIH6</b>: TFBGA-265, 0.8 mm pitch, 579 in stock at JLCPCB, $8.66. It's the H747 plus crypto.<br>
+<b>Wags was right:</b> DSI is on the H747/H757 only, not on the H745/H755 (ST DS12930 p.1; AN4938 p.14).<br>
+<b>Catches:</b>
+<ul><li>The leaded H747s are 0–9 in stock.</li>
+<li>The LQFP176 has only 1 DSI lane; cheap panels want 2.</li>
+<li>The UFBGA169 is 0.5 mm pitch, too fine.</li></ul>
+JLCPCB assembles the BGA, with X-ray at $1.64 a board. <b>6 layers</b>: filled via-in-pad is free from 6 layers, and impedance control is offered on 4 and 6.<br>
+<b>Display, recommended:</b> lay out both a DSI connector and an SPI header. Bring up the SPI display first; DSI follows. The same chip does both, so DSI costs little more.<br>
+Cheaper routes: LTDC parallel RGB (20 pins) or SPI (6 pins). Either fits in the chip's RAM at 480×272 without SDRAM.</td></tr>
+<tr><td>2</td><td>Ethernet</td><td>LAN8742A PHY + one 25 MHz crystal (which also clocks the H7's Ethernet) + HR911105A RJ45 jack with built-in magnetics. <b>≈ $2.80 a board.</b> In stock. The jack is through-hole. It sits on the module, on the M7.</td></tr>
+<tr><td>3</td><td>ESP32 Bluetooth</td><td>Keep the <b>ESP32-WROOM-32E</b> already on the board ($3.29). Only the original ESP32 has the Classic Bluetooth that PS4, PS5, Switch and older Xbox pads use; the S3 and C3 don't (Bluepad32 docs). Link: the <b>SPI link already designed</b> to J1501 (Firmware agrees). The ESP32 becomes a radio only, and the H7 flasher.</td></tr>
+<tr><td>4</td><td>Motors from the M4</td><td><b>Yes:</b> the M4 sends Serial Simplified to both MDDS30s from two UARTs (Packetized if you choose F-g). <b>One main-board change:</b> J1501 has no UART lines to the MDDS30 buffers yet, so two module pins get routed there.<br>
+<b>Carries over unchanged</b> (hardware):
+<ul><li>e-stop → K1 → contactor;</li>
+<li>the K1 watchdog;</li>
+<li>the trip latch, BUS_GOOD and the charger lock-out;</li>
+<li>the bumper stop and the e-stop chip.</li></ul>
+The heartbeat and the peripheral power cut move from the ESP32 to the M4; the board already wires both to J1501. Firmware's safety rules (F-a..F-f, rule 17) get redone for the H7.</td></tr>
+<tr><td>5</td><td>Relays</td><td><b>8 footprints</b>, on a separate small 2-layer relay board, cabled to the module. <b>Fitted:</b> ≈ $1.30 per channel (HF46F 24 V coil, 10 A, terminal, driver share). <b>Not fitted: $0</b> in parts; JLCPCB charges only for parts it fits. The relays and terminals are through-hole, for you to fit as needed.</td></tr>
+<tr><td>6</td><td>Display</td><td>
+<b>DSI:</b> Focus LCDs E43GB-I-MW1000-N, 4.3" 480×800, 1000 nit (readable outdoors), <b>$28.82</b>, focuslcds.com, init code published. No touch ($58–67 with touch); 15 V backlight; needs SDRAM.<br>
+<b>SPI:</b> Adafruit 4311, 2.0" 320×240, <b>$19.95</b>; or BuyDisplay ILI9488 3.5", <b>≈ $9</b>.<br>
+<b>LTDC:</b> BuyDisplay ER-TFT043A2-3, 4.3" 480×272, <b>$10.59</b>.</td></tr>
+<tr><td>7</td><td>Cost</td><td>See the table below.</td></tr>
+<tr><td>8</td><td>Schedule</td><td>See the schedule below.</td></tr>
+</table>
+
+<h2>Cost (EST): the robot set, 2 assembled boards</h2>
+<table>
+<tr><th>Option</th><th class="n">Set</th><th>Notes</th></tr>
+<tr><td>$300–350 target</td><td class="n">$300–350</td><td>Simplified small board; not designed. No H7.</td></tr>
+<tr><td>Small board, today's circuits</td><td class="n">≈ $530</td><td>Not designed. No socket for the H7 module.</td></tr>
+<tr><td>Lean main board</td><td class="n">≈ $680</td><td>Designed. ESP32 only.</td></tr>
+<tr><td><b>Lean board + H7 module, SPI display</b></td><td class="n"><b>≈ $870</b></td><td>+ module order ≈ $145, + H7 support parts $12, + 2 SPI displays $20–40, + relay board ≈ $15 with no relays fitted</td></tr>
+<tr><td><b>Same, DSI display</b></td><td class="n"><b>≈ $930</b></td><td>+ SDRAM, backlight boost, 2 Focus panels $58</td></tr>
+</table>
+<p class="small">Module order (2 assembled, JLCPCB Standard): about 24–30 part types × $1.53 loading, setup ≈ $25, parts ≈ $16–19 a module, 5 bare 6-layer boards ≈ $35–60. Range ±20 %. Per board, the H7 adds ≈ $80 (module) + the display. The H7 adds ≈ $200–250 to any set; nothing gets it near $300.</p>
+
+<h2>Schedule (EST)</h2>
+<table>
+<tr><th>Step</th><th>Time</th></tr>
+<tr><td>Module schematic, 6-layer BGA layout, checks; main-board mode-B changes in parallel</td><td class="n">≈ 2 weeks</td></tr>
+<tr><td>JLCPCB 6-layer fab + assembly + shipping</td><td class="n">≈ 2 weeks</td></tr>
+<tr><td><b>First powered board</b></td><td class="n"><b>≈ 4 weeks (late Jan)</b></td></tr>
+<tr><td><b>First drive on the MDDS30s</b> (Firmware: 14–21 working days, mostly done on a dev kit before the board exists; then 2–3 days of bench bring-up with you)</td><td class="n"><b>≈ 4½ weeks (early Feb)</b></td></tr>
+<tr><td>Display and Ethernet working (Firmware)</td><td class="n">+ 1–3 weeks: Ethernet 3–5 days; display 2–4 days (SPI) or 6–10 (DSI)</td></tr>
+</table>
+
+<h2>Flags</h2>
+<div class="warn"><ul>
+<li><b>Chinese New Year starts Feb 6, 2027</b> (EST; to confirm). JLCPCB slows from late January, so an order placed after mid-January may slip to late February.</li>
+<li><b>Cost:</b> the H7 path is about 3× the $300 target.</li>
+<li><b>BGA + 6 layers</b> is forced by stock, not by DSI. Stock counts are one reading, and small ones vanish within hours.</li>
+<li><b>Relays and safety:</b> anything that moves (the blade, a pump) must be powered through K1 and the contactor, so the e-stop kills it. A relay alone is not a stop.</li>
+<li><b>DSI risks:</b> a black screen is hard to debug; each panel needs its own init code; small DSI panels go out of stock (the 4" Focus already has). Buy spares. The 2.7 W backlight needs about 0.65 A from 5 V: to check in the power budget.</li>
+<li><b>Firmware load:</b> dual-core, Ethernet, a display and porting the safety rules to the H7 is a big job. Firmware's real new risk is the dual-core start-up, and every hardware safety check (the watchdog drop, stop timing, soak test) is owed again on the H7. To start before the board exists, Firmware needs a Nucleo or Discovery H7 kit: a purchase, so your call. Their tool installs on your Mac also need your yes.</li>
+<li><b>Still open:</b> the H757 pin table is assumed to match the H747's (to confirm in ST's DS12931); no live PCB quote.</li>
+</ul></div>
+<p class="small">Sources: Research/2026-12-26-H7DsiPartAndLayers.md, 2026-12-26-SmallDisplays.md, 2026-12-26-EthernetBtRelays.md; the CostDown model (1229b3a); the main-board README (J1501, mode B).</p>
+</body></html>
