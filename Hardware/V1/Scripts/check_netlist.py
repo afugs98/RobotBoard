@@ -466,6 +466,20 @@ check(pin_net("U_MODBUF4", "12") == "PERIPH_OK" and pin_net("U_MODBUF4", "13") =
       "M_PERIPH_OK: PERIPH_OK -> U_MODBUF4 ch4 (OE low) -> 330R -> J1501 38")
 check(pin_net("U_EXP3", "9") == "PERIPH_OK" and [BYREF[r_]["value"] for r_ in res("3V3_PERIPH", "PERIPH_OK")] == ["10k"],
       "PERIPH_OK: U504 P5 keeps it, pulled up by one 10k from 3V3_PERIPH (high margin with the module buffer's Ioff)")
+# H7Main (coordinator): the three arming interlocks, stated as rules so a later pass can't lose them quietly.
+# (a) welded K1 pole B / K1 latched without Start: K_BUF = K_SCH (pole B's CHAIN_K) AND K1_ON (coil) AND ARMED_L, and
+#     ARMED_L is set only by a Start gate pulse and cleared whenever the coil is off
+check({pin_net("U_KBUF_AND", k) for k in ("1", "3", "6")} == {"K_SCH", "K1_ON", "ARMED_L"}
+      and pin_net("U_KBUF_AND", "4") == "K_BUF", "K_BUF is not K_SCH AND K1_ON AND ARMED_L")
+check(pin_net("U_SCHMITT", "1") == "K1_SENSE" and pin_net("U_SCHMITT", "6") == "K_SCH" and bool(res("CHAIN_K", "K1_SENSE")),
+      "K_SCH is not a Schmitt copy of K1_SENSE (CHAIN_K, K1 pole B)")
+check(pin_net("U_ARM", "7") == "START_GATE_N" and pin_net("U_ARM", "6") == "K1_ON" and pin_net("U_ARM", "5") == "ARMED_L",
+      "ARMED_L is not set by START_GATE_N and cleared by K1_ON (U_ARM)")
+# (b) stuck Start: the button and REMOTE_START both reach K1 only through the edge-triggered one-shot and U_AND
+check(pin_net("U_START", "2") == "START_DB" and bool(res("START_RAW", "START_DB")) and pin_net("U_START", "1") == "GND"
+      and pin_net("D_RS", "1") == "START_RAW" and pin_net("J_STOP", "8") == "START_RAW"
+      and gate("U_AND") == ({"START_PULSE", "WDT_OK", "CHG_OK_BUF"}, "START_GATE"),
+      "Start path: START_RAW (button, REMOTE_START via D_RS) -> RC -> '123 B (edge) -> U_AND with WDT_OK, CHG_OK_BUF")
 # H7Main (Wags; PROPOSAL pending the checker): the charger detect fails safe. A window on CHG_INH_N makes CHG_OK =
 # no charger AND wire intact; every reader of the charger state takes CHG_OK, so an open wire reads "charger in"
 check(pin_net("U_CHG_WLO", "3") == "CHG_INH_N" and pin_net("U_CHG_WLO", "4") == "CHG_VLO"

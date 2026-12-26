@@ -1,4 +1,4 @@
-# Robot main board V1: DRAFT schematic (Draft12c) and Layout2 routing (paused for Owner review), 2026-12-23
+# Robot main board V1: DRAFT schematic (H7Main, 2026-12-26; mode B, not checked) and Layout2 routing (paused, Draft12c), 2026-12-23
 
 **DRAFT, not for fab.** Before this board drives anything:
 - The pins are Firmware's 2026-12-23 plan; assumptions A1–A9 still need the Owner's answers (table below).
@@ -34,6 +34,7 @@
 | `Exports/RobotBoardV1-Layout2-2026-12-23-*` | Layout2: DRC report (one router pass, refilled), proximity report. |
 | `RobotBoardV1.kicad_dru` | The project's design rules: an identical copy of `ElectricalTeam/Tools/JlcpcbRules/JLCPCB-2026-12-23-V3.kicad_dru` (1 oz), copied 2026-12-23. The canary fails on any difference, so the source note lives here, not in the file. `build_layout.py` copies it (`DRU_MASTER`). |
 | `Exports/RobotBoardV1-Layout1e-2026-12-23-*` | Layout1e on Draft12c (Layout1d plus D2010–D2013 and R1566): DRC report, proximity report, layer PDF, placement SVG and PNG, 3D renders. |
+| `Exports/RobotBoardV1-H7Main-2026-12-26-*` | H7Main exports: ERC report, PDF, netlist, safety-chain diagram, PNG of page 1. |
 | `Exports/RobotBoardV1-Draft12c-2026-12-23-*` | Draft12c exports: ERC report, PDF, netlist, safety-chain diagram, PNG of page 1. |
 | `Scripts/layout1d_seed.json` | Draft12c: every footprint's Layout1d position (read from the board at commit 90f9448); Layout1e's seed. |
 | `Exports/RobotBoardV1-Layout1d-2026-12-23-*` | Layout1d on Draft12b (Layout1c plus the S4 resistor changes): DRC report, proximity report, layer PDF, placement SVG and PNG, 3D renders. |
@@ -84,7 +85,7 @@ $K sch erc -o $B-erc.rpt RobotBoardV1.kicad_sch
 $K sch export pdf -o $B-schematic.pdf RobotBoardV1.kicad_sch
 $K sch export netlist -o $B.net RobotBoardV1.kicad_sch
 python3 Scripts/check_netlist.py $B.net                 # expect "0 problems"
-python3 Scripts/test_pin_rules.py $B.net <scratch dir>   # expect "16 of 16 as expected" (15 broken copies + the good one)
+python3 Scripts/test_pin_rules.py $B.net <scratch dir>   # expect "22 of 22 as expected" (21 broken copies + the good one; H7Main)
 python3 Scripts/safety_diagram.py $B.net $B-SafetyChain.svg   # fails if a wire isn't in the netlist
 python3 Scripts/design_calcs.py                          # the README's worst-case numbers
 qlmanage -t -s 2400 -o Exports $B-schematic.pdf         # PNG of page 1
@@ -110,7 +111,127 @@ $K pcb render --side top -w 2400 -h 2000 --quality high -o $L-top3d.png RobotBoa
 
 `build_layout.py` is deterministic too: two runs gave a byte-identical board, project file and proximity report.
 
-## E-stop and bumpers (Owner decisions 2026-12-23) — DRAFT: paused, not checked
+## H7Main schematic pass (2026-12-26, branch H7Main) — DRAFT, not checked
+
+*ElectricalTeam board builder, from Wags's go (the H7 boards to order-ready plan, Phase 1) and the Owner's and Firmware's answers relayed during the pass. Schematic only: no routing, and `RobotBoardV1.kicad_pcb` was not touched (it still has Layout2 and the old J1501 socket). The checker hasn't reviewed any of this. The full report is `ElectricalTeam/Jobs/2026-12-RobotBoard/Reports/2026-12-26-H7MainSchematicPass.md`.*
+
+**In short:**
+- The main board is now built for **mode B**: the H7 runs the two motor drivers, the heartbeat and the safety I²C bus; the ESP32 talks to it over SPI and keeps the gamepad link.
+- The H7 is now a **NUCLEO-H755ZI-Q** (Wags). In this pass it sits on a carrier board on a ribbon to J1501. **Next pass (not started):** the Nucleo plugs straight onto the main board; J1501's nets stay as the logical interface and get mapped to the Nucleo's Zio pins then.
+- Two new safety lines to the H7: **PERIPH_OK** (pin 38) and **K1_ALLOW** (pin 39, a line the M4 must hold high, or K1 drops).
+- **Charger detect that fails safe:** a broken inhibit wire now reads "charger in". **Proposal, own commit (82b9d83), pending the checker.**
+- **Not added (the Owner):** the e-stop chip and its AND gate, any re-arm restrictions, bumpers in the stop loop, and the motor-driver loop-back.
+
+### What changed, item by item
+
+1. **Pin 22 pull-ups (R1828, R1830) go to 3V3_MOTOR** (was 3V3_PERIPH), so the motor drivers' RX idles high whenever the motor bus is up, whatever PERIPH does (`Research/2026-12-25-Mdds30RxSafeState.md`, section 7). Firmware rule 15 is now "Gate AT_LIMIT_N on PERIPH_OK and BUS_GOOD_FAST". The check_netlist rule and its comment, the negative test, Task B and DesignSpec row 22 follow. Margin note: AT_LIMIT_N's high at U504 is now 2.67 V against VIH 2.38 V (0.29 V at the corners).
+2. **Stale notes fixed:** R803's note (open item 65, now U504 P12); the tracker switch's notes (R1103, Q1101, Q1102: TRK_PWR_EN on U504 P10, not GPIO27); open item 21's "disable GPIO27's pull-up" (GPIO27 is WS1). The GPIO14 "ONB_N sense" note and nit 16 were already fixed on 2026-12-25 (67e557f).
+3. **Mode B is the build.** `design.BUILD_MODE = "B"` sets every link's DNP flag, and check_netlist reads it.
+   - **Fitted (23):** every LNK_*_B, R_HB_B (R602), LNK_STRPU_B (R613) and LNK_ID_B (R419). R1533/R1535 feed the motor-driver command buffers U1202/U1203 from J1501 pins 13/14.
+   - **Mode-A footprints kept, DNP (11),** each note starting **"MODE-A FALLBACK"**: R409, R601, R611, R1532, R1534, R1536, R1538, R1540, R1542, R1547, R1558, plus the new LNK_KALLOW_A (R779). Firmware recommends dropping mode A; that's the Owner's call through Wags, so nothing was deleted.
+   - The 58 H7 support parts on sheet 15 were already fitted in `design.py` (only the CostDown lean set left them off).
+   - New checks: in a mode-B build the motor-driver buffers, the heartbeat and the safety bus are the M4's alone, and the safety-bus pull-ups go to MOD_3V3 only.
+4. **J1501 is a keyed, latching 2×20 box header** (Wags): `Connector_IDC:IDC-Header_2x20_P2.54mm_Latch_Vertical`, same grid, same pin numbers and nets. MOD_VIN stays the switched pack supply; MOD_3V3 is the Nucleo's 3.3 V coming back; the NRST stretcher stays, so a Nucleo reset button or ST-LINK reset drops K1. LCSC code TO FIND. **Layout check:** with ejector latches the courtyard is 9.8 × 71.2 mm. At Layout2's J1501 spot it overlaps 31 parts (R1504–R1522, Q714, Q716, C727, U1708 and others), so J1501 must be re-placed at layout. The plain box header (`IDC-Header_2x20_P2.54mm_Vertical`, 9.9 × 59.5 mm) would also need moving. This may all change in the plug-on pass.
+5. **PERIPH_OK on J1501 pin 38** (Firmware): U_MODBUF4's spare channel 4 (OE now low) and R1567 330R, like every module input. U504 stays on the ESP32's I²C (the ESP32 switches and recovers the Nucleo). R513 (R_PERIPH_OK) is now **10k** (was 100k): with the module off, the buffer input may leak up to 10 µA (Ioff, TI SCES223U p.6), and 100k would pull the high to 1.91 V, under VIH. With 10k it's ≥ 3.06 V (`design_calcs.py`). The current is still only 3.3 µA with PERIPH on.
+6. **K1_ALLOW on J1501 pin 39** (Firmware), the M4's drop-K1 line:
+   - Q729 (Q_K1_ALLOW, logic-level N-FET) is in series at the bottom of K1's coil chain: K1_COIL_LO → Q703 (watchdog) → Q727 (NRST stretch) → Q704 (charger) → **Q729** → GND. Q704's source moved to the new net K1_Q4.
+   - The gate comes from pin 39 through R1568 330R, with R778 100k to GND: an open, broken, resetting or unpowered line turns it off, and K1 drops.
+   - It can only open the coil path; it can't hold K1 in (the coil's only supply is STOP_RET). After a drop, re-arming still takes a Start edge.
+   - **Mode A / no H7:** a DNP 0R bypass, LNK_KALLOW_A (R779), across Q729, fitted only in a mode-A build. In this mode-B build, no H7 means K1 can't arm, which is correct: without the H7 there's no heartbeat either.
+7. **Charger detect that fails safe (PROPOSAL, pending the checker; own commit 82b9d83):**
+   - **Off-board:** a 68k end-of-line resistor in the robot's XLR charge socket, pin 3 to pack negative. **Without it the board reads "open wire" and won't arm.** The XLR pin 2-vs-3 question (meter it) still stands.
+   - CHG_INH_N then has three levels: charger in ≈ 0.16 × 3V3, unplugged ≈ 0.53 × 3V3, open wire ≥ 0.84 × 3V3.
+   - A window on always-on 3V3: U802 and U803 (TLV7031) against 0.286 and 0.714 × 3V3 (R804 1M, R805 1.5M 0.1 %, R806 1M), then U804 (AND) → **CHG_OK** = unplugged AND wire intact. Margins ≥ 0.12 × 3V3 in every corner (`design_calcs.py`, `h7main()`).
+   - **Every reader takes CHG_OK:** Q704's gate (K1's coil chain), U703B (the Start AND) and U801 → CHARGER_PRESENT → U504 P12 **and** J1501 pin 22. So an open wire reads exactly like "charger in" on both paths and in the hardware lockout.
+   - **Fault bit:** CHG_WIRE_OK (LOW = open wire or missing resistor) on U504 P13; its 100k pull-down is gone.
+   - **Cost:** no new part types; 9 parts, about $0.15 a board (EST). **Idle:** about +23 µA on always-on 3V3 while unplugged (the end-of-line path), about +4 µA from the pack (EST, scaled from the Draft8 R714 figure).
+   - **Doesn't catch:** a charger whose own inhibit contact fails open (it then looks unplugged); a comparator or the AND stuck high (one part fault, as Q704's gate was before).
+   - **Option (b), a second detect from the charge port's positive:** it only works if the port's + is separated from the pack (a blocking diode or the charger's own relay). If the port is wired straight to the pack, port + is always pack + and can't show a charger. With a diode: a divider, clamp and one more window input, about $0.10 on the main board, plus a ≥ 15 A Schottky in the charge path (about $1–3 and about 0.5 V × the charge current of heat, EST). Not drawn.
+8. **Part types merged** (none in the safety chain's timing or thresholds; no 0.1 % part touched): R1002 4.7R → 10R (pump gate, turns off a little slower); R1104 and R1111 bleeds 1206 → 0603 (25 mW and 8.6 mW; 29.4 V under 0603's 75 V, UniRoyal-0603WAF p.4–5); R732/R733 LED resistors 15k 0805 → 10k 0.25 W 1206 (86 mW; the LEDs get a little brighter); R1627 (CHG3) 820k 1 % → 1M (a miswired 29 V now reads full scale). **Fitted part types 176 → 171** (value + footprint; mounting holes and test pads left out), R/C types 70 → 65. I found no capacitor merge that leaves every safety timing value alone.
+
+**Accepted gap (Owner, 2026-12-26): a broken command wire to one motor driver is caught only by the e-stop.**
+
+### J1501 as it stands (logical interface; the next pass maps it to the Nucleo)
+
+| Pin | Net | Direction (from the main board) | Notes |
+|---|---|---|---|
+| 1, 2 | MOD_VIN | power out | switched pack (F1501 1 A, Q1501); the carrier/Nucleo side makes its own supply. Ribbon current rating TO VERIFY |
+| 3, 4, 12, 15, 25, 31, 36, 40 | GND | | |
+| 5, 6 | MOD_3V3 | power in | the Nucleo's 3.3 V: powers the Ioff buffers and the mode-B pull-ups |
+| 7, 8, 9, 10 | M_SCK, M_MISO, M_MOSI, M_CS | SPI from the ESP32 (MISO back) | the ESP32 ↔ M4 link |
+| 11 | M_HB | in | heartbeat to the watchdog (R602) |
+| 13, 14 | M_PWM_L, M_PWM_R | in | **motor-driver TX, front / rear** (M4 UART, inverted), to U1202/U1203 via R1533/R1535 |
+| 16, 17 | M_SDA, M_SCL | I²C | the safety bus (U501, U1601, U1602, U1603, U1604), pull-ups to MOD_3V3 |
+| 18 | M_NRST | both | H7 NRST through R1511 100R; feeds the NRST stretcher (U602) |
+| 19 | M_BOOT0 | out | through the Ioff buffer U1503 and R1512 |
+| 20 | M_STRAP | out | mode strap (R1510): reads "mode B" |
+| 21 | M_START | out | the Start button's sense, through R1518 |
+| 22 | M_CHG | out | CHARGER_PRESENT (with the proposal: HIGH = charger in **or** open wire) |
+| 23, 24 | M_MB, M_PACK | out, analog | motor bus and pack, /15 |
+| 26 | M_MODE | out | drive-mode jumper sense |
+| 27, 28 | M_RB_L, M_RB_R | out | board-end PWM read-back (loose-pin check), unchanged |
+| 29, 30, 32, 33 | M_WS1–M_WS4 | out | wheel sensors |
+| 34, 35 | M_ATL_F, M_ATL_R | out | AT_LIMIT_N; gate on PERIPH_OK and BUS_GOOD_FAST (rule 15) |
+| 37 | M_KBUF | out | K_BUF, "chain closed" (see below) |
+| **38** | **M_PERIPH_OK** | out | **new:** PERIPH_OK |
+| **39** | **M_K1_ALLOW** | in | **new:** high = allow K1; open or low = K1 drops |
+
+No spare pin is left.
+
+### Firmware's question: does pin 37 (K_BUF) show that motor power dropped?
+
+**Partly.** K_BUF = K_SCH AND K1_ON AND ARMED_L (U717). K_SCH is a Schmitt copy of K1_SENSE, the divider on CHAIN_K, which is K1's pole-B contact output. So K_BUF falls when K1's contact opens, when the coil is off, or when the board isn't armed. It **does not** show the motor bus itself: when K_BUF falls, Q706 turns the contactor coil off at once, but the contactor takes its release time to open, and the bus then decays through the bleed in about 3 s. A welded contactor keeps the bus up indefinitely. For the motor supply, the M4 already has **M_MB (pin 23, MOTOR_POWER_SENSE, /15, analog)** and **BUS_GOOD_FAST (U1601 P11 on the safety bus)**. Use K_BUF for "K1 is out" and M_MB / BUS_GOOD_FAST for "motor power is gone".
+
+### The arming interlocks, all still in hardware (new check_netlist rules guard them)
+
+| Interlock | Where it lives | Check |
+|---|---|---|
+| No arming with a **welded K1 pole B** | K_BUF needs K1_ON (coil sense U715/U716) and ARMED_L (U719), not just CHAIN_K (U717) | K_BUF rule, U_ARM rule |
+| No arming with a **welded contactor** | Not hardware-blocked. Firmware sees the bus on M_MB (pin 23) with K1 off (rule 12), latches the fault and, with proposed rule 18, holds **K1_ALLOW low**, so even the Start button can't arm. The breaker stays the backstop | Firmware rule; K1_ALLOW rules |
+| No arming with **K1 latched without Start** | ARMED_L is set only by START_GATE and cleared whenever K1_ON is low (U719) | U_ARM rule |
+| No arming with a **stuck Start** | START_RAW (the button, and REMOTE_START through R769 + D725) reaches K1 only through U701's edge-triggered one-shot and U702 | Start-path rule |
+| No arming with the **charger in** | Q704 in the coil chain, and CHG_OK_BUF in U702 (with the proposal: also with an open inhibit wire) | charger rules |
+
+### What each safety layer does and doesn't catch (H7Main; replaces the 2026-12-23 study's table)
+
+| Layer | Catches | Doesn't catch |
+|---|---|---|
+| **E-stop button** (loop, K1 drop) | Anything, when a person presses it. Holds the robot stopped after release until a re-arm. A broken loop wire stops it too. | Nobody near it. A short across the loop wiring. The robot **coasts**: V1 runs in freewheel. A broken command wire to one motor driver (accepted gap). |
+| **K1 latch** | Keeps every stop latched; no output can hold K1 on against an open loop (its coil's only supply is STOP_RET). | A welded pole B (ARMED_L covers that), a short across the loop. |
+| **Re-arm** (the Start button, or the M4's REMOTE_START on U501 P4) | Edge-only: a stuck Start or a stuck REMOTE_START gives one attempt only. A held e-stop can't be overridden. | A re-arm someone shouldn't have made: no restrictions on it, by the Owner's choice. |
+| **Watchdog** (U601) | M4 hung, crashed, rebooting or unpowered: K1 drops in ~0.15–0.5 s (jumper). | Firmware alive but commanding the wrong thing. |
+| **NRST stretcher** (U602, Q727) | Any H7 reset, the Nucleo's button and ST-LINK included: K1 drops. | Firmware alive but wrong. |
+| **K1_ALLOW** (Q729, pin 39; new) | The M4 deciding to stop (a latched weld, a lost gamepad, a fault): K1 drops at once, without waiting for the watchdog. An open, cut or unplugged line, or a powered-off H7, drops K1 too. | It can't stop a robot the M4 thinks is fine. It shares the M4 with the heartbeat, so it adds no independence from an M4 that runs but is wrong. |
+| **Charger lockout** (Q704) | Arming with the charger plugged in. **With the proposal:** a broken or unplugged inhibit wire too. | Today (without the proposal): a broken charge-detect wire. With it: a charger whose own inhibit contact fails open. |
+
+### Firmware rules added (TO AGREE with Firmware)
+
+18. **K1_ALLOW (pin 39):** drive it high only while the M4 allows K1; drive it low for any latched fault (a weld included). It's push-pull from the M4; the board pulls it low.
+19. **PERIPH_OK (pin 38):** the M4 reads it directly; rule 6's "check PERIPH_OK first" now applies on the M4 too.
+20. **Charger (with the proposal):** CHARGER_PRESENT HIGH means "charger in **or** open inhibit wire"; U504 P13 (CHG_WIRE_OK) LOW means the wire or its end-of-line resistor is broken. Report it; it already blocks arming in hardware.
+
+### TO AGREE / open
+
+- **Mode A:** keep as a DNP fallback or delete (Firmware recommends deleting; the Owner decides through Wags).
+- **The Nucleo plug-on pass:** J1501, MOD_VIN/MOD_3V3, the H_MOD standoffs (kept for now) and the box header all get redone then.
+- **J1501's box header:** LCSC part and stock; re-placement at layout (it doesn't fit Layout2's spot).
+- **The charger proposal:** the checker's review; the 68k end-of-line resistor in the harness; metering the XLR pinout.
+- **Firmware rules 15 and 18–20.**
+- **The H7-redundant parts** (the plan's "drop the parts the H7 makes redundant") weren't removed in this pass: wait for the mode-A decision.
+- **Layout:** the board file is still Layout2 with the old socket and none of the new parts; a schematic-parity DRC will flag that until the next layout pass.
+
+### Checks (H7Main exports, 2026-12-26)
+
+- **Parts:** 872 (35 DNP), 483 nets, 18 sheets (422d543: 859, 46 DNP, 474 nets).
+- **`check_netlist.py`:** 0 problems; 580 structural checks (422d543: 541); 2,531 footprint pads (61 on the NC list); 49 audit rows, 216 parts, 893 pads.
+- **`test_pin_rules.py`:** 22 of 22 as expected (21 broken copies + the good one; 6 new).
+- **ERC:** 1 error, 0 warnings: the same intended U302 VOUT ↔ U303 V3 tie as every draft.
+- **`safety_diagram.py`:** 0 problems; it now shows Q729 and Q704's CHG_OK gate.
+- **Exports:** `Exports/RobotBoardV1-H7Main-2026-12-26-*` (ERC report, PDF, netlist, safety-chain SVG, PNG of page 1).
+
+## E-stop and bumpers (Owner decisions 2026-12-23) — SUPERSEDED, kept for history
+
+**SUPERSEDED (the Owner, 2026-12-26).** The e-stop chip, its AND gate, the re-arm window, hold-off and log, the Start-to-chip request and bumpers in the stop loop are all **rejected**: "it should be able to rearm a remote reset without some sort of weird restrictions like this, delete any concept of this." None of it was ever in the netlist. The remote reset is the board's original path: REMOTE_START (U501 P4, written by the M4 over the safety I²C in mode B) → R769 + D725 → START_RAW → U701 → START_GATE, and the physical Start stays direct to START_RAW. Bumpers are M4 inputs (on the H7 side), not a stop. The current safety-layer table is in "H7Main schematic pass" above.
 
 **DRAFT: paused, not checked.** The checker hasn't reviewed this, and nothing here is in the netlist or layout.
 
