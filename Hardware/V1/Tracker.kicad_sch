@@ -3166,7 +3166,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100nF 100V"
+		(property "Value" "220nF 100V X7R"
 			(at 143.51 41.388 90)
 			(effects
 				(font
@@ -3175,7 +3175,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 143.51 43.588 0)
 			(hide yes)
 			(effects
@@ -3203,7 +3203,16 @@
 				)
 			)
 		)
-		(property "LCSC" "C28233 (Samsung CL21B104KCFNNNE, X7R; Basic)"
+		(property "LCSC" "C113892 (YAGEO CC1206KKX7R0BB224)"
+			(at 143.51 43.588 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "MainBoardNucleo fix pass (nit N2): TI SNVSBF0C §8.2.1.2.5 asks 220 nF 100 V X7R at VIN"
 			(at 143.51 43.588 0)
 			(hide yes)
 			(effects
@@ -3948,7 +3957,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1M"
+		(property "Value" "100k"
 			(at 344.17 41.134 90)
 			(effects
 				(font
@@ -3985,7 +3994,16 @@
 				)
 			)
 		)
-		(property "LCSC" "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)"
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
+			(at 344.17 43.334 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "MainBoardNucleo fix pass (checker must-fix 2): RFBT 100k, TI's recommended value (SNVSBF0C §8.2.1.2.2: 1M needs a CFF). TRK_VIN is switched, so the divider costs nothing parked"
 			(at 344.17 43.334 0)
 			(hide yes)
 			(effects
@@ -4071,7 +4089,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "249k 1%"
+		(property "Value" "24.9k 1%"
 			(at 19.05 83.044 90)
 			(effects
 				(font
@@ -4108,7 +4126,16 @@
 				)
 			)
 		)
-		(property "LCSC" "C22918 (UNI-ROYAL 0603WAF2493T5E)"
+		(property "LCSC" "TO FIND (UNI-ROYAL 0603WAF2492T5E)"
+			(at 19.05 85.244 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "1 V x (1 + 100k/24.9k) = 5.02 V (Eq. 3; TI's own 5 V example, Table 8-2)"
 			(at 19.05 85.244 0)
 			(hide yes)
 			(effects

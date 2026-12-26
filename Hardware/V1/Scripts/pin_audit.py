@@ -53,6 +53,13 @@ AUDIT = [
     dict(sel=dict(lib="Power_Protection:NUP2105L"), package="SOT-23", pads={"1": "K", "2": "K", "3": "A"},
          src="onsemi-NUP2105L.pdf p1 (Rev. 13: pins 1, 2 = the two lines, pin 3 = common, to GND)",
          result="OK (MainBoardNucleo)"),
+    dict(sel=dict(lib="Device:D_TVS"), package="SOD-523", pads={"1": "A1", "2": "A2"},
+         src="bidirectional TVS: no polarity; part TO PICK (MainBoardNucleo fix pass, ESD footprints, DNP)",
+         result="OK: either way round"),
+    dict(sel=dict(lib="RobotBoardV1:ModeLink3"), package="ModeLink_3Pad_0603 (project)",
+         pads={"1": "A", "2": "C", "3": "B"},
+         src="project footprint RobotBoardV1.pretty/ModeLink_3Pad_0603 (pads 1, 2, 3 in a row; 1-2 = A, 2-3 = B)",
+         result="OK (MainBoardNucleo fix pass)"),
     # ------------------------------------------------------------------ transistors
     dict(sel=dict(lib="Transistor_FET:BSS138"), package="SOT-23", pads={"1": "G", "2": "S", "3": "D"},
          src="onsemi-BSS138.pdf p1 (marking diagram: 1 gate, 2 source, 3 drain)", result="OK"),
@@ -252,7 +259,7 @@ for (_cn, _k), _why in _design.ZIO_NC.items():
     NC[("J_" + _cn, str(_k))] = "Zio %s-%d: %s" % (_cn, _k, _why)
 for _k in range(1, 149):   # 148 numbered pads in KiCad's footprint
     NC[("H_NUCLEO", str(_k))] = "morpho pad: the Nucleo ships without morpho headers (UM2408 p.46); nothing plugs in"
-NC[("U_EXPBUF1", "11")] = "4Y: spare channel (4OE high, 4A low)"
+# (fix pass: U_EXPBUF1 ch4 now carries UART A TX; no spare left)
 
 
 def selected(entry, part):

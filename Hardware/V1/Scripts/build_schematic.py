@@ -129,6 +129,8 @@ def sym_graphic_bbox(lib_id):
 
 def fp_exists(fp):
     lib, name = fp.split(":", 1)
+    if lib == PROJECT:   # MainBoardNucleo fix pass: project footprints (RobotBoardV1.pretty, fp-lib-table)
+        return os.path.exists(os.path.join(OUT, PROJECT + ".pretty", name + ".kicad_mod"))
     return os.path.exists(os.path.join(FPDIR, lib + ".pretty", name + ".kicad_mod"))
 
 
@@ -231,8 +233,14 @@ def write_project_library():
         elif isinstance(e, list) and e[0] == "symbol":
             e = [e[0], e[1].replace("Fuxinsemi_PDS760_", "V10P10_", 1)] + e[2:]
         v10.append(e)
+    # MainBoardNucleo fix pass: the 3-pad A/B mode link (one 0603 across 1-2 = A or 2-3 = B)
+    ml3 = make_ic_symbol(
+        "ModeLink3", "0R",
+        "A/B mode link: one 0603 across pads 1-2 (A) or 2-3 (B), never both (shared 3-pad footprint). The Fit field "
+        "says which.", "", "RobotBoardV1:ModeLink_3Pad_0603",
+        [("1", "A", "passive", "L"), ("3", "B", "passive", "R"), ("2", "C", "passive", "B")], width=7.62)
     libtxt = dump([Sym("kicad_symbol_lib"), [Sym("version"), 20251024], [Sym("generator"), "robotboard_build"],
-                   [Sym("generator_version"), "10.0"], lmr, tca, dac, v10]) + "\n"
+                   [Sym("generator_version"), "10.0"], lmr, tca, dac, v10, ml3]) + "\n"
     open(os.path.join(OUT, PROJECT + ".kicad_sym"), "w").write(libtxt)
     _libcache.pop(PROJECT, None)
     open(os.path.join(OUT, "sym-lib-table"), "w").write(
@@ -430,7 +438,7 @@ def build_sheet(sm, parts, net_sheets, root_uuid, pwr_count):
         sx = snap(x0 + 3 - c["minx"])
         sy = snap(y0 + c["text_h"] - c["miny"])
         ref = p["ref"]
-        val = p["value"] + (" (DNP)" if p["dnp"] else "")
+        val = p["value"] + (" (DNP)" if p["dnp"] else "") + (" [fit %s]" % p["fit"] if p.get("fit") else "")
         unit = c["unit"]
         tx = snap(sx + c["minx"] + 0.5)
         ty_top = sy + c["miny"]

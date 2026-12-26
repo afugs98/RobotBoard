@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "RobotBoardV1") (type "KiCad") (uri "${KIPRJMOD}/RobotBoardV1.pretty") (options "") (descr "Robot board V1 project footprints (MainBoardNucleo fix pass)"))
+)

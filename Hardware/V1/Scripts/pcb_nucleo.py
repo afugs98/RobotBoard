@@ -1,5 +1,8 @@
 """MainBoardNucleo: board outline 300 x 160 mm (x 50-350, y 50-210) and the Nucleo footprint in the new strip.
-Nothing else is moved or routed. Run with KiCad's bundled Python, headless."""
+Nothing else is moved or routed. Run with KiCad's bundled Python, headless.
+Fix pass (checker N8): safe to re-run. The outline is stretched only if its right edge is still at x = 250, and the
+Nucleo is added only if H1503 isn't on the board yet. build_layout.py does NOT know about either: fold this in before
+the next layout run, or run this script after it."""
 import sys
 import pcbnew
 
@@ -7,7 +10,10 @@ path = sys.argv[1]
 b = pcbnew.LoadBoard(path)
 mm = pcbnew.FromMM
 moved = 0
-for d in b.GetDrawings():
+edge_x = [pcbnew.ToMM(p.x) for d in b.GetDrawings() if d.GetLayer() == pcbnew.Edge_Cuts
+          for p in (d.GetStart(), d.GetEnd())]
+stretch = max(edge_x) < 251          # still the 200 x 160 board: stretch it once
+for d in (b.GetDrawings() if stretch else []):
     if d.GetLayer() != pcbnew.Edge_Cuts:
         continue
     pts = [d.GetStart(), d.GetEnd()]
@@ -24,7 +30,11 @@ for d in b.GetDrawings():
         else:
             d.SetEnd(pcbnew.VECTOR2I(e.x + mm(100), e.y))
         moved += 1
-print("edge items changed:", moved)
+print("edge items changed:", moved, "" if stretch else "(outline already %.0f mm wide: left alone)" % (max(edge_x) - 50))
+if b.FindFootprintByReference("H1503"):
+    print("H1503 already on the board: left alone")
+    b.Save(path)
+    sys.exit(0)
 fp = pcbnew.FootprintLoad("/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Module.pretty",
                           "ST_Morpho_Connector_144_STLink_MountingHoles")
 fp.SetReference("H1503")

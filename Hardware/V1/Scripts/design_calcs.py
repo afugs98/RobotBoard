@@ -507,9 +507,11 @@ def draft7():
     print("  NFAULT blanking (68k x 100 nF X7R into a 1G14): %.1f / %.1f / %.1f ms after DRV_SLEEP_EN rises "
           "(spec ~5 ms); reset at once through D_BLANK" % tuple(x * 1e3 for x in bl))
     # K1
-    print("  K1 G5V-2 DC24 coil %.0f-%.0f R: must operate %.0f V -> no pull-in below a pack of ~%.1f V "
-          "(STOP_RET path and FETs ~0.3 V, est); coil max %.1f V vs a full pack of 29.4 V (+%.1f V over: FLAG)"
-          % (K1_COIL[0], K1_COIL[2], K1_MUST_OP, K1_MUST_OP + 0.3, K1_VMAX, 29.4 - 0.1 - K1_VMAX))
+    print("  K1 G5V-2 DC24 coil %.0f-%.0f R: must operate %.0f V -> no pull-in below a pack of ~%.1f V typ, ~%.1f V "
+          "cold-coil worst, ~21.5 V with a hot coil (est; MainBoardNucleo fix pass, checker P1-3: the STOP_RET path and "
+          "FOUR FETs Q703, Q727, Q704, Q729 drop ~0.5 V typ, ~1.0 V hot worst; the two BSS138s alone 0.1 / 0.7 V); coil "
+          "max %.1f V vs a full pack of 29.4 V (+%.1f V over: FLAG)"
+          % (K1_COIL[0], K1_COIL[2], K1_MUST_OP, K1_MUST_OP + 0.5, K1_MUST_OP + 1.0, K1_VMAX, 29.4 - 0.1 - K1_VMAX))
     print("    coil current %.1f mA typ at 24 V; Q_STR adds one LL FET (< 0.1 V) to the coil path" % (24 / 1152 * 1e3))
     # DAC / ADC
     lsb = V33[1] / 4096 / 2
@@ -866,36 +868,46 @@ def h7main():
 
 
 def nucleo():
-    """MainBoardNucleo (2026-12-26): the Nucleo's power and the new I/O. Loads are EST until the display, relay board
-    and expansion modules are chosen. Pack 20.0-29.2 V (as draft11). Buck efficiency 85 % EST."""
-    print("MainBoardNucleo: Nucleo power and I/O")
-    vfb = 1.0                                           # SRC: TI LMR36520 VFB 1 V (as U1101)
-    for top, bot, tol in ((1e6, 150e3, (0.01, 0.001)),):
-        nom = vfb * (1 + top / bot)
-        lo = 0.985 * (1 + top * (1 - tol[0]) / (bot * (1 + tol[1])))   # VFB +-1.5 % EST (TI: check the sheet's max)
-        hi = 1.015 * (1 + top * (1 + tol[0]) / (bot * (1 - tol[1])))
-        print("  NUC_VIN = 1 V x (1 + 1M/150k) = %.2f V nominal, %.2f-%.2f V with 1 %% / 0.1 %% and VFB +-1.5 %% (EST); "
-              "UM2408 Table 5 p.19 asks 7-11 V on VIN (JP2 on 3-4)" % (nom, lo, hi))
+    """MainBoardNucleo (2026-12-26, fix pass after the checker): the Nucleo's power and the new I/O. Loads are EST
+    until the display, relay board and expansion modules are chosen. Pack 16.0-29.4 V (checker N3). Buck efficiency
+    85 % EST. LMR36520 numbers from TI-LMR36520.pdf (SNVSBF0C): VFB 0.985-1.015 V and ILS-LIMIT 2.8 A max (p.6),
+    Eq. 3 (p.18), the 20-40 % ripple band (§8.2.1.2.3)."""
+    print("MainBoardNucleo: Nucleo power and I/O (fix pass)")
+    for name, top, bot in (("NUC_VIN", 100e3, 15.0e3), ("5V_AUX", 100e3, 24.9e3), ("TRK_5V", 100e3, 24.9e3)):
+        nom = 1.0 * (1 + top / bot)
+        lo = 0.985 * (1 + top * 0.99 / (bot * 1.01))
+        hi = 1.015 * (1 + top * 1.01 / (bot * 0.99))
+        print("  %-7s = 1 V x (1 + 100k/%.1fk) = %.2f V nominal, %.2f-%.2f V (1 %% parts, VFB +-1.5 %%); RFBT 100k, no CFF "
+              "needed (SNVSBF0C §8.2.1.2.2)" % (name, bot / 1e3, nom, lo, hi))
+    print("  NUC_VIN must sit in 7-11 V (UM2408 Table 5 p.19, JP2 on 3-4): OK. 3V3 buck keeps 1M/432k (always on: idle) "
+          "with CFF = 3.31 x 44u / (120 x 1M x sqrt(1/3.31)) = %.1f pF (Eq. 9)" % (3.31 * 44e-6 / (120 * 1e6 * (1 / 3.31) ** 0.5) * 1e12))
     nuc_i = 0.45                                        # SRC: UM2408 Table 5 p.19, VIN 7-9 V: 450 mA
-    loads5 = [("display, backlight on (EST)", 0.25), ("relay board, 4 coils (EST)", 0.30),
-              ("expansion 5 V (PTC hold, worst)", 0.50)]
+    loads5 = [("display, 5V_DISP (EST)", 0.25), ("relay board, 5V_RLY (EST)", 0.30),
+              ("expansion 5V_EXP (PTC hold, worst)", 0.50), ("EXP_3V3 LDO (budget)", 0.10), ("CAN VDD (EST)", 0.07)]
     p_nuc = 7.67 * nuc_i
     p_5 = 5.0 * sum(i for _, i in loads5)
     pin = (p_nuc + p_5) / 0.85
     print("  loads: Nucleo %.2f W (450 mA at 7.67 V, UM2408 max); 5V_AUX %.2f W (%s)"
           % (p_nuc, p_5, ", ".join("%s %.2f A" % x for x in loads5)))
-    for vin in (20.0, 29.2):
+    for vin in (16.0, 20.0, 29.4):
         print("  MOD_VIN in at %.1f V: %.2f A worst EST through F_MOD (1 A) and Q_MOD (>= 1.5 A)" % (vin, pin / vin))
-    ripple = 7.67 * (1 - 7.67 / 29.2) / (15e-6 * 400e3)
-    print("  NUC_VIN buck ripple with 15 uH at 400 kHz (EST fsw for the A variant), 29.2 V in: %.2f A p-p; peak %.2f A "
-          "at 450 mA (LMR36520: 2 A part)" % (ripple, nuc_i + ripple / 2))
-    print("  bumpers: 10k series x 100 nF = %.1f ms; switch closed costs 3.3 V / 10k = %.2f mA each from MOD_3V3"
-          % (10e3 * 100e-9 * 1e3, 3.3 / 10e3 * 1e3))
-    print("  idle (parked): sheet 21 is all on MOD_VIN / MOD_3V3 / EXP_3V3 (U_CHAINOK too), off while parked = 0. "
-          "Unchanged: 41.5 uA typ, 52.7-69.2 hot from the pack")
-    print("  mode A only: LNK_KALLOW_A holds Q_K1_ALLOW's gate at 3V3 through R779 100k: %.0f uA on always-on 3V3, "
-          "~%.1f uA from the pack at the 3V3 buck's ratio (as R611 in Draft7)" % (3.3 / 100e3 * 1e6, 3.3 / 100e3 * 1e6 * 0.19))
-
+    print("  Nucleo VIN budget (UM2408 Table 5: 450 mA at 7-9 V for the whole board, through its LD1117 and ST1L05): our "
+          "MOD_3V3 loads are <= ~7 mA worst EST (I2C pull-ups 6 x 4.7k when low 4.2 mA, bumper pull-ups 0.66 mA with "
+          "the switches closed, CAN TXD/strap/CS pull-ups ~1 mA, 7 LVC buffers ~uA, MCP2562FD VIO < 1 mA EST). "
+          "EXP_3V3 no longer draws on it")
+    print("  EXP_3V3: AP2112K-3.3 from 5V_AUX, budget 100 mA: 1.7 V x 0.1 A = 0.17 W, ~31 K rise at 184 K/W (SOT-25, "
+          "Diodes-AP2112.pdf); PTC 0.1 A hold after it")
+    for L_, l_name in ((22e-6, "NUC_VIN 22 uH"), (15e-6, "5V_AUX 15 uH")):
+        vo = 7.67 if "NUC" in l_name else 5.02
+        rip = vo * (1 - vo / 29.4) / (L_ * 400e3)
+        print("  %s at 400 kHz, 29.4 V in: ripple %.2f A p-p, K = %.2f of 2 A (TI 20-40 %%); Isat: SRN6045TA-220M 3.3 A, "
+              "-150M 3.8 A (Bourns-SRN6045TA.pdf) >= ILS-LIMIT 2.8 A max" % (l_name, rip, rip / 2.0))
+    print("  bumpers: 10k series x 100 nF = %.1f ms on the closing edge, 20k x 100 nF = %.1f ms on a hit; a closed switch "
+          "costs %.2f mA each from MOD_3V3" % (10e3 * 100e-9 * 1e3, 20e3 * 100e-9 * 1e3, 3.3 / 10e3 * 1e3))
+    print("  idle (parked): sheet 21 is all on MOD_VIN / MOD_3V3 / 5V_AUX / EXP_3V3, off while parked = 0. The 3-pad "
+          "links change no part's state. Unchanged: 41.5 uA typ, 52.7-69.2 hot from the pack")
+    print("  mode A only: the K1_ALLOW 3-pad at A holds Q_K1_ALLOW's gate at 3V3 through R779 100k: %.0f uA on always-on "
+          "3V3, ~%.1f uA from the pack at the 3V3 buck's ratio (as R611 in Draft7)" % (3.3 / 100e3 * 1e6, 3.3 / 100e3 * 1e6 * 0.19))
 
 if __name__ == "__main__":
     nucleo()

@@ -74,6 +74,38 @@ def mode_dnp(mode):
     return mode != BUILD_MODE
 
 
+MODELINK_FP = "RobotBoardV1:ModeLink_3Pad_0603"
+LINK3S = []   # MainBoardNucleo fix pass: one physical 3-pad part per A/B pair (see LINK3)
+
+
+def LINK3(sheet, name, val, a, common, b, role_a, role_b, note=""):
+    """MainBoardNucleo fix pass (checker must-fix 3): an A/B mode-link pair as ONE 3-pad footprint, pads 1 (A side),
+    2 (common), 3 (B side) in a row at 1.25 mm pitch. A 0603 fits across 1-2 or across 2-3; the two positions overlap
+    by 0.35 mm, so both can't be fitted. The part is always fitted; its Fit field says where (the build mode).
+    check_netlist.py splits it back into the two logical links (roles role_a / role_b) for the structural rules."""
+    ref = part(sheet, "R", "RobotBoardV1:ModeLink3", val, MODELINK_FP, {"1": a, "2": common, "3": b},
+               role="LNK3_" + name,
+               note=("MODE LINK (3-pad either/or): fit ONE 0603 %s across pads %s. A = pads 1-2 (%s), B = pads 2-3 "
+                     "(%s). %s. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
+                     % (val, "1-2 (mode A)" if BUILD_MODE == "A" else "2-3 (mode B)", a, b, note)))
+    PARTS[-1]["fit"] = BUILD_MODE
+    LINK3S.append(dict(ref=ref, name=name, value=val, a=a, common=common, b=b, role_a=role_a, role_b=role_b,
+                       sheet=sheet))
+    return ref
+
+
+def structural_parts():
+    """PARTS plus, for each 3-pad link, its two logical halves (refs <ref>/A, <ref>/B; DNP unless fitted). The
+    halves carry phys = (ref, pad) so check_netlist.py can read their nets from the netlist."""
+    out = list(PARTS)
+    for L_ in LINK3S:
+        for side, role_, outer, pad in (("A", L_["role_a"], L_["a"], "1"), ("B", L_["role_b"], L_["b"], "3")):
+            out.append(dict(sheet=L_["sheet"], ref=L_["ref"] + "/" + side, lib="Device:R", value=L_["value"], fp="",
+                            pins={"1": outer, "2": L_["common"]}, lcsc="", dnp=(side != BUILD_MODE), role=role_,
+                            note="logical half %s of %s" % (side, L_["ref"]), phys=(L_["ref"], pad)))
+    return out
+
+
 def mode_note(mode, note):
     # MainBoardNucleo (Firmware): every mode link carries the silkscreen rule
     return ((FALLBACK if mode != BUILD_MODE and mode == "A" else "") + note +
@@ -245,7 +277,7 @@ s = "p2"
 LMR36520(s, "PACK_PROT", "PACK_PROT", "BUCK_FB", "BUCK_VCC", "BUCK_BOOT", "BUCK_SW", role="U_BUCK3V3")
 C(s, "4.7uF 100V", "PACK_PROT", "GND", fp=C1210)
 C(s, "4.7uF 100V", "PACK_PROT", "GND", fp=C1210)
-C(s, "100nF 100V", "PACK_PROT", "GND", fp=C0805)
+C(s, "220nF 100V X7R", "PACK_PROT", "GND", fp=C1206, note="MainBoardNucleo fix pass (nit N2): TI SNVSBF0C §8.2.1.2.5 asks 220 nF 100 V X7R at VIN")
 C(s, "100nF", "BUCK_BOOT", "BUCK_SW")
 C(s, "1uF", "BUCK_VCC", "GND")
 L(s, "10uH 3A", "BUCK_SW", "3V3_BUCK")
@@ -253,7 +285,10 @@ C(s, "22uF 10V", "3V3_BUCK", "GND", fp=C1210)
 C(s, "22uF 10V", "3V3_BUCK", "GND", fp=C1210)
 R(s, "1M 1%", "3V3_BUCK", "BUCK_FB", note="FB divider sized for idle. Draft7: VFB 1.000 V +-1.5 % confirmed (TI SNVSBF0C), adjustable only: 3.31 V")
 R(s, "432k 1%", "BUCK_FB", "GND")
-C(s, "22pF (TBD)", "3V3_BUCK", "BUCK_FB", note="Feed-forward, per TI's calculator")
+C(s, "2.2pF C0G", "3V3_BUCK", "BUCK_FB", lcsc="TO FIND (0603 C0G 50 V)",
+  note="Feed-forward: required with RFBT 1M (kept for idle: this buck is always on). MainBoardNucleo fix pass (checker "
+       "N13): TI SNVSBF0C Eq. 9, CFF = VOUT x COUT / (120 x RFBT x sqrt(VREF/VOUT)) = 3.31 x 44u / (120 x 1M x 0.55) "
+       "= 2.2 pF (was 22pF TBD). Eq. 9 is a starting point: confirm on the bench (load step)")
 part(s, "U", "Power_Management:TPS2116DRL", "TPS2116DRL", "Package_TO_SOT_SMD:SOT-583-8",
      {"1": "GND", "2": "3V3", "3": "3V3_BUCK", "4": "MUX_PR1", "5": "3V3_BUCK", "6": "USB_3V3",
       "7": "3V3", "8": "NC"}, lcsc="C3235557", role="U_MUX",
@@ -371,8 +406,7 @@ R(s, "4.7k", "BRAKE_RELEASE", "GND", role="R_BRK_PD",
        "write U1601's outputs low first on boot")
 R(s, "10k", "MODEM_PWRKEY", "GND", note="'Not pressed' ASSUMED LOW: verify the tracker's PWRKEY. Draft11: driven by U504 P11 (was GPIO26)")
 R(s, "4.7k", "TRK_PWR_EN", "GND", note="Tracker off by default (U504 is all inputs at power-up). Draft11: driven by U504 P10 (was GPIO27); 4.7k kept, 0.7 mA while on")
-R(s, "4.7k", "GPIO13_ID", "GND", role="LNK_ID_A", dnp=mode_dnp("A"),
-  note=mode_note("A", "Board-ID / mode strap. Mode A: GPIO13 reads low"))
+skip(s, "R")   # fix pass: R409 (LNK_ID_A) is the A side of R419's 3-pad
 part(s, "TP", "Connector:TestPoint", "GPIO13", "TestPoint:TestPoint_Pad_D1.5mm", {"1": "GPIO13_ID"})
 CONN(s, 2, ["START_SUP2", "START_RAW2"], MF2, role="J_START_SENSE",
      note="Start button's SECOND contact (sense/wake). Builder addition: J_STOP has no spare pins")
@@ -397,9 +431,9 @@ R(s, "10k 0.1%", "PACK_SENSE", "GND")
 CLAMP(s, "PACK_SENSE")
 C(s, "100nF", "PACK_SENSE", "GND")
 # ---------------- Draft7 additions
-R(s, "4.7k", "GPIO13_ID", "3V3", dnp=mode_dnp("B"), role="LNK_ID_B",
-  note="Draft7 (3): mode B strap: GPIO13 reads high (fitted in H7Main). Firmware to confirm it reads this as 'mode B' alongside its "
-       "board-ID / RMT-invert use of GPIO13 (FLAGGED)")
+LINK3(s, "ID", "4.7k", "GND", "GPIO13_ID", "3V3", "LNK_ID_A", "LNK_ID_B",
+      note="Board-ID / mode strap on GPIO13: A = 4.7k to GND (reads low = mode A), B = 4.7k to 3V3 (reads high = mode "
+           "B). Firmware to confirm it reads this alongside its board-ID / RMT-invert use of GPIO13 (FLAGGED)")
 
 # ===================================================================== 5. IO expander + OLED isolator
 s = "p5"
@@ -479,10 +513,9 @@ for _n in ("EXP3_P13", "EXP3_P14", "EXP3_P15", "EXP3_P16", "EXP3_P17"):
 
 # ===================================================================== 6. watchdog
 s = "p6"
-R(s, "0R", "ESP4", "HEARTBEAT_SEL", role="R_HB_A", dnp=mode_dnp("A"),
-  note=mode_note("A", "Mode A: ESP32 GPIO4 feeds the watchdog. Shares a three-pad either/or footprint with LNK_E4_B (layout)"))
-R(s, "0R", "H7_HB", "HEARTBEAT_SEL", dnp=mode_dnp("B"), role="R_HB_B",
-  note="Mode B: the H7's M4 feeds the watchdog (fitted in H7Main)")
+skip(s, "R")   # MainBoardNucleo fix pass: R601 (R_HB_A) is now the A side of R602's 3-pad
+LINK3(s, "HB", "0R", "ESP4", "HEARTBEAT_SEL", "H7_HB", "R_HB_A", "R_HB_B",
+      note="Heartbeat source: A = ESP32 GPIO4, B = the H7's M4 (PD11). LNK_E4_B also lands on GPIO4: unfitted in mode A")
 C(s, "10nF", "HEARTBEAT_SEL", "WDT_AC", role="C_HB_AC",
   note="AC coupling: a stuck level gives no edges. 6f: 10 nF x R603 100k = 1 ms vs the 10 ms toggle: full-height edges")
 R(s, "100k", "WDT_AC", "GND")
@@ -519,20 +552,17 @@ C(s, "2.2uF X7R 10V", "STR_CX", "STR_RC", fp=C0805, role="C_STR")
 R(s, "180k 1%", "3V3", "STR_RC", role="R_STR_T",
   note="Draft8 (nit 2): 180k (was 150k): 0.29-0.49 s, inside the 0.3-0.5 s aim. Rt inside TI's range (<= 200k)")
 C(s, "100nF", "3V3", "GND")
-R(s, "100k", "3V3", "STR_IN", role="LNK_STRPU_A", dnp=mode_dnp("A"),
-  note=FALLBACK + "Draft9: THREE-PAD PAIR with LNK_STRPU_B (one footprint, either/or: both fitted would feed MOD_3V3 from 3V3). "
-       "Draft8 (S8): mode A link: keeps the stretcher idle in mode A (LNK_STR_B open). In mode B it is NOT fitted "
-       "(LNK_STRPU_B pulls up to MOD_3V3 instead), so nothing feeds a dead module's NRST")
+skip(s, "R")   # fix pass: R611 (LNK_STRPU_A) is the A side of R613's 3-pad
 part(s, "U", "74xGxx:74LVC1G14", "SN74LVC1G14DBVR", SOT23_5,
      {"1": "NC", "2": "STR_Q", "3": "GND", "4": "STR_OK", "5": "3V3"}, role="U_STR_INV",
      note="Draft7 (5): STR_OK = NOT STR_Q: Q_STR's gate")
 C(s, "100nF", "3V3", "GND")
 R(s, "100k", "STR_OK", "GND", role="R_STR_PD", note="Q_STR off if U_STR_INV is unpowered or open: K1 can't energise")
 # ---------------- Draft8 additions
-R(s, "100k", "MOD_3V3", "STR_IN", dnp=mode_dnp("B"), role="LNK_STRPU_B",
-  note="H7Main: fitted (mode B build). Draft9: three-pad pair with LNK_STRPU_A. Draft8 (S8): mode B stretcher pull-up, from the module's own 3.3 V: zero back-feed into a dead module. "
-       "Module power-down: STR_IN falls with MOD_3V3 -> one stretch (K1 drops; the heartbeat source is gone anyway), "
-       "then STR_IN stays low with no edges; the '123 times out and Q_STR closes again")
+LINK3(s, "STRPU", "100k", "3V3", "STR_IN", "MOD_3V3", "LNK_STRPU_A", "LNK_STRPU_B",
+      note="NRST stretcher pull-up: A = always-on 3V3 (mode A keeps the stretcher idle), B = MOD_3V3 (mode B: zero "
+           "back-feed into a dead Nucleo; Nucleo power-down = one stretch, K1 drops). Both fitted would feed MOD_3V3 "
+           "from 3V3: the 3-pad makes that impossible")
 
 # ===================================================================== 7. safety chain
 s = "p7"
@@ -1116,14 +1146,16 @@ s = "p11"
 FUSE(s, "3A", "PACK_PROT", "TRK_FUSED", role="F_TRK")
 LMR36520(s, "TRK_VIN", "TRK_VIN", "TRK_FB", "TRK_VCC", "TRK_BOOT", "TRK_SW", role="U_TRK_BUCK")
 C(s, "4.7uF 100V", "TRK_VIN", "GND", fp=C1210)
-C(s, "100nF 100V", "TRK_VIN", "GND", fp=C0805)
+C(s, "220nF 100V X7R", "TRK_VIN", "GND", fp=C1206, note="MainBoardNucleo fix pass (nit N2): TI SNVSBF0C §8.2.1.2.5 asks 220 nF 100 V X7R at VIN")
 C(s, "100nF", "TRK_BOOT", "TRK_SW")
 C(s, "1uF", "TRK_VCC", "GND")
 L(s, "15uH 3A", "TRK_SW", "TRK_5V")
 C(s, "22uF 10V", "TRK_5V", "GND", fp=C1210)
 C(s, "22uF 10V", "TRK_5V", "GND", fp=C1210)
-R(s, "1M 1%", "TRK_5V", "TRK_FB")
-R(s, "249k 1%", "TRK_FB", "GND")
+R(s, "100k", "TRK_5V", "TRK_FB", note="MainBoardNucleo fix pass (checker must-fix 2): RFBT 100k, TI's recommended value "
+  "(SNVSBF0C §8.2.1.2.2: 1M needs a CFF). TRK_VIN is switched, so the divider costs nothing parked")
+R(s, "24.9k 1%", "TRK_FB", "GND", lcsc="TO FIND (UNI-ROYAL 0603WAF2492T5E)",
+  note="1 V x (1 + 100k/24.9k) = 5.02 V (Eq. 3; TI's own 5 V example, Table 8-2)")
 R(s, "1k", "TRK_PWR_EN", "TRK_ENG",
   note="Draft7: drives Q_TRK_DRV's gate (was the buck's EN, now tied to TRK_VIN). Pulled OFF by R408 (4.7k). Draft11: TRK_PWR_EN is U504 P10 (was GPIO27)")
 R(s, "1k", "TRK_5V", "GND", role="R_TRK_BLEED",
@@ -1253,7 +1285,7 @@ for n in ("SCK_E", "MOSI_E", "RBL_E", "RBR_E", "START_E", "CHG_E", "MODE_E"):
         R(s, "1M", n, "GND", role="R_MODE_E_PD",
           note="Draft7: buffer input defined while its B link is open. H7Main (checker fix 2): 1M (was 100k): MODE_E's "
                "high comes from 3V3_PERIPH through R1801 10k + R1803 47k, so 100k gave ~1.7-1.85 V with the LVC125A's "
-               "5 uA, under VIH 2.0 V. 1M gives >= 2.8 V (design_calcs.py)")
+               "5 uA, under VIH 2.0 V. 1M gives >= 2.73 V (design_calcs.py)")
         continue
     R(s, "100k", n, "GND", note="Draft7: buffer input defined while its B link is open (mode A) or the ESP32 resets")
 R(s, "1M", "MB_M", "GND", note="Draft7: analog line defined while LNK_MB_B is open")
@@ -1265,26 +1297,26 @@ def LNK(name, mode, a, b, val="0R", note=""):
     return R(s, val, a, b, dnp=mode_dnp(mode), role="LNK_%s_%s" % (name, mode),
              note=mode_note(mode, ("Mode %s link. " % mode) + note))
 # MainBoardNucleo (Firmware): every mode link's silkscreen says "MODE LINK: CHANGE ONLY WITH POWER OFF" (layout)
-LNK("PWML", "A", "ESP25", "PWM_L", note="GPIO25 -> left PWM. Three-pad with LNK_PWML_B")
-LNK("PWML", "B", "H7_PWM_L", "PWM_L", note="H7 -> left PWM; in MDDS30 mode the M4's UART TX (inverted) to the front "
-    "MDDS30 command buffer U1202 (J1501 pin 13). Fitted in H7Main")
-LNK("PWMR", "A", "ESP33", "PWM_R", note="GPIO33 -> right PWM. Three-pad with LNK_PWMR_B")
-LNK("PWMR", "B", "H7_PWM_R", "PWM_R", note="H7 -> right PWM; in MDDS30 mode the M4's UART TX (inverted) to the rear "
-    "MDDS30 command buffer U1203 (J1501 pin 14). Fitted in H7Main")
-LNK("SDA", "A", "SDA", "SAFE_SDA", note="safety bus SDA from the ESP32 segment")
-LNK("SDA", "B", "H7_SDA", "SAFE_SDA", note="safety bus SDA from the M4")
-LNK("SCL", "A", "SCL", "SAFE_SCL")
-LNK("SCL", "B", "H7_SCL", "SAFE_SCL")
-LNK("SDAPU", "A", "SAFE_SDA", "3V3", val="4.7k", note="safety-bus pull-up to always-on 3V3")
-LNK("SDAPU", "B", "SAFE_SDA", "MOD_3V3", val="4.7k", note="safety-bus pull-up to the module's 3.3 V (no back-feed)")
-LNK("SCLPU", "A", "SAFE_SCL", "3V3", val="4.7k")
-LNK("SCLPU", "B", "SAFE_SCL", "MOD_3V3", val="4.7k")
+skip(s, "R")   # MainBoardNucleo fix pass: the A link is the A side of the 3-pad below
+LINK3(s, "PWML", "0R", "ESP25", "PWM_L", "H7_PWM_L", "LNK_PWML_A", "LNK_PWML_B", note="Left PWM / front MDDS30 TX: A = GPIO25, B = PE8")
+skip(s, "R")   # MainBoardNucleo fix pass: the A link is the A side of the 3-pad below
+LINK3(s, "PWMR", "0R", "ESP33", "PWM_R", "H7_PWM_R", "LNK_PWMR_A", "LNK_PWMR_B", note="Right PWM / rear MDDS30 TX: A = GPIO33, B = PC6")
+skip(s, "R")   # MainBoardNucleo fix pass: the A link is the A side of the 3-pad below
+LINK3(s, "SDA", "0R", "SDA", "SAFE_SDA", "H7_SDA", "LNK_SDA_A", "LNK_SDA_B", note="Safety-bus SDA master: A = ESP32 GPIO21, B = PB7")
+skip(s, "R")   # MainBoardNucleo fix pass: the A link is the A side of the 3-pad below
+LINK3(s, "SCL", "0R", "SCL", "SAFE_SCL", "H7_SCL", "LNK_SCL_A", "LNK_SCL_B", note="Safety-bus SCL master: A = ESP32 GPIO22, B = PB6")
+skip(s, "R")   # MainBoardNucleo fix pass: the A pull-up is the A side of the 3-pad below
+LINK3(s, "SDAPU", "4.7k", "3V3", "SAFE_SDA", "MOD_3V3", "LNK_SDAPU_A", "LNK_SDAPU_B",
+      note="Safety-bus SDA pull-up: A = always-on 3V3, B = MOD_3V3 (no back-feed into a dead Nucleo)")
+skip(s, "R")
+LINK3(s, "SCLPU", "4.7k", "3V3", "SAFE_SCL", "MOD_3V3", "LNK_SCLPU_A", "LNK_SCLPU_B",
+      note="Safety-bus SCL pull-up: A = always-on 3V3, B = MOD_3V3")
 LNK("E25", "B", "ESP25", "SCK_E", note="GPIO25 = SPI SCK to the H7")
 LNK("E33", "B", "ESP33", "MOSI_E", note="GPIO33 = SPI MOSI")
 LNK("E4", "B", "H7_MISO", "ESP4", note="H7 MISO -> GPIO4. Three-pad with R_HB_A (sheet 6)")
-LNK("E14", "A", "WS4_E", "ESP14", note="Draft11: GPIO14 = wheel sensor 4 (was the ONB_N sense; the jumper is read on "
-    "U1601 P04/P05). Three-pad with LNK_E14_B")
-LNK("E14", "B", "ESP14", "CS_E", note="GPIO14 = SPI CS. FLAG for Firmware: GPIO14 is shared")
+skip(s, "R")   # fix pass: R1547 (LNK_E14_A) is the A side of R1548's 3-pad
+LINK3(s, "E14", "0R", "WS4_E", "ESP14", "CS_E", "LNK_E14_A", "LNK_E14_B",
+      note="GPIO14: A = wheel sensor 4 in (Draft11), B = SPI CS out to the H7. FLAG for Firmware: GPIO14 is shared")
 LNK("CSPU", "B", "CS_E", "3V3", val="10k",
     note="10k CS pull-up (Firmware) on the ESP32 side of U_MODBUF1, to always-on 3V3: holds CS high through an ESP32 "
          "reset. Not a back-feed path: the Ioff buffer isolates the module")
@@ -1824,11 +1856,7 @@ NFET("p7", "BSS138 (Vth 0.8-1.5 V: TO VERIFY)", "K1_ALLOW", "K1_Q4", "GND", lib=
           "coil. Checker nit 13: BSS138, the Q_CHG line (no new type): VGS(th) 0.8-1.5 V, VDSS 50 V (onsemi BSS138/D "
           "Rev 7 p.2). RDS(on) is specified only at 4.5 V (6 ohm max); at ~3.29 V on the gate and <= 28 mA the drop is "
           "under 0.2 V (EST from p.3's curves). Never the 2N7002 line (C8545, VGS(th) up to 2.5 V)")
-R("p7", "0R", "3V3", "K1_ALLOW", dnp=mode_dnp("A"), role="LNK_KALLOW_A",
-  note=mode_note("A", "Mode A link (MainBoardNucleo, Firmware): a fixed 'allow' level on Q_K1_ALLOW's gate. THREE-PAD "
-                      "either/or with LNK_KALLOW_B (shared pad K1_ALLOW), so a mode-B build can't have both. Was a "
-                      "D-S bypass across Q_K1_ALLOW. Mode A drops K1 through the heartbeat and the chain watchdog only. "
-                      "Costs 33 uA on always-on 3V3 into R779 (mode A only)"))
+skip("p7", "R")   # MainBoardNucleo fix pass: R780 (LNK_KALLOW_A) is now the A side of R781's 3-pad
 # H7Main (checker fix 5): the rest of U1201's output network, added here so every earlier designator keeps its part
 R("p12", "1R", "3V3_MOTOR", "3V3M_ESR", role="R_3V3M_ESR",
   note="H7Main (checker fix 5): series ESR for the LM2936's MLCC output caps, 0.5-1 ohm as TI advises (SNOSC48O "
@@ -1836,7 +1864,7 @@ R("p12", "1R", "3V3_MOTOR", "3V3M_ESR", role="R_3V3M_ESR",
 C("p12", "22uF 10V", "3V3M_ESR", "GND", fp=C1210, note="H7Main (checker fix 5): second of the two ESR-damped output caps")
 # ======================================================================= MainBoardNucleo (2026-12-26)
 for _p in PARTS:   # MainBoardNucleo (Firmware): the silkscreen rule on the mode links not built through mode_note()
-    if (_p["role"].startswith("LNK_") or _p["role"] in ("R_HB_A", "R_HB_B")) and "POWER OFF" not in _p["note"]:
+    if (_p["role"].startswith(("LNK_", "LNK3_")) or _p["role"] in ("R_HB_A", "R_HB_B")) and "POWER OFF" not in _p["note"]:
         _p["note"] += ". SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
 # Zio socket map (UM2408 Rev 6 Table 17 p.38-41; Research/2026-12-26-NucleoPinMap-V2.md, V2.1 + Firmware's agreement).
 # "NC" = socket contact left unconnected on purpose (reason in ZIO_NC).
@@ -1909,40 +1937,46 @@ R("p15", "100k", "M_CHG", "MOD_3V3", role="R_MCHG_PU",
   note="MainBoardNucleo (pin map, Wags): PD1 pulled to 'charger in' at the Nucleo side of the 330R: an open line reads HIGH")
 R("p15", "100k", "M_KBUF", "GND", role="R_MKBUF_PD",
   note="MainBoardNucleo (pin map): PE6/PA8 pulled down at the Nucleo side: an open line means break")
-R("p7", "0R", "K1A_H7", "K1_ALLOW", dnp=mode_dnp("B"), role="LNK_KALLOW_B",
-  note=mode_note("B", "Mode B link (MainBoardNucleo, Firmware): the M4's K1_ALLOW (PE0, CN10-33, through R1568 330R) to "
-                      "Q_K1_ALLOW's gate. THREE-PAD either/or with LNK_KALLOW_A. With neither fitted, R779 holds 'drop'"))
+LINK3("p7", "KALLOW", "0R", "3V3", "K1_ALLOW", "K1A_H7", "LNK_KALLOW_A", "LNK_KALLOW_B",
+      note="Q_K1_ALLOW's gate: A = a fixed allow level (3V3; mode A drops K1 through the heartbeat and the chain "
+           "watchdog only; 33 uA into R779), B = the M4's K1_ALLOW (PE0, CN10-33, through R1568 330R). With no 0R "
+           "fitted, R779 holds 'drop'")
 
 # ---------------- sheet 21: Nucleo power and I/O
 s = "p21"
 # 7.5 V for the Nucleo's VIN (UM2408 Table 5 p.19: 7-11 V, JP2 on 3-4; about 450 mA in at 7-9 V)
 LMR36520(s, "MOD_VIN", "MOD_VIN", "NVB_FB", "NVB_VCC", "NVB_BOOT", "NVB_SW", role="U_NUCVIN_BUCK")
 C(s, "4.7uF 100V", "MOD_VIN", "GND", fp=C1210)
-C(s, "100nF 100V", "MOD_VIN", "GND", fp=C0805)
+C(s, "220nF 100V X7R", "MOD_VIN", "GND", fp=C1206, note="Fix pass (nit N2): TI's 220 nF 100 V X7R at VIN")
 C(s, "100nF", "NVB_BOOT", "NVB_SW")
 C(s, "1uF", "NVB_VCC", "GND")
-L(s, "15uH 3A", "NVB_SW", "NUC_VIN")
+L(s, "22uH 3A", "NVB_SW", "NUC_VIN", lcsc="TO FIND (Bourns SRN6045TA-220M)",
+  note="Fix pass (nit N1): 22 uH (was 15): ripple 0.64 A p-p at 29.4 V in, K = 0.32 (TI 20-40 %). Bourns SRN6045TA-220M: "
+       "Isat 3.3 A, Irms 2.3 A (Bourns-SRN6045TA.pdf p.1) >= the 2.8 A low-side limit max (SNVSBF0C p.6)")
 C(s, "22uF 10V", "NUC_VIN", "GND", fp=C1210, note="MainBoardNucleo: the '22uF 10V' line is Samsung CL32B226KAJNNNE, 25 V X7R (CODES): fine at 7.7 V")
 C(s, "22uF 10V", "NUC_VIN", "GND", fp=C1210)
-R(s, "1M 1%", "NUC_VIN", "NVB_FB", role="R_NVB_TOP")
-R(s, "150k 0.1%", "NVB_FB", "GND", role="R_NVB_BOT", lcsc="C326734 (YAGEO RT0603BRD07150KL, as R778)",
-  note="MainBoardNucleo: 1 V x (1 + 1M/150k) = 7.67 V (VFB 1 V, TI LMR36520). Reuses R778's 150k 0.1 % line: no new type")
+R(s, "100k", "NUC_VIN", "NVB_FB", role="R_NVB_TOP",
+  note="Fix pass (checker must-fix 2): RFBT 100k, TI's recommended value; 1M would need a CFF (SNVSBF0C §8.2.1.2.2)")
+R(s, "15k 1%", "NVB_FB", "GND", role="R_NVB_BOT", lcsc="C22809 (UNI-ROYAL 0603WAF1502T5E: TO CONFIRM)",
+  note="Fix pass: 1 V x (1 + 100k/15.0k) = 7.67 V (Eq. 3, VREF 1 V); 7.42-7.92 V with 1 % and VFB 0.985-1.015 V")
 # 5 V for the display, the relay board and the expansion header
 LMR36520(s, "MOD_VIN", "MOD_VIN", "AUX_FB", "AUX_VCC", "AUX_BOOT", "AUX_SW", role="U_5V_BUCK")
 C(s, "4.7uF 100V", "MOD_VIN", "GND", fp=C1210)
-C(s, "100nF 100V", "MOD_VIN", "GND", fp=C0805)
+C(s, "220nF 100V X7R", "MOD_VIN", "GND", fp=C1206, note="Fix pass (nit N2): TI's 220 nF 100 V X7R at VIN")
 C(s, "100nF", "AUX_BOOT", "AUX_SW")
 C(s, "1uF", "AUX_VCC", "GND")
 L(s, "15uH 3A", "AUX_SW", "5V_AUX")
 C(s, "22uF 10V", "5V_AUX", "GND", fp=C1210)
 C(s, "22uF 10V", "5V_AUX", "GND", fp=C1210)
-R(s, "1M 1%", "5V_AUX", "AUX_FB")
-R(s, "249k 1%", "AUX_FB", "GND", note="MainBoardNucleo: 5.0 V, as the tracker buck (1M / 249k)")
+R(s, "100k", "5V_AUX", "AUX_FB", note="Fix pass (checker must-fix 2): RFBT 100k (SNVSBF0C §8.2.1.2.2)")
+R(s, "24.9k 1%", "AUX_FB", "GND", lcsc="TO FIND (UNI-ROYAL 0603WAF2492T5E)",
+  note="Fix pass: 1 V x (1 + 100k/24.9k) = 5.02 V, TI's own 5 V example (Table 8-2)")
 part(s, "F", "Device:Polyfuse", "PTC 0.5A hold 16V (TO SIZE)", F1812, {"1": "5V_AUX", "2": "5V_EXP"}, role="PTC_5V_EXP",
      note="MainBoardNucleo: expansion-header 5 V. Part TO PICK at the BOM step")
-part(s, "F", "Device:Polyfuse", "PTC 0.5A hold 16V (TO SIZE)", F1812, {"1": "MOD_3V3", "2": "EXP_3V3"}, role="PTC_EXP_3V3",
-     note="MainBoardNucleo: 3.3 V for the expansion header, display logic, relay-board logic and the expansion pull-ups. "
-          "From the Nucleo's own 3V3, so nothing here can back-feed an unpowered Nucleo")
+part(s, "F", "Device:Polyfuse", "PTC 0.1A 35V (TO SIZE)", F1812, {"1": "EXP_LDO", "2": "EXP_3V3"}, role="PTC_EXP_3V3",
+     note="Fix pass (checker must-fix 1): EXP_3V3 = its own AP2112K-3.3 on 5V_AUX (U_EXP_LDO), then this PTC (F702's "
+          "0.1 A line). It no longer touches MOD_3V3: a module that drives pin 2 can't reach the Nucleo. Budget 100 mA "
+          "(LDO: 1.7 V x 0.1 A = 0.17 W, ~31 K rise at 184 K/W, Diodes-AP2112.pdf)")
 C(s, "10uF", "EXP_3V3", "GND", fp=C0805)
 # CAN-FD (MCP2562FD: VIO pin, CAN bus pins high-Z when unpowered; Microchip DS20005284A p.1, §1.6 p.4, §1.7 p.4-5)
 part(s, "U", "Interface_CAN_LIN:MCP2562-E-SN", "MCP2562FD-E/SN", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
@@ -1960,9 +1994,11 @@ CONN(s, 2, ["CAN_TERM", "CANL"], PH % "1x02", role="J_CANTERM", note="MainBoardN
 # expansion inputs: Ioff buffers on MOD_3V3, then 330R; pull-ups on the header side to EXP_3V3
 part(s, "U", "74xx:74LVC125", "SN74LVC125APWR", TSSOP14,
      {"1": "GND", "2": "EXP_UARTA_RX", "3": "UARTA_RX_B", "4": "GND", "5": "EXP_UARTB_RX", "6": "UARTB_RX_B",
-      "10": "GND", "9": "DISP_TINT", "8": "TINT_B", "13": "MOD_3V3", "12": "GND", "11": "NC", "7": "GND", "14": "MOD_3V3"},
+      "10": "GND", "9": "DISP_TINT", "8": "TINT_B", "13": "GND", "12": "N_UARTA_TX", "11": "UARTA_TX_B", "7": "GND",
+      "14": "MOD_3V3"},
      role="U_EXPBUF1", lcsc="C7813 (as U1501)",
-     note="MainBoardNucleo: UART A/B RX and the touch INT into the Nucleo, Ioff, MOD_3V3 (LVC inputs take 5.5 V). Ch4 spare (OE high)")
+     note="MainBoardNucleo: UART A/B RX and the touch INT into the Nucleo, Ioff, MOD_3V3 (LVC inputs take 5.5 V). Fix "
+          "pass (S2): ch4 = UART A TX out (was spare)")
 C(s, "100nF", "MOD_3V3", "GND")
 part(s, "U", "74xx:74LVC125", "SN74LVC125APWR", TSSOP14,
      {"1": "GND", "2": "EXP_ENC1_A", "3": "ENC1A_B", "4": "GND", "5": "EXP_ENC1_B", "6": "ENC1B_B",
@@ -1979,9 +2015,10 @@ for n_ in ("EXP_UARTA_RX", "EXP_UARTB_RX"):
 for n_ in ("EXP_ENC1_A", "EXP_ENC1_B", "EXP_ENC2_A", "EXP_ENC2_B", "DISP_TINT"):
     R(s, "10k", n_, "EXP_3V3", note="MainBoardNucleo: pull-up for open-collector encoder / touch INT outputs")
 # expansion outputs: 330R; PWM 10k pull-downs at the Nucleo side (pin map V2.1)
-for n_, e_ in (("N_UARTA_TX", "EXP_UARTA_TX"), ("N_UARTB_TX", "EXP_UARTB_TX"), ("N_PWM1", "EXP_PWM1"),
-               ("N_PWM2", "EXP_PWM2"), ("N_PWM3", "EXP_PWM3"), ("N_PWM4", "EXP_PWM4"), ("N_RELAY_EN", "RELAY_EN_O")):
-    R(s, "330R", n_, e_, note="MainBoardNucleo: series R on every Nucleo line")
+for n_, e_ in (("UARTA_TX_B", "EXP_UARTA_TX"), ("UARTB_TX_B", "EXP_UARTB_TX"), ("PWM1_B", "EXP_PWM1"),
+               ("PWM2_B", "EXP_PWM2"), ("PWM3_B", "EXP_PWM3"), ("PWM4_B", "EXP_PWM4"), ("N_RELAY_EN", "RELAY_EN_O")):
+    R(s, "330R", n_, e_, note="MainBoardNucleo: series R on every Nucleo line. Fix pass (S2): UART TX and PWM leave "
+                             "through an Ioff buffer on MOD_3V3 first")
 for n_ in ("N_PWM1", "N_PWM2", "N_PWM3", "N_PWM4"):
     R(s, "10k", n_, "GND", role="R_%s_PD" % n_[2:],
       note="MainBoardNucleo (pin map V2.1, fitted): rests low through a reset. PWM 1 (PF7 TIM17) and 2 (PA3 TIM5) are "
@@ -2009,7 +2046,8 @@ for k_, nz in ((1, "N_BUMP1"), (2, "N_BUMP2")):
     CONN(s, 2, ["BUMP%d_IN" % k_, "GND"], MF2, role="J_BUMP%d" % k_,
          note="MainBoardNucleo: bumper %d, NC microswitch to GND. Open (hit, or a broken wire) reads HIGH" % k_)
     R(s, "10k", "BUMP%d_IN" % k_, "MOD_3V3", note="MainBoardNucleo: pull-up to the Nucleo's 3V3: 0.33 mA while the switch is closed")
-    R(s, "10k", "BUMP%d_IN" % k_, nz, note="MainBoardNucleo: series R; with the 100 nF, ~1 ms")
+    R(s, "10k", "BUMP%d_IN" % k_, nz, note="MainBoardNucleo: series R; with the 100 nF: 1 ms on the closing edge, "
+                                            "2 ms on the hit (opening) edge, which charges through 20k")
     C(s, "100nF", nz, "GND")
     part(s, "D", "Diode:BAT54S", "BAT54S", SOT23, {"1": "GND", "2": "MOD_3V3", "3": nz}, role="D_BUMP%d_CLAMP" % k_,
          note="MainBoardNucleo: clamp to the Nucleo's 3V3 and GND. A 24 V miswire puts ~2 mA into MOD_3V3 (fault only)")
@@ -2018,21 +2056,68 @@ part(s, "J", "Connector_Generic:Conn_02x13_Odd_Even", "2x13 2.54 mm box header (
      "Connector_IDC:IDC-Header_2x13_P2.54mm_Vertical",
      {"1": "5V_EXP", "2": "EXP_3V3", "3": "GND", "4": "GND", "5": "CANH", "6": "CANL", "7": "GND",
       "8": "EXP_UARTA_TX", "9": "EXP_UARTA_RX", "10": "EXP_UARTB_TX", "11": "EXP_UARTB_RX", "12": "GND",
-      "13": "N_I2C4_SCL", "14": "N_I2C4_SDA", "15": "GND", "16": "EXP_PWM1", "17": "EXP_PWM2", "18": "EXP_PWM3",
+      "13": "EXP_I2C4_SCL", "14": "EXP_I2C4_SDA", "15": "GND", "16": "EXP_PWM1", "17": "EXP_PWM2", "18": "EXP_PWM3",
       "19": "EXP_PWM4", "20": "GND", "21": "EXP_ENC1_A", "22": "EXP_ENC1_B", "23": "EXP_ENC2_A", "24": "EXP_ENC2_B",
       "25": "CHAIN_OK", "26": "GND"}, role="J_EXP", lcsc="TO FIND (2x13 box header)",
      note="MainBoardNucleo: CAN, 2 UART, I2C4, PWM 1-4, 2 encoders, chain OK, 5 V and 3V3 (PTCs). Inputs 5 V-tolerant "
-          "(Ioff buffers). I2C4: pull-ups on this board to 3V3; devices must not pull up to 5 V. No ESD parts: TO DECIDE")
+          "(Ioff buffers). I2C4: pull-ups on this board to 3V3; devices must not pull up to 5 V. Fix pass: ESD footprints "
+          "(rail-less TVS, DNP until picked) on every signal pin; outputs buffered; I2C4 through 100R")
 part(s, "J", "Connector_Generic:Conn_02x07_Odd_Even", "2x7 2.54 mm box header (display)",
      "Connector_IDC:IDC-Header_2x07_P2.54mm_Vertical",
-     {"1": "5V_AUX", "2": "EXP_3V3", "3": "GND", "4": "GND", "5": "DISP_SCK", "6": "DISP_MOSI", "7": "DISP_CS",
+     {"1": "5V_DISP", "2": "EXP_3V3", "3": "GND", "4": "GND", "5": "DISP_SCK", "6": "DISP_MOSI", "7": "DISP_CS",
       "8": "DISP_DC", "9": "DISP_RST", "10": "DISP_BL", "11": "N_I2C2_SCL", "12": "N_I2C2_SDA",
       "13": "DISP_TINT", "14": "DISP_TRST"}, role="J_DISP", lcsc="TO FIND (2x7 box header)",
      note="MainBoardNucleo: SPI3 display (SCK PC10, MOSI PB2, CS PA4, DC PE4, RST PE3, backlight PF6 TIM16) and touch on "
           "I2C2 (INT PF11 via U_EXPBUF1, RST PG6). The display's logic must run from pin 2 (EXP_3V3). Display not chosen")
-CONN(s, 6, ["5V_AUX", "EXP_3V3", "GND", "N_I2C2_SCL", "N_I2C2_SDA", "RELAY_EN_O"], MF6, role="J_RELAY",
+CONN(s, 6, ["5V_RLY", "EXP_3V3", "GND", "N_I2C2_SCL", "N_I2C2_SDA", "RELAY_EN_O"], MF6, role="J_RELAY",
      note="MainBoardNucleo: relay board. 5 V for the coils, 3.3 V logic (a push-pull expander such as MCP23008, not a "
           "PCF8574: carrier README), I2C2, RELAY_EN (PG14, low = off). No brake coils on the relay board")
+# ---------------- MainBoardNucleo fix pass (checker 2026-12-26), sheet 21
+part(s, "U", "Regulator_Linear:AP2112K-3.3", "AP2112K-3.3", SOT23_5,
+     {"1": "5V_AUX", "2": "GND", "3": "5V_AUX", "4": "NC", "5": "EXP_LDO"}, role="U_EXP_LDO",
+     note="Fix pass (checker must-fix 1): EXP_3V3's own 3.3 V (was the Nucleo's 3V3 through a PTC, which overloaded the "
+          "Nucleo's 450 mA VIN budget and let module power back-feed it). The U_USBLDO / U_TRK_3V3 line")
+C(s, "1uF", "5V_AUX", "GND")
+C(s, "1uF", "EXP_LDO", "GND")
+part(s, "U", "74xx:74LVC125", "SN74LVC125APWR", TSSOP14,
+     {"1": "GND", "2": "N_PWM1", "3": "PWM1_B", "4": "GND", "5": "N_PWM2", "6": "PWM2_B",
+      "10": "GND", "9": "N_PWM3", "8": "PWM3_B", "13": "GND", "12": "N_PWM4", "11": "PWM4_B", "7": "GND",
+      "14": "MOD_3V3"},
+     role="U_EXPBUF3", lcsc="C7813 (as U1501)",
+     note="Fix pass (checker S2): PWM 1-4 out through an Ioff buffer on MOD_3V3: a load with its input pulled to 5 V "
+          "can't reach an unpowered Nucleo's pins (FT limit 4.0 V at VDD = 0)")
+C(s, "100nF", "MOD_3V3", "GND")
+part(s, "U", "74xGxx:74LVC1G125", "SN74LVC1G125DBVR", SOT23_5,
+     {"1": "GND", "2": "N_UARTB_TX", "3": "GND", "4": "UARTB_TX_B", "5": "MOD_3V3"}, role="U_EXPBUF4",
+     note="Fix pass (S2): UART B TX out through an Ioff buffer on MOD_3V3 (UART A TX uses U_EXPBUF1 ch4)")
+C(s, "100nF", "MOD_3V3", "GND")
+for n_ in ("N_UARTA_TX", "N_UARTB_TX"):
+    R(s, "100k", n_, "MOD_3V3", note="Fix pass: TX idle high at the buffer input while the Nucleo resets")
+for n_ in ("EXP_UARTA_TX", "EXP_UARTB_TX"):
+    R(s, "100k", n_, "EXP_3V3", note="Fix pass: header-side idle high while the buffer is unpowered (Ioff, high-Z)")
+for k_ in (1, 2, 3, 4):
+    R(s, "100k", "EXP_PWM%d" % k_, "GND", role="R_EXP_PWM%d_PD" % k_,
+      note="Fix pass: header-side pull-down, low while the buffer is unpowered (Ioff, high-Z)")
+for n_ in ("SCL", "SDA"):
+    R(s, "100R", "N_I2C4_" + n_, "EXP_I2C4_" + n_, note="Fix pass (checker must-fix 4): series R on I2C4 (it leaves the "
+      "board on the expansion cable). Pull-ups stay on the Nucleo side")
+part(s, "F", "Device:Polyfuse", "PTC 0.5A hold 16V (TO SIZE)", F1812, {"1": "5V_AUX", "2": "5V_DISP"}, role="PTC_5V_DISP",
+     note="Fix pass (nit N6): the display's 5 V, fused (was straight from 5V_AUX)")
+part(s, "F", "Device:Polyfuse", "PTC 0.5A hold 16V (TO SIZE)", F1812, {"1": "5V_AUX", "2": "5V_RLY"}, role="PTC_5V_RLY",
+     note="Fix pass (nit N6): the relay board's 5 V, fused, so a relay-cable short doesn't take the display down")
+# ESD footprints on every off-board signal line (checker must-fix 4): rail-less bidirectional TVS (no rail pin, so no
+# back-feed path), DNP until the part is picked
+ESD_LINES = ["EXP_UARTA_TX", "EXP_UARTA_RX", "EXP_UARTB_TX", "EXP_UARTB_RX", "EXP_I2C4_SCL", "EXP_I2C4_SDA",
+             "EXP_PWM1", "EXP_PWM2", "EXP_PWM3", "EXP_PWM4", "EXP_ENC1_A", "EXP_ENC1_B", "EXP_ENC2_A", "EXP_ENC2_B",
+             "CHAIN_OK",                                                                       # J2104
+             "DISP_SCK", "DISP_MOSI", "DISP_CS", "DISP_DC", "DISP_RST", "DISP_BL", "N_I2C2_SCL", "N_I2C2_SDA",
+             "DISP_TINT", "DISP_TRST",                                                         # J2105
+             "N_I2C2_SCL", "N_I2C2_SDA", "RELAY_EN_O"]                                         # J2106 (its own pair)
+for n_ in ESD_LINES:
+    part(s, "D", "Device:D_TVS", "TVS bidir 3.3V SOD-523 (TO PICK)", "Diode_SMD:D_SOD-523", {"1": n_, "2": "GND"},
+         dnp=True, lcsc="TO PICK", role="",
+         note="Fix pass (checker must-fix 4): ESD footprint at the connector, rail-less (line to GND only). DNP until a "
+              "part is picked (VRWM >= 3.6 V, low capacitance for SPI). CANH/CANL have the NUP2105L")
 for _p in PARTS:
     if _p["role"] in ("J_WS1", "J_WS2", "J_WS3", "J_WS4"):
         _p["note"] += (". Draft12: mates 43645-0400 (C277618) with 43030-0001 crimps (C259786, tin, 20-24 AWG: "
@@ -2328,8 +2413,9 @@ NOTES = {
            "FIRMWARE RULE (agreed, S4): both cores set WW1RSC = WW2RSC = 1 at every boot and read it back each tick; a 0 blocks",
            "  arming. No CPU-local resets in the field (they don't reach NRST). Bench scope test includes an M4 SYSRESETREQ."],
     "p15": ["MainBoardNucleo (2026-12-26): V1 is built in MODE B: the Nucleo owns the heartbeat, the safety bus and the motor drivers' lines.",
-            "LINKS: LNK_<name>_B = mode B (FITTED), LNK_<name>_A = mode A (unfitted 0R, the Owner keeps them). An A/B pair on one",
-            "  node shares a 3-pad footprint, so two sources can never drive one line. SILKSCREEN: CHANGE ONLY WITH POWER OFF.",
+            "LINKS: each A/B pair that shares a line (heartbeat, PWM L/R, safety SDA/SCL and pull-ups, K1_ALLOW) is ONE 3-pad part",
+            "  (ModeLink_3Pad_0603): one 0603 across 1-2 = A or 2-3 = B, never both [fit B fitted]. Other links: LNK_<name>_B fitted,",
+            "  LNK_<name>_A unfitted (the Owner keeps mode A). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF.",
             "NUCLEO-H755ZI-Q on its four Zio sockets CN7 (2x10), CN8 (2x8), CN9 (2x15), CN10 (2x17): 2.54 mm THT female, 8.5 mm",
             "  body, hand-soldered by the Owner with the Nucleo plugged in as the jig. Pin map: Research/2026-12-26-NucleoPinMap-V2.md",
             "  (V2.1 + Firmware's agreement). The M_* nets are J1501's old logical interface. Unused socket contacts: unconnected.",
@@ -2382,15 +2468,18 @@ NOTES = {
             "Each channel: own TPS7A4001 LDO (51-200 mA limit, thermal shutdown): a cable short drops only that channel.",
             "SENS_VIN switches with PERIPH_EN (Q_SENS): zero parked current. Firmware ignores the counts while PERIPH is off.",
             "Mode A: GPIO27/26/34/14 (PCNT via the GPIO matrix). Mode B: J1501 29/30/32/33 (H7 timers). Port pin 3 spare."],
-    "p21": ["MainBoardNucleo: all of this sheet is powered from MOD_VIN (switched pack, U504 P0) and MOD_3V3 (the Nucleo's 3V3):",
-            "  it is off whenever the Nucleo is (zero parked current) and can't back-feed it.",
-            "NUC_VIN: LMR36520, 1M / 150k = 7.67 V into the Nucleo's VIN (UM2408 Table 5: 7-11 V, JP2 on 3-4). 5V_AUX: LMR36520, 5.0 V,",
-            "  for the display, the relay board and the expansion header (5V_EXP through a PTC). EXP_3V3 = MOD_3V3 through a PTC.",
-            "EXPANSION INPUTS (UART RX, encoders, touch INT) pass Ioff buffers on MOD_3V3; their pull-ups go to EXP_3V3. Outputs: 330R.",
-            "PWM 1/2 (PF7 TIM17, PA3 TIM5) are NOT under the K_BUF break; PWM 3/4 (TIM8) are. All four have 10k pull-downs.",
+    "p21": ["MainBoardNucleo: all of this sheet runs from MOD_VIN (switched pack, U504 P0) and MOD_3V3 (the Nucleo's 3V3): zero parked.",
+            "NUC_VIN: LMR36520, 100k / 15.0k = 7.67 V into the Nucleo's VIN (UM2408 Table 5: 7-11 V, 450 mA at 7-9 V; JP2 on 3-4).",
+            "  5V_AUX: LMR36520, 100k / 24.9k = 5.02 V: display (5V_DISP, PTC), relay board (5V_RLY, PTC), expansion (5V_EXP, PTC).",
+            "EXP_3V3 (fix pass): its own AP2112K-3.3 on 5V_AUX, then a 0.1 A PTC; budget 100 mA. It never touches MOD_3V3.",
+            "BACK-FEED: Nucleo pins see only Ioff buffer outputs (MOD_3V3), 330R/100R series parts and pull-ups to MOD_3V3. Accepted:",
+            "  ~0.35 mA per I2C line from an externally powered device through our 4.7k pull-ups into MOD_3V3 (power modules from the header).",
+            "EXPANSION: inputs (UART RX, encoders, touch INT) AND outputs (UART TX, PWM 1-4) pass Ioff buffers on MOD_3V3, then 330R.",
+            "  ESD footprints (rail-less TVS, DNP until picked) on every off-board signal line. I2C4 through 100R.",
+            "PWM 1/2 (PF7 TIM17, PA3 TIM5) are NOT under the K_BUF break; PWM 3/4 (TIM8) are. Pull-downs both sides of the buffer.",
             "  Any load on them that can move or hurt takes its power from the switched motor bus (Firmware).",
             "CAN-FD: MCP2562FD, VDD 5V_AUX, VIO MOD_3V3 (RXD can't exceed MOD_3V3), STBY tied low (normal). 120R by jumper J_CANTERM.",
-            "BUMPERS: NC switch to GND; pull-up to MOD_3V3, 10k + 100 nF (~1 ms), clamp. HIGH = hit or broken wire. M4 inputs, not a stop.",
+            "BUMPERS: NC switch to GND; pull-up to MOD_3V3, 10k + 100 nF (1 ms closing, 2 ms on a hit), clamp. HIGH = hit or broken wire.",
             "RELAY BOARD: PG14 RELAY_EN (pull-down: off at reset) and I2C2 (shared with touch). Brakes are on this board, not the relay board."],
     "p19": ["ASSUMED A9: the Owner's 2.5 in SPI TFT. GPIO2 must be low or floating at boot (100k pull-down); GPIO15 high at boot is normal.",
             "J_ESPPROG (DNP): program only (EN, IO0, UART0). No ESP32 JTAG. Pinout TO VERIFY against Espressif's ESP-Prog guide."],

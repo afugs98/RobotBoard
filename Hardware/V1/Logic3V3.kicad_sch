@@ -2152,7 +2152,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "100nF 100V"
+		(property "Value" "220nF 100V X7R"
 			(at 151.13 36.308 90)
 			(effects
 				(font
@@ -2161,7 +2161,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 151.13 38.508 0)
 			(hide yes)
 			(effects
@@ -2189,7 +2189,16 @@
 				)
 			)
 		)
-		(property "LCSC" "C28233 (Samsung CL21B104KCFNNNE, X7R; Basic)"
+		(property "LCSC" "C113892 (YAGEO CC1206KKX7R0BB224)"
+			(at 151.13 38.508 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "MainBoardNucleo fix pass (nit N2): TI SNVSBF0C §8.2.1.2.5 asks 220 nF 100 V X7R at VIN"
 			(at 151.13 38.508 0)
 			(hide yes)
 			(effects
@@ -3211,7 +3220,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "22pF (TBD)"
+		(property "Value" "2.2pF C0G"
 			(at 53.34 76.948 90)
 			(effects
 				(font
@@ -3248,7 +3257,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1653 (Samsung CL10C220JB8NNNC, C0G; Basic)"
+		(property "LCSC" "TO FIND (0603 C0G 50 V)"
 			(at 53.34 79.148 0)
 			(hide yes)
 			(effects
@@ -3257,7 +3266,7 @@
 				)
 			)
 		)
-		(property "Notes" "Feed-forward, per TI's calculator"
+		(property "Notes" "Feed-forward: required with RFBT 1M (kept for idle: this buck is always on). MainBoardNucleo fix pass (checker N13): TI SNVSBF0C Eq. 9, CFF = VOUT x COUT / (120 x RFBT x sqrt(VREF/VOUT)) = 3.31 x 44u / (120 x 1M x 0.55) = 2.2 pF (was 22pF TBD). Eq. 9 is a starting point: confirm on the bench (load step)"
 			(at 53.34 79.148 0)
 			(hide yes)
 			(effects

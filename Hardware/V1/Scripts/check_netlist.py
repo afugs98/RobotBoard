@@ -39,10 +39,21 @@ for p in design.PARTS:
 print("pin-by-pin: checked %d parts, %d nets: %d problems" % (len(design.PARTS), len(nets_design), bad))
 
 # ---------------------------------------------------------------- Draft7 structural checks (on the NETLIST's nets)
+N_PHYS = len(design.PARTS)
+# MainBoardNucleo fix pass: each 3-pad mode link (design.LINK3S) is split into its two logical halves for the
+# structural rules (refs <ref>/A and <ref>/B, DNP unless fitted, nets read from the netlist's pads 1-2 and 3-2)
+design.PARTS = design.structural_parts()
+LINK3_REFS = {L_["ref"] for L_ in design.LINK3S}
+for p in design.PARTS:
+    if "phys" in p:
+        got[(p["ref"], "1")] = got.get(p["phys"])
+        got[(p["ref"], "2")] = got.get((p["phys"][0], "2"))
 BYROLE = {p["role"]: p for p in design.PARTS if p["role"]}
 BYREF = {p["ref"]: p for p in design.PARTS}
 members = {}
 for (ref, pn), name in got.items():
+    if ref in LINK3_REFS:
+        continue   # the physical 3-pad part: its halves stand in for it
     members.setdefault(name, set()).add((ref, pn))
 nstruct = 0
 
@@ -532,7 +543,6 @@ PRECISION = {
     "R772": ("1M 0.1%", {"MOTOR_BUS", "RDY_MB"}), "R773": ("64.9k 0.1%", {"RDY_MB", "GND"}),
     "R774": ("1M 0.1%", {"CHAIN_K", "RDY_CK"}), "R775": ("54.2k 0.1%", {"RDY_CK", "GND"}),
     "R778": ("150k 0.1%", {"PW_TAP_M", "GND"}),
-    "R2102": ("150k 0.1%", {"NVB_FB", "GND"}),   # MainBoardNucleo: NUC_VIN buck feedback (7.67 V)
     "R1618": ("100k 0.1%", {"PF_REGEN_I", "REGEN_F_A"}), "R1619": ("100k 0.1%", {"REGEN_F_A", "GND"}),
     "R1620": ("100k 0.1%", {"PF_REF_SENSE", "REFS_F_A"}), "R1621": ("100k 0.1%", {"REFS_F_A", "GND"}),
     "R1622": ("100k 0.1%", {"PR_REGEN_I", "REGEN_R_A"}), "R1623": ("100k 0.1%", {"REGEN_R_A", "GND"}),
@@ -558,7 +568,8 @@ _zio_nets = {}
 for cn_ in ("CN7", "CN8", "CN9", "CN10"):
     for k_ in design.ZIO[cn_]:
         _zio_nets[(cn_, k_)] = pin_net("J_" + cn_, str(k_))
-RAILS_ = {"3V3", "3V3_PERIPH", "3V3_MOTOR", "MOD_VIN", "5V_AUX", "5V_EXP", "EXP_3V3", "PACK_PROT", "TRK_5V", "USB_VBUS"}
+RAILS_ = {"3V3", "3V3_PERIPH", "3V3_MOTOR", "MOD_VIN", "5V_AUX", "5V_EXP", "EXP_3V3", "PACK_PROT", "TRK_5V", "USB_VBUS",
+          "EXP_LDO", "5V_DISP", "5V_RLY"}
 check(_zio_nets[("CN8", 7)] == "MOD_3V3" and _zio_nets[("CN8", 15)] == "NUC_VIN"
       and not str(_zio_nets[("CN8", 9)] or "").startswith(("5V", "MOD", "3V3"))
       and sorted(k for k, n in _zio_nets.items() if n in ("MOD_3V3", "NUC_VIN")) == [("CN8", 7), ("CN8", 15)]
@@ -573,7 +584,9 @@ for (cn_, k_), n_ in sorted(_zio_nets.items()):
         for rail_ in sorted(RAILS_):
             check(not res(n_, rail_), "%s-%d (%s) is pulled to %s (back-feeds an unpowered Nucleo)" % (cn_, k_, n_, rail_))
 # expansion inputs into the Nucleo: an Ioff buffer on MOD_3V3, then 330R (as the old module lines)
-for mnet in ("N_UARTA_RX", "N_UARTB_RX", "N_TOUCH_INT", "N_ENC1_A", "N_ENC1_B", "N_ENC2_A", "N_ENC2_B"):
+for mnet in ("N_UARTA_RX", "N_UARTB_RX", "N_TOUCH_INT", "N_ENC1_A", "N_ENC1_B", "N_ENC2_A", "N_ENC2_B",
+             # fix pass (checker S2): the expansion outputs leave through an Ioff buffer on MOD_3V3 too
+             "EXP_PWM1", "EXP_PWM2", "EXP_PWM3", "EXP_PWM4", "EXP_UARTA_TX", "EXP_UARTB_TX"):
     rs = [r for r, _ in members.get(mnet, ()) if BYREF[r]["lib"] == "Device:R" and BYREF[r]["value"] == "330R"]
     ok = False
     for r in rs:
@@ -593,6 +606,29 @@ for k_ in (1, 2):
           and bool(res(n_, "N_BUMP%d" % k_)), "bumper %d: pull-up to MOD_3V3 only, series R to N_BUMP%d, switch to GND" % (k_, k_))
 for k_ in (1, 2, 3, 4):
     check(bool(res("N_PWM%d" % k_, "GND")), "expansion PWM %d has no pull-down (must rest low through a reset)" % k_)
+    check(bool(res("EXP_PWM%d" % k_, "GND")), "expansion PWM %d has no header-side pull-down (buffer unpowered)" % k_)
+# fix pass (checker must-fix 1): EXP_3V3 comes from its own LDO on 5V_AUX, never from the Nucleo's 3V3
+check(pin_net("U_EXP_LDO", "1") == "5V_AUX" and pin_net("U_EXP_LDO", "5") == "EXP_LDO"
+      and {pin_net("PTC_EXP_3V3", "1"), pin_net("PTC_EXP_3V3", "2")} == {"EXP_LDO", "EXP_3V3"}
+      and not any("MOD_3V3" in {got.get((q["ref"], "1")), got.get((q["ref"], "2"))} and
+                  "EXP_3V3" in {got.get((q["ref"], "1")), got.get((q["ref"], "2"))} for q in design.PARTS),
+      "EXP_3V3: AP2112K on 5V_AUX -> PTC -> EXP_3V3, and no part between EXP_3V3 and MOD_3V3")
+# fix pass (checker must-fix 4): an ESD footprint on every off-board signal pin, line-to-GND only (no rail pin)
+_tvs = {}
+for q in design.PARTS:
+    if q["lib"] == "Device:D_TVS":
+        a_, b_ = got.get((q["ref"], "1")), got.get((q["ref"], "2"))
+        check("GND" in (a_, b_) and not ({a_, b_} & RAILS_) and "MOD_3V3" not in (a_, b_),
+              "%s: an ESD part must sit line-to-GND, no rail pin" % q["ref"])
+        _tvs[a_ if b_ == "GND" else b_] = _tvs.get(a_ if b_ == "GND" else b_, 0) + 1
+for jr_ in ("J_EXP", "J_DISP", "J_RELAY"):
+    for pn_, n_ in sorted(BYROLE[jr_]["pins"].items()):
+        net_ = pin_net(jr_, pn_)
+        if net_ in ("GND", "CANH", "CANL") or net_ in RAILS_:
+            continue
+        check(_tvs.get(net_, 0) >= 1, "%s pin %s (%s) has no ESD footprint" % (jr_, pn_, net_))
+check(_tvs.get("N_I2C2_SCL", 0) >= 2 and _tvs.get("N_I2C2_SDA", 0) >= 2, "I2C2 needs an ESD footprint at each connector")
+check(bool(res("N_I2C4_SCL", "EXP_I2C4_SCL")) and bool(res("N_I2C4_SDA", "EXP_I2C4_SDA")), "I2C4 needs its 100R series")
 # MainBoardNucleo (Firmware, mode A kept): every shared line has exactly one source, through a 3-pad A/B pair
 for name_ in ("R_HB", "LNK_PWML", "LNK_PWMR", "LNK_SDA", "LNK_SCL", "LNK_SDAPU", "LNK_SCLPU", "LNK_KALLOW", "LNK_E14",
               "LNK_STRAP", "LNK_STRPU", "LNK_ID"):
@@ -609,7 +645,8 @@ def fp_pads(fp):
     """Numbered copper pads of a stock footprint (paste-only, unnumbered and unplated mechanical pads left out)."""
     if fp not in _fpcache:
         lib, name = fp.split(":", 1)
-        r = parse(open(os.path.join(FPDIR, lib + ".pretty", name + ".kicad_mod")).read())[0]
+        d_ = os.path.dirname(HERE) if lib == "RobotBoardV1" else FPDIR   # MainBoardNucleo fix pass: project library
+        r = parse(open(os.path.join(d_, lib + ".pretty", name + ".kicad_mod")).read())[0]
         pads = set()
         for pd in findall(r, "pad"):
             layers = " ".join(str(x) for x in find(pd, "layers")[1:])
@@ -652,6 +689,14 @@ for ref in sorted(comp):
 for k in sorted(set(pin_audit.NC) - nc_hit):
     check(False, "PAD: NC list entry %s pad %s matches no unconnected pad (stale)" % k)
 print("pads: %d footprint pads, %d on the explicit NC list" % (npad, nc_used))
+# MainBoardNucleo fix pass (checker must-fix 3): every A/B pair is ONE 3-pad footprint, so both sides can't be fitted
+for L_ in design.LINK3S:
+    check(comp.get(L_["ref"], ("", ""))[0] == design.MODELINK_FP,
+          "%s (%s): an A/B mode-link pair must be one 3-pad footprint (%s)" % (L_["ref"], L_["name"], design.MODELINK_FP))
+for L_ in design.LINK3S:
+    for r_ in (L_["role_a"], L_["role_b"]):
+        check(not [q for q in design.PARTS if q["role"] == r_ and "phys" not in q],
+              "%s exists as its own part: it must be a side of %s's 3-pad footprint" % (r_, L_["ref"]))
 
 
 def canon(x):
@@ -693,5 +738,5 @@ for p_ in design.PARTS:
             p_["ref"], p_["value"], p_["fp"].split(":")[1]))
     check(len(covered.get(p_["ref"], [])) <= 1, "AUDIT: %s is in more than one row" % p_["ref"])
 print("pin-map audit: %d rows, %d parts, %d pads compared" % (len(pin_audit.AUDIT), len(covered), naudit))
-print("checked %d parts, %d nets: %d problems" % (len(design.PARTS), len(nets_design), bad))
+print("checked %d parts, %d nets: %d problems" % (N_PHYS, len(nets_design), bad))
 sys.exit(1 if bad else 0)

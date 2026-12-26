@@ -101,6 +101,13 @@ def _r_between(a, b):
     raise KeyError((a, b))
 
 
+def _tvs_on(net):
+    for p in design.PARTS:
+        if p["lib"] == "Device:D_TVS" and p["pins"]["1"] == net:
+            return p["ref"]
+    raise KeyError(net)
+
+
 def _enc_bypass(r):
     return _r_between("ENC1A_B", "N_ENC1_A")   # the 330R; its pin 1 then moves onto the header net
 
@@ -145,9 +152,9 @@ CASES = [
     ("Draft12: wheel port 3 fed straight from its LDO (PTC bypassed)", lambda r: move(r, ROLE["J_WS3"], "1", "WS3_LDO"),
      ["WS3_LDO: only the LDO", "J_WS3 pinout"]),
     ("H7Main: front MDDS30 buffer fed from the ESP32 (LNK_PWML_B moved to GPIO25)",
-     lambda r: move(r, ROLE["LNK_PWML_B"], "1", "ESP25"),
+     lambda r: move(r, ROLE["LNK3_PWML"], "3", "ESP25"),
      ["front MDDS30 buffer is not fed from J1501 pin 13 through LNK_PWML_B"]),
-    ("H7Main: safety-bus SDA pull-up to always-on 3V3 in mode B", lambda r: move(r, ROLE["LNK_SDAPU_B"], "2", "3V3"),
+    ("H7Main: safety-bus SDA pull-up to always-on 3V3 in mode B", lambda r: move(r, ROLE["LNK3_SDAPU"], "3", "3V3"),
      ["safety-bus pull-ups must be to MOD_3V3 only in mode B"]),
     ("H7Main: PERIPH_OK buffer channel left disabled (OE high)", lambda r: move(r, ROLE["U_MODBUF4"], "13", "MOD_3V3"),
      ["M_PERIPH_OK: PERIPH_OK -> U_MODBUF4 ch4"]),
@@ -169,8 +176,8 @@ CASES = [
     ("MainBoardNucleo: NUC_VIN moved to a signal contact (CN8-15 -> CN8-16)",
      lambda r: (move(r, ROLE["J_CN8"], "15", "unconnected-(J1503-Pin_16-Pad16)"), move(r, ROLE["J_CN8"], "16", "NUC_VIN")),
      ["Nucleo power: MOD_3V3 on CN8-7 and NUC_VIN on CN8-15 only"]),
-    ("MainBoardNucleo: K1_ALLOW mode-A link moved to bypass Q_K1_ALLOW (K1_Q4 -> GND)",
-     lambda r: (move(r, ROLE["LNK_KALLOW_A"], "1", "K1_Q4"), move(r, ROLE["LNK_KALLOW_A"], "2", "GND")),
+    ("MainBoardNucleo: K1_ALLOW 3-pad's A pad moved onto K1_Q4 (a bypass path)",
+     lambda r: move(r, ROLE["LNK3_KALLOW"], "1", "K1_Q4"),
      ["K1_Q4 has extra members", "K1_ALLOW links: A (3V3 -> gate)"]),
     ("MainBoardNucleo: encoder 1 A buffer bypassed (header straight to the 330R)",
      lambda r: move(r, _enc_bypass(r), "1", "EXP_ENC1_A"),
@@ -181,6 +188,17 @@ CASES = [
      ["bumper 1: pull-up to MOD_3V3 only"]),
     ("MainBoardNucleo: CAN transceiver VIO on 5V_AUX (RXD at 5 V into the Nucleo)",
      lambda r: move(r, ROLE["U_CAN"], "5", "5V_AUX"), ["CAN: MCP2562FD VIO on MOD_3V3"]),
+    ("Fix pass: K1_ALLOW link back to a plain 0603 (both modes could be fitted)",
+     lambda r: set_footprint(r, ROLE["LNK3_KALLOW"], "Resistor_SMD:R_0603_1608Metric"),
+     ["an A/B mode-link pair must be one 3-pad footprint"]),
+    ("Fix pass: EXP_3V3 fed from the Nucleo's 3V3 again", lambda r: move(r, ROLE["PTC_EXP_3V3"], "1", "MOD_3V3"),
+     ["EXP_3V3: AP2112K on 5V_AUX -> PTC -> EXP_3V3"]),
+    ("Fix pass: PWM 3 buffer bypassed (Nucleo pin straight to the 330R)",
+     lambda r: move(r, _r_between("PWM3_B", "EXP_PWM3"), "1", "N_PWM3"),
+     ["EXP_PWM3 is not driven by an Ioff buffer on MOD_3V3"]),
+    ("Fix pass: an ESD part's ground pin on MOD_3V3 (a rail clamp: back-feed path)",
+     lambda r: move(r, _tvs_on("EXP_I2C4_SDA"), "2", "MOD_3V3"),
+     ["an ESD part must sit line-to-GND, no rail pin", "J_EXP pin 14 (EXP_I2C4_SDA) has no ESD footprint"]),
 ]
 
 

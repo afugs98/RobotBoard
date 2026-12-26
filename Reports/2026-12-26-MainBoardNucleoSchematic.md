@@ -1,6 +1,6 @@
 # MainBoardNucleo schematic pass (robot main board V1), 2026-12-26
 
-*ElectricalTeam board builder. Branch `MainBoardNucleo` in the RobotBoard repo, cut from H7Main 24c8e89 (the checker fixes); pushed. Schematic, plus the outline and the Nucleo footprint on the PCB. **Not checked yet.** The same text is in `Hardware/V1/README.md`, section "MainBoardNucleo schematic pass".*
+*ElectricalTeam board builder. Branch `MainBoardNucleo` in the RobotBoard repo, cut from H7Main 24c8e89 (the checker fixes); pushed. Schematic, plus the outline and the Nucleo footprint on the PCB. **Checked 2026-12-26: OK with fixes; the fix pass is the next section** (the sections after it describe 0effc04; where they differ, the fix pass wins). The same text is in `Hardware/V1/README.md`, section "MainBoardNucleo schematic pass".*
 
 ## Commits
 
@@ -9,11 +9,37 @@
 | 24c8e89 | (H7Main) Checker fixes 1–5 and the quick nits: the base of this branch |
 | 06a97ca | Nucleo on four Zio sockets, sheet 21, K1_ALLOW 3-pad, 300 × 160 outline, check rules and tests |
 | d06c46b | README section, silkscreen rule on every mode link, re-exports |
-| (this report) | Reports/2026-12-26-MainBoardNucleoSchematic.md |
+| 0effc04 | Reports/2026-12-26-MainBoardNucleoSchematic.md |
+| (fix commit) | Fix pass: the checker's 4 must-fixes, S2, N8 and the nits; this report's fix-pass section |
 
 The H7 is now a **NUCLEO-H755ZI-Q plugged straight onto the main board** on four Zio sockets. The carrier board is retired. This is a schematic pass: on the PCB, only the outline and the Nucleo footprint changed. Built in mode B. Mode A stays as unfitted 0 Ω links (Owner decision).
 
 Sources: `Jobs/2026-12-RobotBoard/Research/2026-12-26-NucleoPinMap-V2.md` (V2, the V2.1 addendum, and Firmware's agreement: TIM17 BKE = 1, touch INT stays on PF11); ST UM2408 Rev 6 Table 17 p.38–41 (Zio pins), Table 5 p.19 (VIN 7–11 V, 450 mA); the retired carrier's picks (`RobotBoardNucleoCarrier` commit adde8a9, `NucleoCarrier/README.md`); the placement study and its check (Nucleo at x 274–344, turned 180°, holes at 344 − X). Microchip MCP2562FD DS20005284A p.1–5 and onsemi NUP2105L Rev. 13 p.1 were downloaded today (`Datasheets/Downloads.tsv`).
+
+## Fix pass (2026-12-26, after the checker's "OK with fixes")
+
+Review: `Jobs/2026-12-RobotBoard/Reviews/2026-12-26-MainBoardNucleo-Check.md` (Part 1, the H7Main fixes: OK; Part 2: OK with fixes). One fix commit on top of 0effc04; no history rewritten. Tables further down are updated to match.
+
+| Item | What changed |
+|---|---|
+| **Must-fix 1: EXP_3V3** | Now from its own **AP2112K-3.3 (U_EXP_LDO) on 5V_AUX**, then F2102 (now F702's 0.1 A PTC line). It no longer touches MOD_3V3, so a module driving header pin 2 can't reach the Nucleo, and EXP_3V3 no longer eats the Nucleo's VIN budget. Budget 100 mA (0.17 W in the SOT-25, ~31 K rise). Pull-ups that face Nucleo pins stay on MOD_3V3; header-side pull-ups (on Ioff inputs) and U_CHAINOK are on EXP_3V3. A check rule forbids any part between EXP_3V3 and MOD_3V3. Sheet-21 note corrected. |
+| **Nucleo VIN budget** | UM2408 Table 5: 450 mA at 7–9 V for the whole Nucleo (MB1363 runs everything from VIN through its LD1117 and ST1L05). Our load on MOD_3V3 is ≤ ~7 mA worst EST: I²C pull-ups (six 4.7k, 4.2 mA when all held low), bumper pull-ups 0.66 mA (the NC switches are normally closed), CAN TXD / strap / CS pull-ups ~1 mA, seven LVC buffers (µA), MCP2562FD VIO (< 1 mA EST). Everything heavier is on 5V_AUX. |
+| **Must-fix 2: buck feedback** | Chose **RFBT = 100k** (TI's recommended value, SNVSBF0C §8.2.1.2.2), so no CFF is needed. NUC_VIN 100k / 15.0k = 7.67 V (7.42–7.92 V with 1 % parts and VFB 0.985–1.015 V); 5V_AUX and the **tracker buck U1101** 100k / 24.9k = 5.02 V (TI's own 5 V example, Table 8-2). All three rails are switched, so the extra divider current costs nothing parked. The always-on 3V3 buck U201 keeps 1M / 432k (idle) and so needs its CFF: C208 is now **2.2 pF C0G** from Eq. 9 (was "22pF TBD"; checker N13). R2102 left the 0.1 % list. |
+| **Must-fix 3: mode links** | Every A/B pair is now **one physical part on one 3-pad footprint**: `RobotBoardV1.pretty/ModeLink_3Pad_0603` (new project footprint library, `fp-lib-table`). Pads 1–2–3 sit in a row at 1.25 mm pitch: one 0603 across 1–2 (A) or 2–3 (B). The two positions overlap by 0.35 mm, so both can't be fitted. Symbol `RobotBoardV1:ModeLink3`; the value shows `[fit B]`. Covered: R602 (heartbeat), R1533/R1535 (PWM L/R), R1537/R1539 (safety SDA/SCL), R1541/R1543 (their pull-ups), R781 (K1_ALLOW), and for the same reason R419 (GPIO13 strap), R613 (stretcher pull-up) and R1548 (GPIO14). The A designators (R601, R1532, R1534, R1536, R1538, R1540, R1542, R780, R409, R611, R1547) are burned; no other designator moved. `check_netlist.py` splits each part back into its logical A/B halves for the rules. New rule: each pair is one footprint, and no half exists as its own part (mutation test 33). Pin audit row added. Footprint pad size TO VERIFY against JLC at layout. Not converted: LNK_STRAP_A/B (0R vs 10k, both fitted is harmless) and LNK_E4_B (GPIO4's SPI link, B-only). |
+| **Must-fix 4: ESD** | **28 rail-less bidirectional TVS footprints** (Device:D_TVS, SOD-523, line to GND only, **DNP until picked**): every signal pin of J2104 (15), J2105 (10) and J2106 (3; I²C2 gets its own pair at each connector). CANH/CANL keep the NUP2105L. A rule requires an ESD footprint on every off-board signal pin and forbids a rail pin on any of them. I²C4 now goes through **100R** (R on each line) to the header. |
+| **Should-fix S2: outputs** | PWM 1–4 leave through a new LVC125 (U_EXPBUF3), UART A TX through U_EXPBUF1's spare channel, UART B TX through a 1G125 (U_EXPBUF4), all on MOD_3V3, then 330R. Pull-downs on both sides of the PWM buffers (Nucleo side 10k as before; header side 100k), TX pull-ups both sides (100k). The Ioff rule now covers these outputs too. |
+| **S1: I²C back-feed** | No TCA4307 (as asked). **Accepted small item:** an externally powered I²C device with its own 3.3 V pull-ups can push ~0.35 mA per line through our 4.7k pull-ups into an unpowered MOD_3V3. It doesn't damage anything; the H7 sits in brown-out. Rule for module makers: power from the header pins. |
+| **N8: pcb_nucleo.py** | Safe to re-run now: it stretches the outline only if the right edge is still at 250 and adds H1503 only if it's missing (a second run leaves the board byte-identical). `build_layout.py` still doesn't know about either: fold it in before the next layout run. |
+| **Nits** | Headings no longer say "not checked". R1529's note says 2.73 V. `design_calcs` K1 pull-in now budgets four FETs: no pull-in below ~18.5 V typ, ~19 V cold-coil worst, ~21.5 V hot coil (est; open item 23). NUC_VIN inductor **22 µH** (Bourns SRN6045TA-220M, Isat 3.3 A ≥ ILS-LIMIT 2.8 A max; the 15 µH line is Isat 3.8 A: `Datasheets/Bourns-SRN6045TA.pdf`, downloaded today): ripple 0.64 A p-p, K = 0.32. **220 nF 100 V X7R** (C1206, an existing line) at VIN on all four bucks. **5V_AUX to the display and relay connectors is fused** (PTC_5V_DISP, PTC_5V_RLY; 0.5 A line). Bumper edge: 1 ms closing, **2 ms on a hit**. 300 × 160 is the Owner's yes (below). Part types reconciled (below). F_MOD at a 16 V pack: 0.70 A worst EST (checker N3), still under 1 A. Open feedback resistor = buck output toward MOD_VIN: an accepted single-point risk (N4), recorded here. |
+
+**Board size:** the Owner said yes to growing the board (2026-12-26, via Wags): "you can grwo the baord right now tthat is fin e". The 200 × 160 section further down is superseded.
+
+**Fitted part types (reconciled):** by value + footprint, holes and test points left out (the checker's method), **172 (24c8e89) → 185 (0effc04) → 190 now.** The fix pass added 15k 1 %, 24.9k 1 %, 2.2 pF C0G and 22 µH, and dropped 22 pF and 249k (net +2). The other +3 are the 0R, 4.7k and 100k 0603 lines counted again on the 3-pad footprint: the same parts to buy. So **187 distinct parts to buy**. My earlier "188" counted holes and test points.
+
+**Checks (fix pass):** check_netlist 0 problems (1,003 parts, 52 DNP, 572 nets; 1,484 structural checks; 3,111 pads, 242 NC; 52 audit rows, 262 parts, 1,019 pads). test_pin_rules 36 of 36. ERC: only the usual U302/U303 tie. safety_diagram 0 problems. **Mode-A scratch build** (`BUILD_MODE = "A"`, outside the repo): check_netlist 0 problems (64 DNP, 1,478 structural checks), ERC only the U302/U303 tie. Exports: `Exports/RobotBoardV1-MainBoardNucleoFix-2026-12-26-*`.
+
+**For layout (not now):** check each socket's odd/even column against the Nucleo (KiCad's PinSocket puts pad 2 at −2.54 mm, the mirror of PinHeader; the Nucleo is turned 180°). Keep R1212, C1202 and C1205 close to U1201 pin 3. Bench: with the Nucleo unplugged and MOD_VIN on, check MOD_3V3 stays near 0 V (MCP2562FD VDD up, VIO down).
+
 
 ## What changed
 
