@@ -1,0 +1,101 @@
+# MainBoardNucleo schematic pass (robot main board V1), 2026-12-26
+
+*ElectricalTeam board builder. Branch `MainBoardNucleo` in the RobotBoard repo, cut from H7Main 24c8e89 (the checker fixes); pushed. Schematic, plus the outline and the Nucleo footprint on the PCB. **Not checked yet.** The same text is in `Hardware/V1/README.md`, section "MainBoardNucleo schematic pass".*
+
+## Commits
+
+| Commit | What |
+|---|---|
+| 24c8e89 | (H7Main) Checker fixes 1–5 and the quick nits: the base of this branch |
+| 06a97ca | Nucleo on four Zio sockets, sheet 21, K1_ALLOW 3-pad, 300 × 160 outline, check rules and tests |
+| d06c46b | README section, silkscreen rule on every mode link, re-exports |
+| (this report) | Reports/2026-12-26-MainBoardNucleoSchematic.md |
+
+The H7 is now a **NUCLEO-H755ZI-Q plugged straight onto the main board** on four Zio sockets. The carrier board is retired. This is a schematic pass: on the PCB, only the outline and the Nucleo footprint changed. Built in mode B. Mode A stays as unfitted 0 Ω links (Owner decision).
+
+Sources: `Jobs/2026-12-RobotBoard/Research/2026-12-26-NucleoPinMap-V2.md` (V2, the V2.1 addendum, and Firmware's agreement: TIM17 BKE = 1, touch INT stays on PF11); ST UM2408 Rev 6 Table 17 p.38–41 (Zio pins), Table 5 p.19 (VIN 7–11 V, 450 mA); the retired carrier's picks (`RobotBoardNucleoCarrier` commit adde8a9, `NucleoCarrier/README.md`); the placement study and its check (Nucleo at x 274–344, turned 180°, holes at 344 − X). Microchip MCP2562FD DS20005284A p.1–5 and onsemi NUP2105L Rev. 13 p.1 were downloaded today (`Datasheets/Downloads.tsv`).
+
+## What changed
+
+| Item | Detail |
+|---|---|
+| **Nucleo sockets** (sheet 15) | J1502 CN7 2×10, J1503 CN8 2×8, J1504 CN9 2×15, J1505 CN10 2×17. All 2.54 mm THT female, 8.5 mm, hand-fit by the Owner with the Nucleo plugged in as the jig. Mapped per the pin map. Every unused contact is left unconnected, with its reason in `design.ZIO_NC` (the NC list). |
+| **J1501 gone** | J1501, its standoffs H1501/H1502, the BOOT0 buffer U1503, its 100 nF C1505 and R1512 are removed. BOOT0 is only on morpho CN11-7 and the Nucleo's R36 holds it low. U504 P2 is now a spare output, still held by R_BOOT0_PD. Designators burned with `skip()`, so no other part moved. The old M_* nets keep their names: `design.MODULE_TO_ZIO` maps each old J1501 pin to its socket contact. |
+| **Nucleo footprint** | H1503 uses `Module:ST_Morpho_Connector_144_STLink_MountingHoles` (outline and 5 × 3 mm holes). Its 148 morpho pads are on the NC list. **It drills 148 unused holes:** the Nucleo ships without morpho headers (UM2408 p.46). A holes-only copy is a one-line swap at layout. |
+| **Power** | NUC_VIN = LMR36520 (U2101), 1M / 150k 0.1 % = **7.67 V** (7.48–7.86 V EST) into **CN8-15 VIN. The Nucleo's JP2 must be on 3–4** (in the sheet notes; on the silkscreen at layout). 5V_AUX = LMR36520 (U2102), 5.0 V, for the display, the relay board and the expansion header. Both run from MOD_VIN, so U504 P0 still power-cycles the whole H7 side. MOD_3V3 = the Nucleo's 3V3 (CN8-7). **CN8-9 (5V) and morpho CN12-8 are never connected** (a check rule and a mutation test guard CN8-9). EXP_3V3 = MOD_3V3 through a 0.5 A PTC; 5V_EXP = 5V_AUX through a 0.5 A PTC (both TO SIZE). |
+| **CAN-FD** | MCP2562FD (U2103): VDD on 5V_AUX, VIO on MOD_3V3, so RXD can't exceed the Nucleo's 3V3. STBY is tied low (normal mode). TXD has a 10k pull-up to MOD_3V3. NUP2105L ESD. 120 Ω termination via jumper J2101. FDCAN1 on PB8/PB9. CAN goes out on the expansion header. |
+| **Expansion header** J2104 (2×13 box) | CAN, UART A (PD5/PD6) and B (PC12/PD2), I²C4 (PF14/PF15, 4.7k to MOD_3V3), PWM 1–4 (PF7, PA3, PC8, PC9; 10k pull-downs fitted), encoder 1 (PB4/PB5) and 2 (PD12/PD13), CHAIN_OK, 5V_EXP, EXP_3V3, 7 GND. **Every input** (UART RX, encoders, and the touch INT on the display header) goes through 74LVC125 Ioff buffers on MOD_3V3 (U2104, U2105), then 330R. Pull-ups go to EXP_3V3. Outputs have 330R. CHAIN_OK is a 1G125 copy of K_BUF, powered from EXP_3V3, with a 100k pull-down (low when unpowered). |
+| **Bumpers** J2102/J2103 | NC switch to GND. 10k pull-up to MOD_3V3, 10k series, 100 nF (1.0 ms), BAT54S clamp to MOD_3V3/GND. **High = hit or broken wire.** PE2 / PB12. These are M4 inputs, not a stop. |
+| **Display** J2105 (2×7 box) | SPI3 (SCK PC10, MOSI PB2, CS PA4 with a 10k pull-up), DC PE4, RST PE3, backlight PF6, touch on I²C2 (INT PF11 through the buffer, RST PG6), 5V_AUX, EXP_3V3. 100R series on every output. |
+| **Relay board** J2106 (Micro-Fit 6) | 5V_AUX, EXP_3V3, GND, I²C2 (PB10/PB11, 4.7k to MOD_3V3), RELAY_EN (PG14, 330R, 100k pull-down = off at reset). |
+| **Pulls** | M_CHG 100k to MOD_3V3 (open reads "charger in"); M_KBUF 100k to GND (open means break); PA15 and PB15 10k up (bootloader); PB9 CAN TX up; PA4 up; PWM 1–4 down; PG14 down. |
+| **K1_ALLOW** | Now a 3-pad either/or. See the mode-A section. |
+| **PCB** | Edge.Cuts is now **300 × 160 mm (x 50–350, y 50–210)**. H1503 sits at (340.75, 155.6), turned 180°. Holes land at (333.13, 159.41), (331.86, 83.21), (300.20, 107.30), (286.15, 83.20), (284.85, 158.10), within 0.1 mm of the study. Nothing else moved: J1501, H1501 and H1502 are still on the PCB, unconnected, until the layout pass. Script: `Scripts/pcb_nucleo.py` (KiCad's Python, headless). **Re-running `build_layout.py` would undo it.** |
+
+**Idle:** unchanged at 41.5 µA typ and 52.7–69.2 µA hot from the pack (`design_calcs.py`). Everything new is on MOD_VIN, MOD_3V3 or EXP_3V3, which are off while parked.
+**Load on F_MOD (1 A):** 0.51 A worst EST at a 20 V pack (Nucleo 450 mA at 7.67 V per UM2408; 5 V side 1.05 A EST: display 0.25, relay board 0.30, expansion 0.50 PTC hold; 85 % efficiency EST). 0.35 A at 29.2 V. OK on paper. Recheck once the display and relay board are chosen.
+
+## Firmware's five hardware questions
+
+1. **Motor-pin pull-downs and polarity.** PWM_L / PWM_R each have a 4.7k pull-down (R1804/R1805) on the shared node after the A/B links, on the bridge side. A floating or reset pin reads low. On the on-board drivers, low = zero duty = brake/stop; the PWM path isn't inverted. On the MDDS30, U1202/U1203 (1G240) invert, so low = UART idle-high at the driver: Firmware sets TXINV. The 4.7k is also the MDDS30 idle-high pull, since one resistor does both jobs. There's no extra pull at the Nucleo pin (330R R1504/R1505, then LNK_PWML_B / LNK_PWMR_B).
+2. **K1.** Omron G5V-2 DC24: coil 1152 Ω, operate 7 ms, release 3 ms max (datasheet, without suppression). With the BAS416 flyback (D702), release is ~10–15 ms EST. **K_BUF follows the coil first.** K1_ON comes from the opto U715 (LED in series with the coil-sense path), then 1 nF / 100k (τ 0.1 ms) and a Schmitt: < 1 ms EST. The contact path K1_SENSE (100k / 22k / 10 nF, τ 0.18 ms) is the backup. K_BUF = K_SCH AND K1_ON AND ARMED_L. Firmware's 50 ms wait is ample.
+3. **Bus bleed.** The bus falls in ~3 s through R730 (470 Ω, 5 W). The bleed starts up to 1.34 s after a trip (the brake-then-coast hold), so allow **~4.4 s** (README rule 12). Firmware's 5 s is fine.
+4. **Heartbeat monitor.** Yes, it trips on a line stuck at either level. HEARTBEAT_SEL is AC-coupled (C601 10 nF, R603 100k) with a 100k pull-down (R609). Stuck high, stuck low or floating gives no edges, so U601 times out and K1 drops.
+5. **PG14 relay enable versus the brakes.** The brakes are on this board (sheet 9, U901, BRAKE_RELEASE from U1601 P03) and engage on a trip whatever PG14 does. The relay board has no brake coils. PG14 has a 100k pull-down: off at reset.
+
+## Mode A (Owner keeps it as unfitted links) — Firmware's five requirements
+
+1. **One source per net, each through a 3-pad either/or 0 Ω:**
+
+   | Net | Mode A (unfitted) | Mode B (fitted) |
+   |---|---|---|
+   | Heartbeat (HEARTBEAT_SEL) | R601 R_HB_A from ESP32 GPIO4 | R602 R_HB_B from H7 PD11 |
+   | Motor TX front (PWM_L) | R1532 LNK_PWML_A from GPIO25 | R1533 LNK_PWML_B from PE8 |
+   | Motor TX rear (PWM_R) | R1534 LNK_PWMR_A from GPIO33 | R1535 LNK_PWMR_B from PC6 |
+   | Safety I²C SDA / SCL (U501, U1601) | R1536 / R1538 LNK_SDA_A / LNK_SCL_A from GPIO21/22 | R1537 / R1539 LNK_SDA_B / LNK_SCL_B from PB7/PB6 |
+   | Safety-bus pull-ups | R1540 / R1542 to 3V3 | R1541 / R1543 to MOD_3V3 |
+   | K1_ALLOW gate | R780 LNK_KALLOW_A from 3V3 | R781 LNK_KALLOW_B from PE0 (via R1568 330R) |
+
+   The MDDS30 idle-high pull and the PWM pull-down are the same 4.7k, on the driver/bridge side of the links (item 1 above). U504 stays on the ESP32's SDA/SCL (GPIO21/22) in both modes, so each segment has one master. REMOTE_START is U501 P4, so it follows U501's owner on its own. Check rules: every pair above is an A/B pair sharing one pad (`LNK_*` rule), and only the build mode's links are fitted.
+2. **K1_ALLOW.** It's a 3-pad either/or between the H7's line (B, R781) and a fixed "allow" (A, R780 3V3 → gate). With no link fitted, R779 100k holds "drop". **R780's old job is gone:** the DNP D-S bypass is now LNK_KALLOW_A. A bypass can't be fitted beside a working Q729, so the 3-pad pad is safer. In mode A, K1 drops only through the heartbeat and the chain watchdog. Mode A costs 33 µA on always-on 3V3 (~6 µA from the pack) while the link holds the gate. The K1_Q4 rule now forbids any bypass, and a mutation test (case 27) proves it.
+3. **No back-powering.** K_BUF (PE6, PA8), PERIPH_OK (PD7), CHARGER_PRESENT (PD1), AT_LIMIT (PF10, PA5) and MODE (PD3) each go through 74LVC125 Ioff buffers powered from MOD_3V3 (U1502, U1505), then 330R. With the Nucleo off or unplugged, MOD_3V3 is 0 V, the outputs are high-Z and nothing reaches the H7. The new M_CHG pull-up goes to MOD_3V3, not 3V3. A check rule requires a buffer **output** on a MOD_3V3-powered buffer for every one of these (tightened today), and no socket contact may be pulled to any rail but MOD_3V3. **Known exception, unchanged:** M_MB / M_PACK (analog) are unbuffered: ≤ 0.25 mA into an unpowered H7 through 330R.
+4. **Mode sensing.** ESP32 GPIO13 strap (LNK_ID_A 4.7k to GND = A, LNK_ID_B 4.7k to 3V3 = B); U1601 P04 ONB_N and P05 MDD_N; the H7 reads MODE on PD3 (CN9-10). Every mode link's note and the sheet-15 note say **"MODE LINK, CHANGE ONLY WITH POWER OFF"**, for the silkscreen at layout.
+5. **ESP32 pins in mode A.** START = GPIO39 (START_SENSE), bus sense = GPIO35 (MOTOR_POWER_SENSE), pack sense = GPIO36 (PACK_SENSE), wheel sensors 1–3 = GPIO27/26/34. **GPIO14 = WS4 in mode A via LNK_E14_A (R1547)** — confirmed in the netlist.
+
+   ESP32 pins whose role changes with the mode (from the netlist):
+
+   | GPIO (module pin) | Mode A (unfitted links) | Mode B (fitted, V1 build) |
+   |---|---|---|
+   | 4 (26) | Heartbeat out, R601 R_HB_A → HEARTBEAT_SEL | SPI MISO in, R1546 LNK_E4_B ← H7_MISO (PE13) |
+   | 14 (13) | Wheel sensor 4 in, R1547 LNK_E14_A ← WS4_E | SPI CS out, R1548 LNK_E14_B → CS_E (10k up, R1549) → PE11 |
+   | 25 (10) | Front motor TX/PWM, R1532 LNK_PWML_A → PWM_L | SPI SCK out, R1544 LNK_E25_B → SCK_E → PE12 |
+   | 33 (9) | Rear motor TX/PWM, R1534 LNK_PWMR_A → PWM_R | SPI MOSI out, R1545 LNK_E33_B → MOSI_E → PE14 |
+   | 21 / 22 (33 / 36) | Master of both I²C segments (LNK_SDA_A / LNK_SCL_A fitted) | Master of the ESP32 segment only (U504, OLED) |
+   | 13 (16) | Reads low (LNK_ID_A) | Reads high (LNK_ID_B) |
+
+   No other ESP32 pin changes role: 39, 35, 36, 27, 26 and 34 are the same in both modes.
+
+**Mode A complexity, in one line:** it's not complex. It's the same 12 unfitted links as before (R780 changed from a bypass to the K1_ALLOW 3-pad), plus one new fitted 0 Ω (R781 LNK_KALLOW_B). None of them sits at the Nucleo sockets: they live at the ESP32/H7 interface on sheet 15 and at Q729 on sheet 7.
+
+## Checks (MainBoardNucleo exports, 2026-12-26)
+
+- **Parts:** 967 (35 DNP), 561 nets, 19 sheets (24c8e89: 874, 35 DNP, 484 nets). Fitted part types 172 → 188.
+- **`check_netlist.py`:** 0 problems; 1,235 structural checks (611 before; the per-contact back-feed rule accounts for most); 3,010 footprint pads (242 on the NC list); 50 audit rows (NUP2105L added), 221 parts, 920 pads.
+- **New rules:** Nucleo power pins (MOD_3V3 on CN8-7 only, NUC_VIN on CN8-15 only, CN8-9 open, no other rail on a socket); the 9 grounds per UM2408; no socket contact pulled to any rail but MOD_3V3; expansion inputs need an Ioff buffer output on MOD_3V3; CAN VIO/STBY/TXD; bumper pulls; PWM 1–4 pull-downs; the K1_ALLOW 3-pad; every mode-shared line is an A/B pair.
+- **`test_pin_rules.py`:** 32 of 32 as expected (7 new: CN8-9 on 5V_AUX, NUC_VIN moved, K1_ALLOW link as a bypass, encoder buffer bypassed, PWM pull-down removed, bumper pull-up on 3V3, CAN VIO on 5 V).
+- **ERC:** 1 error, 0 warnings: the same intended U302 VOUT ↔ U303 V3 tie.
+- **`safety_diagram.py`:** 0 problems (the K1_ALLOW box now reads "gate PE0 (M4) via LNK_KALLOW_B").
+- **Exports:** `Exports/RobotBoardV1-MainBoardNucleo-2026-12-26-*` (ERC, PDF, netlist, safety-chain SVG, PNG of page 1).
+
+## Open items
+
+1. **Socket positions are from UM2408 Fig. 5 via the placement study.** Confirm them against ST's MB1363 CAD (or the schematic pack already in `Datasheets/`) before layout.
+2. **Mounting holes:** per the study's check, only (333.1, 159.4) and (300.1, 107.3) are clear for standoffs; the hole by CN7 clashes.
+3. **Morpho holes:** the stock footprint drills 148 unused holes; swap in a holes-only copy at layout (Owner/lead call).
+4. **LCSC codes still to find:** MCP2562FD-E/SN, NUP2105L, both PTCs (TO SIZE), the 2×13 and 2×7 box headers. R1212 (from the H7Main fixes) is still open too.
+5. **Expansion header ESD:** none fitted. The buffers take 5.5 V, but a cable-borne ESD hit is unprotected. TO DECIDE.
+6. **I²C4 / I²C2 off-board:** these have pull-ups only, no buffer. An externally powered device could hold them high into an unpowered Nucleo. Rule for module makers: power from the header pins only.
+7. **PWM 1/2 are not under the K_BUF break** (PF7 TIM17 needs BKE = 1 by Firmware; PA3 TIM5 has no break). Anything they drive that can move takes its power from the switched motor bus (Firmware, sheet-21 note).
+8. **F_MOD 1 A:** 0.51 A worst EST. Recheck with the real display and relay-board loads.
+9. **NUC_VIN buck inductor:** 15 µH (the tracker's line) gives 0.94 A p-p ripple at 29.2 V in (400 kHz EST). Peak 0.92 A at 450 mA is fine for a 2 A part. 22 µH would halve the ripple: optional.
+10. **JP2 on 3–4** and "change only with power off" go on the silkscreen at layout.
