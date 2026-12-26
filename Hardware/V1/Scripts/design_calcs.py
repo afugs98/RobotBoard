@@ -445,8 +445,15 @@ def draft9():
     print("    Parked: 0 (comparator on K_BUF; MOTOR_BUS and CHAIN_K dead). With a welded contactor the 1M divider "
           "draws ~28 uA from the bus, as R_MB_TOP already does. Cost: 1 comparator + 2 gates + 9 passives")
     # Firmware's PERIPH_OK
-    print("  PERIPH_OK (Firmware): 100k from 3V3_PERIPH, 1M to GND at U504 P5: %.2f V high (TCA9534 VIH 0.7 x VCC = "
-          "%.2f V at 3.4 V); 0 V with PERIPH off. 30 uA with PERIPH on; 0 parked" % (V33[0] * 1e6 / 1.1e6, 0.7 * V33[2]))
+    # H7Main: R_PERIPH_OK 10k (was 100k): PERIPH_OK also feeds U_MODBUF4 ch4 (J1501 pin 38), whose LVC input may leak
+    # 10 uA (Ioff, module off; TI SCES223U p.6) on top of U504's 1 uA (IIH, TI SCPS201F p.7)
+    leak = 10e-6 + 1e-6
+    for rtop in (10e3, 100e3):
+        vh = (V33[0] - rtop * leak) * 1e6 / (1e6 + rtop)
+        print("  PERIPH_OK (H7Main): %.0fk from 3V3_PERIPH, 1M to GND, %.0f uA leakage: %.2f V high (VIH 0.7 x %.1f V = "
+              "%.2f V)%s" % (rtop / 1e3, leak * 1e6, vh, V33[2], 0.7 * V33[2], "  <- fitted" if rtop == 10e3 else
+              "  (Draft9 value: fails with the module buffer)"))
+    print("  PERIPH_OK: 0 V with PERIPH off; %.1f uA with PERIPH on (10k + 1M); 0 parked" % (V33[1] / 1.01e6 * 1e6))
     print("  P04/P05 (ONB_N, MDD_N): 10k up from PERIPH, now 1M down: with PERIPH off they read LOW (both 'link fitted') "
           "-> firmware must not read them as a mode until PERIPH_OK is high. With PERIPH on: %.2f V high" % (V33[0] / 1.01))
     # hot-coil pull-in

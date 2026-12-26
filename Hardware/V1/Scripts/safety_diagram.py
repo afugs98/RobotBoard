@@ -132,8 +132,10 @@ box(1390, 80, 130, 60, r("Q_CHG") + " Q_CHG", ["gate CHG_INH_N"], fill="#fde")
 wire([(1070, 110), (1090, 110)], "K1_COIL_LO", ["K1", "Q_WDT", "U_K1_ON"], P, 3)
 wire([(1220, 110), (1240, 110)], "K1_Q2", ["Q_WDT", "Q_STR"], P, 3)
 wire([(1370, 110), (1390, 110)], "K1_Q3", ["Q_STR", "Q_CHG"], P, 3)
-wire([(1520, 110), (1545, 110)], "GND", ["Q_CHG"], G, 3)
-label(1550, 115, "GND", 13, G, bold=True)
+box(1540, 80, 115, 60, r("Q_K1_ALLOW") + " K1_ALLOW", ["gate J1501 39 (M4)", "pull-down = drop"], fill="#fde")
+wire([(1520, 110), (1540, 110)], "K1_Q4", ["Q_CHG", "Q_K1_ALLOW"], P, 3)
+wire([(1655, 110), (1665, 110)], "GND", ["Q_K1_ALLOW"], G, 3)
+label(1660, 135, "GND", 13, G, bold=True)
 
 # K1 pole B -> CHAIN_K -> contactor
 box(640, 200, 170, 40, "K1 pole B (13-9)", fill="#fde")

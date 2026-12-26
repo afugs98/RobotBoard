@@ -450,8 +450,11 @@ C(s, "100nF", "3V3", "GND")
 R(s, "100k", "NRST_PULL", "GND", role="R_NRST_PD", note="Q_NRST gate pull-down: NRST released by default")
 R(s, "100k", "H7_BOOT0", "GND", role="R_BOOT0_PD", note="BOOT0 low (boot from flash) by default")
 R(s, "100k", "TFT_RST_E", "GND", note="TFT held in reset until firmware writes P3")
-R(s, "100k", "3V3_PERIPH", "PERIPH_OK", role="R_PERIPH_OK",
-  note="Draft9 (Firmware): PERIPH_OK on U504 P5 (was a spare's pull-down): HIGH (2.91 V min) with PERIPH on")
+R(s, "10k", "3V3_PERIPH", "PERIPH_OK", role="R_PERIPH_OK",
+  note="Draft9 (Firmware): PERIPH_OK on U504 P5 (was a spare's pull-down). H7Main: 10k (was 100k), because PERIPH_OK now "
+       "also feeds U_MODBUF4 ch4 (J1501 pin 38). Module off, its LVC input may leak up to 10 uA (Ioff, TI SCES223U p.6, "
+       "1G125 figure; the quad EST the same) plus U504's 1 uA (IIH, TI SCPS201F p.7): HIGH >= 3.06 V at a 3.2 V rail "
+       "(100k would give 1.91 V, under VIH 2.38 V). design_calcs.py. 3 uA, PERIPH on only")
 R(s, "100k", "PF_ATL", "GND", role="R_ATLF_PD",
   note="Draft11: AT_LIMIT_N front, expander side: LOW (= at limit, ignored) with PERIPH off, never floating")
 R(s, "100k", "PR_ATL", "GND", role="R_ATLR_PD", note="Draft11: AT_LIMIT_N rear, as R_ATLF_PD")
@@ -564,8 +567,9 @@ part(s, "K", "Relay:G5V-2", "G5V-2 DC24", "Relay_THT:Relay_DPDT_Omron_G5V-2",
           "under its 28.8 V max; pull-in through Q_START still gets the full loop voltage")
 D(s, "1N4148W", "K1_COIL_LO", "K1_COIL_HI", lib="Diode:1N4148W", role="D_K1_FLY")
 NFET(s, LL_NFET, "WDT_OK", "K1_COIL_LO", "K1_Q2", lib="Transistor_FET:Q_NMOS_GSD", role="Q_WDT")
-NFET(s, "BSS138 (Vth 0.8-1.5 V: TO VERIFY)", "CHG_INH_N", "K1_Q3", "GND", lib="Transistor_FET:BSS138", role="Q_CHG",
-     note="Draft4 (8): Vth(min) >= 0.7 V, so 0.44 V on CHG_INH_N (charger in) keeps it off. 50 V; K1 coil ~20 mA")
+NFET(s, "BSS138 (Vth 0.8-1.5 V: TO VERIFY)", "CHG_INH_N", "K1_Q3", "K1_Q4", lib="Transistor_FET:BSS138", role="Q_CHG",
+     note="Draft4 (8): Vth(min) >= 0.7 V, so 0.44 V on CHG_INH_N (charger in) keeps it off. 50 V; K1 coil ~20 mA. "
+          "H7Main: source to K1_Q4 (Q_K1_ALLOW below it), a few mV above GND")
 R(s, "10M", "CHG_INH_N", "GND", role="R_CHG_PD", note="Q_CHG gate pull-down. Draft2: 10M so CHG_INH_N sits at ~3.27 V")
 R(s, "0R", "START_GATE", "EN_PULSE", dnp=True, note="OWNER TO WEIGH: reboot on re-arm (conflicts with the watchdog)")
 R(s, "100k", "EN_PULSE", "GND", dnp=True)
@@ -1179,7 +1183,7 @@ MODULE_PINS = {
     13: "M_PWM_L", 14: "M_PWM_R", 15: "GND", 16: "M_SDA", 17: "M_SCL", 18: "M_NRST",
     19: "M_BOOT0", 20: "M_STRAP", 21: "M_START", 22: "M_CHG", 23: "M_MB", 24: "M_PACK",
     25: "GND", 26: "M_MODE", 27: "M_RB_L", 28: "M_RB_R", 29: "M_WS1", 30: "M_WS2",
-    31: "GND", 32: "M_WS3", 33: "M_WS4", 34: "M_ATL_F", 35: "M_ATL_R", 36: "GND", 37: "NC", 38: "NC", 39: "NC",
+    31: "GND", 32: "M_WS3", 33: "M_WS4", 34: "M_ATL_F", 35: "M_ATL_R", 36: "GND", 37: "NC", 38: "M_PERIPH_OK", 39: "M_K1_ALLOW",
     40: "GND",
 }
 part(s, "J", "Connector_Generic:Conn_02x20_Odd_Even", "2x20 2.54 mm box header, keyed, latching (H7 carrier ribbon)",
@@ -1291,10 +1295,12 @@ part(s, "U", "74xx:74LVC125", "SN74LVC125APWR", TSSOP14,
 C(s, "100nF", "MOD_3V3", "GND")
 part(s, "U", "74xx:74LVC125", "SN74LVC125APWR", TSSOP14,
      {"1": "GND", "2": "PF_ATL", "3": "ATLF_B", "4": "GND", "5": "PR_ATL", "6": "ATLR_B",
-      "10": "GND", "9": "K_BUF", "8": "KBUF_B", "13": "MOD_3V3", "12": "GND", "11": "NC", "7": "GND", "14": "MOD_3V3"},
+      "10": "GND", "9": "K_BUF", "8": "KBUF_B", "13": "GND", "12": "PERIPH_OK", "11": "PERIPHOK_B", "7": "GND",
+      "14": "MOD_3V3"},
      lcsc="C7813 (LCSC 36100 in stock, 2026-12-23)", role="U_MODBUF4",
      note="Draft11: AT_LIMIT_N front/rear into the module, Ioff, MOD_3V3. Draft12c: channel 3 = K_BUF (chain closed) "
-          "to J1501 pin 37, for the H7's TIM1/TIM8 hardware breaks. Channel 4 spare: OE high (off), input low, output open")
+          "to J1501 pin 37, for the H7's TIM1/TIM8 hardware breaks. H7Main (Firmware): channel 4 = PERIPH_OK to J1501 pin 38 "
+          "(was spare)")
 C(s, "100nF", "MOD_3V3", "GND")
 for b_, m_ in (("WS1_B", "M_WS1"), ("WS2_B", "M_WS2"), ("WS3_B", "M_WS3"), ("WS4_B", "M_WS4"),
                ("ATLF_B", "M_ATL_F"), ("ATLR_B", "M_ATL_R")):
@@ -1752,6 +1758,22 @@ R("p15", "330R", "KBUF_B", "M_KBUF", role="R_MOD_KBUF",
 for _p in PARTS:
     if _p["role"] == "J_MODULE":
         _p["pins"]["37"] = "M_KBUF"
+# H7Main (Firmware, 2026-12-26): PERIPH_OK to the M4 on J1501 pin 38 (U504 stays on the ESP32's I2C)
+R("p15", "330R", "PERIPHOK_B", "M_PERIPH_OK", role="R_MOD_PERIPH_OK",
+  note="H7Main: series R on the module line, like every other (PERIPH_OK via U_MODBUF4 channel 4 to J1501 pin 38)")
+# H7Main (Firmware, 2026-12-26): K1_ALLOW, the M4's dedicated drop-K1 line on J1501 pin 39. A logic-level FET in series
+# at the bottom of K1's coil chain (K1_COIL_LO -> Q_WDT -> Q_STR -> Q_CHG -> Q_K1_ALLOW -> GND) conducts only while the
+# M4 actively drives pin 39 high. A 100k pull-down means a floating, broken, reset or unpowered line drops K1. It can
+# only open the coil path, never hold K1 in (the coil's only supply is STOP_RET); re-arming still needs a Start edge.
+R("p15", "330R", "M_K1_ALLOW", "K1_ALLOW", role="R_MOD_K1_ALLOW",
+  note="H7Main: series R on the module line (out of the module), like every other")
+R("p7", "100k", "K1_ALLOW", "GND", role="R_K1_ALLOW_PD",
+  note="H7Main: pull to DROP: an open, unpowered or resetting M4 line turns Q_K1_ALLOW off, so K1 can't hold")
+LLFET("p7", "K1_ALLOW", "K1_Q4", "GND", role="Q_K1_ALLOW",
+      note="H7Main: in series in K1's coil path below Q_CHG; on only while J1501 pin 39 is driven high (M4). ~20 mA coil")
+R("p7", "0R", "K1_Q4", "GND", dnp=mode_dnp("A"), role="LNK_KALLOW_A",
+  note=mode_note("A", "Mode A link: bypasses Q_K1_ALLOW when no H7 drives pin 39. NEVER fit it in a mode-B build: "
+                      "it would defeat the M4's drop-K1 line"))
 # Draft12b (lead, S4): the second half of 1.65M, added here so every earlier designator keeps its part
 R("p7", "150k 0.1%", "PW_TAP_M", "GND", role="R_PW_TAP_B2",
   lcsc="C326734 (YAGEO RT0603BRD07150KL, 25 ppm; 134,540 in stock, 2026-12-23)",
@@ -2059,7 +2081,8 @@ NOTES = {
             "GPIO14 IS SHARED: wheel sensor 4 in mode A (Draft11, LNK_E14_A), SPI CS in mode B (the H7 then counts all four).",
             "Draft11: J1501 29/30/32/33 = wheel sensors 1-4, 34/35 = AT_LIMIT_N front/rear: the module must put H7 timer",
             "  inputs (ETR or CH1) on 29-33. Draft12c: 37 = M_KBUF (K_BUF, chain closed: low = break) for the H7's TIM1_BKIN2 (PE6)",
-            "  and TIM8_BKIN2 (PA8); the module pulls it down so an open line means break. 38-39 spare. H7 pin table: README."],
+            "  and TIM8_BKIN2 (PA8); the module pulls it down so an open line means break. H7Main: 38 = PERIPH_OK.",
+            "H7Main: 39 = K1_ALLOW (the M4's drop-K1 line, sheet 7). Accepted gap (Owner): a broken MDDS30 command wire: e-stop only."],
     "p16": ["ASSUMED A1: two power boards (front, rear). ISENSE, TEMP, REGEN_I and REF_SENSE are DIVIDED to <= 2.4 V (4.8 V worst case): NO clamp",
             "  diodes to 3V3, so a power board's live bus (robot pushed while parked) can't push current into this board's 3V3.",
             "ADCs on always-on 3V3. Inputs sized for ~10k series R at the power board: ISENSE/REGEN_I 100k/100k + 15 nF (~200 Hz), TEMP 1M/1M + 100 nF.",

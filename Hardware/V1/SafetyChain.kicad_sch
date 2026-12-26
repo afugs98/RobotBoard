@@ -12063,7 +12063,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft4 (8): Vth(min) >= 0.7 V, so 0.44 V on CHG_INH_N (charger in) keeps it off. 50 V; K1 coil ~20 mA"
+		(property "Notes" "Draft4 (8): Vth(min) >= 0.7 V, so 0.44 V on CHG_INH_N (charger in) keeps it off. 50 V; K1 coil ~20 mA. H7Main: source to K1_Q4 (Q_K1_ALLOW below it), a few mV above GND"
 			(at 886.46 186.98 0)
 			(hide yes)
 			(effects
@@ -12134,27 +12134,16 @@
 		)
 		(uuid "e2698120-b3cf-5512-820f-47f7a8a54266")
 	)
-	(global_label "GND"
-		(shape passive)
+	(label "K1_Q4"
 		(at 909.32 210.82 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "a4a78ae9-8416-5a7a-9905-8a6fb61918ed")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 909.32 210.82 270)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
 	)
 	(wire
 		(pts
@@ -40862,7 +40851,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 340.36 577.85 90)
+		(at 344.17 577.85 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -40870,7 +40859,7 @@
 		(dnp no)
 		(uuid "2523134b-58a4-570c-b654-c701d33727af")
 		(property "Reference" "R778"
-			(at 325.12 569.634 90)
+			(at 326.39 569.634 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -40878,8 +40867,8 @@
 				(justify right)
 			)
 		)
-		(property "Value" "150k 0.1%"
-			(at 325.12 572.034 90)
+		(property "Value" "100k"
+			(at 326.39 572.034 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -40888,7 +40877,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 325.12 574.234 0)
+			(at 326.39 574.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -40898,7 +40887,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 325.12 574.234 0)
+			(at 326.39 574.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -40907,7 +40896,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 325.12 574.234 0)
+			(at 326.39 574.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -40915,8 +40904,8 @@
 				)
 			)
 		)
-		(property "Role" "R_PW_TAP_B2"
-			(at 325.12 574.234 90)
+		(property "Role" "R_K1_ALLOW_PD"
+			(at 326.39 574.234 90)
 			(effects
 				(font
 					(size 1 1)
@@ -40924,8 +40913,8 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "C326734 (YAGEO RT0603BRD07150KL, 25 ppm; 134,540 in stock, 2026-12-23)"
-			(at 325.12 574.234 0)
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
+			(at 326.39 574.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -40933,8 +40922,8 @@
 				)
 			)
 		)
-		(property "Notes" "Draft12b: with R_PW_TAP_B 1.5M = 1.65M 0.1 %: PW_TAP = 0.623 x K_BUF"
-			(at 325.12 574.234 0)
+		(property "Notes" "H7Main: pull to DROP: an open, unpowered or resetting M4 line turns Q_K1_ALLOW off, so K1 can't hold"
+			(at 326.39 574.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -40959,8 +40948,8 @@
 	)
 	(wire
 		(pts
-			(xy 336.55 577.85)
-			(xy 334.01 577.85)
+			(xy 340.36 577.85)
+			(xy 337.82 577.85)
 		)
 		(stroke
 			(width 0)
@@ -40968,21 +40957,32 @@
 		)
 		(uuid "f4d9e5df-e131-5e39-be1f-40bc8b5ac9fe")
 	)
-	(label "PW_TAP_M"
-		(at 334.01 577.85 180)
+	(global_label "K1_ALLOW"
+		(shape passive)
+		(at 337.82 577.85 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "66677e2e-375f-52f6-bbab-d95abf97139e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 337.82 577.85 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
 	)
 	(wire
 		(pts
-			(xy 344.17 577.85)
-			(xy 346.71 577.85)
+			(xy 347.98 577.85)
+			(xy 350.52 577.85)
 		)
 		(stroke
 			(width 0)
@@ -40992,7 +40992,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 346.71 577.85 0)
+		(at 350.52 577.85 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -41002,7 +41002,499 @@
 		)
 		(uuid "78726f6d-0bb5-56ba-9d97-45c78c81145a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 346.71 577.85 0)
+			(at 350.52 577.85 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Transistor_FET:Q_NMOS_GSD")
+		(at 382.27 590.55 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "92c442eb-a222-5136-af26-2b566ae1cde1")
+		(property "Reference" "Q729"
+			(at 363.22 569.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)"
+			(at 363.22 572.13 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 363.22 574.33 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 363.22 574.33 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 363.22 574.33 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "Q_K1_ALLOW"
+			(at 363.22 574.33 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "unknown"
+			(at 363.22 574.33 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "H7Main: in series in K1's coil path below Q_CHG; on only while J1501 pin 39 is driven high (M4). ~20 mA coil"
+			(at 363.22 574.33 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c939a880-89e8-56e4-a60f-513d19d70813")
+		)
+		(pin "2"
+			(uuid "ff2679cf-c141-56c3-ba42-13939e20ab30")
+		)
+		(pin "3"
+			(uuid "b5423a0a-9180-5cc1-ad7e-23c418800b2f")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/a3e3384c-89dd-5ab1-8620-dee9febad98f"
+					(reference "Q729")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 377.19 590.55)
+			(xy 374.65 590.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5d372248-9fca-5835-8111-b0f35dab0047")
+	)
+	(global_label "K1_ALLOW"
+		(shape passive)
+		(at 374.65 590.55 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "aa73d3bb-d5e6-5b7d-8691-08e234587614")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 374.65 590.55 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 384.81 595.63)
+			(xy 384.81 598.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e0bcee7b-4c72-51c5-aaec-a20e2c02a5c6")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 384.81 598.17 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "90195454-7f21-5c81-b800-c880e8d9a048")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 384.81 598.17 270)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 384.81 585.47)
+			(xy 384.81 582.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bd49ebfc-1cec-54c9-913e-242ed456fe27")
+	)
+	(label "K1_Q4"
+		(at 384.81 582.93 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f0da9b80-e88b-5b11-9dda-624d2b1fcfd2")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 448.31 577.85 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp yes)
+		(uuid "218fd1ad-8621-58e1-9a06-ea9b9a6fedfc")
+		(property "Reference" "R779"
+			(at 436.88 569.634 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "0R (DNP)"
+			(at 436.88 572.034 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 436.88 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 436.88 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 436.88 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "LNK_KALLOW_A"
+			(at 436.88 574.234 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)"
+			(at 436.88 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "MODE-A FALLBACK (DNP, H7Main: Firmware deciding whether mode A stays). Mode A link: bypasses Q_K1_ALLOW when no H7 drives pin 39. NEVER fit it in a mode-B build: it would defeat the M4's drop-K1 line"
+			(at 436.88 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "485a6a15-dcc5-545c-9e29-173b2b5f92b1")
+		)
+		(pin "2"
+			(uuid "10cd5b2b-06fb-5761-9399-6b203ae2f27a")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/a3e3384c-89dd-5ab1-8620-dee9febad98f"
+					(reference "R779")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 444.5 577.85)
+			(xy 441.96 577.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "60e35308-5749-51e3-82c7-055f6e76849f")
+	)
+	(label "K1_Q4"
+		(at 441.96 577.85 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d8811d4b-ec53-5a65-b071-1bb754368219")
+	)
+	(wire
+		(pts
+			(xy 452.12 577.85)
+			(xy 454.66 577.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2084d8a4-b95b-5f10-b13f-af3377795114")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 454.66 577.85 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "ce185b79-8c5e-5eb5-a63c-fa95e2eb0395")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 454.66 577.85 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 483.87 577.85 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "24883179-5db0-5b86-b585-86faa56fcece")
+		(property "Reference" "R780"
+			(at 468.63 569.634 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "150k 0.1%"
+			(at 468.63 572.034 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 468.63 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 468.63 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 468.63 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "R_PW_TAP_B2"
+			(at 468.63 574.234 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "C326734 (YAGEO RT0603BRD07150KL, 25 ppm; 134,540 in stock, 2026-12-23)"
+			(at 468.63 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "Draft12b: with R_PW_TAP_B 1.5M = 1.65M 0.1 %: PW_TAP = 0.623 x K_BUF"
+			(at 468.63 574.234 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "82f046b6-7f98-5adb-9304-510629557ac5")
+		)
+		(pin "2"
+			(uuid "7c4714df-dd71-5d2e-a802-cfc6315190f9")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/a3e3384c-89dd-5ab1-8620-dee9febad98f"
+					(reference "R780")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 480.06 577.85)
+			(xy 477.52 577.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a58e5e1c-cc8a-5ff4-8236-2fd541618075")
+	)
+	(label "PW_TAP_M"
+		(at 477.52 577.85 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "fcc10733-f135-5f81-be4d-af1dd6848d8e")
+	)
+	(wire
+		(pts
+			(xy 487.68 577.85)
+			(xy 490.22 577.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "04c42dc8-29d0-50ce-a6a0-8dc6db24df6b")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 490.22 577.85 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "92ee5eaf-3c60-54aa-bab1-5ebf478cdfda")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 490.22 577.85 0)
 			(hide yes)
 			(effects
 				(font
@@ -41014,7 +41506,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 360.68 576.58 0)
+		(at 504.19 576.58 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -41022,7 +41514,7 @@
 		(dnp no)
 		(uuid "72e8d7fc-0a97-5e06-adbd-c3a9ec014068")
 		(property "Reference" "#FLG008"
-			(at 360.68 570.58 0)
+			(at 504.19 570.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41031,7 +41523,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 360.68 573.08 0)
+			(at 504.19 573.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -41039,7 +41531,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 360.68 576.58 0)
+			(at 504.19 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41048,7 +41540,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 360.68 576.58 0)
+			(at 504.19 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41057,7 +41549,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 360.68 576.58 0)
+			(at 504.19 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41079,8 +41571,8 @@
 	)
 	(wire
 		(pts
-			(xy 360.68 576.58)
-			(xy 360.68 579.12)
+			(xy 504.19 576.58)
+			(xy 504.19 579.12)
 		)
 		(stroke
 			(width 0)
@@ -41089,7 +41581,7 @@
 		(uuid "868d7159-f02b-54e3-a7c5-b77cbea81844")
 	)
 	(label "SW_PRE"
-		(at 360.68 579.12 0)
+		(at 504.19 579.12 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -41101,7 +41593,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 383.54 576.58 0)
+		(at 525.78 576.58 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -41109,7 +41601,7 @@
 		(dnp no)
 		(uuid "c669c6cc-2eaf-5dc8-ab08-bbfa6198cd00")
 		(property "Reference" "#FLG009"
-			(at 383.54 570.58 0)
+			(at 525.78 570.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41118,7 +41610,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 383.54 573.08 0)
+			(at 525.78 573.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -41126,7 +41618,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 383.54 576.58 0)
+			(at 525.78 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41135,7 +41627,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 383.54 576.58 0)
+			(at 525.78 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41144,7 +41636,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 383.54 576.58 0)
+			(at 525.78 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41166,8 +41658,8 @@
 	)
 	(wire
 		(pts
-			(xy 383.54 576.58)
-			(xy 383.54 579.12)
+			(xy 525.78 576.58)
+			(xy 525.78 579.12)
 		)
 		(stroke
 			(width 0)
@@ -41176,7 +41668,7 @@
 		(uuid "90fdd385-b6c7-5f3f-8141-6e4fd17eda94")
 	)
 	(label "PW_VCC"
-		(at 383.54 579.12 0)
+		(at 525.78 579.12 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -41188,7 +41680,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 405.13 576.58 0)
+		(at 547.37 576.58 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -41196,7 +41688,7 @@
 		(dnp no)
 		(uuid "9f0ddca4-a997-577a-850f-7a6a1b1bc555")
 		(property "Reference" "#FLG010"
-			(at 405.13 570.58 0)
+			(at 547.37 570.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41205,7 +41697,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 405.13 573.08 0)
+			(at 547.37 573.08 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -41213,7 +41705,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 405.13 576.58 0)
+			(at 547.37 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41222,7 +41714,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 405.13 576.58 0)
+			(at 547.37 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41231,7 +41723,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 405.13 576.58 0)
+			(at 547.37 576.58 0)
 			(hide yes)
 			(effects
 				(font
@@ -41253,8 +41745,8 @@
 	)
 	(wire
 		(pts
-			(xy 405.13 576.58)
-			(xy 405.13 579.12)
+			(xy 547.37 576.58)
+			(xy 547.37 579.12)
 		)
 		(stroke
 			(width 0)
@@ -41263,7 +41755,7 @@
 		(uuid "0b875042-cbde-51ca-a2fa-38cc7723393d")
 	)
 	(label "RDY_VCC"
-		(at 405.13 579.12 0)
+		(at 547.37 579.12 0)
 		(fields_autoplaced yes)
 		(effects
 			(font

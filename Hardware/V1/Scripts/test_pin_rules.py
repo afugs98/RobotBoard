@@ -126,6 +126,12 @@ CASES = [
      ["front MDDS30 buffer is not fed from J1501 pin 13 through LNK_PWML_B"]),
     ("H7Main: safety-bus SDA pull-up to always-on 3V3 in mode B", lambda r: move(r, ROLE["LNK_SDAPU_B"], "2", "3V3"),
      ["safety-bus pull-ups must be to MOD_3V3 only in mode B"]),
+    ("H7Main: PERIPH_OK buffer channel left disabled (OE high)", lambda r: move(r, ROLE["U_MODBUF4"], "13", "MOD_3V3"),
+     ["M_PERIPH_OK: PERIPH_OK -> U_MODBUF4 ch4"]),
+    ("H7Main: K1_ALLOW pulled to 'allow' (pull-down moved to 3V3)", lambda r: move(r, ROLE["R_K1_ALLOW_PD"], "2", "3V3"),
+     ["K1_ALLOW: J1501 39 -> 330R -> K1_ALLOW with a pull-down"]),
+    ("H7Main: Q_K1_ALLOW bypassed (Q_CHG source on GND)", lambda r: move(r, ROLE["Q_CHG"], "2", "GND"),
+     ["Q_CHG is not K1_Q3 -> K1_Q4"]),
 ]
 
 

@@ -168,7 +168,19 @@ check(pin_net("U_STR_INV", "2") == "STR_Q" and pin_net("U_STR_INV", "4") == "STR
 check(pin_net("Q_WDT", "3") == "K1_COIL_LO" and pin_net("Q_WDT", "2") == "K1_Q2", "Q_WDT moved")
 check(pin_net("Q_STR", "1") == "STR_OK" and pin_net("Q_STR", "3") == "K1_Q2" and pin_net("Q_STR", "2") == "K1_Q3",
       "Q_STR is not in series K1_Q2 -> K1_Q3 with gate STR_OK")
-check(pin_net("Q_CHG", "3") == "K1_Q3" and pin_net("Q_CHG", "2") == "GND", "Q_CHG is not K1_Q3 -> GND")
+check(pin_net("Q_CHG", "3") == "K1_Q3" and pin_net("Q_CHG", "2") == "K1_Q4", "Q_CHG is not K1_Q3 -> K1_Q4")
+# H7Main (Firmware): Q_K1_ALLOW at the bottom of the coil chain, gate from J1501 pin 39 through 330R, pulled to DROP
+check(pin_net("Q_K1_ALLOW", "3") == "K1_Q4" and pin_net("Q_K1_ALLOW", "2") == "GND" and pin_net("Q_K1_ALLOW", "1") == "K1_ALLOW",
+      "Q_K1_ALLOW is not K1_Q4 -> GND with gate K1_ALLOW")
+check({r for r, _ in members.get("K1_Q4", ())} == {BYROLE[x]["ref"] for x in ("Q_CHG", "Q_K1_ALLOW", "LNK_KALLOW_A")},
+      "K1_Q4 has extra members")
+check(BYROLE["LNK_KALLOW_A"]["dnp"] == (design.BUILD_MODE != "A"), "LNK_KALLOW_A (bypass) must be DNP in a mode-B build")
+check(bool(res("K1_ALLOW", "GND")) and pin_net("R_MOD_K1_ALLOW", "1") == "M_K1_ALLOW"
+      and pin_net("R_MOD_K1_ALLOW", "2") == "K1_ALLOW" and pin_net("J_MODULE", "39") == "M_K1_ALLOW",
+      "K1_ALLOW: J1501 39 -> 330R -> K1_ALLOW with a pull-down")
+check({(r, pn) for r, pn in members.get("K1_ALLOW", ())} == {(BYROLE["R_MOD_K1_ALLOW"]["ref"], "2"),
+      (BYROLE["R_K1_ALLOW_PD"]["ref"], "1"), (BYROLE["Q_K1_ALLOW"]["ref"], "1")},
+      "K1_ALLOW has another member (nothing may pull it toward 'allow' but the M4)")
 check({r for r, _ in members.get("K1_Q2", ())} == {BYROLE["Q_WDT"]["ref"], BYROLE["Q_STR"]["ref"]},
       "K1_Q2 has extra members")
 check({r for r, _ in members.get("K1_Q3", ())} == {BYROLE["Q_STR"]["ref"], BYROLE["Q_CHG"]["ref"]},
@@ -279,7 +291,7 @@ for n in ("DAC_SDA", "DAC_SCL"):
     check(not res(n, "3V3_PERIPH"), n + " has a pull-up to 3V3_PERIPH (feeds a dead module in mode B)")
 # S3 and item 2: every line INTO the module leaves a buffer powered from MOD_3V3, then a series R
 for mnet in ("M_SCK", "M_MOSI", "M_CS", "M_RB_L", "M_RB_R", "M_START", "M_CHG", "M_MODE", "M_BOOT0",
-             "M_WS1", "M_WS2", "M_WS3", "M_WS4", "M_ATL_F", "M_ATL_R"):
+             "M_WS1", "M_WS2", "M_WS3", "M_WS4", "M_ATL_F", "M_ATL_R", "M_PERIPH_OK", "M_KBUF"):
     rs = [r for r, _ in members.get(mnet, ()) if BYREF[r]["lib"] == "Device:R"]
     ok = False
     for r in rs:
@@ -440,12 +452,20 @@ for role_ in ("Q_SW_K", "Q_DIS_OFF", "Q_TRIP_OFF", "Q_PRE_K"):
 for pn_ in ("14", "23", "24", "25", "29"):            # GPIO12, 15, 2, 0, 5: strapping pins
     check(not str(got.get((ESP, pn_))).startswith("WS"), "a wheel sensor on a strapping pin (module pin %s)" % pn_)
 for k_, m_ in ((29, "M_WS1"), (30, "M_WS2"), (32, "M_WS3"), (33, "M_WS4"), (34, "M_ATL_F"), (35, "M_ATL_R"),
-               (37, "M_KBUF")):
+               (37, "M_KBUF"), (38, "M_PERIPH_OK"), (27, "M_RB_L"), (28, "M_RB_R"), (13, "M_PWM_L"), (14, "M_PWM_R"),
+               (22, "M_CHG")):
     check(pin_net("J_MODULE", str(k_)) == m_, "J1501 pin %d is not %s" % (k_, m_))
 # Draft12c: the H7 break line is K_BUF through an Ioff buffer on MOD_3V3 (enabled) and 330R
 check(pin_net("U_MODBUF4", "9") == "K_BUF" and pin_net("U_MODBUF4", "10") == "GND"
       and pin_net("U_MODBUF4", "8") == "KBUF_B" and pin_net("R_MOD_KBUF", "1") == "KBUF_B"
       and pin_net("R_MOD_KBUF", "2") == "M_KBUF", "M_KBUF: K_BUF -> U_MODBUF4 ch3 (OE low) -> 330R -> J1501 37")
+# H7Main (Firmware, 2026-12-26): PERIPH_OK to the M4 on J1501 pin 38, through U_MODBUF4 ch4 (OE low) and 330R
+check(pin_net("U_MODBUF4", "12") == "PERIPH_OK" and pin_net("U_MODBUF4", "13") == "GND"
+      and pin_net("U_MODBUF4", "11") == "PERIPHOK_B" and pin_net("R_MOD_PERIPH_OK", "1") == "PERIPHOK_B"
+      and pin_net("R_MOD_PERIPH_OK", "2") == "M_PERIPH_OK" and pin_net("J_MODULE", "38") == "M_PERIPH_OK",
+      "M_PERIPH_OK: PERIPH_OK -> U_MODBUF4 ch4 (OE low) -> 330R -> J1501 38")
+check(pin_net("U_EXP3", "9") == "PERIPH_OK" and [BYREF[r_]["value"] for r_ in res("3V3_PERIPH", "PERIPH_OK")] == ["10k"],
+      "PERIPH_OK: U504 P5 keeps it, pulled up by one 10k from 3V3_PERIPH (high margin with the module buffer's Ioff)")
 print("structure: %d checks" % nstruct)
 
 # ---------------------------------------------------------------- Draft11: every pad on a net; pin-map audit
