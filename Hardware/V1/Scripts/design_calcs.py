@@ -457,9 +457,8 @@ def draft9():
     print("  P04/P05 (ONB_N, MDD_N): 10k up from PERIPH, now 1M down: with PERIPH off they read LOW (both 'link fitted') "
           "-> firmware must not read them as a mode until PERIPH_OK is high. With PERIPH on: %.2f V high" % (V33[0] / 1.01))
     # hot-coil pull-in
-    print("  K1 pull-in with a hot coil (open item 23): must-operate 75 % of 24 V = 18 V cold; coil R rises ~0.4 %/K "
-          "(copper), so at ~+40 K about 20-21 V at the coil: no Start below about a 21 V pack on a hot day (est, "
-          "checker); arming at rest above 21 V covers it")
+    print("  K1 pull-in with a hot coil (open item 23): see the K1 pull-in table (fix 2): worst ~22.0 V at a 70 C coil "
+          "vs a resting pack of ~23.0 V nearly empty, ~24.4 V at 50 % (EST)")
 
 
 def draft7():
@@ -507,11 +506,33 @@ def draft7():
     print("  NFAULT blanking (68k x 100 nF X7R into a 1G14): %.1f / %.1f / %.1f ms after DRV_SLEEP_EN rises "
           "(spec ~5 ms); reset at once through D_BLANK" % tuple(x * 1e3 for x in bl))
     # K1
-    print("  K1 G5V-2 DC24 coil %.0f-%.0f R: must operate %.0f V -> no pull-in below a pack of ~%.1f V typ, ~%.1f V "
-          "cold-coil worst, ~21.5 V with a hot coil (est; MainBoardNucleo fix pass, checker P1-3: the STOP_RET path and "
-          "FOUR FETs Q703, Q727, Q704, Q729 drop ~0.5 V typ, ~1.0 V hot worst; the two BSS138s alone 0.1 / 0.7 V); coil "
-          "max %.1f V vs a full pack of 29.4 V (+%.1f V over: FLAG)"
-          % (K1_COIL[0], K1_COIL[2], K1_MUST_OP, K1_MUST_OP + 0.5, K1_MUST_OP + 1.0, K1_VMAX, 29.4 - 0.1 - K1_VMAX))
+    # K1 pull-in (MainBoardNucleo fix 2, re-check section 2 / N1): pack needed = must-operate at the coil's temperature
+    # + ~0.3 V of STOP_RET path + the four coil-chain FETs. All four (Q703 Q_WDT, Q727 Q_STR, Q704 Q_CHG, Q729
+    # Q_K1_ALLOW) are now on the 60 V logic-level line (LL_NFET). Its part is TBD: assumed <= 3 ohm max at VGS 2.5 V
+    # at 25 C (EST, the re-check's assumption), x1.5 hot; gates at ~3.3 V; coil + opto branch ~20 mA.
+    i_k1 = 0.020
+    fet = (4 * 1.0 * i_k1, 4 * 3.0 * i_k1, 4 * 4.5 * i_k1)          # typ (EST ~1 ohm), worst 25 C, worst hot
+    path = 0.3                                                         # STOP_RET path (re-check, EST)
+    alpha = 0.0039                                                     # copper, /K
+    mean_pct = {23: 0.62, 60: 0.72, 70: 0.74}                          # Omron-G5V-2.pdf p.2 plot, mean of 10 (read off)
+    print("  K1 G5V-2 DC24 coil %.0f-%.0f R, must operate 75 %% = %.0f V at a 23 C coil, max %.1f V (Omron-G5V-2.pdf "
+          "p.2). Pack needed to pull in (fix 2: Q704 and Q729 moved from BSS138 to the 60 V LL line; four FETs %.2f V "
+          "typ, %.2f V worst, %.2f V hot worst, EST at <= 3 ohm; ~0.05 V if the pick meets <= 0.5 ohm):"
+          % (K1_COIL[0], K1_COIL[2], K1_MUST_OP, K1_VMAX, fet[0], fet[1], fet[2]))
+    print("    %-10s %-34s %-16s %s" % ("coil", "spec-limit relay (75 % scaled)", "typical relay", "re-check (BSS138s)"))
+    old = {23: ("18.5 (19.0)", "~15.4"), 60: ("21.6", "~17.7"), 70: ("22.3", "~18.4")}
+    worst = 0
+    for t_ in (23, 60, 70):
+        mo = K1_MUST_OP * (1 + alpha * (t_ - 23))
+        spec = mo + path + (fet[1] if t_ == 23 else fet[2])
+        typ = 24 * mean_pct[t_] + path + fet[0]
+        extra = " (%.1f with hot-worst FETs)" % (mo + path + fet[2]) if t_ == 23 else ""
+        print("    %-10s %-34s %-16s %s / %s V" % ("%d C" % t_, "%.1f V%s" % (spec, extra), "~%.1f V" % typ,
+                                                    old[t_][0], old[t_][1]))
+        worst = max(worst, spec)
+    print("    vs the lead-acid RESTING pack (Start is pressed with the motors off; EST): ~23.0 V nearly empty -> %.1f V "
+          "margin at worst; ~24.4 V at 50 %% -> %.1f V. Fails safe: no arm, never a false arm" % (23.0 - worst, 24.4 - worst))
+    print("    coil max %.1f V vs a full pack of 29.4 V (+%.1f V over: FLAG)" % (K1_VMAX, 29.4 - 0.1 - K1_VMAX))
     print("    coil current %.1f mA typ at 24 V; Q_STR adds one LL FET (< 0.1 V) to the coil path" % (24 / 1152 * 1e3))
     # DAC / ADC
     lsb = V33[1] / 4096 / 2

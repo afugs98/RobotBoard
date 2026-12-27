@@ -237,7 +237,8 @@ def write_project_library():
     ml3 = make_ic_symbol(
         "ModeLink3", "0R",
         "A/B mode link: one 0603 across pads 1-2 (A) or 2-3 (B), never both (shared 3-pad footprint). The Fit field "
-        "says which.", "", "RobotBoardV1:ModeLink_3Pad_0603",
+        "says which; the footprint follows it (ModeLink_3Pad_0603_FitA / _FitB: same copper, paste and origin on the "
+        "fitted position).", "", design.MODELINK_FP,
         [("1", "A", "passive", "L"), ("3", "B", "passive", "R"), ("2", "C", "passive", "B")], width=7.62)
     libtxt = dump([Sym("kicad_symbol_lib"), [Sym("version"), 20251024], [Sym("generator"), "robotboard_build"],
                    [Sym("generator_version"), "10.0"], lmr, tca, dac, v10, ml3]) + "\n"
@@ -381,7 +382,7 @@ def build_sheet(sm, parts, net_sheets, root_uuid, pwr_count):
                     xs += [ox - 1.5, ox + 1.5]
                 geo.append((q, ox, oy, dx, dy, net, isg))
             minx, maxx, miny, maxy = min(xs), max(xs), min(ys), max(ys)
-            text_h = 9.0 if p.get("role") else 6.5
+            text_h = (9.0 if p.get("role") else 6.5) + (2.2 if p.get("fit") else 0)   # fix 2 (N2): a Fit line
             val_txt = p["value"] + (" (DNP)" if p["dnp"] else "")
             w = max(maxx - minx, len(val_txt) * 1.35, len(p["ref"]) * 1.35 + 2) + 6
             h = maxy - miny + text_h + 5
@@ -438,7 +439,7 @@ def build_sheet(sm, parts, net_sheets, root_uuid, pwr_count):
         sx = snap(x0 + 3 - c["minx"])
         sy = snap(y0 + c["text_h"] - c["miny"])
         ref = p["ref"]
-        val = p["value"] + (" (DNP)" if p["dnp"] else "") + (" [fit %s]" % p["fit"] if p.get("fit") else "")
+        val = p["value"] + (" (DNP)" if p["dnp"] else "")   # fix 2 (N2): the build mode is its own Fit field
         unit = c["unit"]
         tx = snap(sx + c["minx"] + 0.5)
         ty_top = sy + c["miny"]
@@ -453,6 +454,9 @@ def build_sheet(sm, parts, net_sheets, root_uuid, pwr_count):
         props.append(prop("Description", "", tx, fy, hide=True))
         if p.get("role"):
             props.append(prop("Role", p["role"], tx, fy, fa, justify=fj, size=1.0))
+        if p.get("fit"):
+            props.append(prop("Fit", "%s (pads %s)" % (p["fit"], "1-2" if p["fit"] == "A" else "2-3"), tx, fy + 2.2, fa,
+                              justify=fj, size=1.0))
         props.append(prop("LCSC", p["lcsc"], tx, fy, hide=True))
         if p.get("note"):
             props.append(prop("Notes", p["note"], tx, fy, hide=True))

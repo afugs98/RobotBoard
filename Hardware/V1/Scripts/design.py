@@ -74,7 +74,10 @@ def mode_dnp(mode):
     return mode != BUILD_MODE
 
 
-MODELINK_FP = "RobotBoardV1:ModeLink_3Pad_0603"
+# MainBoardNucleo fix 2 (re-check S1): two variants with the same copper. Each has paste only on the two pads in use
+# and its origin at the fitted 0603's centre, so the paste stencil and the pick-and-place file match the build mode.
+MODELINK_FPS = {"A": "RobotBoardV1:ModeLink_3Pad_0603_FitA", "B": "RobotBoardV1:ModeLink_3Pad_0603_FitB"}
+MODELINK_FP = MODELINK_FPS[BUILD_MODE]
 LINK3S = []   # MainBoardNucleo fix pass: one physical 3-pad part per A/B pair (see LINK3)
 
 
@@ -606,10 +609,12 @@ part(s, "K", "Relay:G5V-2", "G5V-2 DC24", "Relay_THT:Relay_DPDT_Omron_G5V-2",
           "under its 28.8 V max; pull-in through Q_START still gets the full loop voltage")
 D(s, "1N4148W", "K1_COIL_LO", "K1_COIL_HI", lib="Diode:1N4148W", role="D_K1_FLY")
 NFET(s, LL_NFET, "WDT_OK", "K1_COIL_LO", "K1_Q2", lib="Transistor_FET:Q_NMOS_GSD", role="Q_WDT")
-NFET(s, "BSS138 (Vth 0.8-1.5 V: TO VERIFY)", "CHG_OK", "K1_Q3", "K1_Q4", lib="Transistor_FET:BSS138", role="Q_CHG",
-     note="Draft4 (8): Vth(min) >= 0.7 V, so 0.44 V on CHG_INH_N (charger in) keeps it off. 50 V; K1 coil ~20 mA. "
-          "H7Main: source to K1_Q4 (Q_K1_ALLOW below it), a few mV above GND. Gate now CHG_OK (3.3 V push-pull, "
-          "charger detect proposal): conducts only with the wire supervised as 'no charger'")
+NFET(s, LL_NFET, "CHG_OK", "K1_Q3", "K1_Q4", lib="Transistor_FET:Q_NMOS_GSD", role="Q_CHG",
+     note="H7Main: source to K1_Q4 (Q_K1_ALLOW below it), a few mV above GND. Gate CHG_OK (3.3 V push-pull, charger "
+          "detect): conducts only with the wire supervised as 'no charger'. MainBoardNucleo fix 2 (re-check section 2): "
+          "now the Q_WDT / Q_STR 60 V logic-level line (was BSS138: up to ~0.26 V hot at 20 mA), for K1 pull-in margin. "
+          "Not a 30 V part (AO3400A): an open FET here sees the pack plus D702's flyback, ~30 V, before transients. K1 "
+          "coil ~20 mA")
 R(s, "10M", "CHG_OK", "GND", role="R_CHG_PD",
   note="Q_CHG gate pull-down. H7Main (charger detect proposal): on CHG_OK, the window AND's output (was CHG_INH_N)")
 R(s, "0R", "START_GATE", "EN_PULSE", dnp=True, note="OWNER TO WEIGH: reboot on re-arm (conflicts with the watchdog)")
@@ -1851,11 +1856,11 @@ R("p7", "150k 0.1%", "PW_TAP_M", "GND", role="R_PW_TAP_B2",
 R("p7", "100k", "K1_ALLOW", "GND", role="R_K1_ALLOW_PD",
   note="H7Main: pull to DROP: an open, unpowered or resetting M4 line turns Q_K1_ALLOW off, so K1 can't hold. If "
        "this part is open the gate may float: not detected (README layer table; firmware proof-test, rule 18)")
-NFET("p7", "BSS138 (Vth 0.8-1.5 V: TO VERIFY)", "K1_ALLOW", "K1_Q4", "GND", lib="Transistor_FET:BSS138", role="Q_K1_ALLOW",
+NFET("p7", LL_NFET, "K1_ALLOW", "K1_Q4", "GND", lib="Transistor_FET:Q_NMOS_GSD", role="Q_K1_ALLOW",
      note="H7Main: in series in K1's coil path below Q_CHG; on only while J1501 pin 39 is driven high (M4). 21-28 mA "
-          "coil. Checker nit 13: BSS138, the Q_CHG line (no new type): VGS(th) 0.8-1.5 V, VDSS 50 V (onsemi BSS138/D "
-          "Rev 7 p.2). RDS(on) is specified only at 4.5 V (6 ohm max); at ~3.29 V on the gate and <= 28 mA the drop is "
-          "under 0.2 V (EST from p.3's curves). Never the 2N7002 line (C8545, VGS(th) up to 2.5 V)")
+          "coil. MainBoardNucleo fix 2 (re-check section 2): the Q_WDT / Q_STR / Q_CHG 60 V logic-level line (was "
+          "BSS138, RDS(on) specified only at 4.5 V), RDS(on) guaranteed at VGS 2.5 V with ~3.29 V on the gate. Never the "
+          "2N7002 line (C8545, VGS(th) up to 2.5 V) and never a 30 V part")
 skip("p7", "R")   # MainBoardNucleo fix pass: R780 (LNK_KALLOW_A) is now the A side of R781's 3-pad
 # H7Main (checker fix 5): the rest of U1201's output network, added here so every earlier designator keeps its part
 R("p12", "1R", "3V3_MOTOR", "3V3M_ESR", role="R_3V3M_ESR",
@@ -1973,10 +1978,7 @@ R(s, "24.9k 1%", "AUX_FB", "GND", lcsc="TO FIND (UNI-ROYAL 0603WAF2492T5E)",
   note="Fix pass: 1 V x (1 + 100k/24.9k) = 5.02 V, TI's own 5 V example (Table 8-2)")
 part(s, "F", "Device:Polyfuse", "PTC 0.5A hold 16V (TO SIZE)", F1812, {"1": "5V_AUX", "2": "5V_EXP"}, role="PTC_5V_EXP",
      note="MainBoardNucleo: expansion-header 5 V. Part TO PICK at the BOM step")
-part(s, "F", "Device:Polyfuse", "PTC 0.1A 35V (TO SIZE)", F1812, {"1": "EXP_LDO", "2": "EXP_3V3"}, role="PTC_EXP_3V3",
-     note="Fix pass (checker must-fix 1): EXP_3V3 = its own AP2112K-3.3 on 5V_AUX (U_EXP_LDO), then this PTC (F702's "
-          "0.1 A line). It no longer touches MOD_3V3: a module that drives pin 2 can't reach the Nucleo. Budget 100 mA "
-          "(LDO: 1.7 V x 0.1 A = 0.17 W, ~31 K rise at 184 K/W, Diodes-AP2112.pdf)")
+skip(s, "F")   # fix 2 (re-check S2): F2102 (0.1 A PTC after the EXP_3V3 LDO) removed; U_EXP_LDO limits itself
 C(s, "10uF", "EXP_3V3", "GND", fp=C0805)
 # CAN-FD (MCP2562FD: VIO pin, CAN bus pins high-Z when unpowered; Microchip DS20005284A p.1, §1.6 p.4, §1.7 p.4-5)
 part(s, "U", "Interface_CAN_LIN:MCP2562-E-SN", "MCP2562FD-E/SN", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
@@ -2059,7 +2061,7 @@ part(s, "J", "Connector_Generic:Conn_02x13_Odd_Even", "2x13 2.54 mm box header (
       "13": "EXP_I2C4_SCL", "14": "EXP_I2C4_SDA", "15": "GND", "16": "EXP_PWM1", "17": "EXP_PWM2", "18": "EXP_PWM3",
       "19": "EXP_PWM4", "20": "GND", "21": "EXP_ENC1_A", "22": "EXP_ENC1_B", "23": "EXP_ENC2_A", "24": "EXP_ENC2_B",
       "25": "CHAIN_OK", "26": "GND"}, role="J_EXP", lcsc="TO FIND (2x13 box header)",
-     note="MainBoardNucleo: CAN, 2 UART, I2C4, PWM 1-4, 2 encoders, chain OK, 5 V and 3V3 (PTCs). Inputs 5 V-tolerant "
+     note="MainBoardNucleo: CAN, 2 UART, I2C4, PWM 1-4, 2 encoders, chain OK, 5 V (PTC) and 3V3 (current-limited LDO). Inputs 5 V-tolerant "
           "(Ioff buffers). I2C4: pull-ups on this board to 3V3; devices must not pull up to 5 V. Fix pass: ESD footprints "
           "(rail-less TVS, DNP until picked) on every signal pin; outputs buffered; I2C4 through 100R")
 part(s, "J", "Connector_Generic:Conn_02x07_Odd_Even", "2x7 2.54 mm box header (display)",
@@ -2074,11 +2076,15 @@ CONN(s, 6, ["5V_RLY", "EXP_3V3", "GND", "N_I2C2_SCL", "N_I2C2_SDA", "RELAY_EN_O"
           "PCF8574: carrier README), I2C2, RELAY_EN (PG14, low = off). No brake coils on the relay board")
 # ---------------- MainBoardNucleo fix pass (checker 2026-12-26), sheet 21
 part(s, "U", "Regulator_Linear:AP2112K-3.3", "AP2112K-3.3", SOT23_5,
-     {"1": "5V_AUX", "2": "GND", "3": "5V_AUX", "4": "NC", "5": "EXP_LDO"}, role="U_EXP_LDO",
+     {"1": "5V_AUX", "2": "GND", "3": "5V_AUX", "4": "NC", "5": "EXP_3V3"}, role="U_EXP_LDO",
      note="Fix pass (checker must-fix 1): EXP_3V3's own 3.3 V (was the Nucleo's 3V3 through a PTC, which overloaded the "
-          "Nucleo's 450 mA VIN budget and let module power back-feed it). The U_USBLDO / U_TRK_3V3 line")
+          "Nucleo's 450 mA VIN budget and let module power back-feed it). The U_USBLDO / U_TRK_3V3 line. Fix 2 (re-check "
+          "S2): no PTC after it. A short on EXP_3V3 folds it back to 50 mA typ (ISHORT at VOUT = 0 V, typical only, no "
+          "min/max: Diodes-AP2112.pdf p.1 features and p.8 AP2112-3.3 table): 5 V x 50 mA = 0.25 W, ~46 K rise at 184 "
+          "K/W. An overload below a dead short is held by its 600 mA min rating and its +160 C thermal shutdown (p.8). "
+          "Budget 100 mA")
 C(s, "1uF", "5V_AUX", "GND")
-C(s, "1uF", "EXP_LDO", "GND")
+C(s, "1uF", "EXP_3V3", "GND")   # fix 2: was EXP_LDO (the PTC is gone)
 part(s, "U", "74xx:74LVC125", "SN74LVC125APWR", TSSOP14,
      {"1": "GND", "2": "N_PWM1", "3": "PWM1_B", "4": "GND", "5": "N_PWM2", "6": "PWM2_B",
       "10": "GND", "9": "N_PWM3", "8": "PWM3_B", "13": "GND", "12": "N_PWM4", "11": "PWM4_B", "7": "GND",
@@ -2114,10 +2120,11 @@ ESD_LINES = ["EXP_UARTA_TX", "EXP_UARTA_RX", "EXP_UARTB_TX", "EXP_UARTB_RX", "EX
              "DISP_TINT", "DISP_TRST",                                                         # J2105
              "N_I2C2_SCL", "N_I2C2_SDA", "RELAY_EN_O"]                                         # J2106 (its own pair)
 for n_ in ESD_LINES:
-    part(s, "D", "Device:D_TVS", "TVS bidir 3.3V SOD-523 (TO PICK)", "Diode_SMD:D_SOD-523", {"1": n_, "2": "GND"},
+    part(s, "D", "Device:D_TVS", "TVS bidir 5V-class SOD-523 (TO PICK)", "Diode_SMD:D_SOD-523", {"1": n_, "2": "GND"},
          dnp=True, lcsc="TO PICK", role="",
          note="Fix pass (checker must-fix 4): ESD footprint at the connector, rail-less (line to GND only). DNP until a "
-              "part is picked (VRWM >= 3.6 V, low capacitance for SPI). CANH/CANL have the NUP2105L")
+              "part is picked. Fix 2 (re-check S3): a 5 V-class part, VRWM >= 5 V (the inputs are 5 V-tolerant and a 5 V "
+              "device may drive them), capacitance <= ~5 pF for SPI / I2C. CANH/CANL have the NUP2105L")
 for _p in PARTS:
     if _p["role"] in ("J_WS1", "J_WS2", "J_WS3", "J_WS4"):
         _p["note"] += (". Draft12: mates 43645-0400 (C277618) with 43030-0001 crimps (C259786, tin, 20-24 AWG: "
@@ -2175,6 +2182,11 @@ PASSIVE = {
 for _p in PARTS:
     if _p["lib"] in ("Device:R", "Device:C") and str(_p["lcsc"]) == "unknown" and (_p["value"], _p["fp"]) in PASSIVE:
         _p["lcsc"] = PASSIVE[(_p["value"], _p["fp"])]
+# MainBoardNucleo fix 2 (re-check must-fix 2): a 3-pad mode link carries one ordinary 0603, so it takes the 0603
+# resistor's code (0R C21189, 4.7k C23162, 100k C25803).
+for _p in PARTS:
+    if _p["lib"] == "RobotBoardV1:ModeLink3" and str(_p["lcsc"]) == "unknown" and (_p["value"], R0603) in PASSIVE:
+        _p["lcsc"] = PASSIVE[(_p["value"], R0603)]
 # ---------------- Draft11 (lead, BOM): merge part lines where it changes no function. JLCPCB charges $1.53 per
 # unique part line on Standard PCBA (Costing-MinQty-2026-12-23.md), so each merge saves that. Listed in the README.
 SOT23_6_ = SOT23_6
@@ -2298,6 +2310,37 @@ for _p in PARTS:
 for _p in PARTS:
     if str(_p["lcsc"]).startswith("unknown") and (_p["value"], _p["fp"]) in _SAME:
         _p["lcsc"] = _SAME[(_p["value"], _p["fp"])]
+# MainBoardNucleo fix 2 (re-check must-fix 2): fitted lines whose LCSC code is still to find (TBD parts, generic headers,
+# parts to size). check_netlist.py fails any OTHER fitted part whose code is "unknown", so a part can't lose its code
+# unnoticed (as the 11 three-pad links did in the fix pass). Remove a line here when its code is found.
+LCSC_TO_FIND = {
+    ('120R', R0603),
+    ('1R', R0603),
+    ('1uF C0G 25V 5%', C1206),
+    ('27R 5W wirewound (e.g. Vishay AC05, TBD)', R5W),
+    ('470R 5W', R5W),
+    ('5A mini blade', 'Fuse:Fuseholder_Blade_Mini_Keystone_3568'),
+    ('BUK9M120-100EX (candidate)', LFPAK33),
+    ('BZT52C5V6 (IR at 3.3 V TO VERIFY)', SOD123_),
+    ('JP_WDT', 'Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical'),
+    ('J_BRAKE_BYPASS', 'Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical'),
+    ('J_CANTERM', 'Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical'),
+    ('J_MODE', 'Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical'),
+    ('J_OLED', 'Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical'),
+    ('J_RELAY', MF6),
+    ('J_TFT', 'Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical'),
+    ('J_TRACKER', 'Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical'),
+    ('J_UART0', 'Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical'),
+    ("N-FET 60V >=0.5A, Rds(on) spec'd at Vgs 2.5V (TBD)", SOT23),
+    ("N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)", SOT23),
+    ('P-FET -60V >=1.5A SOT-23 (TBD)', SOT23),
+    ('P-FET 60V >=30A low Rds(on) (e.g. SQD50P06-15L, TBD)', TO252),
+    ('P-FET 60V >=3A (TBD)', TO252),
+    ('P-FET 60V >=5A (TBD)', TO252),
+    ('PTC 0.1A 35V (TO SIZE)', F1812),
+    ('PTC 0.5A hold 16V (TO SIZE)', F1812),
+    ('Thermal cutoff, Tf ~130 C, >= 1 A at 50 VDC (TBD)', 'Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal'),
+}
 for _p in PARTS:
     if _p["role"] == "J_PORT_R":
         _p["note"] += (". HARNESS (Draft12c): L means the robot's left on both power boards. The rear board is mounted "
@@ -2316,7 +2359,7 @@ PWR_FLAGS = {
     "p11": ["TRK_VIN", "TRK_5V"],
     "p15": ["MOD_VIN", "MOD_3V3"],   # Draft7: module power through Q_MOD; MOD_3V3 comes from the module itself
     "p20": ["SENS_VIN"],             # Draft11: wheel-sensor supply through Q_SENS
-    "p21": ["NUC_VIN", "5V_AUX", "EXP_3V3", "5V_EXP"],   # MainBoardNucleo: from MOD_VIN (bucks) and MOD_3V3 (PTC)
+    "p21": ["NUC_VIN", "5V_AUX", "5V_EXP"],   # MainBoardNucleo: from MOD_VIN (bucks). Fix 2: EXP_3V3 is the LDO output itself
 }
 
 # ---------------------------------------------------------------- sheet notes
@@ -2413,8 +2456,10 @@ NOTES = {
            "FIRMWARE RULE (agreed, S4): both cores set WW1RSC = WW2RSC = 1 at every boot and read it back each tick; a 0 blocks",
            "  arming. No CPU-local resets in the field (they don't reach NRST). Bench scope test includes an M4 SYSRESETREQ."],
     "p15": ["MainBoardNucleo (2026-12-26): V1 is built in MODE B: the Nucleo owns the heartbeat, the safety bus and the motor drivers' lines.",
-            "LINKS: each A/B pair that shares a line (heartbeat, PWM L/R, safety SDA/SCL and pull-ups, K1_ALLOW) is ONE 3-pad part",
-            "  (ModeLink_3Pad_0603): one 0603 across 1-2 = A or 2-3 = B, never both [fit B fitted]. Other links: LNK_<name>_B fitted,",
+            "LINKS: each A/B pair that shares a line is ONE 3-pad part: R419 (GPIO13 ID strap), R602 (heartbeat), R613 (stretcher",
+            "  pull-up), R1533/R1535 (PWM L/R), R1537/R1539 (safety SDA/SCL), R1541/R1543 (their pull-ups), R1548 (GPIO14), R781",
+            "  (K1_ALLOW). One 0603 across 1-2 = A or 2-3 = B, never both; the Fit field and footprint (ModeLink_3Pad_0603_FitB in",
+            "  this build) say which. Other links: LNK_<name>_B fitted,",
             "  LNK_<name>_A unfitted (the Owner keeps mode A). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF.",
             "NUCLEO-H755ZI-Q on its four Zio sockets CN7 (2x10), CN8 (2x8), CN9 (2x15), CN10 (2x17): 2.54 mm THT female, 8.5 mm",
             "  body, hand-soldered by the Owner with the Nucleo plugged in as the jig. Pin map: Research/2026-12-26-NucleoPinMap-V2.md",
@@ -2471,9 +2516,12 @@ NOTES = {
     "p21": ["MainBoardNucleo: all of this sheet runs from MOD_VIN (switched pack, U504 P0) and MOD_3V3 (the Nucleo's 3V3): zero parked.",
             "NUC_VIN: LMR36520, 100k / 15.0k = 7.67 V into the Nucleo's VIN (UM2408 Table 5: 7-11 V, 450 mA at 7-9 V; JP2 on 3-4).",
             "  5V_AUX: LMR36520, 100k / 24.9k = 5.02 V: display (5V_DISP, PTC), relay board (5V_RLY, PTC), expansion (5V_EXP, PTC).",
-            "EXP_3V3 (fix pass): its own AP2112K-3.3 on 5V_AUX, then a 0.1 A PTC; budget 100 mA. It never touches MOD_3V3.",
-            "BACK-FEED: Nucleo pins see only Ioff buffer outputs (MOD_3V3), 330R/100R series parts and pull-ups to MOD_3V3. Accepted:",
-            "  ~0.35 mA per I2C line from an externally powered device through our 4.7k pull-ups into MOD_3V3 (power modules from the header).",
+            "EXP_3V3 (fix 2): its own AP2112K-3.3 on 5V_AUX, no PTC: it folds back to 50 mA typ into a short (Diodes",
+            "  AP2112 p.8); budget 100 mA. It never touches MOD_3V3.",
+            "BACK-FEED: Nucleo pins see only Ioff buffer outputs (MOD_3V3), 330R/100R series parts and pull-ups to MOD_3V3. Accepted",
+            "  (fix 2, re-check N4): ~0.35 mA per I2C line from an externally powered device through our 4.7k pull-ups into MOD_3V3;",
+            "  AND, with the Nucleo unplugged or unpowered and MOD_VIN on, modules on our EXP_3V3 can pull Nucleo pins up: I2C2/I2C4",
+            "  through 4.7k, display CS/RST through 100R (PA4 is not FT). ~0.3 mA per line. Bench: README MainBoardNucleo open item 11.",
             "EXPANSION: inputs (UART RX, encoders, touch INT) AND outputs (UART TX, PWM 1-4) pass Ioff buffers on MOD_3V3, then 330R.",
             "  ESD footprints (rail-less TVS, DNP until picked) on every off-board signal line. I2C4 through 100R.",
             "PWM 1/2 (PF7 TIM17, PA3 TIM5) are NOT under the K_BUF break; PWM 3/4 (TIM8) are. Pull-downs both sides of the buffer.",

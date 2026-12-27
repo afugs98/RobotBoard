@@ -34,7 +34,7 @@
 					)
 				)
 			)
-			(property "Footprint" "RobotBoardV1:ModeLink_3Pad_0603"
+			(property "Footprint" "RobotBoardV1:ModeLink_3Pad_0603_FitB"
 				(at 0 0 0)
 				(hide yes)
 				(effects
@@ -52,7 +52,7 @@
 					)
 				)
 			)
-			(property "Description" "A/B mode link: one 0603 across pads 1-2 (A) or 2-3 (B), never both (shared 3-pad footprint). The Fit field says which."
+			(property "Description" "A/B mode link: one 0603 across pads 1-2 (A) or 2-3 (B), never both (shared 3-pad footprint). The Fit field says which; the footprint follows it (ModeLink_3Pad_0603_FitA / _FitB: same copper, paste and origin on the fitted position)."
 				(at 0 0 0)
 				(hide yes)
 				(effects
@@ -1096,7 +1096,7 @@
 	)
 	(symbol
 		(lib_id "RobotBoardV1:ModeLink3")
-		(at 35.56 71.12 0)
+		(at 35.56 73.66 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1104,7 +1104,7 @@
 		(dnp no)
 		(uuid "10d6e002-be43-5377-b1ed-246c23255636")
 		(property "Reference" "R602"
-			(at 19.05 61.38 0)
+			(at 19.05 61.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1112,8 +1112,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0R [fit B]"
-			(at 19.05 63.78 0)
+		(property "Value" "0R"
+			(at 19.05 64.12 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1121,8 +1121,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "RobotBoardV1:ModeLink_3Pad_0603"
-			(at 19.05 65.98 0)
+		(property "Footprint" "RobotBoardV1:ModeLink_3Pad_0603_FitB"
+			(at 19.05 66.32 0)
 			(hide yes)
 			(effects
 				(font
@@ -1132,7 +1132,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 19.05 65.98 0)
+			(at 19.05 66.32 0)
 			(hide yes)
 			(effects
 				(font
@@ -1141,7 +1141,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 19.05 65.98 0)
+			(at 19.05 66.32 0)
 			(hide yes)
 			(effects
 				(font
@@ -1150,7 +1150,7 @@
 			)
 		)
 		(property "Role" "LNK3_HB"
-			(at 19.05 65.98 0)
+			(at 19.05 66.32 0)
 			(effects
 				(font
 					(size 1 1)
@@ -1158,8 +1158,17 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
-			(at 19.05 65.98 0)
+		(property "Fit" "B (pads 2-3)"
+			(at 19.05 68.52 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "C21189 (UNI-ROYAL 0603WAF0000T5E; LCSC 10179500, 2026-12-23)"
+			(at 19.05 66.32 0)
 			(hide yes)
 			(effects
 				(font
@@ -1168,7 +1177,7 @@
 			)
 		)
 		(property "Notes" "MODE LINK (3-pad either/or): fit ONE 0603 0R across pads 2-3 (mode B). A = pads 1-2 (ESP4), B = pads 2-3 (H7_HB). Heartbeat source: A = ESP32 GPIO4, B = the H7's M4 (PD11). LNK_E4_B also lands on GPIO4: unfitted in mode A. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
-			(at 19.05 65.98 0)
+			(at 19.05 66.32 0)
 			(hide yes)
 			(effects
 				(font
@@ -1196,8 +1205,8 @@
 	)
 	(wire
 		(pts
-			(xy 29.21 71.12)
-			(xy 26.67 71.12)
+			(xy 29.21 73.66)
+			(xy 26.67 73.66)
 		)
 		(stroke
 			(width 0)
@@ -1207,7 +1216,7 @@
 	)
 	(global_label "ESP4"
 		(shape passive)
-		(at 26.67 71.12 180)
+		(at 26.67 73.66 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1217,7 +1226,7 @@
 		)
 		(uuid "2d843f08-112a-5893-86c5-b400ffc5d374")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 26.67 71.12 180)
+			(at 26.67 73.66 180)
 			(hide yes)
 			(effects
 				(font
@@ -1229,8 +1238,8 @@
 	)
 	(wire
 		(pts
-			(xy 41.91 71.12)
-			(xy 44.45 71.12)
+			(xy 41.91 73.66)
+			(xy 44.45 73.66)
 		)
 		(stroke
 			(width 0)
@@ -1240,7 +1249,7 @@
 	)
 	(global_label "H7_HB"
 		(shape passive)
-		(at 44.45 71.12 0)
+		(at 44.45 73.66 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -1250,7 +1259,7 @@
 		)
 		(uuid "3e792db7-21a8-5f81-b705-0f45d6268369")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 44.45 71.12 0)
+			(at 44.45 73.66 0)
 			(hide yes)
 			(effects
 				(font
@@ -1262,8 +1271,8 @@
 	)
 	(wire
 		(pts
-			(xy 35.56 76.2)
 			(xy 35.56 78.74)
+			(xy 35.56 81.28)
 		)
 		(stroke
 			(width 0)
@@ -1272,7 +1281,7 @@
 		(uuid "83cfd15a-7c45-5361-8406-0e11a4b4f2db")
 	)
 	(label "HEARTBEAT_SEL"
-		(at 35.56 78.74 270)
+		(at 35.56 81.28 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5020,7 +5029,7 @@
 	)
 	(symbol
 		(lib_id "RobotBoardV1:ModeLink3")
-		(at 158.75 187.96 0)
+		(at 158.75 190.5 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -5028,7 +5037,7 @@
 		(dnp no)
 		(uuid "33d3899c-f275-54ed-889f-7b7e775c1e2a")
 		(property "Reference" "R613"
-			(at 143.51 178.22 0)
+			(at 143.51 178.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5036,8 +5045,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100k [fit B]"
-			(at 143.51 180.62 0)
+		(property "Value" "100k"
+			(at 143.51 180.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5045,8 +5054,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "RobotBoardV1:ModeLink_3Pad_0603"
-			(at 143.51 182.82 0)
+		(property "Footprint" "RobotBoardV1:ModeLink_3Pad_0603_FitB"
+			(at 143.51 183.16 0)
 			(hide yes)
 			(effects
 				(font
@@ -5056,7 +5065,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 143.51 182.82 0)
+			(at 143.51 183.16 0)
 			(hide yes)
 			(effects
 				(font
@@ -5065,7 +5074,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 143.51 182.82 0)
+			(at 143.51 183.16 0)
 			(hide yes)
 			(effects
 				(font
@@ -5074,7 +5083,7 @@
 			)
 		)
 		(property "Role" "LNK3_STRPU"
-			(at 143.51 182.82 0)
+			(at 143.51 183.16 0)
 			(effects
 				(font
 					(size 1 1)
@@ -5082,8 +5091,17 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
-			(at 143.51 182.82 0)
+		(property "Fit" "B (pads 2-3)"
+			(at 143.51 185.36 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
+			(at 143.51 183.16 0)
 			(hide yes)
 			(effects
 				(font
@@ -5092,7 +5110,7 @@
 			)
 		)
 		(property "Notes" "MODE LINK (3-pad either/or): fit ONE 0603 100k across pads 2-3 (mode B). A = pads 1-2 (3V3), B = pads 2-3 (MOD_3V3). NRST stretcher pull-up: A = always-on 3V3 (mode A keeps the stretcher idle), B = MOD_3V3 (mode B: zero back-feed into a dead Nucleo; Nucleo power-down = one stretch, K1 drops). Both fitted would feed MOD_3V3 from 3V3: the 3-pad makes that impossible. SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
-			(at 143.51 182.82 0)
+			(at 143.51 183.16 0)
 			(hide yes)
 			(effects
 				(font
@@ -5120,8 +5138,8 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 187.96)
-			(xy 149.86 187.96)
+			(xy 152.4 190.5)
+			(xy 149.86 190.5)
 		)
 		(stroke
 			(width 0)
@@ -5131,7 +5149,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 149.86 187.96 180)
+		(at 149.86 190.5 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5141,7 +5159,7 @@
 		)
 		(uuid "856b16d3-c131-5309-bda9-d8b5cb98b6c4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 149.86 187.96 180)
+			(at 149.86 190.5 180)
 			(hide yes)
 			(effects
 				(font
@@ -5153,8 +5171,8 @@
 	)
 	(wire
 		(pts
-			(xy 165.1 187.96)
-			(xy 167.64 187.96)
+			(xy 165.1 190.5)
+			(xy 167.64 190.5)
 		)
 		(stroke
 			(width 0)
@@ -5164,7 +5182,7 @@
 	)
 	(global_label "MOD_3V3"
 		(shape passive)
-		(at 167.64 187.96 0)
+		(at 167.64 190.5 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5174,7 +5192,7 @@
 		)
 		(uuid "78ec0e0b-a1bc-5a09-8086-0a7971fe5d47")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 167.64 187.96 0)
+			(at 167.64 190.5 0)
 			(hide yes)
 			(effects
 				(font
@@ -5186,8 +5204,8 @@
 	)
 	(wire
 		(pts
-			(xy 158.75 193.04)
 			(xy 158.75 195.58)
+			(xy 158.75 198.12)
 		)
 		(stroke
 			(width 0)
@@ -5197,7 +5215,7 @@
 	)
 	(global_label "STR_IN"
 		(shape passive)
-		(at 158.75 195.58 270)
+		(at 158.75 198.12 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5207,7 +5225,7 @@
 		)
 		(uuid "f3416877-bb9b-57f6-939c-d5c1e44a0b4e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 158.75 195.58 270)
+			(at 158.75 198.12 270)
 			(hide yes)
 			(effects
 				(font

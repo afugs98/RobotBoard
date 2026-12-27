@@ -77,6 +77,16 @@ def set_footprint(root, ref, fp):
             find(c, "footprint")[1] = fp
 
 
+def set_comp_field(root, ref, key, value):
+    for c in findall(find(root, "components"), "comp"):
+        if find(c, "ref")[1] == ref:
+            for f in findall(find(c, "fields"), "field"):
+                if find(f, "name")[1] == key:
+                    f[2:] = [value]
+                    return
+    raise KeyError((ref, key))
+
+
 def d1002_draft10(r):
     """D1002 as Draft10 had it: 2-pin diode symbol, pad 1 = K on PUMP_PWR, pad 2 = A on PUMP_LO, pad 3 nothing."""
     n3, nd3 = node(r, "D1002", "3")
@@ -191,8 +201,13 @@ CASES = [
     ("Fix pass: K1_ALLOW link back to a plain 0603 (both modes could be fitted)",
      lambda r: set_footprint(r, ROLE["LNK3_KALLOW"], "Resistor_SMD:R_0603_1608Metric"),
      ["an A/B mode-link pair must be one 3-pad footprint"]),
-    ("Fix pass: EXP_3V3 fed from the Nucleo's 3V3 again", lambda r: move(r, ROLE["PTC_EXP_3V3"], "1", "MOD_3V3"),
-     ["EXP_3V3: AP2112K on 5V_AUX -> PTC -> EXP_3V3"]),
+    ("Fix pass: EXP_3V3 fed from the Nucleo's 3V3 again", lambda r: move(r, ROLE["U_EXP_LDO"], "5", "MOD_3V3"),
+     ["EXP_3V3: AP2112K on 5V_AUX straight to EXP_3V3"]),
+    ("Fix 2: a 3-pad link on the other mode's footprint variant (paste on the wrong pads)",
+     lambda r: set_footprint(r, ROLE["LNK3_HB"], design.MODELINK_FPS["A" if design.BUILD_MODE == "B" else "B"]),
+     ["an A/B mode-link pair must be one 3-pad footprint, the mode-"]),
+    ("Fix 2: a fitted 3-pad link loses its LCSC code", lambda r: set_comp_field(r, ROLE["LNK3_SDAPU"], "LCSC", "unknown"),
+     ["fitted with an unknown LCSC code, and not on the known still-to-find list"]),
     ("Fix pass: PWM 3 buffer bypassed (Nucleo pin straight to the 330R)",
      lambda r: move(r, _r_between("PWM3_B", "EXP_PWM3"), "1", "N_PWM3"),
      ["EXP_PWM3 is not driven by an Ioff buffer on MOD_3V3"]),

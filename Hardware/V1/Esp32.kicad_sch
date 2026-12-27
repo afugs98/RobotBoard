@@ -2945,7 +2945,7 @@
 					)
 				)
 			)
-			(property "Footprint" "RobotBoardV1:ModeLink_3Pad_0603"
+			(property "Footprint" "RobotBoardV1:ModeLink_3Pad_0603_FitB"
 				(at 0 0 0)
 				(hide yes)
 				(effects
@@ -2963,7 +2963,7 @@
 					)
 				)
 			)
-			(property "Description" "A/B mode link: one 0603 across pads 1-2 (A) or 2-3 (B), never both (shared 3-pad footprint). The Fit field says which."
+			(property "Description" "A/B mode link: one 0603 across pads 1-2 (A) or 2-3 (B), never both (shared 3-pad footprint). The Fit field says which; the footprint follows it (ModeLink_3Pad_0603_FitA / _FitB: same copper, paste and origin on the fitted position)."
 				(at 0 0 0)
 				(hide yes)
 				(effects
@@ -9071,7 +9071,7 @@
 	)
 	(symbol
 		(lib_id "RobotBoardV1:ModeLink3")
-		(at 267.97 262.89 0)
+		(at 267.97 265.43 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9079,7 +9079,7 @@
 		(dnp no)
 		(uuid "5ea9508e-bb03-52e2-b85b-e2a03b283b5f")
 		(property "Reference" "R419"
-			(at 252.73 253.15 0)
+			(at 252.73 253.49 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9087,8 +9087,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7k [fit B]"
-			(at 252.73 255.55 0)
+		(property "Value" "4.7k"
+			(at 252.73 255.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -9096,8 +9096,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "RobotBoardV1:ModeLink_3Pad_0603"
-			(at 252.73 257.75 0)
+		(property "Footprint" "RobotBoardV1:ModeLink_3Pad_0603_FitB"
+			(at 252.73 258.09 0)
 			(hide yes)
 			(effects
 				(font
@@ -9107,7 +9107,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 252.73 257.75 0)
+			(at 252.73 258.09 0)
 			(hide yes)
 			(effects
 				(font
@@ -9116,7 +9116,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 252.73 257.75 0)
+			(at 252.73 258.09 0)
 			(hide yes)
 			(effects
 				(font
@@ -9125,7 +9125,7 @@
 			)
 		)
 		(property "Role" "LNK3_ID"
-			(at 252.73 257.75 0)
+			(at 252.73 258.09 0)
 			(effects
 				(font
 					(size 1 1)
@@ -9133,8 +9133,17 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "unknown"
-			(at 252.73 257.75 0)
+		(property "Fit" "B (pads 2-3)"
+			(at 252.73 260.29 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "C23162 (UNI-ROYAL 0603WAF4701T5E, 1 %; LCSC 9583400, 2026-12-23)"
+			(at 252.73 258.09 0)
 			(hide yes)
 			(effects
 				(font
@@ -9143,7 +9152,7 @@
 			)
 		)
 		(property "Notes" "MODE LINK (3-pad either/or): fit ONE 0603 4.7k across pads 2-3 (mode B). A = pads 1-2 (GND), B = pads 2-3 (3V3). Board-ID / mode strap on GPIO13: A = 4.7k to GND (reads low = mode A), B = 4.7k to 3V3 (reads high = mode B). Firmware to confirm it reads this alongside its board-ID / RMT-invert use of GPIO13 (FLAGGED). SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
-			(at 252.73 257.75 0)
+			(at 252.73 258.09 0)
 			(hide yes)
 			(effects
 				(font
@@ -9171,8 +9180,8 @@
 	)
 	(wire
 		(pts
-			(xy 261.62 262.89)
-			(xy 259.08 262.89)
+			(xy 261.62 265.43)
+			(xy 259.08 265.43)
 		)
 		(stroke
 			(width 0)
@@ -9182,7 +9191,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 259.08 262.89 180)
+		(at 259.08 265.43 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -9192,7 +9201,7 @@
 		)
 		(uuid "60b3809d-4375-575c-a8f1-3729b89fc63a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 259.08 262.89 180)
+			(at 259.08 265.43 180)
 			(hide yes)
 			(effects
 				(font
@@ -9204,8 +9213,8 @@
 	)
 	(wire
 		(pts
-			(xy 274.32 262.89)
-			(xy 276.86 262.89)
+			(xy 274.32 265.43)
+			(xy 276.86 265.43)
 		)
 		(stroke
 			(width 0)
@@ -9215,7 +9224,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 276.86 262.89 0)
+		(at 276.86 265.43 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -9225,7 +9234,7 @@
 		)
 		(uuid "d8996dca-b68c-5c0e-89af-71ad4da0c7be")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 276.86 262.89 0)
+			(at 276.86 265.43 0)
 			(hide yes)
 			(effects
 				(font
@@ -9237,8 +9246,8 @@
 	)
 	(wire
 		(pts
-			(xy 267.97 267.97)
 			(xy 267.97 270.51)
+			(xy 267.97 273.05)
 		)
 		(stroke
 			(width 0)
@@ -9247,7 +9256,7 @@
 		(uuid "06629582-ae3b-55b9-ba05-848710a756d8")
 	)
 	(label "GPIO13_ID"
-		(at 267.97 270.51 270)
+		(at 267.97 273.05 270)
 		(fields_autoplaced yes)
 		(effects
 			(font

@@ -569,7 +569,7 @@ for cn_ in ("CN7", "CN8", "CN9", "CN10"):
     for k_ in design.ZIO[cn_]:
         _zio_nets[(cn_, k_)] = pin_net("J_" + cn_, str(k_))
 RAILS_ = {"3V3", "3V3_PERIPH", "3V3_MOTOR", "MOD_VIN", "5V_AUX", "5V_EXP", "EXP_3V3", "PACK_PROT", "TRK_5V", "USB_VBUS",
-          "EXP_LDO", "5V_DISP", "5V_RLY"}
+          "5V_DISP", "5V_RLY"}
 check(_zio_nets[("CN8", 7)] == "MOD_3V3" and _zio_nets[("CN8", 15)] == "NUC_VIN"
       and not str(_zio_nets[("CN8", 9)] or "").startswith(("5V", "MOD", "3V3"))
       and sorted(k for k, n in _zio_nets.items() if n in ("MOD_3V3", "NUC_VIN")) == [("CN8", 7), ("CN8", 15)]
@@ -607,12 +607,15 @@ for k_ in (1, 2):
 for k_ in (1, 2, 3, 4):
     check(bool(res("N_PWM%d" % k_, "GND")), "expansion PWM %d has no pull-down (must rest low through a reset)" % k_)
     check(bool(res("EXP_PWM%d" % k_, "GND")), "expansion PWM %d has no header-side pull-down (buffer unpowered)" % k_)
-# fix pass (checker must-fix 1): EXP_3V3 comes from its own LDO on 5V_AUX, never from the Nucleo's 3V3
-check(pin_net("U_EXP_LDO", "1") == "5V_AUX" and pin_net("U_EXP_LDO", "5") == "EXP_LDO"
-      and {pin_net("PTC_EXP_3V3", "1"), pin_net("PTC_EXP_3V3", "2")} == {"EXP_LDO", "EXP_3V3"}
+# fix pass (checker must-fix 1): EXP_3V3 comes from its own LDO on 5V_AUX, never from the Nucleo's 3V3. Fix 2 (re-check
+# S2): no PTC after the LDO (the AP2112K folds back to 50 mA typ into a short), so its output IS EXP_3V3.
+# Re-check N6: the "no part between EXP_3V3 and MOD_3V3" half looks at single parts on this board only. A two-part path
+# (our pull-up to EXP_3V3 on one side, a module's or the Nucleo's pin on the other) is outside it: that back-feed is
+# accepted and listed on sheet 21 (BACK-FEED) and in README open item 45.
+check(pin_net("U_EXP_LDO", "1") == "5V_AUX" and pin_net("U_EXP_LDO", "5") == "EXP_3V3"
       and not any("MOD_3V3" in {got.get((q["ref"], "1")), got.get((q["ref"], "2"))} and
                   "EXP_3V3" in {got.get((q["ref"], "1")), got.get((q["ref"], "2"))} for q in design.PARTS),
-      "EXP_3V3: AP2112K on 5V_AUX -> PTC -> EXP_3V3, and no part between EXP_3V3 and MOD_3V3")
+      "EXP_3V3: AP2112K on 5V_AUX straight to EXP_3V3, and no part between EXP_3V3 and MOD_3V3")
 # fix pass (checker must-fix 4): an ESD footprint on every off-board signal pin, line-to-GND only (no rail pin)
 _tvs = {}
 for q in design.PARTS:
@@ -690,9 +693,26 @@ for k in sorted(set(pin_audit.NC) - nc_hit):
     check(False, "PAD: NC list entry %s pad %s matches no unconnected pad (stale)" % k)
 print("pads: %d footprint pads, %d on the explicit NC list" % (npad, nc_used))
 # MainBoardNucleo fix pass (checker must-fix 3): every A/B pair is ONE 3-pad footprint, so both sides can't be fitted
+# Fix 2 (re-check S1): and the footprint variant must be the build mode's (paste and origin on the fitted position)
 for L_ in design.LINK3S:
     check(comp.get(L_["ref"], ("", ""))[0] == design.MODELINK_FP,
-          "%s (%s): an A/B mode-link pair must be one 3-pad footprint (%s)" % (L_["ref"], L_["name"], design.MODELINK_FP))
+          "%s (%s): an A/B mode-link pair must be one 3-pad footprint, the mode-%s variant (%s)"
+          % (L_["ref"], L_["name"], design.BUILD_MODE, design.MODELINK_FP))
+# Fix 2 (re-check must-fix 2): no fitted part with an unknown LCSC code unless it's on design.LCSC_TO_FIND
+lcsc_unknown = 0
+for c in findall(find(root, "components"), "comp"):
+    ref = find(c, "ref")[1]
+    if ref.startswith(("TP", "H")) or ref not in BYREF or BYREF[ref]["dnp"]:
+        continue
+    fl_ = {find(f, "name")[1]: (f[2] if len(f) > 2 else "") for f in findall(find(c, "fields"), "field")}
+    code_ = str(fl_.get("LCSC", "")).strip()
+    if not code_ or code_.lower().startswith("unknown"):
+        lcsc_unknown += 1
+        check((find(c, "value")[1], find(c, "footprint")[1]) in design.LCSC_TO_FIND,
+              "%s %s: fitted with an unknown LCSC code, and not on the known still-to-find list (design.LCSC_TO_FIND)"
+              % (ref, find(c, "value")[1]))
+print("lcsc: %d fitted parts with a code still to find (known still-to-find list: %d lines)"
+      % (lcsc_unknown, len(design.LCSC_TO_FIND)))
 for L_ in design.LINK3S:
     for r_ in (L_["role_a"], L_["role_b"]):
         check(not [q for q in design.PARTS if q["role"] == r_ and "phys" not in q],

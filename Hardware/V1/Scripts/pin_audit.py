@@ -56,13 +56,13 @@ AUDIT = [
     dict(sel=dict(lib="Device:D_TVS"), package="SOD-523", pads={"1": "A1", "2": "A2"},
          src="bidirectional TVS: no polarity; part TO PICK (MainBoardNucleo fix pass, ESD footprints, DNP)",
          result="OK: either way round"),
-    dict(sel=dict(lib="RobotBoardV1:ModeLink3"), package="ModeLink_3Pad_0603 (project)",
+    dict(sel=dict(lib="RobotBoardV1:ModeLink3"), package="ModeLink_3Pad_0603_FitA / _FitB (project)",
          pads={"1": "A", "2": "C", "3": "B"},
-         src="project footprint RobotBoardV1.pretty/ModeLink_3Pad_0603 (pads 1, 2, 3 in a row; 1-2 = A, 2-3 = B)",
-         result="OK (MainBoardNucleo fix pass)"),
+         src="project footprints RobotBoardV1.pretty/ModeLink_3Pad_0603_FitA and _FitB (same copper: pads 1, 2, 3 in a "
+             "row; 1-2 = A, 2-3 = B; paste and origin on the build mode's pair)",
+         result="OK (MainBoardNucleo fix pass; fix 2 variants)"),
     # ------------------------------------------------------------------ transistors
-    dict(sel=dict(lib="Transistor_FET:BSS138"), package="SOT-23", pads={"1": "G", "2": "S", "3": "D"},
-         src="onsemi-BSS138.pdf p1 (marking diagram: 1 gate, 2 source, 3 drain)", result="OK"),
+    # MainBoardNucleo fix 2: the BSS138 row is gone (Q704 and Q729 moved to the Q_NMOS_GSD 60 V logic-level line)
     dict(sel=dict(lib="Transistor_FET:DMN10H220L"), package="SOT-23", pads={"1": "G", "2": "S", "3": "D"},
          src="Diodes-DMN10H220L.pdf p1 (pin-out, top view)", result="OK"),
     dict(sel=dict(lib="Transistor_FET:Q_NMOS_GSD"), package="SOT-23", pads={"1": "G", "2": "S", "3": "D"},

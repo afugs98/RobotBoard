@@ -1,6 +1,6 @@
 # MainBoardNucleo schematic pass (robot main board V1), 2026-12-26
 
-*ElectricalTeam board builder. Branch `MainBoardNucleo` in the RobotBoard repo, cut from H7Main 24c8e89 (the checker fixes); pushed. Schematic, plus the outline and the Nucleo footprint on the PCB. **Checked 2026-12-26: OK with fixes; the fix pass is the next section** (the sections after it describe 0effc04; where they differ, the fix pass wins). The same text is in `Hardware/V1/README.md`, section "MainBoardNucleo schematic pass".*
+*ElectricalTeam board builder. Branch `MainBoardNucleo` in the RobotBoard repo, cut from H7Main 24c8e89 (the checker fixes); pushed. Schematic, plus the outline and the Nucleo footprint on the PCB. **Checked 2026-12-26: OK with fixes; fix pass in 5470d30, re-checked "OK with fixes"; fix 2 is the next section** (later sections describe earlier commits; where they differ, the newest section wins). The same text is in `Hardware/V1/README.md`, section "MainBoardNucleo schematic pass".*
 
 ## Commits
 
@@ -10,11 +10,40 @@
 | 06a97ca | Nucleo on four Zio sockets, sheet 21, K1_ALLOW 3-pad, 300 × 160 outline, check rules and tests |
 | d06c46b | README section, silkscreen rule on every mode link, re-exports |
 | 0effc04 | Reports/2026-12-26-MainBoardNucleoSchematic.md |
-| (fix commit) | Fix pass: the checker's 4 must-fixes, S2, N8 and the nits; this report's fix-pass section |
+| 5470d30 | Fix pass: the checker's 4 must-fixes, S2, N8 and the nits; this report's fix-pass section |
+| (fix-2 commit) | Fix 2: the re-check's 2 must-fixes, S1–S3, K1 FETs and N1–N7; this report's fix-2 section |
 
 The H7 is now a **NUCLEO-H755ZI-Q plugged straight onto the main board** on four Zio sockets. The carrier board is retired. This is a schematic pass: on the PCB, only the outline and the Nucleo footprint changed. Built in mode B. Mode A stays as unfitted 0 Ω links (Owner decision).
 
 Sources: `Jobs/2026-12-RobotBoard/Research/2026-12-26-NucleoPinMap-V2.md` (V2, the V2.1 addendum, and Firmware's agreement: TIM17 BKE = 1, touch INT stays on PF11); ST UM2408 Rev 6 Table 17 p.38–41 (Zio pins), Table 5 p.19 (VIN 7–11 V, 450 mA); the retired carrier's picks (`RobotBoardNucleoCarrier` commit adde8a9, `NucleoCarrier/README.md`); the placement study and its check (Nucleo at x 274–344, turned 180°, holes at 344 − X). Microchip MCP2562FD DS20005284A p.1–5 and onsemi NUP2105L Rev. 13 p.1 were downloaded today (`Datasheets/Downloads.tsv`).
+
+## Fix 2 (2026-12-26, after the re-check's "OK with fixes")
+
+Review: `Jobs/2026-12-RobotBoard/Reviews/2026-12-26-MainBoardNucleoFix-Check.md`. One commit on top of 5470d30; no history rewritten. No placement or routing.
+
+| Item | What changed |
+|---|---|
+| **Must-fix 1: 3-pad footprint DRC** | Silk text now 1.0 mm / 0.15 mm stroke (Reference, "A", "B"). "A" moved to x −3.0 and "B" to +1.75 (from the B origin), so both clear pads 1 and 3 by ≥ 0.15 mm. Courtyard 0.25 mm around the pads: x −2.475…+1.225, y ±0.725. **Scratch DRC** (two instances of each variant, the project's `.kicad_pro` and `.kicad_dru`, `kicad-cli pcb drc --severity-all`, outside the repo): **0 violations, 0 footprint errors.** |
+| **Must-fix 2: LCSC codes** | The 11 three-pad parts take their 0603 code again: 0R C21189, 4.7k C23162, 100k C25803 (the `PASSIVE` lookup now maps the ModeLink3 symbol to the 0603 resistor line). **New check:** any fitted part with an "unknown" LCSC code fails `check_netlist` unless its value + footprint is on `design.LCSC_TO_FIND` (26 lines today: TBD FETs, PTCs to size, generic headers and jumpers, the 5 W resistors, and the like). Mutation test 35. |
+| **S1: paste and origin** | Two footprints with the same copper: `ModeLink_3Pad_0603_FitB` (paste on pads 2–3, origin at the B position) and `_FitA` (paste on pads 1–2, origin at A). `LINK3` picks by `BUILD_MODE`, and a check rule fails the other mode's variant (mutation test 34). The old `ModeLink_3Pad_0603` is gone. Still: check JLC's DFM/placement preview for these parts before ordering. |
+| **S2: EXP_3V3 PTC** | **Dropped F2102** (designator burned). The AP2112K-3.3's own short-circuit limit protects the rail: **ISHORT 50 mA at VOUT = 0 V, typical only (no min/max given)**, `Datasheets/Diodes-AP2112.pdf` p.8 (AP2112-3.3 table) and p.1 ("Foldback Short Current Protection: 50mA"); thermal shutdown +160 °C, p.8. A dead short costs 5 V × 50 mA = 0.25 W (~46 K rise at 184 K/W). An overload below a dead short runs up to the LDO's limit (600 mA min rating) until thermal shutdown. Budget stays 100 mA. U_EXP_LDO's output is now EXP_3V3 itself (the EXP_LDO net is gone, and the PWR_FLAG on EXP_3V3 with it). The check rule and test 33 follow. |
+| **S3: ESD part spec** | Value "TVS bidir 5V-class SOD-523 (TO PICK)"; note: **VRWM ≥ 5 V** (the inputs are 5 V-tolerant and a 5 V device may drive them), **capacitance ≲ 5 pF** for SPI and I²C. Still DNP until picked. |
+| **K1 pull-in margin** | **Q704 (Q_CHG) and Q729 (Q_K1_ALLOW) are now on the Q703/Q727 line** ("N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)", G-S-D). Not the AO3400A (30 V: an open FET in this chain sees ~30 V before transients). The BSS138 line leaves the board (one fewer part type; its pin-audit row is gone). New pull-in table below (open item 23). |
+| **Nits** | N1: K1 text (below and open item 23). N2: the build mode is now its own **Fit** field ("B (pads 2–3)"), shown under the role; the Value is plain "0R" again, so the BOM comment is clean. N3: the sheet-15 note lists all 11 three-pads. N4: sheet-21 back-feed line widened (open item 11). N5: open item 8. N6: comment on the `check_netlist` EXP_3V3/MOD_3V3 rule. N7: the complete mode-A swap is in the mode-A section. |
+
+**K1 pull-in (re-check section 2, N1).** Pack needed = G5V-2 must-operate at the coil's temperature (75 % = 18 V at 23 °C, `Datasheets/Omron-G5V-2.pdf` p.2, scaled by copper's 0.39 %/K) + ~0.3 V of stop-loop path (EST) + the four coil-chain FETs. The four FETs, all on the 60 V logic-level line now, assumed ≤ 3 Ω at VGS 2.5 V (EST, the line is TBD): 0.08 V typ, 0.24 V worst, 0.36 V hot worst. About 0.05 V if the part picked meets ≤ 0.5 Ω. From `design_calcs.py`:
+
+| Coil temperature | Spec-limit relay, now | Typical relay, now | Re-check (two BSS138s) |
+|---|---|---|---|
+| 23 °C | **18.5 V** (18.7 V with hot-worst FETs) | ~15.3 V | 18.5 V (19.0 V) / ~15.4 V |
+| 60 °C | **21.3 V** | ~17.7 V | 21.6 V / ~17.7 V |
+| 70 °C (hot day, or re-armed right after a long hold) | **22.0 V** | ~18.1 V | 22.3 V / ~18.4 V |
+
+Start is pressed with the motors off, so compare with the lead-acid **resting** voltage (EST): ~23.0 V nearly empty, ~24.4 V at 50 %. Worst case (spec-limit relay, 70 °C coil): **1.0 V of margin nearly empty, 2.4 V at 50 %** (was 0.7 / 2.1 V). The failure mode is "no arm", never a false arm. The bench item in open item 23 stays: pull-in with a hot coil at the lowest resting pack.
+
+**Fitted part types:** by value + footprint, holes and test points out: **190 → 189** (BSS138 gone; dropping F2102 leaves its 0.1 A PTC line in use by F702). By LCSC code, with unknown codes counted by value + footprint: 177 → 173 (the three-pads merge back into the 0R, 4.7k and 100k lines).
+
+**Checks (fix 2):** check_netlist 0 problems (1,002 parts, 52 DNP, 571 nets; 1,425 structural checks, 59 fewer because the EXP_LDO net is gone from the per-contact rail sweep; 3,109 pads, 242 NC; 51 audit rows, 262 parts, 1,019 pads; 68 fitted parts with a code still to find, all on the list). test_pin_rules **38 of 38** (2 new: other mode's footprint variant, a 3-pad losing its LCSC code; test 33 now moves the LDO output). ERC: only the usual U302/U303 tie. safety_diagram 0 problems. design_calcs runs. **Mode-A scratch build** (`BUILD_MODE = "A"`, outside the repo): check_netlist 0 problems (64 DNP, 1,419 structural checks; all 11 three-pads on `_FitA`), ERC only the U302/U303 tie. Scratch DRC of the two footprints: 0 violations. Exports: `Exports/RobotBoardV1-MainBoardNucleoFix2-2026-12-26-*`.
 
 ## Fix pass (2026-12-26, after the checker's "OK with fixes")
 
@@ -113,15 +142,16 @@ Review: `Jobs/2026-12-RobotBoard/Reviews/2026-12-26-MainBoardNucleo-Check.md` (P
 - **`safety_diagram.py`:** 0 problems (the K1_ALLOW box now reads "gate PE0 (M4) via LNK_KALLOW_B").
 - **Exports:** `Exports/RobotBoardV1-MainBoardNucleo-2026-12-26-*` (ERC, PDF, netlist, safety-chain SVG, PNG of page 1).
 
-## Open items
+## Open items (current, after fix 2)
 
 1. **Socket positions are from UM2408 Fig. 5 via the placement study.** Confirm them against ST's MB1363 CAD (or the schematic pack already in `Datasheets/`) before layout.
 2. **Mounting holes:** per the study's check, only (333.1, 159.4) and (300.1, 107.3) are clear for standoffs; the hole by CN7 clashes.
 3. **Morpho holes:** the stock footprint drills 148 unused holes; swap in a holes-only copy at layout (Owner/lead call).
-4. **LCSC codes still to find:** MCP2562FD-E/SN, NUP2105L, both PTCs (TO SIZE), the 2×13 and 2×7 box headers. R1212 (from the H7Main fixes) is still open too.
-5. **Expansion header ESD:** none fitted. The buffers take 5.5 V, but a cable-borne ESD hit is unprotected. TO DECIDE.
-6. **I²C4 / I²C2 off-board:** these have pull-ups only, no buffer. An externally powered device could hold them high into an unpowered Nucleo. Rule for module makers: power from the header pins only.
+4. **LCSC codes still to find:** MCP2562FD-E/SN, NUP2105L, the 0.5 A PTCs (TO SIZE), the 2×13 and 2×7 box headers. R1212 (from the H7Main fixes) is still open too. Fix 2: every fitted "unknown" code must be on `design.LCSC_TO_FIND` (a check).
+5. **Expansion header ESD:** fix pass: rail-less TVS footprints on every off-board signal line, DNP until a part is picked (TO PICK). Fix 2: pick a 5 V-class part (VRWM ≥ 5 V), ≲ 5 pF.
+6. **I²C4 / I²C2 off-board:** pull-ups only, no buffer (no TCA4307, per the lead). Accepted: ~0.35 mA per line into an unpowered MOD_3V3 from an externally powered device. Rule for module makers: power from the header pins only.
 7. **PWM 1/2 are not under the K_BUF break** (PF7 TIM17 needs BKE = 1 by Firmware; PA3 TIM5 has no break). Anything they drive that can move takes its power from the switched motor bus (Firmware, sheet-21 note).
-8. **F_MOD 1 A:** 0.51 A worst EST. Recheck with the real display and relay-board loads.
-9. **NUC_VIN buck inductor:** 15 µH (the tracker's line) gives 0.94 A p-p ripple at 29.2 V in (400 kHz EST). Peak 0.92 A at 450 mA is fine for a 2 A part. 22 µH would halve the ripple: optional.
+8. **F_MOD 1 A:** 0.70 A worst EST at a 16 V pack (fix pass). Fix 2 (re-check N5): with every 5 V PTC at its hold it's ~0.87 A at 16 V, and F_MOD's 1 A hold derates hot. Recheck with the real display and relay-board loads.
+9. **NUC_VIN buck inductor:** fix pass: 22 µH (SRN6045TA-220M, Isat 3.3 A), 0.64 A p-p at 29.4 V in. LCSC code TO FIND.
 10. **JP2 on 3–4** and "change only with power off" go on the silkscreen at layout.
+11. **Bench: back-feed with the Nucleo unplugged or unpowered and MOD_VIN on** (fix 2, re-check N4). Check MOD_3V3 stays near 0 V (MCP2562FD VDD up, VIO down). Modules powered from our EXP_3V3 can pull Nucleo pins up through our parts: I²C2/I²C4 through the 4.7k pull-ups, display CS/RST through 100R (PA4 is not FT). About 0.3 mA per line, accepted; measure it. The `check_netlist` "no part between EXP_3V3 and MOD_3V3" rule sees single parts only, so it doesn't cover these two-part paths.

@@ -925,7 +925,7 @@
 				)
 			)
 		)
-		(property "Footprint" "RobotBoardV1:ModeLink_3Pad_0603"
+		(property "Footprint" "RobotBoardV1:ModeLink_3Pad_0603_FitB"
 			(at 0 0 0)
 			(hide yes)
 			(effects
@@ -943,7 +943,7 @@
 				)
 			)
 		)
-		(property "Description" "A/B mode link: one 0603 across pads 1-2 (A) or 2-3 (B), never both (shared 3-pad footprint). The Fit field says which."
+		(property "Description" "A/B mode link: one 0603 across pads 1-2 (A) or 2-3 (B), never both (shared 3-pad footprint). The Fit field says which; the footprint follows it (ModeLink_3Pad_0603_FitA / _FitB: same copper, paste and origin on the fitted position)."
 			(at 0 0 0)
 			(hide yes)
 			(effects
