@@ -11,7 +11,7 @@
 | d06c46b | README section, silkscreen rule on every mode link, re-exports |
 | 0effc04 | Reports/2026-12-26-MainBoardNucleoSchematic.md |
 | 5470d30 | Fix pass: the checker's 4 must-fixes, S2, N8 and the nits; this report's fix-pass section |
-| (fix-2 commit) | Fix 2: the re-check's 2 must-fixes, S1–S3, K1 FETs and N1–N7; this report's fix-2 section |
+| 24431d5 | Fix 2: the re-check's 2 must-fixes, S1–S3, K1 FETs and N1–N7; this report's fix-2 section |
 
 The H7 is now a **NUCLEO-H755ZI-Q plugged straight onto the main board** on four Zio sockets. The carrier board is retired. This is a schematic pass: on the PCB, only the outline and the Nucleo footprint changed. Built in mode B. Mode A stays as unfitted 0 Ω links (Owner decision).
 
