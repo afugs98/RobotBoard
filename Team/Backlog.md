@@ -10,5 +10,4 @@
 
 - Bench list (with the Owner): brake test, charger third pin, motor currents, wheel directions.
 
-- Stage 2 (after the Owner's go): schematic, layout, ERC/DRC clean, BOM and placement, Gerbers, previews. Ordering is the Owner's.
 - Measure on the robot: motor current (cruise, spin in place, curb), brake coil current, sprayer pump voltage and current, charger XLR pinout.
