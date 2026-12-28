@@ -5,7 +5,7 @@ Adapted from the power board's router (Hardware/V1/PowerBoard/Scripts/route_boar
 PowerBoardRouting at 4b916e7, written by the power board builder). The search (A* with a coarse corridor pass, 45-degree
 moves and vias), the occupancy model (every item grown by clearance + half the track width), the island-by-island
 joining and the line-of-sight smoothing are theirs. What changed for this board (README "Routing plan"):
-- 200 x 160 mm with build_layout.py's page offset; two routing layers (F.Cu, B.Cu); In1 (GND) and In2 (3V3 /
+- 300 x 160 mm (MainBoardPlacement; 200 x 160 before) with build_layout.py's page offset; two routing layers (F.Cu, B.Cu); In1 (GND) and In2 (3V3 /
   3V3_PERIPH / GND) are planes and carry no tracks.
 - Net classes: Default 0.15 mm clearance, Power 0.25 mm (wherever a Power-class net is involved); track widths by
   class (0.2 signal, 0.4 supply, 1.0 Power, 2.0 BRAKE_PWR), necking down only where the wide track can't get through.
@@ -19,9 +19,13 @@ joining and the line-of-sight smoothing are theirs. What changed for this board 
   0.1 % taps >= 50k) keep 1.0 mm from Power-class (24-29 V) copper.
 - R5 (MainBoardPlacement fix pass, lead, mandatory): the guarded nets (GUARDED: the M4 heartbeat into the watchdog,
   the H7 reset and its pull FET, the K1 allow line) run on F.Cu only, the layer next to In1 GND, with no vias; and a
-  hard band keeps them GUARD_GAP beyond the normal clearance from the aggressors (AGGRESSOR_RE: PWM and PWM-readback
-  lines, buck switch nodes, SPI and I2C clocks), both ways, except within ESCAPE of their own pads. Guarded nets route
-  right after the supplies, before the aggressors (group 1.5).
+  hard band keeps them GUARD_GAP beyond the normal clearance from the aggressors (aggressor(): PWM and PWM-readback
+  lines, buck switch and boot nodes, the pump's switch node and gates, wheel and encoder pulses, SPI and I2C clocks,
+  ESP4), pads, tracks, vias and pours, both ways, except within GUARD_ESC of a net's own pads. Guarded nets route
+  right after the supplies, before the aggressors (group 1.5). Fix pass 2 adds K_BUF (the K1 state into the drive
+  enables) to the guarded nets.
+- R2 (fix pass 2): In2's antipads count as voids: round every through-hole pad and NPTH hole at build time, and
+  round each via as it's committed.
 
 Run with KiCad's bundled Python, after build_layout.py:
     route_board.py [--board=RobotBoardV1.kicad_pcb] [--passes=3] [--png=DIR] [--only=NET,NET] [--verbose]
@@ -76,6 +80,7 @@ CLASSES = {"sig": (0.20, 0.15, False, 0), "s4": (0.40, 0.15, False, 0),
            "w10": (1.00, 0.15, False, 0)}     # R4: the wheel LDO outputs to their PTCs, 1.0 mm (Default clearance)
 HV_CLR = 1.0                      # R3: mm from a high-Z net to Power-class copper
 SPLIT_GUARD = 0.25                # R2: mm kept between a B.Cu track's edge and an In2 split or void
+IN2_CLR = 0.50                    # R2 (fix pass 2): In2's zone clearance, the antipad round other nets' holes
 FALLBACK = {"hz": ["hz"], "w10": ["w10", "s4", "sig"], "p20": ["p20", "p10", "p04", "p02"], "p10": ["p10", "p04", "p02"], "s4": ["s4", "sig"],
             "sig": ["sig"]}
 PLANE_NETS = {"GND": ("In1", "GND"), "3V3": ("In2", "3V3"), "3V3_PERIPH": ("In2", "3V3_PERIPH")}
@@ -93,8 +98,15 @@ SAFETY_SHEETS = {"p6", "p7", "p8", "p9", "p17"}
 # R5 (fix pass): a coupled glitch on these would fake a heartbeat, reset the H7 or briefly allow K1 (report, "Long MCU
 # nets"). Both sides of each series resistor are listed.
 GUARDED = {"M_HB", "H7_HB", "HEARTBEAT_SEL", "WDT_AC", "WDT_B", "M_NRST", "H7_NRST", "NRST_PULL", "M_K1_ALLOW", "K1A_H7",
-           "K1_ALLOW"}
-AGGRESSOR_RE = re.compile(r"^(.*PWM.*|M_RB_[LR]|RB[LR]_[BE]|.*SCK.*|.*SCL)$")   # + SW_NETS (in aggressor())
+           "K1_ALLOW",
+           "K_BUF"}             # fix pass 2 (checker should-fix 3): its long branches U1706 -> U1505 -> U2106
+AGGRESSOR_RE = re.compile(r"^(.*PWM.*|M_RB_[LR]|RB[LR]_[BE]|.*SCK.*|.*SCL"
+                          r"|PUMP_(LO|G|GH|GL)"                       # fix pass 2: the pump's 24 V switch node, gates
+                          r"|(BUCK|TRK|NVB|AUX)_BOOT"                 # the bucks' boot nodes (switch-node swing)
+                          r"|(M_)?WS[1-4](_SIG|_F|_E|_B)?"            # wheel pulses
+                          r"|N_ENC[12]_[AB]|ENC[12][AB]_B|EXP_ENC[12]_[AB]"   # encoder pulses
+                          r"|ESP4)$")                                 # the mode-B MISO stub at R602
+# + SW_NETS (in aggressor())
 GUARD_GAP = 0.50                  # R5: mm added to the clearance between a guarded net and an aggressor (edge to edge
                                   # 0.65 mm, over 3x the 0.2 mm track width)
 GUARD_ESC = 0.40                  # R5: mm round a net's own pads where the band is waived (the pin pitch sets the gap)
@@ -232,6 +244,21 @@ def disc_rings(x, y, r):
     return [(pts, [])]
 
 
+def _or_grown(arr, lm, k):
+    """arr |= the local mask lm grown by k cells (square), clipped to the board (fix pass 2: aggressor pours)."""
+    if lm is None:
+        return
+    j0, i0, m = lm
+    big = np.zeros((m.shape[0] + 2 * k, m.shape[1] + 2 * k), bool)
+    big[k:k + m.shape[0], k:k + m.shape[1]] = m
+    big = _dilate(big, k)
+    ja, ia = j0 - k, i0 - k
+    jb, ib = max(ja, 0), max(ia, 0)
+    je, ie = min(ja + big.shape[0], arr.shape[0]), min(ia + big.shape[1], arr.shape[1])
+    if je > jb and ie > ib:
+        arr[jb:je, ib:ie] |= big[jb - ja:je - ja, ib - ia:ie - ia]
+
+
 def or_mask(arr, lm, value=True):
     if lm is None:
         return
@@ -291,7 +318,7 @@ class Model:
                     or_mask(self.ana[li], local_mask(item_rings(t, LAYS[li], ANA_NEAR)))
         self._switching()
         self._hv_and_split()
-        print("model: %.1f s" % (time.time() - t0), flush=True)
+        print("model: %.1f s; In2 antipads %d" % (time.time() - t0, self.n_antipads), flush=True)
 
     def clr_of(self, net):
         return 0.25 if net in self.powercls else 0.15
@@ -395,16 +422,50 @@ class Model:
                 self.band_add(pd, pd.GetNetCode())
         for t in self.b.GetTracks():
             self.band_add(t, t.GetNetCode())
+        for z in self.b.Zones():                                   # fix pass 2: aggressor pours (PUMP_LO) too
+            if not z.GetIsRuleArea() and z.GetNetCode() in self.aggr:
+                for li, L in enumerate(LAYS):
+                    if z.IsOnLayer(L):
+                        k_ = int(math.ceil((0.15 + GUARD_GAP + 0.10 + M_) / RES))
+                        _or_grown(self.aband[li], local_mask(R.poly_rings(z.GetFilledPolysList(L))), k_)
         self.highz = {nc for nc, f in self.full.items() if wclass(f) == "hz"}
         pw = np.array(sorted(self.powercls), dtype=np.int16)
         self.hv = []
         for li in range(len(LAYS)):
             m = np.isin(self.eff[li], pw)
             self.hv.append(_dilate(m, int(math.ceil((HV_CLR + 0.10 + M_) / RES))))
-        e2 = self.eff[3]
-        k = int(math.ceil((0.30 + SPLIT_GUARD + M_) / RES))     # half of a 0.6 mm via, the widest item these nets use
-        lo, hi = _minmax(e2, k)
+        e2 = self.eff[3].copy()
+        # fix pass 2 (checker should-fix 7): In2's antipads are voids too (check_routing reads the fill): round every
+        # through-hole pad and NPTH hole, the pad (or hole) radius + In2's 0.5 mm zone clearance (and its 0.3 mm
+        # thermal gap for its own net)
+        n_ap = 0
+        for fp in self.b.GetFootprints():
+            for pd in fp.Pads():
+                if pd.GetAttribute() not in (p.PAD_ATTRIB_PTH, p.PAD_ATTRIB_NPTH):
+                    continue
+                if pd.GetAttribute() == p.PAD_ATTRIB_NPTH:
+                    r_ = p.ToMM(max(pd.GetDrillSize().x, pd.GetDrillSize().y)) / 2
+                else:
+                    r_ = p.ToMM(max(pd.GetSize().x, pd.GetSize().y)) / 2
+                c_ = pd.GetPosition()
+                lm = local_mask(disc_rings(p.ToMM(c_.x) - OX, p.ToMM(c_.y) - OY, r_ + IN2_CLR))
+                if lm:
+                    j0, i0, m = lm
+                    e2[j0:j0 + m.shape[0], i0:i0 + m.shape[1]][m] = 0
+                    n_ap += 1
+        self.in2_k = k = int(math.ceil((0.30 + SPLIT_GUARD + M_) / RES))   # half of a 0.6 mm via, the widest item
+        lo, hi = _minmax(e2, k)                                            # these nets use
         self.in2ok = (lo == hi) & (lo != 0)
+        self.n_antipads = n_ap
+
+    def in2_via(self, v, d):
+        """R2 (fix pass 2): a committed via's In2 antipad is a void: not OK for B.Cu split-net tracks or their vias."""
+        c_ = v.GetPosition()
+        r_ = d / 2 + IN2_CLR + self.in2_k * RES
+        lm = local_mask(disc_rings(p.ToMM(c_.x) - OX, p.ToMM(c_.y) - OY, r_))
+        if lm:
+            j0, i0, m = lm
+            self.in2ok[j0:j0 + m.shape[0], i0:i0 + m.shape[1]][m] = False
 
     def band_add(self, it, net):
         """R5: an item's band, the room a track of the other side may not use: clearance + GUARD_GAP + half a 0.2 mm
@@ -812,6 +873,7 @@ def make_via(M, net, vcls, j, i):
     M.b.Add(v)
     M.add_item(v, net)
     M.band_add(v, net)
+    M.in2_via(v, d)
     return v
 
 
