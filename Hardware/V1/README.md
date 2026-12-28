@@ -30,7 +30,8 @@
 | `RobotBoardV1.kicad_pcb` | The board: **MainBoardPlacement fix pass, placement only (no tracks)**, 300 × 160 mm, the Nucleo on its Zio sockets. Layout2's routing is in git history (90d4029). |
 | `Scripts/route_board.py`, `Scripts/route_lib.py` | Stage 2: the grid maze router, adapted from the power board's (credited in the header). Run with KiCad's Python after `build_layout.py`: `route_board.py [--passes=N] [--margins=3,8,25] [--save_passes] [--only=NETS] [--verbose]`. Saves the board in place. Fix pass: 300 × 160 grid, rule R5 for the guarded MCU nets (see "Placement"). |
 | `Scripts/check_routing.py` | Stage 2: checks R2 (no B.Cu over In2 splits), R3 (high-Z nets 1 mm from Power-class copper), R4 (LDO thermal vias, PTC on its pour), WSn_PWR on F.Cu only, and (fix pass) R5, the guarded nets, through `r5_rule.py`. |
-| `Scripts/r5_rule.py`, `Scripts/test_r5.py` | Fix pass 2: rule R5 as a function (waived only at the point where the two nets meet, near a net's own pad), and its self-test (`$PY Scripts/test_r5.py`, expect "7 of 7"): the checker's 40 mm segment and the splits at 1 and 3 mm must fail, the controls must pass. |
+| `Scripts/r5_rule.py`, `Scripts/test_r5.py` | Fix pass 2: rule R5 as a function (waived only at the point where the two nets meet, near a net's own pad), and its self-test (`$PY Scripts/test_r5.py`, expect "8 of 8"): the checker's 40 mm segment, the splits at 1 and 3 mm, an aggressor via and (fix pass 3) an SCK_E track 0.3 mm beside R1506's pad must fail; the controls must pass. |
+| `Scripts/r5_scratch_nets.txt` | Fix pass 3: the nets of the R5 scratch route, one per line: the 12 guarded nets, 68 of the 98 aggressor nets, and MOSI_E and CS_E for R2. Command: `$PY Scripts/route_board.py --board=<copy> --passes=2 --only=$(paste -sd, Scripts/r5_scratch_nets.txt)`, then `$PY Scripts/check_routing.py <copy>`. Never on the repo board. |
 | `Scripts/export_seed.py`, `Scripts/layout1e_seed.json` | Stage 2: every footprint's Layout1e position; Layout2's seed. |
 | `Exports/RobotBoardV1-Layout2-2026-12-23-*` | Layout2: DRC report (one router pass, refilled), proximity report. |
 | `RobotBoardV1.kicad_dru` | The project's design rules: an identical copy of `ElectricalTeam/Tools/JlcpcbRules/JLCPCB-2026-12-23-V3.kicad_dru` (1 oz), copied 2026-12-23. The canary fails on any difference, so the source note lives here, not in the file. `build_layout.py` copies it (`DRU_MASTER`). |
@@ -123,7 +124,7 @@ python3 Scripts/build_schematic.py   # again: the board save empties the .kicad_
 $PY Scripts/check_placement.py RobotBoardV1.kicad_pcb --tall <scratch>/heights.json   # expect "check_placement: PASS"
 $PY Scripts/placement_svg.py RobotBoardV1.kicad_pcb <scratch>/heights.json <out>.svg
 $PY Scripts/net_lengths.py RobotBoardV1.kicad_pcb M_START H7_HB WDT_AC K1A_H7   # the report's long-net table
-$PY Scripts/test_r5.py                                   # R5 self-test: expect "7 of 7 as expected"
+$PY Scripts/test_r5.py                                   # R5 self-test: expect "8 of 8 as expected"
 L=Exports/RobotBoardV1-<LayoutRev>-<yyyy-mm-dd>            # LAYOUT_REV in build_layout.py names the proximity report
 $K pcb drc --refill-zones --exit-code-violations --severity-all --schematic-parity --format report -o $L-drc.rpt RobotBoardV1.kicad_pcb
 zsh /Users/afuglem/Initiatives/Projects/ElectricalTeam/Tools/JlcpcbRules/test/RunTest-V3.sh <scratch dir> $PWD/RobotBoardV1.kicad_dru   # must print PASS
@@ -165,19 +166,21 @@ Every part placed on the 300 × 160 mm board, with the NUCLEO-H755ZI-Q on four Z
 - **HAND-FIT, not in JLC's assembly:** J1502–J1505 (Zio sockets), F101 and F1001 (ATO holders), F703. The future BOM/CPL exporter must drop them.
 - **In2 (fix pass):** no-fill rule areas over each Zio socket's pins and over J2104, J2105 and J1902's pins, so no 3V3 slivers form between pin rows. That cleared 20 of the 22 `isolated_copper` items: they were slivers between those headers' pins, not "islands waiting for tracks". The 2 left are whole planes with no via yet: In2 3V3 has no through-hole pad at all, and the In2 3V3_PERIPH drive-side plane has none in its area; routing adds their vias.
 - **Routing rule R5 (mandatory, the lead; coded in `route_board.py`, checked by `check_routing.py` through `r5_rule.py`):**
-  - **Guarded:** H7_HB, WDT_AC, M_NRST/NRST_PULL, K1A_H7 and (fix pass 2) K_BUF, and the nets on the other side of their series parts (M_HB, HEARTBEAT_SEL, WDT_B, H7_NRST, M_K1_ALLOW, K1_ALLOW). They run on F.Cu only (the layer next to In1 GND), with no vias, right after the supplies (K1A_H7 first: H7_HB runs east-west across its way). **Except K_BUF** (`GUARDED_2L`): on F.Cu alone, with no vias, it left 3 of its 19 pads unjoined in the scratch route, so it keeps the band on both layers, vias included, but may use B.Cu and vias.
+  - **Guarded:** H7_HB, WDT_AC, M_NRST/NRST_PULL, K1A_H7 and (fix pass 2) K_BUF, and the nets on the other side of their series parts (M_HB, HEARTBEAT_SEL, WDT_B, H7_NRST, M_K1_ALLOW, K1_ALLOW). They run on F.Cu only (the layer next to In1 GND), with no vias, right after the supplies (K1A_H7 first: H7_HB runs east-west across its way). **Except K_BUF** (`GUARDED_2L`): on F.Cu alone, with no vias, it left 3 of its 19 pads unjoined in the scratch route, so it keeps the band on both layers, vias included, but may use B.Cu and vias. Its B.Cu runs reference In2, the 3V3 plane, which is split; R2 keeps them off the split and voids (fix pass 3), and the band guards them.
   - **Aggressors:** PWM and PWM-readback lines; buck switch nodes (BUCK_SW, TRK_SW, NVB_SW, AUX_SW) and boot nodes (BUCK/TRK/NVB/AUX_BOOT); the pump's switch node PUMP_LO and gates PUMP_G/GH/GL; wheel pulses (WSn, WSn_SIG/_F/_E/_B, M_WSn); encoder pulses (N_ENCn_A/B, ENCnx_B, EXP_ENCn_x); SPI and I²C clocks; ESP4 (the mode-B MISO stub at R602). Their pads, tracks, vias and pours (PUMP_LO) all count.
-  - A hard band keeps the two 0.65 mm edge to edge (0.15 mm clearance + 0.5 mm), both ways. It is waived only within 0.4 mm of a net's own pads, where the pin pitch sets the gap, and the check waives only the points that are there (fix pass 2; before, one end at a pad waived a whole segment).
+  - A hard band keeps the two 0.65 mm edge to edge (0.15 mm clearance + 0.5 mm), both ways. It is waived only within 0.4 mm of a net's own pads' outline (fix pass 3; was half the pad's bounding box + 0.4 mm from its centre), where the pin pitch sets the gap, and the check waives only the points that are there (fix pass 2; before, one end at a pad waived a whole segment). Fix pass 3: the check also measures each guarded pad against aggressor tracks (with the aggressor's own-pad waiver), vias and pours.
   - Feasibility on the full board is **not proven yet**: the scratch tests route the guarded nets and the main aggressors only. A full scratch route comes at the routing stage.
 - **R2 (fix pass 2):** the router now treats In2's antipads as voids, as the check (which reads the fill) does:
   - round every through-hole pad and NPTH hole, and every via already on the board (pad or via radius + In2's 0.5 mm clearance), at the start;
   - round each new via as it's committed;
   - and no via of another net may sit where its antipad would come within SPLIT_GUARD of a split net's B.Cu track already routed.
-  - `check_routing.py` waives only the points where a track reaches **its own** via: it has to cross that via's own antipad where it changes layer.
+  - fix pass 3: a split net's via also keeps a 0.30 mm In2 web round its own antipad (`IN2_SLIVER`; In2's zone minimum width is 0.25 mm), so two antipads can't merge into one void;
+  - `check_routing.py` waives only the void that is **the track's own via's** antipad, where it changes layer (fix pass 3: at each sample point, every offset that finds no In2 copper must be inside that antipad, and the copper the others find must be one net).
+  - K_BUF (`GUARDED_2L`) is in R2's split set too (fix pass 3).
 - **Checks (fix pass 2):**
   - `check_placement.py`: PASS. 1,001 design parts + H1503 placed, 0 courtyard overlaps, 93 parts under the Nucleo (tallest 1.25 mm) plus MH5. No WARN (CN7's 4.0 mm spacer clears by 0.246 mm).
   - DRC (`--refill-zones --severity-all --schematic-parity`): 499 unconnected (no tracks yet), 2 isolated_copper (In2 3V3 and 3V3_PERIPH planes with no via yet), 19 lib_footprint_mismatch (footprints the build edits on purpose), 0 parity. Reasons in the report, section 7.
-  - ERC: 1 (the usual U302/U303 tie). check_netlist: 0 problems (1,001 parts). test_pin_rules: 38 of 38. test_r5: 7 of 7.
+  - ERC: 1 (the usual U302/U303 tie). check_netlist: 0 problems (1,001 parts). test_pin_rules: 38 of 38. test_r5: 8 of 8 (fix pass 3).
   - Two builds gave byte-identical boards.
 
 ## MainBoardNucleo schematic pass (2026-12-26, branch MainBoardNucleo) — checked 2026-12-26: OK with fixes; fix pass and fix 2 below

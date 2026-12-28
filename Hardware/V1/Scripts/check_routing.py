@@ -3,7 +3,7 @@
 them with the JLC rules file, which the canary keeps byte-identical.
 
 - R2: no B.Cu track of an SPI, I2C-clock or analog net over an In2 split or void (the In2 fill is the reference).
-  Fix pass 2: the points where a track reaches its own via (inside that via's own antipad) are waived.
+  Fix pass 2/3: where a track reaches its own via, the void that is that via's own antipad is waived; nothing else.
 - R3: any Power-class copper (pads, tracks, vias, filled zones) within 1.0 mm of a high-Z net's copper, on the same
   layer. A high-Z pad is exempt against a net its own part also carries (a divider's top resistor, a FET's gate and
   drain): that gap is the part's own.
@@ -34,7 +34,7 @@ power = {n.GetNetCode() for n in b.GetNetsByNetcode().values() if RB.wclass(n.Ge
 highz = {n.GetNetCode() for n in b.GetNetsByNetcode().values() if RB.wclass(n.GetNetname()) == "hz"}
 split = {n.GetNetCode() for n in b.GetNetsByNetcode().values()
          if RB.ANALOG_RE.match(short(n.GetNetname())) or short(n.GetNetname()) in RB.FAST_CLK
-         or RB.SPI_RE.match(short(n.GetNetname()))}
+         or RB.SPI_RE.match(short(n.GetNetname())) or short(n.GetNetname()) in RB.GUARDED_2L}   # fix pass 3: K_BUF
 
 
 def shapes(layer, nets):
@@ -99,12 +99,21 @@ def in2_net_at(x, y):
 
 r2_bad = []
 r2_own = 0
-# fix pass 2: a track reaching its own via has to cross that via's own antipad, where it changes layer; those points
-# are waived (within the via radius + In2's clearance + the track's half-width + SPLIT_GUARD of an own-net via)
+# A track reaching its own via has to cross that via's own antipad, where it changes layer. Fix pass 3 (checker nit 5):
+# only the void that is that antipad is waived. At each sample point, every offset point that finds no In2 copper must
+# lie inside the antipad of one of the track's own vias (via radius + In2's clearance + 0.02 mm), and the In2 copper
+# the other offset points find must be one net. Any other void or a split still fails.
 own_vias = {}
 for v in b.GetTracks():
     if v.Type() == p.PCB_VIA_T and v.GetNetCode() in split:
         own_vias.setdefault(v.GetNetCode(), []).append((v.GetPosition(), v.GetWidth(p.F_Cu) / 2))
+
+
+def in_own_antipad(x, y, net):
+    return any(((x - c.x) ** 2 + (y - c.y) ** 2) ** 0.5 <= r + p.FromMM(RB.IN2_CLR + 0.02)
+               for c, r in own_vias.get(net, []))
+
+
 for t in b.GetTracks():
     if t.Type() != p.PCB_TRACE_T or t.GetLayer() != p.B_Cu or t.GetNetCode() not in split:
         continue
@@ -114,20 +123,23 @@ for t in b.GetTracks():
     for k in range(L + 1):
         x = s.x + (e.x - s.x) * k / L
         y = s.y + (e.y - s.y) * k / L
-        if any(((x - c.x) ** 2 + (y - c.y) ** 2) ** 0.5 <= r + p.FromMM(RB.IN2_CLR + 0.02) + hw
-               for c, r in own_vias.get(t.GetNetCode(), [])):
-            r2_own += 1
-            continue
-        seen = set()
+        nets_, void_other, void_own = set(), False, False
         for dx, dy in ((0, 0), (hw, 0), (-hw, 0), (0, hw), (0, -hw)):
             n = in2_net_at(x + dx, y + dy)
-            seen |= n if n else {0}
-        if len(seen) != 1 or 0 in seen:
+            if n:
+                nets_ |= n
+            elif in_own_antipad(x + dx, y + dy, t.GetNetCode()):
+                void_own = True
+            else:
+                void_other = True
+        if void_other or len(nets_) > 1:
             r2_bad.append((t.GetNetname().split("/")[-1], round(p.ToMM(x) - RB.OX, 1), round(p.ToMM(y) - RB.OY, 1)))
             break
+        if void_own:
+            r2_own += 1
 print("R2: B.Cu tracks of split-sensitive nets over an In2 split or void: %d (sample points waived at own vias: %d)"
       % (len(r2_bad), r2_own))
-for r in r2_bad[:30]:
+for r in r2_bad[:60]:
     print("   %s at (%.1f, %.1f)" % r)
 if r2_bad:
     fails.append("R2: %d tracks" % len(r2_bad))

@@ -81,6 +81,7 @@ CLASSES = {"sig": (0.20, 0.15, False, 0), "s4": (0.40, 0.15, False, 0),
            "w10": (1.00, 0.15, False, 0)}     # R4: the wheel LDO outputs to their PTCs, 1.0 mm (Default clearance)
 HV_CLR = 1.0                      # R3: mm from a high-Z net to Power-class copper
 SPLIT_GUARD = 0.25                # R2: mm kept between a B.Cu track's edge and an In2 split or void
+IN2_SLIVER = 0.30                 # R2 (fix pass 3): In2 web kept round a split net's via antipad (zone min width 0.25)
 IN2_CLR = 0.50                    # R2 (fix pass 2): In2's zone clearance, the antipad round other nets' holes
 FALLBACK = {"hz": ["hz"], "w10": ["w10", "s4", "sig"], "p20": ["p20", "p10", "p04", "p02"], "p10": ["p10", "p04", "p02"], "s4": ["s4", "sig"],
             "sig": ["sig"]}
@@ -415,7 +416,8 @@ class Model:
     def _hv_and_split(self):
         """R3: per outer layer, the cells within HV_CLR of a Power-class pour. R2: the cells where In2 is one net, not
         a void, for a B.Cu track's full width plus SPLIT_GUARD."""
-        self.split = {nc for nc, s in self.nets.items() if ANALOG_RE.match(s) or s in FAST_CLK or SPI_RE.match(s)}
+        self.split = {nc for nc, s in self.nets.items() if ANALOG_RE.match(s) or s in FAST_CLK or SPI_RE.match(s)
+                      or s in GUARDED_2L}    # fix pass 3: K_BUF's B.Cu runs reference In2 too
         self.onelayer = {nc for nc, s in self.nets.items() if re.match(r"^WS[1-4]_PWR$", s) or (s in GUARDED and s not in GUARDED_2L)}
         # R5: bands round the guarded nets' copper (closed to aggressors) and round the aggressors' (closed to guarded)
         self.guarded = {nc for nc, s in self.nets.items() if s in GUARDED}
@@ -478,6 +480,11 @@ class Model:
         self.in2_k = k = int(math.ceil((0.30 + SPLIT_GUARD + M_) / RES))   # half of a 0.6 mm via, the widest item
         lo, hi = _minmax(e2, k)                                            # these nets use
         self.in2ok = (lo == hi) & (lo != 0)
+        # fix pass 3: a split net's via also needs In2 copper at least IN2_SLIVER wide all round its own antipad, or
+        # its antipad merges with a neighbour's into one void (the fill drops the thin web between them)
+        self.in2_kv = kv = int(math.ceil((0.30 + IN2_CLR + IN2_SLIVER + M_) / RES))
+        lo, hi = _minmax(e2, kv)
+        self.in2vok = (lo == hi) & (lo != 0)
         self.n_antipads = n_ap
 
     def split_track_add(self, t, net):
@@ -498,6 +505,10 @@ class Model:
         if lm:
             j0, i0, m = lm
             self.in2ok[j0:j0 + m.shape[0], i0:i0 + m.shape[1]][m] = False
+        lm = local_mask(disc_rings(p.ToMM(c_.x) - OX, p.ToMM(c_.y) - OY, d / 2 + IN2_CLR + self.in2_kv * RES))
+        if lm:
+            j0, i0, m = lm
+            self.in2vok[j0:j0 + m.shape[0], i0:i0 + m.shape[1]][m] = False
 
     def band_add(self, it, net):
         """R5: an item's band, the room a track of the other side may not use: clearance + GUARD_GAP + half a 0.2 mm
@@ -586,11 +597,14 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
     sl = (slice(j0, j1), slice(i0, i1))
     esc = np.zeros((h, w), bool)
     escb = np.zeros((h, w), bool)                         # R5: the band's smaller waiver round own pads
-    for (x, y, rr) in own_pads:
+    for (x, y, rr, pd_) in own_pads:
         if i0 * RES - 5 <= x <= i1 * RES + 5 and j0 * RES - 5 <= y <= j1 * RES + 5:
             win_paste(esc, local_mask(disc_rings(x, y, rr + ESCAPE)), win)
             if net in M.guarded or net in M.aggr:
-                win_paste(escb, local_mask(disc_rings(x, y, rr + GUARD_ESC)), win)
+                # fix pass 3 (nit 4): GUARD_ESC round the pad's own outline, as r5_rule checks it (was a disc of
+                # half the pad's bounding box + GUARD_ESC, which waived more at the pad's sides)
+                lay_ = p.F_Cu if pd_.IsOnLayer(p.F_Cu) else p.B_Cu
+                win_paste(escb, local_mask(item_rings(pd_, lay_, GUARD_ESC)), win)
     free, cost = [], []
     for li in range(NL):
         o = M.occ[cls][li][sl]
@@ -631,7 +645,7 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
         if net in M.guarded:                              # R5: a GUARDED_2L via keeps the band too
             vf &= ~M.abandv[li][sl]
     if net in M.split:
-        vf &= M.in2ok[sl]
+        vf &= M.in2vok[sl]
     sv = M.svia[sl]                                       # R2: no via antipad onto another net's split B.Cu track
     vf &= (sv == -1) | (sv == net)
     if net in M.onelayer:
@@ -974,7 +988,7 @@ def own_pads(M, net):
             if pd.GetNetCode() == net:
                 bb = pd.GetBoundingBox()
                 r = max(p.ToMM(bb.GetWidth()), p.ToMM(bb.GetHeight())) / 2
-                out.append((p.ToMM(pd.GetPosition().x) - OX, p.ToMM(pd.GetPosition().y) - OY, r))
+                out.append((p.ToMM(pd.GetPosition().x) - OX, p.ToMM(pd.GetPosition().y) - OY, r, pd))
     return out
 
 
