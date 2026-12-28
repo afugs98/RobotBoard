@@ -6,8 +6,8 @@
 	(paper "A2")
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
-		(date "2026-12-26")
-		(rev "MainBoardNucleo")
+		(date "2026-12-28")
+		(rev "MainBoardPlacement")
 		(company "ElectricalTeam")
 		(comment 1 "4. ESP32-WROOM-32E and its pins")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -6540,7 +6540,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal"
+		(property "Footprint" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0215_1x02_P3.00mm_Vertical"
 			(at 73.66 208.22 0)
 			(hide yes)
 			(effects
@@ -6577,7 +6577,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C192562 (Molex 436500200)"
+		(property "LCSC" "unknown (MainBoardPlacement: vertical Molex 43650-0215, TO FIND)"
 			(at 73.66 208.22 0)
 			(hide yes)
 			(effects
@@ -6586,7 +6586,7 @@
 				)
 			)
 		)
-		(property "Notes" "Start button's SECOND contact (sense/wake). Builder addition: J_STOP has no spare pins"
+		(property "Notes" "Start button's SECOND contact (sense/wake). Builder addition: J_STOP has no spare pins. MainBoardPlacement: VERTICAL Micro-Fit (the old right edge is now mid-board; the cable leaves upward). Same mating plug as the horizontal part"
 			(at 73.66 208.22 0)
 			(hide yes)
 			(effects

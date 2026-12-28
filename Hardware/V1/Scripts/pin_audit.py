@@ -192,7 +192,13 @@ AUDIT = [
          package="Micro-Fit 3.0 1x4 (43650-0400)", pads={"1": "PIN1", "2": "PIN2", "3": "PIN3", "4": "PIN4"},
          src="KiCad footprint: pads 1-4 in one row as the symbol; Molex drawing not reached. Wheel ports: 1 PWR, "
              "2 SIG, 3 spare, 4 GND = the ATS667's own order (Allegro-ATS667.pdf p2: 1 VCC, 2 VOUT, 3 TEST, 4 GND)",
-         result="OK (J702 and, new in Draft11, the four wheel-sensor ports J2001-J2004)"),
+         result="OK (J702 and, new in Draft11, the wheel-sensor port J2001; J2002-J2004 are vertical since "
+                "MainBoardPlacement, next row)"),
+    dict(sel=dict(lib="Connector_Generic:Conn_01x04", fp="Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical"),
+         package="Micro-Fit 3.0 1x4 vertical (43650-0415)", pads={"1": "PIN1", "2": "PIN2", "3": "PIN3", "4": "PIN4"},
+         src="KiCad footprint: pads 1-4 in one row as the symbol, the same row and pitch as the horizontal 43650-0400 "
+             "(pad 1 at the origin, 3.00 mm pitch); Molex drawing not reached. Same ATS667 order as J2001",
+         result="OK (MainBoardPlacement: wheel-sensor ports J2002-J2004 moved to the vertical part, placement study)"),
     dict(sel=dict(refs=["J1001"]), package="Mini-Fit Jr 2x1 (5569-02A2)", pads={"1": "=PUMP_PWR", "2": "=PUMP_LO"},
          src="KiCad footprint: pad 1 and pad 2 one per row; Molex drawing not reached",
          result="OK for the board; the pump cable must put + on pin 1"),

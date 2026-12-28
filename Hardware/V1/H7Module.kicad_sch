@@ -6,8 +6,8 @@
 	(paper "A1")
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
-		(date "2026-12-26")
-		(rev "MainBoardNucleo")
+		(date "2026-12-28")
+		(rev "MainBoardPlacement")
 		(company "ElectricalTeam")
 		(comment 1 "15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -19483,7 +19483,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_2x10_P2.54mm_Vertical"
+		(property "Footprint" "RobotBoardV1:NucleoZio_Socket_2x10_P2.54mm"
 			(at 167.64 350.46 0)
 			(hide yes)
 			(effects
@@ -19529,7 +19529,7 @@
 				)
 			)
 		)
-		(property "Notes" "MainBoardNucleo: the NUCLEO-H755ZI-Q's Zio CN7 (male pins on its underside) plugs in here. Odd/even = the two columns as UM2408 Table 17 numbers them, seen from the top. Position from UM2408 Fig. 5 via the placement study: TO CONFIRM against ST's MB1363 CAD before layout. Unused contacts unconnected"
+		(property "Notes" "MainBoardNucleo: the NUCLEO-H755ZI-Q's Zio CN7 (male pins on its underside) plugs in here. Odd/even = the two columns as UM2408 Table 17 numbers them, seen from the top. MainBoardPlacement: footprint RobotBoardV1:NucleoZio_Socket (KiCad's PinSocket mirrored in x, so pad n sits under Zio pin n with the Nucleo top-up); position from Research/2026-12-28-ZioPositionsFromUM2408.md (measured from UM2408 Fig. 5): TO CONFIRM against ST's MB1363 CAD or the real Nucleo before ordering. Unused contacts unconnected"
 			(at 167.64 350.46 0)
 			(hide yes)
 			(effects
@@ -20047,7 +20047,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_2x08_P2.54mm_Vertical"
+		(property "Footprint" "RobotBoardV1:NucleoZio_Socket_2x08_P2.54mm"
 			(at 248.92 350.46 0)
 			(hide yes)
 			(effects
@@ -20093,7 +20093,7 @@
 				)
 			)
 		)
-		(property "Notes" "MainBoardNucleo: the NUCLEO-H755ZI-Q's Zio CN8 (male pins on its underside) plugs in here. Odd/even = the two columns as UM2408 Table 17 numbers them, seen from the top. Position from UM2408 Fig. 5 via the placement study: TO CONFIRM against ST's MB1363 CAD before layout. Unused contacts unconnected"
+		(property "Notes" "MainBoardNucleo: the NUCLEO-H755ZI-Q's Zio CN8 (male pins on its underside) plugs in here. Odd/even = the two columns as UM2408 Table 17 numbers them, seen from the top. MainBoardPlacement: footprint RobotBoardV1:NucleoZio_Socket (KiCad's PinSocket mirrored in x, so pad n sits under Zio pin n with the Nucleo top-up); position from Research/2026-12-28-ZioPositionsFromUM2408.md (measured from UM2408 Fig. 5): TO CONFIRM against ST's MB1363 CAD or the real Nucleo before ordering. Unused contacts unconnected"
 			(at 248.92 350.46 0)
 			(hide yes)
 			(effects
@@ -20529,7 +20529,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_2x15_P2.54mm_Vertical"
+		(property "Footprint" "RobotBoardV1:NucleoZio_Socket_2x15_P2.54mm"
 			(at 330.2 350.46 0)
 			(hide yes)
 			(effects
@@ -20575,7 +20575,7 @@
 				)
 			)
 		)
-		(property "Notes" "MainBoardNucleo: the NUCLEO-H755ZI-Q's Zio CN9 (male pins on its underside) plugs in here. Odd/even = the two columns as UM2408 Table 17 numbers them, seen from the top. Position from UM2408 Fig. 5 via the placement study: TO CONFIRM against ST's MB1363 CAD before layout. Unused contacts unconnected"
+		(property "Notes" "MainBoardNucleo: the NUCLEO-H755ZI-Q's Zio CN9 (male pins on its underside) plugs in here. Odd/even = the two columns as UM2408 Table 17 numbers them, seen from the top. MainBoardPlacement: footprint RobotBoardV1:NucleoZio_Socket (KiCad's PinSocket mirrored in x, so pad n sits under Zio pin n with the Nucleo top-up); position from Research/2026-12-28-ZioPositionsFromUM2408.md (measured from UM2408 Fig. 5): TO CONFIRM against ST's MB1363 CAD or the real Nucleo before ordering. Unused contacts unconnected"
 			(at 330.2 350.46 0)
 			(hide yes)
 			(effects
@@ -21376,7 +21376,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_2x17_P2.54mm_Vertical"
+		(property "Footprint" "RobotBoardV1:NucleoZio_Socket_2x17_P2.54mm"
 			(at 411.48 350.46 0)
 			(hide yes)
 			(effects
@@ -21422,7 +21422,7 @@
 				)
 			)
 		)
-		(property "Notes" "MainBoardNucleo: the NUCLEO-H755ZI-Q's Zio CN10 (male pins on its underside) plugs in here. Odd/even = the two columns as UM2408 Table 17 numbers them, seen from the top. Position from UM2408 Fig. 5 via the placement study: TO CONFIRM against ST's MB1363 CAD before layout. Unused contacts unconnected"
+		(property "Notes" "MainBoardNucleo: the NUCLEO-H755ZI-Q's Zio CN10 (male pins on its underside) plugs in here. Odd/even = the two columns as UM2408 Table 17 numbers them, seen from the top. MainBoardPlacement: footprint RobotBoardV1:NucleoZio_Socket (KiCad's PinSocket mirrored in x, so pad n sits under Zio pin n with the Nucleo top-up); position from Research/2026-12-28-ZioPositionsFromUM2408.md (measured from UM2408 Fig. 5): TO CONFIRM against ST's MB1363 CAD or the real Nucleo before ordering. Unused contacts unconnected"
 			(at 411.48 350.46 0)
 			(hide yes)
 			(effects

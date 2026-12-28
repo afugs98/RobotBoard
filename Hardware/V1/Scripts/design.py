@@ -1924,12 +1924,14 @@ for _cn in ("CN7", "CN8", "CN9", "CN10"):
     _rows, _sz = _SOCK[_cn]
     part("p15", "J", "Connector_Generic:Conn_02x%02d_Odd_Even" % _rows,
          "%s 2.54 mm female socket, THT, 8.5 mm (Nucleo Zio %s)" % (_sz.replace("x0", "x"), _cn),
-         "Connector_PinSocket_2.54mm:PinSocket_%s_P2.54mm_Vertical" % _sz,
+         "RobotBoardV1:NucleoZio_Socket_%s_P2.54mm" % _sz,   # MainBoardPlacement: KiCad's PinSocket mirrored in x
          {str(k): v for k, v in ZIO[_cn].items()}, role="J_" + _cn,
          lcsc="HAND-FIT: the Owner buys and solders it (placement study option b)",
          note="MainBoardNucleo: the NUCLEO-H755ZI-Q's Zio %s (male pins on its underside) plugs in here. Odd/even = the "
-              "two columns as UM2408 Table 17 numbers them, seen from the top. Position from UM2408 Fig. 5 via the "
-              "placement study: TO CONFIRM against ST's MB1363 CAD before layout. Unused contacts unconnected" % _cn)
+              "two columns as UM2408 Table 17 numbers them, seen from the top. MainBoardPlacement: footprint "
+              "RobotBoardV1:NucleoZio_Socket (KiCad's PinSocket mirrored in x, so pad n sits under Zio pin n with the "
+              "Nucleo top-up); position from Research/2026-12-28-ZioPositionsFromUM2408.md (measured from UM2408 Fig. 5): "
+              "TO CONFIRM against ST's MB1363 CAD or the real Nucleo before ordering. Unused contacts unconnected" % _cn)
 part("p15", "H", "Mechanical:MountingHole_Pad", "NUCLEO-H755ZI-Q (MB1363) outline and 5 holes",
      "Module:ST_Morpho_Connector_144_STLink_MountingHoles", {"1": "NC"}, role="H_NUCLEO",
      lcsc="not a part: board features only",
@@ -2313,7 +2315,18 @@ for _p in PARTS:
 # MainBoardNucleo fix 2 (re-check must-fix 2): fitted lines whose LCSC code is still to find (TBD parts, generic headers,
 # parts to size). check_netlist.py fails any OTHER fitted part whose code is "unknown", so a part can't lose its code
 # unnoticed (as the 11 three-pad links did in the fix pass). Remove a line here when its code is found.
+# MainBoardPlacement (placement study): the ports that used to face the old right edge (x 250) now sit mid-board, so
+# their cables leave upward: vertical Micro-Fit 3.0, same pins and pad row. Codes for the vertical parts TO FIND.
+MF2V = "Connector_Molex:Molex_Micro-Fit_3.0_43650-0215_1x02_P3.00mm_Vertical"
+MF4V = "Connector_Molex:Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical"
+for _p in PARTS:
+    if _p["role"] in ("J_WS2", "J_WS3", "J_WS4", "J_START_SENSE"):
+        _p["fp"] = MF4V if _p["role"] != "J_START_SENSE" else MF2V
+        _p["lcsc"] = "unknown (MainBoardPlacement: vertical Molex %s, TO FIND)" % ("43650-0415" if _p["fp"] == MF4V else "43650-0215")
+        _p["note"] += (". MainBoardPlacement: VERTICAL Micro-Fit (the old right edge is now mid-board; the cable leaves "
+                       "upward). Same mating plug as the horizontal part")
 LCSC_TO_FIND = {
+    ('J_WS2', MF4V), ('J_WS3', MF4V), ('J_WS4', MF4V), ('J_START_SENSE', MF2V),   # MainBoardPlacement
     ('120R', R0603),
     ('1R', R0603),
     ('1uF C0G 25V 5%', C1206),

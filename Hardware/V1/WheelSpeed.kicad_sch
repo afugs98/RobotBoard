@@ -6,8 +6,8 @@
 	(paper "A1")
 	(title_block
 		(title "Robot main board V1 — DRAFT, not for fab")
-		(date "2026-12-26")
-		(rev "MainBoardNucleo")
+		(date "2026-12-28")
+		(rev "MainBoardPlacement")
 		(company "ElectricalTeam")
 		(comment 1 "20. Wheel-speed inputs: four sensor ports, per-channel 5 V / 11 V supply, conditioning")
 		(comment 2 "Pins: Firmware's 2026-12-23 plan; assumptions A1-A9 pending the Owner (README).")
@@ -8549,7 +8549,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal"
+		(property "Footprint" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical"
 			(at 741.68 132.02 0)
 			(hide yes)
 			(effects
@@ -8586,7 +8586,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C277684 (Molex 436500400)"
+		(property "LCSC" "unknown (MainBoardPlacement: vertical Molex 43650-0415, TO FIND)"
 			(at 741.68 132.02 0)
 			(hide yes)
 			(effects
@@ -8595,7 +8595,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft11: wheel sensor 2. 1 PWR (5.16 / 11.0 V), 2 SIG (open-collector), 3 spare (second sensor later), 4 GND. Same order as the ATS667 (1 VCC, 2 VOUT, 3 TEST, 4 GND; Allegro-ATS667.pdf p2). Draft12: mates 43645-0400 (C277618) with 43030-0001 crimps (C259786, tin, 20-24 AWG: takes the ZF GS100502's 20 AWG leads; LCSC listing + Molex-43030-viaFarnell.pdf)"
+		(property "Notes" "Draft11: wheel sensor 2. 1 PWR (5.16 / 11.0 V), 2 SIG (open-collector), 3 spare (second sensor later), 4 GND. Same order as the ATS667 (1 VCC, 2 VOUT, 3 TEST, 4 GND; Allegro-ATS667.pdf p2). Draft12: mates 43645-0400 (C277618) with 43030-0001 crimps (C259786, tin, 20-24 AWG: takes the ZF GS100502's 20 AWG leads; LCSC listing + Molex-43030-viaFarnell.pdf). MainBoardPlacement: VERTICAL Micro-Fit (the old right edge is now mid-board; the cable leaves upward). Same mating plug as the horizontal part"
 			(at 741.68 132.02 0)
 			(hide yes)
 			(effects
@@ -11240,7 +11240,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal"
+		(property "Footprint" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical"
 			(at 566.42 191.71 0)
 			(hide yes)
 			(effects
@@ -11277,7 +11277,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C277684 (Molex 436500400)"
+		(property "LCSC" "unknown (MainBoardPlacement: vertical Molex 43650-0415, TO FIND)"
 			(at 566.42 191.71 0)
 			(hide yes)
 			(effects
@@ -11286,7 +11286,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft11: wheel sensor 3. 1 PWR (5.16 / 11.0 V), 2 SIG (open-collector), 3 spare (second sensor later), 4 GND. Same order as the ATS667 (1 VCC, 2 VOUT, 3 TEST, 4 GND; Allegro-ATS667.pdf p2). Draft12: mates 43645-0400 (C277618) with 43030-0001 crimps (C259786, tin, 20-24 AWG: takes the ZF GS100502's 20 AWG leads; LCSC listing + Molex-43030-viaFarnell.pdf)"
+		(property "Notes" "Draft11: wheel sensor 3. 1 PWR (5.16 / 11.0 V), 2 SIG (open-collector), 3 spare (second sensor later), 4 GND. Same order as the ATS667 (1 VCC, 2 VOUT, 3 TEST, 4 GND; Allegro-ATS667.pdf p2). Draft12: mates 43645-0400 (C277618) with 43030-0001 crimps (C259786, tin, 20-24 AWG: takes the ZF GS100502's 20 AWG leads; LCSC listing + Molex-43030-viaFarnell.pdf). MainBoardPlacement: VERTICAL Micro-Fit (the old right edge is now mid-board; the cable leaves upward). Same mating plug as the horizontal part"
 			(at 566.42 191.71 0)
 			(hide yes)
 			(effects
@@ -13931,7 +13931,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal"
+		(property "Footprint" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical"
 			(at 394.97 252.67 0)
 			(hide yes)
 			(effects
@@ -13968,7 +13968,7 @@
 				(justify left)
 			)
 		)
-		(property "LCSC" "C277684 (Molex 436500400)"
+		(property "LCSC" "unknown (MainBoardPlacement: vertical Molex 43650-0415, TO FIND)"
 			(at 394.97 252.67 0)
 			(hide yes)
 			(effects
@@ -13977,7 +13977,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft11: wheel sensor 4. 1 PWR (5.16 / 11.0 V), 2 SIG (open-collector), 3 spare (second sensor later), 4 GND. Same order as the ATS667 (1 VCC, 2 VOUT, 3 TEST, 4 GND; Allegro-ATS667.pdf p2). Draft12: mates 43645-0400 (C277618) with 43030-0001 crimps (C259786, tin, 20-24 AWG: takes the ZF GS100502's 20 AWG leads; LCSC listing + Molex-43030-viaFarnell.pdf)"
+		(property "Notes" "Draft11: wheel sensor 4. 1 PWR (5.16 / 11.0 V), 2 SIG (open-collector), 3 spare (second sensor later), 4 GND. Same order as the ATS667 (1 VCC, 2 VOUT, 3 TEST, 4 GND; Allegro-ATS667.pdf p2). Draft12: mates 43645-0400 (C277618) with 43030-0001 crimps (C259786, tin, 20-24 AWG: takes the ZF GS100502's 20 AWG leads; LCSC listing + Molex-43030-viaFarnell.pdf). MainBoardPlacement: VERTICAL Micro-Fit (the old right edge is now mid-board; the cable leaves upward). Same mating plug as the horizontal part"
 			(at 394.97 252.67 0)
 			(hide yes)
 			(effects
