@@ -477,6 +477,8 @@ class Model:
                     n_ap += 1
             elif t.Type() == p.PCB_TRACE_T and t.GetLayer() == p.B_Cu and t.GetNetCode() in self.split:
                 self.split_track_add(t, t.GetNetCode())
+            if t.Type() == p.PCB_VIA_T and t.GetNetCode() in self.split:
+                self.split_via_ring(t, p.ToMM(t.GetWidth(p.F_Cu)), t.GetNetCode())
         self.in2_k = k = int(math.ceil((0.30 + SPLIT_GUARD + M_) / RES))   # half of a 0.6 mm via, the widest item
         lo, hi = _minmax(e2, k)                                            # these nets use
         self.in2ok = (lo == hi) & (lo != 0)
@@ -491,6 +493,19 @@ class Model:
         """R2 (fix pass 2): a split net's B.Cu track closes the cells where another net's via antipad (0.6 mm via +
         In2's 0.5 mm clearance) would come within SPLIT_GUARD of it. -2: two split nets' zones overlap."""
         lm = local_mask(item_rings(t, p.B_Cu, round(0.30 + IN2_CLR + SPLIT_GUARD + M_, 3)))
+        if lm:
+            j0, i0, m = lm
+            sub = self.svia[j0:j0 + m.shape[0], i0:i0 + m.shape[1]]
+            sub[m & (sub != -1) & (sub != net)] = -2
+            sub[m & (sub == -1)] = net
+
+    def split_via_ring(self, v, d, net):
+        """R2 (routing stage, checker carry-over): an IN2_SLIVER web round a split net's via antipad, closed to other
+        nets' vias, so their antipads can't merge with it into one void. Radius: this antipad + IN2_SLIVER + the
+        largest other antipad (a 0.8 mm power via + IN2_CLR)."""
+        c_ = v.GetPosition()
+        r_ = d / 2 + IN2_CLR + IN2_SLIVER + 0.40 + IN2_CLR + M_
+        lm = local_mask(disc_rings(p.ToMM(c_.x) - OX, p.ToMM(c_.y) - OY, r_))
         if lm:
             j0, i0, m = lm
             sub = self.svia[j0:j0 + m.shape[0], i0:i0 + m.shape[1]]
@@ -927,6 +942,8 @@ def make_via(M, net, vcls, j, i):
     M.add_item(v, net)
     M.band_add(v, net)
     M.in2_via(v, d)
+    if net in M.split:
+        M.split_via_ring(v, d, net)
     return v
 
 
