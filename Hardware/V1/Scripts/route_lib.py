@@ -1,7 +1,7 @@
 """Routing helpers for the main board (stage 2): polygon rings from pcbnew and a numpy-only PNG writer.
 
 Adapted from the power board's Scripts/route_lib.py (branch PowerBoardRouting, 4b916e7, by the power board builder).
-Changes: the main board's size (200 x 160 mm) and build_layout.py's page offset (50, 50 mm), so grid coordinates are
+Changes: the main board's size (300 x 160 mm since MainBoardPlacement; 200 x 160 before) and build_layout.py's page offset (50, 50 mm), so grid coordinates are
 board mm from the top-left corner.
 """
 import struct
@@ -11,7 +11,7 @@ import numpy as np
 import pcbnew as p
 
 RES = 0.05                 # mm per cell
-W, H = 200.0, 160.0        # board, mm
+W, H = 300.0, 160.0        # board, mm (MainBoardPlacement: 300 x 160; was 200 x 160)
 OX, OY = 50.0, 50.0        # build_layout.py's page offset
 NX, NY = int(W / RES), int(H / RES)
 

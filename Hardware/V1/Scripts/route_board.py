@@ -17,6 +17,11 @@ joining and the line-of-sight smoothing are theirs. What changed for this board 
 - The checker's rules R2 and R3 (README "Routing plan"), both hard: SPI, I2C-clock and analog nets never run on B.Cu
   across an In2 split or void (B.Cu's return current is in In2); the high-impedance nodes (resistors >= 470k, and
   0.1 % taps >= 50k) keep 1.0 mm from Power-class (24-29 V) copper.
+- R5 (MainBoardPlacement fix pass, lead, mandatory): the guarded nets (GUARDED: the M4 heartbeat into the watchdog,
+  the H7 reset and its pull FET, the K1 allow line) run on F.Cu only, the layer next to In1 GND, with no vias; and a
+  hard band keeps them GUARD_GAP beyond the normal clearance from the aggressors (AGGRESSOR_RE: PWM and PWM-readback
+  lines, buck switch nodes, SPI and I2C clocks), both ways, except within ESCAPE of their own pads. Guarded nets route
+  right after the supplies, before the aggressors (group 1.5).
 
 Run with KiCad's bundled Python, after build_layout.py:
     route_board.py [--board=RobotBoardV1.kicad_pcb] [--passes=3] [--png=DIR] [--only=NET,NET] [--verbose]
@@ -77,7 +82,7 @@ PLANE_NETS = {"GND": ("In1", "GND"), "3V3": ("In2", "3V3"), "3V3_PERIPH": ("In2"
 SUPPLY = {"MOD_3V3", "USB_3V3", "3V3_MOTOR", "3V3_BUCK", "TRK_5V", "SENS_VIN", "MOD_VIN", "USB_VBUS", "TRK_VIN",
           "BUCK_VCC", "TRK_VCC", "PERIPH_EN"} | {"WS%d_LDO" % n for n in (1, 2, 3, 4)} | \
          {"WS%d_PWR" % n for n in (1, 2, 3, 4)}
-SW_NETS = ("BUCK_SW", "TRK_SW")
+SW_NETS = ("BUCK_SW", "TRK_SW", "NVB_SW", "AUX_SW")   # MainBoardPlacement: + the expansion bucks U2101 / U2102
 NOISY_POUR = ("PUMP_LO",)
 ANALOG_RE = re.compile(r"^(DAC_(FL|FR|RL|RR)|(ISF|ISR)_[LR]_A|TEMP_[FR]_A|CHG3_A|REGEN_[FR]_A|REFS_[FR]_A|ADC[12]_REF|"
                        r"P[FR]_(ISENSE_[LR]|TEMP|REGEN_I|REGEN_N|REF_SENSE|VREF_[LR])|VREF09|WS[1-4]_F|PACK_SENSE|"
@@ -85,6 +90,18 @@ ANALOG_RE = re.compile(r"^(DAC_(FL|FR|RL|RR)|(ISF|ISR)_[LR]_A|TEMP_[FR]_A|CHG3_A
 FAST_CLK = {"M_SCK", "SCK_B", "SCK_E", "TFT_SCK", "TFT_SCK_E", "SAFE_SCL", "DAC_SCL", "M_SCL", "H7_SCL", "ISO_SCL", "OLED_SCL", "SCL"}
 SPI_RE = re.compile(r"^(M_(SCK|MISO|MOSI|CS)|H7_MISO|(MOSI|SCK|CS)_[BE]|TFT_(CS|MOSI|SCK)(_E)?)$")
 SAFETY_SHEETS = {"p6", "p7", "p8", "p9", "p17"}
+# R5 (fix pass): a coupled glitch on these would fake a heartbeat, reset the H7 or briefly allow K1 (report, "Long MCU
+# nets"). Both sides of each series resistor are listed.
+GUARDED = {"M_HB", "H7_HB", "HEARTBEAT_SEL", "WDT_AC", "WDT_B", "M_NRST", "H7_NRST", "NRST_PULL", "M_K1_ALLOW", "K1A_H7",
+           "K1_ALLOW"}
+AGGRESSOR_RE = re.compile(r"^(.*PWM.*|M_RB_[LR]|RB[LR]_[BE]|.*SCK.*|.*SCL)$")   # + SW_NETS (in aggressor())
+GUARD_GAP = 0.50                  # R5: mm added to the clearance between a guarded net and an aggressor (edge to edge
+                                  # 0.65 mm, over 3x the 0.2 mm track width)
+GUARD_ESC = 0.40                  # R5: mm round a net's own pads where the band is waived (the pin pitch sets the gap)
+
+
+def aggressor(s):
+    return (s in SW_NETS or bool(AGGRESSOR_RE.match(s))) and s not in GUARDED
 PAIRS = [("REGEN_F_A", "REFS_F_A"), ("REGEN_R_A", "REFS_R_A"), ("PF_REGEN_I", "PF_REF_SENSE"),
          ("PR_REGEN_I", "PR_REF_SENSE")]
 
@@ -141,6 +158,8 @@ def group(full):
         return 0
     if s in PLANE_NETS or s in SUPPLY or s in SW_NETS:
         return 1
+    if s in GUARDED:                  # R5: before the aggressors, so they take the clean F.Cu path
+        return 1.5
     if ANALOG_RE.match(s):
         return 3
     if NET_SHEETS.get(s, set()) & SAFETY_SHEETS:
@@ -364,7 +383,18 @@ class Model:
         """R3: per outer layer, the cells within HV_CLR of a Power-class pour. R2: the cells where In2 is one net, not
         a void, for a B.Cu track's full width plus SPLIT_GUARD."""
         self.split = {nc for nc, s in self.nets.items() if ANALOG_RE.match(s) or s in FAST_CLK or SPI_RE.match(s)}
-        self.onelayer = {nc for nc, s in self.nets.items() if re.match(r"^WS[1-4]_PWR$", s)}
+        self.onelayer = {nc for nc, s in self.nets.items() if re.match(r"^WS[1-4]_PWR$", s) or s in GUARDED}
+        # R5: bands round the guarded nets' copper (closed to aggressors) and round the aggressors' (closed to guarded)
+        self.guarded = {nc for nc, s in self.nets.items() if s in GUARDED}
+        self.aggr = {nc for nc, s in self.nets.items() if aggressor(s)}
+        self.gband = [np.zeros((NY, NX), bool) for _ in LAYS]
+        self.gbandv = [np.zeros((NY, NX), bool) for _ in LAYS]   # the same for a 0.6 mm via centre
+        self.aband = [np.zeros((NY, NX), bool) for _ in LAYS]
+        for fp in self.b.GetFootprints():
+            for pd in fp.Pads():
+                self.band_add(pd, pd.GetNetCode())
+        for t in self.b.GetTracks():
+            self.band_add(t, t.GetNetCode())
         self.highz = {nc for nc, f in self.full.items() if wclass(f) == "hz"}
         pw = np.array(sorted(self.powercls), dtype=np.int16)
         self.hv = []
@@ -375,6 +405,21 @@ class Model:
         k = int(math.ceil((0.30 + SPLIT_GUARD + M_) / RES))     # half of a 0.6 mm via, the widest item these nets use
         lo, hi = _minmax(e2, k)
         self.in2ok = (lo == hi) & (lo != 0)
+
+    def band_add(self, it, net):
+        """R5: an item's band, the room a track of the other side may not use: clearance + GUARD_GAP + half a 0.2 mm
+        track. Guarded nets are drawn with sig/hz (0.2 mm); aggressors may be wider, but their band is drawn from
+        their own copper, so it holds for any width."""
+        if net in self.guarded:
+            tgts = ((self.gband, 0.10), (self.gbandv, 0.30))
+        elif net in self.aggr:
+            tgts = ((self.aband, 0.10),)
+        else:
+            return
+        for li, L in enumerate(LAYS):
+            if it.IsOnLayer(L) and (it.Type() != p.PCB_PAD_T or it.FlashLayer(L)):
+                for tgt, half in tgts:
+                    or_mask(tgt[li], local_mask(item_rings(it, L, round(0.15 + GUARD_GAP + half + M_, 3))))
 
     def _switching(self):
         """Keep-out band round the switching-node copper (pads, and tracks of those nets), on both outer layers."""
@@ -447,9 +492,12 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
     N = h * w
     sl = (slice(j0, j1), slice(i0, i1))
     esc = np.zeros((h, w), bool)
+    escb = np.zeros((h, w), bool)                         # R5: the band's smaller waiver round own pads
     for (x, y, rr) in own_pads:
         if i0 * RES - 5 <= x <= i1 * RES + 5 and j0 * RES - 5 <= y <= j1 * RES + 5:
             win_paste(esc, local_mask(disc_rings(x, y, rr + ESCAPE)), win)
+            if net in M.guarded or net in M.aggr:
+                win_paste(escb, local_mask(disc_rings(x, y, rr + GUARD_ESC)), win)
     free, cost = [], []
     for li in range(NL):
         o = M.occ[cls][li][sl]
@@ -463,8 +511,12 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
             f &= ~M.hv[li][sl] | esc
         if net in M.split and LAYS[li] == p.B_Cu:         # R2, hard: no B.Cu over an In2 split or void
             f &= M.in2ok[sl]
-        if net in M.onelayer and LAYS[li] == p.B_Cu:      # WSn_PWR: PTC to connector on F.Cu only (ESD, no vias)
+        if net in M.onelayer and LAYS[li] == p.B_Cu:      # WSn_PWR and R5's guarded nets: F.Cu only, no vias
             f[...] = False
+        if net in M.guarded:                              # R5, hard: GUARD_GAP from aggressor copper
+            f &= ~M.aband[li][sl] | escb
+        elif net in M.aggr:                               # R5, hard, the other way round
+            f &= ~M.gband[li][sl] | escb
         free.append(f)
         c = np.zeros((h, w), np.uint8)
         if net in M.analog or group(M.full[net]) == 2:
@@ -481,6 +533,8 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
         vf &= ~(M.swk[li][sl] & (M.swk_net[li][sl] != net))
         if net in M.highz:
             vf &= ~M.hv[li][sl] | esc
+        if net in M.aggr:                                 # R5: no aggressor via in a guarded net's band
+            vf &= ~M.gbandv[li][sl]
     if net in M.split:
         vf &= M.in2ok[sl]
     if net in M.onelayer:
@@ -520,7 +574,8 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
     cvf = coarse(vf)
     cvt = coarse(vt) if vt is not None else None
     csrc = list({(li, jj // F, ii // F) for (li, jj, ii) in srcl})
-    cpath = search(cfree, cvf, ctgt, cvt, csrc, None, via_cost / F, 400000, None, lcost)
+    # MainBoardPlacement: the 300 mm board's long nets (140-220 mm) need a bigger coarse budget (was 400000)
+    cpath = search(cfree, cvf, ctgt, cvt, csrc, None, via_cost / F, 2000000, None, lcost)
     found = None
     if cpath is not None:
         corr = np.zeros((hc, wc), bool)
@@ -529,7 +584,7 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
         cf = np.repeat(np.repeat(corr, F, 0), F, 1)[:h, :w]
         found = search(free & cf, vf & cf, tgt_mask, vt, srcl, cheap, via_cost, 1500000, cost, lcost)
     if found is None:
-        found = search(free, vf, tgt_mask, vt, srcl, cheap, via_cost, 1500000 if cpath is not None else 300000,
+        found = search(free, vf, tgt_mask, vt, srcl, cheap, via_cost, 1500000,
                        cost, lcost)
     STATS.append((N, LAST_EXP[0], found is not None))
     if found is None:
@@ -756,6 +811,7 @@ def make_via(M, net, vcls, j, i):
     v.SetNetCode(net)
     M.b.Add(v)
     M.add_item(v, net)
+    M.band_add(v, net)
     return v
 
 
@@ -803,6 +859,7 @@ def commit(M, net, cls, vcls, path):
             M.mine[li][j0:j0 + m.shape[0], i0:i0 + m.shape[1]][m] = net
         if net in M.analog:
             or_mask(M.ana[li], local_mask(item_rings(it, LAYS[li], ANA_NEAR)))
+        M.band_add(it, net)
     return new
 
 
@@ -909,13 +966,15 @@ def route_net(M, net, log):
             # aim at the nearest copper of the main island, not all of it
             big = window(gx0, gy0, gx1, gy1, 25.0)
             tb = np.argwhere(np.any(cells_of(main, big), axis=0))
+            use_main_bbox = False
             if len(tb):
                 cx, cy = (gx0 + gx1) / 2, (gy0 + gy1) / 2
                 yy = (tb[:, 0] + big[0] + 0.5) * RES
                 xx = (tb[:, 1] + big[2] + 0.5) * RES
                 k = int(np.argmin((xx - cx) ** 2 + (yy - cy) ** 2))
                 gx0, gy0, gx1, gy1 = min(gx0, xx[k]), min(gy0, yy[k]), max(gx1, xx[k]), max(gy1, yy[k])
-            use_main_bbox = False
+            else:                     # MainBoardPlacement: main copper more than 25 mm away (long nets on 300 mm)
+                use_main_bbox = True
         else:
             use_main_bbox = True
         use = None
@@ -991,7 +1050,7 @@ def main():
         for n in nets:
             gname = group(M.full[n])
             if gname != last_g:
-                print("  group %d (%.0f s)" % (gname, time.time() - t0), flush=True)
+                print("  group %s (%.0f s)" % (gname, time.time() - t0), flush=True)
                 last_g = gname
             tn = time.time()
             ok, fail = route_net(M, n, log)
