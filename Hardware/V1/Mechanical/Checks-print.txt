@@ -1,0 +1,23 @@
+1. page sizes (pdfinfo):
+   page 1: 612.00 x 792.00 pt = 215.90 x 279.40 mm Letter OK
+   page 2: 612.00 x 792.00 pt = 215.90 x 279.40 mm Letter OK
+   page 3: 612.00 x 792.00 pt = 215.90 x 279.40 mm Letter OK
+2. scale bars, vector (filled shapes in the bar color, mm):
+   page 1 x bar: 100.0000 mm long (from 34.00 to 134.00 mm on the page)
+   page 1 y bar: 100.0000 mm long (from 12.00 to 112.00 mm on the page)
+   page 2 x bar: 100.0000 mm long (from 54.00 to 154.00 mm on the page)
+   page 2 y bar: 100.0000 mm long (from 101.70 to 201.70 mm on the page)
+   page 3 x bar: 100.0000 mm long (from 54.00 to 154.00 mm on the page)
+   page 3 y bar: 100.0000 mm long (from 101.70 to 201.70 mm on the page)
+3. Zio dots, vector:
+   page 2: 100 dots; outer columns 48.2600 mm apart (CN8 odd to CN7 even, want 48.26)
+   page 2: left sockets' row gaps other than 2.54 mm: [4.064] (CN7 last row to CN10 first row, want 4.064)
+   page 2: every dot against the board's pads (after one shift): worst 0.0000 mm
+   page 3: 100 dots; outer columns 48.2600 mm apart (CN8 odd to CN7 even, want 48.26)
+   page 3: left sockets' row gaps other than 2.54 mm: [4.064] (CN7 last row to CN10 first row, want 4.064)
+   page 3: every dot against the board's pads (after one shift): worst 0.0000 mm
+4. scale bars, raster (600 dpi, pdftocairo):
+   page 1: x bar 99.95 mm, y bar 99.95 mm (1 px = 0.042 mm)
+   page 2: x bar 99.95 mm, y bar 99.95 mm (1 px = 0.042 mm)
+   page 3: x bar 99.95 mm, y bar 99.95 mm (1 px = 0.042 mm)
+check_print_pdf: PASS

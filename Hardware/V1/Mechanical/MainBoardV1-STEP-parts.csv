@@ -1,0 +1,1013 @@
+ref,value,footprint,model,model_file,box_mm,height_mm,height_source,dnp
+C1001,4.7uF 100V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C1002,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C101,100uF 63V,CP_Elec_10x10.5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/CP_Elec_10x10.5.step,,10.5,KiCad 3D model,False
+C102,100nF 100V,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C1101,4.7uF 100V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C1102,220nF 100V X7R,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C1103,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1104,1uF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1105,22uF 10V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C1106,22uF 10V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C1107,1uF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1108,1uF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1109,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1110,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1201,100nF 100V,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C1202,22uF 10V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C1203,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1204,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1205,22uF 10V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C1501,1uF 100V,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C1502,10uF,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C1503,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1504,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1506,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1507,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1601,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1602,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1603,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1604,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1605,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1606,15nF C0G 1%,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1607,15nF C0G 1%,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1608,15nF C0G 1%,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1609,15nF C0G 1%,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1610,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1611,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1612,15nF C0G 1%,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1613,15nF C0G 1%,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1614,15nF C0G 1%,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1615,15nF C0G 1%,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1616,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1617,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1618,1uF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1619,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1620,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1701,10nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1702,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1703,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1704,1uF C0G 25V 5%,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C1705,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1706,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1707,10nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1708,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1709,10nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1710,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1711,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1712,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1713,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1714,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1715,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1716,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1717,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1718,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1719,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1720,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1721,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1722,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1723,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1725,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1726,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1727,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1728,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1801,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1802,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1803,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1804,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1805,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1806,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1807,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1808,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1809,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1810,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1811,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1812,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1813,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1814,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1815,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1816,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1817,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1901,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1902,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C1903,10uF,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C2001,1uF 100V,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C2002,100nF 100V,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C2003,4.7uF 100V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C2004,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2005,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2006,100nF 100V,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C2007,4.7uF 100V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C2008,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2009,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C201,4.7uF 100V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C2010,100nF 100V,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C2011,4.7uF 100V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C2012,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2013,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2014,100nF 100V,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C2015,4.7uF 100V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C2016,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2017,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C202,4.7uF 100V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C203,220nF 100V X7R,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C204,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C205,1uF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C206,22uF 10V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C207,22uF 10V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C208,2.2pF C0G,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C209,470uF 6.3V low-ESR,CP_Elec_8x10.5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/CP_Elec_8x10.5.step,,10.5,KiCad 3D model,False
+C210,22uF 10V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C2101,4.7uF 100V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C2102,220nF 100V X7R,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C2103,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2104,1uF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2105,22uF 10V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C2106,22uF 10V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C2107,4.7uF 100V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C2108,220nF 100V X7R,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C2109,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C211,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2110,1uF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2111,22uF 10V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C2112,22uF 10V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C2113,10uF,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C2114,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2115,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2116,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2117,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2118,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2119,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C212,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2120,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2121,1uF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2122,1uF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2123,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C2124,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C213,1uF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C214,1uF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C301,1uF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C302,1uF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C303,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C304,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C305,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C401,22uF 10V,C_1210_3225Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1210_3225Metric.step,,2.5,KiCad 3D model,False
+C402,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C403,1uF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C404,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C405,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C501,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C502,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C503,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C504,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C601,10nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C602,1uF C0G 25V 5%,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C603,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C604,1uF C0G 25V 5%,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C605,1uF C0G 25V 5%,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C606,2.2uF X7R 10V,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C607,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C608,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C701,2.2uF X7R 10V,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C702,1uF X7R 25V,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C703,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C704,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C705,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C706,1uF C0G 25V 5%,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C707,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C708,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C709,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C710,1uF C0G 25V 5%,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C711,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C712,1uF X7R 25V,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C713,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C714,10nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C715,10nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C716,220nF 100V X7R,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C717,10nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C718,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C719,1uF C0G 25V 5%,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C721,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C722,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C723,1uF C0G 25V 5%,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C724,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C725,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C726,10nF C0G,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C727,1nF C0G,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C728,10nF C0G,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C729,10nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C730,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C731,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C732,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C733,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C734,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C735,220nF 100V X7R,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C736,220nF 100V X7R,C_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step,,1.6,KiCad 3D model,False
+C737,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C738,10nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C739,10nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C740,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C741,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C801,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C802,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C803,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C804,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C805,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C901,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C902,10nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C903,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C904,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C905,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C906,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C907,1nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C908,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C909,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+C910,1uF X7R 25V,C_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step,,1.25,KiCad 3D model,False
+C911,100nF,C_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step,,0.8,KiCad 3D model,False
+D1001,SMAZ12 (12V 1W),D_SMA,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMA.step,,2.22,KiCad 3D model,False
+D1002,"V10P10 (10A 100V, TBD)",TO-277A,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/TO-277A.step,,1.54,KiCad 3D model,False
+D1003,SMBJ33A (TVS),D_SMB,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMB.step,,2.15,KiCad 3D model,False
+D1004,"BAS416 (low-leakage Si, SOD-323)",D_SOD-323,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step,,1.11,KiCad 3D model,False
+D101,BZT52C15,D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D102,SMCJ33A (TVS),D_SMC,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMC.step,,2.31,KiCad 3D model,False
+D103,SMBJ33A (TVS),D_SMB,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMB.step,,2.15,KiCad 3D model,False
+D1101,BZT52C15,D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D1501,BZT52C15,D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D1701,"BAS416 (low-leakage Si, SOD-323)",D_SOD-323,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step,,1.11,KiCad 3D model,False
+D1702,"BAS416 (low-leakage Si, SOD-323)",D_SOD-323,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step,,1.11,KiCad 3D model,False
+D1703,"BAS416 (low-leakage Si, SOD-323)",D_SOD-323,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step,,1.11,KiCad 3D model,False
+D2001,BZT52C15,D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D2002,BZT52C5V1 (IR at 3.3 V TO VERIFY),D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D2003,BZT52C5V1 (IR at 3.3 V TO VERIFY),D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D2004,BZT52C5V1 (IR at 3.3 V TO VERIFY),D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D2005,BZT52C5V1 (IR at 3.3 V TO VERIFY),D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D2006,BAT41ZFILM (100V Schottky),D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D2007,BAT41ZFILM (100V Schottky),D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D2008,BAT41ZFILM (100V Schottky),D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D2009,BAT41ZFILM (100V Schottky),D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D2010,BZT52C15 (DNP),D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,True
+D2011,BZT52C15 (DNP),D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,True
+D2012,BZT52C15 (DNP),D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,True
+D2013,BZT52C15 (DNP),D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,True
+D2101,NUP2105L,SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+D2102,BAT54S,SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+D2103,BAT54S,SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+D2104,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2105,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2106,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2107,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2108,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2109,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2110,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2111,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2112,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2113,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2114,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2115,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2116,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2117,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2118,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2119,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2120,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2121,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2122,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2123,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2124,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2125,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2126,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2127,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2128,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2129,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2130,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D2131,TVS bidir 5V-class SOD-523 (TO PICK) (DNP),D_SOD-523,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-523.step,,0.63,KiCad 3D model,True
+D401,BAT54S,SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+D402,BZT52C15,D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D403,BAT54S,SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+D701,BZT52C15,D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D702,"BAS416 (low-leakage Si, SOD-323)",D_SOD-323,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step,,1.11,KiCad 3D model,False
+D703,BAT54S,SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+D704,ES2D (2A 200V fast Si),D_SMB,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMB.step,,2.15,KiCad 3D model,False
+D705,SMBJ24A (TVS),D_SMB,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMB.step,,2.15,KiCad 3D model,False
+D706,ES2D (2A 200V fast Si) (DNP),D_SMB,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMB.step,,2.15,KiCad 3D model,True
+D707,SMBJ24A (TVS) (DNP),D_SMB,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMB.step,,2.15,KiCad 3D model,True
+D708,BZT52C15,D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D709,ES2D (2A 200V fast Si),D_SMB,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMB.step,,2.15,KiCad 3D model,False
+D710,BZT52C15,D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D713,ARMED (green),LED_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0603_1608Metric.step,,1.1,KiCad 3D model,False
+D714,TRIPPED (red),LED_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0603_1608Metric.step,,1.1,KiCad 3D model,False
+D715,"Schottky 1A 60V (e.g. SS16, TBD)",D_SMA,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMA.step,,2.22,KiCad 3D model,False
+D716,"BAS416 (low-leakage Si, SOD-323)",D_SOD-323,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step,,1.11,KiCad 3D model,False
+D717,ES2D (2A 200V fast Si),D_SMB,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMB.step,,2.15,KiCad 3D model,False
+D718,"BAS416 (low-leakage Si, SOD-323)",D_SOD-323,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step,,1.11,KiCad 3D model,False
+D719,BAT54S (DNP),SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,True
+D720,BZT52C5V1 (IR at 3.3 V TO VERIFY),D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D721,BZT52C15,D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D722,BZT52C12,D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D723,ES2D (2A 200V fast Si),D_SMB,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMB.step,,2.15,KiCad 3D model,False
+D724,"BAS416 (low-leakage Si, SOD-323)",D_SOD-323,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step,,1.11,KiCad 3D model,False
+D725,"BAS416 (low-leakage Si, SOD-323)",D_SOD-323,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step,,1.11,KiCad 3D model,False
+D801,BAT54S,SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+D802,BZT52C5V6 (IR at 3.3 V TO VERIFY),D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D901,ES2D (2A 200V fast Si),D_SMB,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMB.step,,2.15,KiCad 3D model,False
+D902,SMAZ24 (24V 1W),D_SMA,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMA.step,,2.22,KiCad 3D model,False
+D903,ES2D (2A 200V fast Si),D_SMB,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMB.step,,2.15,KiCad 3D model,False
+D904,SMAZ24 (24V 1W),D_SMA,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMA.step,,2.22,KiCad 3D model,False
+D905,ES2D (2A 200V fast Si),D_SMB,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMB.step,,2.15,KiCad 3D model,False
+D906,SMAZ24 (24V 1W),D_SMA,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMA.step,,2.22,KiCad 3D model,False
+D907,ES2D (2A 200V fast Si),D_SMB,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMB.step,,2.15,KiCad 3D model,False
+D908,SMAZ24 (24V 1W),D_SMA,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SMA.step,,2.22,KiCad 3D model,False
+D909,BAT54S,SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+D910,BZT52C8V2,D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D911,BZT52C8V2,D_SOD-123,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step,,1.26,KiCad 3D model,False
+D912,"BAS416 (low-leakage Si, SOD-323)",D_SOD-323,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step,,1.11,KiCad 3D model,False
+D913,"BAS416 (low-leakage Si, SOD-323)",D_SOD-323,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step,,1.11,KiCad 3D model,False
+D914,"BAS416 (low-leakage Si, SOD-323)",D_SOD-323,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step,,1.11,KiCad 3D model,False
+D915,"BAS416 (low-leakage Si, SOD-323)",D_SOD-323,real (KiCad library),${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-323.step,,1.11,KiCad 3D model,False
+F1001,10A ATO,Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin,box (listed model not in this KiCad install),,20.49 x 6.49 x 25.00,25.0,"EST: ATO holder with the fuse standing in it, ~25 mm",False
+F101,15A ATO,Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin,box (listed model not in this KiCad install),,20.49 x 6.49 x 25.00,25.0,"EST: ATO holder with the fuse standing in it, ~25 mm",False
+F102,2A,Fuse_1812_4532Metric,box (listed model not in this KiCad install),,5.89 x 3.89 x 1.80,1.8,"EST: 1812 PTC, <= ~1.8 mm",False
+F103,2A,Fuse_1812_4532Metric,box (listed model not in this KiCad install),,5.89 x 3.89 x 1.80,1.8,"EST: 1812 PTC, <= ~1.8 mm",False
+F1101,3A,Fuse_1812_4532Metric,box (listed model not in this KiCad install),,5.89 x 3.89 x 1.80,1.8,"EST: 1812 PTC, <= ~1.8 mm",False
+F1501,1A,Fuse_1812_4532Metric,box (listed model not in this KiCad install),,5.89 x 3.89 x 1.80,1.8,"EST: 1812 PTC, <= ~1.8 mm",False
+F2001,PTC 1.1A 48V,Fuse_1812_4532Metric,box (listed model not in this KiCad install),,5.89 x 3.89 x 1.80,1.8,"EST: 1812 PTC, <= ~1.8 mm",False
+F2002,PTC 30mA hold 36V,Fuse_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Fuse.3dshapes/Fuse_0603_1608Metric.step,,0.45,KiCad 3D model,False
+F2003,PTC 30mA hold 36V,Fuse_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Fuse.3dshapes/Fuse_0603_1608Metric.step,,0.45,KiCad 3D model,False
+F2004,PTC 30mA hold 36V,Fuse_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Fuse.3dshapes/Fuse_0603_1608Metric.step,,0.45,KiCad 3D model,False
+F2005,PTC 30mA hold 36V,Fuse_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Fuse.3dshapes/Fuse_0603_1608Metric.step,,0.45,KiCad 3D model,False
+F2101,PTC 0.5A hold 16V (TO SIZE),Fuse_1812_4532Metric,box (listed model not in this KiCad install),,5.89 x 3.89 x 1.80,1.8,"EST: 1812 PTC, <= ~1.8 mm",False
+F2103,PTC 0.5A hold 16V (TO SIZE),Fuse_1812_4532Metric,box (listed model not in this KiCad install),,5.89 x 3.89 x 1.80,1.8,"EST: 1812 PTC, <= ~1.8 mm",False
+F2104,PTC 0.5A hold 16V (TO SIZE),Fuse_1812_4532Metric,box (listed model not in this KiCad install),,5.89 x 3.89 x 1.80,1.8,"EST: 1812 PTC, <= ~1.8 mm",False
+F701,2A,Fuse_1812_4532Metric,box (listed model not in this KiCad install),,5.89 x 3.89 x 1.80,1.8,"EST: 1812 PTC, <= ~1.8 mm",False
+F702,PTC 0.1A 35V (TO SIZE),Fuse_1812_4532Metric,box (listed model not in this KiCad install),,5.89 x 3.89 x 1.80,1.8,"EST: 1812 PTC, <= ~1.8 mm",False
+F703,"Thermal cutoff, Tf ~130 C, >= 1 A at 50 VDC (TBD)",R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_THT.3dshapes/R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal.step,,2.25,KiCad 3D model,False
+F901,5A mini blade,Fuseholder_Blade_Mini_Keystone_3568,real (KiCad library),${KICAD10_3DMODEL_DIR}/Fuse.3dshapes/Fuseholder_Blade_Mini_Keystone_3568.step,,7.37,KiCad 3D model,False
+FID1,Fiducial,Fiducial_1mm_Mask2mm,"none (hole, fiducial or test pad)",,,0.0,copper only,False
+FID2,Fiducial,Fiducial_1mm_Mask2mm,"none (hole, fiducial or test pad)",,,0.0,copper only,False
+FID3,Fiducial,Fiducial_1mm_Mask2mm,"none (hole, fiducial or test pad)",,,0.0,copper only,False
+FID4,Fiducial,Fiducial_1mm_Mask2mm,"none (hole, fiducial or test pad)",,,0.0,copper only,False
+H1503,NUCLEO-H755ZI-Q,NucleoH755ZIQ_Holes_M2.5,"boxes: Nucleo PCB, RJ45, ST-LINK USB, top keep-out (STEP only)",,,0.0,holes only on our board (fix pass); the Nucleo stack is listed separately,False
+J1001,J_PUMP,Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal,box (listed model not in this KiCad install),,6.39 x 22.24 x 13.50,13.5,"EST: Mini-Fit Jr right-angle, ~13.5 mm",False
+J101,J_PACK,AMASS_XT60PW-M_1x02_P7.20mm_Horizontal,box (listed model not in this KiCad install),,16.49 x 19.39 x 10.00,10.0,"EST: XT60 right-angle PCB plug, ~10 mm",False
+J102,J_MOTOR_BUS,Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal,box (listed model not in this KiCad install),,10.65 x 10.90 x 10.00,10.0,"EST: Micro-Fit single-row right-angle, ~10 mm",False
+J1101,J_TRACKER,PinHeader_1x08_P2.54mm_Vertical,real (KiCad library),${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x08_P2.54mm_Vertical.step,,8.65,KiCad 3D model,False
+J1502,"2x10 2.54 mm female socket, THT, 8.5 mm (Nucleo Zio CN7)",NucleoZio_Socket_2x10_P2.54mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x10_P2.54mm_Vertical.step,,8.5,as above,False
+J1503,"2x8 2.54 mm female socket, THT, 8.5 mm (Nucleo Zio CN8)",NucleoZio_Socket_2x08_P2.54mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x08_P2.54mm_Vertical.step,,8.5,"the socket body the Owner buys (8.5 mm, placement study)",False
+J1504,"2x15 2.54 mm female socket, THT, 8.5 mm (Nucleo Zio CN9)",NucleoZio_Socket_2x15_P2.54mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x15_P2.54mm_Vertical.step,,8.5,as above,False
+J1505,"2x17 2.54 mm female socket, THT, 8.5 mm (Nucleo Zio CN10)",NucleoZio_Socket_2x17_P2.54mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x17_P2.54mm_Vertical.step,,8.5,as above,False
+J1801,J_MODE,PinHeader_1x03_P2.54mm_Vertical,real (KiCad library),${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x03_P2.54mm_Vertical.step,,8.65,KiCad 3D model,False
+J1802,Micro-Fit 3.0 2x12 (43045-2400),Molex_Micro-Fit_3.0_43045-2400_2x12_P3.00mm_Horizontal,box (listed model not in this KiCad install),,41.15 x 13.66 x 13.00,13.0,"EST: Micro-Fit dual-row right-angle, ~13 mm",False
+J1803,Micro-Fit 3.0 2x12 (43045-2400),Molex_Micro-Fit_3.0_43045-2400_2x12_P3.00mm_Horizontal,box (listed model not in this KiCad install),,41.15 x 13.66 x 13.00,13.0,"EST: Micro-Fit dual-row right-angle, ~13 mm",False
+J1901,J_TFT,PinHeader_1x08_P2.54mm_Vertical,real (KiCad library),${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x08_P2.54mm_Vertical.step,,8.65,KiCad 3D model,False
+J1902,ESP-Prog 2x3 (DNP),PinHeader_2x03_P2.54mm_Vertical,real (KiCad library),${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x03_P2.54mm_Vertical.step,,8.65,KiCad 3D model,True
+J2001,J_WS1,Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal,box (listed model not in this KiCad install),,16.65 x 10.90 x 10.00,10.0,EST: as the 1x2 right-angle,False
+J2002,J_WS2,Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical,box (listed model not in this KiCad install),,16.65 x 6.76 x 9.90,9.9,EST: as the 1x2 vertical,False
+J2003,J_WS3,Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical,box (listed model not in this KiCad install),,16.65 x 6.76 x 9.90,9.9,EST: as the 1x2 vertical,False
+J2004,J_WS4,Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical,box (listed model not in this KiCad install),,16.65 x 6.76 x 9.90,9.9,EST: as the 1x2 vertical,False
+J2101,J_CANTERM,PinHeader_1x02_P2.54mm_Vertical,real (KiCad library),${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step,,8.65,KiCad 3D model,False
+J2102,J_BUMP1,Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal,box (listed model not in this KiCad install),,10.65 x 10.90 x 10.00,10.0,"EST: Micro-Fit single-row right-angle, ~10 mm",False
+J2103,J_BUMP2,Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal,box (listed model not in this KiCad install),,10.65 x 10.90 x 10.00,10.0,"EST: Micro-Fit single-row right-angle, ~10 mm",False
+J2104,2x13 2.54 mm box header (expansion),IDC-Header_2x13_P2.54mm_Vertical,real (KiCad library),${KICAD10_3DMODEL_DIR}/Connector_IDC.3dshapes/IDC-Header_2x13_P2.54mm_Vertical.step,,9.1,KiCad 3D model,False
+J2105,2x7 2.54 mm box header (display),IDC-Header_2x07_P2.54mm_Vertical,real (KiCad library),${KICAD10_3DMODEL_DIR}/Connector_IDC.3dshapes/IDC-Header_2x07_P2.54mm_Vertical.step,,9.1,KiCad 3D model,False
+J2106,J_RELAY,Molex_Micro-Fit_3.0_43650-0600_1x06_P3.00mm_Horizontal,box (listed model not in this KiCad install),,22.65 x 10.90 x 10.00,10.0,EST: as the 1x2 right-angle,False
+J301,USB-C 16P,USB_C_Receptacle_HRO_TYPE-C-31-M-12,box (listed model not in this KiCad install),,10.63 x 9.41 x 3.30,3.3,"EST: HRO TYPE-C-31-M-12 mid-mount, ~3.3 mm",False
+J401,J_UART0,PinHeader_1x05_P2.54mm_Vertical,real (KiCad library),${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x05_P2.54mm_Vertical.step,,8.65,KiCad 3D model,False
+J402,J_START_SENSE,Molex_Micro-Fit_3.0_43650-0215_1x02_P3.00mm_Vertical,box (listed model not in this KiCad install),,10.65 x 6.76 x 9.90,9.9,"EST: Molex Micro-Fit 3.0 vertical header, ~9.9 mm (typ. catalog figure, unverified)",False
+J502,J_OLED,PinHeader_1x04_P2.54mm_Vertical,real (KiCad library),${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x04_P2.54mm_Vertical.step,,8.65,KiCad 3D model,False
+J601,JP_WDT,PinHeader_1x03_P2.54mm_Vertical,real (KiCad library),${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x03_P2.54mm_Vertical.step,,8.65,KiCad 3D model,False
+J701,J_STOP,Molex_Micro-Fit_3.0_43650-0800_1x08_P3.00mm_Horizontal,box (listed model not in this KiCad install),,28.65 x 10.90 x 10.00,10.0,EST: as the 1x2 right-angle,False
+J702,J_CONTACTOR,Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal,box (listed model not in this KiCad install),,16.65 x 10.90 x 10.00,10.0,EST: as the 1x2 right-angle,False
+J703,J_CONTACTOR2 (DNP),Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal,box (listed model not in this KiCad install),,16.65 x 10.90 x 10.00,10.0,EST: as the 1x2 right-angle,True
+J801,J_CHG_INH,Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal,box (listed model not in this KiCad install),,10.65 x 10.90 x 10.00,10.0,"EST: Micro-Fit single-row right-angle, ~10 mm",False
+J901,J_BRAKE1,Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal,box (listed model not in this KiCad install),,10.65 x 10.90 x 10.00,10.0,"EST: Micro-Fit single-row right-angle, ~10 mm",False
+J902,J_BRAKE2,Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal,box (listed model not in this KiCad install),,10.65 x 10.90 x 10.00,10.0,"EST: Micro-Fit single-row right-angle, ~10 mm",False
+J903,J_BRAKE3,Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal,box (listed model not in this KiCad install),,10.65 x 10.90 x 10.00,10.0,"EST: Micro-Fit single-row right-angle, ~10 mm",False
+J904,J_BRAKE4,Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal,box (listed model not in this KiCad install),,10.65 x 10.90 x 10.00,10.0,"EST: Micro-Fit single-row right-angle, ~10 mm",False
+J905,J_BRAKE_BYPASS,PinHeader_1x02_P2.54mm_Vertical,real (KiCad library),${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step,,8.65,KiCad 3D model,False
+K1,G5V-2 DC24,Relay_DPDT_Omron_G5V-2,real (KiCad library),${KICAD10_3DMODEL_DIR}/Relay_THT.3dshapes/Relay_DPDT_Omron_G5V-2.step,,11.5,KiCad 3D model,False
+L1101,15uH 3A,L_Bourns_SRN6045TA,real (KiCad library),${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Bourns_SRN6045TA.step,,4.33,KiCad 3D model,False
+L201,10uH 3A,L_Bourns_SRN6045TA,real (KiCad library),${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Bourns_SRN6045TA.step,,4.33,KiCad 3D model,False
+L2101,22uH 3A,L_Bourns_SRN6045TA,real (KiCad library),${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Bourns_SRN6045TA.step,,4.33,KiCad 3D model,False
+L2102,15uH 3A,L_Bourns_SRN6045TA,real (KiCad library),${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Bourns_SRN6045TA.step,,4.33,KiCad 3D model,False
+MH1,M3,MountingHole_3.2mm_M3,"none (hole, fiducial or test pad)",,,3.0,"EST: an M3 screw head, ~2.5-3 mm",False
+MH2,M3,MountingHole_3.2mm_M3,"none (hole, fiducial or test pad)",,,3.0,"EST: an M3 screw head, ~2.5-3 mm",False
+MH3,M3,MountingHole_3.2mm_M3,"none (hole, fiducial or test pad)",,,3.0,"EST: an M3 screw head, ~2.5-3 mm",False
+MH4,M3,MountingHole_3.2mm_M3,"none (hole, fiducial or test pad)",,,3.0,"EST: an M3 screw head, ~2.5-3 mm",False
+MH5,M3,MountingHole_3.2mm_M3,"none (hole, fiducial or test pad)",,,3.0,"EST: an M3 screw head, ~2.5-3 mm",False
+MH6,M3,MountingHole_3.2mm_M3,"none (hole, fiducial or test pad)",,,3.0,"EST: an M3 screw head, ~2.5-3 mm",False
+Q1001,HYG025N06LS1C2,TDSON-8-1,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/TDSON-8-1.step,,1.03,KiCad 3D model,False
+Q101,"P-FET 60V >=30A low Rds(on) (e.g. SQD50P06-15L, TBD)",TO-252-2,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/TO-252-2.step,,2.54,KiCad 3D model,False
+Q1101,P-FET 60V >=3A (TBD),TO-252-2,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/TO-252-2.step,,2.54,KiCad 3D model,False
+Q1102,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q1501,P-FET -60V >=1.5A SOT-23 (TBD),SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q1502,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q1503,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q1601,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q1602,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q1603,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q1604,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q1701,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q1702,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q1901,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q1902,AO3401A (Rds spec'd at Vgs -2.5 V),SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q2001,P-FET 60V SOT-23 (e.g. ZXMP6A13F),SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q2002,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q301,MMBT3904,SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q302,MMBT3904,SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q303,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q401,P-FET 60V SOT-23 (e.g. ZXMP6A13F),SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q402,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q701,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q702,P-FET 60V SOT-23 (e.g. ZXMP6A13F),SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q703,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q704,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q705,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD) (DNP)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,True
+Q706,DMN10H220L (candidate),SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q707,DMN10H220L (candidate) (DNP),SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,True
+Q708,P-FET 60V >=5A (TBD),TO-252-2,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/TO-252-2.step,,2.54,KiCad 3D model,False
+Q709,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q710,"P-FET 60V >=30A low Rds(on) (e.g. SQD50P06-15L, TBD)",TO-252-2,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/TO-252-2.step,,2.54,KiCad 3D model,False
+Q711,2N7002,SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q712,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q713,"N-FET 60V >=0.5A, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q714,2N7002,SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q715,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q716,2N7002,SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q717,2N7002,SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q718,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q719,HYG025N06LS1C2,TDSON-8-1,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/TDSON-8-1.step,,1.03,KiCad 3D model,False
+Q720,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q721,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q722,P-FET 60V SOT-23 (e.g. ZXMP6A13F),SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q723,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q724,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q725,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q726,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q727,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q728,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q729,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q901,BUK9M120-100EX (candidate),LFPAK33,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/LFPAK33.step,,1.01,KiCad 3D model,False
+Q902,BUK9M120-100EX (candidate),LFPAK33,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/LFPAK33.step,,1.01,KiCad 3D model,False
+Q903,BUK9M120-100EX (candidate),LFPAK33,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/LFPAK33.step,,1.01,KiCad 3D model,False
+Q904,BUK9M120-100EX (candidate),LFPAK33,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/LFPAK33.step,,1.01,KiCad 3D model,False
+Q905,"N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)",SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+Q906,BSS84,SOT-23,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step,,1.2,KiCad 3D model,False
+R1001,10R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1002,10R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1003,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1004,680R 0.75W,R_2010_5025Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_2010_5025Metric.step,,0.6,KiCad 3D model,False
+R101,4.7M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1101,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1102,24.9k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1103,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1104,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1105,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1106,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1107,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1108,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1109,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1110,47k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1111,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1209,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1210,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1211,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1212,1R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1501,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1502,47k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1503,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1504,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1505,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1506,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1507,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1508,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1509,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1510,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1511,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1513,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1514,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1515,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1516,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1517,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1518,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1519,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1520,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1521,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1522,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1523,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1524,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1525,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1526,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1527,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1528,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1529,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1530,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1531,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1533,0R,ModeLink_3Pad_0603_FitB,box (no model in the footprint),,3.69 x 1.44 x 0.55,0.55,a 0603 resistor (0.45-0.55 mm),False
+R1535,0R,ModeLink_3Pad_0603_FitB,box (no model in the footprint),,3.69 x 1.44 x 0.55,0.55,a 0603 resistor (0.45-0.55 mm),False
+R1537,0R,ModeLink_3Pad_0603_FitB,box (no model in the footprint),,3.69 x 1.44 x 0.55,0.55,a 0603 resistor (0.45-0.55 mm),False
+R1539,0R,ModeLink_3Pad_0603_FitB,box (no model in the footprint),,3.69 x 1.44 x 0.55,0.55,a 0603 resistor (0.45-0.55 mm),False
+R1541,4.7k,ModeLink_3Pad_0603_FitB,box (no model in the footprint),,3.69 x 1.44 x 0.55,0.55,a 0603 resistor (0.45-0.55 mm),False
+R1543,4.7k,ModeLink_3Pad_0603_FitB,box (no model in the footprint),,3.69 x 1.44 x 0.55,0.55,a 0603 resistor (0.45-0.55 mm),False
+R1544,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1545,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1546,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1548,0R,ModeLink_3Pad_0603_FitB,box (no model in the footprint),,3.69 x 1.44 x 0.55,0.55,a 0603 resistor (0.45-0.55 mm),False
+R1549,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1550,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1551,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1552,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1553,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1554,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1555,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1556,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1557,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1558,0R (DNP),R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,True
+R1559,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1560,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1561,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1562,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1563,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1564,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1565,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1566,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1567,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1568,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1569,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1570,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1601,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1602,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1603,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1604,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1605,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1606,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1607,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1608,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1609,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1610,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1611,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1612,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1613,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1614,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1615,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1616,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1617,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1618,100k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1619,100k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1620,100k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1621,100k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1622,100k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1623,100k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1624,100k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1625,100k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1626,10M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1627,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1630,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1631,20k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1632,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1633,20k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1634,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1635,20k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1636,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1637,20k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1638,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1701,2.7M 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1702,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1703,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1704,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1705,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1706,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1707,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1708,75k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1709,3.3M 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1710,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1711,220k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1712,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1713,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1714,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1715,68k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1716,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1717,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1718,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1801,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1802,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1803,47k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1804,4.7k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1805,4.7k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1806,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1807,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1808,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1809,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1810,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1811,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1812,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1813,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1814,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1815,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1816,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1817,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1818,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1819,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1820,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1821,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1822,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1823,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1824,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1825,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1826,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1827,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1828,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1829,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1830,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1831,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1901,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1902,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1903,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R1904,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2001,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2002,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2003,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2004,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2005,68k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2006,20k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2007,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2008,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2009,22k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R201,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2010,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2011,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2012,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2013,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2014,68k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2015,20k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2016,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2017,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2018,22k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2019,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R202,432k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2020,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2021,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2022,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2023,68k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2024,20k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2025,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2026,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2027,22k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2028,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2029,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R203,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2030,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2031,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2032,68k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2033,20k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2034,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2035,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2036,22k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2037,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2038,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2039,2.2k (DNP),R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,True
+R204,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2040,2.2k (DNP),R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,True
+R2041,2.2k (DNP),R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,True
+R2042,2.2k (DNP),R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,True
+R205,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R206,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2101,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2102,15k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2103,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2104,24.9k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2105,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2106,120R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2107,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2108,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2109,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2110,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2111,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2112,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2113,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2114,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2115,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2116,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2117,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2118,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2119,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2120,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2121,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2122,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2123,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2124,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2125,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2126,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2127,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2128,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2129,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2130,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2131,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2132,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2133,4.7k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2134,4.7k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2135,4.7k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2136,4.7k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2137,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2138,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2139,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2140,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2141,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2142,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2143,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2144,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2145,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2146,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2147,330R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2148,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2149,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2150,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2151,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2152,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2153,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2154,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2155,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2156,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2157,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2158,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2159,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2160,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2161,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R2162,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R301,5.1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R302,5.1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R303,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R304,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R305,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R306,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R307,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R308,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R309,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R310,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R401,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R402,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R403,4.7k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R404,4.7k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R405,4.7k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R406,4.7k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R407,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R408,4.7k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R410,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R411,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R412,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R413,140k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R414,10k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R415,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R416,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R417,140k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R418,10k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R419,4.7k,ModeLink_3Pad_0603_FitB,box (no model in the footprint),,3.69 x 1.44 x 0.55,0.55,a 0603 resistor (0.45-0.55 mm),False
+R504,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R508,4.7k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R509,4.7k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R510,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R511,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R512,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R513,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R514,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R515,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R516,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R518,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R519,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R520,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R521,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R602,0R,ModeLink_3Pad_0603_FitB,box (no model in the footprint),,3.69 x 1.44 x 0.55,0.55,a 0603 resistor (0.45-0.55 mm),False
+R603,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R604,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R605,165k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R606,165k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R607,71.5k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R608,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R609,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R610,180k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R612,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R613,100k,ModeLink_3Pad_0603_FitB,box (no model in the footprint),,3.69 x 1.44 x 0.55,0.55,a 0603 resistor (0.45-0.55 mm),False
+R701,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R702,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R703,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R704,49.9k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R705,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R706,47k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R707,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R708,10M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R709,0R (DNP),R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,True
+R710,100k (DNP),R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,True
+R711,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R712,22k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R713,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R714,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R715,1M (DNP),R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,True
+R716,150k (DNP),R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,True
+R717,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R718,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R719,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R720,47k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R721,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R722,47k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R723,"27R 5W wirewound (e.g. Vishay AC05, TBD)",R_Axial_Power_L20.0mm_W6.4mm_P22.40mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_THT.3dshapes/R_Axial_Power_L20.0mm_W6.4mm_P22.40mm.step,,6.4,KiCad 3D model,False
+R724,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R725,47k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R726,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R727,47k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R730,470R 5W,R_Axial_Power_L20.0mm_W6.4mm_P22.40mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_THT.3dshapes/R_Axial_Power_L20.0mm_W6.4mm_P22.40mm.step,,6.4,KiCad 3D model,False
+R731,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R732,10k 0.25W,R_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_1206_3216Metric.step,,0.55,KiCad 3D model,False
+R733,10k 0.25W,R_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_1206_3216Metric.step,,0.55,KiCad 3D model,False
+R734,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R735,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R736,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R737,10M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R738,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R739,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R740,1M 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R741,64.9k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R742,24.3k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R743,1M 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R744,39.2k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R745,0R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R746,0R (DNP),R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,True
+R747,10M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R748,22k (DNP),R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,True
+R749,100k (DNP),R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,True
+R750,15k (DNP),R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,True
+R751,10k 0.25W,R_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_1206_3216Metric.step,,0.55,KiCad 3D model,False
+R752,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R753,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R754,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R755,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R756,47k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R757,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R758,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R759,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R760,2.00M 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R761,825k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R762,1.21M 0.1%,R_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step,,0.45,KiCad 3D model,False
+R763,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R764,1M 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R765,1.5M 0.1%,R_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step,,0.45,KiCad 3D model,False
+R766,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R767,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R768,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R769,1k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R770,330R 1% 0.5W,R_2010_5025Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_2010_5025Metric.step,,0.6,KiCad 3D model,False
+R771,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R772,1M 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R773,64.9k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R774,1M 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R775,54.2k 0.1%,R_0402_1005Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0402_1005Metric.step,,0.35,KiCad 3D model,False
+R776,4.7M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R777,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R778,150k 0.1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R779,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R781,0R,ModeLink_3Pad_0603_FitB,box (no model in the footprint),,3.69 x 1.44 x 0.55,0.55,a 0603 resistor (0.45-0.55 mm),False
+R801,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R802,68k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R803,10k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R804,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R805,1.5M 0.1%,R_0805_2012Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step,,0.45,KiCad 3D model,False
+R806,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R901,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R902,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R903,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R904,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R905,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R906,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R907,100R,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R908,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R909,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R910,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R911,22k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R912,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R913,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R914,4.7k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R915,10k 0.25W,R_1206_3216Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_1206_3216Metric.step,,0.55,KiCad 3D model,False
+R916,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R917,680k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R918,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R919,680k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R920,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R921,680k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R922,100k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R923,680k,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R924,27k 1%,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R925,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+R926,1M,R_0603_1608Metric,real (KiCad library),${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step,,0.45,KiCad 3D model,False
+SW401,RESET (EN),SW_SPST_EVQP0,real (KiCad library),${KICAD10_3DMODEL_DIR}/Button_Switch_SMD.3dshapes/SW_SPST_EVQP0.step,,2.5,KiCad 3D model,False
+SW402,BOOT (IO0),SW_SPST_EVQP0,real (KiCad library),${KICAD10_3DMODEL_DIR}/Button_Switch_SMD.3dshapes/SW_SPST_EVQP0.step,,2.5,KiCad 3D model,False
+TP401,GPIO13,TestPoint_Pad_D1.5mm,"none (hole, fiducial or test pad)",,,0.0,copper only,False
+TP501,TCA_INT,TestPoint_Pad_D1.5mm,"none (hole, fiducial or test pad)",,,0.0,copper only,False
+U1001,UCC27511ADBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1101,LMR36520ADDAR,Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.85x4.9mm_Mask2.4x3.1mm_ThermalVias.step,,1.1,KiCad 3D model,False
+U1102,AP2112K-3.3,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U1103,SN74LVC1G125DCKR,SOT-353_SC-70-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.step,,1.1,KiCad 3D model,False
+U1104,SN74LVC1G125DCKR,SOT-353_SC-70-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.step,,1.1,KiCad 3D model,False
+U1201,LM2936MP-3.3,SOT-223-3_TabPin2,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-223.step,,1.7,KiCad 3D model,False
+U1202,SN74LVC1G240DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U1203,SN74LVC1G240DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U1501,SN74LVC125APWR,TSSOP-14_4.4x5mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step,,1.0,KiCad 3D model,False
+U1502,SN74LVC125APWR,TSSOP-14_4.4x5mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step,,1.0,KiCad 3D model,False
+U1504,SN74LVC125APWR,TSSOP-14_4.4x5mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step,,1.0,KiCad 3D model,False
+U1505,SN74LVC125APWR,TSSOP-14_4.4x5mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step,,1.0,KiCad 3D model,False
+U1601,TCA9535PWR,TSSOP-24_4.4x7.8mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-24_4.4x7.8mm_P0.65mm.step,,0.97,KiCad 3D model,False
+U1602,ADS7828E/2K5,TSSOP-16_4.4x5mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-16_4.4x5mm_P0.65mm.step,,1.1,KiCad 3D model,False
+U1603,ADS7828E/2K5,TSSOP-16_4.4x5mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-16_4.4x5mm_P0.65mm.step,,1.1,KiCad 3D model,False
+U1604,DAC7574IDGSR,MSOP-10_3x3mm_P0.5mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/MSOP-10_3x3mm_P0.5mm.step,,1.1,KiCad 3D model,False
+U1605,SN74LVC2G66DCTR,SSOP-8_2.95x2.8mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/SSOP-8_2.95x2.8mm_P0.65mm.step,,1.35,KiCad 3D model,False
+U1606,SN74LVC1G14DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U1701,SN74AUP1G14DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U1702,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1703,TLV7031DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U1704,TLV7031DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U1705,TLV7031DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U1706,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1707,SN74LVC1G14DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U1708,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1709,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1710,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1711,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1712,SN74LVC1G14DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U1713,SN74LVC2G17DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1714,SN74LVC2G17DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1715,SN74LVC1G0832DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1716,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1717,SN74LVC1G32DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U1718,SN74AUP1G74DCUR,VSSOP-8_2.3x2mm_P0.5mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step,,0.85,KiCad 3D model,False
+U1719,TPS3808G30DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1720,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1721,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1722,SN74LVC1G14DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U1801,SN74LVC2G08DCUR,VSSOP-8_2.3x2mm_P0.5mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step,,0.85,KiCad 3D model,False
+U1802,SN74LVC2G08DCUR,VSSOP-8_2.3x2mm_P0.5mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step,,0.85,KiCad 3D model,False
+U1803,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1804,SN74LVC2G08DCUR,VSSOP-8_2.3x2mm_P0.5mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step,,0.85,KiCad 3D model,False
+U1805,SN74LVC2G08DCUR,VSSOP-8_2.3x2mm_P0.5mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step,,0.85,KiCad 3D model,False
+U1806,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U1901,SN74LVC125APWR,TSSOP-14_4.4x5mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step,,1.0,KiCad 3D model,False
+U1902,SN74LVC1G125DCKR,SOT-353_SC-70-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.step,,1.1,KiCad 3D model,False
+U2001,TPS7A4001DGNR,Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias,box (listed model not in this KiCad install),,6.35 x 3.49 x 1.10,1.1,"VSSOP-8, 1.1 mm max",False
+U2002,SN74LVC1G14DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U2003,TPS7A4001DGNR,Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias,box (listed model not in this KiCad install),,6.35 x 3.49 x 1.10,1.1,"VSSOP-8, 1.1 mm max",False
+U2004,SN74LVC1G14DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U2005,TPS7A4001DGNR,Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias,box (listed model not in this KiCad install),,6.35 x 3.49 x 1.10,1.1,"VSSOP-8, 1.1 mm max",False
+U2006,SN74LVC1G14DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U2007,TPS7A4001DGNR,Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias,box (listed model not in this KiCad install),,6.35 x 3.49 x 1.10,1.1,"VSSOP-8, 1.1 mm max",False
+U2008,SN74LVC1G14DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U201,LMR36520ADDAR,Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.85x4.9mm_Mask2.4x3.1mm_ThermalVias.step,,1.1,KiCad 3D model,False
+U202,TPS2116DRL,SOT-583-8,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-583-8.step,,0.69,KiCad 3D model,False
+U203,TPS22917DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U2101,LMR36520ADDAR,Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.85x4.9mm_Mask2.4x3.1mm_ThermalVias.step,,1.1,KiCad 3D model,False
+U2102,LMR36520ADDAR,Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.85x4.9mm_Mask2.4x3.1mm_ThermalVias.step,,1.1,KiCad 3D model,False
+U2103,MCP2562FD-E/SN,SOIC-8_3.9x4.9mm_P1.27mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/SOIC-8_3.9x4.9mm_P1.27mm.step,,1.75,KiCad 3D model,False
+U2104,SN74LVC125APWR,TSSOP-14_4.4x5mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step,,1.0,KiCad 3D model,False
+U2105,SN74LVC125APWR,TSSOP-14_4.4x5mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step,,1.0,KiCad 3D model,False
+U2106,SN74LVC1G125DCKR,SOT-353_SC-70-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.step,,1.1,KiCad 3D model,False
+U2107,AP2112K-3.3,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U2108,SN74LVC125APWR,TSSOP-14_4.4x5mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step,,1.0,KiCad 3D model,False
+U2109,SN74LVC1G125DCKR,SOT-353_SC-70-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.step,,1.1,KiCad 3D model,False
+U301,USBLC6-2SC6,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U302,AP2112K-3.3,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U303,CH340C,SOIC-16_3.9x9.9mm_P1.27mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/SOIC-16_3.9x9.9mm_P1.27mm.step,,1.75,KiCad 3D model,False
+U304,SN74LVC1G125DCKR,SOT-353_SC-70-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.step,,1.1,KiCad 3D model,False
+U305,SN74LVC1G125DCKR,SOT-353_SC-70-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.step,,1.1,KiCad 3D model,False
+U401,ESP32-WROOM-32E-N4,ESP32-WROOM-32E,real (KiCad library),${KICAD10_3DMODEL_DIR}/RF_Module.3dshapes/ESP32-WROOM-32E.step,,3.1,KiCad 3D model,False
+U501,TCA9534PWR,TSSOP-16_4.4x5mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-16_4.4x5mm_P0.65mm.step,,1.1,KiCad 3D model,False
+U502,SN74LVC2G66DCTR,SSOP-8_2.95x2.8mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/SSOP-8_2.95x2.8mm_P0.65mm.step,,1.35,KiCad 3D model,False
+U503,TCA4307,VSSOP-8_3x3mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_3x3mm_P0.65mm.step,,1.35,KiCad 3D model,False
+U504,TCA9535PWR,TSSOP-24_4.4x7.8mm_P0.65mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/TSSOP-24_4.4x7.8mm_P0.65mm.step,,0.97,KiCad 3D model,False
+U601,SN74LVC1G123DCUR,VSSOP-8_2.3x2mm_P0.5mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step,,0.85,KiCad 3D model,False
+U602,SN74LVC1G123DCUR,VSSOP-8_2.3x2mm_P0.5mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step,,0.85,KiCad 3D model,False
+U603,SN74LVC1G14DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U701,SN74LVC1G123DCUR,VSSOP-8_2.3x2mm_P0.5mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step,,0.85,KiCad 3D model,False
+U702,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U703,SN74LVC2G17DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U704,SN74LVC2G17DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U705,SN74LVC2G08DCUR,VSSOP-8_2.3x2mm_P0.5mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step,,0.85,KiCad 3D model,False
+U706,TLV7031DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U707,TLV7031DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U708,LM74700-Q1 (DBV),SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U709,LTV-817S,SMDIP-4_W9.53mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_DIP.3dshapes/SMDIP-4_W9.53mm.step,,3.68,KiCad 3D model,False
+U710,SN74LVC1G175DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U711,TLV7031DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U712,SN74LVC1G0832DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U713,TLV7031DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U714,TLV7031DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U715,LTV-817S,SMDIP-4_W9.53mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_DIP.3dshapes/SMDIP-4_W9.53mm.step,,3.68,KiCad 3D model,False
+U716,SN74LVC1G14DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U717,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U718,SN74LVC1G14DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U719,SN74AUP1G74DCUR,VSSOP-8_2.3x2mm_P0.5mm,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step,,0.85,KiCad 3D model,False
+U720,TLV7031DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U721,SN74LVC1G32DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U722,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U801,SN74LVC1G14DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U802,TLV7031DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U803,TLV7031DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U804,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U901,SN74LVC1G32DBVR,SOT-23-5,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step,,1.55,KiCad 3D model,False
+U902,SN74LVC2G17DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U903,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U904,SN74LVC1G11DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
+U905,SN74LVC2G17DBVR,SOT-23-6,real (KiCad library),${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step,,1.55,KiCad 3D model,False
