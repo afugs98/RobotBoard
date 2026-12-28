@@ -13,7 +13,10 @@ check can't drift apart.
   - the point on the guarded track is within GUARD_ESC of one of its own net's pads (pad half-size + GUARD_ESC from
     the pad's centre, the router's own waiver), or
   - the aggressor is a track, and its nearest point is within GUARD_ESC of one of its own net's pads.
-  Aggressor pads, vias and pours get no waiver of their own.
+  Aggressor pads, vias and pours get no waiver of their own. "Within GUARD_ESC of a pad" means of the pad's own outline
+  (fix pass 3), as the router draws it.
+- Fix pass 3: each guarded pad's outline is also measured against aggressor tracks (sampled, with the aggressor's
+  own-pad waiver), vias and pours (no waiver). Aggressor pads beside guarded pads are placement, not checked here.
 - The guarded track is sampled every SAMPLE mm along its centre line, ends included.
 """
 import math
@@ -28,22 +31,31 @@ def _short(n):
     return n.split("/")[-1]
 
 
-def _pad_discs(board, nets):
-    """net -> [(x, y, waiver radius)] in nm: the pad's half-size + GUARD_ESC, as route_board.astar waives it."""
+def _own_pads(board, nets):
+    """net -> [(pad, bounding box grown by GUARD_ESC + 0.1 mm)]."""
     import route_board as RB
     out = {}
     for fp in board.GetFootprints():
         for pd in fp.Pads():
             if pd.GetNetCode() in nets:
                 bb = pd.GetBoundingBox()
-                r = max(bb.GetWidth(), bb.GetHeight()) / 2 + p.FromMM(RB.GUARD_ESC)
-                c = pd.GetPosition()
-                out.setdefault(pd.GetNetCode(), []).append((c.x, c.y, r))
+                bb.Inflate(p.FromMM(RB.GUARD_ESC + 0.1))
+                out.setdefault(pd.GetNetCode(), []).append((pd, bb))
     return out
 
 
-def _near(x, y, discs):
-    return any(math.hypot(x - cx, y - cy) <= r for cx, cy, r in discs)
+def _near(x, y, pads, layer):
+    """Within GUARD_ESC of one of these pads' own outline (fix pass 3, nit 4: was half the bounding box +
+    GUARD_ESC from the centre). The router's waiver is drawn the same way."""
+    import route_board as RB
+    v = p.VECTOR2I(int(x), int(y))
+    esc = p.FromMM(RB.GUARD_ESC)
+    for pd, bb in pads:
+        if bb.Contains(v):
+            lay = layer if pd.IsOnLayer(layer) else (p.F_Cu if pd.IsOnLayer(p.F_Cu) else p.B_Cu)
+            if pd.GetEffectiveShape(lay).Collide(v, esc):
+                return True
+    return False
 
 
 def _nearest_on_segment(px, py, ax, ay, bx, by):
@@ -59,8 +71,8 @@ def r5_check(board):
     nets = {n.GetNetCode(): _short(n.GetNetname()) for n in board.GetNetsByNetcode().values() if n.GetNetCode() > 0}
     gnets = {nc for nc, s in nets.items() if s in RB.GUARDED}
     anets = {nc for nc, s in nets.items() if RB.aggressor(s)}
-    gdisc = _pad_discs(board, gnets)
-    adisc = _pad_discs(board, anets)
+    gdisc = _own_pads(board, gnets)
+    adisc = _own_pads(board, anets)
     probs = []
     waived = 0
     tracks = list(board.GetTracks())
@@ -105,13 +117,13 @@ def r5_check(board):
                 for x, y in pts:
                     if not sh2.Collide(p.VECTOR2I(int(x), int(y)), gap + hw):
                         continue
-                    if _near(x, y, own):
+                    if _near(x, y, own, layer):
                         waived += 1
                         continue
                     if kind == "track":
                         a, b_ = it2.GetStart(), it2.GetEnd()
                         qx, qy = _nearest_on_segment(x, y, a.x, a.y, b_.x, b_.y)
-                        if _near(qx, qy, adisc.get(nc2, [])):
+                        if _near(qx, qy, adisc.get(nc2, []), layer):
                             waived += 1
                             continue
                     hit = (x, y)
@@ -120,4 +132,42 @@ def r5_check(board):
                     probs.append("%s track within %.2f mm of %s %s at (%.2f, %.2f) (%s.Cu)" % (
                         nets[t.GetNetCode()], 0.15 + RB.GUARD_GAP, nets[nc2], kind, p.ToMM(int(hit[0])) - RB.OX,
                         p.ToMM(int(hit[1])) - RB.OY, "F" if layer == p.F_Cu else "B"))
+        # fix pass 3 (checker should-fix 3): each guarded pad's own outline against aggressor tracks, vias and pours.
+        # An aggressor track is waived only at points near one of its own net's pads; vias and pours get no waiver.
+        # Aggressor pads next to guarded pads are the parts' placement (pin pitch), not checked here.
+        for fp in board.GetFootprints():
+            for pd in fp.Pads():
+                if pd.GetNetCode() not in gnets or not (pd.IsOnLayer(layer) and pd.FlashLayer(layer)):
+                    continue
+                shp = pd.GetEffectiveShape(layer)
+                bb = pd.GetBoundingBox()
+                bb.Inflate(p.FromMM(1.0))
+                for nc2, sh2, it2, kind in aggr:
+                    if kind.startswith("pad"):
+                        continue
+                    ib = it2.GetBoundingBox() if kind != "pour" else sh2.BBox()
+                    if not bb.Intersects(ib):
+                        continue
+                    hit = None
+                    if kind == "track":
+                        hw2 = it2.GetWidth() // 2
+                        s, e = it2.GetStart(), it2.GetEnd()
+                        n = max(1, int(math.ceil(math.hypot(e.x - s.x, e.y - s.y) / p.FromMM(SAMPLE))))
+                        for k in range(n + 1):
+                            x, y = s.x + (e.x - s.x) * k / n, s.y + (e.y - s.y) * k / n
+                            if not shp.Collide(p.VECTOR2I(int(x), int(y)), gap + hw2):
+                                continue
+                            if _near(x, y, adisc.get(nc2, []), layer):
+                                waived += 1
+                                continue
+                            hit = (x, y)
+                            break
+                    elif sh2.Collide(shp, gap):
+                        c = it2.GetPosition() if kind == "via" else pd.GetPosition()
+                        hit = (c.x, c.y)
+                    if hit:
+                        probs.append("%s pad %s.%s within %.2f mm of %s %s at (%.2f, %.2f) (%s.Cu)" % (
+                            nets[pd.GetNetCode()], fp.GetReference(), pd.GetNumber(), 0.15 + RB.GUARD_GAP, nets[nc2],
+                            kind, p.ToMM(int(hit[0])) - RB.OX, p.ToMM(int(hit[1])) - RB.OY,
+                            "F" if layer == p.F_Cu else "B"))
     return probs, waived, len(gnets), len(anets)

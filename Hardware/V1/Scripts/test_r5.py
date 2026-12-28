@@ -8,8 +8,9 @@ aggressor beside it, then runs r5_check and looks only at the problems that name
 on PUMP_GH (an aggressor net whose real copper is ~200 mm away), so the board's own parts near R1506 don't mix in; the
 checker used SCK_E, the rule is the same for any aggressor. The checker's cases: one 40 mm segment from the pad with the aggressor parallel at 0.2 mm edge
 gap, 15-35 mm out (before fix pass 2 the whole segment was waived: 0 problems), and the same split at 1 mm and at 3 mm.
-Plus: an aggressor via; controls that must pass (aggressor 1.0 mm away; a guarded track that stops short; an
-aggressor that only meets the guarded track within the pad waiver). Exit 1 if any case goes the wrong way.
+Plus: an aggressor via; (fix pass 3) an SCK_E track 0.3 mm beside R1506's pad 2, with no H7_HB track, which only the
+guarded-pad check catches; controls that must pass (aggressor 1.0 mm away; a guarded track that stops short; at R602,
+a HEARTBEAT_SEL track that passes ESP4's pad only inside its own pad waiver). Exit 1 if any case goes the wrong way.
 """
 import os
 import sys
@@ -60,35 +61,54 @@ def at(along, side):                           # mm along the track from the pad
     return (P0.x + mm(along) * dx - mm(side) * dy, P0.y + mm(along) * dy + mm(side) * dx)
 
 
+# fix pass 3: two more nets' own pads. R602 is a 3-pad link with HEARTBEAT_SEL (guarded) on pad 2 and ESP4
+# (aggressor) on pad 1, 1.25 mm apart: a guarded track that leaves pad 2 along its ESP4 side meets pad 1's band only
+# inside its own pad waiver. SCK_E for the pad case, as the checker asked; its real pads are far from R1506.
+SN = "SCK_E"
+S_ = [n for n in b.GetNetsByNetcode().values() if n.GetNetname().split("/")[-1] == SN][0].GetNetCode()
+pd2 = [q for q in fps["R602"].Pads() if q.GetNumber() == "2"][0]
+H = pd2.GetNetCode()
+Q0 = pd2.GetPosition()
+sg = 1 if [q for q in fps["R602"].Pads() if q.GetNumber() == "1"][0].GetPosition().y > Q0.y else -1
+
+
+def r602(x, y):                                # mm from R602 pad 2's centre, y towards pad 1
+    return (Q0.x + mm(x), Q0.y + sg * mm(y))
+
+
+hw_ = pad.GetBoundingBox().GetWidth() / 2      # R1506 pad 2's half-width (nm)
 CASES = [
-    # name, builder, expect a problem naming the test aggressor's track / via, none, or only waived points
+    # name, builder, aggressor net, expect a problem naming its track / via, none, or only waived points
     ("one 40 mm segment, aggressor at 0.2 mm gap 15-35 mm out", lambda: [trk(G, at(0, 0), at(40, 0)),
-                                                                     trk(A, at(15, 0.4), at(35, 0.4))], "track"),
+                                                                     trk(A, at(15, 0.4), at(35, 0.4))], AN, "track"),
     ("split at 1 mm", lambda: [trk(G, at(0, 0), at(1, 0)), trk(G, at(1, 0), at(40, 0)),
-                               trk(A, at(15, 0.4), at(35, 0.4))], "track"),
+                               trk(A, at(15, 0.4), at(35, 0.4))], AN, "track"),
     ("split at 3 mm", lambda: [trk(G, at(0, 0), at(3, 0)), trk(G, at(3, 0), at(40, 0)),
-                               trk(A, at(15, 0.4), at(35, 0.4))], "track"),
+                               trk(A, at(15, 0.4), at(35, 0.4))], AN, "track"),
     ("aggressor via 0.2 mm off the track, 20 mm out", lambda: [trk(G, at(0, 0), at(40, 0)), via(A, at(20, 0.6))],
-     "via"),
+     AN, "via"),
+    ("SCK_E track 0.3 mm beside R1506 pad 2, no SCK_E pad near", lambda: [
+        trk(S_, (P0.x + hw_ + mm(0.3 + 0.1), P0.y - mm(1.0)), (P0.x + hw_ + mm(0.3 + 0.1), P0.y + mm(1.0)))],
+     SN, "track"),
     ("control: aggressor 1.0 mm away (edge to edge)", lambda: [trk(G, at(0, 0), at(40, 0)),
-                                                              trk(A, at(15, 1.2), at(35, 1.2))], None),
+                                                              trk(A, at(15, 1.2), at(35, 1.2))], AN, None),
     ("control: guarded track stops 5 mm short", lambda: [trk(G, at(0, 0), at(10, 0)),
-                                                        trk(A, at(15, 0.4), at(35, 0.4))], None),
-    ("control: aggressor meets it only inside the pad waiver", lambda: [trk(G, at(0, 0), at(40, 0)),
-                                                                       trk(A, at(0.05, 0.5), at(0.15, 0.5))], "waived"),
+                                                        trk(A, at(15, 0.4), at(35, 0.4))], AN, None),
+    ("control: R602, near ESP4's pad only inside the own-pad waiver", lambda: [
+        trk(H, r602(0, 0.3), r602(0.4, 0.3)), trk(H, r602(0.4, 0.3), r602(0.4, -2.0))], "ESP4", "waived"),
 ]
 bad = 0
-for name, build, want in CASES:
+for name, build, an, want in CASES:
     probs, waived, _, _ = run(build())
-    mine = [s for s in probs if " of %s " % AN in s]
+    mine = [s for s in probs if " of %s " % an in s]
     if want == "waived":
         ok = not mine and waived > 0
     elif want:
-        ok = any(" of %s %s " % (AN, want) in s for s in mine)
+        ok = any(" of %s %s " % (an, want) in s for s in mine)
     else:
         ok = not mine
     bad += not ok
-    print("%-4s %-58s problems %d, waived points %d%s" % ("ok" if ok else "FAIL", name, len(mine), waived,
+    print("%-4s %-62s problems %d, waived points %d%s" % ("ok" if ok else "FAIL", name, len(mine), waived,
                                                           ("  e.g. " + mine[0]) if mine else ""))
 print("R5 self-test: %d of %d as expected" % (len(CASES) - bad, len(CASES)))
 sys.exit(1 if bad else 0)
