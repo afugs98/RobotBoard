@@ -4,7 +4,7 @@ absolute coordinates). Run with KiCad's bundled Python:
 
     placement_svg.py <board.kicad_pcb> <heights.json from check_placement.py --tall> <out.svg> [x0 y0 x1 y1]
 
-Draws every courtyard, coloured by kind: low passives under the Nucleo, parts taller than 4.5 mm (EST or 3D-model
+Draws every courtyard, coloured by kind: parts under the Nucleo (<= 1.25 mm), parts taller than 4.5 mm (EST or 3D-model
 height labelled), connectors, other parts. Overlays the Nucleo's outline, its Zio sockets with pin 1 marked, the
 standoff holes with their 3.6 mm keep-outs, the ST-LINK plug corridor, the RJ45 overhang, the new column and the
 real user-USB (CN13) position. Optional crop window in KiCad mm.
@@ -100,19 +100,20 @@ for pd in b.FindFootprintByReference("H1503").Pads():
     if pd.GetAttribute() == p.PAD_ATTRIB_NPTH:
         c = pd.GetPosition()
         s.append('<circle cx="%.2f" cy="%.2f" r="3.6" fill="none" stroke="#c33" stroke-width="0.2" '
-                 'stroke-dasharray="0.8,0.5"/><circle cx="%.2f" cy="%.2f" r="1.5" fill="#333"/>'
-                 % (mm(c.x), mm(c.y), mm(c.x), mm(c.y)))
+                 'stroke-dasharray="0.8,0.5"/><circle cx="%.2f" cy="%.2f" r="2.25" fill="none" stroke="#333" '
+                 'stroke-width="0.2"/><circle cx="%.2f" cy="%.2f" r="1.45" fill="#333"/>'
+                 % (mm(c.x), mm(c.y), mm(c.x), mm(c.y), mm(c.x), mm(c.y)))
 # legend
 ly = mm(eb.GetBottom()) + 5
-items = [("#9be29b", "low passive under the Nucleo (&lt;= 1.1 mm)"), ("#7a5cff", "Zio socket (red dot = pin 1)"),
+items = [("#9be29b", "part under the Nucleo (&lt;= 1.25 mm)"), ("#7a5cff", "Zio socket (red dot = pin 1)"),
          ("#ffb36b", "taller than 4.5 mm (height, mm)"), ("#ffe08a", "connector"), ("#d9dde3", "other part"),
-         ("#ffe2e2", "keep-out: ST-LINK plug corridor, RJ45 overhang; dashed circles = 3.6 mm standoff spots")]
+         ("#ffe2e2", "keep-out: ST-LINK plug corridor, RJ45 overhang; holes 2.9 mm (M2.5), solid circle = 4.5 mm spacer, dashed = 3.6 mm keep-out")]
 for i, (c, t) in enumerate(items):
     x = mm(eb.GetLeft()) + (i % 3) * 100
     y = ly + (i // 3) * 5
     s.append('<rect x="%.1f" y="%.1f" width="4" height="3" fill="%s" stroke="#444" stroke-width="0.1"/>'
              '<text x="%.1f" y="%.1f" font-size="2.2" fill="#111">%s</text>' % (x, y, c, x + 5.5, y + 2.5, t))
-s.append('<text x="%.1f" y="%.1f" font-size="2.4" fill="#111">Robot main board V1, MainBoardPlacement 2026-12-28: '
+s.append('<text x="%.1f" y="%.1f" font-size="2.4" fill="#111">Robot main board V1, MainBoardPlacementFix 2026-12-28: '
          'courtyards, top view, 1:1 in mm (KiCad coordinates). Placement only, no tracks. NOT FOR FAB.</text>'
          % (mm(eb.GetLeft()), mm(eb.GetBottom()) + 18))
 s.append("</svg>")

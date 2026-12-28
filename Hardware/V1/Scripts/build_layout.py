@@ -23,7 +23,7 @@ import design  # noqa: E402
 PROJECT = "RobotBoardV1"
 KCLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 FPLIB = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
-LAYOUT_REV = "MainBoardPlacement-2026-12-28"   # export name for this stage's proximity report: change it each stage
+LAYOUT_REV = "MainBoardPlacementFix-2026-12-28"   # export name for this stage's proximity report: change it each stage
 DRU_MASTER = "/Users/afuglem/Initiatives/Projects/ElectricalTeam/Tools/JlcpcbRules/JLCPCB-2026-12-23-V3.kicad_dru"
 
 p.KIID.SeedGenerator(20261223)          # deterministic UUIDs: same inputs, same board file
@@ -384,11 +384,12 @@ def _geom(ref, rot):
     return x1 - x0, y1 - y0, pads
 
 def small_smt(ref):
-    """MainBoardPlacement: may sit under the Nucleo (module_area): only low passives (<= ~1.1 mm, far under the 4.5 mm
-    limit): 0402-0805 R/C, SOD-323/523, the 3-pad links. No ICs, no 1206+ (the old H7-module rule allowed any small SMT)."""
-    q = PART[ref]
+    """MainBoardPlacement: may sit under the Nucleo (module_area): only parts <= 1.2 mm (layout_placement.py
+    LOW_UNDER_NUCLEO: 0402-0805 R/C, SOD-323/523, the 3-pad links, and since the fix pass TSSOP and 3-pin SOT-23).
+    No 1206+, no SOIC, no SOT-23-5/6 (the old H7-module rule allowed any small SMT)."""
+    name = PART[ref]["fp"].split(":")[-1]
     return all(pd.GetAttribute() == p.PAD_ATTRIB_SMD for pd in FPS[ref].Pads()) and \
-        q["fp"].split(":")[-1].startswith(LOW_UNDER_NUCLEO)
+        (name.startswith(LOW_UNDER_NUCLEO) or name in LOW_UNDER_NUCLEO_EXACT)
 
 def place_near(ref, allow_module=True, radius=None):
     """Put a support part where its served pad lands closest to the pad it serves."""
@@ -532,13 +533,14 @@ for s in sorted(ZONES, key=lambda k: (int(re.sub(r"\D", "", k)), k)):   # "p21b"
         allow = small_smt(A)
         m = cluster_margin(A); ok = False
         tgt = ANCHOR_TARGET.get(A) or anchor_target(A)
+        zboxes = ANCHOR_ZONES.get(A) or [ZONES[z] for z in zone_chain(s)]   # fix pass: per-anchor zones
         if tgt is not None:
             for mm_ in (m, m * 0.6, 0.0):
-                if place_anchor_near(A, [ZONES[z] for z in zone_chain(s)], allow, mm_, tgt):
+                if place_anchor_near(A, zboxes, allow, mm_, tgt):
                     ok = True; break
-        for z in ([] if ok else zone_chain(s)):
+        for zb in ([] if ok else zboxes):
             for mm_ in (m, m * 0.6, 0.0):
-                if place_in_zone(A, ZONES[z], allow, mm_, True):
+                if place_in_zone(A, zb, allow, mm_, True):
                     ok = True; break
             if ok: break
         if not ok:                                   # last resort: anywhere on the board, near its partners
@@ -773,8 +775,9 @@ ka.SetZoneName("ESP32 antenna keep-out")
 board.Add(ka)
 
 # Stage 2 (Layout2, stage-2 item 1): no In2 fill over J1501's two pin rows, so no 3V3 slivers form between the pins.
-# MainBoardPlacement: J1501 is gone; the same rule now covers each Zio socket's pin rows and H1503's two morpho strips
-# (2 x 72 unused PTH pads at 2.54 mm) and its four header pads at the ST-LINK end.
+# MainBoardPlacement: J1501 is gone; the same rule covers each Zio socket's pin rows. Fix pass: H1503 has no pads now
+# (holes only), so its morpho rule areas are gone; the box headers J2104, J2105 and the ESP-Prog header J1902 get the
+# rule too (checker should-fix 5: the In2 3V3 islands between their pin rows were the isolated_copper items).
 def _no_in2_fill(pads, name):
     kj = p.ZONE(board); kj.SetIsRuleArea(True); kj.SetLayer(p.In2_Cu)
     kj.SetDoNotAllowZoneFills(True)
@@ -789,11 +792,8 @@ def _no_in2_fill(pads, name):
     board.Add(kj)
 for _role in ("J_CN7", "J_CN8", "J_CN9", "J_CN10"):
     _no_in2_fill(list(FPS[_BYROLE[_role]].Pads()), "No In2 fill over %s's pins (%s)" % (_BYROLE[_role], _role[2:]))
-_mp = [pd for pd in FPS["H1503"].Pads() if pd.GetNumber()]
-_mx = sorted({round(p.ToMM(pd.GetPosition().x), 2) for pd in _mp})
-for _side in (_mx[:2], _mx[2:]):                         # two columns per side (CN11 / CN12)
-    _no_in2_fill([pd for pd in _mp if round(p.ToMM(pd.GetPosition().x), 2) in _side],
-                 "No In2 fill over H1503's morpho pads (x %.1f)" % _side[0])
+for _r in ("J2104", "J2105", "J1902"):
+    _no_in2_fill([pd for pd in FPS[_r].Pads() if pd.GetNumber()], "No In2 fill over %s's pins" % _r)
 
 # Stage 2 (checker R4, lead 2026-12-23): each wheel PTC sits next to its LDO (S2's thermal coupling), its LDO-side pad on a
 # short F.Cu WSn_LDO pour joined to the LDO's OUT pin: the convex hull of the two pads, grown by 0.2 mm
@@ -838,6 +838,39 @@ for fp in board.GetFootprints():
         sh = it.GetEffectiveShape(p.F_SilkS)
         if any(sh.Collide(ps, mm(0.16)) for ps in pads):
             fp.Remove(it); silk_cut += 1
+
+# ------------------------------------------------------------------ fix pass (checker nit): the 3-pad links' "B" label
+# The footprint puts "B" 1.75 mm right of pad 2-3's centre; where that lands on a neighbour's pad or silk, try above or
+# below the fitted 0603 instead (same footprint, label moved on this board only). JLC clips silk on pads anyway.
+_PADSH = [(pd.GetEffectiveShape(p.F_Cu), fp_.GetReference(), pd.GetNumber()) for fp_ in board.GetFootprints()
+          for pd in fp_.Pads() if pd.IsOnLayer(p.F_Cu)]
+_SILKSH = [(it.GetEffectiveShape(p.F_SilkS), fp_.GetReference()) for fp_ in board.GetFootprints()
+           for it in fp_.GraphicalItems() if it.GetLayer() == p.F_SilkS and isinstance(it, p.PCB_SHAPE)]
+LINK_LABELS = []
+for fp_ in board.GetFootprints():
+    if not str(fp_.GetFPID().GetLibItemName()).startswith("ModeLink_3Pad"):
+        continue
+    tb_ = [it for it in fp_.GraphicalItems() if isinstance(it, p.PCB_TEXT) and it.GetText() == "B"
+           and it.GetLayer() == p.F_SilkS]
+    if not tb_:
+        continue
+    tb_ = tb_[0]
+    me_ = fp_.GetReference()
+    def _clear():          # no pad within 0.16 mm (JLC 0.15; own pads 0.1), no other part's silk stroke crossed
+        sh_ = tb_.GetEffectiveShape(p.F_SilkS)
+        return not any(sh_.Collide(ps_, mm(0.1 if r_ == me_ else 0.16)) for ps_, r_, n_ in _PADSH) and \
+            not any(sh_.Collide(ss_, 0) for ss_, r_ in _SILKSH if r_ != me_)
+    if _clear():
+        continue
+    for x_, y_ in ((0.625, -1.45), (0.625, 1.45), (2.0, 0.0), (-0.6, -1.45), (-0.6, 1.45)):
+        tb_.SetFPRelativePosition(p.VECTOR2I(mm(x_), mm(y_)))
+        if _clear():
+            LINK_LABELS.append("%s (%.2f, %.2f)" % (me_, x_, y_))
+            break
+    else:
+        tb_.SetFPRelativePosition(p.VECTOR2I(mm(1.75), 0))
+        LINK_LABELS.append("%s (no clear spot: left at 1.75, 0)" % me_)
+print("3-pad 'B' labels moved: %s" % (LINK_LABELS or "none"))
 
 # ------------------------------------------------------------------ stitching vias in the outer pours
 keep = np.zeros((NY, NX), dtype=bool)       # True = no via here (near any pad, hole or the antenna keep-out)

@@ -10,9 +10,10 @@
 2. Every part in design.py is on the board, on the top side, inside the outline.
 3. No two courtyards overlap (polygon test, not just boxes).
 4. The Nucleo's keep-outs: under the Nucleo (KiCad x 273.95-344.05, y 53.89-187.39) only H1503, the four sockets and
-   parts no taller than 4.5 mm (listed); the ST-LINK plug corridor (x 285-301, y 187.39-210) and the RJ45 overhang
-   clear; no courtyard within 3.6 mm of any of H1503's five standoff holes (sockets and H1503 excepted: their
-   clearance is reported).
+   parts no taller than 1.25 mm (listed; fix pass: the lead's limit for the interface block, inside the study's 4.5 mm;
+   UNDER_OK lists the exceptions); the ST-LINK plug corridor (x 285-301, y 187.39-210) and the RJ45 overhang clear;
+   no courtyard within 3.6 mm of any of H1503's five standoff holes (sockets and H1503 excepted). For each hole, the
+   room between a SPACER_OD round spacer and the nearest socket body is reported (a WARN line if it is under 0).
 5. Heights: every part's height from its KiCad 3D model (the STEP file's z extent, with the model's offset, scale and
    rotation), or an EST from HEIGHT_EST below where KiCad ships no model. Prints the parts taller than 4.5 mm and
    every part within 10 mm of the Nucleo, with the cable direction for connectors. --tall writes them as JSON.
@@ -109,7 +110,12 @@ NUC = (273.95, 53.89, 344.05, 187.39)
 CORRIDOR = (285.0, 187.39, 301.0, 210.0)
 RJ45 = (292.5, 50.0, 306.7, 53.89)
 STANDOFF_R = 3.6
-UNDER_MAX = 4.5                       # mm: the brief's limit under the Nucleo (8.5 mm sockets, ~5.5 mm clear, ASSUMED)
+UNDER_MAX = 1.25                      # mm: fix pass (lead): TSSOP / SOT-23 / 0402-0805 under the Nucleo, "<= 1.2 mm";
+                                      # an 0805 MLCC of 10 uF is 1.25 mm thick (its KiCad model), hence 1.25. The study's
+                                      # own limit is 4.5 mm (8.5 mm sockets, ~5.5 mm clear, ASSUMED)
+UNDER_OK = {"MH5": "main-board M3 screw head (HEIGHT_EST 3.0 mm) under a 0.75 x 1.85 mm corner of the Nucleo, 8.5 mm up; "
+                   "fit it before the Nucleo (FAB note)"}
+SPACER_OD = 4.5                       # mm: round M2.5 spacer, ASSUMED (the lead's fix pass); the stack height stays EST
 # Courtyards allowed past the 0.3 mm edge margin, with the reason
 EDGE_OK = {"U401": "the ESP32's stock courtyard includes its antenna clearance past the top edge (antenna at the "
                    "edge, as in Layout2; the copper keep-out is the board's rule area)"}
@@ -195,6 +201,9 @@ def placement_check(board):
                 if name == "under the Nucleo" and h is not None and h <= UNDER_MAX:
                     under.append((r, h, src))
                     continue
+                if name == "under the Nucleo" and r in UNDER_OK:
+                    notes.append("%s under the Nucleo (height %s), accepted: %s" % (r, h, UNDER_OK[r]))
+                    continue
                 probs.append("%s is %s (height %s)" % (r, name, "unknown" if h is None else "%.1f mm" % h))
     holes = [mmxy(pd.GetPosition()) for pd in fps["H1503"].Pads() if pd.GetAttribute() == p.PAD_ATTRIB_NPTH]
     if len(holes) != 5:
@@ -217,8 +226,10 @@ def placement_check(board):
             d = math.hypot(max(x0 - hx, 0, hx - x1), max(y0 - hy, 0, hy - y1))
             if best is None or d < best[0]:
                 best = (d, r)
-        notes.append("standoff hole (%.2f, %.2f): nearest socket body %s at %.2f mm, so a standoff up to %.1f mm "
-                     "across fits (body = pad rows +-1.27 mm)" % (hx, hy, best[1], best[0], 2 * best[0]))
+        room = best[0] - SPACER_OD / 2
+        notes.append("%sstandoff hole (%.2f, %.2f): nearest socket body %s at %.3f mm from the hole centre; a %.1f mm "
+                     "round spacer clears it by %.3f mm (largest that fits: %.2f mm; body = pad rows +-1.27 mm)"
+                     % ("WARN " if room < 0 else "", hx, hy, best[1], best[0], SPACER_OD, room, 2 * best[0]))
     notes.append("under the Nucleo, <= %.1f mm: %d parts, tallest %.2f mm: %s" % (
         UNDER_MAX, len(under), max([h for _, h, _ in under] or [0]), ", ".join("%s %.2f" % (r, h) for r, h, _ in under)))
     summary = ("placement: %d footprints, %d design parts, %d missing, %d courtyard overlaps, %d problems"
@@ -237,7 +248,7 @@ HEIGHT_EST = {
     "NucleoZio_Socket_2x17_P2.54mm": (8.5, "as above"),
     "ModeLink_3Pad_0603_FitB": (0.55, "a 0603 resistor (0.45-0.55 mm)"),
     "ModeLink_3Pad_0603_FitA": (0.55, "a 0603 resistor (0.45-0.55 mm)"),
-    "ST_Morpho_Connector_144_STLink_MountingHoles": (0.0, "holes and pads only on our board; the Nucleo stack is listed separately"),
+    "NucleoH755ZIQ_Holes_M2.5": (0.0, "holes only on our board (fix pass); the Nucleo stack is listed separately"),
     # KiCad 10 lists these models but this install doesn't ship the files: EST from typical catalog figures, unverified
     "Molex_Micro-Fit_3.0_43045-2400_2x12_P3.00mm_Horizontal": (13.0, "EST: Micro-Fit dual-row right-angle, ~13 mm"),
     "Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal": (10.0, "EST: Micro-Fit single-row right-angle, ~10 mm"),

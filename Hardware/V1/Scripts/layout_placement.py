@@ -95,12 +95,12 @@ SILK_NOTES = [("R723, R730 5 W: 3 mm STAND-OFF.  F703: HAND-FIT, BONDED TO R723"
 mark((12.5, 92.5, 64.0, 94.1), 0.0)          # keep parts out from under the note
 
 # ---------------------------------------------------------------- MainBoardPlacement: the Nucleo and its four Zio sockets
-# H1503 = KiCad's Module:ST_Morpho_Connector_144_STLink_MountingHoles at KiCad (340.75, 155.6), turned 180 deg, on F.Cu
-# (pcb_nucleo.py's spot, from the placement study): board (290.75, 105.6). Its stock courtyard is the whole 70 x 133 mm
-# Nucleo. On OUR board only the morpho pad strips and the four 2-pin header pads at the ST-LINK end are copper, so the
-# courtyard is cut to those, and the Zio sockets under the Nucleo aren't courtyard overlaps. The Nucleo itself (on the
-# sockets, 8.5 mm up) is kept clear by NUC_KEEP (marked after the holes) and checked by Scripts/check_placement.py.
-# Its F.Fab user-USB (CN13) box is ~4.6 mm off the real MB1363 (Zio research note): not used as a keep-out.
+# H1503 at KiCad (340.75, 155.6), turned 180 deg, on F.Cu (pcb_nucleo.py's spot, from the placement study): board
+# (290.75, 105.6). Fix pass (lead, decisions 3-4): its footprint is RobotBoardV1:NucleoH755ZIQ_Holes_M2.5
+# (Scripts/make_nucleo_holes.py): the 5 holes as 2.9 mm NPTH (M2.5) and the outline on F.Fab, no copper, in the stock
+# Nucleo-144 footprint's frame, so the pose and the Zio table are unchanged. Its courtyard is a circle round each hole.
+# The Nucleo itself (on the sockets, 8.5 mm up) is kept clear by NUC_KEEP (marked after the holes) and checked by
+# Scripts/check_placement.py.
 _BYROLE = {q["role"]: r for r, q in PART.items() if q.get("role")}
 NUC_AT, NUC_ROT = (290.75, 105.6), 180
 def nuc_xy(fx, fy):
@@ -109,23 +109,9 @@ def nuc_xy(fx, fy):
     return (round(NUC_AT[0] + fx * math.cos(a) + fy * math.sin(a), 6),
             round(NUC_AT[1] - fx * math.sin(a) + fy * math.cos(a), 6))
 _h = FPS["H1503"]
-_h.SetOrientationDegrees(0); _h.SetPosition(p.VECTOR2I(0, 0))
-for _it in list(_h.GraphicalItems()):
-    # courtyard: replaced below. Silk: the stock Nucleo outline runs over our pads at the Nucleo's edge (DRC
-    # silk_over_copper) and its CN13 notch is ~4.6 mm off the real user USB (study); the sockets' silk marks the spot.
-    if _it.GetLayer() == p.F_CrtYd or (_it.GetLayer() == p.F_SilkS and isinstance(_it, p.PCB_SHAPE)):
-        _h.Remove(_it)
-NUC_STRIPS = ((-1.1, -1.1, 3.64, 90.0), (59.86, -1.1, 64.6, 90.0),        # morpho CN11 / CN12 pad strips
-              (-1.1, -29.04, 1.1, -24.3), (62.4, -29.04, 64.6, -24.3))    # pads 145-148 (ST-LINK end)
-for _x0, _y0, _x1, _y1 in NUC_STRIPS:
-    _s = p.PCB_SHAPE(_h); _s.SetShape(p.SHAPE_T_RECT); _s.SetLayer(p.F_CrtYd); _s.SetWidth(mm(0.05))
-    _s.SetStart(p.VECTOR2I(mm(_x0), mm(_y0))); _s.SetEnd(p.VECTOR2I(mm(_x1), mm(_y1)))
-    _h.Add(_s)
 set_pose("H1503", NUC_AT[0], NUC_AT[1], NUC_ROT)
-PLACED["H1503"] = court_bbox(_h); PGAP["H1503"] = GAP
-for _x0, _y0, _x1, _y1 in NUC_STRIPS:                     # occupancy: the strips only, not their 66 x 119 mm bounding box
-    _a, _b = nuc_xy(_x0, _y0), nuc_xy(_x1, _y1)
-    mark((min(_a[0], _b[0]), min(_a[1], _b[1]), max(_a[0], _b[0]), max(_a[1], _b[1])), GAP)
+PLACED["H1503"] = court_bbox(_h); PGAP["H1503"] = GAP   # the holes' bounding box; occupancy: the standoff keep-outs
+                                                         # (NUC_KEEP, after the board-only holes)
 # Zio sockets (Research/2026-12-28-ZioPositionsFromUM2408.md, checked; H1503's frame): odd-pin column x, first row y.
 # Footprint RobotBoardV1:NucleoZio_Socket_2xNN (Scripts/make_zio_sockets.py): pad 1 at its origin, pad 2 at +2.54 mm x,
 # pad 3 at +2.54 mm y, the same axes as H1503's frame, so each socket takes H1503's rotation and pad n lands on Zio pin n.
@@ -137,20 +123,33 @@ for _role, (_fx, _fy) in sorted(ZIO_AT.items()):
     set_pose(_r, _x, _y, NUC_ROT)
     PLACED[_r] = court_bbox(FPS[_r]); PGAP[_r] = GAP; mark(PLACED[_r], GAP)
 # Keep-outs marked after the holes (build_layout.py): the corner hole at (296, 4) sits 2 mm off the Nucleo's edge, and
-# its screw head is on our board, under nothing but a 0.75 x 1.85 mm corner of the Nucleo 8.5 mm up.
+# its screw head is on our board, under nothing but a 0.75 x 1.85 mm corner of the Nucleo 8.5 mm up. Fit the main-board
+# screws before plugging the Nucleo in (FAB_NOTES, README).
 NUC_BOX = nuc_xy(66.8, 101.71) + nuc_xy(-3.3, -31.79)          # the Nucleo's F.Fab outline: x 223.95-294.05, y 3.89-137.39
 USB_CORRIDOR = (235.0, NUC_BOX[3], 251.0, H)                   # ST-LINK micro-B plug (study risk 6; KiCad x 285-301)
 RJ45_OVERHANG = (242.5, 0.0, 256.7, NUC_BOX[1])                # the jack runs past the Nucleo's edge to the board edge
 NUC_HOLES = [nuc_xy(*_hxy) for _hxy in ((7.62, -3.81), (8.89, 72.39), (40.55, 48.3), (54.6, 72.4), (55.9, -2.5))]
-STANDOFF_KEEP = 3.6                                            # mm round each Nucleo hole: standoff and nut (study)
+STANDOFF_KEEP = 3.6                                            # mm round each Nucleo hole (study): a 4.5 mm round M2.5
+                                                               # spacer (r 2.25) plus 1.35 mm for its tolerance and tools
 NUC_KEEP = [(USB_CORRIDOR, 0.0), (RJ45_OVERHANG, 0.0)] + \
            [((_x - STANDOFF_KEEP, _y - STANDOFF_KEEP, _x + STANDOFF_KEEP, _y + STANDOFF_KEEP), 0.0) for _x, _y in NUC_HOLES]
-# Under the Nucleo (8.5 mm sockets, ~5.5 mm clear under it, ASSUMED in the study; parts <= 4.5 mm): only low passives
-# (module_area + build_layout.small_smt), so the pull-ups and series parts that serve a Zio pin can sit at it. No ICs,
-# nothing over ~1.1 mm, nothing in the standoff spots.
-LOW_UNDER_NUCLEO = ("R_0402", "R_0603", "R_0805", "C_0402", "C_0603", "C_0805", "D_SOD-523", "D_SOD-323", "ModeLink_3Pad")
+# Under the Nucleo (8.5 mm sockets, ~5.5 mm clear under it, ASSUMED in the study; parts <= 4.5 mm): only low parts
+# (module_area + build_layout.small_smt). Fix pass (lead, decision 1): the module interface block moves under it, next
+# to the sockets, so TSSOP (1.2 mm max) and SOT-23 (3-pin, ~1.1 mm) join the 0402-0805 passives, SOD-323/523 and the
+# 3-pad links: everything <= 1.2 mm, well inside the study's 4.5 mm. Not SOT-23-5/6 (1.45 mm), SOIC or anything taller.
+# Nothing in the standoff spots (NUC_KEEP).
+LOW_UNDER_NUCLEO = ("R_0402", "R_0603", "R_0805", "C_0402", "C_0603", "C_0805", "D_SOD-523", "D_SOD-323", "ModeLink_3Pad",
+                    "TSSOP-")
+LOW_UNDER_NUCLEO_EXACT = ("SOT-23",)
 module_area[g(NUC_BOX[1]):gc(NUC_BOX[3]), g(NUC_BOX[0]):gc(NUC_BOX[2])] = True
 ANCHOR_TARGET = {}
+ANCHOR_ZONES = {}           # anchor -> zone boxes it may use (instead of its sheet's zone chain)
+# Under the Nucleo, the three strips the sockets leave (board mm): left of CN7/CN10, between the two socket columns
+# (the lead's "nearly empty 46 mm strip"), right of CN8/CN9. The sockets' own courtyards and the standoff spots are
+# taken already; the RJ45 overhang and the ST-LINK end are outside the Nucleo box.
+NUC_ZONES = [(NUC_BOX[0] + 0.3, NUC_BOX[1] + 0.3, 233.0, NUC_BOX[3] - 0.3),
+             (239.0, NUC_BOX[1] + 0.3, 279.0, NUC_BOX[3] - 0.3),
+             (284.6, NUC_BOX[1] + 0.3, NUC_BOX[2] - 0.3, NUC_BOX[3] - 0.3)]
 
 # ---------------------------------------------------------------- MainBoardPlacement: the new column (x 200-223)
 # Top to bottom, as the placement study's column plan: CAN-FD (auto, at the top), expansion header J2104 2x13,
@@ -166,9 +165,12 @@ place_bbox("L2101", 209.5, 92.0, 0)          #   inductor beside the SW pin, out
 place_bbox("U2102", 200.5, 122.0, 0)         # 5V_AUX buck
 place_bbox("L2102", 209.5, 119.0, 0)
 edge("J2106", "bottom", 200.4)               # relay board, Micro-Fit 6, mating face at the bottom edge
-# bumpers (study: left edge, KiCad y 117-143): Micro-Fit 2, mating face at the left edge, under FID1, above D1004
-edge("J2102", "left", 68.0)
-edge("J2103", "left", 80.5)
+# bumpers (fix pass, lead's decision 5, option (a)): on the study's spare bottom edge right of the ST-LINK corridor
+# (x 251-292; MH6 takes the corner), Micro-Fit 2 facing down, so each 10k, clamp and cap sits within a few mm of its
+# connector and N_BUMPn runs ~55-95 mm to the socket instead of ~210 mm. Was the left edge (study), before the bumpers
+# became plain M4 inputs.
+edge("J2102", "bottom", 253.0)
+edge("J2103", "bottom", 266.0)
 SILK_NOTES.append(("NUCLEO JP2 ON 3-4 (VIN)", 252.0, 139.6))   # open item 10: below the ST-LINK end, right of the corridor
 
 # ---------------------------------------------------------------- matched REGEN_I / REF_SENSE front ends
@@ -245,7 +247,8 @@ for _n, _c, _rb, _rt in MATCHED:
 HOLES = ((4.0, 156.0), (196.0, 4.0), (196.0, 156.0), (4.0, 4.0),   # Draft11: MH4 in the corner (was x 64)
          (296.0, 4.0), (296.0, 156.0))   # MainBoardPlacement: the new right-hand corners (KiCad (346, 54), (346, 206));
                                          # MH2 / MH3 at x 196 stay as interior chassis holes (study)
-FIDS = ((3.0, 65.5), (182.0, 30.0), (3.0, 120.0))   # Draft11: FID2 moved in from the right edge (wheel ports)
+FIDS = ((3.0, 65.5), (182.0, 30.0), (3.0, 120.0),   # Draft11: FID2 moved in from the right edge (wheel ports)
+        (297.0, 80.0))                              # fix pass (lead, decision 7): FID4, right of the Nucleo
 
 # ---------------------------------------------------------------- zones for everything else
 ZONES = {
@@ -327,11 +330,12 @@ POWER_NETS = ["PACK_IN", "PACK_FUSED", "PACK_PROT", "SW_PRE", "SW_24V", "PUMP_PW
 
 # ---------------------------------------------------------------- notes
 FAB_NOTES = [
-    "ROBOT MAIN BOARD V1 - MAINBOARDPLACEMENT (placement only, no tracks) on schematic MainBoardPlacement - NOT FOR FAB - 2026-12-28",
+    "ROBOT MAIN BOARD V1 - MAINBOARDPLACEMENT FIX (placement only, no tracks) on schematic MainBoardPlacementFix - NOT FOR FAB - 2026-12-28",
     "4 layers, 1.6 mm, 1 oz outer / 0.5 oz inner, JLC04161H-7628 (JLCPCB default). Rules: JLCPCB V3 1 oz (RobotBoardV1.kicad_dru).",
-    "Standard PCBA, every SMT part on top. JLCPCB fits the THT parts except F703 (hand-fit, bonded to R723). JLCPCB adds the panel rails.",
+    "Standard PCBA, every SMT part on top. JLCPCB fits the THT parts except the HAND-FIT ones: F703 (bonded to R723), F101/F1001 (ATO holders), J1502-J1505 (Zio sockets). JLCPCB adds the panel rails.",
     "ASSUMED A1: two power boards, J1802 front / J1803 rear. One board: delete J1803 and the rear parts (bottom right).",
-    "H7 = NUCLEO-H755ZI-Q (H1503) on four Zio sockets J1502-J1505 (hand-fit, 8.5 mm; Nucleo as the jig). Nothing else under it. JP2 ON 3-4 (VIN).",
+    "H7 = NUCLEO-H755ZI-Q (H1503) on four Zio sockets J1502-J1505 (hand-fit, 8.5 mm; Nucleo as the jig); only parts <= 1.2 mm under it. JP2 ON 3-4 (VIN).",
+    "Nucleo standoffs: 5 x M2.5 (2.9 mm NPTH), round spacers OD <= 4.5 mm (ASSUMED). FIT THE MAIN-BOARD SCREWS (MH1-MH6) BEFORE PLUGGING IN THE NUCLEO: MH5's head is under its corner.",
     "ASSUMED A7: BRAKE_RELEASE on TCA9535 P03. A8: e-stop wiring as Draft6 on J701. A9: the 2.5in TFT on J1901 (another display: J1901 pinout only).",
     "A2, A3, A5, A6: no effect on this board's layout (the contactor, bus bars and wheel current are off the board).",
     "Board 300 x 160 mm (the Owner's yes, 2026-12-26). MH1-MH6: M3, unplated, no copper (chassis bonding not decided); MH2/MH3 interior. Keep the ST-LINK plug corridor clear.",
@@ -424,41 +428,122 @@ for _r, _q in PART.items():
     if any(_n in PART[_m]["pins"].values() for _n in _loc for _m in _moved if _m[0] in "RC" and len(PART[_m]["pins"]) == 2
            and not set(PART[_m]["pins"].values()) & {"CHG_INH_N"}):
         SEED_SKIP.add(_r)
-# R602 (the heartbeat 3-pad) keeps its Layout2 spot at the watchdog's AC coupling: as a support part its nearest anchor
-# pin would be the ESP32's GPIO4, its DNP mode-A side, 78 mm away. Measured against C601's HEARTBEAT_SEL pad instead.
-SERVE_OVERRIDE["R602"] = ("HEARTBEAT_SEL", "C601", [k for k, v in PART["C601"]["pins"].items() if v == "HEARTBEAT_SEL"])
 # Buck output caps: at their inductor's output pad (NUC_VIN's only anchor is the Nucleo's VIN pin; 5V_AUX's are the
 # CAN chip and the LDO), so the power loop stays short
 for _c, _l in (("C2105", "L2101"), ("C2106", "L2101"), ("C2111", "L2102"), ("C2112", "L2102")):
     SERVE_OVERRIDE[_c] = ([v for v in PART[_c]["pins"].values() if v != "GND"][0], _l, ["2"])
-# J2002-J2004 sit 1.96 mm right of their Layout2 pad row (vertical part, above): the stage-2 cable-side parts that stay
-# put end up a little past the 8 mm connector limit. Measured on this build; the parts are where stage 2 put them.
-PROX_LIMIT.update({"D2003": 10.0, "D2004": 10.0, "D2012": 10.0, "R2034": 10.0})
+# J2002-J2004 sit 1.965 mm right of their Layout2 pad row (vertical part, above). Fix pass (checker nit): their cable-side
+# parts that stage 2 put within 8 mm move the same 1.965 mm in +x with them (SEED_SHIFT, below), so the 8 mm connector
+# limit holds again; where the shifted spot is taken, the placer puts the part back within 8 mm instead. D2012 is within
+# it where it is. D2013 keeps its stage-2 exception (below), now 20 mm.
+SEED_SHIFT = {"D2003": (1.965, 0.0), "D2004": (1.965, 0.0), "R2034": (1.965, 0.0)}
 PROX_LIMIT[_BYROLE["DZ_WS4_PWR"]] = 20.0
-# MainBoardPlacement: the bumper pull-ups (10k to MOD_3V3) sit at the Nucleo end, beside the 10k series R, not at the
-# left-edge connector: BUMPn_IN is one node either way, and MOD_3V3 then needn't cross the board (report, open question)
-for _k in (1, 2):
-    _pu = [r for r, q in PART.items() if set(q["pins"].values()) == {"BUMP%d_IN" % _k, "MOD_3V3"}][0]
-    _ser = [r for r, q in PART.items() if set(q["pins"].values()) == {"BUMP%d_IN" % _k, "N_BUMP%d" % _k}][0]
-    SERVE_OVERRIDE[_pu] = ("BUMP%d_IN" % _k, _ser, [k for k, v in PART[_ser]["pins"].items() if v == "BUMP%d_IN" % _k])
 # Stage 2: one exception. D2013, the DNP 15 V clamp on WS4_PWR, can't get within 8 mm of J2004's pin 1: that edge holds
 # R2035 / C2016 / D2005 (WS4's cable-side parts, now within limits) and the U1902 / J1902 programming cluster, which the
 # lead keeps where it is. Measured 17.4 mm on the Layout2 build. (D2005's exception, accepted by the lead because R2035,
 # the 10k at J2004, takes the ESD hit, wasn't needed in the end: with the PTCs back at their LDOs it sits at 2.9 mm.)
 PROX_LIMIT[_BYROLE["DZ_WS4_PWR"]] = max(18.0, PROX_LIMIT.get(_BYROLE["DZ_WS4_PWR"], 0))   # MainBoardPlacement: 20, above
+
+# ---------------------------------------------------------------- fix pass (lead, decision 1): the module interface block
+# The four '125 buffers (U1501 SPI/RB_L, U1502 RB_R/START/CHG/MODE, U1504 WS1-4, U1505 ATL/KBUF/PERIPH_OK) go under
+# the Nucleo, next to the socket pins they drive, with their decoupling caps and input pull-downs. The NRST FET Q1503
+# stays by the expander U504 that drives its gate: NRST_PULL (gate, 100k pull-down R510) stays ~17 mm; the reset node
+# H7_NRST runs from the stretcher U602 (R1557) to the socket either way (~220 mm, the same before and after).
+# Every series resistor on a module line (the 330Rs, R1506 heartbeat, R1511 NRST 100R, R1567/R1568) sits at its socket
+# pin, as their design note says ("series R on every module line", at the MCU), within 5 mm. The long run is now on
+# the driven side (the ESP32, expander and wheel outputs into the buffers' inputs), not on the M4's pins.
+_SOCKS = [_BYROLE[k] for k in sorted(ZIO_AT)]
+def _sock_pin(net_):
+    for _J in _SOCKS:
+        _k = sorted(k for k, v in PART[_J]["pins"].items() if v == net_)
+        if _k:
+            return _J, _k
+    return None
+MODBLOCK = ["U1501", "U1502", "U1504", "U1505"]
+MODSERIES = ["R1506", "R1511"] + ["R%d" % i for i in range(1513, 1521)] + ["R%d" % i for i in range(1560, 1569)]
+for _r in MODSERIES:
+    _hit = [(_n, _sock_pin(_n)) for _n in PART[_r]["pins"].values() if _sock_pin(_n)]
+    if len(_hit) != 1:
+        raise SystemExit("fix pass: %s should have exactly one socket pin: %s" % (_r, _hit))
+    _n, (_J, _k) = _hit[0]
+    SERVE_OVERRIDE[_r] = (_n, _J, _k)
+    PROX_LIMIT[_r] = 5.0
+for _u in MODBLOCK:                            # target: the mean of the socket pins its series resistors serve
+    _pts = [_pad(SERVE_OVERRIDE[_r][1], SERVE_OVERRIDE[_r][2][0]) for _r in MODSERIES
+            if set(PART[_r]["pins"].values()) & (set(PART[_u]["pins"].values()) - {"GND", "MOD_3V3"})]
+    if not _pts:
+        raise SystemExit("fix pass: %s drives no series resistor" % _u)
+    ANCHOR_TARGET[_u] = (sum(x for x, _ in _pts) / len(_pts), sum(y for _, y in _pts) / len(_pts))
+    ANCHOR_ZONES[_u] = NUC_ZONES
+# With the buffers: their decouplers, the input pull-downs that hold each input defined while its source is off (R1523-
+# R1529), the CS pull-up R1549 and the ONB_SNS link R1550 (no other part on ONB_SNS).
+SEED_SKIP |= set(MODBLOCK) | set(MODSERIES) | {"C1502", "C1503", "C1504", "C1506", "C1507", "R1549", "R1550"}
+SEED_SKIP |= {"R%d" % i for i in range(1523, 1530)}
+# The mode-B links and the ESP32-side series resistors stay at their SOURCE (they served the buffers before only because
+# the buffers were next to them). Measured against the source pin. Already there (kept): R1552 at D801, R1555/R1556 at
+# U1202/U1203 (PWM_L/R), R1557 at the stretcher U602, R2010/R2037 at the wheel front ends. Re-placed at their source:
+# R1544, R1545, R1548 (3-pad), R1551 at the ESP32's pins (7 mm, as the ESP32's other pin parts); R2019, R2028 at U2004 /
+# U2006 (they sat at the old U1504).
+for _r, _ov in (("R1552", ("CHARGER_PRESENT", "D801", ["3"])), ("R1555", ("PWM_L", "U1202", ["2"])),
+                ("R1556", ("PWM_R", "U1203", ["2"])), ("R1557", ("STR_IN", "U602", ["1"])),
+                ("R2010", ("WS1", "U2002", ["4"])), ("R2037", ("WS4", "U2008", ["4"])),
+                ("R1544", ("ESP25", "U401", ["10"])), ("R1545", ("ESP33", "U401", ["9"])),
+                ("R1548", ("ESP14", "U401", ["13"])), ("R1551", ("START_SENSE", "U401", ["5"])),
+                ("R2019", ("WS2", "U2004", ["4"])), ("R2028", ("WS3", "U2006", ["4"]))):
+    SERVE_OVERRIDE[_r] = _ov
+SEED_SKIP |= {"R1544", "R1545", "R1548", "R1551", "R2019", "R2028"}
+PROX_LIMIT.update({"R1544": 7.0, "R1545": 7.0, "R1548": 7.0, "R1551": 10.0})   # R1551: START_SENSE's pin sits by R412
+# The AT_LIMIT RC caps (C1816/C1817, 1 nF with the 10k R1829/R1831: 10 us against cable spikes) sat at the old U1505.
+# They go at their 10k's PF_ATL/PR_ATL pad, so the RC stays one compact filter wherever the two receivers are.
+for _c, _r, _n in (("C1816", "R1829", "PF_ATL"), ("C1817", "R1831", "PR_ATL")):
+    SERVE_OVERRIDE[_c] = (_n, _r, ["2"])
+    SEED_SKIP.add(_c)
+# The expansion buffers (U2105, U2108: TSSOP; U2109: SC-70, not allowed under the Nucleo) sit between the expansion
+# header and the sockets they serve: the column, the strips under the Nucleo, or below it (the bumpers now take the
+# bottom edge there).
+for _u in ("U2105", "U2108", "U2109"):
+    ANCHOR_ZONES[_u] = [ZONES["p21"], ZONES["p21b"]] + NUC_ZONES
+
+# ---------------------------------------------------------------- fix pass (lead, decision 5): bumper parts at their connector
+for _k, _j in ((1, "J2102"), (2, "J2103")):
+    _d = [r for r, q in PART.items() if r.startswith("D") and "N_BUMP%d" % _k in q["pins"].values()][0]
+    ANCHOR_TARGET[_d] = _pad(_j, "1")
+    ANCHOR_ZONES[_d] = [ZONES["p21b"]]
+    _ser = [r for r, q in PART.items() if set(q["pins"].values()) == {"BUMP%d_IN" % _k, "N_BUMP%d" % _k}][0]
+    for _r, _q in PART.items():
+        if _r != _d and len(_q["pins"]) == 2 and set(_q["pins"].values()) & {"BUMP%d_IN" % _k, "N_BUMP%d" % _k}:
+            PROX_LIMIT[_r] = 5.0
+            if "BUMP%d_IN" % _k in _q["pins"].values():        # the 10k pull-up and the 10k series R: at pin 1
+                SERVE_OVERRIDE[_r] = ("BUMP%d_IN" % _k, _j, ["1"])
+            else:                                               # the 100 nF: at the series R's far pad, by the clamp
+                SERVE_OVERRIDE[_r] = ("N_BUMP%d" % _k, _ser,
+                                      [k for k, v in PART[_ser]["pins"].items() if v == "N_BUMP%d" % _k])
+
+# ---------------------------------------------------------------- fix pass (lead, decision 2): the watchdog's AC coupling
+# H7_HB (the M4's heartbeat, push-pull through R1506 at the socket) is the long run, to the watchdog U601. The high-
+# impedance nodes stay short at U601: C601 (AC coupling), R603 (100k, WDT_AC to GND), R609 (100k on HEARTBEAT_SEL) and
+# the 3-pad R602 go beside R604 (1k, WDT_AC -> WDT_B, already at U601's input). Was: C601/R603/R609/R602 ~70 mm away
+# at the old module area, so WDT_AC (100k to GND) ran ~70 mm.
+for _r in ("C601", "R603", "R609", "R602"):
+    _n = "WDT_AC" if "WDT_AC" in PART[_r]["pins"].values() else "HEARTBEAT_SEL"
+    SERVE_OVERRIDE[_r] = (_n, "R604", ["1"])
+    PROX_LIMIT[_r] = 6.0
+SEED_SKIP |= {"C601", "R603", "R609", "R602"}
+
 SEEDED, SAME_SPOT, RESEATED = [], [], []
 # MainBoardPlacement: parts with an unchanged footprint first, then the ones with a new footprint (a bigger new
 # footprint seeded first could block an unchanged neighbour: R1541's 3-pad did, against U501)
 _seed = json.load(open(SEED_FILE))
-for _r, (_x, _y, _rot, _fp) in sorted(_seed.items(), key=lambda kv: (kv[0] in PART and PART[kv[0]]["fp"].split(":")[-1]
-                                                                    != kv[1][3], kv[0])):
+for _r, (_x, _y, _rot, _fp) in sorted(_seed.items(), key=lambda kv: ((kv[0] in PART and PART[kv[0]]["fp"].split(":")[-1]
+                                                                     != kv[1][3]) or kv[0] in SEED_SHIFT, kv[0])):
     if _r not in PART or _r in PLACED or _r in _matched_cells or _r in SEED_SKIP:
         continue
+    _x, _y = _x + SEED_SHIFT.get(_r, (0, 0))[0], _y + SEED_SHIFT.get(_r, (0, 0))[1]
     set_pose(_r, _x, _y, _rot)
     _box = court_bbox(FPS[_r])
     _clash = occ[g(_box[1]) + 1:gc(_box[3]) - 1, g(_box[0]) + 1:gc(_box[2]) - 1].any()
-    if PART[_r]["fp"].split(":")[-1] != _fp and _clash:
-        RESEATED.append(_r)                       # new footprint that doesn't fit the old spot: auto-placed
+    if (PART[_r]["fp"].split(":")[-1] != _fp or _r in SEED_SHIFT) and _clash:
+        RESEATED.append(_r)                       # new footprint (or a shifted spot) that doesn't fit: auto-placed
         continue
     if _clash:
         raise SystemExit("seed: %s overlaps a placed part at its seed spot: %s" % (_r, [k for k, b in PLACED.items()
