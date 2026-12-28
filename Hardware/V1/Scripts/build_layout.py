@@ -149,6 +149,14 @@ for q in design.PARTS:
     fp.Value().SetVisible(False)
     FPS[q["ref"]] = fp
 
+# MainBoardPlacement fix pass 2 (checker nit 11): the Nucleo's holes and outline, board-only like the MH and FID parts
+# (no symbol, no pins, no parity warning). layout_placement.py places it like any other part.
+_h1503 = load_fp("RobotBoardV1:NucleoH755ZIQ_Holes_M2.5")
+_h1503.SetReference("H1503"); _h1503.SetValue("NUCLEO-H755ZI-Q")
+_h1503.SetBoardOnly(True); _h1503.SetExcludedFromBOM(True); _h1503.SetExcludedFromPosFiles(True)
+_h1503.Reference().SetLayer(p.F_Fab); _h1503.Value().SetVisible(False)
+FPS["H1503"] = _h1503
+
 # ------------------------------------------------------------------ occupancy grid
 NX, NY = int(round(W / GRID)), int(round(H / GRID))
 occ = np.zeros((NY, NX), dtype=np.int16)       # > 0 = taken (courtyard + half gap); a count, so parts can be lifted

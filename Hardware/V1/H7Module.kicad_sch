@@ -5122,129 +5122,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Mechanical:MountingHole_Pad"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom no)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "H"
-				(at 0 6.35 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "MountingHole_Pad"
-				(at 0 4.445 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Mounting Hole with connection"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "mounting hole"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "MountingHole*Pad*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "MountingHole_Pad_0_1"
-				(circle
-					(center 0 1.27)
-					(radius 1.27)
-					(stroke
-						(width 1.27)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "MountingHole_Pad_1_1"
-				(pin input line
-					(at 0 -2.54 90)
-					(length 2.54)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "power:PWR_FLAG"
 			(power global)
 			(pin_numbers
@@ -22243,106 +22120,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole_Pad")
-		(at 495.3 355.6 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "0cf85434-534e-5c28-8f0a-054a38929154")
-		(property "Reference" "H1503"
-			(at 494.03 345.86 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "NUCLEO-H755ZI-Q (MB1363) outline and 5 M2.5 holes"
-			(at 494.03 348.26 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "RobotBoardV1:NucleoH755ZIQ_Holes_M2.5"
-			(at 494.03 350.46 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Datasheet" ""
-			(at 494.03 350.46 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 494.03 350.46 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Role" "H_NUCLEO"
-			(at 494.03 350.46 0)
-			(effects
-				(font
-					(size 1 1)
-				)
-				(justify left)
-			)
-		)
-		(property "LCSC" "not a part: board features only"
-			(at 494.03 350.46 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Notes" "MainBoardPlacement fix pass (lead, decisions 3-4): holes only (Scripts/make_nucleo_holes.py): the Nucleo's 5 mounting holes as 2.9 mm NPTH for M2.5 (ISO 273 medium) and its outline on F.Fab, in the frame of KiCad's ST_Morpho_Connector_144 footprint (same pose). No copper: the morpho pads are gone (no morpho headers on the Nucleo, UM2408 p.46). Round M2.5 spacers, OD <= 4.5 mm (ASSUMED); 3 of the 5 holes sit 2.25-2.55 mm from a socket body (placement report). Was MainBoardNucleo's KiCad Nucleo-144 footprint with 148 unconnected pads. Symbol pin 1 is a no-connect only so the part reaches the netlist; the footprint has no pad 1 (pin_audit.NO_PAD)"
-			(at 494.03 350.46 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "0bd0c442-cda8-5c44-901d-f8d679bbc4a0")
-		)
-		(instances
-			(project "RobotBoardV1"
-				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/b35e8831-d64b-5a6a-adde-fc1bf149d039"
-					(reference "H1503")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(no_connect
-		(at 495.3 358.14)
-		(uuid "90949c8a-2ff2-581f-81d7-f498388820c9")
-	)
-	(symbol
 		(lib_id "Device:R")
-		(at 577.85 354.33 90)
+		(at 505.46 354.33 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -22350,7 +22129,7 @@
 		(dnp no)
 		(uuid "598de9d6-75fe-5758-bd71-525b43823ecd")
 		(property "Reference" "R1569"
-			(at 566.42 346.114 90)
+			(at 494.03 346.114 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22359,7 +22138,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 566.42 348.514 90)
+			(at 494.03 348.514 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22368,7 +22147,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 566.42 350.714 0)
+			(at 494.03 350.714 0)
 			(hide yes)
 			(effects
 				(font
@@ -22378,7 +22157,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 566.42 350.714 0)
+			(at 494.03 350.714 0)
 			(hide yes)
 			(effects
 				(font
@@ -22387,7 +22166,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 566.42 350.714 0)
+			(at 494.03 350.714 0)
 			(hide yes)
 			(effects
 				(font
@@ -22396,7 +22175,7 @@
 			)
 		)
 		(property "Role" "R_MCHG_PU"
-			(at 566.42 350.714 90)
+			(at 494.03 350.714 90)
 			(effects
 				(font
 					(size 1 1)
@@ -22405,7 +22184,7 @@
 			)
 		)
 		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
-			(at 566.42 350.714 0)
+			(at 494.03 350.714 0)
 			(hide yes)
 			(effects
 				(font
@@ -22414,7 +22193,7 @@
 			)
 		)
 		(property "Notes" "MainBoardNucleo (pin map, Wags): PD1 pulled to 'charger in' at the Nucleo side of the 330R: an open line reads HIGH"
-			(at 566.42 350.714 0)
+			(at 494.03 350.714 0)
 			(hide yes)
 			(effects
 				(font
@@ -22439,8 +22218,8 @@
 	)
 	(wire
 		(pts
-			(xy 574.04 354.33)
-			(xy 571.5 354.33)
+			(xy 501.65 354.33)
+			(xy 499.11 354.33)
 		)
 		(stroke
 			(width 0)
@@ -22449,7 +22228,7 @@
 		(uuid "3e4d982e-2462-5ee1-a1d8-ec3d2b6db4de")
 	)
 	(label "M_CHG"
-		(at 571.5 354.33 180)
+		(at 499.11 354.33 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -22461,8 +22240,8 @@
 	)
 	(wire
 		(pts
-			(xy 581.66 354.33)
-			(xy 584.2 354.33)
+			(xy 509.27 354.33)
+			(xy 511.81 354.33)
 		)
 		(stroke
 			(width 0)
@@ -22472,7 +22251,7 @@
 	)
 	(global_label "MOD_3V3"
 		(shape passive)
-		(at 584.2 354.33 0)
+		(at 511.81 354.33 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -22482,7 +22261,7 @@
 		)
 		(uuid "28cf8560-e3e5-5fc8-b3b9-f5a0fe5448f6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 584.2 354.33 0)
+			(at 511.81 354.33 0)
 			(hide yes)
 			(effects
 				(font
@@ -22494,7 +22273,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 614.68 354.33 90)
+		(at 542.29 354.33 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -22502,7 +22281,7 @@
 		(dnp no)
 		(uuid "bcc13de3-1906-5765-aab5-0ffc811fdc96")
 		(property "Reference" "R1570"
-			(at 601.98 346.114 90)
+			(at 529.59 346.114 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22511,7 +22290,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 601.98 348.514 90)
+			(at 529.59 348.514 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22520,7 +22299,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 601.98 350.714 0)
+			(at 529.59 350.714 0)
 			(hide yes)
 			(effects
 				(font
@@ -22530,7 +22309,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 601.98 350.714 0)
+			(at 529.59 350.714 0)
 			(hide yes)
 			(effects
 				(font
@@ -22539,7 +22318,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 601.98 350.714 0)
+			(at 529.59 350.714 0)
 			(hide yes)
 			(effects
 				(font
@@ -22548,7 +22327,7 @@
 			)
 		)
 		(property "Role" "R_MKBUF_PD"
-			(at 601.98 350.714 90)
+			(at 529.59 350.714 90)
 			(effects
 				(font
 					(size 1 1)
@@ -22557,7 +22336,7 @@
 			)
 		)
 		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
-			(at 601.98 350.714 0)
+			(at 529.59 350.714 0)
 			(hide yes)
 			(effects
 				(font
@@ -22566,7 +22345,7 @@
 			)
 		)
 		(property "Notes" "MainBoardNucleo (pin map): PE6/PA8 pulled down at the Nucleo side: an open line means break"
-			(at 601.98 350.714 0)
+			(at 529.59 350.714 0)
 			(hide yes)
 			(effects
 				(font
@@ -22591,8 +22370,8 @@
 	)
 	(wire
 		(pts
-			(xy 610.87 354.33)
-			(xy 608.33 354.33)
+			(xy 538.48 354.33)
+			(xy 535.94 354.33)
 		)
 		(stroke
 			(width 0)
@@ -22601,7 +22380,7 @@
 		(uuid "6b2eb2cd-8e3d-58f4-8a24-970a6152b38b")
 	)
 	(label "M_KBUF"
-		(at 608.33 354.33 180)
+		(at 535.94 354.33 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -22613,8 +22392,8 @@
 	)
 	(wire
 		(pts
-			(xy 618.49 354.33)
-			(xy 621.03 354.33)
+			(xy 546.1 354.33)
+			(xy 548.64 354.33)
 		)
 		(stroke
 			(width 0)
@@ -22624,7 +22403,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 621.03 354.33 0)
+		(at 548.64 354.33 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -22634,7 +22413,7 @@
 		)
 		(uuid "ea07e4e4-5bf3-5719-b9ca-e3cd8d659574")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 621.03 354.33 0)
+			(at 548.64 354.33 0)
 			(hide yes)
 			(effects
 				(font
@@ -22646,7 +22425,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 635 353.06 0)
+		(at 562.61 353.06 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -22654,7 +22433,7 @@
 		(dnp no)
 		(uuid "300a4923-3398-5a93-a26e-a4786cc01406")
 		(property "Reference" "#FLG014"
-			(at 635 347.06 0)
+			(at 562.61 347.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -22663,7 +22442,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 635 349.56 0)
+			(at 562.61 349.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22671,7 +22450,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 635 353.06 0)
+			(at 562.61 353.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -22680,7 +22459,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 635 353.06 0)
+			(at 562.61 353.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -22689,7 +22468,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 635 353.06 0)
+			(at 562.61 353.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -22711,8 +22490,8 @@
 	)
 	(wire
 		(pts
-			(xy 635 353.06)
-			(xy 635 355.6)
+			(xy 562.61 353.06)
+			(xy 562.61 355.6)
 		)
 		(stroke
 			(width 0)
@@ -22722,7 +22501,7 @@
 	)
 	(global_label "MOD_VIN"
 		(shape passive)
-		(at 635 355.6 0)
+		(at 562.61 355.6 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -22732,7 +22511,7 @@
 		)
 		(uuid "08745899-bceb-55e9-b56b-9f7d0642a73c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 635 355.6 0)
+			(at 562.61 355.6 0)
 			(hide yes)
 			(effects
 				(font
@@ -22744,7 +22523,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 657.86 353.06 0)
+		(at 585.47 353.06 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -22752,7 +22531,7 @@
 		(dnp no)
 		(uuid "07f95df1-917d-5554-9e99-f0a99d888420")
 		(property "Reference" "#FLG015"
-			(at 657.86 347.06 0)
+			(at 585.47 347.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -22761,7 +22540,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 657.86 349.56 0)
+			(at 585.47 349.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22769,7 +22548,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 657.86 353.06 0)
+			(at 585.47 353.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -22778,7 +22557,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 657.86 353.06 0)
+			(at 585.47 353.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -22787,7 +22566,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 657.86 353.06 0)
+			(at 585.47 353.06 0)
 			(hide yes)
 			(effects
 				(font
@@ -22809,8 +22588,8 @@
 	)
 	(wire
 		(pts
-			(xy 657.86 353.06)
-			(xy 657.86 355.6)
+			(xy 585.47 353.06)
+			(xy 585.47 355.6)
 		)
 		(stroke
 			(width 0)
@@ -22820,7 +22599,7 @@
 	)
 	(global_label "MOD_3V3"
 		(shape passive)
-		(at 657.86 355.6 0)
+		(at 585.47 355.6 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -22830,7 +22609,7 @@
 		)
 		(uuid "d83e5b61-1d80-585a-83cf-8834979b1af9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 657.86 355.6 0)
+			(at 585.47 355.6 0)
 			(hide yes)
 			(effects
 				(font

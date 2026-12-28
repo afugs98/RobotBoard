@@ -99,6 +99,8 @@ mark((12.5, 92.5, 64.0, 94.1), 0.0)          # keep parts out from under the not
 # (290.75, 105.6). Fix pass (lead, decisions 3-4): its footprint is RobotBoardV1:NucleoH755ZIQ_Holes_M2.5
 # (Scripts/make_nucleo_holes.py): the 5 holes as 2.9 mm NPTH (M2.5) and the outline on F.Fab, no copper, in the stock
 # Nucleo-144 footprint's frame, so the pose and the Zio table are unchanged. Its courtyard is a circle round each hole.
+# Round M2.5 spacers, OD 4.0 mm (ASSUMED; fix pass 2, was 4.5, which touched CN7's body). Fix pass 2: board-only (no
+# symbol), added by build_layout.py before this file runs.
 # The Nucleo itself (on the sockets, 8.5 mm up) is kept clear by NUC_KEEP (marked after the holes) and checked by
 # Scripts/check_placement.py.
 _BYROLE = {q["role"]: r for r, q in PART.items() if q.get("role")}
@@ -129,8 +131,8 @@ NUC_BOX = nuc_xy(66.8, 101.71) + nuc_xy(-3.3, -31.79)          # the Nucleo's F.
 USB_CORRIDOR = (235.0, NUC_BOX[3], 251.0, H)                   # ST-LINK micro-B plug (study risk 6; KiCad x 285-301)
 RJ45_OVERHANG = (242.5, 0.0, 256.7, NUC_BOX[1])                # the jack runs past the Nucleo's edge to the board edge
 NUC_HOLES = [nuc_xy(*_hxy) for _hxy in ((7.62, -3.81), (8.89, 72.39), (40.55, 48.3), (54.6, 72.4), (55.9, -2.5))]
-STANDOFF_KEEP = 3.6                                            # mm round each Nucleo hole (study): a 4.5 mm round M2.5
-                                                               # spacer (r 2.25) plus 1.35 mm for its tolerance and tools
+STANDOFF_KEEP = 3.6                                            # mm round each Nucleo hole (study): a 4.0 mm round M2.5
+                                                               # spacer (r 2.0) plus 1.6 mm for its tolerance and tools
 NUC_KEEP = [(USB_CORRIDOR, 0.0), (RJ45_OVERHANG, 0.0)] + \
            [((_x - STANDOFF_KEEP, _y - STANDOFF_KEEP, _x + STANDOFF_KEEP, _y + STANDOFF_KEEP), 0.0) for _x, _y in NUC_HOLES]
 # Under the Nucleo (8.5 mm sockets, ~5.5 mm clear under it, ASSUMED in the study; parts <= 4.5 mm): only low parts
@@ -335,7 +337,8 @@ FAB_NOTES = [
     "Standard PCBA, every SMT part on top. JLCPCB fits the THT parts except the HAND-FIT ones: F703 (bonded to R723), F101/F1001 (ATO holders), J1502-J1505 (Zio sockets). JLCPCB adds the panel rails.",
     "ASSUMED A1: two power boards, J1802 front / J1803 rear. One board: delete J1803 and the rear parts (bottom right).",
     "H7 = NUCLEO-H755ZI-Q (H1503) on four Zio sockets J1502-J1505 (hand-fit, 8.5 mm; Nucleo as the jig); only parts <= 1.2 mm under it. JP2 ON 3-4 (VIN).",
-    "Nucleo standoffs: 5 x M2.5 (2.9 mm NPTH), round spacers OD <= 4.5 mm (ASSUMED). FIT THE MAIN-BOARD SCREWS (MH1-MH6) BEFORE PLUGGING IN THE NUCLEO: MH5's head is under its corner.",
+    "Nucleo standoffs: 5 x M2.5 (2.9 mm NPTH), round spacers OD 4.0 mm (ASSUMED). FIT THE MAIN-BOARD SCREWS (MH1-MH6) BEFORE PLUGGING IN THE NUCLEO: MH5's head is under its corner.",
+    "NEVER FIT THE NUCLEO'S MORPHO HEADERS CN11/CN12: their pins would land on the parts under the Nucleo.",
     "ASSUMED A7: BRAKE_RELEASE on TCA9535 P03. A8: e-stop wiring as Draft6 on J701. A9: the 2.5in TFT on J1901 (another display: J1901 pinout only).",
     "A2, A3, A5, A6: no effect on this board's layout (the contactor, bus bars and wheel current are off the board).",
     "Board 300 x 160 mm (the Owner's yes, 2026-12-26). MH1-MH6: M3, unplated, no copper (chassis bonding not decided); MH2/MH3 interior. Keep the ST-LINK plug corridor clear.",

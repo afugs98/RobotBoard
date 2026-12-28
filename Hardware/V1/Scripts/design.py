@@ -1932,16 +1932,9 @@ for _cn in ("CN7", "CN8", "CN9", "CN10"):
               "RobotBoardV1:NucleoZio_Socket (KiCad's PinSocket mirrored in x, so pad n sits under Zio pin n with the "
               "Nucleo top-up); position from Research/2026-12-28-ZioPositionsFromUM2408.md (measured from UM2408 Fig. 5): "
               "TO CONFIRM against ST's MB1363 CAD or the real Nucleo before ordering. Unused contacts unconnected" % _cn)
-part("p15", "H", "Mechanical:MountingHole_Pad", "NUCLEO-H755ZI-Q (MB1363) outline and 5 M2.5 holes",
-     "RobotBoardV1:NucleoH755ZIQ_Holes_M2.5", {"1": "NC"}, role="H_NUCLEO",
-     lcsc="not a part: board features only",
-     note="MainBoardPlacement fix pass (lead, decisions 3-4): holes only (Scripts/make_nucleo_holes.py): the Nucleo's "
-          "5 mounting holes as 2.9 mm NPTH for M2.5 (ISO 273 medium) and its outline on F.Fab, in the frame of KiCad's "
-          "ST_Morpho_Connector_144 footprint (same pose). No copper: the morpho pads are gone (no morpho headers on the "
-          "Nucleo, UM2408 p.46). Round M2.5 spacers, OD <= 4.5 mm (ASSUMED); 3 of the 5 holes sit 2.25-2.55 mm from a "
-          "socket body (placement report). Was MainBoardNucleo's KiCad Nucleo-144 footprint with 148 unconnected pads. "
-          "Symbol pin 1 is a no-connect only so the part reaches the netlist; the footprint has no pad 1 "
-          "(pin_audit.NO_PAD)")
+# MainBoardPlacement fix pass 2 (checker nit 11): the Nucleo's holes and outline (H1503) are a board-only footprint now,
+# like the MH holes and fiducials: build_layout.py adds RobotBoardV1:NucleoH755ZIQ_Holes_M2.5 itself. No symbol, so no
+# dummy pin and no parity warning. (Was a MountingHole_Pad symbol with one NC pin.)
 R("p15", "100k", "M_CHG", "MOD_3V3", role="R_MCHG_PU",
   note="MainBoardNucleo (pin map, Wags): PD1 pulled to 'charger in' at the Nucleo side of the 330R: an open line reads HIGH")
 R("p15", "100k", "M_KBUF", "GND", role="R_MKBUF_PD",

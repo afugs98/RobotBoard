@@ -263,10 +263,8 @@ for _w in ("WS1", "WS2", "WS3", "WS4"):
 import design as _design  # noqa: E402
 for (_cn, _k), _why in _design.ZIO_NC.items():
     NC[("J_" + _cn, str(_k))] = "Zio %s-%d: %s" % (_cn, _k, _why)
-# MainBoardPlacement fix pass: H_NUCLEO is holes only now (no morpho pads), so its 148 NC entries are gone.
-# Symbol pins with no pad on purpose (check_netlist.py allows exactly these, and only as no-connects):
-NO_PAD = {("H_NUCLEO", "1"): "holes-only footprint (no copper); the symbol's NC pin 1 only brings the part into the "
-                             "netlist (build_schematic drops a part with no pins)"}
+# MainBoardPlacement fix pass: the Nucleo footprint (H1503) has no pads and, since fix pass 2, no symbol (board-only, added
+# by build_layout.py), so its 148 NC entries are gone.
 # (fix pass: U_EXPBUF1 ch4 now carries UART A TX; no spare left)
 
 

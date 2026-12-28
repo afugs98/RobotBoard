@@ -1,20 +1,17 @@
 ** Drc report for RobotBoardV1.kicad_pcb **
-** Created on 2026-12-28T12:11:37 **
+** Created on 2026-12-28T12:53:21 **
 ** Report includes: Errors, Warnings, Exclusions **
 
 ** Found 21 DRC violations **
 [isolated_copper]: Isolated copper fill
     Local override; warning
-    @(350.0000 mm, 210.0000 mm): Zone 'In2 3V3_PERIPH (drive side)' [3V3_PERIPH] on In2.Cu, priority 0
+    @(350.0000 mm, 173.0000 mm): Zone 'In2 3V3' [3V3] on In2.Cu, priority 0
 [isolated_copper]: Isolated copper fill
     Local override; warning
-    @(350.0000 mm, 173.0000 mm): Zone 'In2 3V3' [3V3] on In2.Cu, priority 0
+    @(350.0000 mm, 210.0000 mm): Zone 'In2 3V3_PERIPH (drive side)' [3V3_PERIPH] on In2.Cu, priority 0
 [lib_footprint_mismatch]: Footprint 'TestPoint_Pad_D1.5mm' does not match copy in library 'TestPoint'
     Local override; warning
     @(244.0475 mm, 59.2963 mm): Footprint TP401
-[lib_footprint_mismatch]: Footprint 'Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias' does not match copy in library 'Package_SO'
-    Local override; warning
-    @(254.7450 mm, 174.7950 mm): Footprint U2102
 [lib_footprint_mismatch]: Footprint 'L_Bourns_SRN6045TA' does not match copy in library 'Inductor_SMD'
     Local override; warning
     @(124.2950 mm, 58.2950 mm): Footprint L201
@@ -30,6 +27,12 @@
 [lib_footprint_mismatch]: Footprint 'Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias' does not match copy in library 'Package_SO'
     Local override; warning
     @(235.4950 mm, 153.0450 mm): Footprint U1101
+[lib_footprint_mismatch]: Footprint 'L_Bourns_SRN6045TA' does not match copy in library 'Inductor_SMD'
+    Local override; warning
+    @(263.0450 mm, 172.2950 mm): Footprint L2102
+[lib_footprint_mismatch]: Footprint 'Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias' does not match copy in library 'Package_SO'
+    Local override; warning
+    @(254.7450 mm, 147.7950 mm): Footprint U2101
 [lib_footprint_mismatch]: Footprint 'L_Bourns_SRN6045TA' does not match copy in library 'Inductor_SMD'
     Local override; warning
     @(241.7950 mm, 163.7950 mm): Footprint L1101
@@ -48,24 +51,21 @@
 [lib_footprint_mismatch]: Footprint 'Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias' does not match copy in library 'Package_SO'
     Local override; warning
     @(115.9950 mm, 62.2950 mm): Footprint U201
-[lib_footprint_mismatch]: Footprint 'Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias' does not match copy in library 'Package_SO'
-    Local override; warning
-    @(254.7450 mm, 147.7950 mm): Footprint U2101
-[lib_footprint_mismatch]: Footprint 'SW_SPST_EVQP0' does not match copy in library 'Button_Switch_SMD'
-    Local override; warning
-    @(237.7950 mm, 61.2950 mm): Footprint SW402
 [lib_footprint_mismatch]: Footprint 'L_Bourns_SRN6045TA' does not match copy in library 'Inductor_SMD'
     Local override; warning
     @(263.0450 mm, 145.2950 mm): Footprint L2101
+[lib_footprint_mismatch]: Footprint 'SW_SPST_EVQP0' does not match copy in library 'Button_Switch_SMD'
+    Local override; warning
+    @(237.7950 mm, 61.2950 mm): Footprint SW402
 [lib_footprint_mismatch]: Footprint 'ESP32-WROOM-32E' does not match copy in library 'RF_Module'
     Local override; warning
     @(210.0000 mm, 62.7500 mm): Footprint U401
-[lib_footprint_mismatch]: Footprint 'L_Bourns_SRN6045TA' does not match copy in library 'Inductor_SMD'
-    Local override; warning
-    @(263.0450 mm, 172.2950 mm): Footprint L2102
 [lib_footprint_mismatch]: Footprint 'Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias' does not match copy in library 'Package_SO'
     Local override; warning
     @(211.7250 mm, 96.2950 mm): Footprint U2003
+[lib_footprint_mismatch]: Footprint 'Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias' does not match copy in library 'Package_SO'
+    Local override; warning
+    @(254.7450 mm, 174.7950 mm): Footprint U2102
 
 ** Found 499 unconnected pads **
 [unconnected_items]: Missing connection between items
@@ -883,7 +883,7 @@
 [unconnected_items]: Missing connection between items
     Local override; error
     @(156.6850 mm, 57.7250 mm): PTH pad SH [GND] of J301
-    @(155.6150 mm, 58.6400 mm): Pad B12 [GND] of J301 on F.Cu
+    @(155.6150 mm, 58.6400 mm): Pad A1 [GND] of J301 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
     @(157.4450 mm, 111.6625 mm): Pad 2 [GND] of Q402 on F.Cu
@@ -2065,10 +2065,7 @@
     @(232.6000 mm, 126.0250 mm): Pad 2 [GND] of R515 on F.Cu
     @(234.9950 mm, 122.8325 mm): Pad 1 [GND] of U1902 on F.Cu
 
-** Found 1 Footprint errors **
-[net_conflict]: No pad found for pin 1 in schematic
-    Local override; warning
-    @(340.7500 mm, 155.6000 mm): Footprint H1503
+** Found 0 Footprint errors **
 
 ** Ignored checks **
     - Footprint has no courtyard defined

@@ -676,9 +676,7 @@ for ref in sorted(comp):
     pads = fp_pads(fp)
     for pin in sorted(k[1] for k in info if k[0] == ref):
         if pin not in pads:
-            role_ = BYREF[ref]["role"] if ref in BYREF else ""
-            ok_ = (role_, pin) in getattr(pin_audit, "NO_PAD", {}) and info[(ref, pin)][2].startswith("unconnected-")
-            check(ok_, "PAD: %s pin %s has no pad on %s" % (ref, pin, fp))
+            check(False, "PAD: %s pin %s has no pad on %s" % (ref, pin, fp))
     for pad in sorted(pads):
         npad += 1
         n = info.get((ref, pad), ("", "", None))[2]

@@ -100,14 +100,14 @@ for pd in b.FindFootprintByReference("H1503").Pads():
     if pd.GetAttribute() == p.PAD_ATTRIB_NPTH:
         c = pd.GetPosition()
         s.append('<circle cx="%.2f" cy="%.2f" r="3.6" fill="none" stroke="#c33" stroke-width="0.2" '
-                 'stroke-dasharray="0.8,0.5"/><circle cx="%.2f" cy="%.2f" r="2.25" fill="none" stroke="#333" '
+                 'stroke-dasharray="0.8,0.5"/><circle cx="%.2f" cy="%.2f" r="2.0" fill="none" stroke="#333" '
                  'stroke-width="0.2"/><circle cx="%.2f" cy="%.2f" r="1.45" fill="#333"/>'
                  % (mm(c.x), mm(c.y), mm(c.x), mm(c.y), mm(c.x), mm(c.y)))
 # legend
 ly = mm(eb.GetBottom()) + 5
 items = [("#9be29b", "part under the Nucleo (&lt;= 1.25 mm)"), ("#7a5cff", "Zio socket (red dot = pin 1)"),
          ("#ffb36b", "taller than 4.5 mm (height, mm)"), ("#ffe08a", "connector"), ("#d9dde3", "other part"),
-         ("#ffe2e2", "keep-out: ST-LINK plug corridor, RJ45 overhang; holes 2.9 mm (M2.5), solid circle = 4.5 mm spacer, dashed = 3.6 mm keep-out")]
+         ("#ffe2e2", "keep-out: ST-LINK plug corridor, RJ45 overhang; holes 2.9 mm (M2.5), solid circle = 4.0 mm spacer, dashed = 3.6 mm keep-out")]
 for i, (c, t) in enumerate(items):
     x = mm(eb.GetLeft()) + (i % 3) * 100
     y = ly + (i // 3) * 5

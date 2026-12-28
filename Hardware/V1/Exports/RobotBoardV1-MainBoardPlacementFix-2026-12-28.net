@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/private/tmp/claude-501/s/859286711241/scratchpad/RobotBoardPlacement/Hardware/V1/RobotBoardV1.kicad_sch")
-		(date "2026-12-28T12:07:51")
+		(date "2026-12-28T12:51:54")
 		(tool "Eeschema 10.0.6")
 		(sheet
 			(number "1")
@@ -35058,75 +35058,6 @@
 						)
 						(pin
 							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "H1503")
-			(value "NUCLEO-H755ZI-Q (MB1363) outline and 5 M2.5 holes")
-			(footprint "RobotBoardV1:NucleoH755ZIQ_Holes_M2.5")
-			(fields
-				(field
-					(name "Role") "H_NUCLEO")
-				(field
-					(name "LCSC") "not a part: board features only")
-				(field
-					(name "Notes") "MainBoardPlacement fix pass (lead, decisions 3-4): holes only (Scripts/make_nucleo_holes.py): the Nucleo's 5 mounting holes as 2.9 mm NPTH for M2.5 (ISO 273 medium) and its outline on F.Fab, in the frame of KiCad's ST_Morpho_Connector_144 footprint (same pose). No copper: the morpho pads are gone (no morpho headers on the Nucleo, UM2408 p.46). Round M2.5 spacers, OD <= 4.5 mm (ASSUMED); 3 of the 5 holes sit 2.25-2.55 mm from a socket body (placement report). Was MainBoardNucleo's KiCad Nucleo-144 footprint with 148 unconnected pads. Symbol pin 1 is a no-connect only so the part reaches the netlist; the footprint has no pad 1 (pin_audit.NO_PAD)")
-				(field
-					(name "Footprint") "RobotBoardV1:NucleoH755ZIQ_Holes_M2.5")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "Mechanical")
-				(part "MountingHole_Pad")
-				(description "Mounting Hole with connection")
-			)
-			(property
-				(name "Role")
-				(value "H_NUCLEO")
-			)
-			(property
-				(name "LCSC")
-				(value "not a part: board features only")
-			)
-			(property
-				(name "Notes")
-				(value "MainBoardPlacement fix pass (lead, decisions 3-4): holes only (Scripts/make_nucleo_holes.py): the Nucleo's 5 mounting holes as 2.9 mm NPTH for M2.5 (ISO 273 medium) and its outline on F.Fab, in the frame of KiCad's ST_Morpho_Connector_144 footprint (same pose). No copper: the morpho pads are gone (no morpho headers on the Nucleo, UM2408 p.46). Round M2.5 spacers, OD <= 4.5 mm (ASSUMED); 3 of the 5 holes sit 2.25-2.55 mm from a socket body (placement report). Was MainBoardNucleo's KiCad Nucleo-144 footprint with 148 unconnected pads. Symbol pin 1 is a no-connect only so the part reaches the netlist; the footprint has no pad 1 (pin_audit.NO_PAD)")
-			)
-			(property
-				(name "Sheetname")
-				(value "15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)")
-			)
-			(property
-				(name "Sheetfile")
-				(value "H7Module.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "mounting hole")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "MountingHole*Pad*")
-			)
-			(sheetpath
-				(names "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/")
-				(tstamps "/b35e8831-d64b-5a6a-adde-fc1bf149d039/")
-			)
-			(tstamps "0cf85434-534e-5c28-8f0a-054a38929154")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
 						)
 					)
 				)
@@ -74728,35 +74659,6 @@
 			)
 		)
 		(libpart
-			(lib "Mechanical")
-			(part "MountingHole_Pad")
-			(description "Mounting Hole with connection")
-			(footprints
-				(fp "MountingHole*Pad*")
-			)
-			(fields
-				(field
-					(name "Reference") "H")
-				(field
-					(name "Value") "MountingHole_Pad")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Mounting Hole with connection")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "1")
-					(type "input")
-				)
-			)
-		)
-		(libpart
 			(lib "Power_Management")
 			(part "LM74700")
 			(description "Low Iq reverse battery protection ideal diode controller, SOT-23-6")
@@ -76219,10 +76121,6 @@
 		(library
 			(logical "Isolator")
 			(uri "${KICAD10_SYMBOL_DIR}/Isolator.kicad_sym")
-		)
-		(library
-			(logical "Mechanical")
-			(uri "${KICAD10_SYMBOL_DIR}/Mechanical.kicad_sym")
 		)
 		(library
 			(logical "Power_Management")
@@ -94651,17 +94549,6 @@
 		)
 		(net
 			(code "572")
-			(name "unconnected-(H1503-Pad1)")
-			(class "Default")
-			(node
-				(ref "H1503")
-				(pin "1")
-				(pinfunction "1_1")
-				(pintype "input+no_connect")
-			)
-		)
-		(net
-			(code "573")
 			(name "unconnected-(J301-SBU1-PadA8)")
 			(class "Default")
 			(node
@@ -94672,7 +94559,7 @@
 			)
 		)
 		(net
-			(code "574")
+			(code "573")
 			(name "unconnected-(J301-SBU2-PadB8)")
 			(class "Default")
 			(node
@@ -94683,7 +94570,7 @@
 			)
 		)
 		(net
-			(code "575")
+			(code "574")
 			(name "unconnected-(J1502-Pin_5-Pad5)")
 			(class "Default")
 			(node
@@ -94694,7 +94581,7 @@
 			)
 		)
 		(net
-			(code "576")
+			(code "575")
 			(name "unconnected-(J1502-Pin_6-Pad6)")
 			(class "Default")
 			(node
@@ -94705,7 +94592,7 @@
 			)
 		)
 		(net
-			(code "577")
+			(code "576")
 			(name "unconnected-(J1502-Pin_11-Pad11)")
 			(class "Default")
 			(node
@@ -94716,7 +94603,7 @@
 			)
 		)
 		(net
-			(code "578")
+			(code "577")
 			(name "unconnected-(J1502-Pin_12-Pad12)")
 			(class "Default")
 			(node
@@ -94727,7 +94614,7 @@
 			)
 		)
 		(net
-			(code "579")
+			(code "578")
 			(name "unconnected-(J1502-Pin_14-Pad14)")
 			(class "Default")
 			(node
@@ -94738,7 +94625,7 @@
 			)
 		)
 		(net
-			(code "580")
+			(code "579")
 			(name "unconnected-(J1502-Pin_15-Pad15)")
 			(class "Default")
 			(node
@@ -94749,7 +94636,7 @@
 			)
 		)
 		(net
-			(code "581")
+			(code "580")
 			(name "unconnected-(J1502-Pin_20-Pad20)")
 			(class "Default")
 			(node
@@ -94760,7 +94647,7 @@
 			)
 		)
 		(net
-			(code "582")
+			(code "581")
 			(name "unconnected-(J1503-Pin_1-Pad1)")
 			(class "Default")
 			(node
@@ -94771,7 +94658,7 @@
 			)
 		)
 		(net
-			(code "583")
+			(code "582")
 			(name "unconnected-(J1503-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -94782,7 +94669,7 @@
 			)
 		)
 		(net
-			(code "584")
+			(code "583")
 			(name "unconnected-(J1503-Pin_8-Pad8)")
 			(class "Default")
 			(node
@@ -94793,7 +94680,7 @@
 			)
 		)
 		(net
-			(code "585")
+			(code "584")
 			(name "unconnected-(J1503-Pin_9-Pad9)")
 			(class "Default")
 			(node
@@ -94804,7 +94691,7 @@
 			)
 		)
 		(net
-			(code "586")
+			(code "585")
 			(name "unconnected-(J1503-Pin_14-Pad14)")
 			(class "Default")
 			(node
@@ -94815,7 +94702,7 @@
 			)
 		)
 		(net
-			(code "587")
+			(code "586")
 			(name "unconnected-(J1503-Pin_16-Pad16)")
 			(class "Default")
 			(node
@@ -94826,7 +94713,7 @@
 			)
 		)
 		(net
-			(code "588")
+			(code "587")
 			(name "unconnected-(J1504-Pin_5-Pad5)")
 			(class "Default")
 			(node
@@ -94837,7 +94724,7 @@
 			)
 		)
 		(net
-			(code "589")
+			(code "588")
 			(name "unconnected-(J1504-Pin_9-Pad9)")
 			(class "Default")
 			(node
@@ -94848,7 +94735,7 @@
 			)
 		)
 		(net
-			(code "590")
+			(code "589")
 			(name "unconnected-(J1504-Pin_13-Pad13)")
 			(class "Default")
 			(node
@@ -94859,7 +94746,7 @@
 			)
 		)
 		(net
-			(code "591")
+			(code "590")
 			(name "unconnected-(J1504-Pin_15-Pad15)")
 			(class "Default")
 			(node
@@ -94870,7 +94757,7 @@
 			)
 		)
 		(net
-			(code "592")
+			(code "591")
 			(name "unconnected-(J1504-Pin_17-Pad17)")
 			(class "Default")
 			(node
@@ -94881,7 +94768,7 @@
 			)
 		)
 		(net
-			(code "593")
+			(code "592")
 			(name "unconnected-(J1504-Pin_29-Pad29)")
 			(class "Default")
 			(node
@@ -94892,7 +94779,7 @@
 			)
 		)
 		(net
-			(code "594")
+			(code "593")
 			(name "unconnected-(J1504-Pin_30-Pad30)")
 			(class "Default")
 			(node
@@ -94903,7 +94790,7 @@
 			)
 		)
 		(net
-			(code "595")
+			(code "594")
 			(name "unconnected-(J1505-Pin_1-Pad1)")
 			(class "Default")
 			(node
@@ -94914,7 +94801,7 @@
 			)
 		)
 		(net
-			(code "596")
+			(code "595")
 			(name "unconnected-(J1505-Pin_2-Pad2)")
 			(class "Default")
 			(node
@@ -94925,7 +94812,7 @@
 			)
 		)
 		(net
-			(code "597")
+			(code "596")
 			(name "unconnected-(J1505-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -94936,7 +94823,7 @@
 			)
 		)
 		(net
-			(code "598")
+			(code "597")
 			(name "unconnected-(J1505-Pin_11-Pad11)")
 			(class "Default")
 			(node
@@ -94947,7 +94834,7 @@
 			)
 		)
 		(net
-			(code "599")
+			(code "598")
 			(name "unconnected-(J1505-Pin_20-Pad20)")
 			(class "Default")
 			(node
@@ -94958,7 +94845,7 @@
 			)
 		)
 		(net
-			(code "600")
+			(code "599")
 			(name "unconnected-(J1505-Pin_24-Pad24)")
 			(class "Default")
 			(node
@@ -94969,7 +94856,7 @@
 			)
 		)
 		(net
-			(code "601")
+			(code "600")
 			(name "unconnected-(J1505-Pin_25-Pad25)")
 			(class "Default")
 			(node
@@ -94980,7 +94867,7 @@
 			)
 		)
 		(net
-			(code "602")
+			(code "601")
 			(name "unconnected-(J1505-Pin_28-Pad28)")
 			(class "Default")
 			(node
@@ -94991,7 +94878,7 @@
 			)
 		)
 		(net
-			(code "603")
+			(code "602")
 			(name "unconnected-(J1505-Pin_30-Pad30)")
 			(class "Default")
 			(node
@@ -95002,7 +94889,7 @@
 			)
 		)
 		(net
-			(code "604")
+			(code "603")
 			(name "unconnected-(J1505-Pin_31-Pad31)")
 			(class "Default")
 			(node
@@ -95013,7 +94900,7 @@
 			)
 		)
 		(net
-			(code "605")
+			(code "604")
 			(name "unconnected-(J1902-Pin_2-Pad2)")
 			(class "Default")
 			(node
@@ -95024,7 +94911,7 @@
 			)
 		)
 		(net
-			(code "606")
+			(code "605")
 			(name "unconnected-(J2001-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -95035,7 +94922,7 @@
 			)
 		)
 		(net
-			(code "607")
+			(code "606")
 			(name "unconnected-(J2002-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -95046,7 +94933,7 @@
 			)
 		)
 		(net
-			(code "608")
+			(code "607")
 			(name "unconnected-(J2003-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -95057,7 +94944,7 @@
 			)
 		)
 		(net
-			(code "609")
+			(code "608")
 			(name "unconnected-(J2004-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -95068,7 +94955,7 @@
 			)
 		)
 		(net
-			(code "610")
+			(code "609")
 			(name "unconnected-(K1-Pad6)")
 			(class "Default")
 			(node
@@ -95078,7 +94965,7 @@
 			)
 		)
 		(net
-			(code "611")
+			(code "610")
 			(name "unconnected-(K1-Pad11)")
 			(class "Default")
 			(node
@@ -95088,7 +94975,7 @@
 			)
 		)
 		(net
-			(code "612")
+			(code "611")
 			(name "unconnected-(U201-PG-Pad4)")
 			(class "Default")
 			(node
@@ -95099,7 +94986,7 @@
 			)
 		)
 		(net
-			(code "613")
+			(code "612")
 			(name "unconnected-(U202-ST-Pad8)")
 			(class "Default")
 			(node
@@ -95110,7 +94997,7 @@
 			)
 		)
 		(net
-			(code "614")
+			(code "613")
 			(name "unconnected-(U302-NC-Pad4)")
 			(class "Default")
 			(node
@@ -95121,7 +95008,7 @@
 			)
 		)
 		(net
-			(code "615")
+			(code "614")
 			(name "unconnected-(U303-NC-Pad7)")
 			(class "Default")
 			(node
@@ -95132,7 +95019,7 @@
 			)
 		)
 		(net
-			(code "616")
+			(code "615")
 			(name "unconnected-(U303-NC-Pad8)")
 			(class "Default")
 			(node
@@ -95143,7 +95030,7 @@
 			)
 		)
 		(net
-			(code "617")
+			(code "616")
 			(name "unconnected-(U303-~{CTS}-Pad9)")
 			(class "Default")
 			(node
@@ -95154,7 +95041,7 @@
 			)
 		)
 		(net
-			(code "618")
+			(code "617")
 			(name "unconnected-(U303-~{DCD}-Pad12)")
 			(class "Default")
 			(node
@@ -95165,7 +95052,7 @@
 			)
 		)
 		(net
-			(code "619")
+			(code "618")
 			(name "unconnected-(U303-~{DSR}-Pad10)")
 			(class "Default")
 			(node
@@ -95176,7 +95063,7 @@
 			)
 		)
 		(net
-			(code "620")
+			(code "619")
 			(name "unconnected-(U303-~{RI}-Pad11)")
 			(class "Default")
 			(node
@@ -95187,7 +95074,7 @@
 			)
 		)
 		(net
-			(code "621")
+			(code "620")
 			(name "unconnected-(U401-IO12-Pad14)")
 			(class "Default")
 			(node
@@ -95198,7 +95085,7 @@
 			)
 		)
 		(net
-			(code "622")
+			(code "621")
 			(name "unconnected-(U401-NC-Pad17)")
 			(class "Default")
 			(node
@@ -95209,7 +95096,7 @@
 			)
 		)
 		(net
-			(code "623")
+			(code "622")
 			(name "unconnected-(U401-NC-Pad18)")
 			(class "Default")
 			(node
@@ -95220,7 +95107,7 @@
 			)
 		)
 		(net
-			(code "624")
+			(code "623")
 			(name "unconnected-(U401-NC-Pad19)")
 			(class "Default")
 			(node
@@ -95231,7 +95118,7 @@
 			)
 		)
 		(net
-			(code "625")
+			(code "624")
 			(name "unconnected-(U401-NC-Pad20)")
 			(class "Default")
 			(node
@@ -95242,7 +95129,7 @@
 			)
 		)
 		(net
-			(code "626")
+			(code "625")
 			(name "unconnected-(U401-NC-Pad21)")
 			(class "Default")
 			(node
@@ -95253,7 +95140,7 @@
 			)
 		)
 		(net
-			(code "627")
+			(code "626")
 			(name "unconnected-(U401-NC-Pad22)")
 			(class "Default")
 			(node
@@ -95264,7 +95151,7 @@
 			)
 		)
 		(net
-			(code "628")
+			(code "627")
 			(name "unconnected-(U401-NC-Pad32)")
 			(class "Default")
 			(node
@@ -95275,7 +95162,7 @@
 			)
 		)
 		(net
-			(code "629")
+			(code "628")
 			(name "unconnected-(U503-READY-Pad5)")
 			(class "Default")
 			(node
@@ -95286,7 +95173,7 @@
 			)
 		)
 		(net
-			(code "630")
+			(code "629")
 			(name "unconnected-(U504-~{INT}-Pad1)")
 			(class "Default")
 			(node
@@ -95297,7 +95184,7 @@
 			)
 		)
 		(net
-			(code "631")
+			(code "630")
 			(name "unconnected-(U603-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95308,7 +95195,7 @@
 			)
 		)
 		(net
-			(code "632")
+			(code "631")
 			(name "unconnected-(U704-Pad4)")
 			(class "Default")
 			(node
@@ -95318,7 +95205,7 @@
 			)
 		)
 		(net
-			(code "633")
+			(code "632")
 			(name "unconnected-(U716-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95329,7 +95216,7 @@
 			)
 		)
 		(net
-			(code "634")
+			(code "633")
 			(name "unconnected-(U718-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95340,7 +95227,7 @@
 			)
 		)
 		(net
-			(code "635")
+			(code "634")
 			(name "unconnected-(U719-~{Q}-Pad3)")
 			(class "Default")
 			(node
@@ -95351,7 +95238,7 @@
 			)
 		)
 		(net
-			(code "636")
+			(code "635")
 			(name "unconnected-(U801-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95362,7 +95249,7 @@
 			)
 		)
 		(net
-			(code "637")
+			(code "636")
 			(name "unconnected-(U902-Pad4)")
 			(class "Default")
 			(node
@@ -95372,7 +95259,7 @@
 			)
 		)
 		(net
-			(code "638")
+			(code "637")
 			(name "unconnected-(U905-Pad4)")
 			(class "Default")
 			(node
@@ -95382,7 +95269,7 @@
 			)
 		)
 		(net
-			(code "639")
+			(code "638")
 			(name "unconnected-(U1101-PG-Pad4)")
 			(class "Default")
 			(node
@@ -95393,7 +95280,7 @@
 			)
 		)
 		(net
-			(code "640")
+			(code "639")
 			(name "unconnected-(U1102-NC-Pad4)")
 			(class "Default")
 			(node
@@ -95404,7 +95291,7 @@
 			)
 		)
 		(net
-			(code "641")
+			(code "640")
 			(name "unconnected-(U1601-~{INT}-Pad1)")
 			(class "Default")
 			(node
@@ -95415,7 +95302,7 @@
 			)
 		)
 		(net
-			(code "642")
+			(code "641")
 			(name "unconnected-(U1606-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95426,7 +95313,7 @@
 			)
 		)
 		(net
-			(code "643")
+			(code "642")
 			(name "unconnected-(U1701-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95437,7 +95324,7 @@
 			)
 		)
 		(net
-			(code "644")
+			(code "643")
 			(name "unconnected-(U1707-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95448,7 +95335,7 @@
 			)
 		)
 		(net
-			(code "645")
+			(code "644")
 			(name "unconnected-(U1712-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95459,7 +95346,7 @@
 			)
 		)
 		(net
-			(code "646")
+			(code "645")
 			(name "unconnected-(U1719-CT-Pad4)")
 			(class "Default")
 			(node
@@ -95470,7 +95357,7 @@
 			)
 		)
 		(net
-			(code "647")
+			(code "646")
 			(name "unconnected-(U1722-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95481,7 +95368,7 @@
 			)
 		)
 		(net
-			(code "648")
+			(code "647")
 			(name "unconnected-(U2001-NC-Pad3)")
 			(class "Default")
 			(node
@@ -95492,7 +95379,7 @@
 			)
 		)
 		(net
-			(code "649")
+			(code "648")
 			(name "unconnected-(U2001-NC-Pad6)")
 			(class "Default")
 			(node
@@ -95503,7 +95390,7 @@
 			)
 		)
 		(net
-			(code "650")
+			(code "649")
 			(name "unconnected-(U2001-NC-Pad7)")
 			(class "Default")
 			(node
@@ -95514,7 +95401,7 @@
 			)
 		)
 		(net
-			(code "651")
+			(code "650")
 			(name "unconnected-(U2002-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95525,7 +95412,7 @@
 			)
 		)
 		(net
-			(code "652")
+			(code "651")
 			(name "unconnected-(U2003-NC-Pad3)")
 			(class "Default")
 			(node
@@ -95536,7 +95423,7 @@
 			)
 		)
 		(net
-			(code "653")
+			(code "652")
 			(name "unconnected-(U2003-NC-Pad6)")
 			(class "Default")
 			(node
@@ -95547,7 +95434,7 @@
 			)
 		)
 		(net
-			(code "654")
+			(code "653")
 			(name "unconnected-(U2003-NC-Pad7)")
 			(class "Default")
 			(node
@@ -95558,7 +95445,7 @@
 			)
 		)
 		(net
-			(code "655")
+			(code "654")
 			(name "unconnected-(U2004-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95569,7 +95456,7 @@
 			)
 		)
 		(net
-			(code "656")
+			(code "655")
 			(name "unconnected-(U2005-NC-Pad3)")
 			(class "Default")
 			(node
@@ -95580,7 +95467,7 @@
 			)
 		)
 		(net
-			(code "657")
+			(code "656")
 			(name "unconnected-(U2005-NC-Pad6)")
 			(class "Default")
 			(node
@@ -95591,7 +95478,7 @@
 			)
 		)
 		(net
-			(code "658")
+			(code "657")
 			(name "unconnected-(U2005-NC-Pad7)")
 			(class "Default")
 			(node
@@ -95602,7 +95489,7 @@
 			)
 		)
 		(net
-			(code "659")
+			(code "658")
 			(name "unconnected-(U2006-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95613,7 +95500,7 @@
 			)
 		)
 		(net
-			(code "660")
+			(code "659")
 			(name "unconnected-(U2007-NC-Pad3)")
 			(class "Default")
 			(node
@@ -95624,7 +95511,7 @@
 			)
 		)
 		(net
-			(code "661")
+			(code "660")
 			(name "unconnected-(U2007-NC-Pad6)")
 			(class "Default")
 			(node
@@ -95635,7 +95522,7 @@
 			)
 		)
 		(net
-			(code "662")
+			(code "661")
 			(name "unconnected-(U2007-NC-Pad7)")
 			(class "Default")
 			(node
@@ -95646,7 +95533,7 @@
 			)
 		)
 		(net
-			(code "663")
+			(code "662")
 			(name "unconnected-(U2008-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95657,7 +95544,7 @@
 			)
 		)
 		(net
-			(code "664")
+			(code "663")
 			(name "unconnected-(U2101-PG-Pad4)")
 			(class "Default")
 			(node
@@ -95668,7 +95555,7 @@
 			)
 		)
 		(net
-			(code "665")
+			(code "664")
 			(name "unconnected-(U2102-PG-Pad4)")
 			(class "Default")
 			(node
@@ -95679,7 +95566,7 @@
 			)
 		)
 		(net
-			(code "666")
+			(code "665")
 			(name "unconnected-(U2107-NC-Pad4)")
 			(class "Default")
 			(node

@@ -115,7 +115,8 @@ UNDER_MAX = 1.25                      # mm: fix pass (lead): TSSOP / SOT-23 / 04
                                       # own limit is 4.5 mm (8.5 mm sockets, ~5.5 mm clear, ASSUMED)
 UNDER_OK = {"MH5": "main-board M3 screw head (HEIGHT_EST 3.0 mm) under a 0.75 x 1.85 mm corner of the Nucleo, 8.5 mm up; "
                    "fit it before the Nucleo (FAB note)"}
-SPACER_OD = 4.5                       # mm: round M2.5 spacer, ASSUMED (the lead's fix pass); the stack height stays EST
+SPACER_OD = 4.0                       # mm: round M2.5 spacer, ASSUMED (fix pass 2, the lead: 4.0 mm on all five; 4.5 mm
+                                      # touched CN7's body); the stack height stays EST
 # Courtyards allowed past the 0.3 mm edge margin, with the reason
 EDGE_OK = {"U401": "the ESP32's stock courtyard includes its antenna clearance past the top edge (antenna at the "
                    "edge, as in Layout2; the copper keep-out is the board's rule area)"}
@@ -230,7 +231,7 @@ def placement_check(board):
         notes.append("%sstandoff hole (%.2f, %.2f): nearest socket body %s at %.3f mm from the hole centre; a %.1f mm "
                      "round spacer clears it by %.3f mm (largest that fits: %.2f mm; body = pad rows +-1.27 mm)"
                      % ("WARN " if room < 0 else "", hx, hy, best[1], best[0], SPACER_OD, room, 2 * best[0]))
-    notes.append("under the Nucleo, <= %.1f mm: %d parts, tallest %.2f mm: %s" % (
+    notes.append("under the Nucleo, <= %.2f mm: %d parts, tallest %.2f mm: %s" % (
         UNDER_MAX, len(under), max([h for _, h, _ in under] or [0]), ", ".join("%s %.2f" % (r, h) for r, h, _ in under)))
     summary = ("placement: %d footprints, %d design parts, %d missing, %d courtyard overlaps, %d problems"
                % (len(fps), len(design.PARTS), len(missing), nover, len(probs)))

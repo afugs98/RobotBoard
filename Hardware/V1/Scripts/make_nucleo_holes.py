@@ -9,7 +9,7 @@ stay put. What it has:
 - the Nucleo's 5 mounting holes, at the stock footprint's positions, as 2.9 mm NPTH (ISO 273 medium clearance for
   M2.5; the lead: M2.5 for all five standoffs);
 - F.Fab: the Nucleo outline (70 x 133.4 mm, the stock footprint's), the RJ45 and the ST-LINK USB from the stock
-  footprint, and a 4.5 mm circle round each hole for the round M2.5 spacer (OD <= 4.5 mm: ASSUMED);
+  footprint, and a 4.0 mm circle round each hole for the round M2.5 spacer (OD 4.0 mm: ASSUMED; fix pass 2, was 4.5);
 - F.CrtYd: a circle round each hole (hole + 0.15 mm), so DRC sees a courtyard and nothing sits on a hole;
 - no copper at all: no morpho pads (the Nucleo has no morpho headers fitted, UM2408 p.46). The stock footprint's
   user-USB (CN13) box is left out: it is ~4.6 mm off the real part (Zio research note).
@@ -21,7 +21,7 @@ OUT = os.path.join(HERE, "..", "RobotBoardV1.pretty", "NucleoH755ZIQ_Holes_M2.5.
 NAME = "NucleoH755ZIQ_Holes_M2.5"
 HOLES = ((7.62, -3.81), (8.89, 72.39), (40.55, 48.3), (54.6, 72.4), (55.9, -2.5))   # stock footprint, mm
 DRILL = 2.9
-SPACER = 4.5                       # round M2.5 spacer OD, ASSUMED
+SPACER = 4.0                       # round M2.5 spacer OD, ASSUMED (fix pass 2, the lead: 4.0 mm on all five)
 OUTLINE = (-3.25, -31.74, 66.75, 101.66)   # stock F.Fab outline
 BOXES = (((34.15, 92.1), (48.15, 104.1), "RJ45"), ((41.75, -33.24), (49.75, -27.74), "ST-LINK USB"))
 
