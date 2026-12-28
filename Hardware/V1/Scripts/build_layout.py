@@ -23,7 +23,7 @@ import design  # noqa: E402
 PROJECT = "RobotBoardV1"
 KCLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 FPLIB = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints"
-LAYOUT_REV = "Layout2-2026-12-23"       # export name for this stage's proximity report: change it each stage
+LAYOUT_REV = "MainBoardPlacement-2026-12-28"   # export name for this stage's proximity report: change it each stage
 DRU_MASTER = "/Users/afuglem/Initiatives/Projects/ElectricalTeam/Tools/JlcpcbRules/JLCPCB-2026-12-23-V3.kicad_dru"
 
 p.KIID.SeedGenerator(20261223)          # deterministic UUIDs: same inputs, same board file
@@ -32,7 +32,7 @@ def V(x, y): return p.VECTOR2I(mm(x), mm(y))
 
 # ------------------------------------------------------------------ board size and frame (mm)
 OX, OY = 50.0, 50.0                      # board origin on the page
-W, H = 200.0, 160.0                      # ASSUMED: no outline in the spec or any enclosure note
+W, H = 300.0, 160.0                      # MainBoardPlacement: 300 x 160 (the Owner's yes, 2026-12-26; was 200 x 160)
 GAP = 0.20                               # courtyard to courtyard, at least (courtyards already add 0.25 mm round the pads)
 GAP_SON = 0.55                           # QFN/DFN/SON-named footprints: the V3 rules want 0.50 between courtyards
 EDGE = 0.40                              # courtyard to board edge (parts >= 0.3 mm from the edge, JLCPCB checklist)
@@ -249,6 +249,8 @@ for i, (x, y) in enumerate(HOLES):
     board_only("MountingHole:MountingHole_3.2mm_M3", "MH%d" % (i + 1), x, y, "M3")
 for i, (x, y) in enumerate(FIDS):
     board_only("Fiducial:Fiducial_1mm_Mask2mm", "FID%d" % (i + 1), x, y, "Fiducial")
+for box_, gap_ in NUC_KEEP:              # MainBoardPlacement: nothing of ours under the Nucleo, in the ST-LINK plug
+    mark(box_, gap_)                     # corridor or under the RJ45 overhang (after the holes: MH5 sits 2 mm off it)
 
 # ------------------------------------------------------------------ who serves whom (support parts and their pins)
 # A support part is any two-pin part. It "serves" an anchor (a part with 3+ pins: IC, transistor, connector):
@@ -268,11 +270,14 @@ for q in design.PARTS:
         NET_REFS[n_].add(q["ref"])
 def padnums(ref, netname):
     return [pp for k, n in PART[ref]["pins"].items() if n == netname for pp in pin_pads(k)]
-ANCH = [q["ref"] for q in design.PARTS if len(set(k for k in q["pins"])) >= 3 and not q["ref"].startswith(("H", "TP"))]
+def is_link3(ref):            # MainBoardPlacement: a 3-pad mode link is a 0603 on a 3-pad footprint: a support part
+    return PART[ref]["fp"].split(":")[-1].startswith("ModeLink_3Pad")
+ANCH = [q["ref"] for q in design.PARTS if len(set(k for k in q["pins"])) >= 3 and not q["ref"].startswith(("H", "TP"))
+        and not is_link3(q["ref"])]
 ANCH_SET = set(ANCH)
 def _tht(ref): return any(pd.GetAttribute() == p.PAD_ATTRIB_PTH for pd in FPS[ref].Pads())
 # support parts: two-pin SMT parts (connectors, switches, test points and the THT power parts are not support parts)
-SUPPORT = [q["ref"] for q in design.PARTS if len(q["pins"]) == 2 and q["ref"] not in ANCH_SET
+SUPPORT = [q["ref"] for q in design.PARTS if (len(q["pins"]) == 2 or is_link3(q["ref"])) and q["ref"] not in ANCH_SET
            and not q["ref"].startswith(("J", "SW", "TP", "H", "K")) and not _tht(q["ref"])]
 ANCH_ON = collections.defaultdict(list)
 for r_ in ANCH:
@@ -379,9 +384,11 @@ def _geom(ref, rot):
     return x1 - x0, y1 - y0, pads
 
 def small_smt(ref):
+    """MainBoardPlacement: may sit under the Nucleo (module_area): only low passives (<= ~1.1 mm, far under the 4.5 mm
+    limit): 0402-0805 R/C, SOD-323/523, the 3-pad links. No ICs, no 1206+ (the old H7-module rule allowed any small SMT)."""
     q = PART[ref]
     return all(pd.GetAttribute() == p.PAD_ATTRIB_SMD for pd in FPS[ref].Pads()) and \
-        not any(k in q["fp"] for k in ("CP_Elec", "TO-252", "SMDIP", "D_SMC", "SOT-223", "LFPAK", "TDSON", "ESP32"))
+        q["fp"].split(":")[-1].startswith(LOW_UNDER_NUCLEO)
 
 def place_near(ref, allow_module=True, radius=None):
     """Put a support part where its served pad lands closest to the pad it serves."""
@@ -520,11 +527,11 @@ for A in ANCH:
         place_sats(A, True)
 # 2) each sheet: anchors with room kept round them, each followed at once by its support parts
 failed = []
-for s in sorted(ZONES, key=lambda k: int(k[1:])):
+for s in sorted(ZONES, key=lambda k: (int(re.sub(r"\D", "", k)), k)):   # "p21b" is an overflow zone, no sheet
     for A in sheet_anchor_order(s):
         allow = small_smt(A)
         m = cluster_margin(A); ok = False
-        tgt = anchor_target(A)
+        tgt = ANCHOR_TARGET.get(A) or anchor_target(A)
         if tgt is not None:
             for mm_ in (m, m * 0.6, 0.0):
                 if place_anchor_near(A, [ZONES[z] for z in zone_chain(s)], allow, mm_, tgt):
@@ -765,18 +772,28 @@ for x, y in rect(*ANT_KEEPOUT): o.Append(mm(OX + x), mm(OY + y))
 ka.SetZoneName("ESP32 antenna keep-out")
 board.Add(ka)
 
-# Stage 2 (Layout2, stage-2 item 1): no In2 fill over J1501's two pin rows, so no 3V3 slivers form between the pins
-kj = p.ZONE(board); kj.SetIsRuleArea(True); kj.SetLayer(p.In2_Cu)
-kj.SetDoNotAllowZoneFills(True)
-for f in (kj.SetDoNotAllowTracks, kj.SetDoNotAllowVias, kj.SetDoNotAllowPads, kj.SetDoNotAllowFootprints):
-    f(False)
-_jp = [pd.GetPosition() for pd in FPS["J1501"].Pads()]
-_jx0, _jx1 = min(p.ToMM(c.x) for c in _jp) - 1.6, max(p.ToMM(c.x) for c in _jp) + 1.6
-_jy0, _jy1 = min(p.ToMM(c.y) for c in _jp) - 1.6, max(p.ToMM(c.y) for c in _jp) + 1.6
-o = kj.Outline(); o.NewOutline()
-for x, y in ((_jx0, _jy0), (_jx1, _jy0), (_jx1, _jy1), (_jx0, _jy1)): o.Append(mm(x), mm(y))
-kj.SetZoneName("No In2 fill over J1501's pins")
-board.Add(kj)
+# Stage 2 (Layout2, stage-2 item 1): no In2 fill over J1501's two pin rows, so no 3V3 slivers form between the pins.
+# MainBoardPlacement: J1501 is gone; the same rule now covers each Zio socket's pin rows and H1503's two morpho strips
+# (2 x 72 unused PTH pads at 2.54 mm) and its four header pads at the ST-LINK end.
+def _no_in2_fill(pads, name):
+    kj = p.ZONE(board); kj.SetIsRuleArea(True); kj.SetLayer(p.In2_Cu)
+    kj.SetDoNotAllowZoneFills(True)
+    for f in (kj.SetDoNotAllowTracks, kj.SetDoNotAllowVias, kj.SetDoNotAllowPads, kj.SetDoNotAllowFootprints):
+        f(False)
+    _jp = [pd.GetPosition() for pd in pads]
+    _jx0, _jx1 = min(p.ToMM(c.x) for c in _jp) - 1.6, max(p.ToMM(c.x) for c in _jp) + 1.6
+    _jy0, _jy1 = min(p.ToMM(c.y) for c in _jp) - 1.6, max(p.ToMM(c.y) for c in _jp) + 1.6
+    o = kj.Outline(); o.NewOutline()
+    for x, y in ((_jx0, _jy0), (_jx1, _jy0), (_jx1, _jy1), (_jx0, _jy1)): o.Append(mm(x), mm(y))
+    kj.SetZoneName(name)
+    board.Add(kj)
+for _role in ("J_CN7", "J_CN8", "J_CN9", "J_CN10"):
+    _no_in2_fill(list(FPS[_BYROLE[_role]].Pads()), "No In2 fill over %s's pins (%s)" % (_BYROLE[_role], _role[2:]))
+_mp = [pd for pd in FPS["H1503"].Pads() if pd.GetNumber()]
+_mx = sorted({round(p.ToMM(pd.GetPosition().x), 2) for pd in _mp})
+for _side in (_mx[:2], _mx[2:]):                         # two columns per side (CN11 / CN12)
+    _no_in2_fill([pd for pd in _mp if round(p.ToMM(pd.GetPosition().x), 2) in _side],
+                 "No In2 fill over H1503's morpho pads (x %.1f)" % _side[0])
 
 # Stage 2 (checker R4, lead 2026-12-23): each wheel PTC sits next to its LDO (S2's thermal coupling), its LDO-side pad on a
 # short F.Cu WSn_LDO pour joined to the LDO's OUT pin: the convex hull of the two pads, grown by 0.2 mm
@@ -854,6 +871,15 @@ for z_ in list(board.Zones()):                      # a B.Cu pour with no stitch
     if z_.GetLayer() == p.B_Cu and z_.GetNetname().split("/")[-1] in no_via and z_.GetZoneName().endswith("pour"):
         board.Remove(z_)
 
+# ------------------------------------------------------------------ MainBoardPlacement: Zio pads against the table
+import check_placement  # noqa: E402  (its own copy of the Zio table: fails the build if any socket pad is off)
+_zio = check_placement.zio_check(board)
+print(_zio[0])
+if _zio[1]:
+    for _l in _zio[1]:
+        print("  " + _l)
+    raise SystemExit("Zio socket check failed: %d problems" % len(_zio[1]))
+
 # ------------------------------------------------------------------ fill, save, settings
 board.BuildConnectivity()
 p.ZONE_FILLER(board).Fill(board.Zones())
@@ -881,7 +907,7 @@ STACKUP = """		(stackup
 """
 t = open(out).read()
 t = re.sub(r"\t\t\(stackup.*?\n\t\t\)\n", "", t, flags=re.S)
-t = t.replace('(paper "A4")', '(paper "A3")', 1)        # A3: the 200 x 160 board and its notes fit the sheet
+t = t.replace('(paper "A4")', '(paper "A3")', 1)        # A3: the 300 x 160 board and its notes fit the sheet
 t = re.sub(r"\(pad_to_mask_clearance [^)]*\)", "(pad_to_mask_clearance 0)", t)
 if "(solder_mask_min_width" in t:
     t = re.sub(r"\(solder_mask_min_width [^)]*\)", "(solder_mask_min_width 0.1)", t)

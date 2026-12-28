@@ -516,9 +516,10 @@ def draft7():
     alpha = 0.0039                                                     # copper, /K
     mean_pct = {23: 0.62, 60: 0.72, 70: 0.74}                          # Omron-G5V-2.pdf p.2 plot, mean of 10 (read off)
     print("  K1 G5V-2 DC24 coil %.0f-%.0f R, must operate 75 %% = %.0f V at a 23 C coil, max %.1f V (Omron-G5V-2.pdf "
-          "p.2). Pack needed to pull in (fix 2: Q704 and Q729 moved from BSS138 to the 60 V LL line; four FETs %.2f V "
-          "typ, %.2f V worst, %.2f V hot worst, EST at <= 3 ohm; ~0.05 V if the pick meets <= 0.5 ohm):"
-          % (K1_COIL[0], K1_COIL[2], K1_MUST_OP, K1_VMAX, fet[0], fet[1], fet[2]))
+          "p.2). Pack needed to pull in = must-operate + %.1f V STOP_RET path (EST) + four FETs (fix 2: Q704 and Q729 "
+          "moved from BSS138 to the 60 V LL line) %.2f V typ (EST ~1 ohm each), %.2f V worst, %.2f V hot worst (EST "
+          "at <= 3 ohm); ~0.05 V if the pick meets <= 0.5 ohm:"
+          % (K1_COIL[0], K1_COIL[2], K1_MUST_OP, K1_VMAX, path, fet[0], fet[1], fet[2]))
     print("    %-10s %-34s %-16s %s" % ("coil", "spec-limit relay (75 % scaled)", "typical relay", "re-check (BSS138s)"))
     old = {23: ("18.5 (19.0)", "~15.4"), 60: ("21.6", "~17.7"), 70: ("22.3", "~18.4")}
     worst = 0
