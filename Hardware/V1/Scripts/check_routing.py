@@ -8,10 +8,8 @@ them with the JLC rules file, which the canary keeps byte-identical.
   drain): that gap is the part's own.
 - R4: each wheel LDO's thermal-pad vias, and that its PTC's LDO-side pad touches the WSn_LDO pour fill.
 - WSn_PWR: on F.Cu only, no vias.
-- R5 (MainBoardPlacement fix pass): the guarded nets (route_board.GUARDED) on F.Cu only, no vias, and no aggressor
-  copper (route_board.aggressor) within 0.15 + GUARD_GAP mm of a guarded track, either way round. Waived where the
-  pin pitch sets the gap: where the guarded track, or the aggressor track or via, is within GUARD_ESC (+ 0.2 mm) of
-  its own net's pad.
+- R5 (MainBoardPlacement fix pass): the guarded nets on F.Cu only, no vias, and no aggressor copper within 0.15 mm +
+  GUARD_GAP of a guarded track; waived only at the actual meeting point, near a net's own pad. See r5_rule.py.
 
 Run with KiCad's bundled Python on a board whose zones are filled:  check_routing.py [board]
 Exit code 1 if any rule fails.
@@ -131,51 +129,11 @@ print("WSn_PWR off F.Cu or on a via: %d" % len(bad))
 if bad:
     fails.append("WSn_PWR layer: %s" % sorted(set(bad)))
 
-# R5: the guarded nets
-gnets = {n.GetNetCode() for n in b.GetNetsByNetcode().values() if short(n.GetNetname()) in RB.GUARDED}
-anets = {n.GetNetCode() for n in b.GetNetsByNetcode().values() if n.GetNetCode() > 0 and RB.aggressor(short(n.GetNetname()))}
-r5 = []
-for t in b.GetTracks():
-    if t.GetNetCode() in gnets and (t.Type() == p.PCB_VIA_T or t.GetLayer() != p.F_Cu):
-        r5.append("%s %s" % (short(t.GetNetname()), "via" if t.Type() == p.PCB_VIA_T else "on B.Cu"))
-gap = p.FromMM(0.15 + RB.GUARD_GAP) - p.FromMM(0.005)
-apads = {}
-for fp in b.GetFootprints():
-    for pd in fp.Pads():
-        if pd.GetNetCode() in anets:
-            apads.setdefault(pd.GetNetCode(), []).append(pd)
-gpd = {}
-for fp in b.GetFootprints():
-    for pd in fp.Pads():
-        if pd.GetNetCode() in gnets:
-            gpd.setdefault(pd.GetNetCode(), []).append(pd)
-
-
-def near_own(sh, pads):
-    """True if the shape comes within GUARD_ESC + 0.2 mm (the track's width) of one of its own net's pads."""
-    return any(pd.GetEffectiveShape(p.F_Cu).Collide(sh, p.FromMM(RB.GUARD_ESC + 0.2)) for pd in pads)
-
-
-n_ex = 0
-for layer in (p.F_Cu, p.B_Cu):
-    G = [(nc, sh, it) for nc, sh, it in shapes(layer, gnets) if it.Type() != p.PCB_PAD_T]
-    A = shapes(layer, anets) + [(v.GetNetCode(), v.GetEffectiveShape(layer), v) for v in b.GetTracks()
-                                if v.Type() == p.PCB_VIA_T and v.GetNetCode() in anets]
-    for nc, sh, it in G:
-        bb = it.GetBoundingBox(); bb.Inflate(p.FromMM(1.0))
-        for nc2, s2, it2 in A:
-            if not bb.Intersects(it2.GetBoundingBox()) or not s2.Collide(sh, gap):
-                continue
-            if near_own(sh, gpd.get(nc, [])) or (it2.Type() != p.PCB_PAD_T and near_own(s2, apads.get(nc2, []))):
-                n_ex += 1
-                continue
-            c_ = it2.GetPosition() if it2.Type() != p.PCB_TRACE_T else it2.GetStart()
-            r5.append("%s track within %.2f mm of %s %s at (%.1f, %.1f) (%s.Cu)" % (
-                short(it.GetNetname()), 0.15 + RB.GUARD_GAP, short(it2.GetNetname()),
-                "via" if it2.Type() == p.PCB_VIA_T else "track", p.ToMM(c_.x) - RB.OX, p.ToMM(c_.y) - RB.OY,
-                "F" if layer == p.F_Cu else "B"))
-print("R5: %d guarded nets, %d aggressor nets; problems %d (waived near pads: %d)" % (len(gnets), len(anets),
-                                                                                         len(r5), n_ex))
+# R5: the guarded nets (Scripts/r5_rule.py; self-test: Scripts/test_r5.py)
+import r5_rule  # noqa: E402
+r5, n_ex, n_g, n_a = r5_rule.r5_check(b)
+print("R5: %d guarded nets, %d aggressor nets; problems %d (sample points waived near own pads: %d)" % (n_g, n_a, len(r5),
+                                                                                                   n_ex))
 for r in r5[:30]:
     print("   " + r)
 if r5:
