@@ -3,6 +3,7 @@
 them with the JLC rules file, which the canary keeps byte-identical.
 
 - R2: no B.Cu track of an SPI, I2C-clock or analog net over an In2 split or void (the In2 fill is the reference).
+  Fix pass 2: the points where a track reaches its own via (inside that via's own antipad) are waived.
 - R3: any Power-class copper (pads, tracks, vias, filled zones) within 1.0 mm of a high-Z net's copper, on the same
   layer. A high-Z pad is exempt against a net its own part also carries (a divider's top resistor, a FET's gate and
   drain): that gap is the part's own.
@@ -97,6 +98,13 @@ def in2_net_at(x, y):
 
 
 r2_bad = []
+r2_own = 0
+# fix pass 2: a track reaching its own via has to cross that via's own antipad, where it changes layer; those points
+# are waived (within the via radius + In2's clearance + the track's half-width + SPLIT_GUARD of an own-net via)
+own_vias = {}
+for v in b.GetTracks():
+    if v.Type() == p.PCB_VIA_T and v.GetNetCode() in split:
+        own_vias.setdefault(v.GetNetCode(), []).append((v.GetPosition(), v.GetWidth(p.F_Cu) / 2))
 for t in b.GetTracks():
     if t.Type() != p.PCB_TRACE_T or t.GetLayer() != p.B_Cu or t.GetNetCode() not in split:
         continue
@@ -106,6 +114,10 @@ for t in b.GetTracks():
     for k in range(L + 1):
         x = s.x + (e.x - s.x) * k / L
         y = s.y + (e.y - s.y) * k / L
+        if any(((x - c.x) ** 2 + (y - c.y) ** 2) ** 0.5 <= r + p.FromMM(RB.IN2_CLR + 0.02) + hw
+               for c, r in own_vias.get(t.GetNetCode(), [])):
+            r2_own += 1
+            continue
         seen = set()
         for dx, dy in ((0, 0), (hw, 0), (-hw, 0), (0, hw), (0, -hw)):
             n = in2_net_at(x + dx, y + dy)
@@ -113,7 +125,8 @@ for t in b.GetTracks():
         if len(seen) != 1 or 0 in seen:
             r2_bad.append((t.GetNetname().split("/")[-1], round(p.ToMM(x) - RB.OX, 1), round(p.ToMM(y) - RB.OY, 1)))
             break
-print("R2: B.Cu tracks of split-sensitive nets over an In2 split or void: %d" % len(r2_bad))
+print("R2: B.Cu tracks of split-sensitive nets over an In2 split or void: %d (sample points waived at own vias: %d)"
+      % (len(r2_bad), r2_own))
 for r in r2_bad[:30]:
     print("   %s at (%.1f, %.1f)" % r)
 if r2_bad:

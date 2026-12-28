@@ -461,10 +461,34 @@ class Model:
                     j0, i0, m = lm
                     e2[j0:j0 + m.shape[0], i0:i0 + m.shape[1]][m] = 0
                     n_ap += 1
+        # ... and round the vias already on the board (stitching, thermal, earlier passes), except In2's own nets'
+        in2nets = {self.code[n] for n, v in PLANE_NETS.items() if v[0] == "In2" and n in self.code}
+        self.svia = np.full((NY, NX), -1, np.int32)        # R2: no via whose antipad would reach a split-net B.Cu track
+        for t in self.b.GetTracks():
+            if t.Type() == p.PCB_VIA_T and t.GetNetCode() not in in2nets:
+                c_ = t.GetPosition()
+                lm = local_mask(disc_rings(p.ToMM(c_.x) - OX, p.ToMM(c_.y) - OY,
+                                           p.ToMM(t.GetWidth(p.F_Cu)) / 2 + IN2_CLR))
+                if lm:
+                    j0, i0, m = lm
+                    e2[j0:j0 + m.shape[0], i0:i0 + m.shape[1]][m] = 0
+                    n_ap += 1
+            elif t.Type() == p.PCB_TRACE_T and t.GetLayer() == p.B_Cu and t.GetNetCode() in self.split:
+                self.split_track_add(t, t.GetNetCode())
         self.in2_k = k = int(math.ceil((0.30 + SPLIT_GUARD + M_) / RES))   # half of a 0.6 mm via, the widest item
         lo, hi = _minmax(e2, k)                                            # these nets use
         self.in2ok = (lo == hi) & (lo != 0)
         self.n_antipads = n_ap
+
+    def split_track_add(self, t, net):
+        """R2 (fix pass 2): a split net's B.Cu track closes the cells where another net's via antipad (0.6 mm via +
+        In2's 0.5 mm clearance) would come within SPLIT_GUARD of it. -2: two split nets' zones overlap."""
+        lm = local_mask(item_rings(t, p.B_Cu, round(0.30 + IN2_CLR + SPLIT_GUARD + M_, 3)))
+        if lm:
+            j0, i0, m = lm
+            sub = self.svia[j0:j0 + m.shape[0], i0:i0 + m.shape[1]]
+            sub[m & (sub != -1) & (sub != net)] = -2
+            sub[m & (sub == -1)] = net
 
     def in2_via(self, v, d):
         """R2 (fix pass 2): a committed via's In2 antipad is a void: not OK for B.Cu split-net tracks or their vias."""
@@ -608,6 +632,8 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
             vf &= ~M.abandv[li][sl]
     if net in M.split:
         vf &= M.in2ok[sl]
+    sv = M.svia[sl]                                       # R2: no via antipad onto another net's split B.Cu track
+    vf &= (sv == -1) | (sv == net)
     if net in M.onelayer:
         vf[...] = False
     cheap = None
@@ -932,6 +958,8 @@ def commit(M, net, cls, vcls, path):
         if lm:
             j0, i0, m = lm
             M.mine[li][j0:j0 + m.shape[0], i0:i0 + m.shape[1]][m] = net
+        if net in M.split and LAYS[li] == p.B_Cu:         # R2: keep other nets' vias off it
+            M.split_track_add(it, net)
         if net in M.analog:
             or_mask(M.ana[li], local_mask(item_rings(it, LAYS[li], ANA_NEAR)))
         M.band_add(it, net)

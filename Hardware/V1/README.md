@@ -169,7 +169,11 @@ Every part placed on the 300 × 160 mm board, with the NUCLEO-H755ZI-Q on four Z
   - **Aggressors:** PWM and PWM-readback lines; buck switch nodes (BUCK_SW, TRK_SW, NVB_SW, AUX_SW) and boot nodes (BUCK/TRK/NVB/AUX_BOOT); the pump's switch node PUMP_LO and gates PUMP_G/GH/GL; wheel pulses (WSn, WSn_SIG/_F/_E/_B, M_WSn); encoder pulses (N_ENCn_A/B, ENCnx_B, EXP_ENCn_x); SPI and I²C clocks; ESP4 (the mode-B MISO stub at R602). Their pads, tracks, vias and pours (PUMP_LO) all count.
   - A hard band keeps the two 0.65 mm edge to edge (0.15 mm clearance + 0.5 mm), both ways. It is waived only within 0.4 mm of a net's own pads, where the pin pitch sets the gap, and the check waives only the points that are there (fix pass 2; before, one end at a pad waived a whole segment).
   - Feasibility on the full board is **not proven yet**: the scratch tests route the guarded nets and the main aggressors only. A full scratch route comes at the routing stage.
-- **R2 (fix pass 2):** the router now treats In2's antipads as voids, as the check (which reads the fill) does: round every through-hole pad and NPTH hole (pad radius + In2's 0.5 mm clearance) at the start, and round each via as it's committed.
+- **R2 (fix pass 2):** the router now treats In2's antipads as voids, as the check (which reads the fill) does:
+  - round every through-hole pad and NPTH hole, and every via already on the board (pad or via radius + In2's 0.5 mm clearance), at the start;
+  - round each new via as it's committed;
+  - and no via of another net may sit where its antipad would come within SPLIT_GUARD of a split net's B.Cu track already routed.
+  - `check_routing.py` waives only the points where a track reaches **its own** via: it has to cross that via's own antipad where it changes layer.
 - **Checks (fix pass 2):**
   - `check_placement.py`: PASS. 1,001 design parts + H1503 placed, 0 courtyard overlaps, 93 parts under the Nucleo (tallest 1.25 mm) plus MH5. No WARN (CN7's 4.0 mm spacer clears by 0.246 mm).
   - DRC (`--refill-zones --severity-all --schematic-parity`): 499 unconnected (no tracks yet), 2 isolated_copper (In2 3V3 and 3V3_PERIPH planes with no via yet), 19 lib_footprint_mismatch (footprints the build edits on purpose), 0 parity. Reasons in the report, section 7.
