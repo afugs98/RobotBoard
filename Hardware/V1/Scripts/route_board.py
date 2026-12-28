@@ -22,7 +22,7 @@ joining and the line-of-sight smoothing are theirs. What changed for this board 
   hard band keeps them GUARD_GAP beyond the normal clearance from the aggressors (aggressor(): PWM and PWM-readback
   lines, buck switch and boot nodes, the pump's switch node and gates, wheel and encoder pulses, SPI and I2C clocks,
   ESP4), pads, tracks, vias and pours, both ways, except within GUARD_ESC of a net's own pads. Guarded nets route
-  right after the supplies, before the aggressors (group 1.5; K1A_H7 first, group 1.4). Fix pass 2 adds K_BUF (the
+  first of all, before the power nets, plane vias, supplies and aggressors (group -0.5; K1A_H7 first, -0.6). Fix pass 2 adds K_BUF (the
   K1 state into the drive enables) to the guarded nets, in GUARDED_2L: it keeps the band on both layers, vias
   included, but may use B.Cu and vias (19 pads over the safety sheets; on F.Cu alone it left 3 islands).
 - R2 (fix pass 2): In2's antipads count as voids: round every through-hole pad and NPTH hole at build time, and
@@ -72,6 +72,9 @@ SW_COST_R = 6.0                   # mm round switching nodes / PUMP_LO where saf
 SW_COST = 4.0
 ANA_NEAR = 0.8                    # mm round analog tracks where fast clocks pay ANA_COST
 ANA_COST = 3.0
+PIN_NEAR = 0.8                    # routing stage: mm round other nets' pads where every track pays PIN_COST, so
+PIN_COST = 1.6                    # tracks don't hug pin rows and close the pins' way out (first full route:
+                                  # supply tracks along U1601's pins left BRAKE4_SNS and SAFE_SCL no escape)
 # class: (track or via diameter, clearance, is_via, drill)
 CLASSES = {"sig": (0.20, 0.15, False, 0), "s4": (0.40, 0.15, False, 0),
            "p02": (0.20, 0.25, False, 0), "p04": (0.40, 0.25, False, 0),
@@ -203,16 +206,20 @@ def wclass(full):
 
 
 def group(full):
-    """Routing order: power, planes and supplies, safety, analog, digital."""
+    """Routing order: R5's guarded nets, power, planes and supplies, safety, analog, digital.
+    Routing stage: the guarded nets go first. They may not use vias, and every other net may. Routed after the plane
+    and supply vias (the lead's order), K1A_H7, H7_HB, H7_NRST (2 islands) and K_BUF failed even on the fresh-model
+    retry; routed after the power tracks alone, K1A_H7, H7_HB and H7_NRST still failed (full routes 1 and 2,
+    2026-12-28). On the otherwise empty board they all join."""
     s = short(full)
+    if s == "K1A_H7":                 # R5, fix pass 2: before H7_HB. H7_HB runs east-west across K1A_H7's way (R781
+        return -0.6                   # at y 71 to R1568 at y 38); with no vias, the later one must go round an end
+    if s in GUARDED:                  # R5: first of all, so they take the clean F.Cu path
+        return -0.5
     if wclass(full) in ("p10", "p20"):
         return 0
     if s in PLANE_NETS or s in SUPPLY or s in SW_NETS:
         return 1
-    if s == "K1A_H7":                 # R5, fix pass 2: before H7_HB. H7_HB runs east-west across K1A_H7's way (R781
-        return 1.4                    # at y 71 to R1568 at y 38); with no vias, the later one must go round an end
-    if s in GUARDED:                  # R5: before the aggressors, so they take the clean F.Cu path
-        return 1.5
     if ANALOG_RE.match(s):
         return 3
     if NET_SHEETS.get(s, set()) & SAFETY_SHEETS:
@@ -345,6 +352,7 @@ class Model:
         self.swk = [np.zeros((NY, NX), bool) for _ in LAYS]        # switching-node keep-out (per SW net below)
         self.swk_net = [np.zeros((NY, NX), np.int16) for _ in LAYS]
         self.swc = np.zeros((NY, NX), bool)                        # switching-node cost band
+        self.pin = [np.full((NY, NX), -1, np.int16) for _ in LAYS]  # PIN_NEAR band round pads (pad net, -2 = many)
         self._edges()
         self._keepouts()
         self.fz = fanout_zones(board)
@@ -353,6 +361,10 @@ class Model:
         for fp in board.GetFootprints():
             for pad in fp.Pads():
                 self.add_item(pad, pad.GetNetCode())
+                for li, L in enumerate(LAYS):
+                    if pad.IsOnLayer(L) and pad.FlashLayer(L):
+                        self._mark(self.pin[li], local_mask(item_rings(pad, L, PIN_NEAR)),
+                                   pad.GetNetCode() if pad.GetNetCode() > 0 else -2)
         for t in board.GetTracks():
             self.add_item(t, t.GetNetCode())
             if t.Type() == p.PCB_TRACE_T and t.GetNetCode() in self.analog:
@@ -692,6 +704,8 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
             c[M.swc[sl] & ~esc] = 1
         if M.nets[net] in FAST_CLK:
             c[M.ana[li][sl]] = 2
+        pn = M.pin[li][sl]
+        c[(c == 0) & (pn != -1) & (pn != net) & ~esc] = 3
         cost.append(c)
     ov = [M.occ[vcls][li][sl] for li in range(NL)]
     vf = ~M.hole[sl] & ~M.kv[sl]
@@ -809,7 +823,7 @@ def smooth(path, free, cost):
 
 
 LAST_EXP = [0]
-COSTF = (1.0, SW_COST, ANA_COST)
+COSTF = (1.0, SW_COST, ANA_COST, PIN_COST)
 
 
 def search(free, vf, tgt, vt, src, cheap, via_cost, cap, cost, lcost):
@@ -973,6 +987,7 @@ def window(x0, y0, x1, y1, margin):
 
 # ------------------------------------------------------------------ committing a path
 NEW_VIAS = set()
+COMMITTED = []                    # every path this run drew: [net, items, on the board]; rip-up takes whole paths
 
 
 def make_via(M, net, vcls, j, i):
@@ -1028,6 +1043,7 @@ def commit(M, net, cls, vcls, path):
             d_prev = d
         prev = cur
     seg((run_start[1], run_start[2]), (prev[1], prev[2]), prev[0])
+    COMMITTED.append([net, [it for it, _ in new], True])
     for it, li in new:
         if li is None:
             continue
@@ -1206,6 +1222,94 @@ NECKED = []
 DEFERRED = set()
 
 
+def open_islands(M, net):
+    """The islands of a net still to join (deferred socket stubs and plane-connected ones left out)."""
+    gs = [g for g in islands_of(M, net) if not all(is_socket_pad(it) for it in g)]
+    if M.nets[net] in PLANE_NETS:
+        gs = [g for g in gs if not on_plane(M, net, g)]
+        return gs
+    return gs[1:] if len(gs) > 1 else []
+
+
+def ripup(board, filler, rounds, rip, log):
+    """Rip-up and retry (routing stage), in rounds. Each round: for every island still open, take out the whole
+    paths this run drew for other nets that pass within `rip` mm of it (never R5's guarded nets, the one-layer
+    nets, Power-class nets, the plane nets, the fan-out anchors or anything on the board before this run); rebuild
+    the model once; route the open nets first, then the nets taken out. The round is kept only if the board's
+    unconnected count went down; otherwise everything it did is undone and rip-up stops."""
+    for rd in range(rounds):
+        filler.Fill(board.Zones())
+        board.BuildConnectivity()
+        u0 = unconnected(board)
+        M = Model(board)
+        todo = []
+        for net in sorted(M.nets, key=lambda n: (group(M.full[n]), M.nets[n])):
+            if ONLY and M.nets[net] not in ONLY:
+                continue
+            for g in open_islands(M, net):
+                todo.append((net, bbox_items(g)))
+        if not todo:
+            return
+        boxes = [(net, p.BOX2I(mmv(x0 - rip, y0 - rip), p.VECTOR2L(p.FromMM(x1 - x0 + 2 * rip),
+                                                                     p.FromMM(y1 - y0 + 2 * rip))))
+                 for net, (x0, y0, x1, y1) in todo]
+        keep_out = M.guarded | M.onelayer | M.powercls | {M.code[s] for s in PLANE_NETS if s in M.code}
+        ripped = []
+        for k, (net, items, on) in enumerate(COMMITTED):
+            if not on or net in keep_out:
+                continue
+            hit = False
+            for it in items:                  # (the fan-out anchors aren't paths, so they stay)
+                bb = it.GetBoundingBox()
+                if any(n2 != net and bb.Intersects(bx) for n2, bx in boxes):
+                    hit = True
+            if hit:
+                ripped.append(k)
+        open_nets = []
+        for net, _ in todo:
+            if net not in open_nets:
+                open_nets.append(net)
+        vnets = []
+        for k in ripped:
+            n2 = COMMITTED[k][0]
+            if n2 not in open_nets and n2 not in vnets:
+                vnets.append(n2)
+            for it in COMMITTED[k][1]:
+                board.Remove(it)
+            COMMITTED[k][2] = False
+        print("rip-up round %d: %d islands open on %d nets; took out %d paths of %d other nets" % (
+            rd + 1, len(todo), len(open_nets), len(ripped), len(vnets)), flush=True)
+        if not ripped:
+            return
+        mark = len(COMMITTED)
+        board.BuildConnectivity()
+        M = Model(board)
+        t0 = time.time()
+        for n in open_nets + sorted(vnets, key=lambda n: (group(M.full[n]), M.nets[n])):
+            ok, fail = route_net(M, n, log)
+            if ok or fail:
+                board.BuildConnectivity()
+        filler.Fill(board.Zones())
+        board.BuildConnectivity()
+        u1 = unconnected(board)
+        print("rip-up round %d: unconnected %d -> %d, %.0f s" % (rd + 1, u0, u1, time.time() - t0), flush=True)
+        if u1 < u0:
+            continue
+        for net, items, on in COMMITTED[mark:]:
+            for it in items:
+                board.Remove(it)
+        del COMMITTED[mark:]
+        for k in ripped:
+            for it in COMMITTED[k][1]:
+                board.Add(it)
+            COMMITTED[k][2] = True
+        filler.Fill(board.Zones())
+        board.BuildConnectivity()
+        print("rip-up round %d undone; unconnected %d" % (rd + 1, unconnected(board)), flush=True)
+        return
+
+
+
 def place_anchors(M):
     """An anchor via just outside the fan-out zone for each socket net whose own pads are all farther than
     FANOUT_END from it. Placed once, before routing; skipped where the net already has a via that close."""
@@ -1319,7 +1423,7 @@ def main():
         gfail = []
         for n in nets + [None]:
             gname = group(M.full[n]) if n is not None else 99
-            if gfail and gname > 1.5:
+            if gfail and gname > -0.5:
                 # fix pass 2: R5's guarded nets get one retry on a fresh model before any aggressor routes. The model
                 # marks a committed track's cells conservatively; read back from the board, the gaps round the
                 # first guarded tracks are exact, and H7_HB finds its way round K1A_H7's end (scratch route).
@@ -1360,6 +1464,8 @@ def main():
             break
         if ps + 1 < PASSES:
             M = Model(board)
+    if "ripup" in OPT:
+        ripup(board, filler, int(OPT["ripup"]), float(OPT.get("rip", "2.0")), log)
     print("vias added %d" % len(NEW_VIAS))
     print("deferred socket stubs (fan-out waits): %d: %s" % (len(DEFERRED), ", ".join(
         "%s %s" % d for d in sorted(DEFERRED, key=lambda d: d[1]))))
