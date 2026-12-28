@@ -117,6 +117,40 @@ GUARD_GAP = 0.50                  # R5: mm added to the clearance between a guar
 GUARD_ESC = 0.40                  # R5: mm round a net's own pads where the band is waived (the pin pitch sets the gap)
 
 
+# Routing stage (the lead, for Wags): the Zio socket fan-out waits until the real Nucleo is checked against the print.
+# Each socket gets a fan-out zone: its body (pad rows +-1.27 mm, ASSUMED as in placement) + FANOUT_MARGIN. No track or
+# via of any net may enter it, and the stubs from the socket pads are not routed. Each socket net is routed up to an
+# end point just outside the zone: the nearest pad of its own (the series 330R or the first part) if it lies within
+# FANOUT_END of the zone, else an anchor via placed just outside. The margin is 1.2 mm, not 3-4: placement is final
+# and put the series 330Rs' socket-side pads 1.34-1.6 mm from the bodies, so a wider zone would swallow them and the
+# interface block between the columns. 1.2 mm still covers a socket moving by up to 1 mm.
+FANOUT_SOCKETS = ("J1502", "J1503", "J1504", "J1505")
+FANOUT_BODY = 1.27                # mm beyond the pad rows: the socket body (ASSUMED, placement report section 4)
+FANOUT_MARGIN = 1.2               # mm beyond the body
+FANOUT_END = 1.0                  # mm: a socket net's own pad this close to the zone is its end point
+ANCHOR_REACH = 2.5                # mm: anchor vias go no farther than this outside the zone
+
+
+def fanout_zones(board):
+    """[(socket ref, x0, y0, x1, y1)] in board mm (page offset removed)."""
+    out = []
+    for fp in board.GetFootprints():
+        if fp.GetReference() in FANOUT_SOCKETS:
+            xs = [p.ToMM(q.GetPosition().x) - OX for q in fp.Pads()]
+            ys = [p.ToMM(q.GetPosition().y) - OY for q in fp.Pads()]
+            g = FANOUT_BODY + FANOUT_MARGIN
+            out.append((fp.GetReference(), min(xs) - g, min(ys) - g, max(xs) + g, max(ys) + g))
+    return sorted(out)
+
+
+def zone_dist(x, y, zones):
+    return min(math.hypot(max(x0 - x, 0, x - x1), max(y0 - y, 0, y - y1)) for _, x0, y0, x1, y1 in zones)
+
+
+def is_socket_pad(it):
+    return it.Type() == p.PCB_PAD_T and it.GetParentFootprint().GetReference() in FANOUT_SOCKETS
+
+
 def aggressor(s):
     return (s in SW_NETS or bool(AGGRESSOR_RE.match(s))) and s not in GUARDED
 PAIRS = [("REGEN_F_A", "REFS_F_A"), ("REGEN_R_A", "REFS_R_A"), ("PF_REGEN_I", "PF_REF_SENSE"),
@@ -313,6 +347,8 @@ class Model:
         self.swc = np.zeros((NY, NX), bool)                        # switching-node cost band
         self._edges()
         self._keepouts()
+        self.fz = fanout_zones(board)
+        self._fanout()
         self._pours()
         for fp in board.GetFootprints():
             for pad in fp.Pads():
@@ -394,6 +430,17 @@ class Model:
                     self.kt[li][box(1.0 + M_)] = True
             if z.GetDoNotAllowVias() and (z.IsOnLayer(p.F_Cu) or z.IsOnLayer(p.B_Cu)):
                 self.kv[box(0.4 + M_)] = True
+
+    def _fanout(self):
+        """The socket fan-out zones: closed to every track and via, grown by each class's half-width (or via
+        radius) + margin, as the board edge is."""
+        for c, (wd, cc, _, _) in CLASSES.items():
+            g = wd / 2 + M_
+            for _, x0, y0, x1, y1 in self.fz:
+                sl = (slice(max(int((y0 - g) / RES), 0), min(int(math.ceil((y1 + g) / RES)), NY)),
+                      slice(max(int((x0 - g) / RES), 0), min(int(math.ceil((x1 + g) / RES)), NX)))
+                for a in self.occ[c]:
+                    a[sl] = -2
 
     def _pours(self):
         """Pour net per cell from the zone OUTLINES in priority order, less the no-fill rule areas."""
@@ -1055,6 +1102,16 @@ def route_net(M, net, log):
     cls0 = wclass(full)
     vcls = "pvia" if net in M.powercls else ("hzvia" if net in M.highz else "via")
     groups = islands_of(M, net)
+    if name not in PLANE_NETS:
+        # the socket fan-out waits: a group of socket pads alone is a deferred stub, not routed
+        keep = []
+        for g in groups:
+            if all(is_socket_pad(it) for it in g):
+                for it in g:
+                    DEFERRED.add((name, it.GetParentFootprint().GetReference() + "." + it.GetNumber()))
+            else:
+                keep.append(g)
+        groups = keep
     if len(groups) <= 1:
         return 0, 0
     ok = fail = 0
@@ -1146,6 +1203,76 @@ def route_net(M, net, log):
 
 
 NECKED = []
+DEFERRED = set()
+
+
+def place_anchors(M):
+    """An anchor via just outside the fan-out zone for each socket net whose own pads are all farther than
+    FANOUT_END from it. Placed once, before routing; skipped where the net already has a via that close."""
+    zones = M.fz
+    socket_pads = {}
+    for fp in M.b.GetFootprints():
+        if fp.GetReference() in FANOUT_SOCKETS:
+            for q in fp.Pads():
+                if q.GetNetCode() > 0 and M.nets[q.GetNetCode()] not in PLANE_NETS:
+                    socket_pads.setdefault(q.GetNetCode(), []).append(q)
+    placed, failed = [], []
+    for net in sorted(socket_pads, key=lambda n: M.nets[n]):
+        name = M.nets[net]
+        if name.startswith("unconnected"):
+            continue
+        others = [(p.ToMM(q.GetPosition().x) - OX, p.ToMM(q.GetPosition().y) - OY)
+                  for fp in M.b.GetFootprints() if fp.GetReference() not in FANOUT_SOCKETS
+                  for q in fp.Pads() if q.GetNetCode() == net]
+        vias = [(p.ToMM(v.GetPosition().x) - OX, p.ToMM(v.GetPosition().y) - OY)
+                for v in M.b.GetTracks() if v.Type() == p.PCB_VIA_T and v.GetNetCode() == net]
+        if any(zone_dist(x, y, zones) <= FANOUT_END for x, y in others) or \
+                any(zone_dist(x, y, zones) <= ANCHOR_REACH for x, y in vias):
+            continue
+        sp = socket_pads[net][0]
+        px, py = p.ToMM(sp.GetPosition().x) - OX, p.ToMM(sp.GetPosition().y) - OY
+        vcls = "pvia" if net in M.powercls else ("hzvia" if net in M.highz else "via")
+        r = CLASSES[vcls][0] / 2
+        win = window(px, py, px, py, 8.0)
+        j0, j1, i0, i1 = win
+        sl = (slice(j0, j1), slice(i0, i1))
+        ok = ~M.hole[sl] & ~M.kv[sl]
+        for li in range(NL):
+            ok &= M.occ[vcls][li][sl] == -1
+            e = M.eff[li][sl]
+            ok &= (e == 0) | (e == net)
+            ok &= ~M.swk[li][sl]
+            if net in M.aggr:
+                ok &= ~M.gbandv[li][sl]
+            if net in M.guarded:
+                ok &= ~M.abandv[li][sl]
+            if net in M.highz:
+                ok &= ~M.hv[li][sl]
+        sv = M.svia[sl]
+        ok &= (sv == -1) | (sv == net)
+        if net in M.split:
+            ok &= M.in2vok[sl]
+        jj, ii = np.nonzero(ok)
+        if len(jj) == 0:
+            failed.append(name)
+            continue
+        ys = (jj + j0 + 0.5) * RES
+        xs = (ii + i0 + 0.5) * RES
+        dz = np.array([zone_dist(x, y, zones) for x, y in zip(xs, ys)])
+        near = (dz >= r + M_) & (dz <= ANCHOR_REACH)
+        if not near.any():
+            failed.append(name)
+            continue
+        ox = np.array([o[0] for o in others] or [px])
+        oy = np.array([o[1] for o in others] or [py])
+        dother = np.min(np.hypot(xs[:, None] - ox[None, :], ys[:, None] - oy[None, :]), axis=1)
+        cost = np.hypot(xs - px, ys - py) + 0.25 * dother + 2.0 * dz
+        cost[~near] = np.inf
+        k = int(np.argmin(cost))
+        make_via(M, net, vcls, int(jj[k] + j0), int(ii[k] + i0))
+        placed.append("%s (%.2f, %.2f)" % (name, xs[k], ys[k]))
+    print("fan-out anchors: %d placed%s%s" % (len(placed), (": " + ", ".join(placed)) if placed else "",
+                                             ("; NO ROOM: " + ", ".join(failed)) if failed else ""), flush=True)
 
 
 # ------------------------------------------------------------------ debug picture
@@ -1172,6 +1299,14 @@ def main():
     filler.Fill(board.Zones())
     print("unconnected before: %d" % unconnected(board), flush=True)
     M = Model(board)
+    print("fan-out zones (margin %.1f mm): %s" % (FANOUT_MARGIN, "; ".join(
+        "%s x %.2f-%.2f y %.2f-%.2f" % (r, x0, x1, y0, y1) for r, x0, y0, x1, y1 in M.fz)), flush=True)
+    if not ONLY or "anchors" in OPT:
+        place_anchors(M)
+        # refill before connectivity: with the old fill under them, KiCad joins the lone anchor vias to the In1 GND
+        # pour and hands them its net
+        filler.Fill(board.Zones())
+        board.BuildConnectivity()
     log = []
     for ps in range(PASSES):
         board.BuildConnectivity()
@@ -1226,6 +1361,8 @@ def main():
         if ps + 1 < PASSES:
             M = Model(board)
     print("vias added %d" % len(NEW_VIAS))
+    print("deferred socket stubs (fan-out waits): %d: %s" % (len(DEFERRED), ", ".join(
+        "%s %s" % d for d in sorted(DEFERRED, key=lambda d: d[1]))))
     filler.Fill(board.Zones())
     print("unconnected after: %d" % unconnected(board))
     for line in log[-200:]:

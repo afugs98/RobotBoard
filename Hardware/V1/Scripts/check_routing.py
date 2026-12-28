@@ -9,6 +9,8 @@ them with the JLC rules file, which the canary keeps byte-identical.
   drain): that gap is the part's own.
 - R4: each wheel LDO's thermal-pad vias, and that its PTC's LDO-side pad touches the WSn_LDO pour fill.
 - WSn_PWR: on F.Cu only, no vias.
+- FANOUT (routing stage): no other copper inside a Zio socket fan-out zone; lists the deferred socket stubs and the
+  end point each socket net is routed up to.
 - R5 (MainBoardPlacement fix pass): the guarded nets on F.Cu only, no vias, and no aggressor copper within 0.15 mm +
   GUARD_GAP of a guarded track; waived only at the actual meeting point, near a net's own pad. See r5_rule.py.
 
@@ -187,6 +189,88 @@ for n in (1, 2, 3, 4):
         if not on:
             fails.append("R4: %s not on its pour" % F.GetReference())
     print("R4 %s: %s" % (w, "; ".join(msg)))
+
+# FANOUT (routing stage): no track, via or outer pour of any net inside a socket fan-out zone, and each socket pad
+# either reaches its plane (GND) or is a deferred stub whose net has an end point (own pad or via) within
+# FANOUT_END / ANCHOR_REACH of the zone. The deferred stubs are listed: they are the unconnected items DRC reports.
+fz = RB.fanout_zones(b)
+
+
+def zrect(x0, y0, x1, y1):
+    ps = p.SHAPE_POLY_SET()
+    ps.NewOutline()
+    for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+        ps.Append(p.FromMM(x + RB.OX), p.FromMM(y + RB.OY))
+    return ps
+
+
+zr = [(r, zrect(x0, y0, x1, y1)) for r, x0, y0, x1, y1 in fz]
+inside = []
+for t in b.GetTracks():
+    for L in (p.F_Cu, p.B_Cu):
+        if t.IsOnLayer(L):
+            sh = t.GetEffectiveShape(L)
+            for r, ps in zr:
+                if ps.Collide(sh, 0):
+                    inside.append("%s %s in %s's zone" % (short(t.GetNetname()), "via" if t.Type() == p.PCB_VIA_T
+                                                          else "track", r))
+for z in b.Zones():
+    if z.GetIsRuleArea():
+        continue
+    for L in (p.F_Cu, p.B_Cu):
+        if z.IsOnLayer(L):
+            fp_ = z.GetFilledPolysList(L)
+            for r, ps in zr:
+                bb = fp_.BBox()
+                x0, y0 = p.ToMM(bb.GetLeft()) - RB.OX, p.ToMM(bb.GetTop()) - RB.OY
+                x1, y1 = p.ToMM(bb.GetRight()) - RB.OX, p.ToMM(bb.GetBottom()) - RB.OY
+                _, a0, b0, a1, b1 = [q for q in fz if q[0] == r][0]
+                if x0 < a1 and a0 < x1 and y0 < b1 and b0 < y1:
+                    c = zrect(a0, b0, a1, b1)
+                    c.BooleanIntersection(fp_)
+                    if c.OutlineCount() and c.Area() > 0:
+                        inside.append("%s pour (%s.Cu) in %s's zone" % (short(z.GetNetname()), "F" if L == p.F_Cu
+                                                                        else "B", r))
+conn = b.GetConnectivity()
+deferred, ends = [], []
+far_end = []
+for fp in b.GetFootprints():
+    if fp.GetReference() not in RB.FANOUT_SOCKETS:
+        continue
+    for q in fp.Pads():
+        n = short(q.GetNetname())
+        if q.GetNetCode() <= 0 or n.startswith("unconnected") or n in RB.PLANE_NETS:
+            continue
+        if [it for it in conn.GetConnectedItems(q) if it.Type() in (p.PCB_TRACE_T, p.PCB_VIA_T, p.PCB_PAD_T)
+                and it.m_Uuid.AsString() != q.m_Uuid.AsString()]:
+            inside.append("%s.%s (%s) is connected: its stub was routed" % (fp.GetReference(), q.GetNumber(), n))
+            continue
+        best = None
+        for it in list(b.GetTracks()) + [x for f2 in b.GetFootprints() if f2.GetReference() not in RB.FANOUT_SOCKETS
+                                         for x in f2.Pads()]:
+            if it.GetNetCode() != q.GetNetCode() or it.Type() == p.PCB_TRACE_T:
+                continue
+            c = it.GetPosition()
+            d = RB.zone_dist(p.ToMM(c.x) - RB.OX, p.ToMM(c.y) - RB.OY, fz)
+            lim = RB.FANOUT_END if it.Type() == p.PCB_PAD_T else RB.ANCHOR_REACH
+            if d <= lim + 0.5 and (best is None or d < best[0]):
+                kind = ("pad " + it.GetParentFootprint().GetReference() + "." + it.GetNumber()) \
+                    if it.Type() == p.PCB_PAD_T else "via"
+                best = (d, kind, p.ToMM(c.x) - RB.OX, p.ToMM(c.y) - RB.OY)
+        deferred.append((fp.GetReference() + "." + q.GetNumber(), n, best))
+        if best is None:
+            far_end.append("%s.%s (%s): no end point just outside the zone" % (fp.GetReference(), q.GetNumber(), n))
+print("FANOUT: zones (margin %.1f mm) %s" % (RB.FANOUT_MARGIN, "; ".join(
+    "%s x %.2f-%.2f y %.2f-%.2f" % (r, x0, x1, y0, y1) for r, x0, y0, x1, y1 in fz)))
+print("FANOUT: copper of other nets or routed stubs inside: %d; deferred stubs: %d; with no end point: %d" % (
+    len(inside), len(deferred), len(far_end)))
+for s in (inside + far_end)[:30]:
+    print("   " + s)
+for pad_, n, best in deferred:
+    print("   deferred %-9s %-14s -> %s" % (pad_, n, ("%s at (%.2f, %.2f), %.2f mm outside" % (
+        best[1], best[2], best[3], best[0])) if best else "-"))
+if inside or far_end:
+    fails.append("FANOUT: %d" % (len(inside) + len(far_end)))
 
 print("FAILS: %s" % (fails or "none"))
 sys.exit(1 if fails else 0)
