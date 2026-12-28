@@ -1,4 +1,4 @@
-# Robot main board V1: DRAFT schematic (MainBoardNucleo + fix pass, 2026-12-26; Nucleo on Zio sockets, mode B) and Layout2 routing (paused, Draft12c), 2026-12-23
+# Robot main board V1: DRAFT schematic (MainBoardNucleo + fix pass, 2026-12-26; Nucleo on Zio sockets, mode B) and MainBoardPlacement (placement only, 300 × 160, 2026-12-28)
 
 **DRAFT, not for fab.** Before this board drives anything:
 - The pins are Firmware's 2026-12-23 plan; assumptions A1–A9 still need the Owner's answers (table below).
@@ -27,7 +27,7 @@
 | `RobotBoardV1.kicad_sym`, `sym-lib-table` | Project symbols LMR36520ADDAR, TCA4307 (both pinouts confirmed in Draft7) and DAC7574 (new; pins from TI SLAS375). |
 | `Scripts/build_layout.py`, `Scripts/layout_placement.py` | Layout stage 1: generate `RobotBoardV1.kicad_pcb` (KiCad's bundled Python). `layout_placement.py` is the plan: fixed placements, zones per sheet, pours, proximity limits, notes. See "Layout stage 1". |
 | `Scripts/layout_project_template.json` | Board and net-class settings skeleton, copied from `Tools/JlcpcbRules/test/Template-from-ToolchainTest.kicad_pro`; `build_layout.py` sets the JLCPCB values on top. |
-| `RobotBoardV1.kicad_pcb` | The board: Layout2, partly routed (one router pass; 241 connections still open). **Routing paused for the Owner's review; not clean.** |
+| `RobotBoardV1.kicad_pcb` | The board: **MainBoardPlacement, placement only (no tracks)**, 300 × 160 mm, the Nucleo on its Zio sockets. Layout2's routing is in git history (90d4029). |
 | `Scripts/route_board.py`, `Scripts/route_lib.py` | Stage 2: the grid maze router, adapted from the power board's (credited in the header). Run with KiCad's Python after `build_layout.py`: `route_board.py [--passes=N] [--margins=3,8,25] [--save_passes] [--only=NETS] [--verbose]`. Saves the board in place. |
 | `Scripts/check_routing.py` | Stage 2: checks R2 (no B.Cu over In2 splits), R3 (high-Z nets 1 mm from Power-class copper), R4 (LDO thermal vias, PTC on its pour) and WSn_PWR on F.Cu only. |
 | `Scripts/export_seed.py`, `Scripts/layout1e_seed.json` | Stage 2: every footprint's Layout1e position; Layout2's seed. |
@@ -51,7 +51,12 @@
 | `Exports/RobotBoardV1-MainBoardNucleoFix-2026-12-26-*` | MainBoardNucleo fix-pass exports: ERC report, PDF, netlist, safety-chain diagram, PNG of page 1. |
 | `RobotBoardV1.pretty/`, `fp-lib-table` | Project footprints: `ModeLink_3Pad_0603_FitA` / `_FitB`, the A/B mode-link 3-pad (fix 2: one variant per build mode, same copper; paste and origin on the fitted pair). |
 | `Exports/RobotBoardV1-MainBoardNucleo-2026-12-26-*` | MainBoardNucleo exports: ERC report, PDF, netlist, safety-chain diagram, PNG of page 1. |
-| `Scripts/pcb_nucleo.py` | MainBoardNucleo: sets the 300 × 160 mm outline and places the Nucleo footprint (KiCad Python, headless; run once). |
+| `Scripts/pcb_nucleo.py` | MainBoardNucleo: sets the 300 × 160 mm outline and places the Nucleo footprint. **Superseded by MainBoardPlacement:** `build_layout.py` now owns the outline, H1503 and the sockets. Don't run it on the current board. |
+| `Scripts/make_zio_sockets.py` | MainBoardPlacement: writes the four `RobotBoardV1.pretty/NucleoZio_Socket_2xNN_P2.54mm` footprints (KiCad's PinSocket mirrored in x, so pad n lands on Zio pin n; see "Placement"). Plain `python3`, deterministic. |
+| `Scripts/check_placement.py` | MainBoardPlacement (KiCad Python): every Zio socket pad against the Zio table, every part placed, no courtyard overlaps, the Nucleo keep-outs and standoff spots, and heights (`--tall out.json`). `build_layout.py` runs its Zio check and fails on a miss. |
+| `Scripts/placement_svg.py` | MainBoardPlacement (KiCad Python): the annotated top-view drawing (courtyards by kind, Nucleo outline, sockets with pin 1, keep-outs, heights). |
+| `Scripts/layout2_seed.json` | MainBoardPlacement's seed: every footprint's position on the board at 90d4029 (Layout2 plus H1503). |
+| `Exports/RobotBoardV1-MainBoardPlacement-2026-12-28-*` | MainBoardPlacement: ERC, netlist, PDF, safety-chain diagram, DRC report, proximity report, placement drawing (current). |
 | `Exports/RobotBoardV1-Draft10-2026-12-23-*` | Draft10 exports: ERC report, PDF, netlist, safety-chain diagram (`-SafetyChain.svg`), PNG of page 1 (`-page1-root.png`). |
 | `Exports/RobotBoardV1-Draft9-2026-12-23-*` | Draft9 exports, kept unchanged. |
 | `Exports/RobotBoardV1-Draft8-2026-12-23-*` | Draft8 exports, kept unchanged. |
@@ -105,8 +110,13 @@ qlmanage -t -s 2400 -o Exports $B-schematic.pdf         # PNG of page 1
 
 ```sh
 PY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3
+python3 Scripts/make_zio_sockets.py   # only if the socket footprints need rewriting (deterministic)
 $PY Scripts/build_layout.py      # .kicad_pcb, the .kicad_pro board settings, .kicad_dru, Exports/...-proximity.json
-                                 # fails (writes nothing) if a part can't be placed or a support part is too far
+                                 # fails (writes nothing) if a part can't be placed, a support part is too far,
+                                 # or a Zio socket pad misses its Zio pin
+python3 Scripts/build_schematic.py   # again: the board save empties the .kicad_pro's sheet list; this puts it back
+$PY Scripts/check_placement.py RobotBoardV1.kicad_pcb --tall <scratch>/heights.json   # expect "check_placement: PASS"
+$PY Scripts/placement_svg.py RobotBoardV1.kicad_pcb <scratch>/heights.json <out>.svg
 L=Exports/RobotBoardV1-<LayoutRev>-<yyyy-mm-dd>            # LAYOUT_REV in build_layout.py names the proximity report
 $K pcb drc --refill-zones --exit-code-violations --severity-all --schematic-parity --format report -o $L-drc.rpt RobotBoardV1.kicad_pcb
 zsh /Users/afuglem/Initiatives/Projects/ElectricalTeam/Tools/JlcpcbRules/test/RunTest-V3.sh <scratch dir> $PWD/RobotBoardV1.kicad_dru   # must print PASS
@@ -116,6 +126,36 @@ $K pcb render --side top -w 2400 -h 2000 --quality high -o $L-top3d.png RobotBoa
 ```
 
 `build_layout.py` is deterministic too: two runs gave a byte-identical board, project file and proximity report.
+
+## Placement (MainBoardPlacement, 2026-12-28, branch MainBoardPlacement)
+
+Every part placed on the 300 × 160 mm board, with the NUCLEO-H755ZI-Q on four Zio sockets. **No routing.** Full report: `Jobs/2026-12-RobotBoard/Reports/2026-12-28-MainBoardPlacement.md`, drawing next to it. Coordinates below are board mm (KiCad = board + 50).
+
+- **The Nucleo:** H1503 at board (290.75, 105.6), turned 180°, top-up, not mirrored. Outline x 223.95–294.05, y 3.89–137.39. Its courtyard is cut to the morpho pad strips and pads 145–148, and its stock silk outline is dropped (it ran over our pads, and its CN13 notch is ~4.6 mm off).
+- **Zio sockets (J1502 CN7, J1503 CN8, J1504 CN9, J1505 CN10):** new project footprints `NucleoZio_Socket_2xNN_P2.54mm`, made by `make_zio_sockets.py`. KiCad's stock PinSocket puts pad 2 on the other side from where Zio pin 2 is; no rotation fixes that. So the footprint is the PinSocket mirrored in x, placed at 180°. `check_placement.py` checks all 100 pads against the Zio table (`Research/2026-12-28-ZioPositionsFromUM2408.md`) and 10 hand-computed points, to 0.001 mm. The build fails on a miss.
+- **Under the Nucleo:** only 0402–0805 R/C, SOD-323/523 and the 3-pad links, ≤ 0.8 mm. These are the series and pull-up parts that serve a Zio pin. Also MH5's screw head (EST 3 mm) at the corner. The limit is 4.5 mm (sockets 8.5 mm, ~5.5 mm clear: ASSUMED in the study). Kept clear: the ST-LINK plug corridor (x 235–251, y 137.39–160), the RJ45 overhang (x 242.5–256.7, y 0–3.89) and 3.6 mm round each of the five standoff holes.
+- **The new column (x 200–223.5):**
+  - J2104 expansion and J2105 display box headers;
+  - U2103 CAN with D2101 and the J2101 terminator jumper (top edge);
+  - U2101 NUC_VIN buck and U2102 5V_AUX buck, each with its inductor;
+  - U2104 expansion buffer, the bumper clamps and the PTCs;
+  - J2106 relay connector (bottom edge).
+
+  U2105, U2108 and U2109 (expansion buffers) sit below the Nucleo, right of the ST-LINK corridor.
+- **Other moves:**
+  - J2002–J2004 are vertical Micro-Fit now. Their pad rows moved 1.96 mm in x, to x 192.1, so the latch side clears.
+  - Bumpers J2102 and J2103 are on the left edge.
+  - U802–U804 (the charger window) went into the old J1501 area, by R801, C801 and D802.
+  - New corner holes are at (296, 4) and (296, 156).
+  - 736 parts keep their Layout2 spots.
+  - Gone: J1501, H1501, H1502, U1503, C1505, R1512, R517, and the burned A halves of the 3-pad links.
+- **3-pad links for JLC:** the footprint origin is the fitted 0603's centre, between pads 2 and 3. Pad 1 has no paste. In JLC's placement preview, check that each of the 11 parts lands on pads 2–3 and leaves pad 1 bare.
+- **Checks:**
+  - `check_placement.py`: PASS. 1,002 parts placed, 0 courtyard overlaps.
+  - DRC: 499 unconnected (expected: no tracks), 22 isolated_copper, 20 lib_footprint_mismatch (Layout1e had 15; the new ones are H1503 and the four new copies of the modified buck and inductor footprints), and 3 silk warnings on 3-pad "B" labels. Nothing else.
+  - ERC unchanged.
+  - check_netlist: 0 problems. test_pin_rules: 38 of 38.
+  - Two builds gave byte-identical boards.
 
 ## MainBoardNucleo schematic pass (2026-12-26, branch MainBoardNucleo) — checked 2026-12-26: OK with fixes; fix pass and fix 2 below
 

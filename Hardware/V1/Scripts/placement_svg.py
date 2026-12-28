@@ -114,7 +114,7 @@ for i, (c, t) in enumerate(items):
              '<text x="%.1f" y="%.1f" font-size="2.2" fill="#111">%s</text>' % (x, y, c, x + 5.5, y + 2.5, t))
 s.append('<text x="%.1f" y="%.1f" font-size="2.4" fill="#111">Robot main board V1, MainBoardPlacement 2026-12-28: '
          'courtyards, top view, 1:1 in mm (KiCad coordinates). Placement only, no tracks. NOT FOR FAB.</text>'
-         % (mm(eb.GetLeft()), mm(eb.GetTop()) - 6))
+         % (mm(eb.GetLeft()), mm(eb.GetBottom()) + 18))
 s.append("</svg>")
 open(out, "w").write("\n".join(s))
 print("wrote", out)
