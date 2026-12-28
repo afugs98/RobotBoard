@@ -22,8 +22,9 @@ joining and the line-of-sight smoothing are theirs. What changed for this board 
   hard band keeps them GUARD_GAP beyond the normal clearance from the aggressors (aggressor(): PWM and PWM-readback
   lines, buck switch and boot nodes, the pump's switch node and gates, wheel and encoder pulses, SPI and I2C clocks,
   ESP4), pads, tracks, vias and pours, both ways, except within GUARD_ESC of a net's own pads. Guarded nets route
-  right after the supplies, before the aggressors (group 1.5). Fix pass 2 adds K_BUF (the K1 state into the drive
-  enables) to the guarded nets.
+  right after the supplies, before the aggressors (group 1.5; K1A_H7 first, group 1.4). Fix pass 2 adds K_BUF (the
+  K1 state into the drive enables) to the guarded nets, in GUARDED_2L: it keeps the band on both layers, vias
+  included, but may use B.Cu and vias (19 pads over the safety sheets; on F.Cu alone it left 3 islands).
 - R2 (fix pass 2): In2's antipads count as voids: round every through-hole pad and NPTH hole at build time, and
   round each via as it's committed.
 
@@ -100,6 +101,9 @@ SAFETY_SHEETS = {"p6", "p7", "p8", "p9", "p17"}
 GUARDED = {"M_HB", "H7_HB", "HEARTBEAT_SEL", "WDT_AC", "WDT_B", "M_NRST", "H7_NRST", "NRST_PULL", "M_K1_ALLOW", "K1A_H7",
            "K1_ALLOW",
            "K_BUF"}             # fix pass 2 (checker should-fix 3): its long branches U1706 -> U1505 -> U2106
+# Guarded nets that keep the band but may use B.Cu and vias (fix pass 2): K_BUF, 19 pads over the safety sheets,
+# doesn't route on F.Cu alone with no vias (scratch route). Its vias keep the band too (abandv).
+GUARDED_2L = {"K_BUF"}
 AGGRESSOR_RE = re.compile(r"^(.*PWM.*|M_RB_[LR]|RB[LR]_[BE]|.*SCK.*|.*SCL"
                           r"|PUMP_(LO|G|GH|GL)"                       # fix pass 2: the pump's 24 V switch node, gates
                           r"|(BUCK|TRK|NVB|AUX)_BOOT"                 # the bucks' boot nodes (switch-node swing)
@@ -170,6 +174,8 @@ def group(full):
         return 0
     if s in PLANE_NETS or s in SUPPLY or s in SW_NETS:
         return 1
+    if s == "K1A_H7":                 # R5, fix pass 2: before H7_HB. H7_HB runs east-west across K1A_H7's way (R781
+        return 1.4                    # at y 71 to R1568 at y 38); with no vias, the later one must go round an end
     if s in GUARDED:                  # R5: before the aggressors, so they take the clean F.Cu path
         return 1.5
     if ANALOG_RE.match(s):
@@ -410,13 +416,14 @@ class Model:
         """R3: per outer layer, the cells within HV_CLR of a Power-class pour. R2: the cells where In2 is one net, not
         a void, for a B.Cu track's full width plus SPLIT_GUARD."""
         self.split = {nc for nc, s in self.nets.items() if ANALOG_RE.match(s) or s in FAST_CLK or SPI_RE.match(s)}
-        self.onelayer = {nc for nc, s in self.nets.items() if re.match(r"^WS[1-4]_PWR$", s) or s in GUARDED}
+        self.onelayer = {nc for nc, s in self.nets.items() if re.match(r"^WS[1-4]_PWR$", s) or (s in GUARDED and s not in GUARDED_2L)}
         # R5: bands round the guarded nets' copper (closed to aggressors) and round the aggressors' (closed to guarded)
         self.guarded = {nc for nc, s in self.nets.items() if s in GUARDED}
         self.aggr = {nc for nc, s in self.nets.items() if aggressor(s)}
         self.gband = [np.zeros((NY, NX), bool) for _ in LAYS]
         self.gbandv = [np.zeros((NY, NX), bool) for _ in LAYS]   # the same for a 0.6 mm via centre
         self.aband = [np.zeros((NY, NX), bool) for _ in LAYS]
+        self.abandv = [np.zeros((NY, NX), bool) for _ in LAYS]   # the same for a 0.6 mm via centre (GUARDED_2L)
         for fp in self.b.GetFootprints():
             for pd in fp.Pads():
                 self.band_add(pd, pd.GetNetCode())
@@ -426,8 +433,9 @@ class Model:
             if not z.GetIsRuleArea() and z.GetNetCode() in self.aggr:
                 for li, L in enumerate(LAYS):
                     if z.IsOnLayer(L):
-                        k_ = int(math.ceil((0.15 + GUARD_GAP + 0.10 + M_) / RES))
-                        _or_grown(self.aband[li], local_mask(R.poly_rings(z.GetFilledPolysList(L))), k_)
+                        for tgt, half in ((self.aband, 0.10), (self.abandv, 0.30)):
+                            k_ = int(math.ceil((0.15 + GUARD_GAP + half + M_) / RES))
+                            _or_grown(tgt[li], local_mask(R.poly_rings(z.GetFilledPolysList(L))), k_)
         self.highz = {nc for nc, f in self.full.items() if wclass(f) == "hz"}
         pw = np.array(sorted(self.powercls), dtype=np.int16)
         self.hv = []
@@ -474,7 +482,7 @@ class Model:
         if net in self.guarded:
             tgts = ((self.gband, 0.10), (self.gbandv, 0.30))
         elif net in self.aggr:
-            tgts = ((self.aband, 0.10),)
+            tgts = ((self.aband, 0.10), (self.abandv, 0.30))
         else:
             return
         for li, L in enumerate(LAYS):
@@ -596,6 +604,8 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
             vf &= ~M.hv[li][sl] | esc
         if net in M.aggr:                                 # R5: no aggressor via in a guarded net's band
             vf &= ~M.gbandv[li][sl]
+        if net in M.guarded:                              # R5: a GUARDED_2L via keeps the band too
+            vf &= ~M.abandv[li][sl]
     if net in M.split:
         vf &= M.in2ok[sl]
     if net in M.onelayer:
@@ -638,14 +648,17 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
     # MainBoardPlacement: the 300 mm board's long nets (140-220 mm) need a bigger coarse budget (was 400000)
     cpath = search(cfree, cvf, ctgt, cvt, csrc, None, via_cost / F, 2000000, None, lcost)
     found = None
+    # fix pass 2: a one-layer net (R5's guarded nets, WSn_PWR) can't hop a via round a block, so its long detours
+    # ran out of the 1.5M fine budget (H7_HB, 185 mm, in the scratch route); half the layers, so 4M costs the same
+    fb = 4000000 if net in M.onelayer else 1500000
     if cpath is not None:
         corr = np.zeros((hc, wc), bool)
         for (li, jj, ii) in cpath:
             corr[max(jj - 3, 0):jj + 4, max(ii - 3, 0):ii + 4] = True
         cf = np.repeat(np.repeat(corr, F, 0), F, 1)[:h, :w]
-        found = search(free & cf, vf & cf, tgt_mask, vt, srcl, cheap, via_cost, 1500000, cost, lcost)
+        found = search(free & cf, vf & cf, tgt_mask, vt, srcl, cheap, via_cost, fb, cost, lcost)
     if found is None:
-        found = search(free, vf, tgt_mask, vt, srcl, cheap, via_cost, 1500000,
+        found = search(free, vf, tgt_mask, vt, srcl, cheap, via_cost, fb,
                        cost, lcost)
     STATS.append((N, LAST_EXP[0], found is not None))
     if found is None:
@@ -1109,8 +1122,26 @@ def main():
         tok = tfail = 0
         t0 = time.time()
         last_g = None
-        for n in nets:
-            gname = group(M.full[n])
+        gfail = []
+        for n in nets + [None]:
+            gname = group(M.full[n]) if n is not None else 99
+            if gfail and gname > 1.5:
+                # fix pass 2: R5's guarded nets get one retry on a fresh model before any aggressor routes. The model
+                # marks a committed track's cells conservatively; read back from the board, the gaps round the
+                # first guarded tracks are exact, and H7_HB finds its way round K1A_H7's end (scratch route).
+                filler.Fill(board.Zones())
+                M = Model(board)
+                print("  guarded retry on a fresh model: %s" % ", ".join(M.nets[g] for g in gfail), flush=True)
+                for g in gfail:
+                    ok, fail = route_net(M, g, log)
+                    print("    %-18s %d joined, %d failed (retry)" % (M.nets[g], ok, fail), flush=True)
+                    tok += ok
+                    tfail += fail
+                    if ok or fail:
+                        board.BuildConnectivity()
+                gfail = []
+            if n is None:
+                break
             if gname != last_g:
                 print("  group %s (%.0f s)" % (gname, time.time() - t0), flush=True)
                 last_g = gname
@@ -1120,6 +1151,9 @@ def main():
                 print("    %-18s %d joined, %d failed, %.0f s" % (M.nets[n], ok, fail, time.time() - tn), flush=True)
             tok += ok
             tfail += fail
+            if fail and n in M.guarded:
+                gfail.append(n)
+                tfail -= fail                             # counted again by the retry
             if ok or fail:
                 board.BuildConnectivity()
         filler.Fill(board.Zones())

@@ -4,7 +4,8 @@
 Used by check_routing.py and test_r5.py; the net sets and numbers come from route_board.py, so the router and the
 check can't drift apart.
 
-- Every guarded net (route_board.GUARDED) is on F.Cu only (the layer next to In1 GND), with no vias.
+- Every guarded net (route_board.GUARDED) is on F.Cu only (the layer next to In1 GND), with no vias, except
+  route_board.GUARDED_2L (K_BUF), which may use B.Cu and vias but keeps the band on both layers.
 - No aggressor copper (route_board.aggressor(): pads, tracks, vias and filled pours) comes within 0.15 mm +
   GUARD_GAP of a guarded track, edge to edge, on the same layer.
 - Waived only where the pin pitch sets the gap, and only at the point where the two actually meet (fix pass 2,
@@ -64,7 +65,8 @@ def r5_check(board):
     waived = 0
     tracks = list(board.GetTracks())
     for t in tracks:
-        if t.GetNetCode() in gnets and (t.Type() == p.PCB_VIA_T or t.GetLayer() != p.F_Cu):
+        if (t.GetNetCode() in gnets and nets[t.GetNetCode()] not in RB.GUARDED_2L
+                and (t.Type() == p.PCB_VIA_T or t.GetLayer() != p.F_Cu)):
             c = t.GetPosition()
             probs.append("%s %s at (%.2f, %.2f)" % (nets[t.GetNetCode()], "via" if t.Type() == p.PCB_VIA_T else
                                                     "track on B.Cu", p.ToMM(c.x) - RB.OX, p.ToMM(c.y) - RB.OY))
@@ -86,7 +88,7 @@ def r5_check(board):
                 if fz.OutlineCount():
                     aggr.append((z.GetNetCode(), fz, z, "pour"))
         for t in tracks:
-            if t.Type() != p.PCB_TRACE_T or t.GetNetCode() not in gnets or t.GetLayer() != layer:
+            if t.GetNetCode() not in gnets or not t.IsOnLayer(layer):
                 continue
             hw = t.GetWidth() // 2
             s, e = t.GetStart(), t.GetEnd()
