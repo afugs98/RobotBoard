@@ -84,7 +84,8 @@ LNAME = ["F", "B"]
 LCOST = [1.0, 1.3]                # per mm: top preferred
 LCOST_ANALOG = [1.0, 4.0]         # analog lines stay over In1 (GND) on F.Cu where they can
 EDGE = 0.30                       # JLC board-edge clearance
-M_ = 0.02                         # modelled margin for the 0.05 mm raster
+M_ = 0.03                         # modelled margin for the 0.05 mm raster (routing stage: was 0.02; DRC found
+                                  # tracks 0.011-0.018 mm inside clearance at pads in the first full route)
 ESCAPE = 1.5                      # mm round a net's own pads where a foreign outer pour may be crossed
 SW_KEEP = 1.0                     # mm hard keep-out round switching-node copper, for every other net
 SW_COST_R = 6.0                   # mm round switching nodes / PUMP_LO where safety and analog nets pay SW_COST
@@ -368,6 +369,7 @@ class Model:
                 self.nets[nc] = short(ni.GetNetname())
         self.code = {v: k for k, v in self.nets.items()}
         self.powercls = {nc for nc, f in self.full.items() if wclass(f) in ("p10", "p20")}
+        self.highz = {nc for nc, f in self.full.items() if wclass(f) == "hz"}
         self.analog = {nc for nc, s in self.nets.items() if ANALOG_RE.match(s)}
         t0 = time.time()
         self.occ = {c: [np.full((NY, NX), -1, np.int16) for _ in LAYS] for c in CLASSES}
@@ -425,9 +427,17 @@ class Model:
             if is_pad and not item.FlashLayer(L):
                 continue
             cache = {}
+            # R3, the other way round (routing stage): high-Z copper keeps Power-class tracks and vias HV_CLR away,
+            # as check_routing measures it. A high-Z pad on a part that also carries a Power-class net (a divider's
+            # top resistor) is exempt, as in the check. First full route: 15 high-Z nets had a power track within
+            # 1 mm of a pad, because the power nets route first.
+            hz_far = net in self.highz and not (is_pad and any(
+                q.GetNetCode() in self.powercls for q in item.GetParentFootprint().Pads()))
             for c, (wd, cc, _, _) in CLASSES.items():
                 rad = round(max(cc, ic) + wd / 2 + M_, 3)
                 if c in ("hz", "hzvia") and net in self.powercls:
+                    rad = round(HV_CLR + wd / 2 + M_, 3)
+                if hz_far and c in ("p02", "p04", "p10", "p20", "pvia"):
                     rad = round(HV_CLR + wd / 2 + M_, 3)
                 if rad not in cache:
                     cache[rad] = local_mask(item_rings(item, L, rad))
@@ -577,9 +587,11 @@ class Model:
         self.n_antipads = n_ap
 
     def split_track_add(self, t, net):
-        """R2 (fix pass 2): a split net's B.Cu track closes the cells where another net's via antipad (0.6 mm via +
-        In2's 0.5 mm clearance) would come within SPLIT_GUARD of it. -2: two split nets' zones overlap."""
-        lm = local_mask(item_rings(t, p.B_Cu, round(0.30 + IN2_CLR + SPLIT_GUARD + M_, 3)))
+        """R2 (fix pass 2): a split net's B.Cu track closes the cells where another net's via antipad (In2's 0.5 mm
+        clearance round the via) would come within SPLIT_GUARD of it. -2: two split nets' zones overlap. Routing
+        stage: sized for the biggest via, the 0.8 mm power via (was the 0.6 mm one: a MOTOR_BUS via's antipad
+        reached K_BUF's B.Cu track in the first full route)."""
+        lm = local_mask(item_rings(t, p.B_Cu, round(0.40 + IN2_CLR + SPLIT_GUARD + M_, 3)))
         if lm:
             j0, i0, m = lm
             sub = self.svia[j0:j0 + m.shape[0], i0:i0 + m.shape[1]]
@@ -589,15 +601,16 @@ class Model:
     def split_via_ring(self, v, d, net):
         """R2 (routing stage, checker carry-over): an IN2_SLIVER web round a split net's via antipad, closed to other
         nets' vias, so their antipads can't merge with it into one void. Radius: this antipad + IN2_SLIVER + the
-        largest other antipad (a 0.8 mm power via + IN2_CLR)."""
+        largest other antipad (a 0.8 mm power via + IN2_CLR). Closed to the net's own vias too (-2): two of its own
+        vias 1.6 mm apart left a web too thin to fill, a void under the B.Cu track between them (first full route:
+        VREF09, PF_VREF_R, WS4_F)."""
         c_ = v.GetPosition()
         r_ = d / 2 + IN2_CLR + IN2_SLIVER + 0.40 + IN2_CLR + M_
         lm = local_mask(disc_rings(p.ToMM(c_.x) - OX, p.ToMM(c_.y) - OY, r_))
         if lm:
             j0, i0, m = lm
             sub = self.svia[j0:j0 + m.shape[0], i0:i0 + m.shape[1]]
-            sub[m & (sub != -1) & (sub != net)] = -2
-            sub[m & (sub == -1)] = net
+            sub[m] = -2
 
     def in2_via(self, v, d):
         """R2 (fix pass 2): a committed via's In2 antipad is a void: not OK for B.Cu split-net tracks or their vias."""
@@ -817,7 +830,7 @@ def smooth(path, free, cost):
     def los(a, b, budget):
         li, ja, ia = a
         _, jb, ib = b
-        n = int(max(abs(jb - ja), abs(ib - ia)) * 2) + 1
+        n = int(max(abs(jb - ja), abs(ib - ia)) * 4) + 1   # routing stage: was * 2 (corner cutting near pads)
         js = np.rint(np.linspace(ja, jb, n)).astype(int)
         is_ = np.rint(np.linspace(ia, ib, n)).astype(int)
         if not free[li, js, is_].all():
@@ -1496,8 +1509,8 @@ def main():
     if "ripup" in OPT:
         ripup(board, filler, int(OPT["ripup"]), float(OPT.get("rip", "2.0")), log)
     print("vias added %d" % len(NEW_VIAS))
-    print("deferred socket stubs (fan-out waits): %d: %s" % (len(DEFERRED), ", ".join(
-        "%s %s" % d for d in sorted(DEFERRED, key=lambda d: d[1]))))
+    real = sorted((d for d in DEFERRED if not d[0].startswith("unconnected-")), key=lambda d: d[1])
+    print("deferred socket stubs (fan-out waits): %d: %s" % (len(real), ", ".join("%s %s" % d for d in real)))
     filler.Fill(board.Zones())
     print("unconnected after: %d" % unconnected(board))
     for line in log[-200:]:
