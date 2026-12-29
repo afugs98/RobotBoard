@@ -159,6 +159,8 @@ FANOUT_BODY = 1.27                # mm beyond the pad rows: the socket body (ASS
 FANOUT_MARGIN = 1.2               # mm beyond the body
 FANOUT_END = 1.0                  # mm: a socket net's own pad this close to the zone is its end point
 ANCHOR_REACH = 2.5                # mm: anchor vias go no farther than this outside the zone
+FANOUT_NEAR = 5.0                 # mm (routing stage): an end point serves a socket pad only within this of the pad,
+                                  # outside that pad's own socket zone (M_KBUF's J1505.4 had taken R1570.1, by J1504)
 
 
 def fanout_zones(board):
@@ -1420,20 +1422,23 @@ def place_anchors(M):
                 if q.GetNetCode() > 0 and M.nets[q.GetNetCode()] not in PLANE_NETS:
                     socket_pads.setdefault(q.GetNetCode(), []).append(q)
     placed, failed = [], []
-    for net in sorted(socket_pads, key=lambda n: M.nets[n]):
+    for net, sp in sorted(((n, q) for n, qs in socket_pads.items() for q in qs),
+                          key=lambda nq: (M.nets[nq[0]], nq[1].GetNumber())):
         name = M.nets[net]
         if name.startswith("unconnected"):
             continue
+        px, py = p.ToMM(sp.GetPosition().x) - OX, p.ToMM(sp.GetPosition().y) - OY
+        zones = [z for z in M.fz if z[0] == sp.GetParentFootprint().GetReference()]   # this pad's own socket
         others = [(p.ToMM(q.GetPosition().x) - OX, p.ToMM(q.GetPosition().y) - OY)
                   for fp in M.b.GetFootprints() if fp.GetReference() not in FANOUT_SOCKETS
                   for q in fp.Pads() if q.GetNetCode() == net]
         vias = [(p.ToMM(v.GetPosition().x) - OX, p.ToMM(v.GetPosition().y) - OY)
                 for v in M.b.GetTracks() if v.Type() == p.PCB_VIA_T and v.GetNetCode() == net]
-        if any(zone_dist(x, y, zones) <= FANOUT_END for x, y in others) or \
-                any(zone_dist(x, y, zones) <= ANCHOR_REACH for x, y in vias):
+        if any(zone_dist(x, y, zones) <= FANOUT_END and math.hypot(x - px, y - py) <= FANOUT_NEAR
+               for x, y in others) or \
+                any(zone_dist(x, y, zones) <= ANCHOR_REACH and math.hypot(x - px, y - py) <= FANOUT_NEAR
+                    for x, y in vias):
             continue
-        sp = socket_pads[net][0]
-        px, py = p.ToMM(sp.GetPosition().x) - OX, p.ToMM(sp.GetPosition().y) - OY
         vcls = "pvia" if net in M.powercls else ("hzvia" if net in M.highz else "via")
         r = CLASSES[vcls][0] / 2
         win = window(px, py, px, py, 8.0)
@@ -1461,7 +1466,7 @@ def place_anchors(M):
             continue
         ys = (jj + j0 + 0.5) * RES
         xs = (ii + i0 + 0.5) * RES
-        dz = np.array([zone_dist(x, y, zones) for x, y in zip(xs, ys)])
+        dz = np.array([zone_dist(x, y, M.fz) for x, y in zip(xs, ys)])
         near = (dz >= r + M_) & (dz <= ANCHOR_REACH)
         if not near.any():
             failed.append(name)

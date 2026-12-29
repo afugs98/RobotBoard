@@ -246,12 +246,17 @@ for fp in b.GetFootprints():
             inside.append("%s.%s (%s) is connected: its stub was routed" % (fp.GetReference(), q.GetNumber(), n))
             continue
         best = None
+        own_z = [z for z in fz if z[0] == fp.GetReference()]   # routing stage: this pad's own socket zone, and
+        qx, qy = p.ToMM(q.GetPosition().x) - RB.OX, p.ToMM(q.GetPosition().y) - RB.OY   # near the pad itself
         for it in list(b.GetTracks()) + [x for f2 in b.GetFootprints() if f2.GetReference() not in RB.FANOUT_SOCKETS
                                          for x in f2.Pads()]:
             if it.GetNetCode() != q.GetNetCode() or it.Type() == p.PCB_TRACE_T:
                 continue
             c = it.GetPosition()
-            d = RB.zone_dist(p.ToMM(c.x) - RB.OX, p.ToMM(c.y) - RB.OY, fz)
+            cx, cy = p.ToMM(c.x) - RB.OX, p.ToMM(c.y) - RB.OY
+            if ((cx - qx) ** 2 + (cy - qy) ** 2) ** 0.5 > RB.FANOUT_NEAR:
+                continue
+            d = RB.zone_dist(cx, cy, own_z)
             lim = RB.FANOUT_END if it.Type() == p.PCB_PAD_T else RB.ANCHOR_REACH
             if d <= lim + 0.5 and (best is None or d < best[0]):
                 kind = ("pad " + it.GetParentFootprint().GetReference() + "." + it.GetNumber()) \
