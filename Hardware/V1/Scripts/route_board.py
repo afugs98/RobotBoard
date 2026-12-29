@@ -101,6 +101,12 @@ CLASSES = {"sig": (0.20, 0.15, False, 0), "s4": (0.40, 0.15, False, 0),
            "via": (0.60, 0.15, True, 0.30), "pvia": (0.80, 0.25, True, 0.40),
            "hz": (0.20, 0.15, False, 0), "hzvia": (0.60, 0.15, True, 0.30),   # high-Z nets (R3)
            "w10": (1.00, 0.15, False, 0)}     # R4: the wheel LDO outputs to their PTCs, 1.0 mm (Default clearance)
+if "small" in OPT:
+    # EXPERIMENT only (routing stage), not the agreed classes: 0.15 mm signal tracks and 0.45/0.2 mm signal vias,
+    # JLC's no-extra-cost minimum (RobotBoardV1.kicad_dru). Clearances unchanged. To measure how much of what's left
+    # unjoined is geometry; the deliverable route doesn't use it.
+    CLASSES.update({"sig": (0.15, 0.15, False, 0), "hz": (0.15, 0.15, False, 0),
+                    "via": (0.45, 0.15, True, 0.20), "hzvia": (0.45, 0.15, True, 0.20)})
 HV_CLR = 1.0                      # R3: mm from a high-Z net to Power-class copper
 SPLIT_GUARD = 0.25                # R2: mm kept between a B.Cu track's edge and an In2 split or void
 IN2_SLIVER = 0.30                 # R2 (fix pass 3): In2 web kept round a split net's via antipad (zone min width 0.25)
