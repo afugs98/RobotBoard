@@ -750,7 +750,10 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
             hx = M.hzx[li][sl]
             ok_ = np.array([net in s_ for s_ in M.hzx_sets] + [False], bool)
             blk = (hx != -1) & ~ok_[np.where(hx >= 0, hx, len(M.hzx_sets))]
-            f &= ~blk | esc
+            # no own-pad relief here except where two parts' bands overlap (-2): with it, a MOTOR_BUS via sat
+            # 0.5 mm from R774's RDY_CK pad, inside ESCAPE of a MOTOR_BUS pad (route of 22fb125)
+            blk &= ~(esc & (hx == -2))
+            f &= ~blk
             if li == 0:
                 hzv = blk.copy()
             else:
@@ -790,7 +793,7 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
     if net in M.split:
         vf &= M.in2vok[sl]
     if net in M.powercls:
-        vf &= ~hzv | esc
+        vf &= ~hzv
     if VBLOCK[0] is not None:                             # R2: a retry's closed via cells (route_net)
         vf &= ~VBLOCK[0][sl]
     sv = M.svia[sl]                                       # R2: no via antipad onto another net's split B.Cu track
