@@ -1,4 +1,4 @@
-# Robot main board V1: DRAFT schematic (MainBoardNucleo + fix pass, 2026-12-26; Nucleo on Zio sockets, mode B) and MainBoardPlacement + fix pass (placement only, 300 × 160, 2026-12-28)
+# Robot main board V1: DRAFT schematic (MainBoardNucleo + fix pass, 2026-12-26; Nucleo on Zio sockets, mode B), MainBoardPlacement + fix pass (300 × 160, 2026-12-28) and MainBoardRoute (routing, NOT finished, 2026-12-29)
 
 **DRAFT, not for fab.** Before this board drives anything:
 - The pins are Firmware's 2026-12-23 plan; assumptions A1–A9 still need the Owner's answers (table below).
@@ -27,10 +27,13 @@
 | `RobotBoardV1.kicad_sym`, `sym-lib-table` | Project symbols LMR36520ADDAR, TCA4307 (both pinouts confirmed in Draft7) and DAC7574 (new; pins from TI SLAS375). |
 | `Scripts/build_layout.py`, `Scripts/layout_placement.py` | Layout stage 1: generate `RobotBoardV1.kicad_pcb` (KiCad's bundled Python). `layout_placement.py` is the plan: fixed placements, zones per sheet, pours, proximity limits, notes. See "Layout stage 1". |
 | `Scripts/layout_project_template.json` | Board and net-class settings skeleton, copied from `Tools/JlcpcbRules/test/Template-from-ToolchainTest.kicad_pro`; `build_layout.py` sets the JLCPCB values on top. |
-| `RobotBoardV1.kicad_pcb` | The board: **MainBoardPlacement fix pass, placement only (no tracks)**, 300 × 160 mm, the Nucleo on its Zio sockets. Layout2's routing is in git history (90d4029). |
+| `RobotBoardV1.kicad_pcb` | The board: **MainBoardRoute, routed but NOT finished** (see "Routing"), 300 × 160 mm, the Nucleo on its Zio sockets. The placement-only board is at a35c030; Layout2's routing is in git history (90d4029). |
 | `Scripts/route_board.py`, `Scripts/route_lib.py` | Stage 2: the grid maze router, adapted from the power board's (credited in the header). Run with KiCad's Python after `build_layout.py`: `route_board.py [--passes=N] [--margins=3,8,25] [--save_passes] [--only=NETS] [--verbose]`. Saves the board in place. Fix pass: 300 × 160 grid, rule R5 for the guarded MCU nets (see "Placement"). |
+| `Scripts/route_stats.py`, `Scripts/route_stuck.py` | MainBoardRoute (KiCad Python): layer use, vias and the guarded nets' lengths; and what the router left unjoined, by group and sheet, with a TSV (`route_stuck.py <board> [out.tsv]`). |
+| `Scripts/route_first_run4.txt` | MainBoardRoute: full route 4's failed nets, the `--first` list that was tried (it didn't help; routing report section 5). |
+| `Exports/RobotBoardV1-MainBoardRoute-2026-12-29-*` | MainBoardRoute: router log, DRC report, check_routing output, stuck list (TSV and summary), stats, ERC, netlist. |
 | `Scripts/check_routing.py` | Stage 2: checks R2 (no B.Cu over In2 splits), R3 (high-Z nets 1 mm from Power-class copper), R4 (LDO thermal vias, PTC on its pour), WSn_PWR on F.Cu only, and (fix pass) R5, the guarded nets, through `r5_rule.py`. |
-| `Scripts/r5_rule.py`, `Scripts/test_r5.py` | Fix pass 2: rule R5 as a function (waived only at the point where the two nets meet, near a net's own pad), and its self-test (`$PY Scripts/test_r5.py`, expect "8 of 8"): the checker's 40 mm segment, the splits at 1 and 3 mm, an aggressor via and (fix pass 3) an SCK_E track 0.3 mm beside R1506's pad must fail; the controls must pass. |
+| `Scripts/r5_rule.py`, `Scripts/test_r5.py` | Fix pass 2: rule R5 as a function (waived only at the point where the two nets meet, near a net's own pad), and its self-test (`$PY Scripts/test_r5.py`, expect "12 of 12"): the checker's 40 mm segment, the splits at 1 and 3 mm, an aggressor via and (fix pass 3) an SCK_E track 0.3 mm beside R1506's pad must fail; the controls must pass. MainBoardRoute adds GUARD_ESC's size (0.6 mm from the pad outline fails, 0.3 mm is waived) and the aggressor track's own-pad waiver. |
 | `Scripts/r5_scratch_nets.txt` | Fix pass 3: the nets of the R5 scratch route, one per line: the 12 guarded nets, 68 of the 98 aggressor nets, and MOSI_E and CS_E for R2. Command: `$PY Scripts/route_board.py --board=<copy> --passes=2 --only=$(paste -sd, Scripts/r5_scratch_nets.txt)`, then `$PY Scripts/check_routing.py <copy>`. Never on the repo board. |
 | `Scripts/export_seed.py`, `Scripts/layout1e_seed.json` | Stage 2: every footprint's Layout1e position; Layout2's seed. |
 | `Exports/RobotBoardV1-Layout2-2026-12-23-*` | Layout2: DRC report (one router pass, refilled), proximity report. |
@@ -124,7 +127,7 @@ python3 Scripts/build_schematic.py   # again: the board save empties the .kicad_
 $PY Scripts/check_placement.py RobotBoardV1.kicad_pcb --tall <scratch>/heights.json   # expect "check_placement: PASS"
 $PY Scripts/placement_svg.py RobotBoardV1.kicad_pcb <scratch>/heights.json <out>.svg
 $PY Scripts/net_lengths.py RobotBoardV1.kicad_pcb M_START H7_HB WDT_AC K1A_H7   # the report's long-net table
-$PY Scripts/test_r5.py                                   # R5 self-test: expect "8 of 8 as expected"
+$PY Scripts/test_r5.py                                   # R5 self-test: expect "12 of 12 as expected" (on the placed board, before routing)
 L=Exports/RobotBoardV1-<LayoutRev>-<yyyy-mm-dd>            # LAYOUT_REV in build_layout.py names the proximity report
 $K pcb drc --refill-zones --exit-code-violations --severity-all --schematic-parity --format report -o $L-drc.rpt RobotBoardV1.kicad_pcb
 zsh /Users/afuglem/Initiatives/Projects/ElectricalTeam/Tools/JlcpcbRules/test/RunTest-V3.sh <scratch dir> $PWD/RobotBoardV1.kicad_dru   # must print PASS
@@ -134,6 +137,39 @@ $K pcb render --side top -w 2400 -h 2000 --quality high -o $L-top3d.png RobotBoa
 ```
 
 `build_layout.py` is deterministic too: two runs gave a byte-identical board, project file and proximity report.
+
+**Routing** (after the layout; on a copy, because the router saves the board in place; about 2 hours, at nice 20):
+
+```sh
+cp RobotBoardV1.kicad_pcb RobotBoardV1.kicad_pro <scratch>/    # the placed board: build_layout.py's output, or a35c030
+nice -n 20 $PY Scripts/route_board.py --board=<scratch>/RobotBoardV1.kicad_pcb --passes=1
+$K pcb drc --format json --severity-error -o <scratch>/drc.json <scratch>/RobotBoardV1.kicad_pcb
+$PY Scripts/route_repair.py <scratch>/RobotBoardV1.kicad_pcb <scratch>/drc.json   # takes out segments too close; prints the nets
+nice -n 20 $PY Scripts/route_board.py --board=<scratch>/RobotBoardV1.kicad_pcb --passes=1 --only=<those nets>   # U0TXD at 27e0d92
+$PY Scripts/check_routing.py <scratch>/RobotBoardV1.kicad_pcb   # R2, R3, R4, R5, WSn_PWR, FANOUT
+$PY Scripts/route_stuck.py <scratch>/RobotBoardV1.kicad_pcb <out>.tsv
+$PY Scripts/route_stats.py <scratch>/RobotBoardV1.kicad_pcb
+cp <scratch>/RobotBoardV1.kicad_pcb .                           # the board only; keep the repo's .kicad_pro
+$K pcb drc --refill-zones --severity-all --schematic-parity --format report -o $L-drc.rpt RobotBoardV1.kicad_pcb
+$K pcb export svg --layers "F.Cu,B.Cu,Edge.Cuts" --mode-single --fit-page-to-board --exclude-drawing-sheet -o <out>.svg RobotBoardV1.kicad_pcb
+```
+
+The router has no random choices; a second run to prove the same output wasn't done (2 hours).
+
+## Routing (MainBoardRoute, 2026-12-28/29, branch MainBoardRoute) — NOT FINISHED
+
+**Routing is not finished. Not for fab.** DRC lists 308 unconnected items: 230 stuck islands on 153 nets that the router couldn't join, plus the 61 Zio socket stubs that wait on purpose. The rest of the board's 2,216 connections are routed, including all of R5's guarded nets and WSn_PWR. Full report: `Jobs/2026-12-RobotBoard/Reports/2026-12-28-MainBoardRouting.md`, copper drawing next to it.
+
+- **Order** (`group()` in `route_board.py`; the lead's order, with three changes the full routes forced):
+  1. WSn_PWR (F.Cu only, no vias): first of all. Routed later, 2–3 of the 4 failed.
+  2. R5's short guarded nets (WDT_AC, WDT_B, HEARTBEAT_SEL, NRST_PULL, K1_ALLOW, M_HB, M_K1_ALLOW, M_NRST), then K1A_H7, then H7_HB, H7_NRST and K_BUF; one retry on a fresh model. Routed after the power tracks or the plane vias, K1A_H7, H7_HB and H7_NRST failed even on the retry.
+  3. Power (Power-class tracks), then the plane vias and supplies, then the safety sheets, analog, and the rest.
+- **Socket fan-out zones** (the lead, for Wags): each Zio socket's body (pad rows ± 1.27 mm, ASSUMED) plus `FANOUT_MARGIN` 1.2 mm is a keep-out for every net's tracks and vias. The short stubs from J1502–J1505's pads aren't routed. Each socket net ends at its series 330R's pad (≤ 1.0 mm outside the zone) or at a via: 17 anchor vias placed 0.4–2.5 mm outside, and one routed via (N_I2C2_SDA). 43 pads, 18 vias; each end point is checked against its own socket's zone and within 5 mm of the pad (`FANOUT_NEAR`). `check_routing.py` (FANOUT) proves the zones are clear and lists the 61 deferred stubs with their end points. 1.2 mm, not 3–4 mm: the 330Rs' socket-side pads are 1.34–1.6 mm from the bodies, and the placement is final; 1.2 mm still covers a 1 mm socket move.
+- **New in the router:** split-via ring closed to the net's own vias too, and a retry when one path puts two split-net vias closer than 1.95 mm (R2); Power-class tracks keep 1 mm from high-Z copper, with the check's per-part exemption (R3); grid margin 0.03 mm; a pin-row cost (`PIN_COST`); `--first=<file>` and `--ripup=N` retry options (neither helped; report section 5); `--small` (an experiment option, off); overlapping R3 bands keep only the shared exemptions.
+- **New scripts:** `route_stats.py` (layer use, vias, guarded lengths), `route_stuck.py` (what's left, by group and sheet, with a TSV), `route_repair.py` (deletes each segment DRC names in a clearance violation, for an `--only` re-route; used once, on U0TXD).
+- **Checks** (board at 27e0d92): check_routing R2 0, R3 0, R4 pass, R5 0, WSn_PWR 0, FANOUT 0 (61 deferred). DRC: 308 unconnected, 0 clearance, 0 parity, 3 starved thermal reliefs (PUMP_LO at J1001.2; In1 GND at J2104.12 and .15; open), 17 anchor vias dangling (by design), 19 footprint mismatches (deliberate). ERC 1 (unchanged); check_netlist 0; test_pin_rules 38 of 38; test_r5 12 of 12 (on the placed board); canary PASS.
+- **Layers and vias:** F.Cu 9,333 mm, B.Cu 6,770 mm of track; 2,133 vias (2,073 added). Guarded nets: K_BUF 424 mm (tree 402, 10 vias, allowed), H7_NRST 247 (220), H7_HB 222 (185), K1A_H7 164 (141); the short ones at or under their trees.
+- **What would finish it:** report section 8 (smaller signal geometry, hand-finishing, another router, more layers).
 
 ## Placement (MainBoardPlacement + fix pass, 2026-12-28, branch MainBoardPlacement)
 
