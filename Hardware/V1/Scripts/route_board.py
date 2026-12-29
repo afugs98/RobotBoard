@@ -112,6 +112,7 @@ HV_CLR = 1.0                      # R3: mm from a high-Z net to Power-class copp
 SPLIT_GUARD = 0.25                # R2: mm kept between a B.Cu track's edge and an In2 split or void
 IN2_SLIVER = 0.30                 # R2 (fix pass 3): In2 web kept round a split net's via antipad (zone min width 0.25)
 IN2_CLR = 0.50                    # R2 (fix pass 2): In2's zone clearance, the antipad round other nets' holes
+SPLIT_VIA_GAP = 2 * (0.30 + IN2_CLR) + IN2_SLIVER + 0.05   # R2 (routing stage): min spacing of a split net's own vias
 FALLBACK = {"hz": ["hz"], "w10": ["w10", "s4", "sig"], "p20": ["p20", "p10", "p04", "p02"], "p10": ["p10", "p04", "p02"], "s4": ["s4", "sig"],
             "sig": ["sig"]}
 PLANE_NETS = {"GND": ("In1", "GND"), "3V3": ("In2", "3V3"), "3V3_PERIPH": ("In2", "3V3_PERIPH")}
@@ -370,6 +371,8 @@ class Model:
         self.code = {v: k for k, v in self.nets.items()}
         self.powercls = {nc for nc, f in self.full.items() if wclass(f) in ("p10", "p20")}
         self.highz = {nc for nc, f in self.full.items() if wclass(f) == "hz"}
+        self.hzx = [np.full((NY, NX), -1, np.int16) for _ in LAYS]   # R3 bands of high-Z pads on power parts
+        self.hzx_sets = []
         self.analog = {nc for nc, s in self.nets.items() if ANALOG_RE.match(s)}
         t0 = time.time()
         self.occ = {c: [np.full((NY, NX), -1, np.int16) for _ in LAYS] for c in CLASSES}
@@ -431,8 +434,17 @@ class Model:
             # as check_routing measures it. A high-Z pad on a part that also carries a Power-class net (a divider's
             # top resistor) is exempt, as in the check. First full route: 15 high-Z nets had a power track within
             # 1 mm of a pad, because the power nets route first.
-            hz_far = net in self.highz and not (is_pad and any(
-                q.GetNetCode() in self.powercls for q in item.GetParentFootprint().Pads()))
+            part_pw = set()
+            if is_pad and net in self.highz:
+                part_pw = {q.GetNetCode() for q in item.GetParentFootprint().Pads()} & self.powercls
+            hz_far = net in self.highz and not part_pw
+            if part_pw:
+                # exempt only for the Power-class nets this part carries, as the check does: the others are kept
+                # HV_CLR away through hzx (routing stage: with a blanket exemption, PACK_PROT passed 0.5 mm from
+                # R413's high-Z pad, whose part carries MOTOR_BUS)
+                k = len(self.hzx_sets)
+                self.hzx_sets.append(part_pw)
+                self._mark(self.hzx[li], local_mask(item_rings(item, L, HV_CLR + 1.0 + M_)), k)
             for c, (wd, cc, _, _) in CLASSES.items():
                 rad = round(max(cc, ic) + wd / 2 + M_, 3)
                 if c in ("hz", "hzvia") and net in self.powercls:
@@ -729,6 +741,15 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
         f &= ~foreign | esc
         sk = M.swk[li][sl] & (M.swk_net[li][sl] != net)
         f &= ~sk | esc
+        if net in M.powercls:                             # R3 the other way: high-Z pads on power parts
+            hx = M.hzx[li][sl]
+            ok_ = np.array([net in s_ for s_ in M.hzx_sets] + [False], bool)
+            blk = (hx != -1) & ~ok_[np.where(hx >= 0, hx, len(M.hzx_sets))]
+            f &= ~blk | esc
+            if li == 0:
+                hzv = blk.copy()
+            else:
+                hzv |= blk
         if net in M.highz:                                # R3, hard: 1 mm from Power-class pours
             f &= ~M.hv[li][sl] | esc
         if net in M.split and LAYS[li] == p.B_Cu:         # R2, hard: no B.Cu over an In2 split or void
@@ -763,6 +784,10 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
             vf &= ~M.abandv[li][sl]
     if net in M.split:
         vf &= M.in2vok[sl]
+    if net in M.powercls:
+        vf &= ~hzv | esc
+    if VBLOCK[0] is not None:                             # R2: a retry's closed via cells (route_net)
+        vf &= ~VBLOCK[0][sl]
     sv = M.svia[sl]                                       # R2: no via antipad onto another net's split B.Cu track
     vf &= (sv == -1) | (sv == net)
     if net in M.onelayer:
@@ -865,6 +890,7 @@ def smooth(path, free, cost):
 
 
 LAST_EXP = [0]
+VBLOCK = [None]
 COSTF = (1.0, SW_COST, ANA_COST, PIN_COST)
 
 
@@ -1239,6 +1265,29 @@ def route_net(M, net, log):
             for use in FALLBACK[cls0]:
                 t0 = time.time()
                 path = astar(M, net, use, vcls, win, src, tgt, pads, partner)
+                tries = 0
+                while path and net in M.split and tries < 4:
+                    # R2 (routing stage): a split net's own vias closer than SPLIT_VIA_GAP leave an In2 web too thin
+                    # to fill, a void under the B.Cu run between them. The A* can't see its own path's first via, so
+                    # close the cells round the pair and search again.
+                    vs = [(j, i) for k, (li, j, i) in enumerate(path[1:], 1) if li != path[k - 1][0]]
+                    bad = [(a, b_) for n_, a in enumerate(vs) for b_ in vs[n_ + 1:]
+                           if 0 < math.hypot(a[0] - b_[0], a[1] - b_[1]) * RES < SPLIT_VIA_GAP]
+                    if not bad:
+                        break
+                    if VBLOCK[0] is None:
+                        VBLOCK[0] = np.zeros((NY, NX), bool)
+                    for a, b_ in bad:
+                        for (j, i) in (a, b_):
+                            or_mask(VBLOCK[0], local_mask(disc_rings(i * RES + RES / 2, j * RES + RES / 2, 0.5)))
+                    tries += 1
+                    path = astar(M, net, use, vcls, win, src, tgt, pads, partner)
+                if tries and path and net in M.split:
+                    vs = [(j, i) for k, (li, j, i) in enumerate(path[1:], 1) if li != path[k - 1][0]]
+                    if any(0 < math.hypot(a[0] - b_[0], a[1] - b_[1]) * RES < SPLIT_VIA_GAP
+                           for n_, a in enumerate(vs) for b_ in vs[n_ + 1:]):
+                        path = None
+                VBLOCK[0] = None
                 if VERBOSE:
                     print("  %-16s %-4s margin %4.1f win %dx%d src %d exp %s %.1f s %s" % (
                         name, use, margin, win[1] - win[0], win[3] - win[2], len(src),
