@@ -57,6 +57,25 @@ PRO = os.path.join(os.path.dirname(os.path.abspath(BOARD)), "RobotBoardV1.kicad_
 PASSES = int(OPT.get("passes", "3"))
 PNG = OPT.get("png")
 ONLY = set(OPT["only"].split(",")) if "only" in OPT else None
+# --first=<file>: nets (one per line, # comments) that failed in an earlier run. Each goes first within its group,
+# and a signal net in groups 2-4 moves up to group 1.9, after the supplies and before the other signals. This is the
+# retry option for nets the first-come order starves (routing stage); committed lists: Scripts/route_first_*.txt.
+FIRST = set()
+if "first" in OPT:
+    for _ln in open(OPT["first"]):
+        _ln = _ln.split("#")[0].strip()
+        if _ln:
+            FIRST.add(_ln)
+
+
+def order_key(full):
+    s = short(full)
+    g = group(full)
+    if s in FIRST and g >= 2:
+        g = 1.9
+    if g < 0:                         # R5's guarded nets and WSn_PWR keep their own order
+        return (g, 1, s)
+    return (g, 0 if s in FIRST else 1, s)
 VERBOSE = "verbose" in OPT
 MARGINS = tuple(float(m) for m in OPT.get("margins", "3,8,25").split(","))
 
@@ -216,6 +235,9 @@ def group(full):
         return -0.6                   # at y 71 to R1568 at y 38); with no vias, the later one must go round an end
     if s in GUARDED:                  # R5: first of all, so they take the clean F.Cu path
         return -0.5
+    if re.match(r"^WS[1-4]_PWR$", s):  # F.Cu only, no vias, and short: first of all. Routed after the power tracks
+        return -0.7                   # or after R5's guarded nets, 2-3 of the 4 failed; first, all join and the
+                                      # guarded nets still go round them (test route, 2026-12-28)
     if wclass(full) in ("p10", "p20"):
         return 0
     if s in PLANE_NETS or s in SUPPLY or s in SW_NETS:
@@ -766,7 +788,8 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
     found = None
     # fix pass 2: a one-layer net (R5's guarded nets, WSn_PWR) can't hop a via round a block, so its long detours
     # ran out of the 1.5M fine budget (H7_HB, 185 mm, in the scratch route); half the layers, so 4M costs the same
-    fb = 4000000 if net in M.onelayer else 1500000
+    # routing stage: Power-class nets too (MOTOR_BUS_IN's 1 mm track ran out of 1.5M on the empty board and necked)
+    fb = 4000000 if (net in M.onelayer or net in M.powercls) else 1500000
     if cpath is not None:
         corr = np.zeros((hc, wc), bool)
         for (li, jj, ii) in cpath:
@@ -1414,7 +1437,7 @@ def main():
     log = []
     for ps in range(PASSES):
         board.BuildConnectivity()
-        nets = sorted(M.nets, key=lambda n: (group(M.full[n]), M.nets[n]))
+        nets = sorted(M.nets, key=lambda n: order_key(M.full[n]))
         if ONLY:
             nets = [n for n in nets if M.nets[n] in ONLY]
         tok = tfail = 0
@@ -1422,7 +1445,7 @@ def main():
         last_g = None
         gfail = []
         for n in nets + [None]:
-            gname = group(M.full[n]) if n is not None else 99
+            gname = order_key(M.full[n])[0] if n is not None else 99
             if gfail and gname > -0.5:
                 # fix pass 2: R5's guarded nets get one retry on a fresh model before any aggressor routes. The model
                 # marks a committed track's cells conservatively; read back from the board, the gaps round the
