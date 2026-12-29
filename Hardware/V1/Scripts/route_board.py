@@ -232,6 +232,9 @@ def wclass(full):
     return "sig"
 
 
+SHORT_GUARDED = {"WDT_AC", "WDT_B", "HEARTBEAT_SEL", "NRST_PULL", "K1_ALLOW", "M_HB", "M_K1_ALLOW", "M_NRST"}
+
+
 def group(full):
     """Routing order: R5's guarded nets, power, planes and supplies, safety, analog, digital.
     Routing stage: the guarded nets go first. They may not use vias, and every other net may. Routed after the plane
@@ -241,6 +244,8 @@ def group(full):
     s = short(full)
     if s == "K1A_H7":                 # R5, fix pass 2: before H7_HB. H7_HB runs east-west across K1A_H7's way (R781
         return -0.6                   # at y 71 to R1568 at y 38); with no vias, the later one must go round an end
+    if s in SHORT_GUARDED:            # R5's short local nets before the long ones: routed after H7_HB, WDT_AC
+        return -0.65                  # (4 mm of tree) went 19.7 mm round H7_HB, which ran between R604 and C601
     if s in GUARDED:                  # R5: first of all, so they take the clean F.Cu path
         return -0.5
     if re.match(r"^WS[1-4]_PWR$", s):  # F.Cu only, no vias, and short: first of all. Routed after the power tracks
