@@ -380,6 +380,7 @@ class Model:
         self.highz = {nc for nc, f in self.full.items() if wclass(f) == "hz"}
         self.hzx = [np.full((NY, NX), -1, np.int16) for _ in LAYS]   # R3 bands of high-Z pads on power parts
         self.hzx_sets = []
+        self.hzx_idx = {}
         self.analog = {nc for nc, s in self.nets.items() if ANALOG_RE.match(s)}
         t0 = time.time()
         self.occ = {c: [np.full((NY, NX), -1, np.int16) for _ in LAYS] for c in CLASSES}
@@ -418,6 +419,24 @@ class Model:
     def clr_of(self, net):
         return 0.25 if net in self.powercls else 0.15
 
+    def _mark_hzx(self, li, lm, pw):
+        """R3 band of a high-Z pad on a power part: each cell keeps the set of Power-class nets exempt there. Where
+        two parts' bands overlap, only the nets both parts carry stay exempt (routing stage: an overlap used to
+        become -2 with own-pad relief, and a MOTOR_BUS via got 0.5 mm from R774's RDY_CK pad)."""
+        if lm is None:
+            return
+        j0, i0, m = lm
+        w = self.hzx[li][j0:j0 + m.shape[0], i0:i0 + m.shape[1]]
+        cur = w[m]
+        out = cur.copy()
+        for u in np.unique(cur):
+            s_ = pw if u == -1 else (self.hzx_sets[u] & pw)
+            if s_ not in self.hzx_idx:
+                self.hzx_idx[s_] = len(self.hzx_sets)
+                self.hzx_sets.append(s_)
+            out[cur == u] = self.hzx_idx[s_]
+        w[m] = out
+
     def _mark(self, arr, lm, net):
         if lm is None:
             return
@@ -449,9 +468,7 @@ class Model:
                 # exempt only for the Power-class nets this part carries, as the check does: the others are kept
                 # HV_CLR away through hzx (routing stage: with a blanket exemption, PACK_PROT passed 0.5 mm from
                 # R413's high-Z pad, whose part carries MOTOR_BUS)
-                k = len(self.hzx_sets)
-                self.hzx_sets.append(part_pw)
-                self._mark(self.hzx[li], local_mask(item_rings(item, L, HV_CLR + 1.0 + M_)), k)
+                self._mark_hzx(li, local_mask(item_rings(item, L, HV_CLR + 1.0 + M_)), frozenset(part_pw))
             for c, (wd, cc, _, _) in CLASSES.items():
                 rad = round(max(cc, ic) + wd / 2 + M_, 3)
                 if c in ("hz", "hzvia") and net in self.powercls:
@@ -752,10 +769,7 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
             hx = M.hzx[li][sl]
             ok_ = np.array([net in s_ for s_ in M.hzx_sets] + [False], bool)
             blk = (hx != -1) & ~ok_[np.where(hx >= 0, hx, len(M.hzx_sets))]
-            # no own-pad relief here except where two parts' bands overlap (-2): with it, a MOTOR_BUS via sat
-            # 0.5 mm from R774's RDY_CK pad, inside ESCAPE of a MOTOR_BUS pad (route of 22fb125)
-            blk &= ~(esc & (hx == -2))
-            f &= ~blk
+            f &= ~blk                                     # no own-pad relief (b51fc5d)
             if li == 0:
                 hzv = blk.copy()
             else:
