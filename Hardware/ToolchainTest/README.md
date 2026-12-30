@@ -2,6 +2,8 @@
 
 *2026-12-22, ElectricalTeam board builder. Throwaway board; not for manufacture.*
 
+> **Dated record (note added 2026-12-30).** The autorouter part below is out of date. The Owner approved Freerouting CLI 2.6.0 on 2026-12-23. It's a native arm64 program, needs no Java, and is kept outside git in the ElectricalTeam folder, `Tools/Freerouting-2.6.0/` (its README has the command). The current routing commands are in `Hardware/V1/README.md` (Routing and Regenerate) on the main-board branches. The KiCad paths below still hold.
+
 **Result: 4 of 5 steps worked. Autorouting is blocked:** the only Freerouting on this Mac is an old version (1.4.x, 2020) that cannot run without opening a window.
 
 ## Versions
@@ -10,7 +12,7 @@
 |---|---|---|
 | KiCad / kicad-cli | 10.0.6 | `/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli` |
 | KiCad bundled Python (pcbnew) | 3.9.13, pcbnew 10.0.6 | `/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3` |
-| kipy (KiCad IPC API client) | kicad-python 0.8.0 | `/Users/afuglem/anaconda3/envs/kicad-codex/bin/python` |
+| kipy (KiCad IPC API client) | kicad-python 0.8.0 | `~/anaconda3/envs/kicad-codex/bin/python` |
 | Java | OpenJDK 17.0.20.1 | `~/Cesrobo/KiCAD+Codex_Testing/PCB_Testing/First_Test_Revision_1/tools/jdk-17.0.20.1+1-jre/Contents/Home/bin/java` (run in place, not copied) |
 | Freerouting | 1.4.x (`eu.mihosoft.freerouting`, built 2020-04-19) | same `tools/` folder, `freerouting-executable.jar` (run in place) |
 
@@ -19,7 +21,7 @@
 ### 1. KiCad API: worked
 Read-only calls only (ping and version); no board or document access.
 ```
-/Users/afuglem/anaconda3/envs/kicad-codex/bin/python -c "from kipy import KiCad; k=KiCad(); print('ping:', k.ping()); print('version:', k.get_version())"
+~/anaconda3/envs/kicad-codex/bin/python -c "from kipy import KiCad; k=KiCad(); print('ping:', k.ping()); print('version:', k.get_version())"
 ```
 Output: `ping: None` (no error, so the socket answered) and `version: 10.0.6 (10.0.6)`.
 
