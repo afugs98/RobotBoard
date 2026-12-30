@@ -13,6 +13,10 @@ them with the JLC rules file, which the canary keeps byte-identical.
   end point each socket net is routed up to.
 - R5 (MainBoardPlacement fix pass): the guarded nets on F.Cu only, no vias, and no aggressor copper within 0.15 mm +
   GUARD_GAP of a guarded track; waived only at the actual meeting point, near a net's own pad. See r5_rule.py.
+- MainBoardRouteSmall (checker, d18acdb), in route_rules.py: ISLANDS (every island joined but the deferred socket
+  stubs), PADLESS (no island without a pad), ONE (each guarded and WSn_PWR net one island), R4I (each wheel LDO's
+  OUT and its PTC on one island: R4 only tested that the PTC pad sat in the fill), FANOUT end points on the net's
+  main island, and WIDTH (every floored net's tracks as wide as their current needs, route_width.py).
 
 Run with KiCad's bundled Python on a board whose zones are filled:  check_routing.py [board]
 Exit code 1 if any rule fails.
@@ -25,10 +29,14 @@ import pcbnew as p
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import route_board as RB    # noqa: E402  (net sets and classes only; importing doesn't route)
-
 BOARD = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "RobotBoardV1.kicad_pcb")
+sys.argv = [sys.argv[0], "--board=" + BOARD]   # route_board reads its options at import
+import route_board as RB    # noqa: E402  (net sets and classes only; importing doesn't route)
+import route_rules as RR    # noqa: E402
+
 b = p.LoadBoard(BOARD)
+M = RR.model(b)
+ISL = RR.all_islands(M)
 short = RB.short
 fails = []
 
@@ -189,6 +197,9 @@ for n in (1, 2, 3, 4):
         if not on:
             fails.append("R4: %s not on its pour" % F.GetReference())
     print("R4 %s: %s" % (w, "; ".join(msg)))
+f_, l_ = RR.r4_islands(M, ISL)
+print("\n".join(l_))
+fails += f_
 
 # FANOUT (routing stage): no track, via or outer pour of any net inside a socket fan-out zone, and each socket pad
 # either reaches its plane (GND) or is a deferred stub whose net has an end point (own pad or via) within
@@ -261,10 +272,13 @@ for fp in b.GetFootprints():
             if d <= lim + 0.5 and (best is None or d < best[0]):
                 kind = ("pad " + it.GetParentFootprint().GetReference() + "." + it.GetNumber()) \
                     if it.Type() == p.PCB_PAD_T else "via"
-                best = (d, kind, p.ToMM(c.x) - RB.OX, p.ToMM(c.y) - RB.OY)
+                best = (d, kind, p.ToMM(c.x) - RB.OX, p.ToMM(c.y) - RB.OY, it)
         deferred.append((fp.GetReference() + "." + q.GetNumber(), n, best))
         if best is None:
             far_end.append("%s.%s (%s): no end point just outside the zone" % (fp.GetReference(), q.GetNumber(), n))
+        elif not RR.fanout_end_ok(ISL, q.GetNetCode(), best[4]):
+            far_end.append("%s.%s (%s): end point %s at (%.2f, %.2f) isn't on the net's main island" % (
+                fp.GetReference(), q.GetNumber(), n, best[1], best[2], best[3]))
 print("FANOUT: zones (margin %.1f mm) %s" % (RB.FANOUT_MARGIN, "; ".join(
     "%s x %.2f-%.2f y %.2f-%.2f" % (r, x0, x1, y0, y1) for r, x0, y0, x1, y1 in fz)))
 print("FANOUT: copper of other nets or routed stubs inside: %d; deferred stubs: %d; with no end point: %d" % (
@@ -276,6 +290,14 @@ for pad_, n, best in deferred:
         best[1], best[2], best[3], best[0])) if best else "-"))
 if inside or far_end:
     fails.append("FANOUT: %d" % (len(inside) + len(far_end)))
+
+# MainBoardRouteSmall: islands and widths (route_rules.py)
+f_, l_, _, _ = RR.islands_rules(M, ISL)
+print("\n".join(l_))
+fails += f_
+f_, l_, _ = RR.width_rule(b)
+print("\n".join(l_))
+fails += f_
 
 print("FAILS: %s" % (fails or "none"))
 sys.exit(1 if fails else 0)

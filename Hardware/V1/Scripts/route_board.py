@@ -49,6 +49,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import route_lib as R      # noqa: E402
 import design              # noqa: E402
+import route_width as W    # noqa: E402
 
 RES, NX, NY, OX, OY = R.RES, R.NX, R.NY, R.OX, R.OY
 OPT = dict(a[2:].split("=", 1) if "=" in a else (a[2:], "1") for a in sys.argv[1:] if a.startswith("--"))
@@ -101,20 +102,32 @@ CLASSES = {"sig": (0.20, 0.15, False, 0), "s4": (0.40, 0.15, False, 0),
            "p10": (1.00, 0.25, False, 0), "p20": (2.00, 0.25, False, 0),
            "via": (0.60, 0.15, True, 0.30), "pvia": (0.80, 0.25, True, 0.40),
            "hz": (0.20, 0.15, False, 0), "hzvia": (0.60, 0.15, True, 0.30),   # high-Z nets (R3)
-           "w10": (1.00, 0.15, False, 0)}     # R4: the wheel LDO outputs to their PTCs, 1.0 mm (Default clearance)
-if "small" in OPT:
-    # EXPERIMENT only (routing stage), not the agreed classes: 0.15 mm signal tracks and 0.45/0.2 mm signal vias,
-    # JLC's no-extra-cost minimum (RobotBoardV1.kicad_dru). Clearances unchanged. To measure how much of what's left
-    # unjoined is geometry; the deliverable route doesn't use it.
+           "w10": (1.00, 0.15, False, 0),     # R4: the wheel LDO outputs to their PTCs, 1.0 mm (Default clearance)
+           "s2": (0.20, 0.15, False, 0),      # MainBoardRouteSmall: a supply net's light link (route_width)
+           "sv": (0.60, 0.15, True, 0.30),    # MainBoardRouteSmall: signal nets' via (0.45/0.2 with --small)
+           "hvia": (1.20, 0.25, True, 0.60),
+           "s6": (0.55, 0.15, False, 0),      # MainBoardRouteSmall: 2 A at IPC-2221 20 C rise, 1 oz (0.51 mm), so a
+           "p06": (0.55, 0.25, False, 0)}     # 2 A supply doesn't jump to 1.0 mm round fine-pitch parts  # MainBoardRouteSmall: one via for a 2-3 A connection (F1101's 3 A)
+SMALL = "small" in OPT
+if SMALL:
+    # MainBoardRouteSmall (Wags's call, 2026-12-30): signal nets only, 0.15 mm tracks and 0.45/0.2 mm vias, JLC's
+    # standard (no extra cost) limits: tracks and gaps 0.15 mm fine; a via hole under 0.3 mm needs >= 0.45 mm
+    # (JLCPCB-2026-12-23-V3.kicad_dru: via_diameter min 0.45 for holes < 0.3, hole 0.20 min). Clearances unchanged.
+    # Power, supply and plane nets keep 0.6/0.3 or 0.8/0.4 vias and never go below their route_width floor.
     CLASSES.update({"sig": (0.15, 0.15, False, 0), "hz": (0.15, 0.15, False, 0),
-                    "via": (0.45, 0.15, True, 0.20), "hzvia": (0.45, 0.15, True, 0.20)})
+                    "sv": (0.45, 0.15, True, 0.20), "hzvia": (0.45, 0.15, True, 0.20)})
+# A via's own current (EST, 20 um plating: barrel area as an equivalent 1 oz track, then route_width.ipc_w); a
+# connection carrying more is routed on one layer, with no via (route_net).
+VIA_AMPS = {"pvia": 2.0, "via": 1.5, "sv": 1.0 if SMALL else 1.5, "hzvia": 1.0 if SMALL else 1.5, "hvia": 3.0}
+FAMILY = {"power": ["p02", "p04", "p06", "p10", "p20"], "plain": ["sig", "s2", "s4", "s6", "w10"], "hz": ["hz"]}
 HV_CLR = 1.0                      # R3: mm from a high-Z net to Power-class copper
 SPLIT_GUARD = 0.25                # R2: mm kept between a B.Cu track's edge and an In2 split or void
 IN2_SLIVER = 0.30                 # R2 (fix pass 3): In2 web kept round a split net's via antipad (zone min width 0.25)
+THERM_EXT = 0.40                  # MainBoardRouteSmall: mm of free pour kept beyond a thermal gap for the spokes
 IN2_CLR = 0.50                    # R2 (fix pass 2): In2's zone clearance, the antipad round other nets' holes
 SPLIT_VIA_GAP = 2 * (0.30 + IN2_CLR) + IN2_SLIVER + 0.05   # R2 (routing stage): min spacing of a split net's own vias
 FALLBACK = {"hz": ["hz"], "w10": ["w10", "s4", "sig"], "p20": ["p20", "p10", "p04", "p02"], "p10": ["p10", "p04", "p02"], "s4": ["s4", "sig"],
-            "sig": ["sig"]}
+            "sig": ["sig"]}       # signal nets only since MainBoardRouteSmall; floored nets use width_classes()
 PLANE_NETS = {"GND": ("In1", "GND"), "3V3": ("In2", "3V3"), "3V3_PERIPH": ("In2", "3V3_PERIPH")}
 SUPPLY = {"MOD_3V3", "USB_3V3", "3V3_MOTOR", "3V3_BUCK", "TRK_5V", "SENS_VIN", "MOD_VIN", "USB_VBUS", "TRK_VIN",
           "BUCK_VCC", "TRK_VCC", "PERIPH_EN"} | {"WS%d_LDO" % n for n in (1, 2, 3, 4)} | \
@@ -413,8 +426,10 @@ class Model:
                 if li is not None:
                     or_mask(self.ana[li], local_mask(item_rings(t, LAYS[li], ANA_NEAR)))
         self._switching()
+        self._thermals()
         self._hv_and_split()
-        print("model: %.1f s; In2 antipads %d" % (time.time() - t0, self.n_antipads), flush=True)
+        print("model: %.1f s; In2 antipads %d; thermal-spoke keep-outs %d" % (time.time() - t0, self.n_antipads,
+                                                                          self.n_thermal), flush=True)
 
     def clr_of(self, net):
         return 0.25 if net in self.powercls else 0.15
@@ -473,7 +488,7 @@ class Model:
                 rad = round(max(cc, ic) + wd / 2 + M_, 3)
                 if c in ("hz", "hzvia") and net in self.powercls:
                     rad = round(HV_CLR + wd / 2 + M_, 3)
-                if hz_far and c in ("p02", "p04", "p10", "p20", "pvia"):
+                if hz_far and c in ("p02", "p04", "p06", "p10", "p20", "pvia", "hvia"):
                     rad = round(HV_CLR + wd / 2 + M_, 3)
                 if rad not in cache:
                     cache[rad] = local_mask(item_rings(item, L, rad))
@@ -488,6 +503,45 @@ class Model:
                     for c, (wd, cc, _, _) in CLASSES.items():
                         self._mark(self.occ[c][li], local_mask(disc_rings(x, y, r + 0.22 + wd / 2)), -2)
             or_mask(self.hole, local_mask(disc_rings(x, y, r + gap + 0.20)))   # 0.4 mm drill at most
+
+    def _thermals(self):
+        """MainBoardRouteSmall (checker, d18acdb: 3 starved thermal reliefs, none at placement). Round each pad that
+        joins a zone of its own net through thermal spokes, keep other nets' copper off where the spokes run:
+        - outer pours (F.Cu, B.Cu): other nets' tracks and vias, within the pad outline grown by the zone's
+          thermal gap + THERM_EXT + clearance (PUMP_LO at J1001.2 had 1 spoke of 2);
+        - inner planes (In1 GND, In2 3V3 / 3V3_PERIPH), through-hole pads: other nets' vias, whose antipads would cut
+          the plane web round the pad (In1 GND at J2104.12 and .15 went to a cut-off island)."""
+        n = 0
+        zl = [(z, L) for z in self.b.Zones() if not z.GetIsRuleArea() and z.GetNetCode() > 0
+              for L in (p.F_Cu, p.B_Cu, p.In1_Cu, p.In2_Cu) if z.IsOnLayer(L)]
+        for fp in self.b.GetFootprints():
+            for pad in fp.Pads():
+                net = pad.GetNetCode()
+                if net <= 0:
+                    continue
+                c = pad.GetPosition()
+                for z, L in zl:
+                    if z.GetNetCode() != net or not z.Outline().Contains(c) or not pad.IsOnLayer(L):
+                        continue
+                    inner = L in (p.In1_Cu, p.In2_Cu)
+                    if inner and pad.GetDrillSize().x == 0:
+                        continue
+                    gap = p.ToMM(z.GetThermalReliefGap())
+                    for cname, (wd, cc, is_via, _) in CLASSES.items():
+                        if inner and not is_via:
+                            continue
+                        grow = gap + THERM_EXT + (IN2_CLR if inner else max(cc, self.clr_of(net))) + wd / 2 + M_
+                        lm = local_mask(item_rings(pad, p.F_Cu if inner else L, grow))
+                        if lm is None:
+                            continue
+                        j0, i0, m = lm
+                        for li, LL in enumerate(LAYS):
+                            if inner or LL == L:
+                                # only free cells: another net's own pad clearance stays its way out
+                                w_ = self.occ[cname][li][j0:j0 + m.shape[0], i0:i0 + m.shape[1]]
+                                w_[m & (w_ == -1)] = net
+                    n += 1
+        self.n_thermal = n
 
     def _edges(self):
         for c, (wd, cc, _, _) in CLASSES.items():
@@ -757,9 +811,16 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
                 lay_ = p.F_Cu if pd_.IsOnLayer(p.F_Cu) else p.B_Cu
                 win_paste(escb, local_mask(item_rings(pd_, lay_, GUARD_ESC)), win)
     free, cost = [], []
+    free_w = []
     for li in range(NL):
         o = M.occ[cls][li][sl]
         f = ((o == -1) | (o == net)) & ~M.kt[li][sl]
+        fw = None
+        if NECK[0] is not None:                           # MainBoardRouteSmall: the narrow neck at fine-pitch pads
+            ncls, nm = NECK[0]
+            on = M.occ[ncls][li][sl]
+            fw = f.copy()
+            f |= ((on == -1) | (on == net)) & nm[li][sl] & ~M.kt[li][sl]
         e = M.eff[li][sl]
         foreign = (e != 0) & (e != net)                   # another net's outer pour: closed, except at own pads
         f &= ~foreign | esc
@@ -785,6 +846,7 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
         elif net in M.aggr:                               # R5, hard, the other way round
             f &= ~M.gband[li][sl] | escb
         free.append(f)
+        free_w.append(f & (fw if fw is not None else True))
         c = np.zeros((h, w), np.uint8)
         if net in M.analog or group(M.full[net]) == 2:
             c[M.swc[sl] & ~esc] = 1
@@ -814,7 +876,7 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
         vf &= ~VBLOCK[0][sl]
     sv = M.svia[sl]                                       # R2: no via antipad onto another net's split B.Cu track
     vf &= (sv == -1) | (sv == net)
-    if net in M.onelayer:
+    if net in M.onelayer or NOVIA[0]:
         vf[...] = False
     cheap = None
     if partner is not None:
@@ -870,7 +932,38 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
     STATS.append((N, LAST_EXP[0], found is not None))
     if found is None:
         return None
-    found = smooth(found, free, cost)
+    LAST_NARROW[0] = set()
+    if NECK[0] is None:
+        found = smooth(found, free, cost)
+    else:
+        # split at the neck's edge: the pieces in the neck are smoothed (and drawn) narrow, the rest wide, smoothed
+        # only through cells that are free for the wide class; the shared cell at each edge is a wide-free one
+        nm_l = NECK[0][1][:, sl[0], sl[1]]
+        fw_a = np.array(free_w)
+        pieces, cur = [], [found[0]]
+        kind = bool(nm_l[found[0][0], found[0][1], found[0][2]])
+        for c in found[1:]:
+            k_ = bool(nm_l[c[0], c[1], c[2]])
+            if k_ == kind:
+                cur.append(c)
+            elif kind:                                    # neck -> wide: the neck piece ends at the wide cell
+                cur.append(c)
+                pieces.append((kind, cur))
+                cur, kind = [c], k_
+            else:                                         # wide -> neck: the neck piece starts at the wide cell
+                pieces.append((kind, cur))
+                cur, kind = [cur[-1], c], k_
+        pieces.append((kind, cur))
+        out = []
+        for kind, pc in pieces:
+            sm = smooth(pc, free if kind else fw_a, cost) if len(pc) > 1 else pc
+            if out and out[-1] == sm[0]:
+                sm = sm[1:]
+            for c in sm:
+                if out and kind:
+                    LAST_NARROW[0].add(len(out) - 1)      # the segment that ends at this cell is narrow
+                out.append(c)
+        found = out
     return [(li, jj + j0, ii + i0) for (li, jj, ii) in found]
 
 
@@ -915,6 +1008,9 @@ def smooth(path, free, cost):
 
 LAST_EXP = [0]
 VBLOCK = [None]
+NOVIA = [False]                   # MainBoardRouteSmall: this connection carries more than a via (VIA_AMPS)
+NECK = [None]                     # MainBoardRouteSmall: (narrow class, mask) round fine-pitch own pads
+LAST_NARROW = [set()]             # indices k of astar's last path whose segment k -> k + 1 is drawn narrow
 COSTF = (1.0, SW_COST, ANA_COST, PIN_COST)
 
 
@@ -1027,28 +1123,194 @@ def island_rings(items, layer):
     return out
 
 
+class ZonePart:
+    """The fill islands of one zone that one group of items actually touches (MainBoardRouteSmall). Before, the whole
+    zone was one item of every group touching it: a pad on a cut-off fill island (F2002.1 on the WS1_LDO pour)
+    looked reached, since its group held the zone, and R4 passed with the LDO and the PTC on two islands."""
+
+    def __init__(self, z, polys, main):
+        self.z = z
+        self.polys = polys                 # {layer: SHAPE_POLY_SET of the touched outlines}
+        self.main = main                   # {layer: True if the zone's largest outline on that layer is among them}
+        self.m_Uuid = z.m_Uuid
+
+    def Type(self):
+        return p.PCB_ZONE_T
+
+    def IsOnLayer(self, L):
+        return L in self.polys
+
+    def GetFilledPolysList(self, L):
+        return self.polys[L]
+
+    def GetNetCode(self):
+        return self.z.GetNetCode()
+
+    def GetNetname(self):
+        return self.z.GetNetname()
+
+    def GetZoneName(self):
+        return self.z.GetZoneName()
+
+
+def _item_shape(it, L):
+    if it.Type() == p.PCB_PAD_T and not it.FlashLayer(L):
+        return None
+    if not it.IsOnLayer(L):
+        return None
+    return it.GetEffectiveShape(L)
+
+
+def split_zones(items):
+    """items of one KiCad cluster -> the same items with each zone replaced by a ZonePart of the fill outlines that
+    some other item of the cluster touches."""
+    plain = [it for it in items if it.Type() != p.PCB_ZONE_T]
+    out = list(plain)
+    for z in [it for it in items if it.Type() == p.PCB_ZONE_T]:
+        polys, main = {}, {}
+        for L in z.GetLayerSet().Seq():
+            if not z.IsOnLayer(L) or L not in (p.F_Cu, p.B_Cu, p.In1_Cu, p.In2_Cu):
+                continue
+            fp_ = z.GetFilledPolysList(L)
+            n = fp_.OutlineCount()
+            if n == 0:
+                continue
+            areas = [fp_.UnitSet(k).Area() for k in range(n)]
+            big = max(range(n), key=lambda k: areas[k])
+            keep = []
+            for k in range(n):
+                u = fp_.UnitSet(k)
+                ub = u.BBox()
+                for it in plain:
+                    if not ub.Intersects(it.GetBoundingBox()):
+                        continue
+                    sh = _item_shape(it, L)
+                    if sh is not None and u.Collide(sh, 0):
+                        keep.append(k)
+                        break
+            if keep:
+                ps = p.SHAPE_POLY_SET()
+                for k in keep:
+                    ps.Append(fp_.UnitSet(k))
+                polys[L] = ps
+                main[L] = big in keep
+        if polys:
+            out.append(ZonePart(z, polys, main))
+    return out
+
+
 def islands_of(M, net):
-    """Groups of connected items of a net (KiCad connectivity, zone fills included)."""
+    """Groups of connected items of a net (KiCad connectivity, zone fills included). MainBoardRouteSmall (checker,
+    d18acdb): seeded from tracks and vias too, so an island with no pad (an anchor via joined to nothing) is a group;
+    and each zone counts only with the fill islands the group touches (ZonePart)."""
     conn = M.b.GetConnectivity()
-    pads = [pd for fp in M.b.GetFootprints() for pd in fp.Pads() if pd.GetNetCode() == net]
+    seeds = [pd for fp in M.b.GetFootprints() for pd in fp.Pads() if pd.GetNetCode() == net]
+    seeds += [t for t in M.b.GetTracks() if t.GetNetCode() == net]
     seen = set()
     groups = []
-    for pd in pads:
-        if pd.m_Uuid.AsString() in seen:
+    for sd in seeds:
+        if sd.m_Uuid.AsString() in seen:
             continue
-        items = [pd] + list(conn.GetConnectedItems(pd))
+        items = [sd] + list(conn.GetConnectedItems(sd))
         ids, keep = set(), []
         for it in items:
+            if it.GetNetCode() != net:
+                continue
             u = it.m_Uuid.AsString()
             if u in ids:
                 continue
             ids.add(u)
             keep.append(it)
         for it in keep:
-            if it.Type() == p.PCB_PAD_T:
+            if it.Type() != p.PCB_ZONE_T:
                 seen.add(it.m_Uuid.AsString())
-        groups.append(keep)
+        groups.append(split_zones(keep))
     return groups
+
+
+def n_pads(g):
+    return sum(1 for it in g if it.Type() == p.PCB_PAD_T)
+
+
+def group_amps(M, g):
+    """[(amps, light)] for the pads of a group (route_width.pad_amps)."""
+    out = []
+    for it in g:
+        if it.Type() != p.PCB_PAD_T:
+            continue
+        fp = it.GetParentFootprint()
+        dnp = fp.IsDNP() if hasattr(fp, "IsDNP") else False
+        out.append(W.pad_amps(fp.GetReference(), fp.GetValue(), M.nets[it.GetNetCode()], dnp))
+    return out
+
+
+def width_classes(M, net, cls0, w_req):
+    """Track classes to try for a connection that needs w_req mm: the net's own class if wide enough, then its
+    narrower fall-backs down to w_req; if the own class is too narrow, the next wider classes of its family."""
+    if not W.has_floor(M.nets[net]) or cls0 == "hz":
+        return FALLBACK[cls0]
+    fam = FAMILY["power"] if cls0 in FAMILY["power"] else FAMILY["plain"]
+    ok = [c for c in fam if CLASSES[c][0] >= w_req - 1e-6 and c != "sig"]   # floored nets: s2, never sig
+    w0 = CLASSES[cls0][0]
+    if w0 >= w_req - 1e-6:
+        return [cls0] + sorted([c for c in ok if CLASSES[c][0] < w0], key=lambda c: -CLASSES[c][0])
+    return sorted([c for c in ok if CLASSES[c][0] > w0], key=lambda c: CLASSES[c][0])
+
+
+def heavy_targets(M, main, w_req, i_cut):
+    """The part of the main island a connection that needs w_req may end on (MainBoardRouteSmall): pours, vias that
+    carry i_cut, tracks at least w_req wide, and pads that aren't light. A heavy island joined to a thin track or a
+    divider's pad would push its current through copper sized for a trickle (first test route: 3V3 at U202)."""
+    if w_req <= W.LIGHT_FLOOR + 1e-6:
+        return main
+    out = []
+    for it in main:
+        ty = it.Type()
+        if ty == p.PCB_ZONE_T:
+            out.append(it)
+        elif ty == p.PCB_VIA_T:
+            d = p.ToMM(it.GetBoundingBox().GetWidth())    # via diameter (GetWidth() without a layer asserts)
+            cap = VIA_AMPS["hvia"] if d >= 1.19 else VIA_AMPS["pvia"] if d >= 0.79 else (VIA_AMPS["via"] if d >= 0.59 else VIA_AMPS["sv"])
+            if cap >= i_cut:
+                out.append(it)
+        elif ty == p.PCB_TRACE_T:
+            if p.ToMM(it.GetWidth()) >= w_req - 1e-6:
+                out.append(it)
+        elif ty == p.PCB_PAD_T:
+            fp = it.GetParentFootprint()
+            if not W.pad_amps(fp.GetReference(), fp.GetValue(), M.nets[it.GetNetCode()])[1]:
+                out.append(it)
+    return out if any(it.Type() != p.PCB_ZONE_T for it in out) or any(it.Type() == p.PCB_ZONE_T for it in out) \
+        else main
+
+
+def neck_for(M, net, cls0, pads, w_req):
+    """(narrow class, mask) for the neck: within W.NECK_LEN of an own pad narrower than w_req, the track may be
+    LIGHT_FLOOR wide, so a wide supply track can leave a fine-pitch pin (U202, TPS2116 at 0.5 mm pitch: every pin
+    failed at 0.5-1.0 mm in the first test route). None if no pad needs it."""
+    if not W.has_floor(M.nets[net]) or w_req <= W.LIGHT_FLOOR + 1e-6:
+        return None
+    ncls = "p02" if cls0 in FAMILY["power"] else "s2"
+    mask = None
+    for (_, _, _, pd) in pads:
+        if min(p.ToMM(pd.GetSize().x), p.ToMM(pd.GetSize().y)) >= w_req - 1e-6:
+            continue
+        if mask is None:
+            mask = np.zeros((NL, NY, NX), bool)
+        for li, L in enumerate(LAYS):
+            if pd.IsOnLayer(L) and pd.FlashLayer(L):
+                or_mask(mask[li], local_mask(item_rings(pd, L, W.NECK_LEN)))
+    return (ncls, mask) if mask is not None else None
+
+
+def via_class(M, net):
+    if net in M.powercls:
+        return "pvia"
+    if net in M.highz:
+        return "hzvia"
+    if W.has_floor(M.nets[net]) or M.nets[net] in PLANE_NETS:
+        return "via"
+    return "sv"
 
 
 def cells_of(items, win):
@@ -1101,14 +1363,17 @@ def make_via(M, net, vcls, j, i):
     return v
 
 
-def commit(M, net, cls, vcls, path):
-    """Turn the cell path into tracks and vias on the board and in the model."""
-    wd = CLASSES[cls][0]
+def commit(M, net, cls, vcls, path, narrow=None, ncls=None):
+    """Turn the cell path into tracks and vias on the board and in the model. narrow: indices k whose segment
+    k -> k + 1 is drawn in ncls (the neck at fine-pitch pads, MainBoardRouteSmall)."""
+    narrow = narrow or set()
     new = []
+    state = {"n": False}
 
     def seg(a, b, li):
         if a == b:
             return
+        wd = CLASSES[ncls if state["n"] else cls][0]
         t = p.PCB_TRACK(M.b)
         t.SetStart(mmv(*cell_xy(*a)))
         t.SetEnd(mmv(*cell_xy(*b)))
@@ -1121,17 +1386,21 @@ def commit(M, net, cls, vcls, path):
     run_start = path[0]
     prev = path[0]
     d_prev = None
-    for cur in path[1:]:
+    state["n"] = 0 in narrow
+    for k, cur in enumerate(path[1:]):
+        nk = k in narrow                                  # segment path[k] -> path[k + 1] = prev -> cur
         if cur[0] != prev[0]:
             seg((run_start[1], run_start[2]), (prev[1], prev[2]), prev[0])
             new.append((make_via(M, net, vcls, prev[1], prev[2]), None))
             run_start = cur
             d_prev = None
+            state["n"] = (k + 1) in narrow
         else:
             d = (cur[1] - prev[1], cur[2] - prev[2])
-            if d_prev is not None and d != d_prev:
+            if (d_prev is not None and d != d_prev) or nk != state["n"]:
                 seg((run_start[1], run_start[2]), (prev[1], prev[2]), prev[0])
                 run_start = prev
+                state["n"] = nk
             d_prev = d
         prev = cur
     seg((run_start[1], run_start[2]), (prev[1], prev[2]), prev[0])
@@ -1172,9 +1441,11 @@ def fmt_bbox(g):
 
 
 def on_plane(M, net, g):
-    """True if the island already reaches its plane (a zone on the plane layer of that net)."""
+    """True if the island already reaches its plane: the main (largest) fill island of that net's zone on the plane
+    layer (MainBoardRouteSmall: a cut-off plane island, In1 GND at J2104, isn't the plane)."""
     lay = {"In1": p.In1_Cu, "In2": p.In2_Cu}[PLANE_NETS[M.nets[net]][0]]
-    return any(it.Type() == p.PCB_ZONE_T and it.IsOnLayer(lay) and it.GetNetCode() == net for it in g)
+    return any(it.Type() == p.PCB_ZONE_T and it.IsOnLayer(lay) and it.GetNetCode() == net
+               and getattr(it, "main", {}).get(lay, True) for it in g)
 
 
 def route_to_plane(M, net, g, log):
@@ -1195,11 +1466,16 @@ def route_to_plane(M, net, g, log):
         for dj, di in ((k, 0), (-k, 0), (0, k), (0, -k), (k, k), (-k, -k), (k, -k), (-k, k)):
             vt &= np.roll(np.roll(e_, dj, 0), di, 1)
         tgt = np.zeros((NL,) + vt.shape, bool)
-        for cls in ("s4", "sig"):
-            path = astar(M, net, cls, "via", win, src, tgt, pads, None, via_target=vt)
+        w_req, i_ = W.need_width(name, group_amps(M, g), [(99.0, False)])
+        pv = "via" if i_ <= VIA_AMPS["via"] else "pvia"     # MainBoardRouteSmall: the stub's via carries it all
+        for cls in width_classes(M, net, "s4", w_req):
+            NECK[0] = neck_for(M, net, "s4", pads, w_req)
+            path = astar(M, net, cls, pv, win, src, tgt, pads, None, via_target=vt)
+            nk = (LAST_NARROW[0], NECK[0][0]) if (path and NECK[0] is not None) else (None, None)
+            NECK[0] = None
             if path:
-                commit(M, net, cls, "via", path)
-                make_via(M, net, "via", path[-1][1], path[-1][2])
+                commit(M, net, cls, pv, path, nk[0], nk[1])
+                make_via(M, net, pv, path[-1][1], path[-1][2])
                 return True
     return False
 
@@ -1208,13 +1484,13 @@ def route_net(M, net, log):
     name = M.nets[net]
     full = M.full[net]
     cls0 = wclass(full)
-    vcls = "pvia" if net in M.powercls else ("hzvia" if net in M.highz else "via")
+    vcls = via_class(M, net)
     groups = islands_of(M, net)
     if name not in PLANE_NETS:
         # the socket fan-out waits: a group of socket pads alone is a deferred stub, not routed
         keep = []
         for g in groups:
-            if all(is_socket_pad(it) for it in g):
+            if n_pads(g) and all(is_socket_pad(it) for it in g):
                 for it in g:
                     DEFERRED.add((name, it.GetParentFootprint().GetReference() + "." + it.GetNumber()))
             else:
@@ -1245,7 +1521,14 @@ def route_net(M, net, log):
         if name == a and b_ in M.code:
             partner = M.code[b_]
     has_zone = any(it.Type() == p.PCB_ZONE_T for g in groups for it in g)
-    groups.sort(key=lambda g: (-(any(it.Type() == p.PCB_ZONE_T for it in g)), -len(g)))
+    floored = W.has_floor(name)
+
+    def heavy(g):                                         # amps on the group's pads that aren't light
+        return round(sum(a for a, lt in group_amps(M, g) if not lt), 2) if floored else 0
+    # MainBoardRouteSmall: a floored net starts from its heaviest island and joins the heavy ones first, so the
+    # trunk is drawn for the current and the light branches hang off it (a heavy island joined late to a thin
+    # branch pushed its current through it)
+    groups.sort(key=lambda g: (-heavy(g), -n_pads(g), -(any(it.Type() == p.PCB_ZONE_T for it in g)), -len(g)))
     main = list(groups[0])
     rest = groups[1:]
     pads = own_pads(M, net)
@@ -1257,14 +1540,16 @@ def route_net(M, net, log):
             else:
                 mx0, my0, mx1, my1 = x0, y0, x1, y1
             return max(mx0 - x1, x0 - mx1, 0) + max(my0 - y1, y0 - my1, 0)
-        rest.sort(key=dist)
+        rest.sort(key=lambda g: (-heavy(g), dist(g)))
         g = rest.pop(0)
         path = None
         gx0, gy0, gx1, gy1 = bbox_items(g)
+        w_req, i_cut = W.need_width(name, group_amps(M, g), group_amps(M, main)) if W.has_floor(name) else (0, 0)
+        tmain = heavy_targets(M, main, w_req, i_cut)
         if has_zone or len(main) > 12:
             # aim at the nearest copper of the main island, not all of it
             big = window(gx0, gy0, gx1, gy1, 25.0)
-            tb = np.argwhere(np.any(cells_of(main, big), axis=0))
+            tb = np.argwhere(np.any(cells_of(tmain, big), axis=0))
             use_main_bbox = False
             if len(tb):
                 cx, cy = (gx0 + gx1) / 2, (gy0 + gy1) / 2
@@ -1277,18 +1562,30 @@ def route_net(M, net, log):
         else:
             use_main_bbox = True
         use = None
+        cands = width_classes(M, net, cls0, w_req)
+        uv = vcls
+        if i_cut > VIA_AMPS[vcls] and i_cut <= VIA_AMPS["hvia"] and vcls in ("pvia", "via"):
+            uv = "hvia"                                   # a bigger via for 2-3 A
+        NOVIA[0] = i_cut > VIA_AMPS[uv]                   # more than one via carries: one layer, no via
+        NECK[0] = neck_for(M, net, cls0, pads, w_req)
+        if not cands:
+            fail += 1
+            log.append("FAILED %s: island at %s (%.1f A needs %.2f mm: a pour, not a track)" % (
+                name, fmt_bbox(g), i_cut, w_req))
+            print("    " + log[-1], flush=True)
+            continue
         for margin in MARGINS:
             x0, y0, x1, y1 = gx0, gy0, gx1, gy1
-            if use_main_bbox and any(it.Type() != p.PCB_ZONE_T for it in main):
-                mx0, my0, mx1, my1 = bbox_items(main)
+            if use_main_bbox and any(it.Type() != p.PCB_ZONE_T for it in tmain):
+                mx0, my0, mx1, my1 = bbox_items(tmain)
                 x0, y0, x1, y1 = min(x0, mx0), min(y0, my0), max(x1, mx1), max(y1, my1)
             win = window(x0, y0, x1, y1, margin)
             src = np.argwhere(cells_of(g, win))
             src = [(int(a), int(b) + win[0], int(c) + win[2]) for a, b, c in src]
-            tgt = cells_of(main, win)
-            for use in FALLBACK[cls0]:
+            tgt = cells_of(tmain, win)
+            for use in cands:
                 t0 = time.time()
-                path = astar(M, net, use, vcls, win, src, tgt, pads, partner)
+                path = astar(M, net, use, uv, win, src, tgt, pads, partner)
                 tries = 0
                 while path and net in M.split and tries < 4:
                     # R2 (routing stage): a split net's own vias closer than SPLIT_VIA_GAP leave an In2 web too thin
@@ -1305,7 +1602,7 @@ def route_net(M, net, log):
                         for (j, i) in (a, b_):
                             or_mask(VBLOCK[0], local_mask(disc_rings(i * RES + RES / 2, j * RES + RES / 2, 0.5)))
                     tries += 1
-                    path = astar(M, net, use, vcls, win, src, tgt, pads, partner)
+                    path = astar(M, net, use, uv, win, src, tgt, pads, partner)
                 if tries and path and net in M.split:
                     vs = [(j, i) for k, (li, j, i) in enumerate(path[1:], 1) if li != path[k - 1][0]]
                     if any(0 < math.hypot(a[0] - b_[0], a[1] - b_[1]) * RES < SPLIT_VIA_GAP
@@ -1320,12 +1617,15 @@ def route_net(M, net, log):
                     break
             if path:
                 break
+        NOVIA[0] = False
+        nk = (LAST_NARROW[0], NECK[0][0]) if (path and NECK[0] is not None) else (None, None)
+        NECK[0] = None
         if path is None:
             fail += 1
             log.append("FAILED %s: island at %s" % (name, fmt_bbox(g)))
             print("    " + log[-1], flush=True)
             continue
-        new = commit(M, net, use, vcls, path)
+        new = commit(M, net, use, uv, path, nk[0], nk[1])
         main += g + [it for it, _ in new]
         if use != cls0:
             NECKED.append((name, use, cls0))
@@ -1339,10 +1639,11 @@ DEFERRED = set()
 
 def open_islands(M, net):
     """The islands of a net still to join (deferred socket stubs and plane-connected ones left out)."""
-    gs = [g for g in islands_of(M, net) if not all(is_socket_pad(it) for it in g)]
+    gs = [g for g in islands_of(M, net) if not (n_pads(g) and all(is_socket_pad(it) for it in g))]
     if M.nets[net] in PLANE_NETS:
         gs = [g for g in gs if not on_plane(M, net, g)]
         return gs
+    gs.sort(key=lambda g: -n_pads(g))
     return gs[1:] if len(gs) > 1 else []
 
 
@@ -1453,7 +1754,7 @@ def place_anchors(M):
                 any(zone_dist(x, y, zones) <= ANCHOR_REACH and math.hypot(x - px, y - py) <= FANOUT_NEAR
                     for x, y in vias):
             continue
-        vcls = "pvia" if net in M.powercls else ("hzvia" if net in M.highz else "via")
+        vcls = via_class(M, net)
         r = CLASSES[vcls][0] / 2
         win = window(px, py, px, py, 8.0)
         j0, j1, i0, i1 = win

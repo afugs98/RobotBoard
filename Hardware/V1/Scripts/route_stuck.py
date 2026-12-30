@@ -5,7 +5,9 @@
 
 For each net: its islands (KiCad connectivity, zone fills included). The deferred Zio socket stubs (islands of socket
 pads only, route_board.is_socket_pad) are listed apart; a plane net's island that reaches its plane counts as joined.
-Every other island beyond the first is one stuck connection. Prints the counts by routing group and by sheet, and
+Every other island beyond the first is one stuck connection. MainBoardRouteSmall: islands come from tracks and
+vias too (route_rules.stuck_of, the corrected count: an anchor via joined to nothing is a stuck island, listed
+"(no pad)"); the main island is the one with the most pads. Prints the counts by routing group and by sheet, and
 writes one line per stuck island (net, group, sheets, pads, board-mm box) to out.tsv if given.
 """
 import collections
@@ -27,37 +29,18 @@ p.ZONE_FILLER(b).Fill(b.Zones())
 b.BuildConnectivity()
 
 
-class Shim:
-    pass
+import route_rules as RR    # noqa: E402  (MainBoardRouteSmall: the same count as check_routing's ISLANDS)
 
-
-M = Shim()
-M.b = b
-M.nets = {nc: RB.short(ni.GetNetname()) for nc, ni in b.GetNetsByNetcode().items() if nc > 0}
-M.full = {nc: ni.GetNetname() for nc, ni in b.GetNetsByNetcode().items() if nc > 0}
-
+M = RR.model(b)
 stuck, deferred = [], []
-for net, name in sorted(M.nets.items(), key=lambda kv: kv[1]):
-    if name.startswith("unconnected-"):
-        continue
-    groups = RB.islands_of(M, net)
-    if len(groups) <= 1:
-        continue
-    keep = []
-    for g in groups:
-        if all(RB.is_socket_pad(it) for it in g):
-            deferred.append((name, g))
-        else:
-            keep.append(g)
-    if name in RB.PLANE_NETS:
-        keep = [g for g in keep if not RB.on_plane(M, net, g)]
-    else:
-        keep.sort(key=lambda g: -len(g))
-        keep = keep[1:]
-    for g in keep:
-        pads = sorted("%s.%s" % (it.GetParentFootprint().GetReference(), it.GetNumber())
-                      for it in g if it.Type() == p.PCB_PAD_T)
-        stuck.append((name, RB.group(M.full[net]), sorted(RB.NET_SHEETS.get(name, ())), pads, RB.fmt_bbox(g)))
+for net, groups in RR.all_islands(M).items():
+    name = M.nets[net]
+    st, de = RR.stuck_of(M, net, groups)
+    deferred += [(name, g) for g in de]
+    for g in st:
+        pads = sorted(RR.pad_name(it) for it in g if it.Type() == p.PCB_PAD_T)
+        stuck.append((name, RB.group(M.full[net]), sorted(RB.NET_SHEETS.get(name, ())), pads or ["(no pad)"],
+                      RR.where(g)))
 
 print("stuck islands: %d on %d nets" % (len(stuck), len({s[0] for s in stuck})))
 print("by group: %s" % ", ".join("%s: %d" % kv for kv in sorted(collections.Counter(s[1] for s in stuck).items())))
