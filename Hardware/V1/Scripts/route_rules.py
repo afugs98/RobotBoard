@@ -233,9 +233,13 @@ def is_neck(t, need, pads):
     return False
 
 
+LAST_BAD = []      # (net name, track, width it needs) of the last width_rule run (route_widen.py)
+
+
 def width_rule(b, only=None):
-    """WIDTH over every net with a floor. Returns (fails, lines, table)."""
+    """WIDTH over every net with a floor. Returns (fails, lines, table); the failing segments go to LAST_BAD."""
     fails, lines, table = [], [], []
+    del LAST_BAD[:]
     for nc, ni in sorted(b.GetNetsByNetcode().items(), key=lambda kv: RB.short(kv[1].GetNetname())):
         name = RB.short(ni.GetNetname())
         if nc <= 0 or not W.has_floor(name) or (only and name not in only):
@@ -281,6 +285,7 @@ def width_rule(b, only=None):
             elif narrow is None or wmm < narrow[0] - 1e-9 or (abs(wmm - narrow[0]) < 1e-9 and need > narrow[1]):
                 narrow = (wmm, need)
             if wmm < need - 1e-6 and not neck:
+                LAST_BAD.append((name, t, need))
                 s, e = t.GetStart(), t.GetEnd()
                 bad.append("%s %.2f mm < %.2f mm (%s) %s (%.1f, %.1f)-(%.1f, %.1f)" % (
                     name, wmm, need, "in a loop" if loop else "%.2f A" % cur, t.GetLayerName(),

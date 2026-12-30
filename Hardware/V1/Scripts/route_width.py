@@ -76,6 +76,10 @@ REF_AMPS = {
     "Q303": (0.01, "Q_USB_OE gate on USB_3V3"),
 }
 LIGHT_DIODES = re.compile(r"^(BZT52|BAS|BAT)")
+# MainBoardRouteSmall: linear regulators, load switches, the power mux and the ideal-diode controller pass their load
+# current from IN to OUT; their GND pin carries the quiescent current only (uA to mA; AP2112 55 uA typ, TPS2116 and
+# TPS22917 uA class, LM2936 and TPS7A4001 well under 1 mA: datasheet front pages, EST). Bucks (LMR36520) are not here.
+GND_LIGHT = re.compile(r"^(TPS2116|AP2112|TPS22917|LM2936|TPS7A4|LM74700)")
 
 
 def ipc_w(amps):
@@ -131,6 +135,8 @@ def pad_amps(ref, value, net, dnp=False):
         return LIGHT_AMPS, True
     if k == "D" and fuse_amps(v):                   # a rated diode (ES2D 2 A, V10P10 10 A): its rating
         return min(fuse_amps(v), na) if na else fuse_amps(v), False
+    if k == "U" and net == "GND" and GND_LIGHT.match(v):
+        return LIGHT_AMPS, True                     # its GND pin carries only the quiescent current
     if k == "U":
         for pat, a, _ in VALUE_AMPS:
             if re.match(pat, v):

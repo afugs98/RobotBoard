@@ -268,6 +268,10 @@ def group(full):
                                       # guarded nets still go round them (test route, 2026-12-28)
     if wclass(full) in ("p10", "p20"):
         return 0
+    if s == "USB_3V3":                # MainBoardRouteSmall: U302 -> U202's only feed, ~40 mm at 0.4 mm now; routed after
+        return 0.9                    # 3V3, 3V3_BUCK and GND (the same 0.5 mm-pitch U202), it failed (test, 12-30)
+    if s == "GND":                    # ... and with USB_3V3 first, U202.1's GND via had no room: the plane stubs
+        return 0.85                   # (short, local) go first of the three (test, 12-30)
     if s in PLANE_NETS or s in SUPPLY or s in SW_NETS:
         return 1
     if ANALOG_RE.match(s):
@@ -426,7 +430,10 @@ class Model:
                 if li is not None:
                     or_mask(self.ana[li], local_mask(item_rings(t, LAYS[li], ANA_NEAR)))
         self._switching()
-        self._thermals()
+        if "nothermal" not in OPT:
+            self._thermals()
+        else:
+            self.n_thermal = 0
         self._hv_and_split()
         print("model: %.1f s; In2 antipads %d; thermal-spoke keep-outs %d" % (time.time() - t0, self.n_antipads,
                                                                           self.n_thermal), flush=True)
@@ -1468,6 +1475,8 @@ def route_to_plane(M, net, g, log):
         tgt = np.zeros((NL,) + vt.shape, bool)
         w_req, i_ = W.need_width(name, group_amps(M, g), [(99.0, False)])
         pv = "via" if i_ <= VIA_AMPS["via"] else "pvia"     # MainBoardRouteSmall: the stub's via carries it all
+        if w_req <= W.LIGHT_FLOOR + 1e-6 and i_ <= VIA_AMPS["sv"]:
+            pv = "sv"                                     # a light pad (U202's GND pin): the small via fits
         for cls in width_classes(M, net, "s4", w_req):
             NECK[0] = neck_for(M, net, "s4", pads, w_req)
             path = astar(M, net, cls, pv, win, src, tgt, pads, None, via_target=vt)
