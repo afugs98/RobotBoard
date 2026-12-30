@@ -58,6 +58,9 @@ PRO = os.path.join(os.path.dirname(os.path.abspath(BOARD)), "RobotBoardV1.kicad_
 PASSES = int(OPT.get("passes", "3"))
 PNG = OPT.get("png")
 ONLY = set(OPT["only"].split(",")) if "only" in OPT else None
+# --skip=NETS: nets left unrouted on purpose (MainBoardRouteSmall, 12-30: the lead holds N_DISP_RST and N_DISP_DC,
+# whose Nucleo pins Firmware withdrew); their islands stay open and the checks list them
+SKIP = set(OPT["skip"].split(",")) if "skip" in OPT else set()
 # --first=<file>: nets (one per line, # comments) that failed in an earlier run. Each goes first within its group,
 # and a signal net in groups 2-4 moves up to group 1.9, after the supplies and before the other signals. This is the
 # retry option for nets the first-come order starves (routing stage); committed lists: Scripts/route_first_*.txt.
@@ -1537,7 +1540,10 @@ def route_net(M, net, log):
     # MainBoardRouteSmall: a floored net starts from its heaviest island and joins the heavy ones first, so the
     # trunk is drawn for the current and the light branches hang off it (a heavy island joined late to a thin
     # branch pushed its current through it)
-    groups.sort(key=lambda g: (-heavy(g), -n_pads(g), -(any(it.Type() == p.PCB_ZONE_T for it in g)), -len(g)))
+    if floored:
+        groups.sort(key=lambda g: (-heavy(g), -n_pads(g), -(any(it.Type() == p.PCB_ZONE_T for it in g)), -len(g)))
+    else:                                                 # as before MainBoardRouteSmall (H7_HB failed with the
+        groups.sort(key=lambda g: (-(any(it.Type() == p.PCB_ZONE_T for it in g)), -len(g)))   # pad-count order)
     main = list(groups[0])
     rest = groups[1:]
     pads = own_pads(M, net)
@@ -1549,7 +1555,7 @@ def route_net(M, net, log):
             else:
                 mx0, my0, mx1, my1 = x0, y0, x1, y1
             return max(mx0 - x1, x0 - mx1, 0) + max(my0 - y1, y0 - my1, 0)
-        rest.sort(key=lambda g: (-heavy(g), dist(g)))
+        rest.sort(key=(lambda g: (-heavy(g), dist(g))) if floored else dist)
         g = rest.pop(0)
         path = None
         gx0, gy0, gx1, gy1 = bbox_items(g)
@@ -1749,7 +1755,7 @@ def place_anchors(M):
     for net, sp in sorted(((n, q) for n, qs in socket_pads.items() for q in qs),
                           key=lambda nq: (M.nets[nq[0]], nq[1].GetNumber())):
         name = M.nets[net]
-        if name.startswith("unconnected"):
+        if name.startswith("unconnected") or name in SKIP:
             continue
         px, py = p.ToMM(sp.GetPosition().x) - OX, p.ToMM(sp.GetPosition().y) - OY
         zones = [z for z in M.fz if z[0] == sp.GetParentFootprint().GetReference()]   # this pad's own socket
@@ -1845,6 +1851,7 @@ def main():
         nets = sorted(M.nets, key=lambda n: order_key(M.full[n]))
         if ONLY:
             nets = [n for n in nets if M.nets[n] in ONLY]
+        nets = [n for n in nets if M.nets[n] not in SKIP]
         tok = tfail = 0
         t0 = time.time()
         last_g = None
