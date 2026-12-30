@@ -6,7 +6,9 @@ Usage (KiCad's Python): route_repair.py <board> <drc .json>
 The grid router's line-of-sight smoothing can leave a long diagonal segment a few hundredths of a mm inside the
 clearance (route of a0cdd41: U0TXD on B.Cu, 0.134 mm from a GND via, rule 0.150). This deletes each such segment;
 the --only re-route joins the two halves again under the normal rules. Nothing is waived. Deterministic.
-MainBoardRouteSmall: one segment per violation, never a guarded or WSn_PWR one (see PROTECTED).
+MainBoardRouteSmall: one segment per violation, never a guarded or WSn_PWR one (see PROTECTED). Also a same-net
+via pair too close hole to hole: the smaller via goes, if that opens nothing; and dangling vias and track stubs
+(DRC warnings, so run DRC with --severity-all), each only if removing it opens nothing.
 """
 import json
 import os
@@ -40,6 +42,62 @@ for v in d.get("violations", []):
         continue
     t = max(cands, key=lambda t: (RB.group(t.GetNetname()), RB.short(t.GetNetname())))
     take[t.m_Uuid.AsString()] = t
+# MainBoardRouteSmall: hole_to_hole between two vias of ONE net (a 1.2 mm 3 A via next to a plane-stub via, 0.15 mm
+# drill to drill): drop the smaller via, but only if the board's unconnected count doesn't change; else report it.
+vias = {t.m_Uuid.AsString(): t for t in b.GetTracks() if t.Type() == p.PCB_VIA_T}
+conn = b.GetConnectivity()
+for v in d.get("violations", []):
+    if v.get("type") != "hole_to_hole":
+        continue
+    vv = [vias[it.get("uuid")] for it in v.get("items", []) if it.get("uuid") in vias]
+    if len(vv) != 2 or vv[0].GetNetCode() != vv[1].GetNetCode():
+        stuck.append("hole_to_hole: " + " / ".join(it.get("description", "?") for it in v.get("items", [])))
+        continue
+    small = min(vv, key=lambda x: x.GetBoundingBox().GetWidth())
+    conn.RecalculateRatsnest()
+    n0 = conn.GetUnconnectedCount(True)
+    b.Remove(small)
+    b.BuildConnectivity()
+    conn = b.GetConnectivity()
+    conn.RecalculateRatsnest()
+    if conn.GetUnconnectedCount(True) != n0:
+        b.Add(small)
+        b.BuildConnectivity()
+        conn = b.GetConnectivity()
+        stuck.append("hole_to_hole (removing the smaller via would open the net): " +
+                     " / ".join(it.get("description", "?") for it in v.get("items", [])))
+        continue
+    print("removed via", RB.short(small.GetNetname()), round(p.ToMM(small.GetBoundingBox().GetWidth()), 2),
+          [round(p.ToMM(c) - 50, 3) for c in (small.GetPosition().x, small.GetPosition().y)], "(hole to hole, same net)")
+# MainBoardRouteSmall: a dangling via or a dangling track stub under 0.2 mm left by a re-route (needs a DRC report
+# with warnings: --severity-all). Removed only if the board's unconnected count doesn't change. Never a via of a Zio
+# socket net: the fan-out anchors dangle by design until their stubs are drawn, and removing one opens nothing that
+# the unconnected count would show (a first try took out 18 of them).
+SOCKETS = ("J1502", "J1503", "J1504", "J1505")
+socket_nets = {pd.GetNetCode() for f in b.GetFootprints() if f.GetReference() in SOCKETS for pd in f.Pads()}
+items = {t.m_Uuid.AsString(): t for t in b.GetTracks()}
+for v in d.get("violations", []):
+    if v.get("type") not in ("via_dangling", "track_dangling"):
+        continue
+    for it in v.get("items", []):
+        x = items.get(it.get("uuid"))
+        if x is None or (x.Type() != p.PCB_VIA_T and x.GetLength() > p.FromMM(0.2)):
+            continue
+        if x.Type() == p.PCB_VIA_T and x.GetNetCode() in socket_nets:
+            continue
+        conn = b.GetConnectivity()
+        conn.RecalculateRatsnest()
+        n0 = conn.GetUnconnectedCount(True)
+        b.Remove(x)
+        b.BuildConnectivity()
+        conn = b.GetConnectivity()
+        conn.RecalculateRatsnest()
+        if conn.GetUnconnectedCount(True) != n0:
+            b.Add(x)
+            b.BuildConnectivity()
+            continue
+        print("removed dangling", "via" if x.Type() == p.PCB_VIA_T else "track", RB.short(x.GetNetname()),
+              [round(p.ToMM(c) - 50, 3) for c in (x.GetPosition().x, x.GetPosition().y)])
 nets = set()
 for t in take.values():
     nets.add(RB.short(t.GetNetname()))

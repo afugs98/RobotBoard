@@ -1,0 +1,224 @@
+R3: 66 high-Z nets; Power-class copper within 1.0 mm of 0
+R2: B.Cu tracks of split-sensitive nets over an In2 split or void: 0 (sample points waived at own vias: 549)
+WSn_PWR off F.Cu or on a via: 0
+R5: 12 guarded nets, 98 aggressor nets; problems 0 (sample points waived near own pads: 8)
+R4 WS1: U2001 thermal-pad GND vias 7; F2002 LDO-side pad on the WS1_LDO pour: yes
+R4 WS2: U2003 thermal-pad GND vias 7; F2003 LDO-side pad on the WS2_LDO pour: yes
+R4 WS3: U2005 thermal-pad GND vias 7; F2004 LDO-side pad on the WS3_LDO pour: yes
+R4 WS4: U2007 thermal-pad GND vias 7; F2005 LDO-side pad on the WS4_LDO pour: yes
+R4I WS1_LDO: LDO OUT U2001.1 and PTC F2002.1 on one island: yes
+R4I WS2_LDO: LDO OUT U2003.1 and PTC F2003.1 on one island: yes
+R4I WS3_LDO: LDO OUT U2005.1 and PTC F2004.1 on one island: yes
+R4I WS4_LDO: LDO OUT U2007.1 and PTC F2005.1 on one island: yes
+FANOUT: zones (margin 1.2 mm) J1502 x 232.40-239.88 y 79.25-107.05; J1503 x 278.12-285.60 y 75.19-97.91; J1504 x 278.12-285.60 y 34.55-75.05; J1505 x 232.40-239.88 y 34.55-80.13
+FANOUT: copper of other nets or routed stubs inside: 0; deferred stubs: 61; with no end point: 2
+   J1503.12 (N_UARTB_RX): end point via at (277.82, 82.22) isn't on the net's main island
+   J1505.34 (N_I2C2_SDA): end point via at (232.07, 36.33) isn't on the net's main island
+   deferred J1503.2   N_PWM3         -> pad R2130.1 at (280.52, 98.45), 0.54 mm outside
+   deferred J1503.4   N_PWM4         -> via at (277.82, 92.22), 0.29 mm outside
+   deferred J1503.5   M_NRST         -> pad R1511.1 at (286.20, 90.28), 0.60 mm outside
+   deferred J1503.6   N_DISP_SCK     -> pad R2140.1 at (277.35, 90.28), 0.77 mm outside
+   deferred J1503.7   MOD_3V3        -> via at (285.98, 87.43), 0.38 mm outside
+   deferred J1503.8   N_SPI3_MISO    -> via at (277.82, 87.28), 0.29 mm outside
+   deferred J1503.10  N_UARTB_TX     -> via at (277.82, 85.97), 0.29 mm outside
+   deferred J1503.12  N_UARTB_RX     -> via at (277.82, 82.22), 0.29 mm outside
+   deferred J1503.15  NUC_VIN        -> via at (285.93, 77.83), 0.32 mm outside
+   deferred J1504.1   N_PWM2         -> pad R2129.1 at (286.20, 72.53), 0.60 mm outside
+   deferred J1504.2   M_PERIPH_OK    -> pad R1567.2 at (277.35, 72.53), 0.77 mm outside
+   deferred J1504.3   M_MB           -> pad R1521.2 at (286.20, 70.03), 0.60 mm outside
+   deferred J1504.4   N_UARTA_RX     -> via at (277.82, 69.58), 0.29 mm outside
+   deferred J1504.6   N_UARTA_TX     -> via at (277.82, 67.03), 0.29 mm outside
+   deferred J1504.7   M_PACK         -> pad R1522.2 at (286.20, 65.03), 0.60 mm outside
+   deferred J1504.8   M_STRAP        -> pad R1510.1 at (277.35, 65.03), 0.77 mm outside
+   deferred J1504.10  M_MODE         -> pad R1520.2 at (277.35, 62.53), 0.77 mm outside
+   deferred J1504.11  N_DISP_DC      -> pad R2143.1 at (286.20, 59.88), 0.60 mm outside
+   deferred J1504.14  N_BUMP1        -> via at (277.82, 58.03), 0.29 mm outside
+   deferred J1504.18  M_WS4          -> pad R1563.2 at (277.35, 52.28), 0.77 mm outside
+   deferred J1504.19  N_I2C4_SCL     -> pad R2161.1 at (286.20, 51.78), 0.60 mm outside
+   deferred J1504.20  M_KBUF         -> pad R1570.1 at (277.35, 49.78), 0.77 mm outside
+   deferred J1504.21  N_I2C4_SDA     -> pad R2162.1 at (286.20, 45.03), 0.60 mm outside
+   deferred J1504.24  M_WS2          -> pad R1561.2 at (277.35, 44.53), 0.77 mm outside
+   deferred J1504.25  M_START        -> pad R1518.2 at (286.20, 42.03), 0.60 mm outside
+   deferred J1504.26  N_PWM1         -> via at (277.82, 42.83), 0.29 mm outside
+   deferred J1504.27  M_CHG          -> pad R1519.2 at (286.20, 39.53), 0.60 mm outside
+   deferred J1504.28  M_WS3          -> pad R1562.2 at (277.35, 39.53), 0.77 mm outside
+   deferred J1505.4   M_KBUF         -> pad R1566.2 at (231.60, 75.03), 0.80 mm outside
+   deferred J1505.6   M_CS           -> pad R1515.2 at (231.60, 72.53), 0.80 mm outside
+   deferred J1505.7   N_DISP_BL      -> pad R2145.1 at (240.45, 70.03), 0.57 mm outside
+   deferred J1505.8   M_MOSI         -> pad R1514.2 at (231.60, 70.03), 0.80 mm outside
+   deferred J1505.9   M_ATL_F        -> pad R1564.2 at (240.45, 67.53), 0.57 mm outside
+   deferred J1505.10  M_MISO         -> pad R1507.1 at (231.60, 67.53), 0.80 mm outside
+   deferred J1505.12  N_RELAY_EN     -> pad R2132.1 at (231.60, 65.03), 0.80 mm outside
+   deferred J1505.13  N_SD_CS        -> pad R2146.1 at (240.45, 62.53), 0.57 mm outside
+   deferred J1505.14  M_SCL          -> pad R1509.1 at (231.60, 62.53), 0.80 mm outside
+   deferred J1505.15  N_DISP_MOSI    -> pad R2141.1 at (240.45, 59.78), 0.57 mm outside
+   deferred J1505.16  M_SDA          -> pad R1508.1 at (231.60, 59.78), 0.80 mm outside
+   deferred J1505.18  M_PWM_L        -> pad R1504.1 at (231.60, 57.28), 0.80 mm outside
+   deferred J1505.19  N_ENC2_B       -> via at (240.18, 54.17), 0.30 mm outside
+   deferred J1505.21  N_ENC2_A       -> via at (240.18, 51.88), 0.30 mm outside
+   deferred J1505.23  M_HB           -> pad R1506.1 at (240.45, 49.78), 0.57 mm outside
+   deferred J1505.26  M_SCK          -> pad R1513.2 at (231.60, 47.28), 0.80 mm outside
+   deferred J1505.29  M_WS1          -> pad R1560.2 at (240.45, 42.03), 0.57 mm outside
+   deferred J1505.32  N_I2C2_SCL     -> via at (232.07, 40.28), 0.32 mm outside
+   deferred J1505.33  M_K1_ALLOW     -> pad R1568.1 at (240.45, 38.03), 0.57 mm outside
+   deferred J1505.34  N_I2C2_SDA     -> via at (232.07, 36.33), 0.32 mm outside
+   deferred J1502.1   M_PWM_R        -> pad R1505.1 at (240.45, 104.53), 0.57 mm outside
+   deferred J1502.2   N_CAN_RX       -> via at (232.07, 103.93), 0.32 mm outside
+   deferred J1502.3   N_PB15         -> pad R2139.1 at (240.45, 102.03), 0.57 mm outside
+   deferred J1502.4   N_CAN_TX       -> via at (232.07, 101.38), 0.32 mm outside
+   deferred J1502.7   N_BUMP2        -> via at (240.18, 97.57), 0.30 mm outside
+   deferred J1502.9   N_PA15         -> pad R2138.1 at (240.45, 94.53), 0.57 mm outside
+   deferred J1502.10  M_ATL_R        -> pad R1565.2 at (231.60, 94.53), 0.80 mm outside
+   deferred J1502.11  N_DISP_RST     -> pad R2144.1 at (240.45, 91.88), 0.57 mm outside
+   deferred J1502.13  N_ENC1_B       -> via at (240.18, 88.68), 0.30 mm outside
+   deferred J1502.16  M_RB_L         -> pad R1516.2 at (231.60, 86.78), 0.80 mm outside
+   deferred J1502.17  N_DISP_CS      -> pad R2142.1 at (240.45, 86.28), 0.57 mm outside
+   deferred J1502.18  M_RB_R         -> pad R1517.2 at (231.60, 84.28), 0.80 mm outside
+   deferred J1502.19  N_ENC1_A       -> via at (240.18, 81.07), 0.30 mm outside
+ISLANDS: stuck connections 180 on 117 nets (deferred socket stubs 61)
+   BRAKE1_SNS       (15.3, 6.5)-(16.2, 7.4) R916.2
+   BRAKE2_SNS       (15.3, 18.3)-(16.2, 19.1) R918.2
+   BRAKE3_SNS       (15.3, 29.8)-(16.2, 30.6) R920.2
+   BRAKE_RELEASE    (136.1, 131.8)-(136.5, 133.2) U1601.7
+   CHG_E            (270.1, 51.2)-(271.0, 52.0) R1528.1
+   CHG_E            (270.4, 53.3)-(270.8, 54.8) U1502.9
+   CK_DIV           (94.8, 124.8)-(95.8, 125.7) C715.1
+   CK_DIV           (92.6, 122.9)-(93.9, 123.5) U707.4
+   CK_DIV           (92.8, 124.8)-(93.8, 125.6) R742.1
+   CMP_HOLD         (97.8, 109.7)-(99.1, 110.3) U711.1
+   CON2_LO          (29.7, 149.1)-(31.2, 151.1) J703.4
+   CON_PG           (63.1, 124.9)-(64.0, 125.8) R756.1
+   CS_B             (229.6, 72.0)-(230.4, 73.0) R1515.1
+   CS_E             (150.8, 27.0)-(151.7, 27.7) R1548.3
+   DISP_BL          (211.3, 76.4)-(211.9, 77.1) D2124.1
+   DISP_BL          (201.5, 81.0)-(203.2, 82.7) J2105.8
+   DISP_DC          (201.5, 73.4)-(203.2, 75.1) J2105.5
+   DISP_DC          (211.3, 73.9)-(211.9, 74.6) D2122.1
+   DISP_MOSI        (241.7, 59.3)-(242.5, 60.2) R2141.2
+   DRIVE_EN         (132.1, 85.8)-(132.7, 87.1) U1710.3
+   DSE_INT          (124.8, 142.2)-(126.1, 142.8) U1806.1
+   DSE_RC           (128.8, 99.8)-(129.6, 100.8) R1715.2
+   ESP_IO0          (196.9, 86.0)-(198.6, 87.7) J1902.6
+   ESTOP_SENSE      (80.3, 145.3)-(81.2, 146.1) R713.2
+   ESTOP_SENSE      (86.3, 145.3)-(87.2, 146.1) R715.2
+   EXP_3V3          (215.5, 149.1)-(217.0, 151.1) J2106.2
+   EXP_3V3          (213.6, 106.1)-(214.5, 107.0) C2122.1
+   EXP_3V3          (216.0, 105.8)-(216.6, 107.1) U2107.5
+   EXP_ENC2_B       (205.9, 49.7)-(207.6, 51.4) J2104.24
+   EXP_I2C4_SCL     (287.4, 51.3)-(288.2, 52.2) R2161.2
+   EXP_PWM2         (273.1, 86.9)-(274.0, 87.8) R2124.2
+   EXP_PWM3         (275.8, 75.8)-(276.8, 76.6) R2125.2
+   EXP_PWM4         (271.8, 73.3)-(272.8, 74.1) R2126.2
+   EXP_UARTB_TX     (280.8, 144.7)-(281.8, 145.5) R2122.2
+   GATE_12V         (41.5, 27.0)-(42.2, 28.0) R912.1
+   GATE_12V         (147.6, 76.5)-(148.4, 77.5) C1002.1
+   GATE_12V         (141.5, 77.0)-(144.2, 78.2) C1001.1
+   GATE_12V         (140.9, 73.5)-(142.7, 76.0) D1001.1
+   GATE_12V         (144.7, 74.1)-(145.3, 75.4) U1001.1
+   GPS_TX           (161.4, 77.2)-(162.4, 77.6) U1104.2
+   H7_MISO          (229.6, 67.0)-(230.4, 68.0) R1507.2
+   H7_PWM_R         (241.7, 104.1)-(242.5, 105.0) R1505.2
+   H7_SCL           (229.6, 62.0)-(230.4, 63.0) R1509.2
+   ISF_R_A          (113.7, 135.1)-(114.5, 136.0) R1609.1
+   ISR_L_A          (126.8, 134.8)-(127.6, 135.8) R1610.2
+   ISR_L_A          (113.8, 133.1)-(114.8, 134.0) C1608.1
+   ISR_L_A          (119.8, 137.3)-(120.8, 138.1) R1611.1
+   K1_SENSE         (94.6, 88.1)-(95.5, 88.8) R712.1
+   K1_SENSE         (128.8, 106.8)-(130.3, 107.2) U501.6
+   K1_SENSE         (94.7, 85.6)-(95.3, 86.9) U703.1
+   K1_SENSE         (96.6, 88.1)-(97.4, 89.0) C729.1
+   K1_SENSE         (112.7, 95.8)-(113.3, 97.3) D703.3
+   MB_M             (287.4, 69.5)-(288.2, 70.5) R1521.1
+   MB_M             (289.3, 69.5)-(290.1, 70.5) R1530.1
+   MB_SEL           (150.5, 92.1)-(151.9, 92.7) U1702.3
+   MDD              (162.9, 59.3)-(163.5, 60.6) U1722.4
+   MDDS_OE_N        (90.3, 37.0)-(91.2, 37.8) R1211.1
+   MDDS_OE_N        (90.5, 34.6)-(91.1, 35.9) U1203.1
+   MDDS_OE_N        (79.0, 35.0)-(80.4, 35.6) U1202.1
+   MDD_N            (137.4, 131.8)-(137.8, 133.2) U1601.9
+   MDD_N            (106.8, 125.4)-(108.1, 126.0) U1708.3
+   MODEM_RX         (168.0, 21.0)-(169.5, 21.9) U401.27
+   MOSI_B           (229.6, 69.5)-(230.4, 70.5) R1514.1
+   MOSI_E           (242.5, 77.0)-(244.0, 77.4) U1501.5
+   MOSI_E           (240.3, 78.3)-(241.2, 79.1) R1524.1
+   M_KBUF           (276.9, 49.3)-(277.8, 50.2) R1570.1
+   N_I2C2_SDA       (231.1, 33.4)-(231.8, 34.0) D2130.1
+   N_I2C2_SDA       (231.9, 36.1)-(232.3, 36.6) 
+   N_UARTB_RX       (277.6, 82.0)-(278.1, 82.5) 
+   OLED_SCL         (76.0, 1.4)-(77.7, 3.1) J502.3
+   OLED_SDA         (78.6, 1.4)-(80.3, 3.1) J502.4
+   ONB              (169.6, 90.3)-(170.2, 91.6) U1707.4
+   ONB_SNS          (172.1, 95.1)-(172.9, 96.0) C1801.1
+   ONB_SNS          (170.2, 95.1)-(171.0, 96.0) R1803.2
+   PERIPH_OK        (175.9, 73.3)-(176.3, 74.7) U504.9
+   PERIPH_OK        (179.1, 77.8)-(180.0, 78.6) R516.1
+   PERIPH_OK        (179.3, 73.5)-(180.1, 74.5) R513.2
+   PF_ATL           (244.0, 84.0)-(245.5, 84.4) U1505.2
+   PF_ATL           (109.8, 137.8)-(110.8, 138.8) C1816.1
+   PF_AT_LIM_N      (108.6, 141.7)-(109.5, 142.5) R1828.1
+PADLESS: islands with no pad 2
+   N_I2C2_SDA       (231.9, 36.1)-(232.3, 36.6) 
+   N_UARTB_RX       (277.6, 82.0)-(278.1, 82.5) 
+ONE (guarded and WSn_PWR nets one island, stubs excepted): problems 0
+WIDTH: nets with a floor 48; nets with a track below the width its current needs: 1
+   3V3            narrowest 0.20 mm (needs 0.20 there); base floor 0.40; 2.0 A (3V3_BUCK, LMR36520 2 A); 7 necks at fine-pitch pads
+   3V3_BUCK       narrowest 0.20 mm (needs 0.20 there); base floor 0.40; 2.0 A (LMR36520 2 A); 8 necks at fine-pitch pads
+   3V3_MOTOR      narrowest 0.40 mm (needs 0.20 there); base floor 0.20; 0.05 A (LM2936 50 mA)
+   3V3_PERIPH     narrowest 0.20 mm (needs 0.20 there); base floor 0.40; 1.0 A (TPS22917 load switch, ASSUMED 1 A)
+   BRAKE1_LO      narrowest 1.00 mm (needs 0.20 there); base floor 0.20; 1.0 A (brakes 4 x 1 A (F1001 note))
+   BRAKE2_LO      narrowest 1.00 mm (needs 0.20 there); base floor 0.20; 1.0 A (brakes 4 x 1 A (F1001 note))
+   BRAKE3_LO      narrowest 1.00 mm (needs 0.20 there); base floor 0.20; 1.0 A (brakes 4 x 1 A (F1001 note))
+   BRAKE4_LO      narrowest 1.00 mm (needs 0.20 there); base floor 0.20; 1.0 A (brakes 4 x 1 A (F1001 note))
+   BRAKE_PWR      narrowest 0.20 mm (needs 0.20 there); base floor 0.20; 5.0 A (F901 5 A); 2 necks at fine-pitch pads
+   BUCK_VCC       narrowest 0.40 mm (needs 0.20 there); base floor 0.20; 0.05 A (LMR36520 VCC pin)
+   CHAIN_K        narrowest 1.00 mm (needs 0.51 there); base floor 0.20; 2.0 A (F102 2 A)
+   CON_LO         narrowest 1.00 mm (needs 0.51 there); base floor 0.20; 2.0 A (F102 2 A)
+   DIS_D          narrowest 1.00 mm (needs 0.20 there); base floor 0.20; 0.1 A (F702 PTC 0.1 A)
+   DIS_PTC        narrowest 1.00 mm (needs 0.20 there); base floor 0.20; 0.1 A (F702 PTC 0.1 A)
+   GND            narrowest 0.40 mm (needs 0.40 there); base floor 0.40; 1.0 A (per pad, ASSUMED 1 A (plane via stubs)); 1 necks at fine-pitch pads
+   MOD_3V3        narrowest 0.40 mm (needs 0.20 there); base floor 0.40; 0.3 A (Nucleo 3V3 out to logic, ASSUMED 0.3 A)
+   MOD_VIN        narrowest 0.40 mm (needs 0.40 there); base floor 0.40; 1.0 A (F1501 1 A)
+   MOTOR_BUS      narrowest 1.00 mm (needs 0.51 there); base floor 0.20; 2.0 A (F103 2 A)
+   MOTOR_BUS_IN   narrowest 1.00 mm (needs 0.20 there); base floor 0.20; 2.0 A (F103 2 A)
+   PACK_FUSED     no tracks (pours and pads only); 15.0 A (F101 15 A ATO)
+   PACK_IN        no tracks (pours and pads only); 15.0 A (F101 15 A ATO)
+   PACK_PROT      narrowest 1.00 mm (needs 1.39 there); base floor 0.20; 15.0 A (F101 15 A ATO); 14 tracks below
+   PERIPH_EN      narrowest 0.40 mm (needs 0.20 there); base floor 0.20; 0.05 A (enable and gate line)
+   PRE_IN         narrowest 1.00 mm (needs 0.51 there); base floor 0.20; 2.0 A (F701 2 A)
+   PRE_R          narrowest 1.00 mm (needs 0.51 there); base floor 0.20; 2.0 A (F701 2 A)
+   PRE_R2         narrowest 1.00 mm (needs 0.51 there); base floor 0.20; 2.0 A (F701 2 A)
+   PRE_SW         narrowest 0.55 mm (needs 0.20 there); base floor 0.20; 2.0 A (F701 2 A)
+   PRE_TCO        narrowest 1.00 mm (needs 0.20 there); base floor 0.20; 2.0 A (F701 2 A)
+   PUMP_LO        no tracks (pours and pads only); 10.0 A (F1001 10 A ATO)
+   PUMP_PWR       no tracks (pours and pads only); 10.0 A (F1001 10 A ATO)
+   SAFETY_24V     narrowest 1.00 mm (needs 0.51 there); base floor 0.20; 2.0 A (F102 2 A)
+   SENS_VIN       narrowest 0.40 mm (needs 0.40 there); base floor 0.40; 1.1 A (F2001 PTC 1.1 A)
+   STOP_RET       narrowest 1.00 mm (needs 0.51 there); base floor 0.20; 2.0 A (F102 2 A)
+   SW_24V         narrowest 0.20 mm (needs 0.20 there); base floor 0.20; 12.0 A (SW_24V budget <= 12 A (F1001 note))
+   SW_PRE         narrowest 1.00 mm (needs 0.20 there); base floor 0.20; 12.0 A (SW_24V budget <= 12 A (F1001 note))
+   TRK_5V         narrowest 0.40 mm (needs 0.40 there); base floor 0.40; 2.0 A (LMR36520 2 A)
+   TRK_VCC        narrowest 0.20 mm (needs 0.20 there); base floor 0.20; 0.05 A (LMR36520 VCC pin)
+   TRK_VIN        narrowest 0.20 mm (needs 0.20 there); base floor 0.40; 3.0 A (F1101 3 A)
+   USB_3V3        narrowest 0.40 mm (needs 0.40 there); base floor 0.40; 0.6 A (AP2112 600 mA); 1 necks at fine-pitch pads
+   USB_VBUS       narrowest 0.40 mm (needs 0.40 there); base floor 0.40; 0.5 A (USB 2.0 port, 500 mA)
+   WS1_LDO        narrowest 0.55 mm (needs 0.40 there); base floor 0.40; 0.03 A (F2002 PTC 30 mA hold)
+   WS1_PWR        narrowest 0.40 mm (needs 0.20 there); base floor 0.20; 0.03 A (F2002 PTC 30 mA hold)
+   WS2_LDO        narrowest 0.55 mm (needs 0.20 there); base floor 0.40; 0.03 A (F2003 PTC 30 mA hold)
+   WS2_PWR        narrowest 0.40 mm (needs 0.20 there); base floor 0.20; 0.03 A (F2003 PTC 30 mA hold)
+   WS3_LDO        narrowest 1.00 mm (needs 0.40 there); base floor 0.40; 0.03 A (F2004 PTC 30 mA hold)
+   WS3_PWR        narrowest 0.40 mm (needs 0.20 there); base floor 0.20; 0.03 A (F2004 PTC 30 mA hold)
+   WS4_LDO        narrowest 1.00 mm (needs 0.40 there); base floor 0.40; 0.03 A (F2005 PTC 30 mA hold)
+   WS4_PWR        narrowest 0.40 mm (needs 0.20 there); base floor 0.20; 0.03 A (F2005 PTC 30 mA hold)
+   PACK_PROT 1.00 mm < 1.39 mm (4.11 A) F.Cu (166.1, 116.9)-(163.5, 117.2)
+   PACK_PROT 1.00 mm < 1.39 mm (4.11 A) F.Cu (167.7, 116.7)-(166.5, 116.7)
+   PACK_PROT 1.00 mm < 1.39 mm (4.11 A) F.Cu (166.2, 116.8)-(166.1, 116.9)
+   PACK_PROT 1.00 mm < 1.39 mm (4.11 A) F.Cu (166.3, 116.7)-(166.2, 116.8)
+   PACK_PROT 1.00 mm < 1.39 mm (4.11 A) F.Cu (170.1, 114.8)-(167.7, 116.7)
+   PACK_PROT 1.00 mm < 1.39 mm (4.11 A) F.Cu (166.5, 116.7)-(166.3, 116.7)
+   PACK_PROT 1.00 mm < 1.39 mm (4.11 A) F.Cu (166.2, 116.8)-(166.2, 116.8)
+   PACK_PROT 1.00 mm < 1.39 mm (4.11 A) B.Cu (163.5, 117.2)-(61.5, 117.7)
+   PACK_PROT 1.00 mm < 1.39 mm (4.11 A) B.Cu (52.0, 125.8)-(44.0, 125.8)
+   PACK_PROT 1.00 mm < 1.39 mm (4.11 A) B.Cu (61.5, 117.7)-(52.7, 125.5)
+   PACK_PROT 1.00 mm < 1.39 mm (4.11 A) B.Cu (52.7, 125.5)-(52.6, 125.5)
+   PACK_PROT 1.00 mm < 1.39 mm (4.11 A) B.Cu (52.6, 125.5)-(52.5, 125.6)
+FAILS: ['FANOUT: 2', 'ISLANDS: 180', 'PADLESS: 2', 'WIDTH: PACK_PROT 14']

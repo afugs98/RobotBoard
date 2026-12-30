@@ -1,4 +1,4 @@
-# Robot main board V1: DRAFT schematic (MainBoardNucleo + fix pass, 2026-12-26; Nucleo on Zio sockets, mode B), MainBoardPlacement + fix pass (300 × 160, 2026-12-28) and MainBoardRoute (routing, NOT finished, 2026-12-29)
+# Robot main board V1: DRAFT schematic (MainBoardNucleo + fix pass, 2026-12-26; Nucleo on Zio sockets, mode B), MainBoardPlacement + fix pass (300 × 160, 2026-12-28) MainBoardRoute (routing, NOT finished, 2026-12-29) and MainBoardRouteSmall (routing, NOT finished, 2026-12-30)
 
 **DRAFT, not for fab.** Before this board drives anything:
 - The pins are Firmware's 2026-12-23 plan; assumptions A1–A9 still need the Owner's answers (table below).
@@ -27,7 +27,7 @@
 | `RobotBoardV1.kicad_sym`, `sym-lib-table` | Project symbols LMR36520ADDAR, TCA4307 (both pinouts confirmed in Draft7) and DAC7574 (new; pins from TI SLAS375). |
 | `Scripts/build_layout.py`, `Scripts/layout_placement.py` | Layout stage 1: generate `RobotBoardV1.kicad_pcb` (KiCad's bundled Python). `layout_placement.py` is the plan: fixed placements, zones per sheet, pours, proximity limits, notes. See "Layout stage 1". |
 | `Scripts/layout_project_template.json` | Board and net-class settings skeleton, copied from `Tools/JlcpcbRules/test/Template-from-ToolchainTest.kicad_pro`; `build_layout.py` sets the JLCPCB values on top. |
-| `RobotBoardV1.kicad_pcb` | The board: **MainBoardRoute, routed but NOT finished** (see "Routing"), 300 × 160 mm, the Nucleo on its Zio sockets. The placement-only board is at a35c030; Layout2's routing is in git history (90d4029). |
+| `RobotBoardV1.kicad_pcb` | The board: **MainBoardRouteSmall, routed but NOT finished** (see "Routing (MainBoardRouteSmall)"); the placed board with the display / SD change is at 089ce85; 300 × 160 mm, the Nucleo on its Zio sockets. The placement-only board is at a35c030; Layout2's routing is in git history (90d4029). |
 | `Scripts/route_board.py`, `Scripts/route_lib.py` | Stage 2: the grid maze router, adapted from the power board's (credited in the header). Run with KiCad's Python after `build_layout.py`: `route_board.py [--passes=N] [--margins=3,8,25] [--save_passes] [--only=NETS] [--verbose]`. Saves the board in place. Fix pass: 300 × 160 grid, rule R5 for the guarded MCU nets (see "Placement"). |
 | `Scripts/route_stats.py`, `Scripts/route_stuck.py` | MainBoardRoute (KiCad Python): layer use, vias and the guarded nets' lengths; and what the router left unjoined, by group and sheet, with a TSV (`route_stuck.py <board> [out.tsv]`). |
 | `Scripts/route_first_run4.txt` | MainBoardRoute: full route 4's failed nets, the `--first` list that was tried (it didn't help; routing report section 5). |
@@ -156,7 +156,16 @@ $K pcb export svg --layers "F.Cu,B.Cu,Edge.Cuts" --mode-single --fit-page-to-boa
 
 The router has no random choices; a second run to prove the same output wasn't done (2 hours).
 
-## Routing (MainBoardRoute, 2026-12-28/29, branch MainBoardRoute) — NOT FINISHED
+## Routing (MainBoardRouteSmall, 2026-12-30, branch MainBoardRouteSmall) — NOT FINISHED, not checked yet
+
+**Routing is not finished. Not for fab.** 180 stuck islands on 117 nets that the router couldn't join (counted the corrected way: pad-less anchor vias included), plus the 61 Zio socket stubs that wait on purpose; DRC lists 241 unconnected items. d18acdb (MainBoardRoute) had 247 on 169, 308 unconnected. Every power and supply net with a current floor is joined; R5's guarded nets and WSn_PWR are one island each. Stopped here as the brief says: Freerouting not started. Full report: `Reports/2026-12-30-MainBoardRoutingSmall.md` (also in `Jobs/2026-12-RobotBoard/Reports/`), copper drawing next to it.
+
+- **Geometry** (`--small`, Wags's call): signal nets 0.15 mm tracks and 0.45/0.2 mm vias; R5's guarded nets stay 0.2 mm with 0.6/0.3 vias; power and supply nets never below their `route_width.py` floor (IPC-2221, 1 oz, 20 °C rise; a 1 mm neck allowed at fine-pitch pads). Clearances unchanged.
+- **Checks:** check_routing R2 0, R3 0, R4 and R4I pass (all four), R5 0, WSn_PWR 0, ONE 0; **fails:** ISLANDS 180, PADLESS 2 and FANOUT 2 (the N_I2C2_SDA and N_UARTB_RX anchor vias, not joined), **WIDTH: PACK_PROT, 14 segments at 1.0 mm where 1.39 mm is needed (4.11 A EST cut)**. DRC: 0 clearance, 0 starved thermals, 0 hole-to-hole, 0 parity; 241 unconnected, 19 fan-out anchor vias dangling (by design), 19 footprint mismatches (deliberate). ERC 1 (the U302/U303 tie); check_netlist 0; test_pin_rules 47 of 47; test_r5 12 of 12; test_route_rules 12 of 12; canary PASS. Placement as 089ce85.
+- **Steps:** `route_board.py --passes=1 --small`, `route_repair.py` (a same-net via pair too close hole to hole), `route_widen.py 3V3_BUCK,BRAKE_PWR,TRK_VIN`, an `--only` re-route of the cut and stuck supply nets, and `route_repair.py` again on a `--severity-all` DRC (a dangling via and a track stub). Exact commands in the report.
+- **Exports:** `Exports/RobotBoardV1-MainBoardRouteSmall-2026-12-30-{route.log, check_routing.txt, drc.rpt, stuck.txt, stuck.tsv, stats.txt}`.
+
+## Routing (MainBoardRoute, 2026-12-28/29, branch MainBoardRoute) — NOT FINISHED, superseded by MainBoardRouteSmall
 
 **Routing is not finished. Not for fab.** DRC lists 308 unconnected items: 230 stuck islands on 153 nets that the router couldn't join, plus the 61 Zio socket stubs that wait on purpose. The rest of the board's 2,216 connections are routed, including all of R5's guarded nets and WSn_PWR. Full report: `Jobs/2026-12-RobotBoard/Reports/2026-12-28-MainBoardRouting.md`, copper drawing next to it.
 
