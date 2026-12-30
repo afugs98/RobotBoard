@@ -107,10 +107,8 @@ while True:
     conn = b.GetConnectivity()
     dead = []
     for t in b.GetTracks():
-        if (key(t) in old and not drc_dead) or RB.short(t.GetNetname()) in guard:
-            continue
-        if t.Type() == p.PCB_VIA_T and key(t) in old:
-            continue                     # old vias only by DRC's word (anchor vias stay)
+        if key(t) in old or RB.short(t.GetNetname()) in guard:
+            continue                     # old copper only by DRC's word (--dangling): the anchor vias stay
         if t.Type() == p.PCB_VIA_T:
             if len(via_layers(conn, t)) < 2:         # joined on one layer only: a dead end
                 dead.append(t)
