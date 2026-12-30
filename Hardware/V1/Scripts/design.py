@@ -475,7 +475,7 @@ CONN(s, 4, ["3V3_PERIPH", "GND", "OLED_SCL", "OLED_SDA"], PH % "1x04", role="J_O
 # ---------------- Draft7 (4): third expander, on the ESP32's own I2C segment (SDA/SCL), always-on 3V3
 part(s, "U", "Interface_Expansion:TCA9535PWR", "TCA9535PWR", TSSOP24,
      {"1": "NC", "2": "3V3", "3": "GND", "21": "GND", "22": "SCL", "23": "SDA", "24": "3V3", "12": "GND",
-      "4": "MODULE_PWR_EN", "5": "NRST_PULL", "6": "H7_BOOT0", "7": "TFT_RST_E", "8": "TFT_BL", "9": "PERIPH_OK",
+      "4": "MODULE_PWR_EN", "5": "NRST_PULL", "6": "U504_P02_SPARE", "7": "TFT_RST_E", "8": "TFT_BL", "9": "PERIPH_OK",
       "10": "PF_ATL", "11": "PR_ATL",
       "13": "TRK_PWR_EN", "14": "MODEM_PWRKEY", "15": "CHARGER_PRESENT", "16": "CHG_WIRE_OK", "17": "EXP3_P14",
       "18": "EXP3_P15", "19": "EXP3_P16", "20": "EXP3_P17"},
@@ -483,13 +483,14 @@ part(s, "U", "Interface_Expansion:TCA9535PWR", "TCA9535PWR", TSSOP24,
      note="Draft11: TCA9535 (16 I/O; was a TCA9534) at 0x22 (A1 high, A0/A2 low), so four ESP32 GPIOs could go to "
           "the wheel sensors. No reset pin, no internal pull-ups (TI-TCA9535.pdf p1), so it holds its outputs "
           "through an ESP32 reset. All pins are inputs at power-up: every output has a pull-down. ESP32-owned in "
-          "both modes. P00 MODULE_PWR_EN, P01 NRST_PULL, P02 H7_BOOT0, P03 TFT_RST_E, P04 TFT_BL, P05 PERIPH_OK, "
+          "both modes. P00 MODULE_PWR_EN, P01 NRST_PULL, P02 spare (U504_P02_SPARE, R511 pull-down; was H7_BOOT0, renamed 2026-12-30: not wired to BOOT0), P03 TFT_RST_E, P04 TFT_BL, P05 PERIPH_OK, "
           "P06/P07 AT_LIMIT_N front/rear (in), P10 TRK_PWR_EN (out, was GPIO27), P11 MODEM_PWRKEY (out, was GPIO26), "
           "P12 CHARGER_PRESENT (in, was GPIO34), P13-P17 spare. INT not used")
 C(s, "100nF", "3V3", "GND")
 R(s, "100k", "NRST_PULL", "GND", role="R_NRST_PD", note="Q_NRST gate pull-down: NRST released by default")
-R(s, "100k", "H7_BOOT0", "GND", role="R_BOOT0_PD", note="BOOT0 low (boot from flash) by default. MainBoardNucleo: "
-  "U504 P2 is now a spare output (BOOT0 has no Zio pin); this keeps it defined")
+R(s, "100k", "U504_P02_SPARE", "GND", role="R_P02_PD", note="U504 P02 is a spare output; this 100k keeps it defined "
+  "(low). 2026-12-30 (lead, for Firmware): net renamed from H7_BOOT0. It is NOT wired to the Nucleo's BOOT0, which is on "
+  "morpho CN11-7 only and never fitted; U504 P02 and this pull-down are all that is on it")
 R(s, "100k", "TFT_RST_E", "GND", note="TFT held in reset until firmware writes P3")
 R(s, "10k", "3V3_PERIPH", "PERIPH_OK", role="R_PERIPH_OK",
   note="Draft9 (Firmware): PERIPH_OK on U504 P5 (was a spare's pull-down). H7Main: 10k (was 100k), because PERIPH_OK now "
@@ -1709,8 +1710,13 @@ PFET_SOT23(s, "AO3401A (Rds spec'd at Vgs -2.5 V)", "BL_PG", "TFT_BL_OUT", "3V3_
            lcsc="C15127 (LCSC 1127230 in stock, 2026-12-23)",
            note="Draft7 (14): backlight high-side switch from 3V3_PERIPH (panel BL current unknown)")
 C(s, "10uF", "3V3_PERIPH", "GND", fp=C0805)
-CONN(s, 8, ["3V3_PERIPH", "GND", "TFT_SCK", "TFT_MOSI", "TFT_CS", "TFT_DC", "TFT_RST", "TFT_BL_OUT"], PH % "1x08",
-     role="J_TFT", note="Draft7 (14, A9): 2.5 in SPI TFT. Check the module has no SCK pull-up (GPIO2 strap)")
+CONN(s, 8, ["3V3_PERIPH", "GND", "TFT_CS", "TFT_RST", "TFT_DC", "TFT_MOSI", "TFT_SCK", "TFT_BL_OUT"], PH % "1x08",
+     role="J_TFT", note="Draft7 (14, A9): SPI TFT, mode A. Check the module has no SCK pull-up (GPIO2 strap). 2026-12-30 "
+          "(Wags, Owner approved; Firmware agreed): the generic SPI-display order 1 3V3_PERIPH, 2 GND, 3 CS, 4 RST, "
+          "5 DC, 6 MOSI, 7 SCK, 8 BL (was 3V3, GND, SCK, MOSI, CS, DC, RST, BL). Pin 9 of that order is NC here, and a "
+          "1x9 doesn't fit between J1902 and J1101 without moving one of them (0.66 mm short): the header stays 1x8 "
+          "(BUILDER, for the lead to confirm); a 9-pin module's pin 9 (MISO, unused) overhangs toward J1101. Pin 1 is "
+          "3.3 V: a module like the MSP2202 needs its J1 link shorted (3.3 V in). ESP32 side unchanged")
 part(s, "J", "Connector_Generic:Conn_02x03_Odd_Even", "ESP-Prog 2x3", PH % "2x03",
      {"1": "ESP_EN", "2": "NC", "3": "U0RXD", "4": "GND", "5": "U0TXD", "6": "ESP_IO0"}, dnp=True, role="J_ESPPROG",
      note="Draft7 (19): Espressif ESP-Prog program header: 1 EN, 2 VDD (NOT connected), 3 TXD (-> U0RXD), 4 GND, "
@@ -1871,19 +1877,22 @@ C("p12", "22uF 10V", "3V3M_ESR", "GND", fp=C1210, note="H7Main (checker fix 5): 
 for _p in PARTS:   # MainBoardNucleo (Firmware): the silkscreen rule on the mode links not built through mode_note()
     if (_p["role"].startswith(("LNK_", "LNK3_")) or _p["role"] in ("R_HB_A", "R_HB_B")) and "POWER OFF" not in _p["note"]:
         _p["note"] += ". SILKSCREEN: MODE LINK, CHANGE ONLY WITH POWER OFF"
-# Zio socket map (UM2408 Rev 6 Table 17 p.38-41; Research/2026-12-26-NucleoPinMap-V2.md, V2.1 + Firmware's agreement).
+# Zio socket map (UM2408 Rev 6 Table 17 p.38-41; Research/2026-12-26-NucleoPinMap-V2.md, V2.1 + Firmware's agreement;
+# V2.2, 2026-12-30: PC11 (CN8-8) = SPI3_MISO, PG6 (CN10-13) = SD card CS, PF11 (CN9-11) free. PC11 was avoided as a
+# bootloader push-pull MISO; Firmware agreed 12-30 that the bootloader can't start here, with BOOT0 unwired (morpho
+# only) and the option bytes unset. PG6 is free on the Nucleo (UM2408 Table 17 p.41; USB power enable is PD10)).
 # "NC" = socket contact left unconnected on purpose (reason in ZIO_NC).
 ZIO = {
     "CN7": {1: "M_PWM_R", 2: "N_CAN_RX", 3: "N_PB15", 4: "N_CAN_TX", 5: "NC", 6: "NC", 7: "N_BUMP2", 8: "GND",
             9: "N_PA15", 10: "M_ATL_R", 11: "NC", 12: "NC", 13: "N_ENC1_B", 14: "NC", 15: "NC", 16: "M_RB_L",
             17: "N_DISP_CS", 18: "M_RB_R", 19: "N_ENC1_A", 20: "NC"},
     "CN8": {1: "NC", 3: "NC", 5: "M_NRST", 7: "MOD_3V3", 9: "NC", 11: "GND", 13: "GND", 15: "NUC_VIN",
-            2: "N_PWM3", 4: "N_PWM4", 6: "N_DISP_SCK", 8: "NC", 10: "N_UARTB_TX", 12: "N_UARTB_RX", 14: "NC", 16: "NC"},
-    "CN9": {1: "N_PWM2", 3: "M_MB", 5: "NC", 7: "M_PACK", 9: "NC", 11: "N_TOUCH_INT", 13: "NC", 15: "NC", 17: "NC",
+            2: "N_PWM3", 4: "N_PWM4", 6: "N_DISP_SCK", 8: "N_SPI3_MISO", 10: "N_UARTB_TX", 12: "N_UARTB_RX", 14: "NC", 16: "NC"},
+    "CN9": {1: "N_PWM2", 3: "M_MB", 5: "NC", 7: "M_PACK", 9: "NC", 11: "NC", 13: "NC", 15: "NC", 17: "NC",
             19: "N_I2C4_SCL", 21: "N_I2C4_SDA", 23: "GND", 25: "M_START", 27: "M_CHG", 29: "NC",
             2: "M_PERIPH_OK", 4: "N_UARTA_RX", 6: "N_UARTA_TX", 8: "M_STRAP", 10: "M_MODE", 12: "GND", 14: "N_BUMP1",
             16: "N_DISP_DC", 18: "M_WS4", 20: "M_KBUF", 22: "N_DISP_RST", 24: "M_WS2", 26: "N_PWM1", 28: "M_WS3", 30: "NC"},
-    "CN10": {1: "NC", 3: "NC", 5: "GND", 7: "N_DISP_BL", 9: "M_ATL_F", 11: "NC", 13: "N_TOUCH_RST", 15: "N_DISP_MOSI",
+    "CN10": {1: "NC", 3: "NC", 5: "GND", 7: "N_DISP_BL", 9: "M_ATL_F", 11: "NC", 13: "N_SD_CS", 15: "N_DISP_MOSI",
              17: "GND", 19: "N_ENC2_B", 21: "N_ENC2_A", 23: "M_HB", 25: "NC", 27: "GND", 29: "M_WS1", 31: "NC",
              33: "M_K1_ALLOW", 2: "NC", 4: "M_KBUF", 6: "M_CS", 8: "M_MOSI", 10: "M_MISO", 12: "N_RELAY_EN",
              14: "M_SCL", 16: "M_SDA", 18: "M_PWM_L", 20: "NC", 22: "GND", 24: "NC", 26: "M_SCK", 28: "NC", 30: "NC",
@@ -1896,9 +1905,10 @@ ZIO_NC = {
     ("CN7", 20): "PG9 D8: SMPS enable on the Nucleo, avoided",
     ("CN8", 1): "NC on the Nucleo", ("CN8", 3): "IOREF: not used",
     ("CN8", 9): "5V: a two-way Nucleo rail. NEVER connect it to our rails",
-    ("CN8", 8): "PC11 D46: bootloader push-pull MISO, avoided", ("CN8", 14): "PG10 D49: SMPS pin, avoided",
+    ("CN8", 14): "PG10 D49: SMPS pin, avoided",
     ("CN8", 16): "PG8 D50: SMPS pin, avoided",
     ("CN9", 5): "PC3_C A2: free", ("CN9", 9): "PC2_C A4 (SB62/SB39 default): free",
+    ("CN9", 11): "PF11: free (touch removed 2026-12-30)",
     ("CN9", 13): "PB2 D72: NC by default (PB2 = display MOSI on CN10-15)", ("CN9", 15): "PE9 D71: TT pin, left unrouted",
     ("CN9", 17): "PB5 D70: NC by default", ("CN9", 29): "PB14 D65: red LED, avoided",
     ("CN9", 30): "PD10 D64: NC by default (USB power-switch enable)",
@@ -1993,11 +2003,12 @@ CONN(s, 2, ["CAN_TERM", "CANL"], PH % "1x02", role="J_CANTERM", note="MainBoardN
 # expansion inputs: Ioff buffers on MOD_3V3, then 330R; pull-ups on the header side to EXP_3V3
 part(s, "U", "74xx:74LVC125", "SN74LVC125APWR", TSSOP14,
      {"1": "GND", "2": "EXP_UARTA_RX", "3": "UARTA_RX_B", "4": "GND", "5": "EXP_UARTB_RX", "6": "UARTB_RX_B",
-      "10": "GND", "9": "DISP_TINT", "8": "TINT_B", "13": "GND", "12": "N_UARTA_TX", "11": "UARTA_TX_B", "7": "GND",
+      "10": "GND", "9": "DISP_MISO", "8": "MISO_B", "13": "GND", "12": "N_UARTA_TX", "11": "UARTA_TX_B", "7": "GND",
       "14": "MOD_3V3"},
      role="U_EXPBUF1", lcsc="C7813 (as U1501)",
-     note="MainBoardNucleo: UART A/B RX and the touch INT into the Nucleo, Ioff, MOD_3V3 (LVC inputs take 5.5 V). Fix "
-          "pass (S2): ch4 = UART A TX out (was spare)")
+     note="MainBoardNucleo: UART A/B RX and the display / SD card MISO (SPI3, PC11; was the touch INT until "
+          "2026-12-30) into the Nucleo, Ioff, MOD_3V3 (LVC inputs take 5.5 V). Fix pass (S2): ch4 = UART A TX out (was "
+          "spare)")
 C(s, "100nF", "MOD_3V3", "GND")
 part(s, "U", "74xx:74LVC125", "SN74LVC125APWR", TSSOP14,
      {"1": "GND", "2": "EXP_ENC1_A", "3": "ENC1A_B", "4": "GND", "5": "EXP_ENC1_B", "6": "ENC1B_B",
@@ -2006,13 +2017,16 @@ part(s, "U", "74xx:74LVC125", "SN74LVC125APWR", TSSOP14,
      role="U_EXPBUF2", lcsc="C7813 (as U1501)",
      note="MainBoardNucleo: encoder 1 A/B (TIM3, PB4/PB5) and encoder 2 A/B (TIM4, PD12/PD13), Ioff, MOD_3V3")
 C(s, "100nF", "MOD_3V3", "GND")
-for b_, n_ in (("UARTA_RX_B", "N_UARTA_RX"), ("UARTB_RX_B", "N_UARTB_RX"), ("TINT_B", "N_TOUCH_INT"),
+for b_, n_ in (("UARTA_RX_B", "N_UARTA_RX"), ("UARTB_RX_B", "N_UARTB_RX"), ("MISO_B", "N_SPI3_MISO"),
                ("ENC1A_B", "N_ENC1_A"), ("ENC1B_B", "N_ENC1_B"), ("ENC2A_B", "N_ENC2_A"), ("ENC2B_B", "N_ENC2_B")):
     R(s, "330R", b_, n_, note="MainBoardNucleo: series R on every Nucleo line")
 for n_ in ("EXP_UARTA_RX", "EXP_UARTB_RX"):
     R(s, "100k", n_, "EXP_3V3", note="MainBoardNucleo: UART idle high when nothing is plugged in")
-for n_ in ("EXP_ENC1_A", "EXP_ENC1_B", "EXP_ENC2_A", "EXP_ENC2_B", "DISP_TINT"):
-    R(s, "10k", n_, "EXP_3V3", note="MainBoardNucleo: pull-up for open-collector encoder / touch INT outputs")
+for n_ in ("EXP_ENC1_A", "EXP_ENC1_B", "EXP_ENC2_A", "EXP_ENC2_B"):
+    R(s, "10k", n_, "EXP_3V3", note="MainBoardNucleo: pull-up for open-collector encoder outputs")
+R(s, "100k", "DISP_MISO", "EXP_3V3", role="R_MISO_PU",
+  note="2026-12-30: MISO idles high when no display or SD card drives it (the buffer input never floats). Replaces the "
+       "touch INT's 10k. To EXP_3V3 unless the lead moves it to MOD_3V3 (open)")
 # expansion outputs: 330R; PWM 10k pull-downs at the Nucleo side (pin map V2.1)
 for n_, e_ in (("UARTA_TX_B", "EXP_UARTA_TX"), ("UARTB_TX_B", "EXP_UARTB_TX"), ("PWM1_B", "EXP_PWM1"),
                ("PWM2_B", "EXP_PWM2"), ("PWM3_B", "EXP_PWM3"), ("PWM4_B", "EXP_PWM4"), ("N_RELAY_EN", "RELAY_EN_O")):
@@ -2030,7 +2044,8 @@ for n_ in ("N_DISP_CS", "N_PA15", "N_PB15"):
                                      "bootloader pull-ups PA15, PB15 (AN2606: PB15 must not be low)")
 for n_ in ("SCK", "MOSI", "CS", "DC", "RST", "BL"):
     R(s, "100R", "N_DISP_" + n_, "DISP_" + n_, note="MainBoardNucleo: series R on every Nucleo line (source termination for SPI)")
-R(s, "100R", "N_TOUCH_RST", "DISP_TRST", note="MainBoardNucleo: series R on every Nucleo line")
+R(s, "100R", "N_SD_CS", "SD_CS", role="R_SD_CS",
+  note="MainBoardNucleo: series R on every Nucleo line. 2026-12-30: SD card CS from PG6 (was the touch RST)")
 # chain OK out: a buffered copy of K_BUF (low when the chain is open or the board is unpowered)
 part(s, "U", "74xGxx:74LVC1G125", "SN74LVC1G125DBVR", SOT23_5,
      {"1": "GND", "2": "K_BUF", "3": "GND", "4": "CHAINOK_B", "5": "EXP_3V3"}, role="U_CHAINOK",
@@ -2061,13 +2076,13 @@ part(s, "J", "Connector_Generic:Conn_02x13_Odd_Even", "2x13 2.54 mm box header (
      note="MainBoardNucleo: CAN, 2 UART, I2C4, PWM 1-4, 2 encoders, chain OK, 5 V (PTC) and 3V3 (current-limited LDO). Inputs 5 V-tolerant "
           "(Ioff buffers). I2C4: pull-ups on this board to 3V3; devices must not pull up to 5 V. Fix pass: ESD footprints "
           "(rail-less TVS, DNP until picked) on every signal pin; outputs buffered; I2C4 through 100R")
-part(s, "J", "Connector_Generic:Conn_02x07_Odd_Even", "2x7 2.54 mm box header (display)",
-     "Connector_IDC:IDC-Header_2x07_P2.54mm_Vertical",
-     {"1": "5V_DISP", "2": "EXP_3V3", "3": "GND", "4": "GND", "5": "DISP_SCK", "6": "DISP_MOSI", "7": "DISP_CS",
-      "8": "DISP_DC", "9": "DISP_RST", "10": "DISP_BL", "11": "N_I2C2_SCL", "12": "N_I2C2_SDA",
-      "13": "DISP_TINT", "14": "DISP_TRST"}, role="J_DISP", lcsc="TO FIND (2x7 box header)",
-     note="MainBoardNucleo: SPI3 display (SCK PC10, MOSI PB2, CS PA4, DC PE4, RST PE3, backlight PF6 TIM16) and touch on "
-          "I2C2 (INT PF11 via U_EXPBUF1, RST PG6). The display's logic must run from pin 2 (EXP_3V3). Display not chosen")
+part(s, "J", "Connector_Generic:Conn_01x09", "1x9 2.54 mm pin header (SPI display)", PH % "1x09",
+     {"1": "5V_DISP", "2": "GND", "3": "DISP_CS", "4": "DISP_RST", "5": "DISP_DC", "6": "DISP_MOSI", "7": "DISP_SCK",
+      "8": "DISP_BL", "9": "DISP_MISO_L"}, role="J_DISP", lcsc="TO FIND (1x9 2.54 mm header)",
+     note="MainBoardNucleo: generic SPI display header (2026-12-30, Wags, Owner approved; was a 2x7 box header with touch "
+          "on I2C2). SPI3: SCK PC10, MOSI PB2, MISO PC11 (pin 9, through the 0R link R_MISO_LINK and U_EXPBUF1), CS PA4, "
+          "DC PE4, RST PE3, BL PF6 TIM16. Pin 1 is 5 V in: the module makes its own 3.3 V. Logic is 3.3 V only. BL is a "
+          "logic-level enable or PWM (~2.5 mA into the module's transistor), not a backlight supply")
 CONN(s, 6, ["5V_RLY", "EXP_3V3", "GND", "N_I2C2_SCL", "N_I2C2_SDA", "RELAY_EN_O"], MF6, role="J_RELAY",
      note="MainBoardNucleo: relay board. 5 V for the coils, 3.3 V logic (a push-pull expander such as MCP23008, not a "
           "PCF8574: carrier README), I2C2, RELAY_EN (PG14, low = off). No brake coils on the relay board")
@@ -2113,15 +2128,26 @@ part(s, "F", "Device:Polyfuse", "PTC 0.5A hold 16V (TO SIZE)", F1812, {"1": "5V_
 ESD_LINES = ["EXP_UARTA_TX", "EXP_UARTA_RX", "EXP_UARTB_TX", "EXP_UARTB_RX", "EXP_I2C4_SCL", "EXP_I2C4_SDA",
              "EXP_PWM1", "EXP_PWM2", "EXP_PWM3", "EXP_PWM4", "EXP_ENC1_A", "EXP_ENC1_B", "EXP_ENC2_A", "EXP_ENC2_B",
              "CHAIN_OK",                                                                       # J2104
-             "DISP_SCK", "DISP_MOSI", "DISP_CS", "DISP_DC", "DISP_RST", "DISP_BL", "N_I2C2_SCL", "N_I2C2_SDA",
-             "DISP_TINT", "DISP_TRST",                                                         # J2105
-             "N_I2C2_SCL", "N_I2C2_SDA", "RELAY_EN_O"]                                         # J2106 (its own pair)
+             "DISP_SCK", "DISP_MOSI", "DISP_CS", "DISP_DC", "DISP_RST", "DISP_BL", "DISP_MISO", "DISP_MISO_L",
+             "SD_CS", None,                                         # J2105 and the SD header J2107 (2026-12-30; None:
+             "N_I2C2_SCL", "N_I2C2_SDA", "RELAY_EN_O"]              # DISP_TRST's designator burnt); J2106 (I2C2's own)
 for n_ in ESD_LINES:
+    if n_ is None:
+        skip(s, "D")
+        continue
     part(s, "D", "Device:D_TVS", "TVS bidir 5V-class SOD-523 (TO PICK)", "Diode_SMD:D_SOD-523", {"1": n_, "2": "GND"},
          dnp=True, lcsc="TO PICK", role="",
          note="Fix pass (checker must-fix 4): ESD footprint at the connector, rail-less (line to GND only). DNP until a "
               "part is picked. Fix 2 (re-check S3): a 5 V-class part, VRWM >= 5 V (the inputs are 5 V-tolerant and a 5 V "
               "device may drive them), capacitance <= ~5 pF for SPI / I2C. CANH/CANL have the NUP2105L")
+# 2026-12-30 (Wags, Owner approved; Firmware agreed): SD card header on SPI3, and the display's MISO link
+CONN(s, 5, ["SD_CS", "DISP_MOSI", "DISP_MISO", "DISP_SCK", "NC"], PH % "1x05", role="J_SD",
+     note="2026-12-30: SD card on SPI3, beside the display header J2105: 1 CS (PG6 through R_SD_CS 100R), 2 MOSI, "
+          "3 MISO (into U_EXPBUF1), 4 SCK, 5 NC. 3.3 V logic only. No supply pin: meant for a display module's own SD "
+          "socket pins, powered by the module (ASSUMED)")
+R(s, "0R", "DISP_MISO_L", "DISP_MISO", role="R_MISO_LINK", lcsc="TO FIND (0R 0603)",
+  note="2026-12-30: fitted 0R link between J2105 pin 9 (display MISO) and the shared SPI3 MISO. Lift it if a display "
+       "drives MISO while not selected (it would fight the SD card)")
 for _p in PARTS:
     if _p["role"] in ("J_WS1", "J_WS2", "J_WS3", "J_WS4"):
         _p["note"] += (". Draft12: mates 43645-0400 (C277618) with 43030-0001 crimps (C259786, tin, 20-24 AWG: "
@@ -2321,6 +2347,7 @@ for _p in PARTS:
         _p["note"] += (". MainBoardPlacement: VERTICAL Micro-Fit (the old right edge is now mid-board; the cable leaves "
                        "upward). Same mating plug as the horizontal part")
 LCSC_TO_FIND = {
+    ('J_SD', PH % "1x05"),   # 2026-12-30: SD header beside J2105
     ('J_WS2', MF4V), ('J_WS3', MF4V), ('J_WS4', MF4V), ('J_START_SENSE', MF2V),   # MainBoardPlacement
     ('120R', R0603),
     ('1R', R0603),
@@ -2529,14 +2556,20 @@ NOTES = {
             "BACK-FEED: Nucleo pins see only Ioff buffer outputs (MOD_3V3), 330R/100R series parts and pull-ups to MOD_3V3. Accepted",
             "  (fix 2, re-check N4): ~0.35 mA per I2C line from an externally powered device through our 4.7k pull-ups into MOD_3V3;",
             "  AND, with the Nucleo unplugged or unpowered and MOD_VIN on, modules on our EXP_3V3 can pull Nucleo pins up: I2C2/I2C4",
-            "  through 4.7k, display CS/RST through 100R (PA4 is not FT). ~0.3 mA per line. Bench: README MainBoardNucleo open item 11.",
-            "EXPANSION: inputs (UART RX, encoders, touch INT) AND outputs (UART TX, PWM 1-4) pass Ioff buffers on MOD_3V3, then 330R.",
+            "  through 4.7k, display CS/RST and SD CS through 100R (PA4 is not FT). ~0.3 mA per line. Bench: README MainBoardNucleo open item 11.",
+            "DISPLAY HEADER J2105 (2026-12-30): a generic SPI display, 1x9: 1 5 V in (5V_DISP, PTC; the module makes its own 3.3 V),",
+            "  2 GND, 3 CS, 4 RST, 5 DC, 6 MOSI, 7 SCK, 8 BL, 9 MISO through the 0R link R_MISO_LINK. Logic is 3.3 V only. BL is a",
+            "  logic-level enable or PWM (~2.5 mA into the module's transistor), not a backlight supply. SPI3: SCK PC10, MOSI PB2,",
+            "  MISO PC11 (through U_EXPBUF1), CS PA4, DC PE4, RST PE3, BL PF6. SD HEADER J2107: CS PG6, MOSI, MISO, SCK, NC.",
+            "EXPANSION: inputs (UART RX, encoders, SPI3 MISO) AND outputs (UART TX, PWM 1-4) pass Ioff buffers on MOD_3V3, then 330R.",
             "  ESD footprints (rail-less TVS, DNP until picked) on every off-board signal line. I2C4 through 100R.",
             "PWM 1/2 (PF7 TIM17, PA3 TIM5) are NOT under the K_BUF break; PWM 3/4 (TIM8) are. Pull-downs both sides of the buffer.",
             "  Any load on them that can move or hurt takes its power from the switched motor bus (Firmware).",
             "CAN-FD: MCP2562FD, VDD 5V_AUX, VIO MOD_3V3 (RXD can't exceed MOD_3V3), STBY tied low (normal). 120R by jumper J_CANTERM.",
             "BUMPERS: NC switch to GND; pull-up to MOD_3V3, 10k + 100 nF (1 ms closing, 2 ms on a hit), clamp. HIGH = hit or broken wire.",
-            "RELAY BOARD: PG14 RELAY_EN (pull-down: off at reset) and I2C2 (shared with touch). Brakes are on this board, not the relay board."],
+            "RELAY BOARD: PG14 RELAY_EN (pull-down: off at reset) and I2C2 (the relay board's alone since 2026-12-30). Brakes are on this board, not the relay board."],
     "p19": ["ASSUMED A9: the Owner's 2.5 in SPI TFT. GPIO2 must be low or floating at boot (100k pull-down); GPIO15 high at boot is normal.",
+            "J_TFT (2026-12-30): 1 3V3_PERIPH, 2 GND, 3 CS, 4 RST, 5 DC, 6 MOSI, 7 SCK, 8 BL (a 9-pin module's pin 9, MISO, is",
+            "  unused and overhangs: no room for a 1x9). Pin 1 is 3.3 V: a module like the MSP2202 needs its J1 link shorted (3.3 V in).",
             "J_ESPPROG (DNP): program only (EN, IO0, UART0). No ESP32 JTAG. Pinout TO VERIFY against Espressif's ESP-Prog guide."],
 }

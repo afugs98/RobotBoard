@@ -258,6 +258,8 @@ NC = {
 }
 for _w in ("WS1", "WS2", "WS3", "WS4"):
     NC[("J_" + _w, "3")] = "wheel port spare pin: room for a second sensor (direction) later"
+# 2026-12-30 (Wags, Owner approved): the SD header's pin 5 is open
+NC[("J_SD", "5")] = "spare (2026-12-30 SD header: CS, MOSI, MISO, SCK, NC)"
 # MainBoardNucleo (2026-12-26): J1501 is gone. The unused Zio socket contacts (reasons in design.ZIO_NC), the Nucleo
 # footprint's 2 x 72 morpho pads (no morpho headers on the Nucleo: UM2408 p.46) and U_EXPBUF1's spare output
 import design as _design  # noqa: E402

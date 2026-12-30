@@ -5046,7 +5046,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft11: TCA9535 (16 I/O; was a TCA9534) at 0x22 (A1 high, A0/A2 low), so four ESP32 GPIOs could go to the wheel sensors. No reset pin, no internal pull-ups (TI-TCA9535.pdf p1), so it holds its outputs through an ESP32 reset. All pins are inputs at power-up: every output has a pull-down. ESP32-owned in both modes. P00 MODULE_PWR_EN, P01 NRST_PULL, P02 H7_BOOT0, P03 TFT_RST_E, P04 TFT_BL, P05 PERIPH_OK, P06/P07 AT_LIMIT_N front/rear (in), P10 TRK_PWR_EN (out, was GPIO27), P11 MODEM_PWRKEY (out, was GPIO26), P12 CHARGER_PRESENT (in, was GPIO34), P13-P17 spare. INT not used"
+		(property "Notes" "Draft11: TCA9535 (16 I/O; was a TCA9534) at 0x22 (A1 high, A0/A2 low), so four ESP32 GPIOs could go to the wheel sensors. No reset pin, no internal pull-ups (TI-TCA9535.pdf p1), so it holds its outputs through an ESP32 reset. All pins are inputs at power-up: every output has a pull-down. ESP32-owned in both modes. P00 MODULE_PWR_EN, P01 NRST_PULL, P02 spare (U504_P02_SPARE, R511 pull-down; was H7_BOOT0, renamed 2026-12-30: not wired to BOOT0), P03 TFT_RST_E, P04 TFT_BL, P05 PERIPH_OK, P06/P07 AT_LIMIT_N front/rear (in), P10 TRK_PWR_EN (out, was GPIO27), P11 MODEM_PWRKEY (out, was GPIO26), P12 CHARGER_PRESENT (in, was GPIO34), P13-P17 spare. INT not used"
 			(at 171.45 132.64 0)
 			(hide yes)
 			(effects
@@ -5283,7 +5283,7 @@
 		)
 		(uuid "a93a2610-a995-52bc-a238-cf54c82b96e7")
 	)
-	(label "H7_BOOT0"
+	(label "U504_P02_SPARE"
 		(at 218.44 157.48 0)
 		(fields_autoplaced yes)
 		(effects
@@ -6154,7 +6154,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 330.2 135.89 90)
+		(at 336.55 135.89 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6162,7 +6162,7 @@
 		(dnp no)
 		(uuid "10927b45-dab9-54b2-ad7b-fc87c6148e8e")
 		(property "Reference" "R511"
-			(at 314.96 127.674 90)
+			(at 316.23 127.674 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6171,7 +6171,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 314.96 130.074 90)
+			(at 316.23 130.074 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6180,7 +6180,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 314.96 132.274 0)
+			(at 316.23 132.274 0)
 			(hide yes)
 			(effects
 				(font
@@ -6190,7 +6190,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 314.96 132.274 0)
+			(at 316.23 132.274 0)
 			(hide yes)
 			(effects
 				(font
@@ -6199,7 +6199,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 314.96 132.274 0)
+			(at 316.23 132.274 0)
 			(hide yes)
 			(effects
 				(font
@@ -6207,8 +6207,8 @@
 				)
 			)
 		)
-		(property "Role" "R_BOOT0_PD"
-			(at 314.96 132.274 90)
+		(property "Role" "R_P02_PD"
+			(at 316.23 132.274 90)
 			(effects
 				(font
 					(size 1 1)
@@ -6217,7 +6217,7 @@
 			)
 		)
 		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
-			(at 314.96 132.274 0)
+			(at 316.23 132.274 0)
 			(hide yes)
 			(effects
 				(font
@@ -6225,8 +6225,8 @@
 				)
 			)
 		)
-		(property "Notes" "BOOT0 low (boot from flash) by default. MainBoardNucleo: U504 P2 is now a spare output (BOOT0 has no Zio pin); this keeps it defined"
-			(at 314.96 132.274 0)
+		(property "Notes" "U504 P02 is a spare output; this 100k keeps it defined (low). 2026-12-30 (lead, for Firmware): net renamed from H7_BOOT0. It is NOT wired to the Nucleo's BOOT0, which is on morpho CN11-7 only and never fitted; U504 P02 and this pull-down are all that is on it"
+			(at 316.23 132.274 0)
 			(hide yes)
 			(effects
 				(font
@@ -6251,8 +6251,8 @@
 	)
 	(wire
 		(pts
-			(xy 326.39 135.89)
-			(xy 323.85 135.89)
+			(xy 332.74 135.89)
+			(xy 330.2 135.89)
 		)
 		(stroke
 			(width 0)
@@ -6260,8 +6260,8 @@
 		)
 		(uuid "be5364f5-c50c-5898-9687-7596464a5ff8")
 	)
-	(label "H7_BOOT0"
-		(at 323.85 135.89 180)
+	(label "U504_P02_SPARE"
+		(at 330.2 135.89 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6273,8 +6273,8 @@
 	)
 	(wire
 		(pts
-			(xy 334.01 135.89)
-			(xy 336.55 135.89)
+			(xy 340.36 135.89)
+			(xy 342.9 135.89)
 		)
 		(stroke
 			(width 0)
@@ -6284,7 +6284,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 336.55 135.89 0)
+		(at 342.9 135.89 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6294,7 +6294,7 @@
 		)
 		(uuid "e3e71181-517b-5f31-9184-f1f712c658ba")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 336.55 135.89 0)
+			(at 342.9 135.89 0)
 			(hide yes)
 			(effects
 				(font
@@ -6306,7 +6306,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 369.57 133.35 90)
+		(at 374.65 133.35 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6314,7 +6314,7 @@
 		(dnp no)
 		(uuid "c274d135-8843-5323-bd3e-e9ef5aa39fb3")
 		(property "Reference" "R512"
-			(at 350.52 127.634 90)
+			(at 355.6 127.634 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6323,7 +6323,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 350.52 130.034 90)
+			(at 355.6 130.034 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6332,7 +6332,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 350.52 132.234 0)
+			(at 355.6 132.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -6342,7 +6342,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 350.52 132.234 0)
+			(at 355.6 132.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -6351,7 +6351,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 350.52 132.234 0)
+			(at 355.6 132.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -6360,7 +6360,7 @@
 			)
 		)
 		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
-			(at 350.52 132.234 0)
+			(at 355.6 132.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -6369,7 +6369,7 @@
 			)
 		)
 		(property "Notes" "TFT held in reset until firmware writes P3"
-			(at 350.52 132.234 0)
+			(at 355.6 132.234 0)
 			(hide yes)
 			(effects
 				(font
@@ -6394,8 +6394,8 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 133.35)
-			(xy 363.22 133.35)
+			(xy 370.84 133.35)
+			(xy 368.3 133.35)
 		)
 		(stroke
 			(width 0)
@@ -6405,7 +6405,7 @@
 	)
 	(global_label "TFT_RST_E"
 		(shape passive)
-		(at 363.22 133.35 180)
+		(at 368.3 133.35 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6415,7 +6415,7 @@
 		)
 		(uuid "cc038edf-d39f-53a1-9264-e260625dea77")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 363.22 133.35 180)
+			(at 368.3 133.35 180)
 			(hide yes)
 			(effects
 				(font
@@ -6427,8 +6427,8 @@
 	)
 	(wire
 		(pts
-			(xy 373.38 133.35)
-			(xy 375.92 133.35)
+			(xy 378.46 133.35)
+			(xy 381 133.35)
 		)
 		(stroke
 			(width 0)
@@ -6438,7 +6438,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 375.92 133.35 0)
+		(at 381 133.35 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6448,7 +6448,7 @@
 		)
 		(uuid "9bf42915-3af7-5359-89cb-69c34d428068")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 375.92 133.35 0)
+			(at 381 133.35 0)
 			(hide yes)
 			(effects
 				(font

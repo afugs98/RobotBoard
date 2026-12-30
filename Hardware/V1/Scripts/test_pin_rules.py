@@ -214,6 +214,13 @@ CASES = [
     ("Fix pass: an ESD part's ground pin on MOD_3V3 (a rail clamp: back-feed path)",
      lambda r: move(r, _tvs_on("EXP_I2C4_SDA"), "2", "MOD_3V3"),
      ["an ESD part must sit line-to-GND, no rail pin", "J_EXP pin 14 (EXP_I2C4_SDA) has no ESD footprint"]),
+    ("2026-12-30: PC11 (CN8-8) off SPI3 MISO (back to unconnected, as before the display change)",
+     lambda r: move(r, ROLE["J_CN8"], "8", "GND"), ["PC11 (CN8-8) must be N_SPI3_MISO"]),
+    ("2026-12-30: PG6 (CN10-13) off the SD card CS (as before: the touch RST)",
+     lambda r: move(r, ROLE["J_CN10"], "13", "GND"), ["PG6 (CN10-13) must be N_SD_CS"]),
+    ("2026-12-30: display MISO link bypassed (J2105 pin 9 straight on the shared MISO)",
+     lambda r: move(r, ROLE["J_DISP"], "9", "DISP_MISO"), ["PC11 (CN8-8) must be N_SPI3_MISO",
+                                                          "J_DISP must be the 1x9 generic SPI display order"]),
 ]
 
 

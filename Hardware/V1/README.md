@@ -104,7 +104,7 @@ $K sch erc -o $B-erc.rpt RobotBoardV1.kicad_sch
 $K sch export pdf -o $B-schematic.pdf RobotBoardV1.kicad_sch
 $K sch export netlist -o $B.net RobotBoardV1.kicad_sch
 python3 Scripts/check_netlist.py $B.net                 # expect "0 problems"
-python3 Scripts/test_pin_rules.py $B.net <scratch dir>   # expect "38 of 38 as expected" (37 broken copies + the good one; MainBoardNucleo fix 2)
+python3 Scripts/test_pin_rules.py $B.net <scratch dir>   # expect "41 of 41 as expected" (40 broken copies + the good one; MainBoardRouteSmall display change)
 python3 Scripts/safety_diagram.py $B.net $B-SafetyChain.svg   # fails if a wire isn't in the netlist
 python3 Scripts/design_calcs.py                          # the README's worst-case numbers
 qlmanage -t -s 2400 -o Exports $B-schematic.pdf         # PNG of page 1
@@ -286,9 +286,9 @@ Review: `Jobs/2026-12-RobotBoard/Reviews/2026-12-26-MainBoardNucleo-Check.md` (P
 | **Nucleo footprint** | H1503 uses `Module:ST_Morpho_Connector_144_STLink_MountingHoles` (outline and 5 × 3 mm holes). Its 148 morpho pads are on the NC list. **It drills 148 unused holes:** the Nucleo ships without morpho headers (UM2408 p.46). A holes-only copy is a one-line swap at layout. |
 | **Power** | NUC_VIN = LMR36520 (U2101), 100k / 15.0k = **7.67 V** (7.42–7.92 V; fix pass) into **CN8-15 VIN. The Nucleo's JP2 must be on 3–4** (in the sheet notes; on the silkscreen at layout). 5V_AUX = LMR36520 (U2102), 100k / 24.9k = 5.02 V, for the display, the relay board and the expansion header. Both run from MOD_VIN, so U504 P0 still power-cycles the whole H7 side. MOD_3V3 = the Nucleo's 3V3 (CN8-7). **CN8-9 (5V) and morpho CN12-8 are never connected** (a check rule and a mutation test guard CN8-9). EXP_3V3 = its own AP2112K-3.3 on 5V_AUX (fix pass), no PTC (fix 2: the LDO folds back to 50 mA typ); 5V_EXP, 5V_DISP and 5V_RLY = 5V_AUX through 0.5 A PTCs (TO SIZE). |
 | **CAN-FD** | MCP2562FD (U2103): VDD on 5V_AUX, VIO on MOD_3V3, so RXD can't exceed the Nucleo's 3V3. STBY is tied low (normal mode). TXD has a 10k pull-up to MOD_3V3. NUP2105L ESD. 120 Ω termination via jumper J2101. FDCAN1 on PB8/PB9. CAN goes out on the expansion header. |
-| **Expansion header** J2104 (2×13 box) | CAN, UART A (PD5/PD6) and B (PC12/PD2), I²C4 (PF14/PF15, 4.7k to MOD_3V3), PWM 1–4 (PF7, PA3, PC8, PC9; 10k pull-downs fitted), encoder 1 (PB4/PB5) and 2 (PD12/PD13), CHAIN_OK, 5V_EXP, EXP_3V3, 7 GND. **Every input** (UART RX, encoders, and the touch INT on the display header) goes through 74LVC125 Ioff buffers on MOD_3V3 (U2104, U2105), then 330R. Pull-ups go to EXP_3V3. Outputs have 330R. CHAIN_OK is a 1G125 copy of K_BUF, powered from EXP_3V3, with a 100k pull-down (low when unpowered). |
+| **Expansion header** J2104 (2×13 box) | CAN, UART A (PD5/PD6) and B (PC12/PD2), I²C4 (PF14/PF15, 4.7k to MOD_3V3), PWM 1–4 (PF7, PA3, PC8, PC9; 10k pull-downs fitted), encoder 1 (PB4/PB5) and 2 (PD12/PD13), CHAIN_OK, 5V_EXP, EXP_3V3, 7 GND. **Every input** (UART RX, encoders, and SPI3 MISO from the display and SD headers) goes through 74LVC125 Ioff buffers on MOD_3V3 (U2104, U2105), then 330R. Pull-ups go to EXP_3V3. Outputs have 330R. CHAIN_OK is a 1G125 copy of K_BUF, powered from EXP_3V3, with a 100k pull-down (low when unpowered). |
 | **Bumpers** J2102/J2103 | NC switch to GND. 10k pull-up to MOD_3V3, 10k series, 100 nF (1 ms closing, 2 ms on a hit), BAT54S clamp to MOD_3V3/GND. **High = hit or broken wire.** PE2 / PB12. These are M4 inputs, not a stop. |
-| **Display** J2105 (2×7 box) | SPI3 (SCK PC10, MOSI PB2, CS PA4 with a 10k pull-up), DC PE4, RST PE3, backlight PF6, touch on I²C2 (INT PF11 through the buffer, RST PG6), 5V_AUX, EXP_3V3. 100R series on every output. |
+| **Display** J2105 (1×9 pin header; 2026-12-30, was 2×7 box) | A generic SPI display header: 1 5V_DISP (5 V in; the module makes its own 3.3 V), 2 GND, 3 CS (PA4, 10k pull-up), 4 RST (PE3), 5 DC (PE4), 6 MOSI (PB2), 7 SCK (PC10), 8 BL (PF6: a logic-level enable or PWM, ~2.5 mA into the module's transistor, not a backlight supply), 9 MISO (PC11 SPI3_MISO, through the 0 Ω link R2163 and the Ioff buffer U2104; 100k pull-up to EXP_3V3). 3.3 V logic only. 100R series on every output. **SD card** J2107 (1×5, beside it): SD_CS (PG6, 100R), MOSI, MISO, SCK, NC. Touch removed; PF11 free. Pin map V2.2. |
 | **Relay board** J2106 (Micro-Fit 6) | 5V_AUX, EXP_3V3, GND, I²C2 (PB10/PB11, 4.7k to MOD_3V3), RELAY_EN (PG14, 330R, 100k pull-down = off at reset). |
 | **Pulls** | M_CHG 100k to MOD_3V3 (open reads "charger in"); M_KBUF 100k to GND (open means break); PA15 and PB15 10k up (bootloader); PB9 CAN TX up; PA4 up; PWM 1–4 down; PG14 down. |
 | **K1_ALLOW** | Now a 3-pad either/or. See the mode-A section. |
@@ -2029,7 +2029,7 @@ Each one is printed on the sheet it affects as "ASSUMED A<n>: …".
    |---|---|
    | P0 | MODULE_PWR_EN |
    | P1 | NRST_PULL → Q1503 (H7 NRST is open-drain, low only) |
-   | P2 | H7_BOOT0 (330 Ω to the socket) |
+   | P2 | H7_BOOT0 (330 Ω to the socket). **Now U504_P02_SPARE** (renamed 2026-12-30): a spare with R511's 100k pull-down, not wired to BOOT0 |
    | P3 | TFT_RST |
    | P4 | TFT_BL |
    | P5–P7 | spares |
@@ -2125,7 +2125,7 @@ Each one is printed on the sheet it affects as "ASSUMED A<n>: …".
     - It runs on 3V3_PERIPH, behind U1605 (74LVC2G66, as the OLED isolator), so the unpowered DAC isn't back-fed.
     - Each output is halved (10k/10k) to VREF 0–1.65 V, 0.40 mV/LSB. 60 A = 1.20 V at 20 mV/A.
 
-14. **TFT header J1901** (1×8: 3V3_PERIPH, GND, SCK, MOSI, CS, DC, RST, BL).
+14. **TFT header J1901** (1×8; 2026-12-30 order: 3V3_PERIPH, GND, CS, RST, DC, MOSI, SCK, BL; was 3V3_PERIPH, GND, SCK, MOSI, CS, DC, RST, BL. A 1×9 doesn't fit between J1902 and J1101; pin 9 of the generic order is NC).
     - U1901 (74LVC125) and U1902 (1G125), from 3V3_PERIPH with Ioff, buffer the five signals.
     - The backlight goes through Q1902 (AO3401A, high side), from U504 P4.
     - **Straps:**

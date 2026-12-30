@@ -584,7 +584,7 @@ for (cn_, k_), n_ in sorted(_zio_nets.items()):
         for rail_ in sorted(RAILS_):
             check(not res(n_, rail_), "%s-%d (%s) is pulled to %s (back-feeds an unpowered Nucleo)" % (cn_, k_, n_, rail_))
 # expansion inputs into the Nucleo: an Ioff buffer on MOD_3V3, then 330R (as the old module lines)
-for mnet in ("N_UARTA_RX", "N_UARTB_RX", "N_TOUCH_INT", "N_ENC1_A", "N_ENC1_B", "N_ENC2_A", "N_ENC2_B",
+for mnet in ("N_UARTA_RX", "N_UARTB_RX", "N_SPI3_MISO", "N_ENC1_A", "N_ENC1_B", "N_ENC2_A", "N_ENC2_B",
              # fix pass (checker S2): the expansion outputs leave through an Ioff buffer on MOD_3V3 too
              "EXP_PWM1", "EXP_PWM2", "EXP_PWM3", "EXP_PWM4", "EXP_UARTA_TX", "EXP_UARTB_TX"):
     rs = [r for r, _ in members.get(mnet, ()) if BYREF[r]["lib"] == "Device:R" and BYREF[r]["value"] == "330R"]
@@ -624,13 +624,31 @@ for q in design.PARTS:
         check("GND" in (a_, b_) and not ({a_, b_} & RAILS_) and "MOD_3V3" not in (a_, b_),
               "%s: an ESD part must sit line-to-GND, no rail pin" % q["ref"])
         _tvs[a_ if b_ == "GND" else b_] = _tvs.get(a_ if b_ == "GND" else b_, 0) + 1
-for jr_ in ("J_EXP", "J_DISP", "J_RELAY"):
+for jr_ in ("J_EXP", "J_DISP", "J_RELAY", "J_SD"):
     for pn_, n_ in sorted(BYROLE[jr_]["pins"].items()):
         net_ = pin_net(jr_, pn_)
-        if net_ in ("GND", "CANH", "CANL") or net_ in RAILS_:
+        if net_ in ("GND", "CANH", "CANL") or net_ in RAILS_ or net_ is None or net_.startswith("unconnected-"):
             continue
         check(_tvs.get(net_, 0) >= 1, "%s pin %s (%s) has no ESD footprint" % (jr_, pn_, net_))
-check(_tvs.get("N_I2C2_SCL", 0) >= 2 and _tvs.get("N_I2C2_SDA", 0) >= 2, "I2C2 needs an ESD footprint at each connector")
+check(_tvs.get("N_I2C2_SCL", 0) >= 1 and _tvs.get("N_I2C2_SDA", 0) >= 1,
+      "I2C2 needs an ESD footprint at the relay connector (2026-12-30: it left the display header)")
+# 2026-12-30 (Wags, Owner approved; Firmware agreed 12-30): SPI3 MISO on PC11, SD card CS on PG6, generic display header
+check(_zio_nets[("CN8", 8)] == "N_SPI3_MISO" and pin_net("U_EXPBUF1", "9") == "DISP_MISO"
+      and pin_net("U_EXPBUF1", "8") == "MISO_B" and bool(res("MISO_B", "N_SPI3_MISO"))
+      and bool(res("DISP_MISO", "EXP_3V3")) and bool(res("DISP_MISO_L", "DISP_MISO"))
+      and pin_net("J_DISP", "9") == "DISP_MISO_L" and pin_net("J_SD", "3") == "DISP_MISO",
+      "PC11 (CN8-8) must be N_SPI3_MISO: U_EXPBUF1 ch3 DISP_MISO -> MISO_B -> 330R, DISP_MISO pulled up to EXP_3V3, "
+      "J_DISP pin 9 through the 0R link, J_SD pin 3")
+check(_zio_nets[("CN10", 13)] == "N_SD_CS" and res("N_SD_CS", "SD_CS") == [BYROLE["R_SD_CS"]["ref"]]
+      and comp_value.get(BYROLE["R_SD_CS"]["ref"]) == "100R" and pin_net("J_SD", "1") == "SD_CS",
+      "PG6 (CN10-13) must be N_SD_CS, 100R to SD_CS on J_SD pin 1")
+check([pin_net("J_DISP", str(k)) for k in range(1, 10)] ==
+      ["5V_DISP", "GND", "DISP_CS", "DISP_RST", "DISP_DC", "DISP_MOSI", "DISP_SCK", "DISP_BL", "DISP_MISO_L"]
+      and pin_net("J_DISP", "10") is None,
+      "J_DISP must be the 1x9 generic SPI display order: 5V_DISP, GND, CS, RST, DC, MOSI, SCK, BL, MISO_L")
+check([pin_net("J_TFT", str(k)) for k in range(1, 9)] ==
+      ["3V3_PERIPH", "GND", "TFT_CS", "TFT_RST", "TFT_DC", "TFT_MOSI", "TFT_SCK", "TFT_BL_OUT"],
+      "J_TFT must be the generic SPI display order: 3V3_PERIPH, GND, CS, RST, DC, MOSI, SCK, BL")
 check(bool(res("N_I2C4_SCL", "EXP_I2C4_SCL")) and bool(res("N_I2C4_SDA", "EXP_I2C4_SDA")), "I2C4 needs its 100R series")
 # MainBoardNucleo (Firmware, mode A kept): every shared line has exactly one source, through a 3-pad A/B pair
 for name_ in ("R_HB", "LNK_PWML", "LNK_PWMR", "LNK_SDA", "LNK_SCL", "LNK_SDAPU", "LNK_SCLPU", "LNK_KALLOW", "LNK_E14",

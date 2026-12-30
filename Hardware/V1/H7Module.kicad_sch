@@ -20198,9 +20198,38 @@
 			)
 		)
 	)
-	(no_connect
-		(at 274.32 361.95)
-		(uuid "d04706dd-588a-54c5-9cae-3731f80f4885")
+	(wire
+		(pts
+			(xy 274.32 361.95)
+			(xy 276.86 361.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7b25c9a7-6501-5f1f-8e86-a2daf0b77f80")
+	)
+	(global_label "N_SPI3_MISO"
+		(shape passive)
+		(at 276.86 361.95 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4adb9f7f-389c-5f12-a82d-fd5fdf7c4d2d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 276.86 361.95 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 	)
 	(no_connect
 		(at 261.62 364.49)
@@ -20381,7 +20410,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_02x15_Odd_Even")
-		(at 351.79 372.11 0)
+		(at 350.52 372.11 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -20389,7 +20418,7 @@
 		(dnp no)
 		(uuid "ecc2cd34-5082-52db-9d66-09899281c886")
 		(property "Reference" "J1504"
-			(at 330.2 345.86 0)
+			(at 328.93 345.86 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20398,7 +20427,7 @@
 			)
 		)
 		(property "Value" "2x15 2.54 mm female socket, THT, 8.5 mm (Nucleo Zio CN9)"
-			(at 330.2 348.26 0)
+			(at 328.93 348.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20407,7 +20436,7 @@
 			)
 		)
 		(property "Footprint" "RobotBoardV1:NucleoZio_Socket_2x15_P2.54mm"
-			(at 330.2 350.46 0)
+			(at 328.93 350.46 0)
 			(hide yes)
 			(effects
 				(font
@@ -20417,7 +20446,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 330.2 350.46 0)
+			(at 328.93 350.46 0)
 			(hide yes)
 			(effects
 				(font
@@ -20426,7 +20455,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 330.2 350.46 0)
+			(at 328.93 350.46 0)
 			(hide yes)
 			(effects
 				(font
@@ -20435,7 +20464,7 @@
 			)
 		)
 		(property "Role" "J_CN9"
-			(at 330.2 350.46 0)
+			(at 328.93 350.46 0)
 			(effects
 				(font
 					(size 1 1)
@@ -20444,7 +20473,7 @@
 			)
 		)
 		(property "LCSC" "HAND-FIT: the Owner buys and solders it (placement study option b)"
-			(at 330.2 350.46 0)
+			(at 328.93 350.46 0)
 			(hide yes)
 			(effects
 				(font
@@ -20453,7 +20482,7 @@
 			)
 		)
 		(property "Notes" "MainBoardNucleo: the NUCLEO-H755ZI-Q's Zio CN9 (male pins on its underside) plugs in here. Odd/even = the two columns as UM2408 Table 17 numbers them, seen from the top. MainBoardPlacement: footprint RobotBoardV1:NucleoZio_Socket (KiCad's PinSocket mirrored in x, so pad n sits under Zio pin n with the Nucleo top-up); position from Research/2026-12-28-ZioPositionsFromUM2408.md (measured from UM2408 Fig. 5): TO CONFIRM against ST's MB1363 CAD or the real Nucleo before ordering. Unused contacts unconnected"
-			(at 330.2 350.46 0)
+			(at 328.93 350.46 0)
 			(hide yes)
 			(effects
 				(font
@@ -20562,8 +20591,8 @@
 	)
 	(wire
 		(pts
-			(xy 346.71 354.33)
-			(xy 344.17 354.33)
+			(xy 345.44 354.33)
+			(xy 342.9 354.33)
 		)
 		(stroke
 			(width 0)
@@ -20573,7 +20602,7 @@
 	)
 	(global_label "N_PWM2"
 		(shape passive)
-		(at 344.17 354.33 180)
+		(at 342.9 354.33 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20583,7 +20612,7 @@
 		)
 		(uuid "663f950d-16f6-59fa-aea5-09a9ab3b09e5")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 344.17 354.33 180)
+			(at 342.9 354.33 180)
 			(hide yes)
 			(effects
 				(font
@@ -20595,8 +20624,8 @@
 	)
 	(wire
 		(pts
-			(xy 359.41 354.33)
-			(xy 361.95 354.33)
+			(xy 358.14 354.33)
+			(xy 360.68 354.33)
 		)
 		(stroke
 			(width 0)
@@ -20605,7 +20634,7 @@
 		(uuid "27ebb1f6-475b-5210-8498-45a7aeb44045")
 	)
 	(label "M_PERIPH_OK"
-		(at 361.95 354.33 0)
+		(at 360.68 354.33 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20617,8 +20646,8 @@
 	)
 	(wire
 		(pts
-			(xy 346.71 356.87)
-			(xy 344.17 356.87)
+			(xy 345.44 356.87)
+			(xy 342.9 356.87)
 		)
 		(stroke
 			(width 0)
@@ -20627,7 +20656,7 @@
 		(uuid "e2a2c1f1-6afc-5166-ab63-e8c1b4c2d8be")
 	)
 	(label "M_MB"
-		(at 344.17 356.87 180)
+		(at 342.9 356.87 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20639,8 +20668,8 @@
 	)
 	(wire
 		(pts
-			(xy 359.41 356.87)
-			(xy 361.95 356.87)
+			(xy 358.14 356.87)
+			(xy 360.68 356.87)
 		)
 		(stroke
 			(width 0)
@@ -20650,7 +20679,7 @@
 	)
 	(global_label "N_UARTA_RX"
 		(shape passive)
-		(at 361.95 356.87 0)
+		(at 360.68 356.87 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20660,7 +20689,7 @@
 		)
 		(uuid "fd537943-daf8-5f2d-897d-2e94ae081d43")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 361.95 356.87 0)
+			(at 360.68 356.87 0)
 			(hide yes)
 			(effects
 				(font
@@ -20671,13 +20700,13 @@
 		)
 	)
 	(no_connect
-		(at 346.71 359.41)
+		(at 345.44 359.41)
 		(uuid "04a20464-39a8-5191-99e2-a5419ef0ff90")
 	)
 	(wire
 		(pts
-			(xy 359.41 359.41)
-			(xy 361.95 359.41)
+			(xy 358.14 359.41)
+			(xy 360.68 359.41)
 		)
 		(stroke
 			(width 0)
@@ -20687,7 +20716,7 @@
 	)
 	(global_label "N_UARTA_TX"
 		(shape passive)
-		(at 361.95 359.41 0)
+		(at 360.68 359.41 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20697,7 +20726,7 @@
 		)
 		(uuid "e23c11a7-480b-563c-89da-a5272032a409")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 361.95 359.41 0)
+			(at 360.68 359.41 0)
 			(hide yes)
 			(effects
 				(font
@@ -20709,8 +20738,8 @@
 	)
 	(wire
 		(pts
-			(xy 346.71 361.95)
-			(xy 344.17 361.95)
+			(xy 345.44 361.95)
+			(xy 342.9 361.95)
 		)
 		(stroke
 			(width 0)
@@ -20719,7 +20748,7 @@
 		(uuid "5a260c62-55a9-5293-8613-05e7a807869e")
 	)
 	(label "M_PACK"
-		(at 344.17 361.95 180)
+		(at 342.9 361.95 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20731,8 +20760,8 @@
 	)
 	(wire
 		(pts
-			(xy 359.41 361.95)
-			(xy 361.95 361.95)
+			(xy 358.14 361.95)
+			(xy 360.68 361.95)
 		)
 		(stroke
 			(width 0)
@@ -20741,7 +20770,7 @@
 		(uuid "30c965a6-2d91-5899-9430-ade349473b8a")
 	)
 	(label "M_STRAP"
-		(at 361.95 361.95 0)
+		(at 360.68 361.95 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20752,13 +20781,13 @@
 		(uuid "cc1e77cb-a1f9-59d2-95c1-e4a6ad627481")
 	)
 	(no_connect
-		(at 346.71 364.49)
+		(at 345.44 364.49)
 		(uuid "b51f6322-081c-5534-96a6-380681773dbc")
 	)
 	(wire
 		(pts
-			(xy 359.41 364.49)
-			(xy 361.95 364.49)
+			(xy 358.14 364.49)
+			(xy 360.68 364.49)
 		)
 		(stroke
 			(width 0)
@@ -20767,7 +20796,7 @@
 		(uuid "ef5d010f-0797-56b3-80a0-50c9779fa2f6")
 	)
 	(label "M_MODE"
-		(at 361.95 364.49 0)
+		(at 360.68 364.49 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20777,43 +20806,14 @@
 		)
 		(uuid "928a5947-fdb6-5a94-a776-f8356e7bd4e7")
 	)
-	(wire
-		(pts
-			(xy 346.71 367.03)
-			(xy 344.17 367.03)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "252a59c4-5a92-5a8a-816d-700e117009e7")
-	)
-	(global_label "N_TOUCH_INT"
-		(shape passive)
-		(at 344.17 367.03 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "1e6951c5-41aa-56f0-9e8f-2d887244e4c5")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 344.17 367.03 180)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
+	(no_connect
+		(at 345.44 367.03)
+		(uuid "c9510a08-6b13-5cd9-b747-b0df49f8bfa8")
 	)
 	(wire
 		(pts
-			(xy 359.41 367.03)
-			(xy 361.95 367.03)
+			(xy 358.14 367.03)
+			(xy 360.68 367.03)
 		)
 		(stroke
 			(width 0)
@@ -20823,7 +20823,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 361.95 367.03 0)
+		(at 360.68 367.03 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20833,7 +20833,7 @@
 		)
 		(uuid "72660bf7-9a0d-5852-90f1-c0e658bb14d2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 361.95 367.03 0)
+			(at 360.68 367.03 0)
 			(hide yes)
 			(effects
 				(font
@@ -20844,13 +20844,13 @@
 		)
 	)
 	(no_connect
-		(at 346.71 369.57)
+		(at 345.44 369.57)
 		(uuid "b1194ff0-d905-5f25-86e3-7f20c6b42567")
 	)
 	(wire
 		(pts
-			(xy 359.41 369.57)
-			(xy 361.95 369.57)
+			(xy 358.14 369.57)
+			(xy 360.68 369.57)
 		)
 		(stroke
 			(width 0)
@@ -20860,7 +20860,7 @@
 	)
 	(global_label "N_BUMP1"
 		(shape passive)
-		(at 361.95 369.57 0)
+		(at 360.68 369.57 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20870,7 +20870,7 @@
 		)
 		(uuid "e748c933-9ade-5d17-85c0-ceb69cc476f9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 361.95 369.57 0)
+			(at 360.68 369.57 0)
 			(hide yes)
 			(effects
 				(font
@@ -20881,13 +20881,13 @@
 		)
 	)
 	(no_connect
-		(at 346.71 372.11)
+		(at 345.44 372.11)
 		(uuid "011a6d34-0930-5310-a606-51d4af6946fe")
 	)
 	(wire
 		(pts
-			(xy 359.41 372.11)
-			(xy 361.95 372.11)
+			(xy 358.14 372.11)
+			(xy 360.68 372.11)
 		)
 		(stroke
 			(width 0)
@@ -20897,7 +20897,7 @@
 	)
 	(global_label "N_DISP_DC"
 		(shape passive)
-		(at 361.95 372.11 0)
+		(at 360.68 372.11 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20907,7 +20907,7 @@
 		)
 		(uuid "0d8d738d-9360-5482-babe-5e46974a08a1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 361.95 372.11 0)
+			(at 360.68 372.11 0)
 			(hide yes)
 			(effects
 				(font
@@ -20918,13 +20918,13 @@
 		)
 	)
 	(no_connect
-		(at 346.71 374.65)
+		(at 345.44 374.65)
 		(uuid "0bded121-79c7-5731-a388-b7f0af85196e")
 	)
 	(wire
 		(pts
-			(xy 359.41 374.65)
-			(xy 361.95 374.65)
+			(xy 358.14 374.65)
+			(xy 360.68 374.65)
 		)
 		(stroke
 			(width 0)
@@ -20933,7 +20933,7 @@
 		(uuid "e34bd0b1-4769-5200-9262-85920c6c790f")
 	)
 	(label "M_WS4"
-		(at 361.95 374.65 0)
+		(at 360.68 374.65 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20945,8 +20945,8 @@
 	)
 	(wire
 		(pts
-			(xy 346.71 377.19)
-			(xy 344.17 377.19)
+			(xy 345.44 377.19)
+			(xy 342.9 377.19)
 		)
 		(stroke
 			(width 0)
@@ -20956,7 +20956,7 @@
 	)
 	(global_label "N_I2C4_SCL"
 		(shape passive)
-		(at 344.17 377.19 180)
+		(at 342.9 377.19 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -20966,7 +20966,7 @@
 		)
 		(uuid "4e2da50a-0653-5684-b3c2-9c94ac52912f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 344.17 377.19 180)
+			(at 342.9 377.19 180)
 			(hide yes)
 			(effects
 				(font
@@ -20978,8 +20978,8 @@
 	)
 	(wire
 		(pts
-			(xy 359.41 377.19)
-			(xy 361.95 377.19)
+			(xy 358.14 377.19)
+			(xy 360.68 377.19)
 		)
 		(stroke
 			(width 0)
@@ -20988,7 +20988,7 @@
 		(uuid "813ba48a-40a2-5886-9dd7-1718092b785c")
 	)
 	(label "M_KBUF"
-		(at 361.95 377.19 0)
+		(at 360.68 377.19 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -21000,8 +21000,8 @@
 	)
 	(wire
 		(pts
-			(xy 346.71 379.73)
-			(xy 344.17 379.73)
+			(xy 345.44 379.73)
+			(xy 342.9 379.73)
 		)
 		(stroke
 			(width 0)
@@ -21011,7 +21011,7 @@
 	)
 	(global_label "N_I2C4_SDA"
 		(shape passive)
-		(at 344.17 379.73 180)
+		(at 342.9 379.73 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -21021,7 +21021,7 @@
 		)
 		(uuid "cf05a1a7-d0ea-5b43-a942-9678cbf49d14")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 344.17 379.73 180)
+			(at 342.9 379.73 180)
 			(hide yes)
 			(effects
 				(font
@@ -21033,8 +21033,8 @@
 	)
 	(wire
 		(pts
-			(xy 359.41 379.73)
-			(xy 361.95 379.73)
+			(xy 358.14 379.73)
+			(xy 360.68 379.73)
 		)
 		(stroke
 			(width 0)
@@ -21044,7 +21044,7 @@
 	)
 	(global_label "N_DISP_RST"
 		(shape passive)
-		(at 361.95 379.73 0)
+		(at 360.68 379.73 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -21054,7 +21054,7 @@
 		)
 		(uuid "ad262bf3-806d-53a8-b4da-c34f1910595f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 361.95 379.73 0)
+			(at 360.68 379.73 0)
 			(hide yes)
 			(effects
 				(font
@@ -21066,8 +21066,8 @@
 	)
 	(wire
 		(pts
-			(xy 346.71 382.27)
-			(xy 344.17 382.27)
+			(xy 345.44 382.27)
+			(xy 342.9 382.27)
 		)
 		(stroke
 			(width 0)
@@ -21077,7 +21077,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 344.17 382.27 180)
+		(at 342.9 382.27 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -21087,7 +21087,7 @@
 		)
 		(uuid "22423877-01c4-5fae-83d5-364855a8b163")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 344.17 382.27 180)
+			(at 342.9 382.27 180)
 			(hide yes)
 			(effects
 				(font
@@ -21099,8 +21099,8 @@
 	)
 	(wire
 		(pts
-			(xy 359.41 382.27)
-			(xy 361.95 382.27)
+			(xy 358.14 382.27)
+			(xy 360.68 382.27)
 		)
 		(stroke
 			(width 0)
@@ -21109,7 +21109,7 @@
 		(uuid "9f3b2162-e53f-5ab1-8b3e-8c2660339d58")
 	)
 	(label "M_WS2"
-		(at 361.95 382.27 0)
+		(at 360.68 382.27 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -21121,8 +21121,8 @@
 	)
 	(wire
 		(pts
-			(xy 346.71 384.81)
-			(xy 344.17 384.81)
+			(xy 345.44 384.81)
+			(xy 342.9 384.81)
 		)
 		(stroke
 			(width 0)
@@ -21131,7 +21131,7 @@
 		(uuid "a4abdc8a-dfe5-5e48-91e2-e67134b288be")
 	)
 	(label "M_START"
-		(at 344.17 384.81 180)
+		(at 342.9 384.81 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -21143,8 +21143,8 @@
 	)
 	(wire
 		(pts
-			(xy 359.41 384.81)
-			(xy 361.95 384.81)
+			(xy 358.14 384.81)
+			(xy 360.68 384.81)
 		)
 		(stroke
 			(width 0)
@@ -21154,7 +21154,7 @@
 	)
 	(global_label "N_PWM1"
 		(shape passive)
-		(at 361.95 384.81 0)
+		(at 360.68 384.81 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -21164,7 +21164,7 @@
 		)
 		(uuid "652424c6-ef6f-58a7-8e17-8e7c3c7ddf8d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 361.95 384.81 0)
+			(at 360.68 384.81 0)
 			(hide yes)
 			(effects
 				(font
@@ -21176,8 +21176,8 @@
 	)
 	(wire
 		(pts
-			(xy 346.71 387.35)
-			(xy 344.17 387.35)
+			(xy 345.44 387.35)
+			(xy 342.9 387.35)
 		)
 		(stroke
 			(width 0)
@@ -21186,7 +21186,7 @@
 		(uuid "726272d3-3bcf-5673-abbc-b4419ca7abbc")
 	)
 	(label "M_CHG"
-		(at 344.17 387.35 180)
+		(at 342.9 387.35 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -21198,8 +21198,8 @@
 	)
 	(wire
 		(pts
-			(xy 359.41 387.35)
-			(xy 361.95 387.35)
+			(xy 358.14 387.35)
+			(xy 360.68 387.35)
 		)
 		(stroke
 			(width 0)
@@ -21208,7 +21208,7 @@
 		(uuid "20e0011c-fd98-5596-90e8-9f34322c3e47")
 	)
 	(label "M_WS3"
-		(at 361.95 387.35 0)
+		(at 360.68 387.35 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -21219,11 +21219,11 @@
 		(uuid "b77842e8-a75e-546c-9aa8-ec0c40fce8a6")
 	)
 	(no_connect
-		(at 346.71 389.89)
+		(at 345.44 389.89)
 		(uuid "e912615a-6f27-5310-ba12-73ba5a17c573")
 	)
 	(no_connect
-		(at 359.41 389.89)
+		(at 358.14 389.89)
 		(uuid "a6f2bca2-3b43-50ca-95ae-7afb7e13fac7")
 	)
 	(symbol
@@ -21655,7 +21655,7 @@
 		)
 		(uuid "55384445-c86b-557d-bfb8-6e25935340ef")
 	)
-	(global_label "N_TOUCH_RST"
+	(global_label "N_SD_CS"
 		(shape passive)
 		(at 425.45 369.57 180)
 		(fields_autoplaced yes)
