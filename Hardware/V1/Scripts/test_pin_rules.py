@@ -221,6 +221,20 @@ CASES = [
     ("2026-12-30: display MISO link bypassed (J2105 pin 9 straight on the shared MISO)",
      lambda r: move(r, ROLE["J_DISP"], "9", "DISP_MISO"), ["PC11 (CN8-8) must be N_SPI3_MISO",
                                                           "J_DISP must be the 1x9 generic SPI display order"]),
+    # 2026-12-30 (Owner via Wags, 12:36): display DC/RST off port E, onto PF11/PC7
+    ("2026-12-30: PF11 (CN9-11) off the display DC", lambda r: move(r, ROLE["J_CN9"], "11", "GND"),
+     ["PF11 (CN9-11) must be N_DISP_DC"]),
+    ("2026-12-30: PC7 (CN7-11) off the display RST", lambda r: move(r, ROLE["J_CN7"], "11", "GND"),
+     ["PC7 (CN7-11) must be N_DISP_RST"]),
+    ("2026-12-30: display RST back on PE3 (CN9-22) as well", lambda r: move(r, ROLE["J_CN9"], "22", "N_DISP_RST"),
+     ["PE4 (CN9-16) and PE3 (CN9-22) must be NC", "CN9-22 (PE3) carries N_DISP_RST: no display or SD line on port E"]),
+    ("2026-12-30: display DC back on PE4 (CN9-16) as well", lambda r: move(r, ROLE["J_CN9"], "16", "N_DISP_DC"),
+     ["PE4 (CN9-16) and PE3 (CN9-22) must be NC", "CN9-16 (PE4) carries N_DISP_DC: no display or SD line on port E"]),
+    ("2026-12-30: SD card CS on a free port-E pin (PE15, CN10-30) as well",
+     lambda r: move(r, ROLE["J_CN10"], "30", "N_SD_CS"), ["CN10-30 (PE15) carries N_SD_CS: no display or SD line on port E"]),
+    ("2026-12-30 (checker item 6): SD header MOSI and SCK swapped",
+     lambda r: (move(r, ROLE["J_SD"], "2", "DISP_SCK"), move(r, ROLE["J_SD"], "4", "DISP_MOSI")),
+     ["J_SD must be the 1x5 SD order"]),
 ]
 
 

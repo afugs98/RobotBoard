@@ -1716,7 +1716,7 @@ CONN(s, 8, ["3V3_PERIPH", "GND", "TFT_CS", "TFT_RST", "TFT_DC", "TFT_MOSI", "TFT
           "5 DC, 6 MOSI, 7 SCK, 8 BL (was 3V3, GND, SCK, MOSI, CS, DC, RST, BL). Pin 9 of that order is NC here, and a "
           "1x9 doesn't fit between J1902 and J1101 without moving one of them (0.66 mm short): the header stays 1x8 "
           "(BUILDER, for the lead to confirm); a 9-pin module's pin 9 (MISO, unused) overhangs toward J1101. Pin 1 is "
-          "3.3 V: a module like the MSP2202 needs its J1 link shorted (3.3 V in). ESP32 side unchanged")
+          "3.3 V. J1 WARNING: an MSP2202-type module has a J1 link: open = 5 V in, shorted = 3.3 V in. J2105 feeds 5 V, so the module's J1 must be OPEN; J1901 feeds 3.3 V, so J1 must be SHORTED. A module set up for one header must not go on the other: a J1-shorted module on J2105 puts 5 V on its 3.3 V rail (ILI9341, SD card, LEDs). ESP32 side unchanged")
 part(s, "J", "Connector_Generic:Conn_02x03_Odd_Even", "ESP-Prog 2x3", PH % "2x03",
      {"1": "ESP_EN", "2": "NC", "3": "U0RXD", "4": "GND", "5": "U0TXD", "6": "ESP_IO0"}, dnp=True, role="J_ESPPROG",
      note="Draft7 (19): Espressif ESP-Prog program header: 1 EN, 2 VDD (NOT connected), 3 TXD (-> U0RXD), 4 GND, "
@@ -1881,17 +1881,19 @@ for _p in PARTS:   # MainBoardNucleo (Firmware): the silkscreen rule on the mode
 # V2.2, 2026-12-30: PC11 (CN8-8) = SPI3_MISO, PG6 (CN10-13) = SD card CS, PF11 (CN9-11) free. PC11 was avoided as a
 # bootloader push-pull MISO; Firmware agreed 12-30 that the bootloader can't start here, with BOOT0 unwired (morpho
 # only) and the option bytes unset. PG6 is free on the Nucleo (UM2408 Table 17 p.41; USB power enable is PD10)).
+# V2.3, 2026-12-30 (Owner via Wags, 12:36; Firmware): display DC = PF11 (CN9-11), RST = PC7 (CN7-11, D21). PE4 (CN9-16)
+# and PE3 (CN9-22) back to NC: port E is reserved for the M4 and the safety lines.
 # "NC" = socket contact left unconnected on purpose (reason in ZIO_NC).
 ZIO = {
     "CN7": {1: "M_PWM_R", 2: "N_CAN_RX", 3: "N_PB15", 4: "N_CAN_TX", 5: "NC", 6: "NC", 7: "N_BUMP2", 8: "GND",
-            9: "N_PA15", 10: "M_ATL_R", 11: "NC", 12: "NC", 13: "N_ENC1_B", 14: "NC", 15: "NC", 16: "M_RB_L",
+            9: "N_PA15", 10: "M_ATL_R", 11: "N_DISP_RST", 12: "NC", 13: "N_ENC1_B", 14: "NC", 15: "NC", 16: "M_RB_L",
             17: "N_DISP_CS", 18: "M_RB_R", 19: "N_ENC1_A", 20: "NC"},
     "CN8": {1: "NC", 3: "NC", 5: "M_NRST", 7: "MOD_3V3", 9: "NC", 11: "GND", 13: "GND", 15: "NUC_VIN",
             2: "N_PWM3", 4: "N_PWM4", 6: "N_DISP_SCK", 8: "N_SPI3_MISO", 10: "N_UARTB_TX", 12: "N_UARTB_RX", 14: "NC", 16: "NC"},
-    "CN9": {1: "N_PWM2", 3: "M_MB", 5: "NC", 7: "M_PACK", 9: "NC", 11: "NC", 13: "NC", 15: "NC", 17: "NC",
+    "CN9": {1: "N_PWM2", 3: "M_MB", 5: "NC", 7: "M_PACK", 9: "NC", 11: "N_DISP_DC", 13: "NC", 15: "NC", 17: "NC",
             19: "N_I2C4_SCL", 21: "N_I2C4_SDA", 23: "GND", 25: "M_START", 27: "M_CHG", 29: "NC",
             2: "M_PERIPH_OK", 4: "N_UARTA_RX", 6: "N_UARTA_TX", 8: "M_STRAP", 10: "M_MODE", 12: "GND", 14: "N_BUMP1",
-            16: "N_DISP_DC", 18: "M_WS4", 20: "M_KBUF", 22: "N_DISP_RST", 24: "M_WS2", 26: "N_PWM1", 28: "M_WS3", 30: "NC"},
+            16: "NC", 18: "M_WS4", 20: "M_KBUF", 22: "NC", 24: "M_WS2", 26: "N_PWM1", 28: "M_WS3", 30: "NC"},
     "CN10": {1: "NC", 3: "NC", 5: "GND", 7: "N_DISP_BL", 9: "M_ATL_F", 11: "NC", 13: "N_SD_CS", 15: "N_DISP_MOSI",
              17: "GND", 19: "N_ENC2_B", 21: "N_ENC2_A", 23: "M_HB", 25: "NC", 27: "GND", 29: "M_WS1", 31: "NC",
              33: "M_K1_ALLOW", 2: "NC", 4: "M_KBUF", 6: "M_CS", 8: "M_MOSI", 10: "M_MISO", 12: "N_RELAY_EN",
@@ -1900,7 +1902,7 @@ ZIO = {
 }
 ZIO_NC = {
     ("CN7", 5): "PB13 D18: NC by default on the Nucleo (RMII_TXD1)", ("CN7", 6): "AREF: not used",
-    ("CN7", 11): "PC7 D21: free (V2.1 moved PWM 1 to PF7)", ("CN7", 12): "PA6 D12: bootloader push-pull MISO, avoided",
+    ("CN7", 12): "PA6 D12: bootloader push-pull MISO, avoided",
     ("CN7", 14): "PB5 D11: unrouted duplicate (PB5 = encoder 1 B on CN7-13)", ("CN7", 15): "PB3 D23: SWO, avoided",
     ("CN7", 20): "PG9 D8: SMPS enable on the Nucleo, avoided",
     ("CN8", 1): "NC on the Nucleo", ("CN8", 3): "IOREF: not used",
@@ -1908,7 +1910,8 @@ ZIO_NC = {
     ("CN8", 14): "PG10 D49: SMPS pin, avoided",
     ("CN8", 16): "PG8 D50: SMPS pin, avoided",
     ("CN9", 5): "PC3_C A2: free", ("CN9", 9): "PC2_C A4 (SB62/SB39 default): free",
-    ("CN9", 11): "PF11: free (touch removed 2026-12-30)",
+    ("CN9", 16): "PE4 D57: NC (was display DC): port E is reserved for the M4 and the safety lines (Owner, 12-30)",
+    ("CN9", 22): "PE3 D60: NC (was display RST): port E is reserved for the M4 and the safety lines (Owner, 12-30)",
     ("CN9", 13): "PB2 D72: NC by default (PB2 = display MOSI on CN10-15)", ("CN9", 15): "PE9 D71: TT pin, left unrouted",
     ("CN9", 17): "PB5 D70: NC by default", ("CN9", 29): "PB14 D65: red LED, avoided",
     ("CN9", 30): "PD10 D64: NC by default (USB power-switch enable)",
@@ -2081,8 +2084,9 @@ part(s, "J", "Connector_Generic:Conn_01x09", "1x9 2.54 mm pin header (SPI displa
       "8": "DISP_BL", "9": "DISP_MISO_L"}, role="J_DISP", lcsc="TO FIND (1x9 2.54 mm header)",
      note="MainBoardNucleo: generic SPI display header (2026-12-30, Wags, Owner approved; was a 2x7 box header with touch "
           "on I2C2). SPI3: SCK PC10, MOSI PB2, MISO PC11 (pin 9, through the 0R link R_MISO_LINK and U_EXPBUF1), CS PA4, "
-          "DC PE4, RST PE3, BL PF6 TIM16. Pin 1 is 5 V in: the module makes its own 3.3 V. Logic is 3.3 V only. BL is a "
-          "logic-level enable or PWM (~2.5 mA into the module's transistor), not a backlight supply")
+          "DC PF11, RST PC7 (2026-12-30, Owner: port E is reserved for the M4 and the safety lines; were PE4/PE3), BL PF6 "
+          "TIM16. Pin 1 is 5 V in: the module makes its own 3.3 V. Logic is 3.3 V only. BL is a "
+          "logic-level enable or PWM (~2.5 mA into the module's transistor), not a backlight supply. J1 WARNING: an MSP2202-type module has a J1 link: open = 5 V in, shorted = 3.3 V in. J2105 feeds 5 V, so the module's J1 must be OPEN; J1901 feeds 3.3 V, so J1 must be SHORTED. A module set up for one header must not go on the other: a J1-shorted module on J2105 puts 5 V on its 3.3 V rail (ILI9341, SD card, LEDs)")
 CONN(s, 6, ["5V_RLY", "EXP_3V3", "GND", "N_I2C2_SCL", "N_I2C2_SDA", "RELAY_EN_O"], MF6, role="J_RELAY",
      note="MainBoardNucleo: relay board. 5 V for the coils, 3.3 V logic (a push-pull expander such as MCP23008, not a "
           "PCF8574: carrier README), I2C2, RELAY_EN (PG14, low = off). No brake coils on the relay board")
@@ -2556,11 +2560,17 @@ NOTES = {
             "BACK-FEED: Nucleo pins see only Ioff buffer outputs (MOD_3V3), 330R/100R series parts and pull-ups to MOD_3V3. Accepted",
             "  (fix 2, re-check N4): ~0.35 mA per I2C line from an externally powered device through our 4.7k pull-ups into MOD_3V3;",
             "  AND, with the Nucleo unplugged or unpowered and MOD_VIN on, modules on our EXP_3V3 can pull Nucleo pins up: I2C2/I2C4",
-            "  through 4.7k, display CS/RST and SD CS through 100R (PA4 is not FT). ~0.3 mA per line. Bench: README MainBoardNucleo open item 11.",
+            "  through 4.7k. And the display module, from its OWN LDO (on 5V_DISP, which is on whenever 5V_AUX is; not EXP_3V3), through",
+            "  its pull-ups (MSP2202: 10k R1-R3 on SD_CS, MOSI, SCK) and our 100R: display CS (PA4, not FT) and RST (PC7), SD CS (PG6),",
+            "  MOSI (PB2), SCK (PC10). ~0.3 mA per line. The same R1 holds SD_CS high through a Nucleo reset (this module). Bench: README",
+            "  MainBoardNucleo open item 11.",
             "DISPLAY HEADER J2105 (2026-12-30): a generic SPI display, 1x9: 1 5 V in (5V_DISP, PTC; the module makes its own 3.3 V),",
             "  2 GND, 3 CS, 4 RST, 5 DC, 6 MOSI, 7 SCK, 8 BL, 9 MISO through the 0R link R_MISO_LINK. Logic is 3.3 V only. BL is a",
             "  logic-level enable or PWM (~2.5 mA into the module's transistor), not a backlight supply. SPI3: SCK PC10, MOSI PB2,",
-            "  MISO PC11 (through U_EXPBUF1), CS PA4, DC PE4, RST PE3, BL PF6. SD HEADER J2107: CS PG6, MOSI, MISO, SCK, NC.",
+            "  MISO PC11 (through U_EXPBUF1), CS PA4, DC PF11 (CN9-11), RST PC7 (CN7-11), BL PF6. SD HEADER J2107: CS PG6, MOSI,",
+            "  MISO, SCK, NC. Port E (PE3/PE4 were RST/DC) is reserved for the M4 and the safety lines (Owner, 12-30).",
+            "  J1 WARNING: J2105 feeds 5 V, so an MSP2202-type module's J1 must be OPEN; J1901 feeds 3.3 V, so J1 must be SHORTED.",
+            "  A module set up for one header must not go on the other.",
             "EXPANSION: inputs (UART RX, encoders, SPI3 MISO) AND outputs (UART TX, PWM 1-4) pass Ioff buffers on MOD_3V3, then 330R.",
             "  ESD footprints (rail-less TVS, DNP until picked) on every off-board signal line. I2C4 through 100R.",
             "PWM 1/2 (PF7 TIM17, PA3 TIM5) are NOT under the K_BUF break; PWM 3/4 (TIM8) are. Pull-downs both sides of the buffer.",
@@ -2570,6 +2580,8 @@ NOTES = {
             "RELAY BOARD: PG14 RELAY_EN (pull-down: off at reset) and I2C2 (the relay board's alone since 2026-12-30). Brakes are on this board, not the relay board."],
     "p19": ["ASSUMED A9: the Owner's 2.5 in SPI TFT. GPIO2 must be low or floating at boot (100k pull-down); GPIO15 high at boot is normal.",
             "J_TFT (2026-12-30): 1 3V3_PERIPH, 2 GND, 3 CS, 4 RST, 5 DC, 6 MOSI, 7 SCK, 8 BL (a 9-pin module's pin 9, MISO, is",
-            "  unused and overhangs: no room for a 1x9). Pin 1 is 3.3 V: a module like the MSP2202 needs its J1 link shorted (3.3 V in).",
+            "  unused and overhangs: no room for a 1x9). Pin 1 is 3.3 V.",
+            "J1 WARNING: an MSP2202-type module's J1 link: open = 5 V in, shorted = 3.3 V in. J1901 feeds 3.3 V: J1 SHORTED. J2105 feeds",
+            "  5 V: J1 OPEN. A module set up for one header must not go on the other (5 V on a J1-shorted module's 3.3 V rail).",
             "J_ESPPROG (DNP): program only (EN, IO0, UART0). No ESP32 JTAG. Pinout TO VERIFY against Espressif's ESP-Prog guide."],
 }

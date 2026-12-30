@@ -642,6 +642,35 @@ check(_zio_nets[("CN8", 8)] == "N_SPI3_MISO" and pin_net("U_EXPBUF1", "9") == "D
 check(_zio_nets[("CN10", 13)] == "N_SD_CS" and res("N_SD_CS", "SD_CS") == [BYROLE["R_SD_CS"]["ref"]]
       and comp_value.get(BYROLE["R_SD_CS"]["ref"]) == "100R" and pin_net("J_SD", "1") == "SD_CS",
       "PG6 (CN10-13) must be N_SD_CS, 100R to SD_CS on J_SD pin 1")
+# 2026-12-30 (Owner via Wags, 12:36): display DC on PF11 (CN9-11), RST on PC7 (CN7-11, D21), each through its 100R;
+# PE4 (CN9-16) and PE3 (CN9-22) NC; port E is reserved for the M4 and the safety lines, so no display or SD line on it
+def _nc(n_):
+    return n_ is None or n_.startswith("unconnected-")
+
+
+def _r100(a_, b_):
+    rs_ = res(a_, b_)
+    return len(rs_) == 1 and comp_value.get(rs_[0]) == "100R"
+
+
+check(_zio_nets[("CN9", 11)] == "N_DISP_DC" and _r100("N_DISP_DC", "DISP_DC") and pin_net("J_DISP", "5") == "DISP_DC",
+      "PF11 (CN9-11) must be N_DISP_DC, 100R to DISP_DC on J_DISP pin 5")
+check(_zio_nets[("CN7", 11)] == "N_DISP_RST" and _r100("N_DISP_RST", "DISP_RST") and pin_net("J_DISP", "4") == "DISP_RST",
+      "PC7 (CN7-11) must be N_DISP_RST, 100R to DISP_RST on J_DISP pin 4")
+check(_nc(_zio_nets[("CN9", 16)]) and _nc(_zio_nets[("CN9", 22)]),
+      "PE4 (CN9-16) and PE3 (CN9-22) must be NC (port E is reserved for the M4 and the safety lines)")
+# UM2408 Rev 6 Table 17 (CN9/CN10 pinout): every Zio contact on port E
+PORT_E_ZIO = {("CN9", 14): "PE2", ("CN9", 15): "PE9", ("CN9", 16): "PE4", ("CN9", 18): "PE5", ("CN9", 20): "PE6",
+              ("CN9", 22): "PE3", ("CN10", 6): "PE11", ("CN10", 8): "PE14", ("CN10", 10): "PE13", ("CN10", 18): "PE8",
+              ("CN10", 20): "PE7", ("CN10", 24): "PE10", ("CN10", 25): "PE2", ("CN10", 26): "PE12", ("CN10", 28): "PE6",
+              ("CN10", 30): "PE15", ("CN10", 33): "PE0"}
+_disp_ = ("N_DISP_", "N_SD_", "N_SPI3_")
+for k_, pe_ in sorted(PORT_E_ZIO.items()):
+    n_ = _zio_nets.get(k_)
+    check(not (n_ or "").startswith(_disp_), "%s-%d (%s) carries %s: no display or SD line on port E" % (k_[0], k_[1], pe_, n_))
+check([pin_net("J_SD", str(k)) for k in range(1, 5)] == ["SD_CS", "DISP_MOSI", "DISP_MISO", "DISP_SCK"]
+      and _nc(pin_net("J_SD", "5")) and pin_net("J_SD", "6") is None,
+      "J_SD must be the 1x5 SD order: SD_CS, MOSI, MISO, SCK, NC")
 check([pin_net("J_DISP", str(k)) for k in range(1, 10)] ==
       ["5V_DISP", "GND", "DISP_CS", "DISP_RST", "DISP_DC", "DISP_MOSI", "DISP_SCK", "DISP_BL", "DISP_MISO_L"]
       and pin_net("J_DISP", "10") is None,

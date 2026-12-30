@@ -12884,7 +12884,7 @@
 				)
 			)
 		)
-		(path "/a5ba5790-821a-59f3-b13b-d015184d5d55/97b99732-2416-5987-abba-75bb78d11e52")
+		(path "/a5ba5790-821a-59f3-b13b-d015184d5d55/ed2bae69-e175-508e-a0fd-f08150046e4c")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -14765,7 +14765,7 @@
 				)
 			)
 		)
-		(path "/b35e8831-d64b-5a6a-adde-fc1bf149d039/2433ba26-11f9-5aec-879f-01b881ee2de7")
+		(path "/b35e8831-d64b-5a6a-adde-fc1bf149d039/52645ddf-114c-5b92-8a3c-5d5879e4880a")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -28076,6 +28076,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -28087,6 +28088,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -28098,6 +28100,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -53614,7 +53617,7 @@
 				)
 			)
 		)
-		(path "/188dbc2b-42d2-5b71-85d7-dc8059168ba9/c0893031-8314-57f4-828b-d97c91a43b07")
+		(path "/188dbc2b-42d2-5b71-85d7-dc8059168ba9/8ade7d59-d676-5a0e-b3fe-5cf9c56501a4")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -55290,6 +55293,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -59235,11 +59239,11 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "401594a2-5269-4e9c-b82e-c68cefbe6a51")
-		(at 326.525 97.275 180)
+		(at 291.275 141.875)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R2144"
-			(at 0 -1.43 180)
+			(at 0 -1.43 0)
 			(layer "F.Fab")
 			(uuid "c6092b60-3e96-49a6-af21-5bb8b5d20e3b")
 			(effects
@@ -59250,7 +59254,7 @@
 			)
 		)
 		(property "Value" "100R"
-			(at 0 1.43 180)
+			(at 0 1.43 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "f776794a-e740-405e-996b-2f0cec8d9168")
@@ -59262,7 +59266,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 180)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "2c2dd012-27a7-4da1-842a-7a5df2a0d3e9")
@@ -59273,7 +59277,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 0 0 180)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "f5a5a73e-502e-4ef0-a777-6e8e4c9f1403")
@@ -59284,7 +59288,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 0 0 180)
+			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "dd389412-3bb4-43fa-96c6-847d24ff39d7")
@@ -59296,7 +59300,7 @@
 			)
 		)
 		(property "LCSC" "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)"
-			(at 0 0 180)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "29a66fdb-5158-45b4-9978-68302891c852")
@@ -59308,7 +59312,7 @@
 			)
 		)
 		(property "Notes" "MainBoardNucleo: series R on every Nucleo line (source termination for SPI)"
-			(at 0 0 180)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "eb84fb77-94ed-475f-9adc-af516ced4e1b")
@@ -59323,16 +59327,6 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "b440e238-68d3-4eb2-9181-ae3336d4a83a")
-		)
-		(fp_line
 			(start -0.237258 -0.5225)
 			(end 0.237258 -0.5225)
 			(stroke
@@ -59341,6 +59335,16 @@
 			)
 			(layer "F.SilkS")
 			(uuid "1ed9a162-5727-4d09-bd8f-c2ece0472ca8")
+		)
+		(fp_line
+			(start -0.237258 0.5225)
+			(end 0.237258 0.5225)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "b440e238-68d3-4eb2-9181-ae3336d4a83a")
 		)
 		(fp_rect
 			(start -1.48 -0.73)
@@ -59365,7 +59369,7 @@
 			(uuid "343f3332-ab6c-4ec7-acd3-48fa0408fac6")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 180)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "bace0639-073e-48b2-be85-991ba6dd3bcc")
 			(effects
@@ -59376,7 +59380,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -0.825 0 180)
+			(at -0.825 0)
 			(size 0.8 0.95)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -59384,7 +59388,7 @@
 			(uuid "bb820608-6f21-4e97-bd18-dcfe296e1e43")
 		)
 		(pad "2" smd roundrect
-			(at 0.825 0 180)
+			(at 0.825 0)
 			(size 0.8 0.95)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -103014,11 +103018,11 @@
 	(footprint "Diode_SMD:D_SOD-523"
 		(layer "F.Cu")
 		(uuid "6aa38df8-c226-4e98-aaae-e32c5ba66b3f")
-		(at 281.745 90.295 -90)
+		(at 262.294999 118.9)
 		(descr "http://www.diodes.com/datasheets/ap02001.pdf p.144")
 		(tags "Diode SOD523")
 		(property "Reference" "D2125"
-			(at 0 -1.3 270)
+			(at 0 -1.3 0)
 			(layer "F.Fab")
 			(uuid "41a9c3fe-3c15-452c-8331-d1e74e727f27")
 			(effects
@@ -103029,7 +103033,7 @@
 			)
 		)
 		(property "Value" "TVS bidir 5V-class SOD-523 (TO PICK) (DNP)"
-			(at 0 1.4 270)
+			(at 0 1.4 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "7fbf8022-7aad-43a3-9c6b-6e64ca5dc63c")
@@ -103041,7 +103045,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -103054,7 +103058,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -103067,7 +103071,7 @@
 			)
 		)
 		(property "LCSC" "TO PICK"
-			(at 0 0 270)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "ff93c79a-75bb-4ed9-9059-c7decc9c891e")
@@ -103079,7 +103083,7 @@
 			)
 		)
 		(property "Notes" "Fix pass (checker must-fix 4): ESD footprint at the connector, rail-less (line to GND only). DNP until a part is picked. Fix 2 (re-check S3): a 5 V-class part, VRWM >= 5 V (the inputs are 5 V-tolerant and a 5 V device may drive them), capacitance <= ~5 pF for SPI / I2C. CANH/CANL have the NUP2105L"
-			(at 0 0 270)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "99492791-34f3-42f6-bb5e-8bebbf538433")
@@ -103093,16 +103097,6 @@
 		(path "/188dbc2b-42d2-5b71-85d7-dc8059168ba9/83aa964f-dad2-5d6a-9500-6abb10d56307")
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start 0.7 0.6)
-			(end -1.26 0.6)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "8cedbc69-1ff9-48bd-8642-013f3d833a6c")
-		)
 		(fp_line
 			(start -1.26 -0.6)
 			(end -1.26 0.6)
@@ -103124,24 +103118,14 @@
 			(uuid "61a75bc0-0248-461c-abdf-f6df8bddc815")
 		)
 		(fp_line
-			(start -1.25 0.7)
-			(end -1.25 -0.7)
+			(start 0.7 0.6)
+			(end -1.26 0.6)
 			(stroke
-				(width 0.05)
+				(width 0.12)
 				(type solid)
 			)
-			(layer "F.CrtYd")
-			(uuid "52f50d00-0684-4ddb-81b0-9df03343c62f")
-		)
-		(fp_line
-			(start 1.25 0.7)
-			(end -1.25 0.7)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "bfc7ea54-9c65-42d0-97ab-58e9c3916844")
+			(layer "F.SilkS")
+			(uuid "8cedbc69-1ff9-48bd-8642-013f3d833a6c")
 		)
 		(fp_line
 			(start -1.25 -0.7)
@@ -103154,6 +103138,16 @@
 			(uuid "9c5acc58-1d51-4bf8-bd2a-225928479f62")
 		)
 		(fp_line
+			(start -1.25 0.7)
+			(end -1.25 -0.7)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "52f50d00-0684-4ddb-81b0-9df03343c62f")
+		)
+		(fp_line
 			(start 1.25 -0.7)
 			(end 1.25 0.7)
 			(stroke
@@ -103164,84 +103158,14 @@
 			(uuid "30fd16d3-0248-448c-ac9b-b8bcc4afb65a")
 		)
 		(fp_line
-			(start -0.65 0.45)
-			(end -0.65 -0.45)
+			(start 1.25 0.7)
+			(end -1.25 0.7)
 			(stroke
-				(width 0.1)
+				(width 0.05)
 				(type solid)
 			)
-			(layer "F.Fab")
-			(uuid "19011ec9-84c9-40c6-8c1c-6d570aaf3813")
-		)
-		(fp_line
-			(start 0.65 0.45)
-			(end -0.65 0.45)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "c3dabae2-195b-4d39-837e-3fd6193edc39")
-		)
-		(fp_line
-			(start -0.2 0.2)
-			(end -0.2 -0.2)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "d9981a63-8348-47f3-a99c-1427b7866f6e")
-		)
-		(fp_line
-			(start 0.1 0.2)
-			(end 0.1 -0.2)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "3c3a4251-e7fe-48f2-8a51-7bdf01f757c1")
-		)
-		(fp_line
-			(start -0.2 0)
-			(end 0.1 0.2)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "5bb6bfb0-8299-4bcb-861d-4b7f188c54be")
-		)
-		(fp_line
-			(start -0.2 0)
-			(end -0.35 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "57bdd875-7cad-4560-b899-8e5829c23d5a")
-		)
-		(fp_line
-			(start 0.1 0)
-			(end 0.25 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "98cce506-bf17-488a-964c-3f09041bf46d")
-		)
-		(fp_line
-			(start 0.1 -0.2)
-			(end -0.2 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "f4007483-baba-4e2c-9f59-13bff9a5f2c8")
+			(layer "F.CrtYd")
+			(uuid "bfc7ea54-9c65-42d0-97ab-58e9c3916844")
 		)
 		(fp_line
 			(start -0.65 -0.45)
@@ -103254,6 +103178,76 @@
 			(uuid "60b284bc-9beb-4c61-8b7b-3a0f90abd953")
 		)
 		(fp_line
+			(start -0.65 0.45)
+			(end -0.65 -0.45)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "19011ec9-84c9-40c6-8c1c-6d570aaf3813")
+		)
+		(fp_line
+			(start -0.2 0)
+			(end -0.35 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "57bdd875-7cad-4560-b899-8e5829c23d5a")
+		)
+		(fp_line
+			(start -0.2 0)
+			(end 0.1 0.2)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "5bb6bfb0-8299-4bcb-861d-4b7f188c54be")
+		)
+		(fp_line
+			(start -0.2 0.2)
+			(end -0.2 -0.2)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "d9981a63-8348-47f3-a99c-1427b7866f6e")
+		)
+		(fp_line
+			(start 0.1 -0.2)
+			(end -0.2 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "f4007483-baba-4e2c-9f59-13bff9a5f2c8")
+		)
+		(fp_line
+			(start 0.1 0)
+			(end 0.25 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "98cce506-bf17-488a-964c-3f09041bf46d")
+		)
+		(fp_line
+			(start 0.1 0.2)
+			(end 0.1 -0.2)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "3c3a4251-e7fe-48f2-8a51-7bdf01f757c1")
+		)
+		(fp_line
 			(start 0.65 -0.45)
 			(end 0.65 0.45)
 			(stroke
@@ -103263,8 +103257,18 @@
 			(layer "F.Fab")
 			(uuid "5cae273e-de7a-4616-a81b-cdefd13b4d08")
 		)
+		(fp_line
+			(start 0.65 0.45)
+			(end -0.65 0.45)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "c3dabae2-195b-4d39-837e-3fd6193edc39")
+		)
 		(fp_text user "${REFERENCE}"
-			(at 0 -1.3 270)
+			(at 0 -1.3 0)
 			(layer "F.Fab")
 			(uuid "879aed78-6ad2-4cf1-8e8a-5d2763fc9abe")
 			(effects
@@ -103275,7 +103279,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -0.7 0 90)
+			(at -0.7 0 180)
 			(size 0.6 0.7)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -103283,7 +103287,7 @@
 			(uuid "171b041c-b44c-4b5f-8b93-7e2956a8b088")
 		)
 		(pad "2" smd roundrect
-			(at 0.7 0 90)
+			(at 0.7 0 180)
 			(size 0.6 0.7)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -146659,6 +146663,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -165756,11 +165761,11 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "b5950ee6-28bf-42f2-a6b6-e812dbc910b0")
-		(at 326.525 104.775 180)
+		(at 337.025 109.875)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R2143"
-			(at 0 -1.43 180)
+			(at 0 -1.43 0)
 			(layer "F.Fab")
 			(uuid "c1abf35b-6ef9-4acd-aa60-22e65d406d3e")
 			(effects
@@ -165771,7 +165776,7 @@
 			)
 		)
 		(property "Value" "100R"
-			(at 0 1.43 180)
+			(at 0 1.43 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "04da8a83-a345-483f-bd2c-833a0c4e5017")
@@ -165783,7 +165788,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 180)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "270745c3-cafc-464a-a400-03c44351d459")
@@ -165794,7 +165799,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 0 0 180)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "2bcd1974-e19f-4fcd-8392-224718e73ec1")
@@ -165805,7 +165810,7 @@
 			)
 		)
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
-			(at 0 0 180)
+			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "9ae99eb7-828b-4eeb-8469-846d670284d1")
@@ -165817,7 +165822,7 @@
 			)
 		)
 		(property "LCSC" "C22775 (UNI-ROYAL 0603WAF1000T5E, 1 %; LCSC 3067700, 2026-12-23)"
-			(at 0 0 180)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "2a4cf3d0-1394-4c02-8cf7-6380f178e9e5")
@@ -165829,7 +165834,7 @@
 			)
 		)
 		(property "Notes" "MainBoardNucleo: series R on every Nucleo line (source termination for SPI)"
-			(at 0 0 180)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "66a9a56b-f46f-443e-bcb5-7cbd445709d2")
@@ -165844,16 +165849,6 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "f4174f1e-09b0-4a01-b992-8bfe24676603")
-		)
-		(fp_line
 			(start -0.237258 -0.5225)
 			(end 0.237258 -0.5225)
 			(stroke
@@ -165862,6 +165857,16 @@
 			)
 			(layer "F.SilkS")
 			(uuid "f3079aeb-cd47-447c-85e2-10290c927dd3")
+		)
+		(fp_line
+			(start -0.237258 0.5225)
+			(end 0.237258 0.5225)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "f4174f1e-09b0-4a01-b992-8bfe24676603")
 		)
 		(fp_rect
 			(start -1.48 -0.73)
@@ -165886,7 +165891,7 @@
 			(uuid "89198b0c-99de-4a9c-975b-4e42118afed1")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 180)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "35803574-ba3a-44b6-8f40-1044b06ad1f9")
 			(effects
@@ -165897,7 +165902,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -0.825 0 180)
+			(at -0.825 0)
 			(size 0.8 0.95)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -165905,7 +165910,7 @@
 			(uuid "3627adfe-bb02-494f-9aec-19ebf266dbd8")
 		)
 		(pad "2" smd roundrect
-			(at 0.825 0 180)
+			(at 0.825 0)
 			(size 0.8 0.95)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -169114,7 +169119,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft7 (14, A9): SPI TFT, mode A. Check the module has no SCK pull-up (GPIO2 strap). 2026-12-30 (Wags, Owner approved; Firmware agreed): the generic SPI-display order 1 3V3_PERIPH, 2 GND, 3 CS, 4 RST, 5 DC, 6 MOSI, 7 SCK, 8 BL (was 3V3, GND, SCK, MOSI, CS, DC, RST, BL). Pin 9 of that order is NC here, and a 1x9 doesn't fit between J1902 and J1101 without moving one of them (0.66 mm short): the header stays 1x8 (BUILDER, for the lead to confirm); a 9-pin module's pin 9 (MISO, unused) overhangs toward J1101. Pin 1 is 3.3 V: a module like the MSP2202 needs its J1 link shorted (3.3 V in). ESP32 side unchanged"
+		(property "Notes" "Draft7 (14, A9): SPI TFT, mode A. Check the module has no SCK pull-up (GPIO2 strap). 2026-12-30 (Wags, Owner approved; Firmware agreed): the generic SPI-display order 1 3V3_PERIPH, 2 GND, 3 CS, 4 RST, 5 DC, 6 MOSI, 7 SCK, 8 BL (was 3V3, GND, SCK, MOSI, CS, DC, RST, BL). Pin 9 of that order is NC here, and a 1x9 doesn't fit between J1902 and J1101 without moving one of them (0.66 mm short): the header stays 1x8 (BUILDER, for the lead to confirm); a 9-pin module's pin 9 (MISO, unused) overhangs toward J1101. Pin 1 is 3.3 V. J1 WARNING: an MSP2202-type module has a J1 link: open = 5 V in, shorted = 3.3 V in. J2105 feeds 5 V, so the module's J1 must be OPEN; J1901 feeds 3.3 V, so J1 must be SHORTED. A module set up for one header must not go on the other: a J1-shorted module on J2105 puts 5 V on its 3.3 V rail (ILI9341, SD card, LEDs). ESP32 side unchanged"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -176752,6 +176757,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -176763,6 +176769,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -176774,6 +176781,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -183672,11 +183680,11 @@
 	(footprint "Diode_SMD:D_SOD-523"
 		(layer "F.Cu")
 		(uuid "cac62363-d6da-4995-9855-fdc3e4ca0a3e")
-		(at 266.495 64.295 -90)
+		(at 262.294999 113.3)
 		(descr "http://www.diodes.com/datasheets/ap02001.pdf p.144")
 		(tags "Diode SOD523")
 		(property "Reference" "D2127"
-			(at 0 -1.3 270)
+			(at 0 -1.3 0)
 			(layer "F.Fab")
 			(uuid "f2edea4a-6f49-4692-acf3-b357d1f196ab")
 			(effects
@@ -183687,7 +183695,7 @@
 			)
 		)
 		(property "Value" "TVS bidir 5V-class SOD-523 (TO PICK) (DNP)"
-			(at 0 1.4 270)
+			(at 0 1.4 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "588b81f7-d7d3-4077-b312-f96f0f7b9fde")
@@ -183699,7 +183707,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -183712,7 +183720,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -183725,7 +183733,7 @@
 			)
 		)
 		(property "LCSC" "TO PICK"
-			(at 0 0 270)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "c7c88a22-9694-4c2a-a319-e49aa63dc676")
@@ -183737,7 +183745,7 @@
 			)
 		)
 		(property "Notes" "Fix pass (checker must-fix 4): ESD footprint at the connector, rail-less (line to GND only). DNP until a part is picked. Fix 2 (re-check S3): a 5 V-class part, VRWM >= 5 V (the inputs are 5 V-tolerant and a 5 V device may drive them), capacitance <= ~5 pF for SPI / I2C. CANH/CANL have the NUP2105L"
-			(at 0 0 270)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "e424148b-b224-46c6-b00d-935f3b864b0e")
@@ -183751,16 +183759,6 @@
 		(path "/188dbc2b-42d2-5b71-85d7-dc8059168ba9/4c0bbd3e-8191-57af-b77e-fa5194a5c92a")
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start 0.7 0.6)
-			(end -1.26 0.6)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "3c9c3b03-db9e-4af6-ba24-edc089623ef1")
-		)
 		(fp_line
 			(start -1.26 -0.6)
 			(end -1.26 0.6)
@@ -183782,24 +183780,14 @@
 			(uuid "840be681-8dff-425c-b422-aa490d20ea04")
 		)
 		(fp_line
-			(start -1.25 0.7)
-			(end -1.25 -0.7)
+			(start 0.7 0.6)
+			(end -1.26 0.6)
 			(stroke
-				(width 0.05)
+				(width 0.12)
 				(type solid)
 			)
-			(layer "F.CrtYd")
-			(uuid "03f182fa-d9e4-4b0b-a67a-4ea5b85213ea")
-		)
-		(fp_line
-			(start 1.25 0.7)
-			(end -1.25 0.7)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "92a2d2b2-bd05-4f45-85a3-e62797f6212e")
+			(layer "F.SilkS")
+			(uuid "3c9c3b03-db9e-4af6-ba24-edc089623ef1")
 		)
 		(fp_line
 			(start -1.25 -0.7)
@@ -183812,6 +183800,16 @@
 			(uuid "ed174fba-2072-4dc8-bd0d-005190245c33")
 		)
 		(fp_line
+			(start -1.25 0.7)
+			(end -1.25 -0.7)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "03f182fa-d9e4-4b0b-a67a-4ea5b85213ea")
+		)
+		(fp_line
 			(start 1.25 -0.7)
 			(end 1.25 0.7)
 			(stroke
@@ -183822,84 +183820,14 @@
 			(uuid "284dea97-4413-49ea-bd98-12279e51428d")
 		)
 		(fp_line
-			(start -0.65 0.45)
-			(end -0.65 -0.45)
+			(start 1.25 0.7)
+			(end -1.25 0.7)
 			(stroke
-				(width 0.1)
+				(width 0.05)
 				(type solid)
 			)
-			(layer "F.Fab")
-			(uuid "1c0d4dc0-5618-42d1-834c-6d4fd62b6d67")
-		)
-		(fp_line
-			(start 0.65 0.45)
-			(end -0.65 0.45)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "2b148a9c-5b49-46bc-a132-20397aba2db8")
-		)
-		(fp_line
-			(start -0.2 0.2)
-			(end -0.2 -0.2)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "bfa4c8c6-8e91-4e95-af16-06a0ae90e302")
-		)
-		(fp_line
-			(start 0.1 0.2)
-			(end 0.1 -0.2)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "156d2027-639d-4d96-a04e-0a2e4f5541fe")
-		)
-		(fp_line
-			(start -0.2 0)
-			(end 0.1 0.2)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "2e7329c3-35e2-4af9-9c60-b9577d2b0742")
-		)
-		(fp_line
-			(start -0.2 0)
-			(end -0.35 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "891a254c-0572-466a-b193-70e399006e79")
-		)
-		(fp_line
-			(start 0.1 0)
-			(end 0.25 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "dddd34c0-01a6-4c9f-98ed-d402a438056c")
-		)
-		(fp_line
-			(start 0.1 -0.2)
-			(end -0.2 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "a44c4e65-2bab-40e6-bd93-c4e1b329f537")
+			(layer "F.CrtYd")
+			(uuid "92a2d2b2-bd05-4f45-85a3-e62797f6212e")
 		)
 		(fp_line
 			(start -0.65 -0.45)
@@ -183912,6 +183840,76 @@
 			(uuid "360d9760-c225-42a3-b06e-4be1e8f4a3aa")
 		)
 		(fp_line
+			(start -0.65 0.45)
+			(end -0.65 -0.45)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "1c0d4dc0-5618-42d1-834c-6d4fd62b6d67")
+		)
+		(fp_line
+			(start -0.2 0)
+			(end -0.35 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "891a254c-0572-466a-b193-70e399006e79")
+		)
+		(fp_line
+			(start -0.2 0)
+			(end 0.1 0.2)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "2e7329c3-35e2-4af9-9c60-b9577d2b0742")
+		)
+		(fp_line
+			(start -0.2 0.2)
+			(end -0.2 -0.2)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "bfa4c8c6-8e91-4e95-af16-06a0ae90e302")
+		)
+		(fp_line
+			(start 0.1 -0.2)
+			(end -0.2 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "a44c4e65-2bab-40e6-bd93-c4e1b329f537")
+		)
+		(fp_line
+			(start 0.1 0)
+			(end 0.25 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "dddd34c0-01a6-4c9f-98ed-d402a438056c")
+		)
+		(fp_line
+			(start 0.1 0.2)
+			(end 0.1 -0.2)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "156d2027-639d-4d96-a04e-0a2e4f5541fe")
+		)
+		(fp_line
 			(start 0.65 -0.45)
 			(end 0.65 0.45)
 			(stroke
@@ -183921,8 +183919,18 @@
 			(layer "F.Fab")
 			(uuid "2fb32580-36aa-48fe-b796-97c6638dbf44")
 		)
+		(fp_line
+			(start 0.65 0.45)
+			(end -0.65 0.45)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "2b148a9c-5b49-46bc-a132-20397aba2db8")
+		)
 		(fp_text user "${REFERENCE}"
-			(at 0 -1.3 270)
+			(at 0 -1.3 0)
 			(layer "F.Fab")
 			(uuid "1f52f960-fc3f-49df-b08f-28646f7530d6")
 			(effects
@@ -183933,7 +183941,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -0.7 0 90)
+			(at -0.7 0 180)
 			(size 0.6 0.7)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -183941,7 +183949,7 @@
 			(uuid "1dc1dbcc-2c66-467f-8a86-cb1c8efe95ad")
 		)
 		(pad "2" smd roundrect
-			(at 0.7 0 90)
+			(at 0.7 0 180)
 			(size 0.6 0.7)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -196710,7 +196718,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "unconnected-(J1504-Pin_11-Pad11)")
+			(net "N_DISP_DC")
 			(uuid "d5c377e0-7846-4f3b-95a5-f46e547d656d")
 		)
 		(pad "12" thru_hole circle
@@ -196755,7 +196763,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "N_DISP_DC")
+			(net "unconnected-(J1504-Pin_16-Pad16)")
 			(uuid "2f080269-4d52-4564-b722-4c509bf45ec2")
 		)
 		(pad "17" thru_hole circle
@@ -196809,7 +196817,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "N_DISP_RST")
+			(net "unconnected-(J1504-Pin_22-Pad22)")
 			(uuid "055c25ce-0bbe-491d-ab6b-e46c848356f1")
 		)
 		(pad "23" thru_hole circle
@@ -201192,11 +201200,11 @@
 	(footprint "Diode_SMD:D_SOD-523"
 		(layer "F.Cu")
 		(uuid "dd5caaf6-3b88-4410-b252-25bb9f9b9c7b")
-		(at 281.495 86.295 90)
+		(at 252.3 138)
 		(descr "http://www.diodes.com/datasheets/ap02001.pdf p.144")
 		(tags "Diode SOD523")
 		(property "Reference" "D2126"
-			(at 0 -1.3 90)
+			(at 0 -1.3 0)
 			(layer "F.Fab")
 			(uuid "383f41f8-fdfb-4f3e-a9bd-64c53d91341f")
 			(effects
@@ -201207,7 +201215,7 @@
 			)
 		)
 		(property "Value" "TVS bidir 5V-class SOD-523 (TO PICK) (DNP)"
-			(at 0 1.4 90)
+			(at 0 1.4 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "146696d4-96ef-4ea6-91d4-eec50925b78d")
@@ -201219,7 +201227,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 90)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -201232,7 +201240,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 0 0 90)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -201245,7 +201253,7 @@
 			)
 		)
 		(property "LCSC" "TO PICK"
-			(at 0 0 90)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "8f5afea1-4257-42f5-ad63-f760af522a9b")
@@ -201257,7 +201265,7 @@
 			)
 		)
 		(property "Notes" "Fix pass (checker must-fix 4): ESD footprint at the connector, rail-less (line to GND only). DNP until a part is picked. Fix 2 (re-check S3): a 5 V-class part, VRWM >= 5 V (the inputs are 5 V-tolerant and a 5 V device may drive them), capacitance <= ~5 pF for SPI / I2C. CANH/CANL have the NUP2105L"
-			(at 0 0 90)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "0516947a-04cc-4976-ae73-9bb45977afb5")
@@ -201272,16 +201280,6 @@
 		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start 0.7 -0.6)
-			(end -1.26 -0.6)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "62c953ee-13ba-4a60-a325-eb5f32e087a2")
-		)
-		(fp_line
 			(start -1.26 -0.6)
 			(end -1.26 0.6)
 			(stroke
@@ -201290,6 +201288,16 @@
 			)
 			(layer "F.SilkS")
 			(uuid "34a1d13e-4944-4dbd-b628-9f411edb7701")
+		)
+		(fp_line
+			(start 0.7 -0.6)
+			(end -1.26 -0.6)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "62c953ee-13ba-4a60-a325-eb5f32e087a2")
 		)
 		(fp_line
 			(start 0.7 0.6)
@@ -201302,16 +201310,6 @@
 			(uuid "ea5ae596-7a04-45fa-844f-b33695af028f")
 		)
 		(fp_line
-			(start 1.25 -0.7)
-			(end 1.25 0.7)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "223ab80a-9efd-4764-91ec-4bcc216eb03b")
-		)
-		(fp_line
 			(start -1.25 -0.7)
 			(end 1.25 -0.7)
 			(stroke
@@ -201320,16 +201318,6 @@
 			)
 			(layer "F.CrtYd")
 			(uuid "fd4b1184-a0d5-4241-b7a9-b22bcd2af190")
-		)
-		(fp_line
-			(start 1.25 0.7)
-			(end -1.25 0.7)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "c06f645c-a699-4d6b-a7ed-6f16e300f073")
 		)
 		(fp_line
 			(start -1.25 0.7)
@@ -201342,14 +201330,24 @@
 			(uuid "9cf84792-e424-4063-bba9-5f706877651e")
 		)
 		(fp_line
-			(start 0.65 -0.45)
-			(end 0.65 0.45)
+			(start 1.25 -0.7)
+			(end 1.25 0.7)
 			(stroke
-				(width 0.1)
+				(width 0.05)
 				(type solid)
 			)
-			(layer "F.Fab")
-			(uuid "60ffb3cd-077c-4339-9dc5-ee2da045c4ea")
+			(layer "F.CrtYd")
+			(uuid "223ab80a-9efd-4764-91ec-4bcc216eb03b")
+		)
+		(fp_line
+			(start 1.25 0.7)
+			(end -1.25 0.7)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "c06f645c-a699-4d6b-a7ed-6f16e300f073")
 		)
 		(fp_line
 			(start -0.65 -0.45)
@@ -201362,24 +201360,14 @@
 			(uuid "1d1e5651-f41c-468e-9134-313f9ec35e4c")
 		)
 		(fp_line
-			(start 0.1 -0.2)
-			(end -0.2 0)
+			(start -0.65 0.45)
+			(end -0.65 -0.45)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "7996e583-a9ee-4de6-b4f1-615482df2531")
-		)
-		(fp_line
-			(start 0.1 0)
-			(end 0.25 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "f02ddfac-5038-4a94-a243-2cf26286a324")
+			(uuid "0331de8d-1d0e-435b-824a-a7205e22a7eb")
 		)
 		(fp_line
 			(start -0.2 0)
@@ -201402,6 +201390,36 @@
 			(uuid "e61b4cf4-6a9b-403e-af81-0c5b0e0beeca")
 		)
 		(fp_line
+			(start -0.2 0.2)
+			(end -0.2 -0.2)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "091e4028-b5bf-4876-9b68-571ac6d1097c")
+		)
+		(fp_line
+			(start 0.1 -0.2)
+			(end -0.2 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "7996e583-a9ee-4de6-b4f1-615482df2531")
+		)
+		(fp_line
+			(start 0.1 0)
+			(end 0.25 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "f02ddfac-5038-4a94-a243-2cf26286a324")
+		)
+		(fp_line
 			(start 0.1 0.2)
 			(end 0.1 -0.2)
 			(stroke
@@ -201412,14 +201430,14 @@
 			(uuid "bfc2c1d4-f750-4d5a-b987-44d90e669011")
 		)
 		(fp_line
-			(start -0.2 0.2)
-			(end -0.2 -0.2)
+			(start 0.65 -0.45)
+			(end 0.65 0.45)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "091e4028-b5bf-4876-9b68-571ac6d1097c")
+			(uuid "60ffb3cd-077c-4339-9dc5-ee2da045c4ea")
 		)
 		(fp_line
 			(start 0.65 0.45)
@@ -201431,18 +201449,8 @@
 			(layer "F.Fab")
 			(uuid "f2c2bad2-2445-42ce-8c34-1c544f4517a5")
 		)
-		(fp_line
-			(start -0.65 0.45)
-			(end -0.65 -0.45)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "0331de8d-1d0e-435b-824a-a7205e22a7eb")
-		)
 		(fp_text user "${REFERENCE}"
-			(at 0 -1.3 90)
+			(at 0 -1.3 0)
 			(layer "F.Fab")
 			(uuid "3afb213d-4049-496e-8a64-deb27b45d1e5")
 			(effects
@@ -201453,7 +201461,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -0.7 0 270)
+			(at -0.7 0 180)
 			(size 0.6 0.7)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -201461,7 +201469,7 @@
 			(uuid "a6d92fc5-fcd6-4baf-a194-13b51e122c0e")
 		)
 		(pad "2" smd roundrect
-			(at 0.7 0 270)
+			(at 0.7 0 180)
 			(size 0.6 0.7)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -202846,6 +202854,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -202857,10 +202866,11 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
-		(property "Notes" "MainBoardNucleo: generic SPI display header (2026-12-30, Wags, Owner approved; was a 2x7 box header with touch on I2C2). SPI3: SCK PC10, MOSI PB2, MISO PC11 (pin 9, through the 0R link R_MISO_LINK and U_EXPBUF1), CS PA4, DC PE4, RST PE3, BL PF6 TIM16. Pin 1 is 5 V in: the module makes its own 3.3 V. Logic is 3.3 V only. BL is a logic-level enable or PWM (~2.5 mA into the module's transistor), not a backlight supply"
+		(property "Notes" "MainBoardNucleo: generic SPI display header (2026-12-30, Wags, Owner approved; was a 2x7 box header with touch on I2C2). SPI3: SCK PC10, MOSI PB2, MISO PC11 (pin 9, through the 0R link R_MISO_LINK and U_EXPBUF1), CS PA4, DC PF11, RST PC7 (2026-12-30, Owner: port E is reserved for the M4 and the safety lines; were PE4/PE3), BL PF6 TIM16. Pin 1 is 5 V in: the module makes its own 3.3 V. Logic is 3.3 V only. BL is a logic-level enable or PWM (~2.5 mA into the module's transistor), not a backlight supply. J1 WARNING: an MSP2202-type module has a J1 link: open = 5 V in, shorted = 3.3 V in. J2105 feeds 5 V, so the module's J1 must be OPEN; J1901 feeds 3.3 V, so J1 must be SHORTED. A module set up for one header must not go on the other: a J1-shorted module on J2105 puts 5 V on its 3.3 V rail (ILI9341, SD card, LEDs)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -202868,6 +202878,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -214872,7 +214883,7 @@
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "unconnected-(J1502-Pin_11-Pad11)")
+			(net "N_DISP_RST")
 			(uuid "a80250c4-0d87-4214-8dfa-67d95e2b6be4")
 		)
 		(pad "12" thru_hole circle
