@@ -127,9 +127,10 @@ HV_CLR = 1.0                      # R3: mm from a high-Z net to Power-class copp
 SPLIT_GUARD = 0.25                # R2: mm kept between a B.Cu track's edge and an In2 split or void
 IN2_SLIVER = 0.30                 # R2 (fix pass 3): In2 web kept round a split net's via antipad (zone min width 0.25)
 THERM_EXT = 0.40                  # MainBoardRouteSmall: mm of free pour kept beyond a thermal gap for the spokes
+THERM_MIN_A = 1.0                 # outer-pour spoke keep-outs only for nets of at least this design current
 IN2_CLR = 0.50                    # R2 (fix pass 2): In2's zone clearance, the antipad round other nets' holes
 SPLIT_VIA_GAP = 2 * (0.30 + IN2_CLR) + IN2_SLIVER + 0.05   # R2 (routing stage): min spacing of a split net's own vias
-FALLBACK = {"hz": ["hz"], "w10": ["w10", "s4", "sig"], "p20": ["p20", "p10", "p04", "p02"], "p10": ["p10", "p04", "p02"], "s4": ["s4", "sig"],
+FALLBACK = {"hz": ["hz"], "s2": ["s2"], "w10": ["w10", "s4", "sig"], "p20": ["p20", "p10", "p04", "p02"], "p10": ["p10", "p04", "p02"], "s4": ["s4", "sig"],
             "sig": ["sig"]}       # signal nets only since MainBoardRouteSmall; floored nets use width_classes()
 PLANE_NETS = {"GND": ("In1", "GND"), "3V3": ("In2", "3V3"), "3V3_PERIPH": ("In2", "3V3_PERIPH")}
 SUPPLY = {"MOD_3V3", "USB_3V3", "3V3_MOTOR", "3V3_BUCK", "TRK_5V", "SENS_VIN", "MOD_VIN", "USB_VBUS", "TRK_VIN",
@@ -247,6 +248,8 @@ def wclass(full):
         return "p10"
     if s in SUPPLY or s in PLANE_NETS:
         return "s4"
+    if s in GUARDED or s in GUARDED_2L:   # MainBoardRouteSmall: R5's guarded nets keep 0.2 mm under --small (only
+        return "s2"                       # signal nets go to 0.15; with sig at 0.15, H7_HB failed at R1506.2)
     return "sig"
 
 
@@ -535,6 +538,11 @@ class Model:
                         continue
                     inner = L in (p.In1_Cu, p.In2_Cu)
                     if inner and pad.GetDrillSize().x == 0:
+                        continue
+                    if not inner and (self.nets[net] in PLANE_NETS
+                                      or W.NET_AMPS.get(self.nets[net], (0.0,))[0] < THERM_MIN_A):
+                        # outer pours: only where the spokes carry real current (PUMP_LO's was starved). Round the
+                        # wheel LDOs' pours (30 mA) the keep-out closed H7_HB's way past U2001 (guarded test, 12-30)
                         continue
                     gap = p.ToMM(z.GetThermalReliefGap())
                     for cname, (wd, cc, is_via, _) in CLASSES.items():
@@ -1318,8 +1326,8 @@ def via_class(M, net):
         return "pvia"
     if net in M.highz:
         return "hzvia"
-    if W.has_floor(M.nets[net]) or M.nets[net] in PLANE_NETS:
-        return "via"
+    if W.has_floor(M.nets[net]) or M.nets[net] in PLANE_NETS or net in M.guarded:
+        return "via"                                      # guarded: R5's via band (abandv) is sized for 0.6 mm
     return "sv"
 
 
