@@ -1711,7 +1711,8 @@ PFET_SOT23(s, "AO3401A (Rds spec'd at Vgs -2.5 V)", "BL_PG", "TFT_BL_OUT", "3V3_
            note="Draft7 (14): backlight high-side switch from 3V3_PERIPH (panel BL current unknown)")
 C(s, "10uF", "3V3_PERIPH", "GND", fp=C0805)
 CONN(s, 8, ["3V3_PERIPH", "GND", "TFT_CS", "TFT_RST", "TFT_DC", "TFT_MOSI", "TFT_SCK", "TFT_BL_OUT"], PH % "1x08",
-     role="J_TFT", note="Draft7 (14, A9): SPI TFT, mode A. Check the module has no SCK pull-up (GPIO2 strap). 2026-12-30 "
+     role="J_TFT", lcsc="TO FIND (1x8 2.54 mm FEMALE socket, vertical: the module's male pins plug in; on the 1x8 header pads)",
+     note="BOM: a 1x8 2.54 mm female socket, not a male header (checker 12-30: the module has male pins). Draft7 (14, A9): SPI TFT, mode A. Check the module has no SCK pull-up (GPIO2 strap). 2026-12-30 "
           "(Wags, Owner approved; Firmware agreed): the generic SPI-display order 1 3V3_PERIPH, 2 GND, 3 CS, 4 RST, "
           "5 DC, 6 MOSI, 7 SCK, 8 BL (was 3V3, GND, SCK, MOSI, CS, DC, RST, BL). Pin 9 of that order is NC here, and a "
           "1x9 doesn't fit between J1902 and J1101 without moving one of them (0.66 mm short): the header stays 1x8 "
@@ -1882,7 +1883,8 @@ for _p in PARTS:   # MainBoardNucleo (Firmware): the silkscreen rule on the mode
 # bootloader push-pull MISO; Firmware agreed 12-30 that the bootloader can't start here, with BOOT0 unwired (morpho
 # only) and the option bytes unset. PG6 is free on the Nucleo (UM2408 Table 17 p.41; USB power enable is PD10)).
 # V2.3, 2026-12-30 (Owner via Wags, 12:36; Firmware): display DC = PF11 (CN9-11), RST = PC7 (CN7-11, D21). PE4 (CN9-16)
-# and PE3 (CN9-22) back to NC: port E is reserved for the M4 and the safety lines.
+# and PE3 (CN9-22) back to NC: port E is reserved for the M4 and the safety lines. CN9-11 = PF11 through SB40 (on,
+# default). SB39 must stay off (default); fitted, it puts PB8 (CAN RX, CN7-2) on CN9-11 against display DC (UM2408 Rev 6, Arduino I2C option).
 # "NC" = socket contact left unconnected on purpose (reason in ZIO_NC).
 ZIO = {
     "CN7": {1: "M_PWM_R", 2: "N_CAN_RX", 3: "N_PB15", 4: "N_CAN_TX", 5: "NC", 6: "NC", 7: "N_BUMP2", 8: "GND",
@@ -2084,7 +2086,8 @@ part(s, "J", "Connector_Generic:Conn_01x09", "1x9 2.54 mm pin header (SPI displa
       "8": "DISP_BL", "9": "DISP_MISO_L"}, role="J_DISP", lcsc="TO FIND (1x9 2.54 mm header)",
      note="MainBoardNucleo: generic SPI display header (2026-12-30, Wags, Owner approved; was a 2x7 box header with touch "
           "on I2C2). SPI3: SCK PC10, MOSI PB2, MISO PC11 (pin 9, through the 0R link R_MISO_LINK and U_EXPBUF1), CS PA4, "
-          "DC PF11, RST PC7 (2026-12-30, Owner: port E is reserved for the M4 and the safety lines; were PE4/PE3), BL PF6 "
+          "DC PF11 (CN9-11; SB39 must stay off (default); fitted, it puts PB8 (CAN RX, CN7-2) on CN9-11 against display DC), RST PC7 (2026-12-30, Owner: port E is reserved for the M4 and the safety lines; were "
+          "PE4/PE3), BL PF6 "
           "TIM16. Pin 1 is 5 V in: the module makes its own 3.3 V. Logic is 3.3 V only. BL is a "
           "logic-level enable or PWM (~2.5 mA into the module's transistor), not a backlight supply. J1 WARNING: an MSP2202-type module has a J1 link: open = 5 V in, shorted = 3.3 V in. J2105 feeds 5 V, so the module's J1 must be OPEN; J1901 feeds 3.3 V, so J1 must be SHORTED. A module set up for one header must not go on the other: a J1-shorted module on J2105 puts 5 V on its 3.3 V rail (ILI9341, SD card, LEDs)")
 CONN(s, 6, ["5V_RLY", "EXP_3V3", "GND", "N_I2C2_SCL", "N_I2C2_SDA", "RELAY_EN_O"], MF6, role="J_RELAY",
@@ -2560,15 +2563,17 @@ NOTES = {
             "BACK-FEED: Nucleo pins see only Ioff buffer outputs (MOD_3V3), 330R/100R series parts and pull-ups to MOD_3V3. Accepted",
             "  (fix 2, re-check N4): ~0.35 mA per I2C line from an externally powered device through our 4.7k pull-ups into MOD_3V3;",
             "  AND, with the Nucleo unplugged or unpowered and MOD_VIN on, modules on our EXP_3V3 can pull Nucleo pins up: I2C2/I2C4",
-            "  through 4.7k. And the display module, from its OWN LDO (on 5V_DISP, which is on whenever 5V_AUX is; not EXP_3V3), through",
-            "  its pull-ups (MSP2202: 10k R1-R3 on SD_CS, MOSI, SCK) and our 100R: display CS (PA4, not FT) and RST (PC7), SD CS (PG6),",
-            "  MOSI (PB2), SCK (PC10). ~0.3 mA per line. The same R1 holds SD_CS high through a Nucleo reset (this module). Bench: README",
-            "  MainBoardNucleo open item 11.",
+            "  through 4.7k. And the display module, from its OWN LDO (on 5V_DISP, which is on whenever 5V_AUX is; not EXP_3V3): its",
+            "  10k pull-ups R1-R3 are on SD_CS, MOSI and SCK only, so through them and our 100R into SD CS (PG6), MOSI (PB2) and SCK",
+            "  (PC10), ~0.3 mA per line. The MSP2202 has NO pull-up on TFT_CS or TFT_RESET: display CS (PA4, not FT) and RST (PC7) can",
+            "  only be fed through the panel controller's own pins: to measure. R1 holds SD_CS high through a Nucleo reset (this module).",
+            "  Bench: README MainBoardNucleo open item 11.",
             "DISPLAY HEADER J2105 (2026-12-30): a generic SPI display, 1x9: 1 5 V in (5V_DISP, PTC; the module makes its own 3.3 V),",
             "  2 GND, 3 CS, 4 RST, 5 DC, 6 MOSI, 7 SCK, 8 BL, 9 MISO through the 0R link R_MISO_LINK. Logic is 3.3 V only. BL is a",
             "  logic-level enable or PWM (~2.5 mA into the module's transistor), not a backlight supply. SPI3: SCK PC10, MOSI PB2,",
             "  MISO PC11 (through U_EXPBUF1), CS PA4, DC PF11 (CN9-11), RST PC7 (CN7-11), BL PF6. SD HEADER J2107: CS PG6, MOSI,",
             "  MISO, SCK, NC. Port E (PE3/PE4 were RST/DC) is reserved for the M4 and the safety lines (Owner, 12-30).",
+            "  CN9-11 = PF11 through SB40 (on, default). SB39 must stay off (default); fitted, it puts PB8 (CAN RX, CN7-2) on CN9-11 against display DC.",
             "  J1 WARNING: J2105 feeds 5 V, so an MSP2202-type module's J1 must be OPEN; J1901 feeds 3.3 V, so J1 must be SHORTED.",
             "  A module set up for one header must not go on the other.",
             "EXPANSION: inputs (UART RX, encoders, SPI3 MISO) AND outputs (UART TX, PWM 1-4) pass Ioff buffers on MOD_3V3, then 330R.",

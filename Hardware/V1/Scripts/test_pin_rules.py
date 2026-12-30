@@ -48,6 +48,14 @@ def move(root, ref, pin, to_net):
     net_named(root, to_net).append(nd)
 
 
+def bypass(root, ref, a, b):
+    """Short a two-pin part out: every node of net b joins net a, so the part has both pins on a."""
+    na, nb = net_named(root, a), net_named(root, b)
+    for nd in findall(nb, "node"):
+        nb.remove(nd)
+        na.append(nd)
+
+
 def set_field(root, ref, pin, key, value):
     _, nd = node(root, ref, pin)
     f = find(nd, key)
@@ -232,6 +240,13 @@ CASES = [
      ["PE4 (CN9-16) and PE3 (CN9-22) must be NC", "CN9-16 (PE4) carries N_DISP_DC: no display or SD line on port E"]),
     ("2026-12-30: SD card CS on a free port-E pin (PE15, CN10-30) as well",
      lambda r: move(r, ROLE["J_CN10"], "30", "N_SD_CS"), ["CN10-30 (PE15) carries N_SD_CS: no display or SD line on port E"]),
+    # checker 12-30 (display pins, item 9): the DC and RST series 100R each proved by a bypass
+    ("2026-12-30: display DC 100R (R2143) bypassed: J2105 pin 5 straight on PF11",
+     lambda r: bypass(r, _r_between("N_DISP_DC", "DISP_DC"), "N_DISP_DC", "DISP_DC"),
+     ["PF11 (CN9-11) must be N_DISP_DC, 100R to DISP_DC on J_DISP pin 5"]),
+    ("2026-12-30: display RST 100R (R2144) bypassed: J2105 pin 4 straight on PC7",
+     lambda r: bypass(r, _r_between("N_DISP_RST", "DISP_RST"), "N_DISP_RST", "DISP_RST"),
+     ["PC7 (CN7-11) must be N_DISP_RST, 100R to DISP_RST on J_DISP pin 4"]),
     ("2026-12-30 (checker item 6): SD header MOSI and SCK swapped",
      lambda r: (move(r, ROLE["J_SD"], "2", "DISP_SCK"), move(r, ROLE["J_SD"], "4", "DISP_MOSI")),
      ["J_SD must be the 1x5 SD order"]),
