@@ -44,8 +44,8 @@ PROTECT = OPTS.get("protect", "rules")
 EXTRA_REMOVE = set(OPTS["remove"].split(",")) if OPTS.get("remove") else set()   # net:width pairs, e.g. 3V3:0.4
 
 # net short name -> remove every track narrower than this (mm)
-REMOVE = {"PACK_PROT": 1.0, "USB_3V3": 0.4}
-for e in EXTRA_REMOVE:
+REMOVE = {} if OPTS.get("remove") == "none" else {"PACK_PROT": 1.0, "USB_3V3": 0.4}   # --remove=none: a later pass
+for e in EXTRA_REMOVE - {"none"}:
     n, w = e.split(":")
     REMOVE[n] = float(w)
 
@@ -69,13 +69,13 @@ for spec in [c for c in OPTS.get("clear", "").split(";") if c]:
     f_ = spec.split(":")
     cx, cy, cr, nets_ = float(f_[0]), float(f_[1]), float(f_[2]), set(f_[3].split("+"))
     mode = f_[4] if len(f_) > 4 else "tracks"
-    assert not (nets_ & RB.GUARDED), "never clear guarded-net copper"
+    assert not (nets_ & (RB.GUARDED | RB.GUARDED_2L)), "never clear guarded-net copper"
     c = p.VECTOR2I(p.FromMM(cx + RB.OX), p.FromMM(cy + RB.OY))
     n_ = 0
     for t in list(b.GetTracks()):
         if short(t.GetNetname()) not in nets_ and "*" not in nets_:
             continue
-        if short(t.GetNetname()) in RB.GUARDED:
+        if short(t.GetNetname()) in RB.GUARDED | RB.GUARDED_2L:
             continue
         isv = t.Type() == p.PCB_VIA_T
         if mode == "vias" and not isv:
@@ -153,7 +153,7 @@ def norm_contacts(b):
     _t0 = _t.time()
     for (net, lay), objs in by.items():
         nm = short(b.FindNet(net).GetNetname())
-        if nm in RB.GUARDED or re.match(r"^WS[1-4]_PWR$", nm):
+        if nm in RB.GUARDED | RB.GUARDED_2L or re.match(r"^WS[1-4]_PWR$", nm):
             continue                 # left exactly as they are (R5): complete, so Freerouting needs no contacts there
         if "debug" in OPTS:
             print("  ...", net, lay, len(objs), "%.1f" % (_t.time() - _t0))
@@ -306,7 +306,7 @@ def norm_contacts(b):
     # to the pad's centre
     nvp = 0
     for v in b.GetTracks():
-        if v.Type() != p.PCB_VIA_T or v.GetNetCode() <= 0 or short(v.GetNetname()) in RB.GUARDED:
+        if v.Type() != p.PCB_VIA_T or v.GetNetCode() <= 0 or short(v.GetNetname()) in RB.GUARDED | RB.GUARDED_2L:
             continue
         c = v.GetPosition()
         r = v.GetWidth(p.F_Cu) // 2
@@ -538,6 +538,16 @@ for nc, its in nodes.items():
 print("KiCad: %d nets incomplete, %d joins needed (socket pads left out)" % (len(incomplete), sum(incomplete.values())))
 json.dump(incomplete, open(os.path.splitext(OUT_DSN)[0] + "-incomplete.json", "w"), indent=0, sort_keys=True)
 
+# --free=sig,s4: existing copper of these classes (exactly these names: no aggressor, split, high-Z, guarded or Power
+# class) may be ripped up and rerouted by Freerouting; every other net's copper stays protected.
+FREE = set(OPTS["free"].split(",")) if OPTS.get("free") else set()     # or ALL: all but guarded and WSn_PWR
+
+
+def base(c):
+    return c.replace("_done", "").replace("_ag", "")
+
+
+FREE_NETS = set()
 groups = {}
 for full in names:
     s = short(full)
@@ -557,7 +567,9 @@ for full in names:
             cls = "hzsplit"
         if RB.aggressor(s):
             cls += "_ag"
-    if full not in incomplete:
+    if cls in FREE or ("ALL" in FREE and base(cls) not in ("guard", "guard2l", "wspwr")):
+        FREE_NETS.add(full)          # free to move: its copper is (type route) and the class is routed
+    elif full not in incomplete:
         cls += "_done"
     groups.setdefault(cls, []).append(full)
 V45, V60, V80 = '"Via[0-3]_450:200_um"', '"Via[0-3]_600:300_um"', '"Via[0-3]_800:400_um"'
@@ -575,10 +587,6 @@ CL = {   # class: (width um, clearance um, vias, layers or None)
     "guard": (200, 150, [V60], ["F.Cu"]),
     "guard2l": (200, 150, [V60], None),
 }
-
-
-def base(c):
-    return c.replace("_done", "").replace("_ag", "")
 
 
 cls_txt = []
@@ -601,10 +609,11 @@ def cc(a, c2, clr):
 for a in [c for c in groups if base(c) in ("hz", "hzsplit")]:
     for c2 in [c for c in groups if base(c) in ("p10", "p20")]:
         cc(a, c2, 1000)
-# R5: guarded nets 0.15 + 0.5 mm from the aggressors (pads, tracks, vias, pours)
+# R5: guarded nets 0.15 + 0.5 mm from the aggressors (pads, tracks, vias, pours); K_BUF is also high-Z (R3), so
+# every guarded class keeps 1.0 mm from Power-class copper
 for a in [c for c in groups if base(c) in ("guard", "guard2l")]:
-    for c2 in [c for c in groups if "_ag" in c]:
-        cc(a, c2, 650)
+    for c2 in [c for c in groups if "_ag" in c or base(c) in ("p10", "p20")]:
+        cc(a, c2, 1000 if base(c2) in ("p10", "p20") else 650)
 IGNORE = sorted(c for c in groups if c.endswith("_done"))
 open(os.path.splitext(OUT_DSN)[0] + "-ignore.txt", "w").write(",".join(IGNORE) + "\n")
 print("ignored classes (already joined): %s" % ",".join(IGNORE))
@@ -622,7 +631,7 @@ for fp in b.GetFootprints():
         for pd in fp.Pads():
             if pd.GetNetCode() > 0:
                 sock_nets.add(pd.GetNetname())
-protect_nets = {n for n in names if short(n) in RB.GUARDED or re.match(r"^WS[1-4]_PWR$", short(n))}
+protect_nets = {n for n in names if short(n) in RB.GUARDED | RB.GUARDED_2L or re.match(r"^WS[1-4]_PWR$", short(n))}
 npro = nrt = 0
 outl = ["(wiring\n"]
 i = wr.index("(", 1)
@@ -631,7 +640,7 @@ while True:
     it = wr[i:e]
     m = re.search(r'\(net ("[^"]*"|[^)\s]+)\)', it)
     net = m.group(1).strip('"')
-    pro = PROTECT == "all" or net in protect_nets
+    pro = (PROTECT == "all" and net not in FREE_NETS) or net in protect_nets
     if not pro and it.startswith("(via") and net in sock_nets:
         xy = re.search(r'_um"\s+(-?[\d.]+)\s+(-?[\d.]+)', it)
         x, y = float(xy.group(1)) / 1000 - RB.OX, -float(xy.group(2)) / 1000 - RB.OY
