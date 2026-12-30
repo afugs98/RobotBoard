@@ -62,9 +62,37 @@ for t in list(b.GetTracks()):
         gone[n][0] += 1
         gone[n][1] += p.ToMM(t.GetLength())
         dead.append(t)
+# --clear=x:y:r:NET+NET[:vias];... (board mm): delete the listed nets' tracks (and vias, or with "vias" only vias)
+# whose copper comes within r of the point, so Freerouting routes those joins again. Never a guarded net (R5).
+VIA_KEEP = []        # (x, y, r) board mm: via keep-outs written into the DSN for the repairs
+for spec in [c for c in OPTS.get("clear", "").split(";") if c]:
+    f_ = spec.split(":")
+    cx, cy, cr, nets_ = float(f_[0]), float(f_[1]), float(f_[2]), set(f_[3].split("+"))
+    mode = f_[4] if len(f_) > 4 else "tracks"
+    assert not (nets_ & RB.GUARDED), "never clear guarded-net copper"
+    c = p.VECTOR2I(p.FromMM(cx + RB.OX), p.FromMM(cy + RB.OY))
+    n_ = 0
+    for t in list(b.GetTracks()):
+        if short(t.GetNetname()) not in nets_ and "*" not in nets_:
+            continue
+        if short(t.GetNetname()) in RB.GUARDED:
+            continue
+        isv = t.Type() == p.PCB_VIA_T
+        if mode == "vias" and not isv:
+            continue
+        if isv:
+            d = math.hypot(t.GetPosition().x - c.x, t.GetPosition().y - c.y) - t.GetWidth(p.F_Cu) / 2
+        else:
+            d = p.SEG(t.GetStart(), t.GetEnd()).Distance(c) - t.GetWidth() / 2
+        if d <= p.FromMM(cr) and t.m_Uuid.AsString() not in {x.m_Uuid.AsString() for x in dead}:
+            dead.append(t)
+            n_ += 1
+    if mode == "vias":
+        VIA_KEEP.append((cx, cy, cr))
+    print("clear (%.2f, %.2f) r %.2f %s %s: %d items" % (cx, cy, cr, "+".join(sorted(nets_)), mode, n_))
 for t in dead:
     b.Delete(t)
-# vias left joined to nothing by the removal (a neck's own vias)
+
 b.BuildConnectivity()
 dead2 = []
 for v in list(b.GetTracks()):
@@ -124,6 +152,9 @@ def norm_contacts(b):
     import time as _t
     _t0 = _t.time()
     for (net, lay), objs in by.items():
+        nm = short(b.FindNet(net).GetNetname())
+        if nm in RB.GUARDED or re.match(r"^WS[1-4]_PWR$", nm):
+            continue                 # left exactly as they are (R5): complete, so Freerouting needs no contacts there
         if "debug" in OPTS:
             print("  ...", net, lay, len(objs), "%.1f" % (_t.time() - _t0))
         _t0 = _t.time()
@@ -275,7 +306,7 @@ def norm_contacts(b):
     # to the pad's centre
     nvp = 0
     for v in b.GetTracks():
-        if v.Type() != p.PCB_VIA_T or v.GetNetCode() <= 0:
+        if v.Type() != p.PCB_VIA_T or v.GetNetCode() <= 0 or short(v.GetNetname()) in RB.GUARDED:
             continue
         c = v.GetPosition()
         r = v.GetWidth(p.F_Cu) // 2
@@ -413,6 +444,32 @@ for ref, x0, y0, x1, y1 in RB.fanout_zones(b):
     Y0, Y1 = -(y0 + RB.OY) * 1000, -(y1 + RB.OY) * 1000
     for LN in ("F.Cu", "B.Cu"):
         keep.append('    (keepout "fanout_%s" (rect %s %.1f %.1f %.1f %.1f))\n' % (ref, LN, X0, Y1, X1, Y0))
+for k_, (cx, cy, cr) in enumerate(VIA_KEEP):
+    for LN in ("F.Cu", "B.Cu"):
+        keep.append('    (via_keepout "repair_%d" (circle %s %.1f %.1f %.1f))\n' % (k_, LN, 2000 * cr, (cx + RB.OX) * 1000,
+                                                                         -(cy + RB.OY) * 1000))
+# KiCad exports every rule area as a keep-out. The In2 "no fill" areas over the header pins restrict only In2's pour
+# (not tracks or vias), and In1/In2 carry no routing here, so drop the structure-level keep-outs on those layers.
+pieces, pos, nko = [], 0, 0
+while True:
+    k = st.find("(keepout ", pos)
+    if k < 0:
+        pieces.append(st[pos:])
+        break
+    e = block_end(st, k)
+    blk = st[k:e]
+    pieces.append(st[pos:k])
+    if re.search(r"\((polygon|rect|circle|path) In[12]\.Cu ", blk):
+        nko += 1
+        pos = e
+        while pos < len(st) and st[pos] in " \n":
+            pos += 1
+        pieces.append("    ")
+    else:
+        pieces.append(blk)
+        pos = e
+st = "".join(pieces)
+print("In1/In2 keep-outs dropped (no-fill rule areas, or the inner-layer copies of an all-layer one): %d" % nko)
 k = st.index("    (via ")
 st = st[:k] + "".join(fills) + "".join(keep) + st[k:]
 # signal via 0.45/0.2 (JLC's no-extra-cost floor for a 0.2 mm hole)
