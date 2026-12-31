@@ -211,7 +211,7 @@ As built, layer by layer:
 
 Three different jumpers. They ship as in the first column; only the fallback changes them.
 
-| Jumper | Where, and what it does | **As built (option (a), software only): the first boards** | **Fallback build (fit Q704)** |
+| Jumper | Where, and what it does | **As built, software only: the first boards** (Q704 DNP with its bridged jumper, the ChargerFallback build) | **Fallback build (fit Q704)** |
 |---|---|---|---|
 | **JP701** (JP_CHG_Q), 2-pad | Across Q704 (K1_Q3–K1_Q4), in K1's coil chain | **Bridged** in copper (Q704, R708 DNP) | **Cut, and checked open**, then Q704 and R708 fitted |
 | **JP702** (JP_CHG_AND), 3-pad | The Start AND's charger input (U702 pin 6): pad 1 3V3, pad 2 U702.6, pad 3 CHG_OK_BUF | **1–2 bridged** in copper (to 3V3), **2–3 open** | **1–2 cut**, **2–3 bridged** (each checked) |
