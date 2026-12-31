@@ -404,7 +404,11 @@ These come from `python3 Scripts/opto_placement_brief.py RobotBoardV1.kicad_pcb`
    - New must-fail case: F103 back on the PTC C49326266.
 4. **Notes:**
    - README items 70 and 72 now give the new part and why.
-   - **A blown F103 needs a replacement.** Meanwhile BUS_RDY, which reads MOTOR_BUS_IN, keeps the contactor open: fail-safe.
+   - **A blown F103 needs a replacement.** With F103 blown, precharge can't reach the motor bus, so the contactor can't close onto an uncharged bus (it may close onto one still charged, which is harmless); either way SW_24V and the drivers stay off, so nothing moves.
+   - **Service with F103 blown:** the board's bleed doesn't reach the motor bus, which can stay charged (under 60 V) for hours, and the weld detection is blind. Meter the bus before touching it, and replace F103 before driving.
+   - **Regen assumes the 24 V lead-acid pack, with no BMS.** If a lithium pack with a charge-refusing BMS is ever fitted, regen into a full pack can blow F103 through D103, and Firmware must taper regen above about 28.5 V first.
+   - The BOM exporter (not written yet; README) must treat "NOT AT LCSC" like "HAND-FIT", never as a part code.
+   - *Wording and service notes from the re-check of 420d28d (documents only). The F103 note in design.py still says "keeps the contactor open"; it changes with the next schematic build.*
    - Item 70's bench step is now "with F103 removed".
    - Item 71's analysis still applies to "F103 open". A blown F103 is that case, and it lasts until the fuse is replaced.
 5. **Checks:**
