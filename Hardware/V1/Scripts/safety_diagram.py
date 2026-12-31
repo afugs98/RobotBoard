@@ -155,8 +155,9 @@ box(1400, 180, 280, 90, "Other CHAIN_K loads", [r("R_K1S_TOP") + "/" + r("R_K1S_
 wire([(870, 220), (870, 290), (1540, 290), (1540, 270)], "CHAIN_K", ["R_K1S_TOP", "R_CK_TOP", "Q_CON_HS"], P, 2)
 
 # ---------------------------------------------------------------- Start logic
-box(20, 320, 170, 70, "Start button " + r("J_STOP") + " 7-8", ["debounce ~22 ms", "+ REMOTE_START (TCA P4)",
-                                                                  "via " + r("R_RS") + " + " + r("D_RS")], fill="#e8f0ff")
+box(20, 320, 170, 70, "Start button " + r("J_STOP") + " 7-8", ["opto " + r("U_ST_OPTO") + ", dark = no Start",
+                                                                  "debounce ~22 ms; + REMOTE_START",
+                                                                  "(TCA P4) via " + r("R_RS") + " + " + r("D_RS")], fill="#e8f0ff")
 box(220, 320, 170, 70, r("U_START") + " one-shot", ["~50 ms on the press edge"], fill="#e8f0ff")
 box(420, 310, 190, 90, r("U_AND") + " AND", ["START_PULSE", "AND WDT_OK", "AND CHG_OK_BUF (" + r("U_SCHMITT") + "B)"], fill="#e8f0ff")
 box(640, 320, 170, 70, r("Q_START_DRV"), ["level shift", "-> " + r("Q_START") + " gate (above)"], fill="#e8f0ff")
@@ -277,7 +278,7 @@ box(1300, 560, 380, 110, "MOTOR_BUS bleed (while CHAIN_K is dead)", [r("PTC_DIS"
                                                                      "or during the hold: " + r("Q_DIS_HOLD") + " (DRV_HELD, Draft7)",
                                                                      "bus falls in ~3 s (measure)"], fill="#fde")
 wire([(1260, 730), (1490, 730), (1490, 670)], "MOTOR_BUS", ["PTC_DIS"], P, 2)
-box(1310, 790, 370, 120, "Senses into TCA9534 (always-on 3V3)", ["P1 ESTOP_SENSE (" + r("R_ES_A") + ", " + r("R_ES_PU") + ", " + r("DZ_ES") + ")",
+box(1310, 790, 370, 120, "Senses into TCA9534 (always-on 3V3)", ["P1 ESTOP_SENSE (opto " + r("U_ES_OPTO") + ", " + r("R_ES_PU") + " 10k; dark = pressed)",
                                                                   "P2 K1_SENSE = CHAIN_K live (reads to 16 V)",
                                                                   "P6 SW24_SENSE = SW_24V on (reads to 16 V)",
                                                                   "P7 K1_COIL_SENSE LOW = coil on (" + r("U_K1_COIL") + ")",

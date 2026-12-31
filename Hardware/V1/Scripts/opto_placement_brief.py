@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""MainBoardOptoInputs (2026-12-31): a placement brief for the routing builder. READ-ONLY: it never writes the board.
+
+For each opto channel it reads the connector's position and the courtyards around it from the .kicad_pcb, and suggests
+the nearest free rectangle on the top side big enough for the channel's new parts (opto SMDIP-4 + BAS416 SOD-323 +
+100 nF 0603, beside the two repurposed 0603 resistors). It also lists where today's parts of that channel sit.
+
+Usage: python3 Scripts/opto_placement_brief.py RobotBoardV1.kicad_pcb
+Plain python3 (no pcbnew): footprints are read block by block with sexpr.py, so memory stays small.
+Courtyards are taken as axis-aligned boxes after rotation; THT parts block both sides; footprint keep-outs block both.
+"""
+import math
+import os
+import re
+import sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from sexpr import parse, find, findall  # noqa: E402
+import design  # noqa: E402
+
+BOARD = sys.argv[1]
+GRID = 0.5           # mm
+EDGE = 1.0           # mm kept clear of the board edge
+GAP = 0.5            # mm kept clear of any other courtyard
+CLUSTER = (15.0, 10.0)   # mm: opto courtyard 12.04 x 5.58 + SOD-323 + 0603 beside it, with room to route (EST)
+OPTO_ONLY = (13.0, 6.5)  # mm: the opto's courtyard alone plus the gap (the small parts then go where they fit)
+REACH = 35.0         # mm search radius from the connector's cable pin
+
+# channel: (connector role, cable pin, today's parts by role or ref that stay with it, new parts)
+ROLE = {p["role"]: p["ref"] for p in design.PARTS if p["role"]}
+CHANNELS = [
+    ("ESTOP_SENSE", "J_STOP", "5", ["R_ES_LED", "R_ES_PU"], ["U_ES_OPTO", "D_ES_RV", "C_ES_ESD"]),
+    ("Start", "J_STOP", "8", ["R_ST_LED", "R_ST_PD"], ["U_ST_OPTO", "D_ST_RV", "C_ST_ESD"]),
+    ("Start sense", "J_START_SENSE", "1", ["R_SS_LED", "R_SS_PD"], ["U_SS_OPTO", "D_SS_RV", "C_SS_ESD"]),
+    ("bumper 1", "J_BUMP1", "1", ["R_BUMP1_LED", "R_BUMP1_PU"], ["U_BUMP1_OPTO", "D_BUMP1_RV", "C_BUMP1_ESD"]),
+    ("bumper 2", "J_BUMP2", "1", ["R_BUMP2_LED", "R_BUMP2_PU"], ["U_BUMP2_OPTO", "D_BUMP2_RV", "C_BUMP2_ESD"]),
+]
+REMOVED = ["D720", "D2102", "D2103"]   # gone from the schematic; their footprints are still on the board
+OUTPUT_NETS = {"ESTOP_SENSE": ["C705 (ESTOP_SENSE 100 nF, stays)", "R1703 (to U1701)", "U501 pin 5"],
+               "Start": ["R703 (START_RAW -> START_DB)", "D725 (D_RS)"],
+               "Start sense": ["R412 (START_RAW2 -> START_SENSE)"],
+               "bumper 1": ["C2119 (N_BUMP1 100 nF, stays)", "J1504 pin 14 (CN9)"],
+               "bumper 2": ["C2120 (N_BUMP2 100 nF, stays)", "J1502 pin 7 (CN7)"]}
+
+
+def rot(x, y, a):
+    """KiCad rotation (y down): a in degrees, counter-clockwise as drawn."""
+    t = math.radians(a)
+    return x * math.cos(t) + y * math.sin(t), -x * math.sin(t) + y * math.cos(t)
+
+
+def blocks(text):
+    """Top-level (footprint ...) and (zone ...) blocks, by bracket depth."""
+    for m in re.finditer(r"\n\t\((footprint|zone|gr_rect|gr_line|gr_arc)\b", text):
+        i = m.start() + 2
+        depth = 0
+        j = i
+        while True:
+            c = text[j]
+            if c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            elif c == '"':
+                j = text.index('"', j + 1)
+                while text[j - 1] == "\\":
+                    j = text.index('"', j + 1)
+            j += 1
+        yield m.group(1), text[i:j + 1]
+
+
+text = open(BOARD).read()
+fps = {}
+keepouts = []
+edge_pts = []
+for kind, blk in blocks(text):
+    node = parse(blk)[0]
+    if kind == "footprint":
+        at = find(node, "at")
+        x0, y0 = float(at[1]), float(at[2])
+        a = float(at[3]) if len(at) > 3 else 0.0
+        layer = find(node, "layer")[1]
+        ref = None
+        for pr in findall(node, "property"):
+            if pr[1] == "Reference":
+                ref = pr[2]
+        pts = []
+        for tag in ("fp_line", "fp_rect", "fp_poly", "fp_circle", "fp_arc"):
+            for g in findall(node, tag):
+                lay = find(g, "layer")
+                if not lay or not str(lay[1]).endswith("CrtYd"):
+                    continue
+                for sub in ("start", "end", "mid", "center"):
+                    s_ = find(g, sub)
+                    if s_:
+                        pts.append((float(s_[1]), float(s_[2])))
+                pl = find(g, "pts")
+                if pl:
+                    pts += [(float(q[1]), float(q[2])) for q in findall(pl, "xy")]
+        pads = {}
+        tht = False
+        for pd in findall(node, "pad"):
+            pat = find(pd, "at")
+            px, py = rot(float(pat[1]), float(pat[2]), a)
+            pads.setdefault(str(pd[1]), (round(x0 + px, 2), round(y0 + py, 2)))
+            if pd[2] in ("thru_hole", "np_thru_hole"):
+                tht = True
+            if not pts:
+                sz = find(pd, "size")
+                w, h = float(sz[1]) / 2, float(sz[2]) / 2
+                pts += [(float(pat[1]) + dx, float(pat[2]) + dy) for dx in (-w, w) for dy in (-h, h)]
+        g = [rot(px, py, a) for px, py in pts]
+        if g:
+            box = (x0 + min(p[0] for p in g), y0 + min(p[1] for p in g), x0 + max(p[0] for p in g),
+                   y0 + max(p[1] for p in g))
+        else:
+            box = (x0, y0, x0, y0)
+        fps[ref] = dict(at=(x0, y0, a), layer=layer, box=box, tht=tht, pads=pads)
+    elif kind == "zone":
+        ko = find(node, "keepout")
+        if ko and find(ko, "footprints") and find(ko, "footprints")[1] == "not_allowed":
+            pl = find(find(node, "polygon"), "pts")
+            xs = [float(q[1]) for q in findall(pl, "xy")]
+            ys = [float(q[2]) for q in findall(pl, "xy")]
+            keepouts.append((min(xs), min(ys), max(xs), max(ys)))
+    else:
+        if find(node, "layer") and find(node, "layer")[1] == "Edge.Cuts":
+            for sub in ("start", "end"):
+                s_ = find(node, sub)
+                edge_pts.append((float(s_[1]), float(s_[2])))
+
+bx0, by0 = min(p[0] for p in edge_pts), min(p[1] for p in edge_pts)
+bx1, by1 = max(p[0] for p in edge_pts), max(p[1] for p in edge_pts)
+nx, ny = int((bx1 - bx0) / GRID) + 1, int((by1 - by0) / GRID) + 1
+busy = [[False] * nx for _ in range(ny)]
+
+
+def mark(b, gap):
+    i0, i1 = max(0, int((b[0] - gap - bx0) / GRID)), min(nx - 1, int(math.ceil((b[2] + gap - bx0) / GRID)))
+    j0, j1 = max(0, int((b[1] - gap - by0) / GRID)), min(ny - 1, int(math.ceil((b[3] + gap - by0) / GRID)))
+    for j in range(j0, j1 + 1):
+        row = busy[j]
+        for i in range(i0, i1 + 1):
+            row[i] = True
+
+
+removed_refs = set(REMOVED)
+for ref, f in fps.items():
+    if ref in removed_refs:
+        continue          # their footprints go when the board is updated from the schematic
+    if f["layer"] == "F.Cu" or f["tht"]:
+        mark(f["box"], GAP)
+for b in keepouts:
+    mark(b, 0)
+e = int(EDGE / GRID)
+for j in range(ny):
+    for i in range(nx):
+        if i < e or j < e or i >= nx - e or j >= ny - e:
+            busy[j][i] = True
+# summed-area table for O(1) emptiness tests
+S = [[0] * (nx + 1) for _ in range(ny + 1)]
+for j in range(ny):
+    acc = 0
+    for i in range(nx):
+        acc += busy[j][i]
+        S[j + 1][i + 1] = S[j][i + 1] + acc
+
+
+def empty(i, j, w, h):
+    if i < 0 or j < 0 or i + w > nx or j + h > ny:
+        return False
+    return S[j + h][i + w] - S[j][i + w] - S[j + h][i] + S[j][i] == 0
+
+
+def best_spot(px, py, size, reach=REACH):
+    best = None
+    for (wmm, hmm) in (size, size[::-1]):
+        w, h = int(math.ceil(wmm / GRID)), int(math.ceil(hmm / GRID))
+        r = int(reach / GRID)
+        ci, cj = int((px - bx0) / GRID), int((py - by0) / GRID)
+        for j in range(cj - r, cj + r):
+            for i in range(ci - r, ci + r):
+                if empty(i, j, w, h):
+                    cx, cy = bx0 + (i + w / 2) * GRID, by0 + (j + h / 2) * GRID
+                    # distance from the cable pin to the nearest point of the rectangle
+                    dx = max(bx0 + i * GRID - px, 0, px - (bx0 + (i + w) * GRID))
+                    dy = max(by0 + j * GRID - py, 0, py - (by0 + (j + h) * GRID))
+                    d = math.hypot(dx, dy)
+                    if best is None or d < best[0] - 1e-9:
+                        best = (d, (bx0 + i * GRID, by0 + j * GRID, bx0 + (i + w) * GRID, by0 + (j + h) * GRID),
+                                (cx, cy), (wmm, hmm))
+    return best
+
+
+def fmt_box(b):
+    return "x %.1f..%.1f, y %.1f..%.1f" % (b[0], b[2], b[1], b[3])
+
+
+print("Bottom-side footprints on the board: %d (the brief places on the top side)"
+      % sum(1 for f in fps.values() if f["layer"] == "B.Cu"))
+print("Board %s: outline x %.1f..%.1f, y %.1f..%.1f mm; %d footprints read; %d footprint keep-outs"
+      % (os.path.basename(BOARD), bx0, bx1, by0, by1, len(fps), len(keepouts)))
+print("Free = no top-side or THT courtyard within %.1f mm, %.1f mm from the edge, outside footprint keep-outs. "
+      "Cluster %.0f x %.0f mm (either way round) = opto + BAS416 + 100 nF with routing room (EST). The footprints of "
+      "D720, D2102, D2103 (removed) count as free.\n" % (GAP, EDGE, CLUSTER[0], CLUSTER[1]))
+for name, jrole, pin, keep, new in CHANNELS:
+    jref = ROLE[jrole]
+    f = fps[jref]
+    px, py = f["pads"][pin]
+    print("== %s: %s pin %s at (%.2f, %.2f); %s at (%.2f, %.2f) rot %.0f, %s, courtyard %s"
+          % (name, jref, pin, px, py, jref, f["at"][0], f["at"][1], f["at"][2], f["layer"], fmt_box(f["box"])))
+    for role in keep:
+        r = ROLE[role]
+        g = fps.get(r)
+        print("   keeps %-6s (%s) at (%.2f, %.2f) rot %.0f %s, %.1f mm from the pin" % (
+            r, role, g["at"][0], g["at"][1], g["at"][2], g["layer"], math.hypot(g["at"][0] - px, g["at"][1] - py))
+              if g else "   keeps %s (%s): NOT ON THE BOARD" % (r, role))
+    for o in OUTPUT_NETS[name]:
+        r = o.split()[0]
+        g = fps.get(r)
+        if g:
+            print("   output side: %s at (%.2f, %.2f), %.1f mm from the pin" % (o, g["at"][0], g["at"][1],
+                                                                             math.hypot(g["at"][0] - px, g["at"][1] - py)))
+    newrefs = ", ".join("%s (%s)" % (ROLE[r], r) for r in new)
+    print("   NEW %s:" % newrefs)
+    for label, size in (("whole cluster", CLUSTER), ("opto alone", OPTO_ONLY)):
+        b = best_spot(px, py, size)
+        if not b and label == "whole cluster":
+            near = sorted((math.hypot(g["at"][0] - px, g["at"][1] - py), r) for r, g in fps.items()
+                          if r not in removed_refs and r != jref)
+            sheet = {p["ref"]: p["sheet"] for p in design.PARTS}
+            print("     crowded: the parts within 15 mm of the pin: " + ", ".join(
+                "%s (%s, %.0f mm)" % (r, sheet.get(r, "?"), d) for d, r in near if d <= 15))
+        if not b:
+            print("     %s: no free %.1f x %.1f mm area within %.0f mm; widening to %.0f mm"
+                  % (label, size[0], size[1], REACH, 2.5 * REACH))
+            b = best_spot(px, py, size, 2.5 * REACH)
+        if b:
+            print("     %s: nearest free %.1f x %.1f mm area %s (centre %.1f, %.1f), %.1f mm from the pin"
+                  % (label, b[3][0], b[3][1], fmt_box(b[1]), b[2][0], b[2][1], b[0]))
+        else:
+            print("     %s: no free %.1f x %.1f mm area within %.0f mm" % (label, size[0], size[1], REACH))
+    print()
+for r in REMOVED:
+    g = fps.get(r)
+    if g:
+        print("removed from the schematic: %s at (%.2f, %.2f) %s, courtyard %s: delete when the board is updated"
+              % (r, g["at"][0], g["at"][1], g["layer"], fmt_box(g["box"])))

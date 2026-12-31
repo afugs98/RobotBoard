@@ -411,10 +411,15 @@ R(s, "10k", "MODEM_PWRKEY", "GND", note="'Not pressed' ASSUMED LOW: verify the t
 R(s, "4.7k", "TRK_PWR_EN", "GND", note="Tracker off by default (U504 is all inputs at power-up). Draft11: driven by U504 P10 (was GPIO27); 4.7k kept, 0.7 mA while on")
 skip(s, "R")   # fix pass: R409 (LNK_ID_A) is the A side of R419's 3-pad
 part(s, "TP", "Connector:TestPoint", "GPIO13", "TestPoint:TestPoint_Pad_D1.5mm", {"1": "GPIO13_ID"})
-CONN(s, 2, ["START_SUP2", "START_RAW2"], MF2, role="J_START_SENSE",
-     note="Start button's SECOND contact (sense/wake). Builder addition: J_STOP has no spare pins")
-R(s, "1k", "3V3", "START_SUP2", note="Limits a shorted cable")
-R(s, "100k", "START_RAW2", "GND")
+CONN(s, 2, ["START_SUP2", "GND"], MF2, role="J_START_SENSE",
+     note="Start button's SECOND contact (sense/wake). Builder addition: J_STOP has no spare pins. MainBoardOptoInputs "
+          "(2026-12-31, Owner approved): 1 = the opto LED's cathode (U_SS_OPTO), 2 = GND (was START_RAW2)")
+R(s, "330R", "3V3", "SS_LED_D", role="R_SS_LED",
+  note="MainBoardOptoInputs: U_SS_OPTO's LED series R from always-on 3V3 (was 1k to START_SUP2). ~4.5 mA (3.8-5.5 mA, "
+       "EST) only while Start is pressed; 0 parked")
+R(s, "10k", "START_RAW2", "GND", role="R_SS_PD",
+  note="MainBoardOptoInputs: 10k (was 100k) so the opto's hot dark current (<= ~20 uA EST) lifts START_RAW2 <= 0.2 V. "
+       "Dark (no LED current) = LOW = no Start: fails safe")
 R(s, "10k", "START_RAW2", "START_SENSE", note="Series at GPIO39 (active high)")
 # GPIO35: motor supply after the contactor; ADC, same ratio as GPIO36
 R(s, "140k 0.1%", "MOTOR_BUS", "MOTOR_POWER_SENSE", note="/15: 35 V -> 2.33 V")
@@ -571,13 +576,20 @@ LINK3(s, "STRPU", "100k", "3V3", "STR_IN", "MOD_3V3", "LNK_STRPU_A", "LNK_STRPU_
 # ===================================================================== 7. safety chain
 s = "p7"
 # Draft2 (S6): GND between STOP_OUT and STOP_RET, and 24 V kept away from ESTOP_SENSE
-CONN(s, 8, ["SAFETY_24V", "GND", "STOP_RET", "GND", "ESTOP_SNS_RAW", "GND", "START_SUP", "START_RAW"], MF8,
+CONN(s, 8, ["SAFETY_24V", "GND", "STOP_RET", "GND", "ESTOP_SNS_RAW", "GND", "GND", "START_SUP"], MF8,
      role="J_STOP", note="1 STOP_OUT, 2 GND, 3 STOP_RET (loop: motor-line e-stop's AUX NC -> radio-stop NC), 4 GND, "
-                         "5-6 ESTOP_SENSE pair, 7-8 START pair. A 1-2 or 3-4 short blows F102 (safe). "
+                         "5-6 ESTOP_SENSE pair (5 = U_ES_OPTO's LED cathode), 7-8 START pair (MainBoardOptoInputs: 7 = "
+                         "GND, 8 = U_ST_OPTO's LED cathode; was 7 START_SUP, 8 START_RAW). A 1-2 or 3-4 short blows "
+                         "F102 (safe); so does 24 V on pin 7, or on pin 8 with Start pressed (F102 is SMD). "
                          "Shorting plug = NO EXTERNAL STOP: BENCH ONLY")
 # Start -> debounce -> one-shot -> AND(WDT_OK, CHG_OK) -> Q_START
-R(s, "1k", "3V3", "START_SUP", note="Start contact on the 3.3 V side")
-R(s, "100k", "START_RAW", "GND")
+R(s, "330R", "3V3", "ST_LED_D", role="R_ST_LED",
+  note="MainBoardOptoInputs (2026-12-31, Owner approved): U_ST_OPTO's LED series R from always-on 3V3 (was 1k to "
+       "START_SUP). ~4.5 mA (3.8-5.5 mA, EST) only while Start is pressed; 0 parked")
+R(s, "10k", "START_RAW", "GND", role="R_ST_PD",
+  note="MainBoardOptoInputs: 10k (was 100k): the opto's hot dark current (<= ~20 uA EST) lifts START_RAW <= 0.2 V, "
+       "under U_START's VIL 0.8 V. Dark (no LED current) = LOW = no Start: fails safe. REMOTE_START through R_RS + D_RS "
+       "now gives ~2.45 V (2.27 V worst, EST), above VIH 2.0 V")
 R(s, "10k", "START_RAW", "START_DB", note="RC debounce ~22 ms")
 C(s, "2.2uF", "START_DB", "GND")
 part(s, "U", "74xGxx:74LVC1G123", "SN74LVC1G123DCUR", VSSOP8,
@@ -628,15 +640,17 @@ R(s, "22k", "K1_SENSE", "GND", role="R_K1S_BOT",
 CLAMP(s, "K1_SENSE", role="D_K1S_CLAMP", note="Draft2: BAT54S, clamps below GND too (B3)")
 # e-stop sense: option A (fitted) = e-stop's second contact on J_STOP 5-6;
 # option B (DNP) = divider from STOP_RET when there's no second aux contact
-R(s, "10k", "ESTOP_SNS_RAW", "ESTOP_SENSE", role="R_ES_A", note="Draft2: 10k series (24 V on the cable can't reach P1)")
-R(s, "100k", "ESTOP_SENSE", "3V3_PERIPH", role="R_ES_PU",
-  note="Draft4 (3): 100k fallback (no zener with IR specified at 3.3 V was found), so zener + TCA leakage up to "
-       "~9.6 uA still reads high. Draft8 (BUILDER CHANGE, idle budget): from 3V3_PERIPH (was always-on 3V3): saves "
-       "33 uA on 3V3 parked (~6 uA from the pack). P1 is valid only with PERIPH on; parked it reads LOW")
+R(s, "330R", "3V3_PERIPH", "ES_LED_D", role="R_ES_LED",
+  note="MainBoardOptoInputs (2026-12-31, Owner approved): U_ES_OPTO's LED series R from 3V3_PERIPH (was R_ES_A, 10k "
+       "series from ESTOP_SNS_RAW). ~4.5 mA (3.8-5.5 mA, EST) while released; 0 parked (PERIPH off)")
+R(s, "10k", "ESTOP_SENSE", "3V3_PERIPH", role="R_ES_PU",
+  note="MainBoardOptoInputs: 10k (was 100k) pull-up on the opto's collector: a worst-case hot dark current (~20 uA, "
+       "EST) drops 0.2 V, so a press still reads >= 3.1 V against the TCA's VIH 2.31 V. Dark (no LED current) = HIGH = "
+       "pressed: fails safe. Draft8: on 3V3_PERIPH, so P1 is valid only with PERIPH on; parked it reads LOW")
 C(s, "100nF", "ESTOP_SENSE", "GND")
 R(s, "1M", "STOP_RET", "ESTOP_SENSE", dnp=True, role="R_ES_B_TOP",
   note="Option B (no 2nd aux contact): divider from STOP_RET, HIGH = loop closed (inverted vs option A); "
-       "remove R_ES_A/R_ES_PU. Draws ~21 uA idle while the loop is closed")
+       "remove U_ES_OPTO/R_ES_PU (MainBoardOptoInputs; was R_ES_A/R_ES_PU). Draws ~21 uA idle while the loop is closed")
 R(s, "150k", "ESTOP_SENSE", "GND", dnp=True, role="R_ES_B_BOT")
 # contactor coil: crisp ~0.5 s delay through a Schmitt stage, instant turn-off (B3, S4)
 CONN(s, 4, ["CHAIN_K", "CON_LO", "AUX_SUP", "CON_AUX_RAW"], MF4, role="J_CONTACTOR",
@@ -788,10 +802,9 @@ part(s, "Q", "Transistor_FET:Q_NMOS_SSSGD_AvalancheRated", "HYG025N06LS1C2", "Pa
      {"1": "SW_PRE", "2": "SW_PRE", "3": "SW_PRE", "4": "IDL_G", "5": "SW_24V"}, lcsc="C2827231", role="Q_IDEAL",
      note="Source = SW_PRE (anode side), drain = SW_24V. 60 V 2.1 mOhm: ~0.3 W at 12 A")
 # S1/S2 helpers on this sheet: ESTOP_SENSE clamp (S6)
-ZCLAMP(s, "ESTOP_SENSE", val="BZT52C5V1 (IR at 3.3 V TO VERIFY)", role="DZ_ES",
-       note="Draft3 (3): 5.1 V (Vz <= 5.4 V at 5 mA) so P1 stays under the TCA9534's 6 V abs max. Draft7 (17): no "
-            "5.1 V zener with a hot IR spec was found (MMSZ4689: 10 uA at 3 V, fails). Kept: Diodes DS18004 gives "
-            "IR <= 2 uA at 2 V, 25 C. P1 reads high with <= 7.4 uA of zener leakage hot (design_calcs.py): bench-check")
+# MainBoardOptoInputs (2026-12-31): D720 (DZ_ES, the BZT52C5V1 clamp on ESTOP_SENSE) removed. ESTOP_SENSE is now the
+# opto's collector on a 10k pull-up to 3V3_PERIPH, so cable voltage can't reach it. Its designator is burned.
+skip(s, "D")
 # S3 (8809f35): K1 coil sense ACROSS the coil, opto to P7 (LOW = coil energised)
 R(s, "10k 1%", "K1_COIL_HI", "OPT_A", fp=R1206, role="R_OPT",
   note="10k: feeds U_K1_COIL's and (Draft5) U_K1_ON's LEDs in series across the coil. Draft8 (B2): held through "
@@ -2064,12 +2077,17 @@ R(s, "100k", "CHAIN_OK", "GND", note="MainBoardNucleo: reads low with this board
 for k_, nz in ((1, "N_BUMP1"), (2, "N_BUMP2")):
     CONN(s, 2, ["BUMP%d_IN" % k_, "GND"], MF2, role="J_BUMP%d" % k_,
          note="MainBoardNucleo: bumper %d, NC microswitch to GND. Open (hit, or a broken wire) reads HIGH" % k_)
-    R(s, "10k", "BUMP%d_IN" % k_, "MOD_3V3", note="MainBoardNucleo: pull-up to the Nucleo's 3V3: 0.33 mA while the switch is closed")
-    R(s, "10k", "BUMP%d_IN" % k_, nz, note="MainBoardNucleo: series R; with the 100 nF: 1 ms on the closing edge, "
-                                            "2 ms on the hit (opening) edge, which charges through 20k")
+    R(s, "330R", "MOD_3V3", "BMP%d_LED_D" % k_, role="R_BUMP%d_LED" % k_,
+      note="MainBoardOptoInputs (2026-12-31, Owner approved): U_BUMP%d_OPTO's LED series R from MOD_3V3 (was the 10k "
+           "pull-up on BUMP%d_IN). ~4.5 mA (3.8-5.5 mA, EST) while not hit; 0 parked (MOD_3V3 off)" % (k_, k_))
+    R(s, "10k", nz, "MOD_3V3", role="R_BUMP%d_PU" % k_,
+      note="MainBoardOptoInputs: pull-up on the opto's collector (was the 10k series R from BUMP%d_IN). 0.33 mA while "
+           "the switch is closed. Dark (no LED current: hit, broken wire, dead or worn opto) = HIGH = hit: fails safe. "
+           "With the 100 nF: ~1 ms on the hit edge" % k_)
     C(s, "100nF", nz, "GND")
-    part(s, "D", "Diode:BAT54S", "BAT54S", SOT23, {"1": "GND", "2": "MOD_3V3", "3": nz}, role="D_BUMP%d_CLAMP" % k_,
-         note="MainBoardNucleo: clamp to the Nucleo's 3V3 and GND. A 24 V miswire puts ~2 mA into MOD_3V3 (fault only)")
+    # MainBoardOptoInputs: D2102/D2103 (BAT54S on N_BUMPn) removed: N_BUMPn is now the opto's collector and can't
+    # leave 0..MOD_3V3. Designators burned.
+    skip(s, "D")
 # expansion header (2x13), display header (2x7), relay-board connector
 part(s, "J", "Connector_Generic:Conn_02x13_Odd_Even", "2x13 2.54 mm box header (expansion)",
      "Connector_IDC:IDC-Header_2x13_P2.54mm_Vertical",
@@ -2155,6 +2173,56 @@ CONN(s, 5, ["SD_CS", "DISP_MOSI", "DISP_MISO", "DISP_SCK", "NC"], PH % "1x05", r
 R(s, "0R", "DISP_MISO_L", "DISP_MISO", role="R_MISO_LINK", lcsc="TO FIND (0R 0603)",
   note="2026-12-30: fitted 0R link between J2105 pin 9 (display MISO) and the shared SPI3 MISO. Lift it if a display "
        "drives MISO while not selected (it would fight the SD card)")
+
+# ---------------- MainBoardOptoInputs (2026-12-31; the Owner said yes through Wags; ElectricalTeam
+# Jobs/2026-12-RobotBoard/Research/2026-12-30-OptoInputReview.md with the checker's fixes): the five simple external
+# contact inputs go through an LTV-817S-TA1-C (C109227, rank C, already U709/U715). Each channel:
+#   rail -> 330R -> BAS416 (reverse guard: 24 V on the cable pin can't reverse the LED past its 6 V VR) -> LED anode;
+#   LED cathode = the cable pin; the contact returns to GND; 100 nF at the cable pin (the LED loop isn't ESD protection).
+#   Output: 10k (so the opto's hot dark current, <= ~20 uA EST, can't pull it to the unsafe reading).
+# Every channel reads its SAFE state with no LED current (dead LED, worn CTR, open wire, unplugged): pressed, no Start,
+# hit. NO GALVANIC SEPARATION: the LED loop runs from our rail and returns to our GND (pack negative).
+# Pinout (LTV-817S datasheet p.4, read 2026-12-31): 1 anode, 2 cathode, 3 emitter, 4 collector.
+OPTO_NOTE = ("MainBoardOptoInputs: LTV-817S-TA1-C (rank C, CTR 200-400 %% at 5 mA). Pins 1 A, 2 K, 3 E, 4 C (datasheet "
+             "p.4). %s. Not galvanic isolation: the LED loop is on our rail and GND")
+GUARD_NOTE = ("MainBoardOptoInputs: reverse guard in series with %s's LED (75 V): 24 V on the cable pin can't reach the "
+              "LED (VR 6 V max) or the rail")
+ESD_NOTE = "MainBoardOptoInputs: 100 nF at the cable pin (ESD; the LED, 330R and BAS416 are not ESD protection)"
+# --- sheet 4: Start sense (J402), output emitter follower on always-on 3V3 (the wake works parked)
+s = "p4"
+D(s, LOWLEAK, "SS_LED_D", "SS_LED_A", fp=SOD323, lib="Device:D", role="D_SS_RV", note=GUARD_NOTE % "U_SS_OPTO")
+part(s, "U", "Isolator:LTV-817S", "LTV-817S", "Package_DIP:SMDIP-4_W9.53mm",
+     {"1": "SS_LED_A", "2": "START_SUP2", "3": "START_RAW2", "4": "3V3"}, role="U_SS_OPTO",
+     note=OPTO_NOTE % "Start sense (J402): emitter follower from always-on 3V3 into START_RAW2 (R_SS_PD 10k). Pressed "
+                      "= LED on = HIGH, as before. Dark = LOW = no wake")
+C(s, "100nF", "START_SUP2", "GND", role="C_SS_ESD", note=ESD_NOTE)
+# --- sheet 7: e-stop sense (J701-5, common emitter on 3V3_PERIPH) and Start (J701-8, emitter follower on 3V3)
+s = "p7"
+D(s, LOWLEAK, "ES_LED_D", "ES_LED_A", fp=SOD323, lib="Device:D", role="D_ES_RV", note=GUARD_NOTE % "U_ES_OPTO")
+part(s, "U", "Isolator:LTV-817S", "LTV-817S", "Package_DIP:SMDIP-4_W9.53mm",
+     {"1": "ES_LED_A", "2": "ESTOP_SNS_RAW", "3": "GND", "4": "ESTOP_SENSE"}, role="U_ES_OPTO",
+     note=OPTO_NOTE % "E-stop sense (J701-5/6): common emitter onto ESTOP_SENSE (R_ES_PU 10k to 3V3_PERIPH). Released "
+                      "(NC closed) = LED on = LOW, as before. Dark = HIGH = pressed. UNSAFE, as before: a J701-5 short "
+                      "to pin 4 or 6 (GND), or a C-E short here, reads released (the loop still stops K1)")
+C(s, "100nF", "ESTOP_SNS_RAW", "GND", role="C_ES_ESD", note=ESD_NOTE)
+D(s, LOWLEAK, "ST_LED_D", "ST_LED_A", fp=SOD323, lib="Device:D", role="D_ST_RV", note=GUARD_NOTE % "U_ST_OPTO")
+part(s, "U", "Isolator:LTV-817S", "LTV-817S", "Package_DIP:SMDIP-4_W9.53mm",
+     {"1": "ST_LED_A", "2": "START_SUP", "3": "START_RAW", "4": "3V3"}, role="U_ST_OPTO",
+     note=OPTO_NOTE % "Start (J701-8, return J701-7 GND): emitter follower from always-on 3V3 into START_RAW (R_ST_PD "
+                      "10k); D_RS still joins START_RAW on the logic side. Pressed = LED on = HIGH, as before. Dark = "
+                      "LOW = no Start. A C-E short here = a stuck Start: U_START's edge trigger allows one attempt")
+C(s, "100nF", "START_SUP", "GND", role="C_ST_ESD", note=ESD_NOTE)
+# --- sheet 21: bumpers (J2102/J2103 pin 1), common emitter on MOD_3V3
+s = "p21"
+for k_, nz in ((1, "N_BUMP1"), (2, "N_BUMP2")):
+    D(s, LOWLEAK, "BMP%d_LED_D" % k_, "BMP%d_LED_A" % k_, fp=SOD323, lib="Device:D", role="D_BUMP%d_RV" % k_,
+      note=GUARD_NOTE % ("U_BUMP%d_OPTO" % k_))
+    part(s, "U", "Isolator:LTV-817S", "LTV-817S", "Package_DIP:SMDIP-4_W9.53mm",
+         {"1": "BMP%d_LED_A" % k_, "2": "BUMP%d_IN" % k_, "3": "GND", "4": nz}, role="U_BUMP%d_OPTO" % k_,
+         note=OPTO_NOTE % ("Bumper %d (J%d-1, NC switch to pin 2 GND): common emitter onto %s (R_BUMP%d_PU 10k to "
+                           "MOD_3V3). Not hit = LED on = LOW, as before. Dark = HIGH = hit. UNSAFE, as before: a cable "
+                           "short from pin 1 to GND reads not hit" % (k_, 2101 + k_, nz, k_)))
+    C(s, "100nF", "BUMP%d_IN" % k_, "GND", role="C_BUMP%d_ESD" % k_, note=ESD_NOTE)
 for _p in PARTS:
     if _p["role"] in ("J_WS1", "J_WS2", "J_WS3", "J_WS4"):
         _p["note"] += (". Draft12: mates 43645-0400 (C277618) with 43030-0001 crimps (C259786, tin, 20-24 AWG: "
@@ -2434,6 +2502,8 @@ NOTES = {
         "  2026-12-30: allow ~5.2 s worst case (EST): the 1.34 s hold + 470R +5% x 8.45 mF x ln(29.4/11.6) = 3.88 s.",
         "  Coasting wheels can hold the bus up longer (back-EMF through the drivers' body diodes).",
         "P1 (ESTOP_SENSE) is valid only with 3V3_PERIPH on (Draft8: its pull-up moved to PERIPH to save idle current).",
+        "MainBoardOptoInputs: Start sense (J402) through U_SS_OPTO (LED from 3V3 via 330R + BAS416, only while pressed);",
+        "  J402-2 is GND. Dark opto = no wake. Not galvanic isolation: the LED loop is on our 3V3 and GND.",
     ],
     "p7": [
         "K1 self-holding: STOP_RET -> [Q_START || K1 contact A] -> K1 coil -> Q_WDT -> Q_STR -> Q_CHG -> GND. Start pulse ~50 ms.",
@@ -2448,6 +2518,8 @@ NOTES = {
         "Stop loop: motor-line e-stop's AUX NC contact -> radio-stop NC. It is upstream of the K1 coil and contact B.",
         "J_STOP shorting plug = NO EXTERNAL STOP: BENCH ONLY. J_STOP has GND between STOP_OUT and STOP_RET.",
         "ESTOP_SENSE: option A (fitted) = e-stop's 2nd contact on J_STOP 5-6; option B (DNP) = divider from STOP_RET.",
+        "MainBoardOptoInputs: ESTOP_SENSE and Start go through optos (U_ES_OPTO, U_ST_OPTO): 330R + BAS416 + LED to the",
+        "  cable pin, 10k output. J_STOP 7 is GND, 8 the Start LED. A dead opto reads pressed / no Start. No galvanic separation.",
         "K_BUF = CHAIN_K live (K1_SENSE) AND K1's coil energised (U_K1_ON, Draft5) AND ARMED_L (U_ARM, Draft6: set by START_GATE,",
         "cleared whenever K1_ON is low): a welded K1 can't arm, nor re-arm after a trip without a real Start.",
         "SEQUENCE: K_BUF up -> precharge for PRE_WIN (1.72-2.21 s, then OFF whatever happens) -> contactor after 0.63-0.80 s ->",
@@ -2557,6 +2629,8 @@ NOTES = {
             "SENS_VIN switches with PERIPH_EN (Q_SENS): zero parked current. Firmware ignores the counts while PERIPH is off.",
             "Mode A: GPIO27/26/34/14 (PCNT via the GPIO matrix). Mode B: J1501 29/30/32/33 (H7 timers). Port pin 3 spare."],
     "p21": ["MainBoardNucleo: all of this sheet runs from MOD_VIN (switched pack, U504 P0) and MOD_3V3 (the Nucleo's 3V3): zero parked.",
+            "MainBoardOptoInputs: bumpers through U_BUMP1_OPTO / U_BUMP2_OPTO (LED from MOD_3V3 via 330R + BAS416, ~4.5 mA each while",
+            "  not hit); N_BUMPn = collector, 10k to MOD_3V3. Dark opto = HIGH = hit. No galvanic separation (our MOD_3V3 and GND).",
             "NUC_VIN: LMR36520, 100k / 15.0k = 7.67 V into the Nucleo's VIN (UM2408 Table 5: 7-11 V, 450 mA at 7-9 V; JP2 on 3-4).",
             "  5V_AUX: LMR36520, 100k / 24.9k = 5.02 V: display (5V_DISP, PTC), relay board (5V_RLY, PTC), expansion (5V_EXP, PTC).",
             "EXP_3V3 (fix 2): its own AP2112K-3.3 on 5V_AUX, no PTC: it folds back to 50 mA typ into a short (Diodes",

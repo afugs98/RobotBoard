@@ -501,9 +501,10 @@ check(pin_net("U_ARM", "7") == "START_GATE_N" and pin_net("U_ARM", "6") == "K1_O
       "ARMED_L is not set by START_GATE_N and cleared by K1_ON (U_ARM)")
 # (b) stuck Start: the button and REMOTE_START both reach K1 only through the edge-triggered one-shot and U_AND
 check(pin_net("U_START", "2") == "START_DB" and bool(res("START_RAW", "START_DB")) and pin_net("U_START", "1") == "GND"
-      and pin_net("D_RS", "1") == "START_RAW" and pin_net("J_STOP", "8") == "START_RAW"
+      and pin_net("D_RS", "1") == "START_RAW" and pin_net("U_ST_OPTO", "3") == "START_RAW"
       and gate("U_AND") == ({"START_PULSE", "WDT_OK", "CHG_OK_BUF"}, "START_GATE"),
-      "Start path: START_RAW (button, REMOTE_START via D_RS) -> RC -> '123 B (edge) -> U_AND with WDT_OK, CHG_OK_BUF")
+      "Start path: START_RAW (button through U_ST_OPTO, REMOTE_START via D_RS) -> RC -> '123 B (edge) -> U_AND with "
+      "WDT_OK, CHG_OK_BUF")
 # H7Main (Wags; checker 2026-12-26: keep): the charger detect fails safe. A window on CHG_INH_N makes CHG_OK =
 # no charger AND wire intact; every reader of the charger state takes CHG_OK, so an open wire reads "charger in"
 check(pin_net("U_CHG_WLO", "3") == "CHG_INH_N" and pin_net("U_CHG_WLO", "4") == "CHG_VLO"
@@ -601,9 +602,11 @@ check(pin_net("U_CAN", "5") == "MOD_3V3" and pin_net("U_CAN", "4") == "N_CAN_RX"
       and pin_net("U_CAN", "8") == "GND" and bool(res("N_CAN_TX", "MOD_3V3")),
       "CAN: MCP2562FD VIO on MOD_3V3 (RXD can't exceed it), STBY low, TXD pulled up to MOD_3V3")
 for k_ in (1, 2):
-    n_ = "BUMP%d_IN" % k_
+    # MainBoardOptoInputs: the bumper's pull-up is now on the opto's collector, N_BUMPn (the opto rules below)
+    n_ = "N_BUMP%d" % k_
     check(bool(res(n_, "MOD_3V3")) and not any(res(n_, r_) for r_ in RAILS_) and pin_net("J_BUMP%d" % k_, "2") == "GND"
-          and bool(res(n_, "N_BUMP%d" % k_)), "bumper %d: pull-up to MOD_3V3 only, series R to N_BUMP%d, switch to GND" % (k_, k_))
+          and pin_net("U_BUMP%d_OPTO" % k_, "4") == n_,
+          "bumper %d: pull-up to MOD_3V3 only, on the opto's collector N_BUMP%d; switch to GND" % (k_, k_))
 for k_ in (1, 2, 3, 4):
     check(bool(res("N_PWM%d" % k_, "GND")), "expansion PWM %d has no pull-down (must rest low through a reset)" % k_)
     check(bool(res("EXP_PWM%d" % k_, "GND")), "expansion PWM %d has no header-side pull-down (buffer unpowered)" % k_)
@@ -683,6 +686,72 @@ check(bool(res("N_I2C4_SCL", "EXP_I2C4_SCL")) and bool(res("N_I2C4_SDA", "EXP_I2
 for name_ in ("R_HB", "LNK_PWML", "LNK_PWMR", "LNK_SDA", "LNK_SCL", "LNK_SDAPU", "LNK_SCLPU", "LNK_KALLOW", "LNK_E14",
               "LNK_STRAP", "LNK_STRPU", "LNK_ID"):
     check(name_ in links and set(links[name_]) == {"A", "B"}, "%s: needs an A/B either/or pair" % name_)
+
+# MainBoardOptoInputs (2026-12-31; the Owner said yes through Wags; ElectricalTeam Research/2026-12-30-OptoInputReview.md
+# with the checker's fixes): five external contact inputs through an LTV-817S. Each channel must be
+#   rail -> 330R -> BAS416 (reverse guard, cathode to the LED) -> LED (pin 1 A, pin 2 K) -> the cable pin, contact to GND;
+#   the cable pin carries only the LED, the connector and a 100 nF / ESD part to GND (nothing bypasses the opto);
+#   output 10k (dark-current margin), the pull on the same rail as the LED;
+#   and, the fail-safe direction: with NO LED current (dead LED, worn CTR, open wire, unplugged) the output reads the
+#   channel's SAFE state. Common emitter (E on GND, C = output) with a pull-up reads HIGH dark; an emitter follower
+#   (C on the rail, E = output) with a pull-down reads LOW dark.
+OPTO_IN = [   # name, opto role, guard role, rail, cable net, cable pin, return pin, output net, safe dark reading, meaning
+    ("ESTOP_SENSE", "U_ES_OPTO", "D_ES_RV", "3V3_PERIPH", "ESTOP_SNS_RAW", ("J_STOP", "5"), ("J_STOP", "6"),
+     "ESTOP_SENSE", "HIGH", "pressed"),
+    ("Start", "U_ST_OPTO", "D_ST_RV", "3V3", "START_SUP", ("J_STOP", "8"), ("J_STOP", "7"), "START_RAW", "LOW",
+     "no Start"),
+    ("Start sense", "U_SS_OPTO", "D_SS_RV", "3V3", "START_SUP2", ("J_START_SENSE", "1"), ("J_START_SENSE", "2"),
+     "START_RAW2", "LOW", "no Start"),
+    ("bumper 1", "U_BUMP1_OPTO", "D_BUMP1_RV", "MOD_3V3", "BUMP1_IN", ("J_BUMP1", "1"), ("J_BUMP1", "2"), "N_BUMP1",
+     "HIGH", "hit"),
+    ("bumper 2", "U_BUMP2_OPTO", "D_BUMP2_RV", "MOD_3V3", "BUMP2_IN", ("J_BUMP2", "1"), ("J_BUMP2", "2"), "N_BUMP2",
+     "HIGH", "hit"),
+]
+for (nm_, u_, d_, rail_, cab_, cpin_, rpin_, out_, safe_, mean_) in OPTO_IN:
+    up_ = BYROLE.get(u_)
+    check(up_ is not None and not up_["dnp"] and comp_value.get(up_["ref"], "").startswith("LTV-817S")
+          and up_["fp"] == "Package_DIP:SMDIP-4_W9.53mm", "%s: needs a fitted LTV-817S (%s)" % (nm_, u_))
+    if up_ is None:
+        continue
+    a_, k_, e_, c_ = (pin_net(u_, x) for x in ("1", "2", "3", "4"))
+    check(k_ == cab_ and pin_net(*cpin_) == cab_ and pin_net(*rpin_) == "GND",
+          "%s: the LED's cathode must be the cable pin %s-%s (%s), its contact returning on %s-%s (GND)"
+          % (nm_, cpin_[0], cpin_[1], cab_, rpin_[0], rpin_[1]))
+    others_ = [(r_, pn_) for r_, pn_ in members.get(cab_, ()) if (r_, pn_) not in
+               {(up_["ref"], "2"), (BYROLE[cpin_[0]]["ref"], cpin_[1])}]
+    caps_ = [r_ for r_, pn_ in others_ if BYREF[r_]["lib"] in ("Device:C", "Device:D_TVS") and not BYREF[r_]["dnp"]
+             and "GND" in {got.get((r_, "1")), got.get((r_, "2"))}]
+    check(len(caps_) >= 1 and len(caps_) == len(others_),
+          "%s: the cable pin %s must carry only the LED, the connector and a 100 nF / ESD part to GND (got %s)"
+          % (nm_, cab_, sorted(r_ for r_, _ in others_)))
+    dp_ = BYROLE.get(d_)
+    dk_, da_ = (pin_net(d_, "1"), pin_net(d_, "2")) if dp_ else (None, None)
+    led_r_ = res(da_, rail_) if da_ else []
+    check(dp_ is not None and comp_value.get(dp_["ref"], "").startswith("BAS416") and dk_ == a_ and da_ != dk_
+          and {x for x in members.get(a_, ())} == {(up_["ref"], "1"), (dp_["ref"], "1")}
+          and len(led_r_) == 1 and comp_value.get(led_r_[0]) == "330R"
+          and len(members.get(da_, ())) == 2,
+          "%s: the LED must be fed %s -> 330R -> BAS416 (reverse guard) -> LED anode, nothing else on those nodes"
+          % (nm_, rail_))
+    if e_ == "GND" and c_ == out_:
+        form_, lit_ = "common emitter", "LOW"
+    elif c_ == rail_ and e_ == out_:
+        form_, lit_ = "emitter follower", "HIGH"
+    else:
+        form_, lit_ = "neither", None
+    check(lit_ is not None, "%s: the opto output must be a common emitter (E GND, C %s) or an emitter follower "
+                            "(C %s, E %s)" % (nm_, out_, rail_, out_))
+    ups_ = [r_ for x_ in RAILS_ | {"MOD_3V3"} for r_ in res(out_, x_)]
+    downs_ = res(out_, "GND")
+    dark_ = "HIGH" if ups_ and not downs_ else "LOW" if downs_ and not ups_ else "undefined"
+    check(dark_ == safe_ and lit_ != safe_,
+          "%s: with no LED current (dead LED, worn CTR, open wire) %s reads %s; it must read %s (%s)"
+          % (nm_, out_, dark_, safe_, mean_))
+    pull_ = ups_ + downs_
+    check(len(pull_) == 1 and comp_value.get(pull_[0]) == "10k"
+          and (not ups_ or res(out_, rail_) == ups_),
+          "%s: the output needs one 10k pull resistor (to %s or GND; the opto's dark-current margin), got %s"
+          % (nm_, rail_, [(r_, comp_value.get(r_)) for r_ in pull_]))
 print("structure: %d checks" % nstruct)
 
 # ---------------------------------------------------------------- Draft11: every pad on a net; pin-map audit

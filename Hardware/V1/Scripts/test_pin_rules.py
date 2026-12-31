@@ -131,7 +131,7 @@ def _enc_bypass(r):
 
 
 def _bump_pu(k):
-    return _r_between("BUMP%d_IN" % k, "MOD_3V3")
+    return _r_between("N_BUMP%d" % k, "MOD_3V3")   # MainBoardOptoInputs: the pull-up is on the opto's collector
 
 
 CASES = [
@@ -250,6 +250,38 @@ CASES = [
     ("2026-12-30 (checker item 6): SD header MOSI and SCK swapped",
      lambda r: (move(r, ROLE["J_SD"], "2", "DISP_SCK"), move(r, ROLE["J_SD"], "4", "DISP_MOSI")),
      ["J_SD must be the 1x5 SD order"]),
+    # MainBoardOptoInputs (2026-12-31): one must-fail case per channel for the fail-safe direction (the output's pull
+    # flipped, so a dead LED / worn CTR / open wire would read the UNSAFE state), and one more fault per channel
+    ("Opto: ESTOP_SENSE pull-up flipped to GND (a dead opto would read released)",
+     lambda r: move(r, ROLE["R_ES_PU"], "2", "GND"),
+     ["ESTOP_SENSE: with no LED current (dead LED, worn CTR, open wire) ESTOP_SENSE reads LOW; it must read HIGH"]),
+    ("Opto: Start pull-down flipped to 3V3 (a dead opto would read Start)",
+     lambda r: move(r, ROLE["R_ST_PD"], "2", "3V3"),
+     ["Start: with no LED current (dead LED, worn CTR, open wire) START_RAW reads HIGH; it must read LOW"]),
+    ("Opto: Start sense pull-down flipped to 3V3 (a dead opto would read Start)",
+     lambda r: move(r, ROLE["R_SS_PD"], "2", "3V3"),
+     ["Start sense: with no LED current (dead LED, worn CTR, open wire) START_RAW2 reads HIGH; it must read LOW"]),
+    ("Opto: bumper 1 pull-up flipped to GND (a dead opto would read not hit)",
+     lambda r: move(r, ROLE["R_BUMP1_PU"], "2", "GND"),
+     ["bumper 1: with no LED current (dead LED, worn CTR, open wire) N_BUMP1 reads LOW; it must read HIGH"]),
+    ("Opto: bumper 2 pull-up flipped to GND (a dead opto would read not hit)",
+     lambda r: move(r, ROLE["R_BUMP2_PU"], "2", "GND"),
+     ["bumper 2: with no LED current (dead LED, worn CTR, open wire) N_BUMP2 reads LOW; it must read HIGH"]),
+    ("Opto: ESTOP_SENSE LED fed from always-on 3V3 (draws parked)",
+     lambda r: move(r, ROLE["R_ES_LED"], "1", "3V3"),
+     ["ESTOP_SENSE: the LED must be fed 3V3_PERIPH -> 330R -> BAS416"]),
+    ("Opto: Start reverse guard (BAS416) bypassed (24 V on J701-8 would reverse the LED)",
+     lambda r: bypass(r, ROLE["D_ST_RV"], "ST_LED_D", "ST_LED_A"),
+     ["Start: the LED must be fed 3V3 -> 330R -> BAS416"]),
+    ("Opto: Start sense pull-down back to 100k (hot dark current could lift START_RAW2)",
+     lambda r: set_value(r, ROLE["R_SS_PD"], "100k"),
+     ["Start sense: the output needs one 10k pull resistor"]),
+    ("Opto: bumper 1 cable pin's 100 nF removed (no ESD part at J2102-1)",
+     lambda r: move(r, ROLE["C_BUMP1_ESD"], "1", "GND"),
+     ["bumper 1: the cable pin BUMP1_IN must carry only the LED, the connector and a 100 nF / ESD part to GND"]),
+    ("Opto: bumper 2 pull-up moved onto the cable pin (bypasses the opto)",
+     lambda r: move(r, ROLE["R_BUMP2_PU"], "1", "BUMP2_IN"),
+     ["bumper 2: the cable pin BUMP2_IN must carry only the LED", "bumper 2: with no LED current"]),
 ]
 
 

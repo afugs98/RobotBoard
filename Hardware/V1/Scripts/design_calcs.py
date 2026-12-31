@@ -298,9 +298,10 @@ def leak_inputs():
     # ESTOP_SENSE -> TCA9534 P1 only. Pull-up and VIH share the rail: need I*R <= (1 - 0.7) * VCC
     rpu = 100e3
     allow = (1 - TCA_VIH) * V33[0] / rpu
-    print("  ESTOP_SENSE: 100k to 3V3 (Draft4 fallback); reads high while leakage <= %.1f uA (VCC 3.2 V); TCA II 1 uA, "
-          "Draft7 U_ESOK (AUP) 0.5 uA through R_ESOK -> zener IR(3.3 V, hot) must be <= %.1f uA"
-          % (allow * 1e6, allow * 1e6 - 1.5))
+    print("  ESTOP_SENSE (history, before MainBoardOptoInputs): 100k to 3V3 (Draft4 fallback); read high while leakage "
+          "<= %.1f uA (VCC 3.2 V); zener IR(3.3 V, hot) had to be <= %.1f uA. MainBoardOptoInputs: D720 is gone and the "
+          "pull-up is 10k on the opto's collector: reads high while leakage <= %.0f uA (opto_inputs())"
+          % (allow * 1e6, allow * 1e6 - 1.5, (1 - TCA_VIH) * V33[0] / 10e3 * 1e6))
     # CHG_INH_N -> U703B, U801 (LVC Schmitt inputs), Q_CHG gate, R708 10M
     rpu = 68e3
     for case, lvc, z in (("real", 0.1e-6, 1e-6), ("dsmax", 5e-6, 3e-6)):
@@ -662,7 +663,10 @@ def idle():
         ("R708 10M on CHG_OK, high while unplugged (Ohm)", 0.33, 0.33, 0.33, 0.33),
         ("H7Main: charger window divider R804/R805/R806 1M + 1.5M + 1M (Ohm)", 0.94, 0.94, 0.94, 0.94),
         ("R714 ESTOP pull-up: Draft8 on 3V3_PERIPH (BUILDER CHANGE; was 33 uA with the contact closed)", 0, 0, 0, 0),
-        ("D802, D720 zeners at <= 3.3 V (est)", 0.1, 0.5, 0.5, 1),
+        ("D802 zener at <= 3.3 V (est; MainBoardOptoInputs removed D720, which sat at 0 V parked: kept as margin)",
+         0.1, 0.5, 0.5, 1),
+        ("MainBoardOptoInputs: U_ST_OPTO + U_SS_OPTO dark current, 3V3 to the 10k pull-downs, buttons open (LTV-817S "
+         "p.8 100 nA max at 25 C only; hot from Fig. 9 x the 25 C max ratio, EST, ~3 uA each)", 0.0, 2, 6, 0.2),
         ("ESP32 deep sleep (est)", 10, 15, 15, 20),
         ("TPS2116 + TPS22917 off (est)", 2, 3, 3, 5),
         ("TCA9534 x2 U501/U504 standby (TI: 4 max with inputs at the rails)", 2, 3, 3, 8),
@@ -924,14 +928,50 @@ def nucleo():
         rip = vo * (1 - vo / 29.4) / (L_ * 400e3)
         print("  %s at 400 kHz, 29.4 V in: ripple %.2f A p-p, K = %.2f of 2 A (TI 20-40 %%); Isat: SRN6045TA-220M 3.3 A, "
               "-150M 3.8 A (Bourns-SRN6045TA.pdf) >= ILS-LIMIT 2.8 A max" % (l_name, rip, rip / 2.0))
-    print("  bumpers: 10k series x 100 nF = %.1f ms on the closing edge, 20k x 100 nF = %.1f ms on a hit; a closed switch "
-          "costs %.2f mA each from MOD_3V3" % (10e3 * 100e-9 * 1e3, 20e3 * 100e-9 * 1e3, 3.3 / 10e3 * 1e3))
+    print("  bumpers (MainBoardOptoInputs: through optos, see opto_inputs()): 10k pull-up x 100 nF = %.1f ms on the hit "
+          "edge; a closed switch costs ~4.5 mA LED + %.2f mA pull-up each from MOD_3V3" % (10e3 * 100e-9 * 1e3, 3.3 / 10e3 * 1e3))
     print("  idle (parked): sheet 21 is all on MOD_VIN / MOD_3V3 / 5V_AUX / EXP_3V3, off while parked = 0. The 3-pad "
-          "links change no part's state. Unchanged: 41.5 uA typ, 52.7-69.2 hot from the pack")
+          "links change no part's state. Unchanged: 41.5 uA typ, 52.7-69.2 hot from the pack (before MainBoardOptoInputs: see idle())")
     print("  mode A only: the K1_ALLOW 3-pad at A holds Q_K1_ALLOW's gate at 3V3 through R779 100k: %.0f uA on always-on "
           "3V3, ~%.1f uA from the pack at the 3V3 buck's ratio (as R611 in Draft7)" % (3.3 / 100e3 * 1e6, 3.3 / 100e3 * 1e6 * 0.19))
 
+def opto_inputs():
+    """MainBoardOptoInputs (2026-12-31): the five opto inputs (ESTOP_SENSE, Start x2, bumpers x2). LTV-817S-TA1-C
+    (rank C): Research/2026-12-30-OptoInputReview.md with the checker's fixes. VF and the BAS416 drop are ESTIMATES."""
+    R_LED = 330.0 * RES[1]
+    VF = (1.2, 1.1, 1.0)            # LED VF at 3-5 mA: cold / typ / hot (Fig. 4, p.10; EST)
+    VD = (0.75, 0.7, 0.6)           # BAS416 at ~4 mA (EST)
+    rail = (3.2, 3.3, 3.4)
+    i_min = (rail[0] - VF[0] - VD[0]) / (330 * 1.01)
+    i_typ = (rail[1] - VF[1] - VD[1]) / 330
+    i_max = (rail[2] - VF[2] - VD[2]) / (330 * 0.99)
+    print("\n== MainBoardOptoInputs: LED current %.1f / %.1f / %.1f mA (min / typ / max, EST), 330R 1 %% from a 3.3 V rail"
+          % (i_min * 1e3, i_typ * 1e3, i_max * 1e3))
+    i_out = rail[1] / 10e3
+    for name, ctr in (("rank-C floor (200 % x 0.93 at 3.8 mA x 0.70 at 85 C x 0.5 aging = 65 %, used as 50 %)", 0.50),
+                      ("the board's 10 % worst-case rule (U709/U715)", 0.10)):
+        print("  %s: sinks %.2f mA at the minimum LED current vs %.2f mA a 10k to 3.3 V needs (x%.2f)"
+              % (name, ctr * i_min * 1e3, i_out * 1e3, ctr * i_min / i_out))
+    for leak in (0.1e-6, 20e-6):
+        print("  dark current %.1f uA (%s) into 10k: %.3f V -> a HIGH stays >= %.2f V (TCA VIH %.2f V), a LOW <= %.3f V "
+              "('123 VIL 0.8 V)" % (leak * 1e6, "25 C max, p.8" if leak < 1e-6 else "hot worst, EST", leak * 10e3,
+                                    rail[0] - leak * 10e3, TCA_VIH * rail[2], leak * 10e3))
+    # REMOTE_START into START_RAW: P4 -> R_RS 1k -> D_RS -> START_RAW, R_ST_PD 10k
+    for case, vp4, vd in (("typ", 3.3, 0.6), ("worst", 3.2, 0.7)):
+        v = (vp4 - vd) * 10e3 / 11e3
+        tau = (10e3 + 1e3 * 10e3 / 11e3) * 2.2e-6
+        t = -tau * log(1 - LVC_VIH / v) if v > LVC_VIH else float("inf")
+        print("  REMOTE_START %s: START_RAW %.2f V (VIH %.1f V), START_DB crosses ~%.0f ms after P4 rises (tau %.0f ms; "
+              "C701 nominal)" % (case, v, LVC_VIH, t * 1e3, tau * 1e3))
+    print("  running loads: ESTOP_SENSE ~%.1f mA on 3V3_PERIPH while released; each bumper ~%.1f mA LED + %.2f mA pull-up "
+          "on MOD_3V3 while not hit (both ~%.1f mA); Start x2 ~%.1f mA + %.2f mA on 3V3 only while pressed"
+          % (i_typ * 1e3, i_typ * 1e3, i_out * 1e3, 2 * (i_typ + i_out) * 1e3, i_typ * 1e3, i_out * 1e3))
+    print("  parked: ESTOP and bumpers 0 (3V3_PERIPH, MOD_3V3 off); Start x2 0 unless pressed, plus dark current "
+          "(idle(): ~0 typ, ~6 uA hot worst on 3V3 = ~1.1 uA from the pack, EST)")
+
+
 if __name__ == "__main__":
+    opto_inputs()
     nucleo()
     h7main()
     draft11()
