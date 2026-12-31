@@ -462,7 +462,8 @@ def build_sheet(sm, parts, net_sheets, root_uuid, pwr_count):
             props.append(prop("Notes", p["note"], tx, fy, hide=True))
         pin_entries = [[Sym("pin"), q[0][0], [Sym("uuid"), uid(key, ref, unit, "pin", q[0][0])]] for q in c["geo"]]
         items.append([Sym("symbol"), [Sym("lib_id"), p["lib"]], [Sym("at"), sx, sy, c["rot"]],
-                      [Sym("unit"), unit], [Sym("exclude_from_sim"), Sym("no")], [Sym("in_bom"), Sym("yes")],
+                      [Sym("unit"), unit], [Sym("exclude_from_sim"), Sym("no")],
+                      [Sym("in_bom"), Sym("no") if p.get("nobom") else Sym("yes")],   # ChargerSoftware: solder jumpers
                       [Sym("on_board"), Sym("yes")], [Sym("dnp"), Sym("yes") if p["dnp"] else Sym("no")],
                       [Sym("uuid"), uid(key, ref, unit)]] + props + pin_entries +
                      [[Sym("instances"), [Sym("project"), PROJECT,

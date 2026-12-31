@@ -255,6 +255,7 @@ NC = {
     ("U_SW_SCHMITT", "4"): "2Y: spare half of the 2G17 (2A tied low; line merge, was a 74LVC1G17)",
     ("U_SW24_BUF", "4"): "2Y: spare half of the 2G17 (2A tied low; line merge)",
     ("U_BG_SCH", "4"): "2Y: spare half of the 2G17 (2A tied low; line merge)",
+    # ChargerFallback (2026-12-30): U_SCHMITT B still makes CHG_OK_BUF (for JP_CHG_AND pad 3), so no NC entry
 }
 for _w in ("WS1", "WS2", "WS3", "WS4"):
     NC[("J_" + _w, "3")] = "wheel port spare pin: room for a second sensor (direction) later"

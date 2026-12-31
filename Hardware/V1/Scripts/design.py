@@ -477,7 +477,7 @@ part(s, "U", "Interface_Expansion:TCA9535PWR", "TCA9535PWR", TSSOP24,
      {"1": "NC", "2": "3V3", "3": "GND", "21": "GND", "22": "SCL", "23": "SDA", "24": "3V3", "12": "GND",
       "4": "MODULE_PWR_EN", "5": "NRST_PULL", "6": "U504_P02_SPARE", "7": "TFT_RST_E", "8": "TFT_BL", "9": "PERIPH_OK",
       "10": "PF_ATL", "11": "PR_ATL",
-      "13": "TRK_PWR_EN", "14": "MODEM_PWRKEY", "15": "CHARGER_PRESENT", "16": "CHG_WIRE_OK", "17": "EXP3_P14",
+      "13": "TRK_PWR_EN", "14": "MODEM_PWRKEY", "15": "CHARGER_PRESENT", "16": "CHG_WIRE_OK", "17": "CHG_OVR_N",
       "18": "EXP3_P15", "19": "EXP3_P16", "20": "EXP3_P17"},
      lcsc="C130204 (LCSC 13428 in stock, 2026-12-23)", role="U_EXP3",
      note="Draft11: TCA9535 (16 I/O; was a TCA9534) at 0x22 (A1 high, A0/A2 low), so four ESP32 GPIOs could go to "
@@ -485,7 +485,8 @@ part(s, "U", "Interface_Expansion:TCA9535PWR", "TCA9535PWR", TSSOP24,
           "through an ESP32 reset. All pins are inputs at power-up: every output has a pull-down. ESP32-owned in "
           "both modes. P00 MODULE_PWR_EN, P01 NRST_PULL, P02 spare (U504_P02_SPARE, R511 pull-down; was H7_BOOT0, renamed 2026-12-30: not wired to BOOT0), P03 TFT_RST_E, P04 TFT_BL, P05 PERIPH_OK, "
           "P06/P07 AT_LIMIT_N front/rear (in), P10 TRK_PWR_EN (out, was GPIO27), P11 MODEM_PWRKEY (out, was GPIO26), "
-          "P12 CHARGER_PRESENT (in, was GPIO34), P13-P17 spare. INT not used")
+          "P12 CHARGER_PRESENT (in, was GPIO34), P13 CHG_WIRE_OK (in), P14 CHG_OVR_N (in; ChargerSoftware 2026-12-30: LOW = "
+          "JP_CHG_OVR bridged; KEEP P14 AN INPUT, a bridged jumper shorts it to GND), P15-P17 spare. INT not used")
 C(s, "100nF", "3V3", "GND")
 R(s, "100k", "NRST_PULL", "GND", role="R_NRST_PD", note="Q_NRST gate pull-down: NRST released by default")
 R(s, "100k", "U504_P02_SPARE", "GND", role="R_P02_PD", note="U504 P02 is a spare output; this 100k keeps it defined "
@@ -512,6 +513,12 @@ R(s, "1M", "PERIPH_OK", "GND", role="R_PERIPH_OK_PD",
 for _n in ("EXP3_P13", "EXP3_P14", "EXP3_P15", "EXP3_P16", "EXP3_P17"):
     if _n == "EXP3_P13":      # H7Main: P13 now reads CHG_WIRE_OK (push-pull comparator, sheet 8): no pull-down
         skip(s, "R")
+        continue
+    if _n == "EXP3_P14":      # ChargerSoftware (2026-12-30): the same 100k part, now P14's pull-UP (no new part line)
+        R(s, "100k", "CHG_OVR_N", "3V3", role="R_CHG_OVR_PU",
+          note="ChargerSoftware (Owner, 2026-12-30): U504 P14 (CHG_OVR_N) pull-up, was this pin's 100k pull-down (same "
+               "part line). HIGH = no override; LOW = JP_CHG_OVR bridged (its pad 3 to the GND pad). 0 uA unbridged; 33 uA "
+               "on always-on 3V3 while bridged (~6 uA from the pack)")
         continue
     R(s, "100k", _n, "GND", note="Draft11: spare U504 pin, pulled down")
 
@@ -575,7 +582,11 @@ CONN(s, 8, ["SAFETY_24V", "GND", "STOP_RET", "GND", "ESTOP_SNS_RAW", "GND", "STA
      role="J_STOP", note="1 STOP_OUT, 2 GND, 3 STOP_RET (loop: motor-line e-stop's AUX NC -> radio-stop NC), 4 GND, "
                          "5-6 ESTOP_SENSE pair, 7-8 START pair. A 1-2 or 3-4 short blows F102 (safe). "
                          "Shorting plug = NO EXTERNAL STOP: BENCH ONLY")
-# Start -> debounce -> one-shot -> AND(WDT_OK, CHG_OK) -> Q_START
+# Start -> debounce -> one-shot -> AND(WDT_OK, JP_CHG_AND) -> Q_START. ChargerSoftware (Owner, 2026-12-30): AS BUILT the
+# charger doesn't reach the Start AND or K1's coil chain; the lockout is firmware's (CHARGER_PRESENT, then K1_ALLOW / the
+# heartbeat). ChargerFallback (Owner via Wags, 2026-12-30): the old hardware gate stays as a documented fallback at no BOM
+# cost: Q_CHG and R_CHG_PD are DNP footprints, JP_CHG_Q (bridged) shorts Q_CHG's drain-source, and JP_CHG_AND (bridged
+# 1-2) ties U_AND's third input to 3V3. Fallback: cut both bridges, fit Q_CHG + R_CHG_PD, bridge JP_CHG_AND 2-3.
 R(s, "1k", "3V3", "START_SUP", note="Start contact on the 3.3 V side")
 R(s, "100k", "START_RAW", "GND")
 R(s, "10k", "START_RAW", "START_DB", note="RC debounce ~22 ms")
@@ -589,9 +600,10 @@ C(s, "1uF X7R", "ST_CX", "ST_RC", fp=C0805)
 R(s, "49.9k 1%", "3V3", "ST_RC", note="~50 ms with 1 uF (K ~ 1: TO VERIFY)")
 C(s, "100nF", "3V3", "GND")
 part(s, "U", "74xGxx:74LVC1G11", "SN74LVC1G11DBVR", SOT23_6,
-     {"1": "START_PULSE", "3": "WDT_OK", "6": "CHG_OK_BUF", "4": "START_GATE", "5": "3V3", "2": "GND"},
-     role="U_AND", note="START_PULSE AND WDT_OK AND CHG_OK (CHG_OK_BUF high = no charger). Draft4 (12): Schmitt copy "
-                        "of CHG_INH_N from U_SCHMITT B (standard CMOS inputs)")
+     {"1": "START_PULSE", "3": "WDT_OK", "6": "START_CHG_SEL", "4": "START_GATE", "5": "3V3", "2": "GND"},
+     role="U_AND", note="START_PULSE AND WDT_OK AND START_CHG_SEL. ChargerFallback (2026-12-30): the third input goes "
+                        "to JP_CHG_AND's centre pad: as built bridged to 3V3 (software-only lockout); fallback, cut that "
+                        "and bridge it to CHG_OK_BUF (U_SCHMITT B's copy of CHG_OK), as the old design")
 C(s, "100nF", "3V3", "GND")
 R(s, "100k", "START_GATE", "GND", role="R_START_PD", note="Gate pull-down")
 LLFET(s, "START_GATE", "QST_DRV", "GND", role="Q_START_DRV", note="Level shift 3.3 V -> 24 V")
@@ -610,14 +622,14 @@ part(s, "K", "Relay:G5V-2", "G5V-2 DC24", "Relay_THT:Relay_DPDT_Omron_G5V-2",
           "under its 28.8 V max; pull-in through Q_START still gets the full loop voltage")
 D(s, "1N4148W", "K1_COIL_LO", "K1_COIL_HI", lib="Diode:1N4148W", role="D_K1_FLY")
 NFET(s, LL_NFET, "WDT_OK", "K1_COIL_LO", "K1_Q2", lib="Transistor_FET:Q_NMOS_GSD", role="Q_WDT")
-NFET(s, LL_NFET, "CHG_OK", "K1_Q3", "K1_Q4", lib="Transistor_FET:Q_NMOS_GSD", role="Q_CHG",
-     note="H7Main: source to K1_Q4 (Q_K1_ALLOW below it), a few mV above GND. Gate CHG_OK (3.3 V push-pull, charger "
-          "detect): conducts only with the wire supervised as 'no charger'. MainBoardNucleo fix 2 (re-check section 2): "
-          "now the Q_WDT / Q_STR 60 V logic-level line (was BSS138: up to ~0.26 V hot at 20 mA), for K1 pull-in margin. "
-          "Not a 30 V part (AO3400A): an open FET here sees the pack plus D702's flyback, ~30 V, before transients. K1 "
-          "coil ~20 mA")
-R(s, "10M", "CHG_OK", "GND", role="R_CHG_PD",
-  note="Q_CHG gate pull-down. H7Main (charger detect proposal): on CHG_OK, the window AND's output (was CHG_INH_N)")
+NFET(s, LL_NFET, "CHG_OK", "K1_Q3", "K1_Q4", lib="Transistor_FET:Q_NMOS_GSD", role="Q_CHG", dnp=True,
+     note="ChargerFallback (Owner via Wags, 2026-12-30): DNP. The old hardware charger gate, kept as a footprint; "
+          "JP_CHG_Q (bridged) shorts its drain-source as built. FALLBACK: cut JP_CHG_Q, fit this and R_CHG_PD. "
+          "H7Main: source to K1_Q4 (Q_K1_ALLOW below it). Gate CHG_OK (3.3 V push-pull, charger detect): conducts only "
+          "with the wire supervised as 'no charger'. The Q_WDT / Q_STR 60 V logic-level line, for K1 pull-in margin. "
+          "Not a 30 V part (AO3400A): an open FET here sees the pack plus D702's flyback, ~30 V. K1 coil ~20 mA")
+R(s, "10M", "CHG_OK", "GND", role="R_CHG_PD", dnp=True,
+  note="ChargerFallback: DNP; fit with Q_CHG. Q_CHG gate pull-down, on CHG_OK, the window AND's output")
 R(s, "0R", "START_GATE", "EN_PULSE", dnp=True, note="OWNER TO WEIGH: reboot on re-arm (conflicts with the watchdog)")
 R(s, "100k", "EN_PULSE", "GND", dnp=True)
 NFET(s, LL_NFET, "EN_PULSE", "ESP_EN", "GND", lib="Transistor_FET:Q_NMOS_GSD", dnp=True, role="Q_EN_PULSE")
@@ -715,8 +727,9 @@ D(s, "Schottky 1A 60V (e.g. SS16, TBD)", "GND", "CHAIN_K", fp=SMA, role="D_CHAIN
 # Timing logic, all on always-on 3V3. K_BUF = squared-up CHAIN_K (3.3 V, independent of pack voltage)
 part(s, "U", "74xGxx:74LVC2G17", "SN74LVC2G17DBVR", SOT23_6,
      {"1": "K1_SENSE", "6": "K_SCH", "3": "CHG_OK", "4": "CHG_OK_BUF", "2": "GND", "5": "3V3"}, role="U_SCHMITT",
-     note="A: K1_SENSE -> K_SCH (K_BUF = K_SCH AND K1_ON AND ARMED_L, via U_KBUF_AND). B: Draft4 (12): CHG_INH_N -> CHG_OK_BUF, a clean edge for U_AND (the contactor "
-          "delay moved to U_CON_TMR)")
+     note="A: K1_SENSE -> K_SCH (K_BUF = K_SCH AND K1_ON AND ARMED_L, via U_KBUF_AND). B: Draft4 (12): CHG_OK -> "
+          "CHG_OK_BUF, a clean copy for U_AND. ChargerFallback (2026-12-30): CHG_OK_BUF goes to JP_CHG_AND pad 3 only, "
+          "unused as built (the jumper is bridged 1-2 to 3V3); bridge 2-3 for the hardware fallback")
 C(s, "100nF", "3V3", "GND")
 part(s, "U", "74xGxx:74LVC1G17", "SN74LVC1G17DBVR", SOT23_5,
      {"1": "NC", "2": "SW_RC", "3": "GND", "4": "SW_DLY", "5": "3V3"}, role="U_SW_SCHMITT",
@@ -937,7 +950,8 @@ part(s, "U", "74xGxx:74AUP1G74", "SN74AUP1G74DCUR", VSSOP8,
           "because ~PRE is still held for the ~50 ms pulse. Inputs max 3.6 V: both are 3.3 V logic. CLK, D low")
 C(s, "100nF", "3V3", "GND")
 # ---------------- Draft7 additions
-# 5: Q_STR, in series in K1's coil path (between Q_WDT and Q_CHG). The NRST stretcher opens it for 0.24-0.41 s.
+# 5: Q_STR, in series in K1's coil path (between Q_WDT and Q_CHG, which is DNP and bridged by JP_CHG_Q as built). The NRST
+#    stretcher opens it for 0.24-0.41 s.
 #    BUILDER CHANGE: a series FET instead of pulling WDT_OK low (U_WDT's push-pull output would be fought, and a
 #    gate in WDT_OK's path would add a part whose stuck-high failure defeats the watchdog).
 LLFET(s, "STR_OK", "K1_Q2", "K1_Q3", role="Q_STR",
@@ -1827,7 +1841,8 @@ for _p in PARTS:
 R("p15", "330R", "PERIPHOK_B", "M_PERIPH_OK", role="R_MOD_PERIPH_OK",
   note="H7Main: series R on the module line, like every other (PERIPH_OK via U_MODBUF4 channel 4 to J1501 pin 38)")
 # H7Main (Firmware, 2026-12-26): K1_ALLOW, the M4's dedicated drop-K1 line on J1501 pin 39. A logic-level FET in series
-# at the bottom of K1's coil chain (K1_COIL_LO -> Q_WDT -> Q_STR -> Q_CHG -> Q_K1_ALLOW -> GND) conducts only while the
+# at the bottom of K1's coil chain (K1_COIL_LO -> Q_WDT -> Q_STR -> Q_CHG -> Q_K1_ALLOW -> GND; ChargerFallback 2026-12-30:
+# Q_CHG DNP, bridged by JP_CHG_Q as built) conducts only while the
 # M4 actively drives pin 39 high. A 100k pull-down means a floating, broken, reset or unpowered line drops K1. It can
 # only open the coil path, never hold K1 in (the coil's only supply is STOP_RET); re-arming still needs a Start edge.
 R("p15", "330R", "M_K1_ALLOW", "K1A_H7", role="R_MOD_K1_ALLOW",
@@ -1837,8 +1852,10 @@ PROP = "CHARGER DETECT (H7Main; checker 2026-12-26: keep): "
 # H7Main (Wags, 2026-12-26): CHARGER DETECT THAT FAILS SAFE (checker 2026-12-26: keep). An end-of-line resistor
 # (68k, off-board, in the robot's XLR charge socket, pin 3 to pack negative) makes the inhibit line three-state at
 # CHG_INH_N: charger in ~0.4 V, unplugged ~1.8 V (mid), open wire ~3.2 V (R802). A window comparator on always-on
-# 3V3 gives CHG_OK = "unplugged and wire intact". Q_CHG (K1's coil chain), U_SCHMITT B (the Start AND) and U801
-# (CHARGER_PRESENT, so U504 P12 and J1501 pin 22) all take CHG_OK, so an open wire reads exactly like "charger in".
+# 3V3 gives CHG_OK = "unplugged and wire intact". ChargerSoftware (Owner, 2026-12-30): as built U801 is CHG_OK's only
+# reader that acts (CHARGER_PRESENT, so U504 P12 and J1501 pin 22, to firmware); Q_CHG/R_CHG_PD are DNP and U_SCHMITT B's
+# CHG_OK_BUF stops at JP_CHG_AND's bridged-away pad (ChargerFallback: the documented hardware fallback). An open
+# wire still reads exactly like "charger in" on CHARGER_PRESENT, unless JP_CHG_OVR is bridged.
 # CHG_WIRE_OK (LOW = open wire) is the diagnostic bit on U504 P13. Thresholds 0.286 / 0.714 x 3V3 (design_calcs.py).
 R("p8", "1M", "3V3", "CHG_VHI", role="R_CHG_W_TOP", note=PROP + "window divider top: CHG_VHI = 0.714 x 3V3")
 R("p8", "1.5M 0.1%", "CHG_VHI", "CHG_VLO", fp=R0805, role="R_CHG_W_MID", note=PROP + "window divider middle")
@@ -1853,8 +1870,22 @@ part("p8", "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
 C("p8", "100nF", "3V3", "GND")
 part("p8", "U", "74xGxx:74LVC1G11", "SN74LVC1G11DBVR", SOT23_6,
      {"1": "CHG_NOT_IN", "3": "CHG_WIRE_OK", "6": "3V3", "2": "GND", "4": "CHG_OK", "5": "3V3"}, role="U_CHG_OK",
-     note=PROP + "CHG_OK = no charger AND wire intact: Q_CHG's gate, U_SCHMITT B and U801")
+     note=PROP + "CHG_OK = no charger AND wire intact. As built read by U801 (firmware's CHARGER_PRESENT); also DNP Q_CHG, "
+                 "R_CHG_PD and U_SCHMITT B for the ChargerFallback build")
 C("p8", "100nF", "3V3", "GND")
+# ChargerSoftware (Owner, 2026-12-30): the charger lockout is firmware-only; this is its zero-cost field override. An OPEN
+# 3-pad solder jumper (copper only, no part, no BOM line): pad 1 CHARGER_PRESENT, pad 2 (middle) GND, pad 3 CHG_OVR_N
+# (U504 P14, R_CHG_OVR_PU). One solder blob across all three forces CHARGER_PRESENT to "no charger" downstream of U801 and
+# R803, so U504 P12 and the M4's copy (LNK_CHG_B -> U1502 -> M_CHG) both read it, and P14 tells firmware. Bridged, U801
+# drives 3.3 V / 10k = 0.33 mA into it through R803 (fine). "Override is always override" (Owner): no re-arm refusal.
+JP_FP = "Jumper:SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm"
+part("p8", "JP", "Jumper:SolderJumper_3_Open", "CHG OVR", JP_FP,
+     {"1": "CHARGER_PRESENT", "2": "GND", "3": "CHG_OVR_N"}, role="JP_CHG_OVR",
+     lcsc="none (solder jumper: copper only, no part, not in the BOM)",
+     note="ChargerSoftware (Owner, 2026-12-30): OPEN; bridge all three pads with one blob for a field override (charger "
+          "reads 'no charger', U504 P14 reads LOW). SILKSCREEN beside it: 'CHG OVR: bridge = no charger'. Place near U504 "
+          "pins 15-17 (P12, P13, P14) or R803")
+PARTS[-1]["nobom"] = True
 # Draft12b (lead, S4): the second half of 1.65M, added here so every earlier designator keeps its part
 R("p7", "150k 0.1%", "PW_TAP_M", "GND", role="R_PW_TAP_B2",
   lcsc="C326734 (YAGEO RT0603BRD07150KL, 25 ppm; 134,540 in stock, 2026-12-23)",
@@ -1864,10 +1895,26 @@ R("p7", "100k", "K1_ALLOW", "GND", role="R_K1_ALLOW_PD",
   note="H7Main: pull to DROP: an open, unpowered or resetting M4 line turns Q_K1_ALLOW off, so K1 can't hold. If "
        "this part is open the gate may float: not detected (README layer table; firmware proof-test, rule 18)")
 NFET("p7", LL_NFET, "K1_ALLOW", "K1_Q4", "GND", lib="Transistor_FET:Q_NMOS_GSD", role="Q_K1_ALLOW",
-     note="H7Main: in series in K1's coil path below Q_CHG; on only while J1501 pin 39 is driven high (M4). 21-28 mA "
+     note="H7Main: in series in K1's coil path below Q_CHG (ChargerFallback 2026-12-30: drain on K1_Q4; Q_CHG is DNP "
+          "and JP_CHG_Q bridges K1_Q3-K1_Q4 as built). Firmware refuses to arm with a charger in by holding this gate low; on only while J1501 pin 39 is driven high (M4). 21-28 mA "
           "coil. MainBoardNucleo fix 2 (re-check section 2): the Q_WDT / Q_STR / Q_CHG 60 V logic-level line (was "
           "BSS138, RDS(on) specified only at 4.5 V), RDS(on) guaranteed at VGS 2.5 V with ~3.29 V on the gate. Never the "
           "2N7002 line (C8545, VGS(th) up to 2.5 V) and never a 30 V part")
+# ChargerFallback (Owner via Wags, 2026-12-30): two NORMALLY BRIDGED solder jumpers (copper only, no BOM line) make the
+# board software-only as fabricated while keeping the old hardware charger gate one cut-and-fit away.
+part("p7", "JP", "Jumper:SolderJumper_2_Bridged", "CHG Q BYPASS", "Jumper:SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm",
+     {"1": "K1_Q3", "2": "K1_Q4"}, role="JP_CHG_Q",
+     lcsc="none (solder jumper: copper only, no part, not in the BOM)",
+     note="ChargerFallback: BRIDGED as fabricated: shorts DNP Q_CHG's drain-source, so K1's chain is Q_WDT -> Q_STR -> "
+          "Q_K1_ALLOW. FALLBACK: cut the bridge, fit Q_CHG and R_CHG_PD. SILK: 'CUT + FIT Q704 = HW CHG LOCK'. Place "
+          "beside Q704")
+PARTS[-1]["nobom"] = True
+part("p7", "JP", "Jumper:SolderJumper_3_Bridged12", "CHG START SEL", "Jumper:SolderJumper-3_P1.3mm_Bridged12_Pad1.0x1.5mm",
+     {"1": "3V3", "2": "START_CHG_SEL", "3": "CHG_OK_BUF"}, role="JP_CHG_AND",
+     lcsc="none (solder jumper: copper only, no part, not in the BOM)",
+     note="ChargerFallback: BRIDGED 1-2 as fabricated: U_AND's third input on 3V3 (no charger in the Start AND). "
+          "FALLBACK: cut 1-2, bridge 2-3 (centre to CHG_OK_BUF, U_SCHMITT B). SILK: '3V3 | AND | CHG'. Place by U702")
+PARTS[-1]["nobom"] = True
 skip("p7", "R")   # MainBoardNucleo fix pass: R780 (LNK_KALLOW_A) is now the A side of R781's 3-pad
 # H7Main (checker fix 5): the rest of U1201's output network, added here so every earlier designator keeps its part
 R("p12", "1R", "3V3_MOTOR", "3V3M_ESR", role="R_3V3M_ESR",
@@ -2414,7 +2461,11 @@ NOTES = {
         "MainBoardNucleo (Wags, 2026-12-26): the H7 is a NUCLEO-H755ZI-Q plugged straight onto four Zio sockets (sheet 15); its power and I/O on sheet 21.",
         "ASSUMED A6: the B stop is Firmware's choice: no board effect.",
         "FIRMWARE PRECONDITION (their C1): no driving on V1 until Firmware's 'loss of motor power = B' handling is built and reviewed.",
-        "H7Main: A BROKEN CHARGER-INHIBIT WIRE READS AS 'CHARGER IN' (won't arm): the 68k end-of-line resistor at the XLR socket and the window on sheet 8.",
+        "H7Main: A BROKEN CHARGER-INHIBIT WIRE READS AS 'CHARGER IN' on CHARGER_PRESENT: the 68k end-of-line resistor at the XLR socket and the window on sheet 8.",
+        "ChargerSoftware (Owner, 2026-12-30): THE CHARGER LOCKOUT IS FIRMWARE-ONLY AS BUILT. The charger signal doesn't reach K1's coil or the Start AND.",
+        "  Firmware refuses to arm on CHARGER_PRESENT. JP_CHG_OVR (sheet 8, open solder jumper) forces 'no charger' for a field fix.",
+        "  ChargerFallback: the old hardware gate stays as DNP Q_CHG/R_CHG_PD + bridged JP_CHG_Q, JP_CHG_AND (sheet 7). If Firmware's",
+        "  lockout fails its bench test: cut both bridges, fit Q704 and R708, bridge JP_CHG_AND to CHG_OK_BUF.",
         "H7Main: MODE B (fitted): the H7 module drives the PWM / MDDS30 serial, the heartbeat and the safety I2C bus; the ESP32 talks to it over SPI.",
         "  Mode A (ESP32 does it all): unfitted 0R links marked MODE-A FALLBACK (the Owner keeps them). 3-pad either/or: never both.",
         "GROUND: one star point at the pack-negative bus bar: this board's PACK- and both power boards' BUS- on one bolt (see sheet 18).",
@@ -2436,7 +2487,10 @@ NOTES = {
         "P1 (ESTOP_SENSE) is valid only with 3V3_PERIPH on (Draft8: its pull-up moved to PERIPH to save idle current).",
     ],
     "p7": [
-        "K1 self-holding: STOP_RET -> [Q_START || K1 contact A] -> K1 coil -> Q_WDT -> Q_STR -> Q_CHG -> GND. Start pulse ~50 ms.",
+        "K1 self-holding: STOP_RET -> [Q_START || K1 contact A] -> K1 coil -> Q_WDT -> Q_STR -> [JP_CHG_Q || Q_CHG] -> Q_K1_ALLOW -> GND.",
+        "  Start pulse ~50 ms. AS BUILT (ChargerSoftware, Owner 2026-12-30): JP_CHG_Q BRIDGED, Q_CHG and R_CHG_PD DNP; JP_CHG_AND",
+        "  bridged 1-2 (U_AND's 3rd input on 3V3). The charger lockout is firmware's: it holds K1_ALLOW low (mode B) with a charger in.",
+        "  FALLBACK (if Firmware's lockout fails its bench test): CUT JP_CHG_Q, FIT Q704 + R708, CUT JP_CHG_AND 1-2, BRIDGE 2-3.",
         "LEAD CHANGE (Draft9): CON_EN = CON_PRE AND (BUS_RDY OR CON_EN): the contactor may close only once MOTOR_BUS >= ~85 % of",
         "  CHAIN_K (U_BUS_RDY), then holds for the arm. A failed precharge never closes K-main onto an empty bus.",
         "ASSUMED A8: e-stop as Draft6 (motor-line e-stop with an auxiliary NC contact). ASSUMED A5: 40 A per wheel, 60 A limit.",
@@ -2444,7 +2498,9 @@ NOTES = {
         "Draft7: Q_STR opens the coil path for 0.24-0.41 s on an H7 NRST falling edge (mode B, sheet 6).",
         "Draft7: Q_DIS_HOLD keeps the bus bleed off for the brake-then-coast hold (DRV_HELD, ~1 s, sheet 17).",
         "CONTACTOR: one LEV100 assumed. TO SIZE after N2 (160 A design point against 100 A continuous). J_CONTACTOR2 stays DNP.",
-        "A fault always wins over Start: the Start edge pulse is ANDed with WDT_OK and CHG_OK; a press during a fault is spent.",
+        "A fault always wins over Start: the Start edge pulse is ANDed with WDT_OK; a press during a fault is spent.",
+        "  As built the charger is not a hardware fault here (ChargerSoftware): firmware's K1_ALLOW refuses the arm; U_AND's 3rd input",
+        "  is on 3V3 through JP_CHG_AND. In the fallback build it is CHG_OK_BUF again, as the old design.",
         "Stop loop: motor-line e-stop's AUX NC contact -> radio-stop NC. It is upstream of the K1 coil and contact B.",
         "J_STOP shorting plug = NO EXTERNAL STOP: BENCH ONLY. J_STOP has GND between STOP_OUT and STOP_RET.",
         "ESTOP_SENSE: option A (fitted) = e-stop's 2nd contact on J_STOP 5-6; option B (DNP) = divider from STOP_RET.",
@@ -2465,7 +2521,11 @@ NOTES = {
         "FIRMWARE PRECONDITION: no driving on V1 until 'loss of motor power = B' firmware is built and reviewed.",
     ],
     "p8": [
-        "H7Main (checker: keep): a BROKEN INHIBIT WIRE now reads as 'CHARGER IN' (K1 can't arm). Needs a 68k",
+        "ChargerSoftware (Owner, 2026-12-30): FIRMWARE-ONLY LOCKOUT AS BUILT. CHG_OK drives U801 -> CHARGER_PRESENT (U504 P12, M4 via LNK_CHG_B),",
+        "  plus the fallback's DNP Q_CHG/R_CHG_PD and U_SCHMITT B (CHG_OK_BUF to the bridged-away pad of JP_CHG_AND, sheet 7).",
+        "  JP_CHG_OVR (open 3-pad solder jumper, middle pad GND): one blob = CHARGER_PRESENT forced 'no charger' AND U504 P14",
+        "  (CHG_OVR_N) reads LOW = override on. SILK: 'CHG OVR: bridge = no charger'. Field fix only, if firmware wrongly reads a charger.",
+        "H7Main (checker: keep): a BROKEN INHIBIT WIRE reads as 'CHARGER IN' on CHARGER_PRESENT (firmware won't arm). Needs a 68k",
         "  END-OF-LINE RESISTOR in the robot's XLR charge socket, pin 3 to pack negative. Without it the board reads 'open wire'.",
         "  CHG_INH_N: charger in ~0.4 V / unplugged ~1.8 V / open ~3.2 V; window 0.286-0.714 x 3V3 -> CHG_OK. P13 = CHG_WIRE_OK.",
         "Connector pinout to be metered: XLR pin 2 vs 3 is disputed.",
