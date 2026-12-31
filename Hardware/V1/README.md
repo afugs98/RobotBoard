@@ -27,7 +27,7 @@
 | `RobotBoardV1.kicad_sym`, `sym-lib-table` | Project symbols LMR36520ADDAR, TCA4307 (both pinouts confirmed in Draft7) and DAC7574 (new; pins from TI SLAS375). |
 | `Scripts/build_layout.py`, `Scripts/layout_placement.py` | Layout stage 1: generate `RobotBoardV1.kicad_pcb` (KiCad's bundled Python). `layout_placement.py` is the plan: fixed placements, zones per sheet, pours, proximity limits, notes. See "Layout stage 1". |
 | `Scripts/layout_project_template.json` | Board and net-class settings skeleton, copied from `Tools/JlcpcbRules/test/Template-from-ToolchainTest.kicad_pro`; `build_layout.py` sets the JLCPCB values on top. |
-| `RobotBoardV1.kicad_pcb` | The board: **MainBoardRouteSmall 23, routed but NOT finished** (see "Routing fixes 2 (MainBoardRouteSmall 19–23)"); the placed board with the display / SD change is at 089ce85; 300 × 160 mm, the Nucleo on its Zio sockets. The placement-only board is at a35c030; Layout2's routing is in git history (90d4029). |
+| `RobotBoardV1.kicad_pcb` | The board: **on this branch, MainBoardReroute4: a full four-layer re-route, NOT finished and worse than cff772c** (see "MainBoardReroute4"); MainBoardRouteSmall 23 (cff772c, branch MainBoardRouteSmall) stays the line (see "Routing fixes 2 (MainBoardRouteSmall 19–23)"); the placed board with the display / SD change is at 089ce85; 300 × 160 mm, the Nucleo on its Zio sockets. The placement-only board is at a35c030; Layout2's routing is in git history (90d4029). |
 | `Scripts/route_board.py`, `Scripts/route_lib.py` | Stage 2: the grid maze router, adapted from the power board's (credited in the header). Run with KiCad's Python after `build_layout.py`: `route_board.py [--passes=N] [--margins=3,8,25] [--save_passes] [--only=NETS] [--verbose]`. Saves the board in place. Fix pass: 300 × 160 grid, rule R5 for the guarded MCU nets (see "Placement"). |
 | `Scripts/route_stats.py`, `Scripts/route_stuck.py` | MainBoardRoute (KiCad Python): layer use, vias and the guarded nets' lengths; and what the router left unjoined, by group and sheet, with a TSV (`route_stuck.py <board> [out.tsv]`). |
 | `Scripts/route_first_run4.txt` | MainBoardRoute: full route 4's failed nets, the `--first` list that was tried (it didn't help; routing report section 5). |
@@ -155,6 +155,16 @@ $K pcb export svg --layers "F.Cu,B.Cu,Edge.Cuts" --mode-single --fit-page-to-boa
 ```
 
 The router has no random choices; a second run to prove the same output wasn't done (2 hours). The router reads the Power class patterns from the `.kicad_pro` beside the board: keep the repo's copy next to any board copy. A board loaded without it gets default netclasses. Self-tests: `$PY Scripts/test_route_rules.py <d18acdb board> <scratch> <03c9070 board, zones refilled> <routed board, or -> <81924ee board, zones filled>` (expect "35 of 35 as expected" with a routed board, "31 of 31" with `-`; cases 27–32 are the checker's holes from 81924ee, 33–35 the ones from 377dc68, each failing as it must) and `$PY Scripts/test_r5.py <routed board>` (expect "12 of 12"). The steps for the current board are in `Scripts/hand/run_fixes2.sh`, then `Scripts/hand/run_fixes3.sh`, and `Reports/2026-12-31-MainBoardRoutingSmall3.md`, sections 5 and 10 (the copper up to 81924ee: `Reports/2026-12-30-MainBoardRoutingSmall2.md`, section 8).
+
+## MainBoardReroute4 (2026-12-31, branch MainBoardReroute4) — NOT FINISHED, worse than cff772c
+
+A full four-layer re-route from cff772c's placement: one full pass with `--first=Scripts/route_first_reroute4.txt`,
+one `--only` run on the stuck nets, the switch-node pours, fix_widths and three hand steps
+(`Scripts/hand/run_reroute4.sh`). DRC 0 errors and 253 unconnected; islands 192 on 133 nets; JOINED 48; six floored
+power nets open. cff772c has 230 unconnected, 169 islands on 113 nets, JOINED 28 and one floored net open, so it stays
+the line. This route is better on the power and safety list (18 of the 32 open; all 32 are open on cff772c) and on
+unrouted length (8,367 mm against 8,569). Logs: `Exports/RobotBoardV1-MainBoardReroute4-2026-12-31-*`. Report, with
+what it would take to finish four layers: `Reports/2026-12-31-MainBoardReroute4.md`.
 
 ## Routing fixes 2 (MainBoardRouteSmall 19–23, 2026-12-30/31, branch MainBoardRouteSmall) — NOT FINISHED, not checked yet
 
