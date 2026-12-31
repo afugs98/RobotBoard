@@ -89,6 +89,19 @@ def new_net(root, name, pins):
     find(root, "nets").append(net)
 
 
+def set_fitted(root, ref):
+    """ChargerFallback: fit a DNP part (drop the netlist's dnp property)."""
+    for c in findall(find(root, "components"), "comp"):
+        if find(c, "ref")[1] == ref:
+            for pr in findall(c, "property"):
+                if find(pr, "name")[1] == "dnp":
+                    c.remove(pr)
+            v = find(c, "value")
+            v[1] = v[1].replace(" (DNP)", "")
+            return
+    raise KeyError(ref)
+
+
 def set_footprint(root, ref, fp):
     for c in findall(find(root, "components"), "comp"):
         if find(c, "ref")[1] == ref:
@@ -195,11 +208,10 @@ CASES = [
      lambda r: move(r, ROLE["U_AND"], "6", "CHG_OK"),
      ["a charger signal reaches K1's coil chain or the Start logic", "CHG_OK may hold only U_CHG_OK's output",
       "Start path: START_RAW"]),
-    ("ChargerSoftware: the old CHG_OK_BUF path back (U_SCHMITT B from CHG_OK into U_AND)",
-     lambda r: (move(r, ROLE["U_SCHMITT"], "3", "CHG_OK"),
-                new_net(r, "CHG_OK_BUF", [(ROLE["U_SCHMITT"], "4"), (ROLE["U_AND"], "6")])),
-     ["a charger signal reaches K1's coil chain or the Start logic", "CHG_OK may hold only U_CHG_OK's output",
-      "U_SCHMITT B input must be tied to a rail"]),
+    ("ChargerFallback: JP_CHG_AND's outer pads swapped (the bridge ties U_AND to CHG_OK_BUF as built)",
+     lambda r: (move(r, ROLE["JP_CHG_AND"], "1", "CHG_OK_BUF"), move(r, ROLE["JP_CHG_AND"], "3", "3V3")),
+     ["a charger signal reaches K1's coil chain or the Start logic", "as built CHG_OK_BUF may reach only",
+      "JP_CHG_AND: a 3-pad solder jumper BRIDGED 1-2"]),
     ("ChargerSoftware: CHG_OK on Q_WDT's gate (a hardware charger lockout in K1's coil chain again)",
      lambda r: move(r, ROLE["Q_WDT"], "1", "CHG_OK"),
      ["a charger signal reaches K1's coil chain or the Start logic", "CHG_OK may hold only U_CHG_OK's output"]),
@@ -207,9 +219,14 @@ CASES = [
      lambda r: move(r, ROLE["Q_K1_ALLOW"], "1", "CHARGER_PRESENT"),
      ["a charger signal reaches K1's coil chain or the Start logic", "Q_K1_ALLOW is not K1_Q3 -> GND",
       "a firmware-facing charger input is not downstream of JP_CHG_OVR"]),
-    ("ChargerSoftware: a charger FET back in series (Q_K1_ALLOW's drain on a new K1_Q4, a charger part between)",
-     lambda r: new_net(r, "K1_Q4", [(ROLE["Q_K1_ALLOW"], "3"), (ROLE["R_CHG_W_TOP"], "2")]),
-     ["Q_K1_ALLOW is not K1_Q3 -> GND", "Q_CHG / K1_Q4 are back in K1's coil chain"]),
+    ("ChargerFallback: Q704 fitted as built (the hardware charger gate back, bridged or not)",
+     lambda r: set_fitted(r, ROLE["Q_CHG"]),
+     ["Q_CHG / K1_Q4 are back in K1's coil chain as built", "K1_Q3 shares a part with a charger net"]),
+    ("ChargerFallback: JP_CHG_Q an OPEN jumper with Q704 and R708 fitted (the old hardware gate as built)",
+     lambda r: (set_footprint(r, ROLE["JP_CHG_Q"], "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm"),
+                set_fitted(r, ROLE["Q_CHG"]), set_fitted(r, ROLE["R_CHG_PD"])),
+     ["Q_CHG / K1_Q4 are back in K1's coil chain as built", "JP_CHG_Q: a normally BRIDGED 2-pad solder jumper",
+      "Q_K1_ALLOW is not K1_Q3 -> GND"]),
     ("ChargerSoftware: U504 P12 read upstream of the jumper (on U801's output, CHG_INV)",
      lambda r: move(r, ROLE["U_EXP3"], "15", "CHG_INV"),
      ["a firmware-facing charger input is not downstream of JP_CHG_OVR: CHARGER_PRESENT may hold only",
@@ -236,6 +253,35 @@ CASES = [
     ("ChargerSoftware (a): jumper pad 3 left off U504 P14 (firmware can't see the override)",
      lambda r: new_net(r, "unconnected-(JP801-B-Pad3)", [(ROLE["JP_CHG_OVR"], "3")]),
      ["the override-sense pin floats or moved"]),
+    # ChargerFallback (Owner via Wags, 2026-12-30): the bridged jumpers are shorts as built; the fallback build must be the
+    # old design's chain exactly
+    ("ChargerFallback: JP_CHG_Q left open (Q704 DNP: K1's coil chain broken as built)",
+     lambda r: set_footprint(r, ROLE["JP_CHG_Q"], "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm"),
+     ["JP_CHG_Q: a normally BRIDGED 2-pad solder jumper", "Q_CHG / K1_Q4 are back in K1's coil chain as built"]),
+    ("ChargerFallback: JP_CHG_AND an open jumper (U_AND's third input floats as built)",
+     lambda r: set_footprint(r, ROLE["JP_CHG_AND"], "Jumper:SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm"),
+     ["JP_CHG_AND: a 3-pad solder jumper BRIDGED 1-2", "U_AND's third input must be on 3V3",
+      "Start path: START_RAW"]),
+    ("ChargerFallback: JP_CHG_AND a Bridged123 (3V3 shorted onto U_SCHMITT B's output as built)",
+     lambda r: set_footprint(r, ROLE["JP_CHG_AND"], "Jumper:SolderJumper-3_P1.3mm_Bridged123_Pad1.0x1.5mm"),
+     ["JP_CHG_AND: a 3-pad solder jumper BRIDGED 1-2", "as built CHG_OK_BUF may reach only"]),
+    ("ChargerFallback: Q704's gate on CHARGER_PRESENT (the fallback would not be the old gate)",
+     lambda r: move(r, ROLE["Q_CHG"], "1", "CHARGER_PRESENT"),
+     ["the fallback build (JP_CHG_Q cut, Q704 + R708 fitted, JP_CHG_AND bridged 2-3) is not the old design's chain"]),
+    ("ChargerFallback: R708 a pull-UP (fitted, Q704 would hold the coil on with CHG_OK floating)",
+     lambda r: move(r, ROLE["R_CHG_PD"], "2", "3V3"),
+     ["the fallback build (JP_CHG_Q cut, Q704 + R708 fitted, JP_CHG_AND bridged 2-3) is not the old design's chain"]),
+    ("ChargerFallback: JP_CHG_AND pad 3 on CHG_OK (U_SCHMITT B skipped)",
+     lambda r: move(r, ROLE["JP_CHG_AND"], "3", "CHG_OK"),
+     ["the fallback build (JP_CHG_Q cut, Q704 + R708 fitted, JP_CHG_AND bridged 2-3) is not the old design's chain",
+      "JP_CHG_AND: a 3-pad solder jumper BRIDGED 1-2"]),
+    ("ChargerFallback: U_SCHMITT B's input tied low (CHG_OK_BUF dead: the fallback's Start AND never allows)",
+     lambda r: move(r, ROLE["U_SCHMITT"], "3", "GND"),
+     ["the fallback build (JP_CHG_Q cut, Q704 + R708 fitted, JP_CHG_AND bridged 2-3) is not the old design's chain",
+      "CHG_OK may hold only U_CHG_OK's output"]),
+    ("ChargerFallback: Q704 and Q729 swapped in the stack (Q729 drain on K1_Q3, Q704 source on GND)",
+     lambda r: (move(r, ROLE["Q_K1_ALLOW"], "3", "K1_Q3"), move(r, ROLE["Q_CHG"], "2", "GND")),
+     ["the fallback build (JP_CHG_Q cut, Q704 + R708 fitted, JP_CHG_AND bridged 2-3) is not the old design's chain"]),
     ("H7Main fix 1: R778 renumbered (the 150k 0.1 % tap's designator given to another part)",
      lambda r: set_value(r, "R778", "100k"), ["precision part R778 must stay 150k 0.1%"]),
     ("H7Main fix 2: MODE_E pull-down back to 100k", lambda r: set_value(r, ROLE["R_MODE_E_PD"], "100k"),
@@ -247,7 +293,7 @@ CASES = [
     ("MainBoardNucleo: NUC_VIN moved to a signal contact (CN8-15 -> CN8-16)",
      lambda r: (move(r, ROLE["J_CN8"], "15", "unconnected-(J1503-Pin_16-Pad16)"), move(r, ROLE["J_CN8"], "16", "NUC_VIN")),
      ["Nucleo power: MOD_3V3 on CN8-7 and NUC_VIN on CN8-15 only"]),
-    ("MainBoardNucleo: K1_ALLOW 3-pad's A pad moved onto K1_Q3 (a bypass path; K1_Q4 since ChargerSoftware)",
+    ("MainBoardNucleo: K1_ALLOW 3-pad's A pad moved onto K1_Q3 (a bypass path; K1_Q3 holds K1_Q4 as built, through JP_CHG_Q)",
      lambda r: move(r, ROLE["LNK3_KALLOW"], "1", "K1_Q3"),
      ["K1_Q3 has extra members", "K1_ALLOW links: A (3V3 -> gate)"]),
     ("MainBoardNucleo: encoder 1 A buffer bypassed (header straight to the 330R)",

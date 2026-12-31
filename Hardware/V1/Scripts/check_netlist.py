@@ -50,6 +50,56 @@ for p in design.PARTS:
         got[(p["ref"], "2")] = got.get((p["phys"][0], "2"))
 BYROLE = {p["role"]: p for p in design.PARTS if p["role"]}
 BYREF = {p["ref"]: p for p in design.PARTS}
+# ChargerFallback (Owner via Wags, 2026-12-30): a NORMALLY BRIDGED solder jumper is copper: the netlist shows it as a
+# part between two nets, but as fabricated those nets are one. Read from the NETLIST (footprint name and dnp flag), so
+# a jumper swapped for an open one, or a DNP part fitted, is seen. The structural rules below run on the AS-BUILT view
+# (bridged pads merged); got_raw keeps the schematic's nets for the jumper and fallback rules.
+NET_FP, NET_DNP = {}, set()
+for c_ in findall(find(root, "components"), "comp"):
+    ref_ = find(c_, "ref")[1]
+    NET_FP[ref_] = find(c_, "footprint")[1] if find(c_, "footprint") else ""
+    for pr_ in findall(c_, "property"):
+        if find(pr_, "name")[1] == "dnp":
+            NET_DNP.add(ref_)
+
+
+def bridged_pads(fp):
+    """Pad pairs a solder-jumper footprint ties together as fabricated (KiCad's net_tie_pad_groups)."""
+    name_ = fp.split(":")[-1]
+    if not name_.startswith("SolderJumper-") or "_Bridged" not in name_:
+        return []
+    if "Bridged123" in name_ or "Bridged2Bar123" in name_:
+        return [("1", "2"), ("2", "3")]
+    return [("1", "2")]                       # SolderJumper-2 ..._Bridged_ and SolderJumper-3 ..._Bridged12
+
+
+def merged(gmap, ties, keep=()):
+    """gmap with the nets joined by ties [(ref, pa, pb)] renamed to one name per group: a rail if one is in it, else
+    a name from keep, else the net on the tie's first pad."""
+    parent = {}
+
+    def root_(n):
+        while parent.get(n, n) != n:
+            n = parent[n]
+        return n
+    for ref_, pa, pb in ties:
+        na, nb = gmap.get((ref_, pa)), gmap.get((ref_, pb))
+        if na and nb and root_(na) != root_(nb):
+            parent[root_(nb)] = root_(na)
+    groups = {}
+    for n in set(gmap.values()):
+        groups.setdefault(root_(n), set()).add(n)
+    name_ = {}
+    for r_, g_ in groups.items():
+        pick = ([x for x in ("GND", "3V3") if x in g_] + [x for x in keep if x in g_] + [r_])[0]
+        for n in g_:
+            name_[n] = pick
+    return {k: name_.get(v, v) for k, v in gmap.items()}
+
+
+got_raw = dict(got)
+BRIDGES = [(r_, a_, b_) for r_, fp_ in NET_FP.items() for a_, b_ in bridged_pads(fp_)]
+got = merged(got_raw, BRIDGES)
 members = {}
 for (ref, pn), name in got.items():
     if ref in LINK3_REFS:
@@ -185,9 +235,11 @@ check(pin_net("U_STR_INV", "2") == "STR_Q" and pin_net("U_STR_INV", "4") == "STR
 check(pin_net("Q_WDT", "3") == "K1_COIL_LO" and pin_net("Q_WDT", "2") == "K1_Q2", "Q_WDT moved")
 check(pin_net("Q_STR", "1") == "STR_OK" and pin_net("Q_STR", "3") == "K1_Q2" and pin_net("Q_STR", "2") == "K1_Q3",
       "Q_STR is not in series K1_Q2 -> K1_Q3 with gate STR_OK")
-# ChargerSoftware (Owner, 2026-12-30): Q_CHG is gone; the chain is K1_COIL_LO -> Q_WDT -> Q_STR -> Q_K1_ALLOW -> GND
-check("Q_CHG" not in BYROLE and "K1_Q4" not in members, "Q_CHG / K1_Q4 are back in K1's coil chain (the charger "
-      "lockout is firmware-only, Owner 2026-12-30)")
+# ChargerSoftware (Owner, 2026-12-30) + ChargerFallback: AS BUILT the chain is K1_COIL_LO -> Q_WDT -> Q_STR ->
+# [JP_CHG_Q bridged; Q_CHG DNP] -> Q_K1_ALLOW -> GND, so K1_Q4 is merged into K1_Q3 in this view
+check(BYROLE["Q_CHG"]["ref"] in NET_DNP and BYROLE["R_CHG_PD"]["ref"] in NET_DNP and "K1_Q4" not in members,
+      "Q_CHG / K1_Q4 are back in K1's coil chain as built (Q704 and R708 must be DNP with JP_CHG_Q bridged: the "
+      "charger lockout is firmware-only, Owner 2026-12-30)")
 # H7Main (Firmware): Q_K1_ALLOW at the bottom of the coil chain, gate from J1501 pin 39 through 330R, pulled to DROP
 check(pin_net("Q_K1_ALLOW", "3") == "K1_Q3" and pin_net("Q_K1_ALLOW", "2") == "GND" and pin_net("Q_K1_ALLOW", "1") == "K1_ALLOW",
       "Q_K1_ALLOW is not K1_Q3 -> GND with gate K1_ALLOW")
@@ -206,7 +258,8 @@ check({(r, pn) for r, pn in members.get("K1_ALLOW", ())} == {(BYROLE["R_K1_ALLOW
       "K1_ALLOW has another member (nothing may pull it toward 'allow' but the M4 or the mode-A link)")
 check({r for r, _ in members.get("K1_Q2", ())} == {BYROLE["Q_WDT"]["ref"], BYROLE["Q_STR"]["ref"]},
       "K1_Q2 has extra members")
-check({r for r, _ in members.get("K1_Q3", ())} == {BYROLE["Q_STR"]["ref"], BYROLE["Q_K1_ALLOW"]["ref"]},
+check({r for r, _ in members.get("K1_Q3", ()) if r not in NET_DNP}
+      == {BYROLE["Q_STR"]["ref"], BYROLE["Q_K1_ALLOW"]["ref"], BYROLE["JP_CHG_Q"]["ref"]},
       "K1_Q3 has extra members (nothing may bypass Q_K1_ALLOW)")
 check(bool(res("STR_OK", "GND")), "STR_OK has no pull-down (Q_STR must fail off)")
 lnk = BYROLE["LNK_STR_B"]
@@ -504,7 +557,7 @@ check(pin_net("U_START", "2") == "START_DB" and bool(res("START_RAW", "START_DB"
       and pin_net("D_RS", "1") == "START_RAW" and pin_net("J_STOP", "8") == "START_RAW"
       and gate("U_AND") == ({"START_PULSE", "WDT_OK"}, "START_GATE"),
       "Start path: START_RAW (button, REMOTE_START via D_RS) -> RC -> '123 B (edge) -> U_AND with WDT_OK (third input "
-      "tied to 3V3: ChargerSoftware)")
+      "on 3V3 through JP_CHG_AND as built: ChargerSoftware)")
 # H7Main (Wags; checker 2026-12-26: keep): the charger detect fails safe. A window on CHG_INH_N makes CHG_OK =
 # no charger AND wire intact; every reader of the charger state takes CHG_OK, so an open wire reads "charger in"
 check(pin_net("U_CHG_WLO", "3") == "CHG_INH_N" and pin_net("U_CHG_WLO", "4") == "CHG_VLO"
@@ -523,20 +576,68 @@ CHG_NETS = {"CHG_INH_RAW", "CHG_INH_N", "CHG_NOT_IN", "CHG_WIRE_OK", "CHG_OK", "
             "CHG_E", "CHG_B", "M_CHG", "CHG_OVR_N", "CHG3_A", "CHG_VHI", "CHG_VLO"}
 HW_ARM = [("Q_WDT", "1"), ("Q_STR", "1"), ("Q_K1_ALLOW", "1"), ("Q_K1_ALLOW", "3"), ("Q_STR", "2"), ("Q_STR", "3"),
           ("Q_WDT", "2"), ("Q_WDT", "3"), ("U_AND", "1"), ("U_AND", "3"), ("U_AND", "6"), ("U_AND", "4"),
-          ("U_SCHMITT", "1"), ("U_SCHMITT", "3"), ("U_SCHMITT", "4"), ("U_SCHMITT", "6"), ("U_START", "2"),
+          ("U_SCHMITT", "1"), ("U_SCHMITT", "6"), ("U_START", "2"),
           ("U_ARM", "5"), ("U_ARM", "6"), ("U_ARM", "7"), ("U_KBUF_AND", "1"), ("U_KBUF_AND", "3"), ("U_KBUF_AND", "6"),
           ("U_WDT", "2"), ("U_WDT", "5"), ("Q_START_DRV", "1")]
 hit_ = sorted("%s.%s on %s" % (r_, k_, pin_net(r_, k_)) for r_, k_ in HW_ARM if pin_net(r_, k_) in CHG_NETS)
 check(not hit_, "a charger signal reaches K1's coil chain or the Start logic (%s): the lockout is firmware-only" % hit_)
 for n_ in ("K1_COIL_LO", "K1_Q2", "K1_Q3", "K1_ALLOW", "START_GATE", "START_PULSE", "WDT_OK", "STR_OK"):
-    check(not [r_ for r_, _ in members.get(n_, ()) if any(got.get((r_, k_)) in CHG_NETS for k_ in ("1", "2", "3", "4", "5", "6"))
-               and BYREF[r_]["lib"].split(":")[0] in ("Device", "Transistor_FET", "74xGxx", "74xx")],
+    check(not [r_ for r_, _ in members.get(n_, ()) if r_ not in NET_DNP
+               and any(got.get((r_, k_)) in CHG_NETS for k_ in ("1", "2", "3", "4", "5", "6"))
+               and BYREF[r_]["lib"].split(":")[0] in ("Device", "Transistor_FET", "74xGxx", "74xx", "Jumper")],
           "%s shares a part with a charger net (a charger path into the arming hardware)" % n_)
-check({(r_, k_) for r_, k_ in members.get("CHG_OK", ())} == {(BYROLE["U_CHG_OK"]["ref"], "4"), (BYROLE["U_CHG_INV"]["ref"], "2")},
-      "CHG_OK may hold only U_CHG_OK's output and U801's input (firmware's CHARGER_PRESENT is its only reader)")
-check(pin_net("U_SCHMITT", "3") in ("GND", "3V3") and str(pin_net("U_SCHMITT", "4")).startswith("unconnected-")
-      and pin_net("U_AND", "6") == "3V3", "U_SCHMITT B input must be tied to a rail with its output open, and U_AND's "
-      "third input tied to 3V3 (no floating CMOS input)")
+check({(r_, k_) for r_, k_ in members.get("CHG_OK", ())} == {(BYROLE["U_CHG_OK"]["ref"], "4"), (BYROLE["U_CHG_INV"]["ref"], "2"),
+      (BYROLE["U_SCHMITT"]["ref"], "3"), (BYROLE["Q_CHG"]["ref"], "1"), (BYROLE["R_CHG_PD"]["ref"], "1")},
+      "CHG_OK may hold only U_CHG_OK's output, U801's input and the fallback's U_SCHMITT B, Q_CHG and R_CHG_PD "
+      "(firmware's CHARGER_PRESENT is its only reader as built)")
+check({(r_, k_) for r_, k_ in members.get("CHG_OK_BUF", ())} == {(BYROLE["U_SCHMITT"]["ref"], "4"), (BYROLE["JP_CHG_AND"]["ref"], "3")}
+      and pin_net("U_AND", "6") == "3V3",
+      "as built CHG_OK_BUF may reach only JP_CHG_AND's bridged-away pad, and U_AND's third input must be on 3V3 "
+      "(through JP_CHG_AND's bridge)")
+# ChargerFallback (Owner via Wags, 2026-12-30): the two normally bridged jumpers, on the schematic's own nets
+JQ_, JA_ = BYROLE["JP_CHG_Q"]["ref"], BYROLE["JP_CHG_AND"]["ref"]
+check(NET_FP.get(JQ_) == "Jumper:SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm" and BYREF[JQ_].get("nobom")
+      and got_raw.get((JQ_, "1")) == "K1_Q3" and got_raw.get((JQ_, "2")) == "K1_Q4",
+      "JP_CHG_Q: a normally BRIDGED 2-pad solder jumper (no BOM part) across Q_CHG, K1_Q3 to K1_Q4")
+check(NET_FP.get(JA_) == "Jumper:SolderJumper-3_P1.3mm_Bridged12_Pad1.0x1.5mm" and BYREF[JA_].get("nobom")
+      and got_raw.get((JA_, "1")) == "3V3" and got_raw.get((JA_, "2")) == "START_CHG_SEL"
+      and got_raw.get((JA_, "3")) == "CHG_OK_BUF" and got_raw.get((BYROLE["U_AND"]["ref"], "6")) == "START_CHG_SEL"
+      and {k for k, v in got_raw.items() if v == "START_CHG_SEL"} == {(JA_, "2"), (BYROLE["U_AND"]["ref"], "6")},
+      "JP_CHG_AND: a 3-pad solder jumper BRIDGED 1-2, pad 1 3V3, centre pad 2 U_AND's third input only, pad 3 CHG_OK_BUF")
+# The fallback build (JP_CHG_Q cut, Q704 + R708 fitted, JP_CHG_AND cut 1-2 and bridged 2-3) must be the old design's
+# chain EXACTLY: every pin and every member of these nets as at 4082091 (MainBoardRouteSmall 18), by role
+OLD_CHAIN = {
+    "Q_WDT": {"1": "WDT_OK", "2": "K1_Q2", "3": "K1_COIL_LO"},
+    "Q_STR": {"1": "STR_OK", "2": "K1_Q3", "3": "K1_Q2"},
+    "Q_CHG": {"1": "CHG_OK", "2": "K1_Q4", "3": "K1_Q3"},
+    "Q_K1_ALLOW": {"1": "K1_ALLOW", "2": "GND", "3": "K1_Q4"},
+    "R_CHG_PD": {"1": "CHG_OK", "2": "GND"},
+    "U_AND": {"1": "START_PULSE", "2": "GND", "3": "WDT_OK", "4": "START_GATE", "5": "3V3", "6": "CHG_OK_BUF"},
+    "U_SCHMITT": {"1": "K1_SENSE", "2": "GND", "3": "CHG_OK", "4": "CHG_OK_BUF", "5": "3V3", "6": "K_SCH"},
+    "U_CHG_OK": {"1": "CHG_NOT_IN", "2": "GND", "3": "CHG_WIRE_OK", "4": "CHG_OK", "5": "3V3", "6": "3V3"},
+    "U_CHG_INV": {"2": "CHG_OK", "3": "GND", "4": "CHG_INV", "5": "3V3"},
+}
+OLD_MEMBERS = {
+    "K1_Q2": {("Q_WDT", "2"), ("Q_STR", "3")},
+    "K1_Q3": {("Q_STR", "2"), ("Q_CHG", "3")},
+    "K1_Q4": {("Q_CHG", "2"), ("Q_K1_ALLOW", "3")},
+    "CHG_OK": {("Q_CHG", "1"), ("R_CHG_PD", "1"), ("U_SCHMITT", "3"), ("U_CHG_INV", "2"), ("U_CHG_OK", "4")},
+    "CHG_OK_BUF": {("U_AND", "6"), ("U_SCHMITT", "4")},
+}
+FB_TIES = [(r_, a_, b_) for r_, a_, b_ in BRIDGES if r_ not in (JQ_, JA_)] + [(JA_, "2", "3")]
+got_fb = merged(got_raw, FB_TIES, keep=("CHG_OK_BUF",))
+fb_bad = sorted("%s.%s on %s (old %s)" % (r_, k_, got_fb.get((BYROLE[r_]["ref"], k_)), n_)
+                for r_, pins_ in OLD_CHAIN.items() for k_, n_ in pins_.items()
+                if got_fb.get((BYROLE[r_]["ref"], k_)) != n_)
+fb_jp = {JQ_, JA_}
+for n_, want_ in OLD_MEMBERS.items():
+    have_ = {(r_, k_) for (r_, k_), v in got_fb.items() if v == n_ and r_ not in fb_jp}
+    if have_ != {(BYROLE[x]["ref"], k_) for x, k_ in want_}:
+        fb_bad.append("%s holds %s" % (n_, sorted(have_)))
+check(not fb_bad and BYROLE["R_CHG_PD"]["value"] == "10M" and BYROLE["Q_CHG"]["value"] == BYROLE["Q_WDT"]["value"]
+      and NET_FP.get(BYROLE["Q_CHG"]["ref"]) == NET_FP.get(BYROLE["Q_WDT"]["ref"]),
+      "the fallback build (JP_CHG_Q cut, Q704 + R708 fitted, JP_CHG_AND bridged 2-3) is not the old design's chain: %s"
+      % fb_bad)
 # ChargerSoftware: every firmware-facing copy of the charger state is downstream of JP_CHG_OVR. U504 P12 and the
 # jumper's pad 1 are on CHARGER_PRESENT itself; U801 reaches it only through R803 (so a bridged jumper wins); the M4's
 # copy is CHARGER_PRESENT -> LNK_CHG_B -> CHG_E -> U_MODBUF2 ch3 -> CHG_B -> 330R -> M_CHG (J1501 22).
