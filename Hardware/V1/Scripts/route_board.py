@@ -849,9 +849,14 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
     sl = (slice(j0, j1), slice(i0, i1))
     esc = np.zeros((h, w), bool)
     escb = np.zeros((h, w), bool)                         # R5: the band's smaller waiver round own pads
+    nvip = np.zeros((h, w), bool)                         # MainBoardRouteSmall fixes (checker on 03c9070, finding 9):
+    vrad = CLASSES[vcls][0] / 2 + 0.02                    # no via centre where the via would touch an own SMD pad
     for (x, y, rr, pd_) in own_pads:
         if i0 * RES - 5 <= x <= i1 * RES + 5 and j0 * RES - 5 <= y <= j1 * RES + 5:
             win_paste(esc, local_mask(disc_rings(x, y, rr + ESCAPE)), win)
+            if pd_.GetAttribute() == p.PAD_ATTRIB_SMD:
+                lay_ = p.F_Cu if pd_.IsOnLayer(p.F_Cu) else p.B_Cu
+                win_paste(nvip, local_mask(item_rings(pd_, lay_, vrad)), win)
             if net in M.guarded or net in M.aggr:
                 # fix pass 3 (nit 4): GUARD_ESC round the pad's own outline, as r5_rule checks it (was a disc of
                 # half the pad's bounding box + GUARD_ESC, which waived more at the pad's sides)
@@ -919,6 +924,7 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
         vf &= M.in2vok[sl]
     if net in M.powercls:
         vf &= ~hzv
+    vf &= ~nvip                                           # vias sit beside the pad, joined by a short track
     if VBLOCK[0] is not None:                             # R2: a retry's closed via cells (route_net)
         vf &= ~VBLOCK[0][sl]
     sv = M.svia[sl]                                       # R2: no via antipad onto another net's split B.Cu track
@@ -948,6 +954,8 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
         return None
     lcost = LCOST_ANALOG if net in M.analog else LCOST
     via_cost = (1.6 if net not in M.analog else 4.0) / RES
+    if M.nets[net] in W.VIA_GROUP_AMPS:                   # MainBoardRouteSmall fixes: each PACK_PROT layer change needs
+        via_cost = VIA_COST_GROUP / RES                   # a second 1.2/0.6 via beside it
     F = 4
     hc, wc = (h + F - 1) // F, (w + F - 1) // F
 
@@ -1055,6 +1063,7 @@ def smooth(path, free, cost):
 
 LAST_EXP = [0]
 VBLOCK = [None]
+VIA_COST_GROUP = 12.0             # MainBoardRouteSmall fixes: mm-equivalent cost of a PACK_PROT via
 NOVIA = [False]                   # MainBoardRouteSmall: this connection carries more than a via (VIA_AMPS)
 NECK = [None]                     # MainBoardRouteSmall: (narrow class, mask) round fine-pitch own pads
 LAST_NARROW = [set()]             # indices k of astar's last path whose segment k -> k + 1 is drawn narrow
@@ -1337,11 +1346,16 @@ def neck_for(M, net, cls0, pads, w_req):
     failed at 0.5-1.0 mm in the first test route). None if no pad needs it."""
     if not W.has_floor(M.nets[net]) or w_req <= W.LIGHT_FLOOR + 1e-6:
         return None
-    ncls = "p02" if cls0 in FAMILY["power"] else "s2"
+    fine = [pd for (_, _, _, pd) in pads if min(p.ToMM(pd.GetSize().x), p.ToMM(pd.GetSize().y)) < w_req - 1e-6]
+    if not fine:
+        return None
+    # MainBoardRouteSmall fixes: the neck is as wide as the net's narrowest fine pad allows (route_width.neck_floor,
+    # the same rule route_rules.is_neck checks), not always LIGHT_FLOOR
+    nf = W.neck_floor(min(min(p.ToMM(pd.GetSize().x), p.ToMM(pd.GetSize().y)) for pd in fine), w_req)
+    fam = ("p02", "p04", "p06") if cls0 in FAMILY["power"] else ("s2", "s4", "s6")
+    ncls = [c for c in fam if CLASSES[c][0] <= nf + 1e-6][-1]
     mask = None
-    for (_, _, _, pd) in pads:
-        if min(p.ToMM(pd.GetSize().x), p.ToMM(pd.GetSize().y)) >= w_req - 1e-6:
-            continue
+    for pd in fine:
         if mask is None:
             mask = np.zeros((NL, NY, NX), bool)
         for li, L in enumerate(LAYS):
@@ -1590,7 +1604,16 @@ def route_net(M, net, log):
         g = rest.pop(0)
         path = None
         gx0, gy0, gx1, gy1 = bbox_items(g)
-        w_req, i_cut = W.need_width(name, group_amps(M, g), group_amps(M, main)) if W.has_floor(name) else (0, 0)
+        # MainBoardRouteSmall fixes (checker on 03c9070, findings 4-5, option 3): the join is sized by the whole net:
+        # its far side is every pad of the net not in the island, joined yet or not (was the main island so far, so
+        # a heavy island joined later pushed its current through a join sized before it)
+        if W.has_floor(name):
+            ing = {(it.GetParentFootprint().GetReference(), it.GetNumber()) for it in g if it.Type() == p.PCB_PAD_T}
+            far = group_amps(M, [pd for (_, _, _, pd) in pads
+                                 if (pd.GetParentFootprint().GetReference(), pd.GetNumber()) not in ing])
+            w_req, i_cut = W.need_width(name, group_amps(M, g), far)
+        else:
+            w_req, i_cut = 0, 0
         tmain = heavy_targets(M, main, w_req, i_cut)
         if has_zone or len(main) > 12:
             # aim at the nearest copper of the main island, not all of it
@@ -1609,10 +1632,15 @@ def route_net(M, net, log):
             use_main_bbox = True
         use = None
         cands = width_classes(M, net, cls0, w_req)
+        if name in W.FIXED_W and cands and "p20" not in cands and w_req > W.LIGHT_FLOOR + 1e-6:
+            cands = ["p20"] + cands                       # PACK_PROT: 1.0 mm floor, wider where there's room
         uv = vcls
         if i_cut > VIA_AMPS[vcls] and i_cut <= VIA_AMPS["hvia"] and vcls in ("pvia", "via"):
             uv = "hvia"                                   # a bigger via for 2-3 A
         NOVIA[0] = i_cut > VIA_AMPS[uv]                   # more than one via carries: one layer, no via
+        if name in W.VIA_GROUP_AMPS and i_cut > 0.05:     # MainBoardRouteSmall fixes: PACK_PROT may change layer on
+            uv, NOVIA[0] = "hvia", False                  # a 1.2/0.6 via (dearly, VIA_COST_GROUP); route_vias.py
+                                                          # then adds the vias it needs beside it (4.3 A together)
         NECK[0] = neck_for(M, net, cls0, pads, w_req)
         if not cands:
             fail += 1
@@ -1677,6 +1705,137 @@ def route_net(M, net, log):
             NECKED.append((name, use, cls0))
         ok += 1
     return ok, fail
+
+
+def _cell_ok(M, net, cls, li, j, i):
+    """A cell is free for net's copper of class cls on layer li (the A*'s own tests, for one cell)."""
+    if not (0 <= j < NY and 0 <= i < NX):
+        return False
+    o = M.occ[cls][li][j, i]
+    if o not in (-1, net) or M.kt[li][j, i]:
+        return False
+    if M.eff[li][j, i] not in (0, net):
+        return False
+    if M.swk[li][j, i] and M.swk_net[li][j, i] != net:
+        return False
+    if net in M.powercls:
+        hx = M.hzx[li][j, i]
+        if hx != -1 and net not in M.hzx_sets[hx]:
+            return False
+    return True
+
+
+def double_vias(M, net, log):
+    """MainBoardRouteSmall fixes (PACK_PROT, Wags 2026-12-30): every layer change of a net in
+    route_width.VIA_GROUP_AMPS needs vias rated together for that current. For each group route_rules.width_rule
+    finds short, add 1.2/0.6 vias beside it (1.4-2.8 mm off, within route_rules.VIA_CLUSTER), each joined to the
+    group's biggest via by a straight 1.0 mm track on F.Cu and on B.Cu, where every cell is free under the router's
+    own rules. Returns (vias added, groups still short)."""
+    import route_rules as RR
+    name = M.nets[net]
+    M.b.BuildConnectivity()
+    RR.width_rule(M.b, {name})
+    added, short_ = 0, []
+    pads = own_pads(M, net)
+    for _, vias, want, rated in list(RR.LAST_VIAS):
+        a = max(vias, key=lambda v: v.GetBoundingBox().GetWidth())
+        ax, ay = p.ToMM(a.GetPosition().x) - OX, p.ToMM(a.GetPosition().y) - OY
+        ja, ia = int(ay / RES), int(ax / RES)
+        placed = []
+        r_need = math.ceil((want - rated) / VIA_AMPS["hvia"] - 1e-9)
+        smd = [pd for (_, _, _, pd) in pads if pd.GetAttribute() == p.PAD_ATTRIB_SMD]
+        for dist in (1.4, 1.7, 2.0, 2.4, 2.8):
+            for k in range(24):
+                if len(placed) >= r_need:
+                    break
+                ang = 2 * math.pi * k / 24
+                x, y = ax + dist * math.cos(ang), ay + dist * math.sin(ang)
+                j, i = int(y / RES), int(x / RES)
+                if not (0 <= j < NY and 0 <= i < NX) or M.hole[j, i] or M.kv[j, i]:
+                    continue
+                if M.svia[j, i] not in (-1, net):
+                    continue
+                if any(math.hypot(x - px, y - py) < 1.4 for px, py in placed):
+                    continue
+                pos = mmv(*cell_xy(j, i))
+                if any(pd.GetEffectiveShape(p.F_Cu if pd.IsOnLayer(p.F_Cu) else p.B_Cu).Collide(
+                        pos, p.FromMM(CLASSES["hvia"][0] / 2 + 0.05)) for pd in smd):
+                    continue                              # never a via in or touching an own SMD pad
+                ok = all(_cell_ok(M, net, "hvia", li, j, i) for li in range(NL))
+                n_ = int(max(abs(j - ja), abs(i - ia)) * 2) + 1
+                js = np.rint(np.linspace(ja, j, n_)).astype(int)
+                is_ = np.rint(np.linspace(ia, i, n_)).astype(int)
+                ok = ok and all(_cell_ok(M, net, "p10", li, jj, ii) for li in range(NL) for jj, ii in zip(js, is_))
+                if not ok:
+                    continue
+                commit(M, net, "p10", "hvia", [(0, ja, ia), (0, j, i), (1, j, i), (1, ja, ia)])
+                placed.append((x, y))
+                added += 1
+        if len(placed) < r_need:
+            short_.append("%s via group at (%.2f, %.2f): %.1f A rated, %.1f A needed; %d of %d extra 1.2/0.6 vias "
+                          "placed" % (name, ax, ay, rated, want, len(placed), r_need))
+        else:
+            log.append("%s: %d 1.2/0.6 vias added beside (%.2f, %.2f)" % (name, len(placed), ax, ay))
+    for s_ in short_:
+        log.append("VIAS SHORT " + s_)
+        print("    " + log[-1], flush=True)
+    return added, short_
+
+
+def fix_widths(M, net, log, rounds=2):
+    """MainBoardRouteSmall fixes (checker on 03c9070, findings 4-5): after a floored net is routed, check it as
+    route_rules.width_rule does, over the whole net. A join sized for its own two sides can later carry more, when a
+    heavy island lands on a pad that hangs off it (TRK_5V, TRK_VIN in the first test). Each track below its need is
+    widened in place if every cell under the wider track is free; else it, and every via group rated below its
+    current, is taken out and the net routed again (sized by the whole net). Returns the WIDTH failures left."""
+    import route_rules as RR
+    name = M.nets[net]
+    left = []
+    for rnd in range(rounds + 1):
+        M.b.BuildConnectivity()
+        RR.width_rule(M.b, {name})
+        bad = [(t, need) for n_, t, need in RR.LAST_BAD]
+        vbad = [(vs, want, rated) for _, vs, want, rated in RR.LAST_VIAS]
+        left = ["%s %.2f mm < %.2f mm" % (name, p.ToMM(t.GetWidth()), need) for t, need in bad] + \
+               ["%s vias %.1f A < %.1f A" % (name, rated, want) for _, want, rated in vbad]
+        if not left or rnd == rounds:
+            break
+        fam = FAMILY["power"] if wclass(M.full[net]) in FAMILY["power"] else FAMILY["plain"]
+        cut = 0
+        for t, need in bad:
+            cls = min([c for c in fam if CLASSES[c][0] >= need - 1e-6] or [fam[-1]], key=lambda c: CLASSES[c][0])
+            li = LAYS.index(t.GetLayer()) if t.GetLayer() in LAYS else None
+            if li is None:
+                continue
+            a = (p.ToMM(t.GetStart().y) - OY, p.ToMM(t.GetStart().x) - OX)
+            c = (p.ToMM(t.GetEnd().y) - OY, p.ToMM(t.GetEnd().x) - OX)
+            n_ = int(max(abs(c[0] - a[0]), abs(c[1] - a[1])) / RES * 2) + 2
+            js = np.rint(np.linspace(a[0], c[0], n_) / RES - 0.5).astype(int)
+            is_ = np.rint(np.linspace(a[1], c[1], n_) / RES - 0.5).astype(int)
+            if all(_cell_ok(M, net, cls, li, j, i) for j, i in zip(js, is_)):
+                t.SetWidth(p.FromMM(CLASSES[cls][0]))
+                M.add_item(t, net)
+                M.band_add(t, net)
+            else:
+                M.b.Remove(t)
+                cut += 1
+        for vs, want, rated in vbad:
+            if name in W.VIA_GROUP_AMPS:
+                continue                                  # double_vias adds beside them
+            for v in vs:
+                M.b.Remove(v)
+                cut += 1
+        log.append("%s: width check round %d: %d tracks widened in place, %d tracks and vias taken out" % (
+            name, rnd + 1, len(bad) - min(cut, len(bad)), cut))
+        print("    " + log[-1], flush=True)
+        if cut:
+            M.b.BuildConnectivity()
+            route_net(M, net, log)
+            if name in W.VIA_GROUP_AMPS:
+                double_vias(M, net, log)
+    for s_ in left:
+        log.append("WIDTH LEFT " + s_)
+    return left
 
 
 NECKED = []
@@ -1911,6 +2070,14 @@ def main():
                 last_g = gname
             tn = time.time()
             ok, fail = route_net(M, n, log)
+            if M.nets[n] in W.VIA_GROUP_AMPS and ok:
+                nv_, sv_ = double_vias(M, n, log)
+                print("    %-18s %d vias added beside its layer changes, %d groups still short" % (
+                    M.nets[n], nv_, len(sv_)), flush=True)
+            if W.has_floor(M.nets[n]) and ok and "nofixw" not in OPT:
+                lw = fix_widths(M, n, log)
+                if lw:
+                    print("    %-18s %d WIDTH failures left: %s" % (M.nets[n], len(lw), "; ".join(lw[:3])), flush=True)
             if time.time() - tn > 5:
                 print("    %-18s %d joined, %d failed, %.0f s" % (M.nets[n], ok, fail, time.time() - tn), flush=True)
             tok += ok
