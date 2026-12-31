@@ -1608,10 +1608,20 @@ def route_net(M, net, log):
         # its far side is every pad of the net not in the island, joined yet or not (was the main island so far, so
         # a heavy island joined later pushed its current through a join sized before it)
         if W.has_floor(name):
-            ing = {(it.GetParentFootprint().GetReference(), it.GetNumber()) for it in g if it.Type() == p.PCB_PAD_T}
-            far = group_amps(M, [pd for (_, _, _, pd) in pads
-                                 if (pd.GetParentFootprint().GetReference(), pd.GetNumber()) not in ing])
+            def key_(it):
+                return it.GetParentFootprint().GetReference(), it.GetNumber()
+            ing = {key_(it) for it in g if it.Type() == p.PCB_PAD_T}
+            far = group_amps(M, [pd for (_, _, _, pd) in pads if key_(pd) not in ing])
             w_req, i_cut = W.need_width(name, group_amps(M, g), far)
+            # and the other way round, as route_rules.width_rule cuts it: the main island's pads against this island
+            # plus the pads not joined yet (one may later join on this island's side: NUC_VIN's R2101 leg, 0.2 mm,
+            # with J1503.15 still open)
+            inm = {key_(it) for it in main if it.Type() == p.PCB_PAD_T}
+            if inm:
+                w2, i2 = W.need_width(name, group_amps(M, main),
+                                      group_amps(M, [pd for (_, _, _, pd) in pads if key_(pd) not in inm]))
+                if w2 > w_req + 1e-9:
+                    w_req, i_cut = w2, i2
         else:
             w_req, i_cut = 0, 0
         tmain = heavy_targets(M, main, w_req, i_cut)
