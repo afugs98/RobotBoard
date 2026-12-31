@@ -732,6 +732,28 @@ for ref_, (val_, nets_) in PRECISION.items():
           "precision part %s must stay %s on %s (designators keep their part)" % (ref_, val_, "/".join(sorted(nets_))))
 check({r for r, v in comp_value.items() if "0.1%" in v} == set(PRECISION),
       "a 0.1 % part was added or renumbered: add it to PRECISION in check_netlist.py")
+# MainBoardChargerSW 2 (checker on 4be9720): the charger-sense clamp. Its leakage pulls an open wire's reading down;
+# above design.CHG_LEAK_EDGE an open wire reads "unplugged", so with the software-only lockout the robot could arm
+# with a broken inhibit wire. The part must have a datasheet IR limit at a voltage at or above the node's maximum,
+# that limit plus the fixed leakage (the CH6 divider through R801) at most a third of the edge, and its VZ max hot
+# must stay under the TLV7031 inputs' 7 V. From the netlist's value, looked up in design.ZENER_DS18004.
+dz_ = BYROLE["DZ_CHG"]["ref"]
+dzv_ = comp_value.get(dz_, "").split(" ")[0]
+spec_ = design.ZENER_DS18004.get(dzv_)
+if not spec_:
+    check(False, "CHG CLAMP %s: '%s' has no datasheet limits in design.ZENER_DS18004" % (dz_, comp_value.get(dz_)))
+else:
+    vz_, ir_, vr_, tc_ = spec_
+    vz_hot = vz_ + tc_ * 1e-3 * (design.CHG_HOT_C - 25)
+    check(vr_ >= design.CHG_NODE_VMAX,
+          "CHG CLAMP %s %s: IR is specified only up to %.1f V, below the node's %.1f V (no leakage bound for the "
+          "open-wire reading)" % (dz_, dzv_, vr_, design.CHG_NODE_VMAX))
+    check(ir_ + design.CHG_FIXED_LEAK <= design.CHG_LEAK_EDGE / 3,
+          "CHG CLAMP %s %s: %.1f uA + %.1f uA fixed is more than a third of the %.1f uA blind-band edge"
+          % (dz_, dzv_, ir_ * 1e6, design.CHG_FIXED_LEAK * 1e6, design.CHG_LEAK_EDGE * 1e6))
+    check(vz_hot <= design.CHG_IN_ABSMAX,
+          "CHG CLAMP %s %s: VZ up to %.2f V at %d C, above the TLV7031 inputs' %.1f V"
+          % (dz_, dzv_, vz_hot, design.CHG_HOT_C, design.CHG_IN_ABSMAX))
 # H7Main (checker fix 2): MODE_E's pull-down must be one 1M (its high comes through 57k from 3V3_PERIPH)
 check(res("MODE_E", "GND") == [BYROLE["R_MODE_E_PD"]["ref"]] and comp_value.get(BYROLE["R_MODE_E_PD"]["ref"]) == "1M",
       "MODE_E pull-down must be one 1M (100k gives a high under VIH)")

@@ -301,13 +301,10 @@ def leak_inputs():
     print("  ESTOP_SENSE: 100k to 3V3 (Draft4 fallback); reads high while leakage <= %.1f uA (VCC 3.2 V); TCA II 1 uA, "
           "Draft7 U_ESOK (AUP) 0.5 uA through R_ESOK -> zener IR(3.3 V, hot) must be <= %.1f uA"
           % (allow * 1e6, allow * 1e6 - 1.5))
-    # CHG_INH_N: Draft4 history (U703B, U801, Q_CHG gate, R708). Since H7Main its readers are the TLV7031 window
-    # inputs; since ChargerFallback (2026-12-30) Q_CHG and R708 are DNP; this line is kept as the Draft4 record
-    rpu = 68e3
-    for case, lvc, z in (("real", 0.1e-6, 1e-6), ("dsmax", 5e-6, 3e-6)):
-        ileak = 2 * lvc + z + 0.1e-6 + V33[0] / 10e6
-        print("  CHG_INH_N (%s): 68k, leakage %.1f uA -> %.2f V high (LVC VIH 2.0 V); charger in: %.2f V low (VIL 0.8 V)"
-              % (case, ileak * 1e6, V33[0] - ileak * rpu, V33[2] * 10e3 / (10e3 + rpu)))
+    # CHG_INH_N: MainBoardChargerSW 2 (checker on 4be9720). The old Draft4 line here summed two LVC inputs at 5 uA
+    # max, a zener at 3 uA and R708's 10M to 13.4 uA: none of those LVC readers or R708 is on the node any more (since
+    # H7Main the readers are the TLV7031 window inputs; R708 is DNP). It was the stale figure the checker found. The
+    # node's leakage now: see h7main() (the open-wire reading and the blind band).
 
 
 # ------------------------------------------------------------------ Draft7
@@ -849,7 +846,7 @@ def draft11():
 def h7main():
     """H7Main (2026-12-26): the fail-safe charger detect (checker 2026-12-26: keep). Ratios of the 3V3 rail, so
     the rail tolerance cancels except through leakage. EST: R801/R802/EOL 1 % (UniRoyal 0603WAF class), the EOL
-    resistor 68k 1 % off-board, the charger's inhibit contact <= 0.1 V (EST), zener IR hot <= 7.4 uA (as Draft7)."""
+    resistor 68k 1 % off-board, the charger's inhibit contact <= 0.1 V (EST). D802's leakage: see the open-wire lines (MainBoardChargerSW 2)."""
     print("H7Main: charger detect window (CHG_INH_N as a fraction of 3V3)")
     tol, rs, rp, re = 0.01, 10e3, 68e3, 68e3
     thi_t, tmid_t = 1e6, 1.5e6
@@ -871,10 +868,28 @@ def h7main():
           % (min(un), max(un), vlo[1], vhi[0], min(un) - vlo[1], vhi[0] - max(un)))
     cin = max((rs * (1 + tol)) / (rp * (1 - tol) + rs * (1 + tol)) + 0.1 / 3.2 * rp / (rp + rs) for _ in (0,))
     print("  charger in: <= %.3f (low threshold min %.3f): margin %.3f" % (cin, vlo[0], vlo[0] - cin))
+    # MainBoardChargerSW 2 (checker on 4be9720): the open-wire reading, with the leakage that's really on the node.
+    # D802 BZT52C6V2 (was BZT52C5V6): Diodes DS18004 p.2, TA 25 C, IR <= 3.0 uA at VR 4 V (the 5V6: <= 1.0 uA at
+    # 2 V only, no limit at the node's 3.4 V). No hot IR in the datasheet: EST, it doubles every 10 C (TI says so
+    # for the TLV7031's inputs, SLVSE13J 6.4.1; for the zener it's the usual junction rule, not a datasheet figure).
+    # Fixed: R801 -> CHG_INH_RAW -> the CH6 divider 10M + 1M to GND with the wire open, <= 3.4 V / 11.01M = 0.31 uA.
+    # TLV7031 IB 2 pA typ x 2 and C801's insulation (EST <= 1 nA): negligible.
+    ir_dz, vr_dz, fixed = 3.0e-6, 4.0, 3.4 / 11.01e6
     for vcc in (3.2, 3.4):
-        op = (vcc - 7.4e-6 * rp * (1 + tol)) / vcc
-        print("  open wire at %.1f V: >= %.3f with 7.4 uA zener leakage (high threshold max %.3f): margin %.3f"
-              % (vcc, op, vhi[1], op - vhi[1]))
+        op = (vcc - (ir_dz + fixed) * rp * (1 + tol)) / vcc
+        print("  open wire at %.1f V: >= %.3f with D802 at its 25 C limit (%.1f uA at %.0f V) + %.2f uA fixed (high "
+              "threshold max %.3f): margin %.3f" % (vcc, op, ir_dz * 1e6, vr_dz, fixed * 1e6, vhi[1], op - vhi[1]))
+    edge = (V33[0] * (1 - vhi[1]) - 0.008 - CMP_HYS) / (rp * (1 + tol))
+    print("  blind-band edge: an open wire reads 'unplugged' above %.1f uA on the node (3V3 3.2 V, high threshold max "
+          "%.3f, 8 mV offset, %.1f mV half-hysteresis, R802 +1 %%)" % (edge * 1e6, vhi[1], CMP_HYS * 1e3))
+    t_edge = 25 + 10 * log((edge - fixed) / ir_dz) / log(2)
+    print("  D802 at its 25 C limit reaches the edge at ~%.0f C if it doubles every 10 C (EST). A typical part leaks "
+          "far less (EST), but the datasheet bounds only 25 C: bench-check the open-wire reading hot (README)" % t_edge)
+    print("  the old part, BZT52C5V6: no IR limit at 3.4 V in DS18004 (1 uA at 2 V only), so no bound at all")
+    vz_hot = 6.6 + 3.7e-3 * (70 - 25)
+    print("  D802 clamp with 29.4 V on the pin: <= (29.4 - 5.8) / 9.9k = %.1f mA; VZ <= 6.6 V at 5 mA, <= %.2f V at "
+          "70 C (+3.7 mV/C max): under the TLV7031 inputs' 7 V (SLVSE13J 5.1). Back into 3V3 through R802: <= %.0f uA"
+          % ((29.4 - 5.8) / 9.9e3 * 1e3, vz_hot, (vz_hot - 3.2) / (68e3 * 0.99) * 1e6))
     print("  idle (always-on 3V3): EOL path 3.3 V / 146k = %.1f uA unplugged (%.0f uA with a charger in), window divider "
           "%.2f uA, 2 x TLV7031 0.67 uA typ (1.8 max), 1G11 ~0.1 uA typ" % (3.3 / 146e3 * 1e6, 3.3 / 78e3 * 1e6, 3.3 / 3.5e6 * 1e6))
     print("  blind band (checker nit 7): a broken wire whose loose end leaks to pack negative through ~17.5k-157k, or "

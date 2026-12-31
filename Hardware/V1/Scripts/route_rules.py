@@ -951,7 +951,15 @@ def joined_rule(M, isl):
         JOINED_FILE, len(base), len(lost), (" (excepted: %s)" % ", ".join(
             "%s: %s" % kv for kv in sorted(JOINED_EXCEPT.items()))) if JOINED_EXCEPT else "")]
     lines += ["   " + n for n in sorted(lost)]
-    return (["JOINED: %s" % ", ".join(sorted(lost))] if lost else []), lines
+    # MainBoardChargerSW (checker on 4be9720, finding 4): a net that's in joined_base.txt but not on the board (renamed,
+    # like EXP3_P14 -> CHG_OVR_N, or removed) used to drop out of JOINED with no message. Now it fails, by name.
+    gone = sorted(base - set(M.nets.values()))
+    if gone:
+        lines += ["JOINED: %d net(s) in %s are not on this board (renamed or removed? fix the file or the board): %s"
+                  % (len(gone), JOINED_FILE, ", ".join(gone))]
+    fails = (["JOINED: %s" % ", ".join(sorted(lost))] if lost else []) + (
+        ["JOINED missing nets: %s" % ", ".join(gone)] if gone else [])
+    return fails, lines
 
 
 # MainBoardRouteSmall fixes 2 (the lead, on the checker's finding 9): the pump gate nets stay short and on one layer

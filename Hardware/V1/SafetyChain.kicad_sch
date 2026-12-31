@@ -41457,7 +41457,7 @@
 				)
 			)
 		)
-		(property "Notes" "H7Main: in series in K1's coil path below Q_CHG (ChargerFallback 2026-12-30: drain on K1_Q4; Q_CHG is DNP and JP_CHG_Q bridges K1_Q3-K1_Q4 as built). Firmware refuses to arm with a charger in by holding this gate low; on only while J1501 pin 39 is driven high (M4). 21-28 mA coil. MainBoardNucleo fix 2 (re-check section 2): the Q_WDT / Q_STR / Q_CHG 60 V logic-level line (was BSS138, RDS(on) specified only at 4.5 V), RDS(on) guaranteed at VGS 2.5 V with ~3.29 V on the gate. Never the 2N7002 line (C8545, VGS(th) up to 2.5 V) and never a 30 V part"
+		(property "Notes" "H7Main: in series in K1's coil path below Q_CHG (ChargerFallback 2026-12-30: drain on K1_Q4; Q_CHG is DNP and JP_CHG_Q bridges K1_Q3-K1_Q4 as built). Firmware refuses to arm with a charger in by holding this gate low; on only while the M4 drives M_K1_ALLOW high (J1505.33 = Zio CN10-33, PE0; logical J1501 pin 39). 21-28 mA coil. MainBoardNucleo fix 2 (re-check section 2): the Q_WDT / Q_STR / Q_CHG 60 V logic-level line (was BSS138, RDS(on) specified only at 4.5 V), RDS(on) guaranteed at VGS 2.5 V with ~3.29 V on the gate. Never the 2N7002 line (C8545, VGS(th) up to 2.5 V) and never a 30 V part"
 			(at 394.97 602.27 0)
 			(hide yes)
 			(effects

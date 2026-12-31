@@ -3,6 +3,7 @@
 **DRAFT, not for fab.** Before this board drives anything:
 - The pins are Firmware's 2026-12-23 plan; assumptions A1–A9 still need the Owner's answers (table below).
 - No driving on V1 until Firmware's "loss of motor power = B" handling is built and reviewed.
+- **No charger lockout in hardware.** As built, only the M4 stops arming with a charger in, by reading M_CHG on PD1 (J1504.27). That code isn't written yet (Firmware backlog 39 (d)). Until it lands and passes the bring-up bench test, nothing stops arming or driving with a charger plugged in.
 
 **Spec:** `DesignSpec-V1-Draft.md` (Draft8 adds the equal-series-R rule to the pin 24 row), from commit 3b02481, "Draft 7 changes" items 1–20 with assumptions A1–A9 and the drive-port table, plus the lead's interface message of 2026-12-23 (points 1–6, below). Draft11 adds the pin-22 row change (AT_LIMIT_N) and the wheel-sensor pins (see "Draft11 vs Draft10"). Draft12 changes no spec row (see "Draft12 vs Draft11"). Earlier: "Draft 6 changes" 1–4, "Draft 5 changes" 1–6 with 5a, "Draft 4 changes" 1–13, "Draft 3 changes" 1–12, "Draft 2 changes" 1–17, 6a–6f.
 
@@ -31,7 +32,11 @@
 | `Scripts/route_board.py`, `Scripts/route_lib.py` | Stage 2: the grid maze router, adapted from the power board's (credited in the header). Run with KiCad's Python after `build_layout.py`: `route_board.py [--passes=N] [--margins=3,8,25] [--save_passes] [--only=NETS] [--verbose]`. Saves the board in place. Fix pass: 300 × 160 grid, rule R5 for the guarded MCU nets (see "Placement"). |
 | `Scripts/route_stats.py`, `Scripts/route_stuck.py` | MainBoardRoute (KiCad Python): layer use, vias and the guarded nets' lengths; and what the router left unjoined, by group and sheet, with a TSV (`route_stuck.py <board> [out.tsv]`). |
 | `Scripts/route_first_run4.txt` | MainBoardRoute: full route 4's failed nets, the `--first` list that was tried (it didn't help; routing report section 5). |
-| `Exports/RobotBoardV1-ChargerSoftware-2026-12-30-*` | ChargerSoftware + ChargerFallback (software-only as built; Q704/R708 DNP, JP701/JP702 bridged; JP_CHG_OVR): ERC, netlist, safety-chain diagram. **No PDF:** commit 3's was stale (no JP701/JP702, no DNP marks) and was removed; regenerate with `kicad-cli sch export pdf`. |
+| `Exports/RobotBoardV1-MainBoardChargerSW2-2026-12-31-*` | MainBoardChargerSW 2 (after the checker's review of 4be9720; current): check_netlist, test_pin_rules, ERC, netlist, PDF, safety-chain diagram, design_calcs, the netlist diff against cff772c and 4be9720, and the jumper-spot readout of cff772c's board. |
+| `Exports/RobotBoardV1-MainBoardChargerSW-2026-12-31-*` | MainBoardChargerSW (the merge, 4be9720): the same set, with the first jumper-spot readout (estimated courtyards, superseded). |
+| `Scripts/hand/net_diff.py` | Compares two exported netlists: each part's value, footprint, DNP and BOM flag, and every pad's net (sheet prefixes dropped). `python3 Scripts/hand/net_diff.py <old .net> <new .net>`. |
+| `Scripts/hand/charger_jumper_spots.py` | Read only: candidate spots for JP701, JP702 and JP801 on a board that lacks them, using KiCad's stock footprints, plus what's on R518 pad 2 and the copper on the changed nets. `$PY Scripts/hand/charger_jumper_spots.py RobotBoardV1.kicad_pcb`. |
+| `Exports/RobotBoardV1-ChargerSoftware-2026-12-30-*` | ChargerSoftware + ChargerFallback (software-only as built; Q704/R708 DNP, JP701/JP702 bridged; JP_CHG_OVR): ERC, netlist, safety-chain diagram. **No PDF:** commit 3's was stale (no JP701/JP702, no DNP marks) and was removed; regenerate with `kicad-cli sch export pdf`. | (MainBoardChargerSW has a PDF: `Exports/RobotBoardV1-MainBoardChargerSW2-2026-12-31-schematic.pdf`.)
 | `Exports/RobotBoardV1-MainBoardRoute-2026-12-29-*` | MainBoardRoute: router log, DRC report, check_routing output, stuck list (TSV and summary), stats, ERC, netlist. |
 | `Scripts/check_routing.py` | Stage 2: checks R2 (no B.Cu over In2 splits), R3 (high-Z nets 1 mm from Power-class copper), R4 (LDO thermal vias, PTC on its pour), WSn_PWR on F.Cu only, and (fix pass) R5, the guarded nets, through `r5_rule.py`. |
 | `Scripts/r5_rule.py`, `Scripts/test_r5.py` | Fix pass 2: rule R5 as a function (waived only at the point where the two nets meet, near a net's own pad), and its self-test (`$PY Scripts/test_r5.py`, expect "12 of 12"): the checker's 40 mm segment, the splits at 1 and 3 mm, an aggressor via and (fix pass 3) an SCK_E track 0.3 mm beside R1506's pad must fail; the controls must pass. MainBoardRoute adds GUARD_ESC's size (0.6 mm from the pad outline fails, 0.3 mm is waived) and the aggressor track's own-pad waiver. |
@@ -105,7 +110,7 @@ $K sch erc -o $B-erc.rpt RobotBoardV1.kicad_sch
 $K sch export pdf -o $B-schematic.pdf RobotBoardV1.kicad_sch
 $K sch export netlist -o $B.net RobotBoardV1.kicad_sch
 python3 Scripts/check_netlist.py $B.net                 # expect "0 problems"
-python3 Scripts/test_pin_rules.py $B.net <scratch dir>   # expect "rule tests: 76 of 76 as expected" and exit 0 (75 broken copies + the good one, 2026-12-31). No case list: with one it's a partial run (exit 3), never the gate
+python3 Scripts/test_pin_rules.py $B.net <scratch dir>   # expect "rule tests: 79 of 79 as expected" and exit 0 (78 broken copies + the good one, MainBoardChargerSW 2, 2026-12-31). No case list: with one it's a partial run (exit 3), never the gate
 python3 Scripts/safety_diagram.py $B.net $B-SafetyChain.svg   # fails if a wire isn't in the netlist
 python3 Scripts/design_calcs.py                          # the README's worst-case numbers
 qlmanage -t -s 2400 -o Exports $B-schematic.pdf         # PNG of page 1
@@ -167,6 +172,26 @@ ChargerSoftwareFixes (4c3a7bf) merged into MainBoardRouteSmall (cff772c); the me
 - **Netlist against cff772c:** 1,002 → 1,005 parts. New: JP701, JP702, JP801 (not in the BOM). Q704 and R708 become DNP (same footprints). U702.6 CHG_OK_BUF → START_CHG_SEL (new net, with JP702.2). EXP3_P14 → CHG_OVR_N (U504.17, R518.1, JP801.3). R518.2 GND → 3V3. JP701 on K1_Q3/K1_Q4; JP702 on 3V3/START_CHG_SEL/CHG_OK_BUF; JP801 on CHARGER_PRESENT/GND/CHG_OVR_N. Nothing else.
 - **Checks:** check_netlist 0 problems (1,005 parts, 573 nets, 1,466 structural checks); test_pin_rules 76 of 76 as expected; ERC 1 error, the known U302/U303 tie; safety_diagram 0 problems. Logs and the schematic PDF: `Exports/RobotBoardV1-MainBoardChargerSW-2026-12-31-*`. Report: `Reports/2026-12-31-ChargerSW.md`.
 
+### MainBoardChargerSW 2 (2026-12-31): the checker's fixes on 4be9720
+
+The checker's report: `Jobs/2026-12-RobotBoard/Reports/2026-12-31-CheckChargerSW.md` (OK with fixes).
+
+- **D802 (DZ_CHG), the clamp on CHG_INH_N, is now a BZT52C6V2 (was BZT52C5V6).** This is a value swap only: same SOD-123 footprint, same Diodes DS18004 family, no board change.
+  - **Why:** the clamp's leakage pulls an open wire's reading down. Above about 12.9 µA (`design_calcs.py`; the README rounds it to 12.5) an open wire reads "unplugged", so with the software-only lockout the robot could arm with a broken inhibit wire.
+  - **Neither old figure was a datasheet number for this node.** The 13.4 µA in design_calcs was a stale Draft4 sum: two LVC inputs at 5 µA, a zener at 3 µA and R708's 10M, none of them on the node any more. The 7.4 µA was borrowed from the e-stop sense calculation.
+  - **What the datasheet bounds:** DS18004 gives the 5V6 only IR ≤ 1 µA at 2 V, so it says nothing at the node's 3.4 V. The 6V2's limit, ≤ 3 µA at 4 V, does cover 3.4 V. Both limits are at 25 °C.
+  - **The open wire with the 6V2:** with D802 at its 25 °C limit plus 0.31 µA through the CH6 divider, an open wire reads ≥ 0.929 × 3V3, against the high threshold's maximum of 0.717.
+  - **Hot isn't specified.** If leakage doubles every 10 °C (EST), a part at its 25 °C limit would reach the edge near 46 °C. A typical part leaks far less (EST). So there's a new bring-up check: the open-wire reading at about 70 °C.
+  - **The 6V2's clamp:** VZ ≤ 6.6 V at 5 mA, +3.7 mV/°C max, so ≤ 6.77 V at 70 °C. That's under the TLV7031 inputs' 7 V, though with less margin than the 5V6's 6.0 V. With 29 V on the pin, ≤ 53 µA flows back into 3V3 through R802.
+  - **The LCSC code is still to find**, as it was for the 5V6.
+  - **New check_netlist rule:** the DZ_CHG part must have an IR limit at or above 3.4 V. That limit plus the fixed leakage must be at most a third of the edge, and VZ at 70 °C must stay under 7 V. The limits come from `design.ZENER_DS18004`.
+  - **Three must-fail cases** (76–78): D802 as BZT52C5V6 (no IR limit at 3.4 V), as BZT52C8V2 (VZ 8.98 V hot) and as a part with no limits on file.
+  - **Not done** (needs a harness change): halving R802 and the 68k end-of-line resistor to 33k, with R801 at 4.7k 0805. That would double the edge to about 26 µA, but it doubles the idle current and changes a footprint.
+- **JOINED:** `Scripts/joined_base.txt` now lists CHG_OVR_N in place of EXP3_P14. `route_rules.joined_rule` now fails with the net's name when a listed net isn't on the board. Until the board is updated, check_routing's JOINED will fail on CHG_OVR_N, as it should.
+- **Notes:** spec item 7 now describes the software-only chain and Start AND. Q729's note now says the M4 drives M_K1_ALLOW on J1505.33 (CN10-33, PE0). The file table has rows for the new exports and hand scripts. The routing section's old check counts are marked "(at cff772c)".
+- **Board update list:** re-picked with KiCad's stock courtyards (3.39 × 2.59 and 4.69 × 2.59 mm). JP801 is kept ≥ 2.5 mm from fine-pitch pads, and JP702 ≥ 1 mm from TMR_RC. R518's stub and via also need moving to 3V3. Details: `Reports/2026-12-31-ChargerSW.md`, section 4.
+- **Checks:** check_netlist 0 problems (1,005 parts, 573 nets, 1,469 structural checks); test_pin_rules 79 of 79 as expected, exit 0; ERC 1 error, the known U302/U303 tie; safety_diagram 0 problems. Netlist against 4be9720: D802's value only. The `.kicad_pcb` is still cff772c's. Logs: `Exports/RobotBoardV1-MainBoardChargerSW2-2026-12-31-*`.
+
 ## Charger lockout: software-only as built, hardware gate kept as a fallback (ChargerSoftware + ChargerFallback, 2026-12-30, branch ChargerSoftware)
 
 **The Owner's decision (2026-12-30, about 22:00, in Wags's chat):** the robot shouldn't refuse to arm in hardware because of the charger. Firmware watches the charger signal and refuses to arm itself; the charger signal must not disable K1 directly. The override is a zero-cost solder jumper for a field fix, and "override is always override" (no re-arm refusal tied to it). **The charger lockout is now firmware-only.** The DPDT slide-switch override (SW_CHG_OVR) was never built; it is **dropped**.
@@ -209,6 +234,7 @@ As built, layer by layer:
 | **Charger lockout, firmware-only** (the M4 reads M_CHG = CHARGER_PRESENT and holds K1_ALLOW low; in mode A the ESP32 reads U504 P12) | Arming with a charger in. Arming with a broken inhibit wire or a missing end-of-line resistor (CHARGER_PRESENT reads "charger in"). A plug-in while driving, **only if** firmware drops K1_ALLOW when CHARGER_PRESENT goes high while armed. | **A firmware mistake:** nothing in hardware stops arming or driving with a charger in any more. **A plug-in while driving** if firmware doesn't act. A charger whose own inhibit contact fails open; a window comparator or U804 stuck high; the resistive blind band (as before). |
 | **Chain watchdog** (U601, Q703) | A hung, crashed or unpowered M4: the heartbeat stops and K1 drops in ~0.15–0.5 s, charger or not. | Firmware that runs but decides wrongly, about the charger or anything else. |
 | **JP_CHG_OVR** (field override) | A firmware that wrongly reads "charger in": bridged, CHARGER_PRESENT and M_CHG read "no charger", so the robot can arm again. **Only if firmware's arm decision uses CHARGER_PRESENT alone.** | A firmware fault elsewhere, or one that also uses CH6, CHG_WIRE_OK or P14 to refuse arming. Once bridged, **a real charger is invisible**: the robot can arm and drive with a charger plugged in. If the deciding controller can't read the charger signal (U504 in mode A, the M4's PD1 in mode B), the robot won't arm, with or without JP801 (it fails closed). |
+| **Cord in, wall off** (MainBoardChargerSW, checker on 4be9720) | Nothing in hardware or firmware. **Covered by the Owner's habit of unplugging the charger from the robot first** ("I will always unplug it from the robot first", `Jobs/2026-12-RobotBoard/Research/2026-12-31-ChargerPins.md`, "Closed"). | With an active-inhibit charger (low only while it has mains), cord in with mains off reads "unplugged", in this build and in the fallback build. Someone can press Start between plugging the cord in and switching the wall on, and a robot that's still armed when the cord goes in stays armed until mains comes on, while a person is at the socket. Passive-link chargers don't have this gap. |
 
 ### Firmware (rule 20 replaced; agreed with Firmware for the ESP32, 2026-12-31; M4 pending)
 
@@ -237,7 +263,8 @@ The "JP801 open" check below is the override jumper only. JP701 and JP702 1–2 
 ### Bring-up and the documented fallback
 
 - **Bring-up, bare board, before the first power-up (checker fix 3):** check continuity across **JP701** (K1_Q3 to K1_Q4) and across **JP702 pads 1–2** (3V3 to U702 pin 6), and that JP702 pads 2–3 are open, and that **JP801 (the override; not JP702) has its three pads open** (1–2 and 2–3; a fab-bridged JP801 means the override is always on and a real charger is invisible). If JP702 1–2 is open, U702 pin 6 floats (an undefined CMOS input). If JP701 is open, K1 can't arm: safe, but puzzling at bring-up.
-- **Bring-up checklist item (before the robot drives):** Firmware's software charger lockout is bench-tested, override included: with a charger plugged in (and with the inhibit wire open) the robot refuses to arm and drops K1 if it was armed; with JP801 bridged it arms, and P14 reads "override on".
+- **Bring-up checklist item (before the robot drives):** the M4's PD1 charger code exists (Firmware backlog 39 (d)); then Firmware's software charger lockout is bench-tested, override included: with a charger plugged in (and with the inhibit wire open) the robot refuses to arm and drops K1 if it was armed; with JP801 bridged it arms, and P14 reads "override on".
+- **Bring-up check, the open-wire reading hot (MainBoardChargerSW 2):** with the inhibit wire unplugged at J801 and the board warmed to about 70 °C (heat gun or oven), CHG_INH_N stays above 0.75 × 3V3 and CHARGER_PRESENT reads "charger in". D802's leakage has a datasheet limit only at 25 °C (see "MainBoardChargerSW 2").
 - **All jumper and part rework here (JP701, JP702, JP801, Q704, R708): pack disconnected.** Always-on 3V3 is live whenever the pack is in. Mid-rework U702 pin 6 floats, and a stray blob would short a live rail. **Measure with the meter's resistance range:** a bridge reads near 0 Ω. On an assembled board an open pair can read a diode path (for example JP702 through U703's output protection to 3V3); that isn't a bridge.
 - **If that bench test fails, the fallback:** cut the two bridged jumpers, fit Q704 and R708, and bridge the Start AND jumper to CHG_OK_BUF. In order, pack disconnected:
   1. Cut JP701's bridge. **Check K1_Q3 to K1_Q4 is open before fitting Q704.** A part-cut trace leaves Q704 shorted: the hardware gate then does nothing, and no check can see it (check_netlist sees only the design). Once Q704 is fitted, its body diode and the Q729 leg make this reading ambiguous.
@@ -308,7 +335,7 @@ The checker's fixes on 4082091 (19–22), then on 377dc68 (23). Full report: `Re
 - **Checks:**
   - check_routing passes R2, R3, R4/R4I, R5, WSn_PWR, ONE, WIDTH 0, FLOOR, CLASS, VIP and PUMPG. It fails ISLANDS 169, PADLESS 4, FANOUT 4 and JOINED 28.
   - DRC: 0 clearance, 0 shorts, 0 parity, 0 track_dangling. **2 courtyards_overlap errors:** R1001/R1002 against Q1001's SON courtyard (0.105 mm, the DRU wants 0.50), open.
-  - test_route_rules 32 of 32, test_r5 12 of 12, check_netlist 0, test_pin_rules 49 of 49, ERC 1 (the U302/U303 tie), check_placement PASS, canary PASS.
+  - (At cff772c, before the charger merge.) test_route_rules 32 of 32, test_r5 12 of 12, check_netlist 0, test_pin_rules 49 of 49, ERC 1 (the U302/U303 tie), check_placement PASS, canary PASS.
 - **Exports:** `Exports/RobotBoardV1-MainBoardRouteSmall3-2026-12-31-{check_routing.txt, drc.rpt, erc.rpt, stuck.txt, stuck.tsv, stats.txt}` and `.net`.
 
 ## Routing fixes (MainBoardRouteSmall 11–17, 2026-12-30, branch MainBoardRouteSmall) — NOT FINISHED, copper superseded by fixes 2 above

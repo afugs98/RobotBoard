@@ -213,6 +213,21 @@ def LLFET(s, g, d, sr, **kw):
     return NFET(s, LL_NFET, g, d, sr, lib="Transistor_FET:Q_NMOS_GSD", **kw)
 
 
+# MainBoardChargerSW 2 (checker on 4be9720): datasheet limits for the BZT52C zeners, Diodes DS18004
+# (Jobs/2026-12-RobotBoard/Datasheets/Diodes-ds18004-BZT52C.pdf, Electrical Characteristics, TA = 25 C):
+# type -> (VZ max at IZT 5 mA [V], IR max [A], at VR [V], VZ tempco max at IZT [mV/C]). The datasheet gives IR at
+# 25 C only. check_netlist's charger-clamp rule and design_calcs read these.
+ZENER_DS18004 = {
+    "BZT52C5V1": (5.4, 2.0e-6, 2.0, 1.2), "BZT52C5V6": (6.0, 1.0e-6, 2.0, 2.5), "BZT52C6V2": (6.6, 3.0e-6, 4.0, 3.7),
+    "BZT52C6V8": (7.2, 2.0e-6, 4.0, 4.5), "BZT52C8V2": (8.7, 0.7e-6, 5.0, 6.2),
+}
+# The charger-sense node CHG_INH_N (DZ_CHG's cathode): at most 3V3 max with an open wire; its readers (U802/U803,
+# TLV7031) take 7 V at most (TI SLVSE13J 5.1); an open wire stops reading "charger in" once the node leaks more than
+# CHG_LEAK_EDGE (design_calcs h7main(), the blind band). Hot = 70 C (the RES range in design_calcs).
+CHG_NODE_VMAX, CHG_IN_ABSMAX, CHG_LEAK_EDGE, CHG_HOT_C = 3.4, 7.0, 12.5e-6, 70
+CHG_FIXED_LEAK = 3.4 / (10e3 + 10e6 + 1e6)   # R801 -> CHG_INH_RAW -> the CH6 divider (10M + 1M) with the wire open
+
+
 def ZCLAMP(s, net, val="BZT52C5V6", **kw):
     """Zener to GND: clamps an input that could see 24-29 V through its series resistor.
     Used instead of a BAT54S to 3V3, which would push mA into a buck that can't sink it."""
@@ -1022,10 +1037,14 @@ part(s, "U", "74xGxx:74LVC1G14", "SN74LVC1G14DBVR", SOT23_5,
 C(s, "100nF", "3V3", "GND")
 R(s, "10k", "CHG_INV", "CHARGER_PRESENT", note="CHARGER_PRESENT, HIGH = charger in: U504 P12 (Draft11, was GPIO34), and the M4 through LNK_CHG_B in mode B. H7Main: note fixed (open item 65)")
 CLAMP(s, "CHARGER_PRESENT", role="D_CHG_CLAMP")
-ZCLAMP(s, "CHG_INH_N", val="BZT52C5V6 (IR at 3.3 V TO VERIFY)", role="DZ_CHG",
+ZCLAMP(s, "CHG_INH_N", val="BZT52C6V2", role="DZ_CHG",
        note="Draft2 (S5): protects the inputs on CHG_INH_N (H7Main: U802/U803, which take 7 V at any supply, TI "
             "SLVSE13J §6.4.1) if the XLR pinout puts 29 V here. A zener, not a BAT54S: "
-            "a BAT54S would push ~2.5 mA into 3V3, which the buck can't sink")
+            "a BAT54S would push ~2.5 mA into 3V3, which the buck can't sink. MainBoardChargerSW 2 (checker on "
+            "4be9720): BZT52C6V2, was BZT52C5V6. Its leakage pulls an open wire's reading down, and above ~12.5 uA an "
+            "open wire reads 'unplugged' (the blind band). The 5V6's only IR limit is 1 uA at 2 V (Diodes DS18004), "
+            "nothing at the node's 3.4 V; the 6V2's is 3 uA at 4 V, which covers 3.4 V (25 C; no hot limit in the "
+            "datasheet). VZ <= 6.6 V at 5 mA, +3.7 mV/C max: <= 6.8 V at 70 C, under the TLV7031's 7 V. Same SOD-123")
 
 # ===================================================================== 9. brakes
 s = "p9"
@@ -1896,7 +1915,7 @@ R("p7", "100k", "K1_ALLOW", "GND", role="R_K1_ALLOW_PD",
        "this part is open the gate may float: not detected (README layer table; firmware proof-test, rule 18)")
 NFET("p7", LL_NFET, "K1_ALLOW", "K1_Q4", "GND", lib="Transistor_FET:Q_NMOS_GSD", role="Q_K1_ALLOW",
      note="H7Main: in series in K1's coil path below Q_CHG (ChargerFallback 2026-12-30: drain on K1_Q4; Q_CHG is DNP "
-          "and JP_CHG_Q bridges K1_Q3-K1_Q4 as built). Firmware refuses to arm with a charger in by holding this gate low; on only while J1501 pin 39 is driven high (M4). 21-28 mA "
+          "and JP_CHG_Q bridges K1_Q3-K1_Q4 as built). Firmware refuses to arm with a charger in by holding this gate low; on only while the M4 drives M_K1_ALLOW high (J1505.33 = Zio CN10-33, PE0; logical J1501 pin 39). 21-28 mA "
           "coil. MainBoardNucleo fix 2 (re-check section 2): the Q_WDT / Q_STR / Q_CHG 60 V logic-level line (was "
           "BSS138, RDS(on) specified only at 4.5 V), RDS(on) guaranteed at VGS 2.5 V with ~3.29 V on the gate. Never the "
           "2N7002 line (C8545, VGS(th) up to 2.5 V) and never a 30 V part")
@@ -2410,7 +2429,7 @@ LCSC_TO_FIND = {
     ('470R 5W', R5W),
     ('5A mini blade', 'Fuse:Fuseholder_Blade_Mini_Keystone_3568'),
     ('BUK9M120-100EX (candidate)', LFPAK33),
-    ('BZT52C5V6 (IR at 3.3 V TO VERIFY)', SOD123_),
+    ('BZT52C6V2', SOD123_),   # MainBoardChargerSW 2: D802, was BZT52C5V6 (also to find)
     ('JP_WDT', 'Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical'),
     ('J_BRAKE_BYPASS', 'Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical'),
     ('J_CANTERM', 'Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical'),

@@ -1,6 +1,7 @@
 # MainBoardRouteSmall fixes 2: the nets with no stuck island on the base board, 03c9070 (zones filled), single-pad
 # nets left out. route_rules.joined_rule (check_routing JOINED) fails if one of them has a stuck island now.
 # Made by Scripts/hand/joined_list.py; don't edit by hand.
+# MainBoardChargerSW (2026-12-31, by hand, the one exception): EXP3_P14 renamed CHG_OVR_N (the same net, U504 P14).
 3V3
 3V3M_ESR
 3V3_BUCK
@@ -71,6 +72,7 @@ CHG_INV
 CHG_NOT_IN
 CHG_OK
 CHG_OK_BUF
+CHG_OVR_N
 CHG_VHI
 CHG_VLO
 CHG_WIRE_OK
@@ -130,7 +132,6 @@ ESP4
 ESP_EN
 ESTOP_OK
 ESTOP_SNS_RAW
-EXP3_P14
 EXP3_P15
 EXP3_P16
 EXP3_P17

@@ -304,7 +304,7 @@ CASES = [
     ("Checker fix 12: R801 (the inhibit input's 10k series R) changed to 0R",
      lambda r: set_value(r, "R801", "0R"), ["VALUE R801: design '10k', netlist '0R'"]),
     ("Checker fix 12: D802 (the inhibit input's zener) changed to a 1N4148W",
-     lambda r: set_value(r, "D802", "1N4148W"), ["VALUE D802: design 'BZT52C5V6 (IR at 3.3 V TO VERIFY)', netlist '1N4148W'"]),
+     lambda r: set_value(r, "D802", "1N4148W"), ["VALUE D802: design 'BZT52C6V2', netlist '1N4148W'"]),
     ("Checker fix 12: Q703 (Q_WDT) on a smaller SOT-323 footprint",
      lambda r: set_footprint(r, ROLE["Q_WDT"], "Package_TO_SOT_SMD:SOT-323_SC-70"),
      ["FOOTPRINT %s: design Package_TO_SOT_SMD:SOT-23, netlist Package_TO_SOT_SMD:SOT-323_SC-70" % ROLE["Q_WDT"]]),
@@ -386,6 +386,12 @@ CASES = [
     ("Checker re-check fix 6: fitted R803 (CHARGER_PRESENT's 10k) shown DNP",
      lambda r: set_dnp(r, "R803"),
      ["DNP R803: design fitted, netlist DNP (dnp flag)", "DNP R803: design fitted, netlist value ends ' (DNP)'"]),
+    ("MainBoardChargerSW 2: charger clamp D802 back to BZT52C5V6 (no IR limit at the node's 3.4 V)",
+     lambda r: set_value(r, "D802", "BZT52C5V6"), ["CHG CLAMP D802 BZT52C5V6: IR is specified only up to 2.0 V"]),
+    ("MainBoardChargerSW 2: charger clamp D802 as BZT52C8V2 (on the BOM, low IR, but clamps above 7 V)",
+     lambda r: set_value(r, "D802", "BZT52C8V2"), ["CHG CLAMP D802 BZT52C8V2: VZ up to 8.98 V at 70 C"]),
+    ("MainBoardChargerSW 2: charger clamp D802 as a part with no datasheet limits on file",
+     lambda r: set_value(r, "D802", "MMSZ5V6"), ["CHG CLAMP D802: 'MMSZ5V6' has no datasheet limits"]),
 ]
 
 
