@@ -939,14 +939,14 @@ def nucleo():
 def opto_inputs():
     """MainBoardOptoInputs (2026-12-31): the five opto inputs (ESTOP_SENSE, Start x2, bumpers x2). LTV-817S-TA1-C
     (rank C): Research/2026-12-30-OptoInputReview.md with the checker's fixes, and the check of 01c8447
-    (Reports/2026-12-31-CheckOptoInputs.md). BAS416: Datasheets/Nexperia-BAS416-viaLCSC.pdf p.2, VF max 0.9 V at
+    (Reports/2026-12-31-CheckOptoInputs.md). BAS416: Datasheets/Nexperia-BAS416-viaLCSC.pdf printed p.3 ("3 / 10"), VF max 0.9 V at
     1 mA, 1.0 V at 10 mA (25 C; no cold maximum given)."""
     rail = (3.2, 3.3, 3.4)
     i_out = rail[1] / 10e3          # what a 10k to 3.3 V needs the opto to sink (or source)
     print("\n== MainBoardOptoInputs: LED current, 330R 1 % from a 3.3 V rail")
     cases = (("optimistic (BAS416 0.75 V EST, LED 1.2 V)", rail[0], 1.2, 0.75, 1.01),
              ("typical (BAS416 0.7 V, LED 1.1 V; EST)", rail[1], 1.1, 0.7, 1.0),
-             ("datasheet worst (BAS416 0.95 V at ~4 mA, between p.2's 0.9 V @ 1 mA and 1.0 V @ 10 mA; LED 1.25 V EST)",
+             ("datasheet worst (BAS416 0.95 V at ~4 mA, between p.3's 0.9 V @ 1 mA and 1.0 V @ 10 mA; LED 1.25 V EST)",
               rail[0], 1.25, 0.95, 1.01),
              ("maximum (3.4 V, hot: LED 1.0 V, BAS416 0.6 V; EST)", rail[2], 1.0, 0.6, 0.99))
     led = {}
@@ -974,9 +974,9 @@ def opto_inputs():
         t = -tau * log(1 - LVC_VIH / v) if v > LVC_VIH else float("inf")
         print("  REMOTE_START %s (R_RS 330R): START_RAW %.2f V (VIH %.1f V), START_DB crosses ~%.0f ms after P4 rises "
               "(tau %.0f ms); Firmware holds >= 100 ms" % (case, v, LVC_VIH, t * 1e3, tau * 1e3))
-    print("    worst = 3V3 3.2 V, TCA9534 VOH drop 13 mV (<= 50 ohm, TI p.6), BAS416 0.9 V max (p.2, 1 mA; its current here "
+    print("    worst = 3V3 3.2 V, TCA9534 VOH drop 13 mV (<= 50 ohm, TI p.6), BAS416 0.9 V max (p.3, 1 mA; its current here "
           "is ~0.22 mA, which offsets cold), R_ST_PD -1.5 %, R_RS +1.5 %, U701 1 uA through R703, C701 +10 %. "
-          "With the old 1k: ~2.06 V and ~95 ms")
+          "With the old 1k: ~2.06 V and ~93 ms. check_netlist (re-check of a0b9da1) fails below 2.10 V or past 80 ms")
     print("  running loads: ESTOP_SENSE ~%.1f mA on 3V3_PERIPH while released; each bumper ~%.1f mA LED + %.2f mA pull-up "
           "on MOD_3V3 while not hit (both ~%.1f mA); Start x2 ~%.1f mA + %.2f mA on 3V3 only while pressed"
           % (led["typical"] * 1e3, led["typical"] * 1e3, i_out * 1e3, 2 * (led["typical"] + i_out) * 1e3,
@@ -987,7 +987,30 @@ def opto_inputs():
           "~%.1f mA per contact on 3V3 (~%.1f mA from the pack); before, ~33 uA" % ((led["typical"] + i_out) * 1e3,
                                                                                 (led["typical"] + i_out) * 1e3 * 0.19))
 
+def f102_hold():
+    """Re-check of a0b9da1: F102 (F_SAFETY) becomes a 60 V PTC. Its hold current against everything it feeds
+    (design.py: SAFETY_24V, STOP_RET, CHAIN_K), at 29.4 V with cold coils, against the datasheet's hot derating
+    (Datasheets/LUTE-1812L-viaLCSC.pdf: C56705121 LUTE 1812L100/60GRW)."""
+    print("\n== F102 (F_SAFETY): 60 V PTC hold current (re-check of a0b9da1) ==")
+    v = 29.4
+    con = v / (24 / 0.25 * 0.9)        # contactor coil 0.25 A at 24 V (TO VERIFY, LEV100 unread), -10 % cold
+    k1 = v / (1152 * 0.9)              # K1 G5V-2 DC24 coil 1152 R (Omron), -10 % cold, pull-in through Q_START
+    small = [("R733 10k SAFETY_24V -> TRIP_A LED", (v - 2.0) / 10e3), ("R732 10k CHAIN_K -> ARM_A LED", (v - 2.0) / 10e3),
+             ("coil-sense opto string 10k across K1", (v - 2.4) / 10e3), ("CON_GH 10k -> DZ_CON_G", 1.7e-3),
+             ("100k / 1M dividers and gate pulls (7)", 5 * v / 100e3 + 2 * v / 1e6)]
+    tot = con + k1 + sum(i for _, i in small)
+    print("  contactor coil %.0f mA (0.25 A nominal, TO VERIFY; cold coil at %.1f V)" % (con * 1e3, v))
+    print("  K1 coil %.1f mA (cold, %.1f V)" % (k1 * 1e3, v))
+    for n, i in small:
+        print("  %s %.1f mA" % (n, i * 1e3))
+    print("  total %.0f mA worst (precharge is on F_PRE; SW_24V is fed from PACK_PROT by Q_SW24, not this fuse)" % (tot * 1e3))
+    for t, ih in ((25, 1.00), (60, 0.65), (70, 0.58), (85, 0.46)):
+        print("  hold at %2d C %.2f A (datasheet): margin x%.2f" % (t, ih, ih / tot))
+    print("  trip 1.80 A at 25 C; trips in <= 0.30 s at 8 A; 60 V max; 10 A max fault current (old C960026: 40 A, 30 V)")
+
+
 if __name__ == "__main__":
+    f102_hold()
     opto_inputs()
     nucleo()
     h7main()

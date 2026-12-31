@@ -1,0 +1,313 @@
+
+== F102 (F_SAFETY): 60 V PTC hold current (re-check of a0b9da1) ==
+  contactor coil 340 mA (0.25 A nominal, TO VERIFY; cold coil at 29.4 V)
+  K1 coil 28.4 mA (cold, 29.4 V)
+  R733 10k SAFETY_24V -> TRIP_A LED 2.7 mA
+  R732 10k CHAIN_K -> ARM_A LED 2.7 mA
+  coil-sense opto string 10k across K1 2.7 mA
+  CON_GH 10k -> DZ_CON_G 1.7 mA
+  100k / 1M dividers and gate pulls (7) 1.5 mA
+  total 380 mA worst (precharge is on F_PRE; SW_24V is fed from PACK_PROT by Q_SW24, not this fuse)
+  hold at 25 C 1.00 A (datasheet): margin x2.63
+  hold at 60 C 0.65 A (datasheet): margin x1.71
+  hold at 70 C 0.58 A (datasheet): margin x1.53
+  hold at 85 C 0.46 A (datasheet): margin x1.21
+  trip 1.80 A at 25 C; trips in <= 0.30 s at 8 A; 60 V max; 10 A max fault current (old C960026: 40 A, 30 V)
+
+== MainBoardOptoInputs: LED current, 330R 1 % from a 3.3 V rail
+  optimistic (BAS416 0.75 V EST, LED 1.2 V)                                                                      3.75 mA
+  typical (BAS416 0.7 V, LED 1.1 V; EST)                                                                         4.55 mA
+  datasheet worst (BAS416 0.95 V at ~4 mA, between p.3's 0.9 V @ 1 mA and 1.0 V @ 10 mA; LED 1.25 V EST)         3.00 mA
+  maximum (3.4 V, hot: LED 1.0 V, BAS416 0.6 V; EST)                                                             5.51 mA
+  rank-C floor at the datasheet-worst LED current: 200 % x 0.85 x 0.70 x 0.5 = 60 % -> sinks 1.79 mA vs 0.33 mA needed (x5.4): THIS governs
+  the board's 10 % rule: 0.30 mA at the datasheet-worst current (x0.91: NOT met), 0.38 mA at the optimistic minimum (x1.14). Meets 10 % only at typical VF; a shortfall reads the safe state
+  dark current 0.1 uA (25 C max, p.8) into 10k: 0.001 V -> a HIGH stays >= 3.20 V (TCA VIH 2.38 V), a LOW <= 0.001 V ('123 VIL 0.8 V)
+  dark current 20.0 uA (hot worst, EST) into 10k: 0.200 V -> a HIGH stays >= 3.00 V (TCA VIH 2.38 V), a LOW <= 0.200 V ('123 VIL 0.8 V)
+  REMOTE_START typ (R_RS 330R): START_RAW 2.61 V (VIH 2.0 V), START_DB crosses ~33 ms after P4 rises (tau 23 ms); Firmware holds >= 100 ms
+  REMOTE_START worst (R_RS 330R): START_RAW 2.20 V (VIH 2.0 V), START_DB crosses ~61 ms after P4 rises (tau 25 ms); Firmware holds >= 100 ms
+    worst = 3V3 3.2 V, TCA9534 VOH drop 13 mV (<= 50 ohm, TI p.6), BAS416 0.9 V max (p.3, 1 mA; its current here is ~0.22 mA, which offsets cold), R_ST_PD -1.5 %, R_RS +1.5 %, U701 1 uA through R703, C701 +10 %. With the old 1k: ~2.06 V and ~93 ms. check_netlist (re-check of a0b9da1) fails below 2.10 V or past 80 ms
+  running loads: ESTOP_SENSE ~4.5 mA on 3V3_PERIPH while released; each bumper ~4.5 mA LED + 0.33 mA pull-up on MOD_3V3 while not hit (both ~9.8 mA); Start x2 ~4.5 mA + 0.33 mA on 3V3 only while pressed
+  parked: ESTOP and bumpers 0 (3V3_PERIPH, MOD_3V3 off); Start x2 0 unless pressed, plus dark current (idle(): ~0 typ, ~6 uA hot worst on 3V3 = ~1.1 uA from the pack, EST)
+  parked FAULT (accepted): a held or stuck Start contact, a J701 7-8 short or a shorted C743 / C406 draws ~4.9 mA per contact on 3V3 (~0.9 mA from the pack); before, ~33 uA
+MainBoardNucleo: Nucleo power and I/O (fix pass)
+  NUC_VIN = 1 V x (1 + 100k/15.0k) = 7.67 V nominal, 7.42-7.92 V (1 % parts, VFB +-1.5 %); RFBT 100k, no CFF needed (SNVSBF0C §8.2.1.2.2)
+  5V_AUX  = 1 V x (1 + 100k/24.9k) = 5.02 V nominal, 4.86-5.17 V (1 % parts, VFB +-1.5 %); RFBT 100k, no CFF needed (SNVSBF0C §8.2.1.2.2)
+  TRK_5V  = 1 V x (1 + 100k/24.9k) = 5.02 V nominal, 4.86-5.17 V (1 % parts, VFB +-1.5 %); RFBT 100k, no CFF needed (SNVSBF0C §8.2.1.2.2)
+  NUC_VIN must sit in 7-11 V (UM2408 Table 5 p.19, JP2 on 3-4): OK. 3V3 buck keeps 1M/432k (always on: idle) with CFF = 3.31 x 44u / (120 x 1M x sqrt(1/3.31)) = 2.2 pF (Eq. 9)
+  loads: Nucleo 3.45 W (450 mA at 7.67 V, UM2408 max); 5V_AUX 6.10 W (display, 5V_DISP (EST) 0.25 A, relay board, 5V_RLY (EST) 0.30 A, expansion 5V_EXP (PTC hold, worst) 0.50 A, EXP_3V3 LDO (budget) 0.10 A, CAN VDD (EST) 0.07 A)
+  MOD_VIN in at 16.0 V: 0.70 A worst EST through F_MOD (1 A) and Q_MOD (>= 1.5 A)
+  MOD_VIN in at 20.0 V: 0.56 A worst EST through F_MOD (1 A) and Q_MOD (>= 1.5 A)
+  MOD_VIN in at 29.4 V: 0.38 A worst EST through F_MOD (1 A) and Q_MOD (>= 1.5 A)
+  Nucleo VIN budget (UM2408 Table 5: 450 mA at 7-9 V for the whole board, through its LD1117 and ST1L05): our MOD_3V3 loads are <= ~7 mA worst EST (I2C pull-ups 6 x 4.7k when low 4.2 mA, bumper pull-ups 0.66 mA with the switches closed, CAN TXD/strap/CS pull-ups ~1 mA, 7 LVC buffers ~uA, MCP2562FD VIO < 1 mA EST). EXP_3V3 no longer draws on it
+  EXP_3V3: AP2112K-3.3 from 5V_AUX, budget 100 mA: 1.7 V x 0.1 A = 0.17 W, ~31 K rise at 184 K/W (SOT-25, Diodes-AP2112.pdf); PTC 0.1 A hold after it
+  NUC_VIN 22 uH at 400 kHz, 29.4 V in: ripple 0.64 A p-p, K = 0.32 of 2 A (TI 20-40 %); Isat: SRN6045TA-220M 3.3 A, -150M 3.8 A (Bourns-SRN6045TA.pdf) >= ILS-LIMIT 2.8 A max
+  5V_AUX 15 uH at 400 kHz, 29.4 V in: ripple 0.69 A p-p, K = 0.35 of 2 A (TI 20-40 %); Isat: SRN6045TA-220M 3.3 A, -150M 3.8 A (Bourns-SRN6045TA.pdf) >= ILS-LIMIT 2.8 A max
+  bumpers (MainBoardOptoInputs: through optos, see opto_inputs()): 10k pull-up x 100 nF = 1.0 ms on the hit edge; a closed switch costs ~4.5 mA LED + 0.33 mA pull-up each from MOD_3V3
+  idle (parked): sheet 21 is all on MOD_VIN / MOD_3V3 / 5V_AUX / EXP_3V3, off while parked = 0. The 3-pad links change no part's state. Unchanged: 41.5 uA typ, 52.7-69.2 hot from the pack (before MainBoardOptoInputs: see idle())
+  mode A only: the K1_ALLOW 3-pad at A holds Q_K1_ALLOW's gate at 3V3 through R779 100k: 33 uA on always-on 3V3, ~6.3 uA from the pack at the 3V3 buck's ratio (as R611 in Draft7)
+H7Main: charger detect window (CHG_INH_N as a fraction of 3V3)
+  thresholds: high 0.711-0.717, low 0.283-0.288 of 3V3 (+-8 mV offset, 2-17 mV hysteresis: TI SLVSE13J p.8)
+  unplugged: 0.529-0.539 (needs to sit between the low max 0.288 and the high min 0.711): margins 0.241 / 0.172
+  charger in: <= 0.158 (low threshold min 0.283): margin 0.125
+  open wire at 3.2 V: >= 0.841 with 7.4 uA zener leakage (high threshold max 0.717): margin 0.124
+  open wire at 3.4 V: >= 0.851 with 7.4 uA zener leakage (high threshold max 0.717): margin 0.133
+  idle (always-on 3V3): EOL path 3.3 V / 146k = 22.6 uA unplugged (42 uA with a charger in), window divider 0.94 uA, 2 x TLV7031 0.67 uA typ (1.8 max), 1G11 ~0.1 uA typ
+  blind band (checker nit 7): a broken wire whose loose end leaks to pack negative through ~17.5k-157k, or > ~12.5 uA of leakage on CHG_INH_N, reads 'unplugged, wire intact'
+  MODE_E high with a 100k pull-down: >= 1.84 V (VIH 2.0 V)
+  MODE_E high with a 1M pull-down: >= 2.73 V (VIH 2.0 V)
+  U1201 LM2936-3.3 output: 2 x 22 uF 25 V X7R 1210 (44 uF nominal; >= 30 uF EST after DC bias at 3.3 V, -15 % temperature, -10 % tolerance) behind R1212 1R: ESR ~1 ohm, inside 0.3-8 ohm (TI SNOSC48O §8.2 p.14, §8.2.2.2 p.15). A 20 mA load step costs 20 mV at the 3V3M_ESR node before the loop responds
+  Mode B /15 dividers: 140k / (10k || 1M) -> 1 / 15.14 (R1530/R1531 1M across the 10k 0.1 % bottoms)
+  CHG3 (ADS7828 CH6): 1M / 11M = 1/11 (was 0.82/10.82). Levels with the end-of-line resistor: charger in ~0.03 V, unplugged ~0.16 V, open wire ~0.30 V (EST from the window fractions x 3.3 V / 11)
+
+Draft11: wheel-speed inputs
+  design rate: 4.5 m/s, 15 cm wheel, 100 teeth = 955 Hz (designed for 1 kHz)
+  today's 13 in wheel, 40 teeth, 4.5 m/s: 174 Hz
+  LDO 5 V (JP fitted, R1 68k): 5.11-5.21 V
+  LDO 11 V (JP open, R1 168k): 10.91-11.14 V
+  5 V channel, sensor off: node 2.68 V vs VT+ max 2.22 V (3V3_PERIPH 3.6 V): margin 0.46 V
+  5 V channel, sensor off: node 2.73 V vs VT+ max 2.22 V (3V3_PERIPH 3.6 V): margin 0.51 V
+  ATS667 on (Vsat <= 0.25 V): node 0.17 V vs VT- min 0.84 V: margin 0.67 V
+  LJ12A3 on, residual at its 2 V table maximum: node 1.38 V > VT- min 0.84 V: FAILS at the table maximum; works if its residual at ~1 mA is <= 1.22 V (bench)
+  11 V channel, sensor off: unclamped node 5.8 V -> held by the 5.1 V zener (<= 5.4 V at 5 mA)
+  RC corner with 1 nF: 15.2 kHz (sensor off, 10.5k) / 23.1 kHz (on, 6.9k): 15x / 23x the 1 kHz design rate, 3.0x / 4.6x the 5 kHz minimum
+  edge delay to the threshold: <= 13 us against a 500 us half-period at 1 kHz
+  24 V on SIG: 1.9 mA into the clamp, 36 mW in the series R, 35 mW in the pull-up (5 V setting)
+  LDO at VIN 20.0 V, 5.16 V out, 12 mA: 178 mW, +12 C
+  LDO at VIN 20.0 V, 11.00 V out, 15 mA: 135 mW, +9 C
+  LDO at VIN 29.2 V, 5.16 V out, 12 mA: 288 mW, +19 C
+  LDO at VIN 29.2 V, 11.00 V out, 15 mA: 273 mW, +18 C
+  cable short: each LDO limits at 51-200 mA and shuts down hot; the other three channels and the board's rails are unaffected. 4 x 200 mA = 0.8 A worst case on SENS_VIN (F_SENS 1 A)
+
+Draft12: wheel channel protection and sensor options
+  PTC per channel (Littelfuse 0603L003/36YR, Littelfuse-0603L-viaLCSC.pdf p1-p2): Ihold 30 mA / Itrip 90 mA at 20 C; Ihold 23.4 mA at 50 C, 14.8 mA at 85 C; 1.0 s max to trip at 0.20 A; 36 V
+  cable short, LDO limiting at  51 mA (TI p5 range 51-200): LDO dissipates 1.5 W at 29.2 V in, Tj rise 99 C (66.7 C/W); PTC NOT guaranteed to trip electrically: below Itrip 90 mA
+  cable short, LDO limiting at  90 mA (TI p5 range 51-200): LDO dissipates 2.6 W at 29.2 V in, Tj rise 175 C (66.7 C/W); PTC trips (>= Itrip; time not specified below 0.2 A)
+  cable short, LDO limiting at 200 mA (TI p5 range 51-200): LDO dissipates 5.8 W at 29.2 V in, Tj rise 390 C (66.7 C/W); PTC trips within 1.0 s
+  -> above ~90 mA the PTC ends the short. In the 51-90 mA band only the LDO's own heat can trip it: the PTC sits on the LDO's OUT copper, and at 85 C its hold is already 14.8 mA (well under 51 mA). Bench-verify; firmware backstop (rule 17): dead and low for 2 s -> controlled stop (<= ~1 s) -> PERIPH off (Draft12c)
+  Sensor load vs hold (Draft12c): ZF GS100502 3 mA typ / 6 mA max supply (its 20 mA is output sink) + pull-up sink = 7.1 mA (10k) or 12.1 mA (2.2k fitted) vs hold 14.8 mA at 85 C: OK. ATS667 12 mA max (Allegro p3), LJ12A3 < 15 mA (reseller table)
+  OUT-to-IN Schottky (BAT41ZFILM, ST-BAT41.pdf p2-p3): VF ~0.30 V at 0.1 mA, 0.40 V typ at 1 mA, so OUT stays within ~0.3 V of IN while the 4.7 uF discharges (~0.1-0.3 mA of SENS_VIN load). IR 0.1 uA at 50 V, 25 C; 20 uA max at 100 C (ST Table 3, Draft12c)
+  2.2k bench pull-up fitted (10k || 2.2k = 1.80k), 24 V on SIG, 5 V setting: 10.5 mA back into WSn_PWR (10k alone: 1.9 mA). The sensor must draw more than that, or the rail rises (LDO can't sink; FB abs max 2 V at OUT 8.8 V)
+  2.2k bench pull-up fitted (10k || 2.2k = 1.80k), 24 V on SIG, 11 V setting: 7.2 mA back into WSn_PWR (10k alone: 1.3 mA). The sensor must draw more than that, or the rail rises (LDO can't sink; FB abs max 2 V at OUT 18.8 V)
+  Low level the sensor must reach (Schmitt VT- min 0.84 V at 3.0 V, TI-SN74LVC1G14.pdf p5): with the standard 10k series R the signal pin must go below 1.22 V; with 22k fitted for R_WSn_S, below 1.68 V. MEASURE the sensor's on-state voltage
+  ZF on the 11 V setting, 2.2k fitted: high at the Schmitt node = 11.0 x 22k / (1.8k + 10k + 22k) = 7.2 V, held at <= 5.4 V by the zener (Thevenin 11.8k || 22k = 7.7k: (7.2 - 5.1) / 7.7k = 0.27 mA)
+
+Draft11: AT_LIMIT_N
+  H7Main: high at U504 from 3V3_MOTOR (LM2936 3.201 V min, TI SNOSC48O p.6): 3.201 x 100k / 120k = 2.67 V; less U1505's 10 uA Ioff (module off) + U504's 1 uA through the 16.7k Thevenin = 2.48 V worst, vs VIH 0.7 x 3.4 = 2.38 V: margin 0.10 V
+  RC 10k x 1 nF = 10 us vs the >= 30 ms stretched flag; buffer-vs-open-drain fight current 3.6 V / 330R = 10.9 mA
+  stretch tw = K x 100k x 470 nF: nominal 47 ms; 34.7 ms with typical X7R drift; 30.4 ms at the X7R class limit with aging -> state >= 30 ms; max ~57 ms. Poll U504 every <= 20 ms (rule 14)
+
+== Layout stage 1: outer-pour widths (IPC-2221 formula, TO VERIFY against the IPC-2152 charts) ==
+  IPC-2152's charts aren't on hand. Stand-in: the IPC-2221 external-layer formula I = 0.048 * dT^0.44 * A^0.725 (A in mil^2), 1 oz = 1.378 mil (35 um, JLC04161H-7628 outer copper). dT = 20 C rise. IPC-2152 is usually less conservative for outer layers; verify before fab.
+  PACK_IN / PACK_FUSED / PACK_PROT     15 A (F101 15 A ATO, design.py):  8.26 mm on one outer layer;  3.18 mm each if F.Cu and B.Cu share it
+  SW_PRE / SW_24V                      12 A (SW_24V budget <= 12 A, spec):  6.07 mm on one outer layer;  2.33 mm each if F.Cu and B.Cu share it
+  PUMP_PWR / PUMP_LO                   10 A (F1001 10 A ATO, design.py):  4.72 mm on one outer layer;  1.82 mm each if F.Cu and B.Cu share it
+  BRAKE_PWR                             5 A (F901 5 A, design.py):  1.82 mm on one outer layer;  0.70 mm each if F.Cu and B.Cu share it
+  precharge / MOTOR_BUS                 2 A (F701 / F103 2 A, design.py):  0.51 mm on one outer layer;  0.20 mm each if F.Cu and B.Cu share it
+  Layout1 pours, per layer, on both F.Cu and B.Cu (so the 'each' column applies once enough stitching vias share the current): PACK_IN 8.3 mm, PACK_FUSED 8.3 mm, PACK_PROT 6.6 mm (Q101 pin 3 / D102 strip), 7.0 mm (C101 column) and 4.8 mm (to Q710), SW_24V 5.8 mm corridor, PUMP_PWR >= 6.4 mm. SW_PRE (7.8 mm) and PUMP_LO (5.4 mm) are on F.Cu only (no room for stitching vias) and meet the one-layer figure. The rest meet the two-layer figure; PACK_PROT's 6.6, 7.0 and 4.8 mm and SW_24V's 5.8 mm do NOT meet the one-layer figure, and pad clearances narrow them further. Stage 2: widen them or add vias, then recheck. BRAKE_PWR and the 2 A paths are tracks in stage 2.
+== Timing (min / typ / max)
+  [all three dividers at 0.1 % (as built): PRE_WIN 1.71 / 1.95 / 2.22 s, contactor 0.63 / 0.71 / 0.80 s, PD_OK 1.24 / 1.40 / 1.59 s; PRE_WIN min - PD_OK max 0.128 s, PRE_WIN min - (contactor max + pull-in) 0.86 s]
+  [nominal taps (the Draft11 README's model): PRE_WIN 1.72 / 1.95 / 2.21 s, contactor 0.64 / 0.71 / 0.80 s, PD_OK 1.25 / 1.40 / 1.58 s; PRE_WIN min - PD_OK max 0.137 s, PRE_WIN min - (contactor max + pull-in) 0.87 s]
+  [all three of 2.00M / 1.21M / 1.5M+150k at 1 %: PRE_WIN 1.70 / 1.95 / 2.24 s, contactor 0.62 / 0.71 / 0.82 s, PD_OK 1.22 / 1.40 / 1.61 s; PRE_WIN min - PD_OK max 0.090 s, PRE_WIN min - (contactor max + pull-in) 0.83 s]
+  [only 1.5M+150k at 1 %: PRE_WIN 1.70 / 1.95 / 2.24 s, contactor 0.63 / 0.71 / 0.80 s, PD_OK 1.24 / 1.40 / 1.59 s; PRE_WIN min - PD_OK max 0.114 s, PRE_WIN min - (contactor max + pull-in) 0.85 s]
+  [only 2.00M at 1 %: PRE_WIN 1.71 / 1.95 / 2.22 s, contactor 0.63 / 0.71 / 0.81 s, PD_OK 1.23 / 1.40 / 1.60 s; PRE_WIN min - PD_OK max 0.113 s, PRE_WIN min - (contactor max + pull-in) 0.86 s]
+  [only 1.21M at 1 %: PRE_WIN 1.71 / 1.95 / 2.22 s, contactor 0.63 / 0.71 / 0.81 s, PD_OK 1.24 / 1.40 / 1.60 s; PRE_WIN min - PD_OK max 0.119 s, PRE_WIN min - (contactor max + pull-in) 0.85 s]
+  [only 1.5M+150k + 2.00M at 1 %: PRE_WIN 1.70 / 1.95 / 2.24 s, contactor 0.63 / 0.71 / 0.81 s, PD_OK 1.23 / 1.40 / 1.60 s; PRE_WIN min - PD_OK max 0.099 s, PRE_WIN min - (contactor max + pull-in) 0.84 s]
+  [only 1.5M+150k + 1.21M at 1 %: PRE_WIN 1.70 / 1.95 / 2.24 s, contactor 0.63 / 0.71 / 0.81 s, PD_OK 1.24 / 1.40 / 1.60 s; PRE_WIN min - PD_OK max 0.105 s, PRE_WIN min - (contactor max + pull-in) 0.84 s]
+  [only 2.00M + 1.21M at 1 %: PRE_WIN 1.71 / 1.95 / 2.22 s, contactor 0.62 / 0.71 / 0.82 s, PD_OK 1.22 / 1.40 / 1.61 s; PRE_WIN min - PD_OK max 0.104 s, PRE_WIN min - (contactor max + pull-in) 0.85 s]
+  [Draft12 values, 1.96M / 1.18M 0.1 % (not stocked): contactor 0.63 / 0.71 / 0.79 s, PD_OK 1.25 / 1.41 / 1.59 s; PRE_WIN min - PD_OK max 0.122 s, PRE_WIN min - (contactor max + pull-in) 0.87 s]
+  As built: Draft12b stocked 0.1 % set: R_TMR_A 2.00M, R_TMR_B 825k, R_TMR_C 1.21M, R_PW_TAP_B 1.5M + 150k (0.1 % = +-0.2 % with TCR; 1 % thick film = +-1.5 %). Tap ratios min/typ/max: PRE_WIN 0.6217/0.6226/0.6236, contactor 0.2990/0.2999/0.3007, PD_OK 0.5033/0.5043/0.5053
+  PRE_WIN (U706 comparator, k=0.623)            1.71 / 1.95 / 2.22 s
+  contactor delay (U_CON_TMR, k=0.300)          0.63 / 0.71 / 0.80 s  (+ pull-in: max 0.85 s)
+  PD_OK (U_PD_TMR, k=0.504)                     1.24 / 1.40 / 1.59 s  (need min >= 1.2 s)
+  margin: PRE_WIN min - (contactor max + pull-in) = 0.86 s (need >= 0.20)
+  margin: PRE_WIN min - PD_OK max = 0.128 s (need > 0, or a good arm latches 0; lead: >= 0.10 s)
+-- SW RC leakage case: real
+  Start -> CHAIN_K           0.01 / 0.02 / 0.03 s
+  SW delay after PRE_WIN     0.04 / 0.07 / 0.11 s
+  CHAIN_K -> SW_24V          1.75 / 2.02 / 2.33 s (need min > 1.2 s)
+  Start -> SW_24V            1.76 / 2.04 / 2.37 s (Firmware: ~2.5 s)
+-- SW RC leakage case: dsmax
+  Start -> CHAIN_K           0.01 / 0.02 / 0.03 s
+  SW delay after PRE_WIN     0.03 / 0.07 / 0.15 s
+  CHAIN_K -> SW_24V          1.75 / 2.02 / 2.37 s (need min > 1.2 s)
+  Start -> SW_24V            1.76 / 2.04 / 2.41 s (Firmware: ~2.5 s)
+  Short PRE_WIN (ends before PD_OK >= 1.24 s): PRE_DONE latches 0 -> SW_24V never on
+  U706 dead or stuck high: PRE_DONE never sets -> SW_24V never on
+
+== Precharge (Draft8): R_PRE 27R, pack 29.4 V, two diodes 0.9 V each (est) -> 27.6 V to charge
+  C_bus 7.04 mF, 33R: tau 0.232 s; 90 % at 0.53 s; at the contactor (min 0.63 s) 93.4 % (typ 95.4 %); step at close 1.81 V; energy per charge 2.68 J in R_PRE (= energy stored)  [Draft7 value, for comparison]
+  C_bus 7.04 mF, 27R: tau 0.190 s; 90 % at 0.44 s; at the contactor (min 0.63 s) 96.4 % (typ 97.7 %); step at close 0.99 V; energy per charge 2.68 J in R_PRE (= energy stored)
+  C_bus 8.45 mF, 33R: tau 0.279 s; 90 % at 0.64 s; at the contactor (min 0.63 s) 89.7 % (typ 92.2 %); step at close 2.85 V; energy per charge 3.22 J in R_PRE (= energy stored)  [Draft7 value, for comparison]
+  C_bus 8.45 mF, 27R: tau 0.228 s; 90 % at 0.53 s; at the contactor (min 0.63 s) 93.8 % (typ 95.6 %); step at close 1.72 V; energy per charge 3.22 J in R_PRE (= energy stored)
+  27R into a dead (shorted) bus: 1.02 A, 28.2 W peak, 63 J over the longest window (2.22 s)
+  Pulse rating TO VERIFY: a 5 W wirewound (Vishay AC05 class) takes ~10 x Pn for 5 s = 50 W / 250 J (est), so one dead-short arm (63 J) is ~25 % of it. Repeated arms into a short: TCO_PRE (thermal cutoff on the resistor) opens and stops the next charge. Normal charges are 3.2 J: no thermal issue
+  Why 27R: with 33R at 8.45 mF the bus is only 89.7 % charged at the 0.63 s contactor minimum (90 % takes 0.64 s). 27R gives >= 93.8 %
+  sensitivity: reset FET leakage 1 uA instead of 0.1 uA -> PRE_WIN max 5.17 s, PD_OK max 2.87 s
+
+== Arming: time until each tap leads its timer by 10 mV (10 nF on TMR_HI and PW_TAP, 1 nF on TMR_LO (Draft6), K_BUF 3.2 V)
+  timers at 0 V (Draft5 reset FETs): TMR_LO (contactor) 0.38 ms, TMR_HI (PD_OK) 0.06 ms, PW_TAP (PRE_WIN) 0.03 ms
+  timers left at 0.4 V (diode reset only): TMR_LO (contactor) 6.49 ms, TMR_HI (PD_OK) 3.09 ms, PW_TAP (PRE_WIN) 1.44 ms
+  U706 is fed through R763 10k x C711 100 nF (tau 1 ms): it reaches its 1.6 V minimum supply ~0.7 ms after K_BUF rises
+  -> with the reset FETs, PD_OK is defined low before U706 can make a PW_END edge
+
+== '123 one-shots (K 1.00-1.10, +-0.25 uA Rext/Cext leakage, C0G or X7R)
+  U601 watchdog, JP open          Rt 165.0k: 0.45 / 0.52 / 0.59 s
+  U601 watchdog, JP 1-2 (default) Rt  82.5k: 0.23 / 0.26 / 0.29 s
+  U601 watchdog, JP 2-3           Rt  49.9k: 0.14 / 0.16 / 0.18 s
+  U701 Start pulse, 49.9k x 1 uF X7R:    0.04 / 0.05 / 0.06 s
+
+== Sense thresholds: node V (worst low with 1 % resistors, CHAIN_K/SW_24V = pack - 0.3 V)
+  pack 16.0 V: divider 2.83 V nominal, 2.79 V worst low (clamped at ~2.83 V)
+      TCA9534 VIH 2.38 V (VCC 3.4): margin +0.41 V | LVC VT+ max 2.0 V: margin +0.79 V
+  pack 20.0 V: divider 3.55 V nominal, 3.49 V worst low (clamped at ~3.55 V)
+      TCA9534 VIH 2.38 V (VCC 3.4): margin +1.11 V | LVC VT+ max 2.0 V: margin +1.49 V
+  pack 29.4 V: divider 5.25 V nominal, 5.16 V worst low (clamped at ~3.55 V)
+      TCA9534 VIH 2.38 V (VCC 3.4): margin +2.78 V | LVC VT+ max 2.0 V: margin +3.16 V
+  clamp current into 3V3 at 29.4 V (armed only): 97 uA per divider
+
+== P7 opto U709 and (Draft5) U_K1_ON: LEDs in series, R_OPT 10k 1 %, LED Vf 1.4 V max each, CTR 10 % worst, pull-up 100k, need < 0.4 V
+  pack 16.0 V: LED 1.26 mA -> CE >= 126 uA vs 30 uA needed (x4.1); R_OPT 22 mW
+  pack 20.0 V: LED 1.65 mA -> CE >= 165 uA vs 30 uA needed (x5.5); R_OPT 35 mW
+  pack 29.4 V: LED 2.58 mA -> CE >= 258 uA vs 30 uA needed (x8.5); R_OPT 80 mW
+
+== Comparators: U_CMP (ON test, + MB_DIV / - CK_DIV) and U_CMP_HOLD (hold test, - CK_DIV60).
+   MB_CMP = CMP_ON OR (CMP_HOLD AND SW_EN). 0.1 % resistors (first +-), then TLV7031 offset +-10 mV (second +-)
+  CHAIN_K 16.0 V: ON above 15.68 V (CHAIN_K -0.32 V, +-0.06 V, +-0.16 V); hold until below  9.7 V (60.5 %)
+  CHAIN_K 20.0 V: ON above 19.59 V (CHAIN_K -0.41 V, +-0.08 V, +-0.16 V); hold until below 12.1 V (60.5 %)
+  CHAIN_K 22.0 V: ON above 21.55 V (CHAIN_K -0.45 V, +-0.09 V, +-0.16 V); hold until below 13.3 V (60.5 %)
+  CHAIN_K 25.0 V: ON above 24.49 V (CHAIN_K -0.51 V, +-0.10 V, +-0.16 V); hold until below 15.1 V (60.5 %)
+  CHAIN_K 29.4 V: ON above 28.80 V (CHAIN_K -0.60 V, +-0.12 V, +-0.16 V); hold until below 17.8 V (60.5 %)
+  1 mV of comparator offset = 16 mV at the bus
+  Draft8 (nit 6): TLV7031 VIO +-8 mV max (CMP_VOS 10 mV used) plus the hysteresis half-band 8.5 mV (VHYS 17 mV max, SRC TI SLVSE13J table 5.7) = +-0.30 V at the bus for U707's ON threshold
+
+== Zener-clamped inputs: pull-up vs leakage (VCC min 3.2 V)
+  ESTOP_SENSE (history, before MainBoardOptoInputs): 100k to 3V3 (Draft4 fallback); read high while leakage <= 9.6 uA (VCC 3.2 V); zener IR(3.3 V, hot) had to be <= 8.1 uA. MainBoardOptoInputs: D720 is gone and the pull-up is 10k on the opto's collector: reads high while leakage <= 96 uA (opto_inputs())
+  CHG_INH_N (real): 68k, leakage 1.6 uA -> 3.09 V high (LVC VIH 2.0 V); charger in: 0.44 V low (VIL 0.8 V)
+  CHG_INH_N (dsmax): 68k, leakage 13.4 uA -> 2.29 V high (LVC VIH 2.0 V); charger in: 0.44 V low (VIL 0.8 V)
+
+== Draft7: VREF09 = 3V3_PERIPH x 1M / 3.7M: 0.846 / 0.892 / 0.939 V (3V3 3.2-3.4 V, 1 % parts)
+  Hold (U_HOLD_CMP): DRV_HELD stays high 0.90 / 1.13 / 1.35 s after HOLD_IN falls (spec ~1 s, >= 0.5 s). Up: 330R x 1 uF = 0.33 ms (no added delay)
+    Draft8 (nit 7): HOLD_RC's start and VREF09 share 3V3_PERIPH, so the low-rail/high-threshold corner can't happen: the real minimum is ~1.0 s (checker's figure); 0.90 s is the uncorrelated bound
+    leakage: BAS416 ~0.1 uA hot and TLV7031 bias (pA) on 1M: < 0.1 V: < 3 % on the hold
+  NRST stretcher U_STR (Draft8: 180k) x 2.2 uF X7R: 0.29 / 0.42 / 0.50 s (K1 release <= 3 ms; must end < 1.2 s; aim 0.3-0.5 s)
+    margin over K1's release: x95 at the minimum. '123 K at Cext >= 1 uF is not given by TI: measure
+  Low-bus comparator U_LOWBUS (1M / 75k, 3.3M hysteresis from BUS_GOOD_FAST, offset +-19 mV):
+    rising (BUS_GOOD_FAST low -> high) 12.45 / 13.05 / 13.64 V at MOTOR_BUS
+    falling (high -> low)            11.47 / 12.05 / 12.62 V at MOTOR_BUS
+  Bus > 5 V comparator U_MB5 (1M / 220k): MB_GT5 above 4.71 / 4.95 / 5.18 V (latch clears below)
+    with 3V3_PERIPH off, both dividers feed TLV7031 inputs rated to 7 V unpowered: at 29.4 V, LB_DIV 2.05 V, MB5_DIV 5.30 V (SRC TI SLVSE13J)
+  NFAULT blanking (68k x 100 nF X7R into a 1G14): 2.5 / 4.7 / 7.1 ms after DRV_SLEEP_EN rises (spec ~5 ms); reset at once through D_BLANK
+  K1 G5V-2 DC24 coil 1037-1267 R, must operate 75 % = 18 V at a 23 C coil, max 28.8 V (Omron-G5V-2.pdf p.2). Pack needed to pull in = must-operate + 0.3 V STOP_RET path (EST) + four FETs (fix 2: Q704 and Q729 moved from BSS138 to the 60 V LL line) 0.08 V typ (EST ~1 ohm each), 0.24 V worst, 0.36 V hot worst (EST at <= 3 ohm); ~0.05 V if the pick meets <= 0.5 ohm:
+    coil       spec-limit relay (75 % scaled)     typical relay    re-check (BSS138s)
+    23 C       18.5 V (18.7 with hot-worst FETs)  ~15.3 V          18.5 (19.0) / ~15.4 V
+    60 C       21.3 V                             ~17.7 V          21.6 / ~17.7 V
+    70 C       22.0 V                             ~18.1 V          22.3 / ~18.4 V
+    vs the lead-acid RESTING pack (Start is pressed with the motors off; EST): ~23.0 V nearly empty -> 1.0 V margin at worst; ~24.4 V at 50 % -> 2.4 V. Fails safe: no arm, never a false arm
+    coil max 28.8 V vs a full pack of 29.4 V (+0.5 V over: FLAG)
+    coil current 20.8 mA typ at 24 V; Q_STR adds one LL FET (< 0.1 V) to the coil path
+  DAC7574 (VDD = 3V3_PERIPH, x 0.476): VREF 0-1.571 V, 0.38 mV/LSB. At 1 mOhm x 20 V/V (20 mV/A, spec): full scale 79 A, 60 A = 1.20 V, 0.019 A/LSB
+    Draft9 (lead, VREF headroom): VREF = DAC x 0.618 / 0.625 / 0.632 (10k top, 20k bottom here (was 10k), with the power board's 100k pull-down across the lower leg; its 10k / 1 uF RC is high impedance at DC). Full scale 2.06 V typ. Firmware calibrates the VREF/DAC trim per wheel (power board's commissioning list)
+    Full scale at the DRV8701's worst corner (AV 22, VOFF 250 mV, gain 0.618, 3V3_PERIPH 3.2 V, RSENSE 1.01 mOhm): 77.7 A (target >= 72 A; Draft8's 10k/10k gave 56.2 A here)
+    Best corner (AV 18, VOFF 0, gain 0.632, 3.4 V, 0.99 mOhm): VREF max 2.15 V (DRV8701 input max = AVDD, >= 4.4 V: OK) = 121 A. That is above the short trip (77-120 A): FIRMWARE CAPS THE DAC CODE so the highest current it ever asks for is below the trip at the best corner: code_max = 4096 x (Imax x 18 x 0.99 mOhm) / (3.4 V x 0.632), e.g. 2038 for 60 A. The short comparator still trips regardless
+    Q_VREF_x clamps kept: they pull the lower leg's node to 0 V; the 10k top limits the DAC's current to 0.34 mA (DAC7574 short-circuit limit ~50 mA, est)
+  ADS7828 (internal 2.5 V ref), inputs divided, NO clamp diodes (power board series R Rs ~10k, lead):
+    ISENSE, REGEN_I  Rs  0.0k: gain 0.500, 4.8 V -> 2.40 V; Thevenin 50k x 15 nF = 212 Hz; ADC 25 pF kick 0.17 %
+    ISENSE, REGEN_I  Rs 10.0k: gain 0.476, 4.8 V -> 2.29 V; Thevenin 52k x 15 nF = 203 Hz; ADC 25 pF kick 0.17 %
+    TEMP             Rs  0.0k: gain 0.500, 4.8 V -> 2.40 V; Thevenin 500k x 100 nF = 3 Hz; ADC 25 pF kick 0.03 %
+    TEMP             Rs 10.0k: gain 0.498, 4.8 V -> 2.39 V; Thevenin 502k x 100 nF = 3 Hz; ADC 25 pF kick 0.03 %
+    REF_SENSE        Rs  9.7k: gain 0.477, 4.8 V -> 2.29 V; Thevenin 52k x 15 nF = 203 Hz; ADC 25 pF kick 0.17 %
+    REF_SENSE        Rs 10.0k: gain 0.476, 4.8 V -> 2.29 V; Thevenin 52k x 15 nF = 203 Hz; ADC 25 pF kick 0.17 %
+    ISENSE at Rs 10k: 2.5 V ref = 5.25 V at the pin = 262 A at 20 mV/A; 60 A -> 0.571 V at the ADC, 0.064 A/LSB
+    back-feed: every node <= 2.4 V < 3V3 min 3.2 V -> 0 A into the live rail. Dead 3V3 (pack out, bus up): <= 39 uA per ISENSE/REGEN_I line, <= 4 uA per TEMP line, through the ADC's ESD diode (est 0.5 V)
+    REGEN_I mid-scale (0 A) = the power board's INA240 reference VS/2 = 3.28 V / 2 = 1.64 V at the port (its local rail is 3.28 V, Firmware/power board 2026-12-23), x 0.476 = 0.78 V at the ADC; REF_SENSE the same. Firmware's dead-rail window: 0.78 V +- 0.25 V. (4.8 V is the fault worst case above, not the rail.) Regen flag at ~146 A per board: scale TO MATCH
+    REF_SENSE (pin 24): same 100k/100k 0.1 % + 15 nF as REGEN_I. Draft8 (S6): the power board's Draft3 sources REF_SENSE through ~9.7k (5k divider Thevenin + 4.7k) vs 10k on REGEN_I: gain 0.4769 vs 0.4762, a 0.14 % mismatch = 1.1 mV at 1.64 V mid-rail (1.8 LSB). Power board Draft4 (1a7b56c): both are now matched 10.00k sources, REF_SENSE with no cap there; rule: equal series R, 1 % or better (worst 0.05 %), plus 0.2 % from our 0.1 % parts
+    A 1 V ground shift reads 0.476 V on both and cancels in REGEN_I - REF_SENSE. Firmware zeroes the pair at PWM 0 anyway
+    Draft8 (lead): the two front ends here are identical (100k/100k 0.1 %, 15 nF C0G 1 %, same footprints; check_netlist.py), so with matched 10.00k sources the pair's poles match (203 Hz each, within ~1 %) and a ground shift cancels at all frequencies, not just DC
+    Sampling (Draft9 correction): single-ended only (SD = 1), REGEN_I then REF_SENSE, subtracted in firmware. NOT differential: the ADS7828's -IN must stay within +-0.2 V of GND (SRC TI SBAS181C) and REF_SENSE sits near mid-rail. The two reads (~0.1 ms apart at 400 kHz, est) are well inside the 203 Hz filter, so a ground shift still cancels
+    charger pin 3 (10M / 1M; H7Main, was 820k): 29.4 V -> 2.67 V (full scale 2.5 V: reads full scale); 3.3 V open wire -> 0.30 V
+
+== Draft8
+  K1 self-hold through R_K1_HOLD 330R (B2). Pull-in through Q_START is unchanged (full loop voltage).
+    pack 29.4 V, cold coil -10 %                       1037 R: coil 21.61 V ( 90 % of 24 V; max 28.8 V), 22.7 mA, R 0.170 W; opto LED 1.86 mA -> CE >= 186 uA vs 30 needed (x6.1)
+    pack 29.4 V, nominal coil                          1152 R: coil 22.13 V ( 92 % of 24 V; max 28.8 V), 21.1 mA, R 0.147 W; opto LED 1.91 mA -> CE >= 191 uA vs 30 needed (x6.3)
+    pack 24.0 V, nominal coil                          1152 R: coil 18.04 V ( 75 % of 24 V; max 28.8 V), 17.2 mA, R 0.097 W; opto LED 1.51 mA -> CE >= 151 uA vs 30 needed (x5.0)
+    pack 16.0 V, coil +10 %                            1267 R: coil 12.21 V ( 51 % of 24 V; max 28.8 V), 10.6 mA, R 0.037 W; opto LED 0.93 mA -> CE >= 93 uA vs 30 needed (x3.1)
+    pack 16.0 V, HOT coil (+10 %, +15 % copper, est)   1457 R: coil 12.54 V ( 52 % of 24 V; max 28.8 V),  9.6 mA, R 0.030 W; opto LED 0.96 mA -> CE >= 96 uA vs 30 needed (x3.2)
+    Hold, 16-29.4 V pack: 12.2-21.6 V at the coil, 9.6-22.7 mA (46-109 % of the rated 20.8 mA; the hot coil at 16 V draws least). The coil never sees more than ~21.6 V held (max 28.8 V). Omron gives must-operate 75 % and must-release 5 %, no must-hold: BENCH: K1 holds at the lowest pack voltage, with a hot coil
+    Pull-in through Q_START at a full pack: 29.1 V on the coil for the Start press only (over the 28.8 V max by 0.3 V for ~0.1-1 s; continuous max is the rating's basis, est OK)
+    TO VERIFY: the LEV100 contactor coil's maximum against 29.4 V (the contactor sees the full pack)
+  Trip latch POR window (S1): 100k x 100 nF X7R into a 1G17: POR_OK low for 3.7 / 6.9 / 10.4 ms after 3V3_PERIPH rises (assumes a rail rise << 1 ms). ~PRE low then = latch TRIPPED at power-up. D_POR resets the RC when PERIPH drops
+    If ~CLR is low too (motor power cut: the normal case) CLR wins for the overlap (TI SCES644D: ~PRE and ~CLR both low = Q low, ~Q high) and the latch ends CLEARED. If motor power is live, it stays TRIPPED until motor power is cut. [Draft8 RC figures above; Draft9 uses the supervisor: see == Draft9]
+  Brake AND (LEAD CHANGE): U_BRK_OK 1G11 adds ~5 ns; the brakes now engage on SHORT_TRIP in the latch's ~10 ns plus the gate drive (Q_BRK_LS/HS, ~us) instead of after the firmware coast + heartbeat (>= 1.3 s). Cost: 1 gate + 1 cap + R_SHORTOK_PD (1M, 3.3 uA while PERIPH is on), and the brakes can't release with 3V3_PERIPH off or the bus below the low-bus threshold (bypass shunt included)
+  I2C (B1): safety bus 0x20 TCA9534, 0x21 TCA9535, 0x4A / 0x4B ADS7828, 0x4C DAC7574; ESP segment 0x22 TCA9534, 0x3C OLED (mode A: one bus). DAC7574 broadcast = 0x48 (1001 000, write only, SRC TI DAC7574 'Broadcast Address Byte'): nothing else sits there. No part answers a general call (DAC7574: 'general call address are not supported'; TCA953x and ADS7828: no general call in their datasheets)
+
+== Draft9
+  Trip latch POR (D8-S1): TPS3808G30 on 3V3_PERIPH (SRC TI SBVS050N): falling threshold 2.75 / 2.79 / 2.83 V; rising 2.78-2.90 V (hysteresis 1 % typ, 2.5 % max); POR_OK held low 12 / 20 / 28 ms after PERIPH recovers (CT open); RESET valid from VDD 0.8 V
+    3V3_PERIPH min 3.2 V vs the highest rising threshold 2.90 V: 0.30 V of margin. The lead asked ~2.9 V; the G30 (2.79 V) is the nearest stocked option that can't false-trip on a good rail (G33 = 3.07 V +1.5 % + 2.5 % hysteresis would need 3.2 V: too close)
+    Any dip below ~2.75 V re-trips the latch, well above where the AUP1G74 can lose its state (AUP is specified from 0.8 V, TI). A dip that stays above 2.83 V doesn't re-trip; the latch keeps its state there
+    The window (12-28 ms) is shorter than VREF09's settle (730k x 10 nF, ~34 ms to 1 %): Firmware's
+    'PERIPH on >= 50 ms before arming' rule covers the rest (nit 2). Parked: 0 (on 3V3_PERIPH; 2.4 uA typ, 5 max with PERIPH on, plus 33 uA through R_POR_PU only while POR_OK is low)
+  Draft10 (nit 1): R_BG_PD 1M from BG_RC to GND: high level 3.12 V min (VT+ 2.00 V max); R_BG_F open -> BG_RC decays through 1M x 1 uF to VT- in 0.7-1.6 s and the brakes engage (was: frozen at the last state)
+  Brake BUS_GOOD filter (D8-S2): 27k x 1 uF X7R into half a TI SN74LVC2G17 (Draft12: VT+ 1.30-2.00 V, VT- 0.80-1.30 V, hysteresis >= 0.40 V at 3.0 V, TI-SN74LVC2G17.pdf p5; at 3.6 V VT+ max ~2.4 V by interpolation to the 4.5 V row): brakes engage 17 / 29 / 42 ms after BUS_GOOD_FAST falls, may release 10 / 21 / 30 ms after it rises
+    Input current +-5 uA max x 27k = 0.14 V: inside the hysteresis (>= 0.40 V, TI p5). A sag shorter than ~8 ms can't engage the brakes; the drivers still stop at once (U_RUN on BUS_GOOD_FAST)
+    Costs: the brakes engage up to 42 ms later on a real bus loss (the drivers are already off and the robot coasts that long), release up to 30 ms later after the bus is back, and one Schmitt + RC + 1M + one AND. Parked: 0 (buffer on 3V3_PERIPH; U_BRK_SB on 3V3 ~0.1 uA typ)
+  Bus-ready comparator (D8-S4, LEAD CHANGE): TLV7031 on RDY_VCC (K_BUF via 10k: 0 parked). + = MOTOR_BUS x 1M/64.9k (+4.7M from BUS_RDY), - = CHAIN_K x 1M/54.2k. All 0.1 % but R_RDY_HYS 1 %; offset +-10 mV
+    pack     rising (close allowed) % of CHAIN_K falling (before close) %      
+    16.0 V    84.4 /  85.4 /  86.5 %  (13.63 V)      80.0 /  81.0 /  82.1 %
+    24.0 V    84.8 /  85.4 /  86.2 %  (20.47 V)      81.8 /  82.5 /  83.2 %
+    29.4 V    84.9 /  85.4 /  86.0 %  (25.08 V)      82.5 /  83.1 /  83.6 %
+    CHAIN_K = PACK_PROT less K1's contact and trace (~0.05 V, est): ~0.3 % of the threshold. A builder detail: CHAIN_K is dead when parked, so this divider costs nothing parked (PACK_PROT would cost ~28 uA)
+    Hysteresis only matters before the close: once CON_EN is high it holds itself (U_CON_OR), so a sag under load can't open the contactor; K_BUF or CON_DLY low clears it at once (as Draft8)
+    Time from Start to bus-ready (27R 5 %, two S2M at 0.55-0.9 V each at the end of the charge, est):
+      16.0 V, 7.04 mF: 0.42 / 0.53 / 0.71 s; a standby bus load above 15 mA would stop the close (worst)
+      16.0 V, 8.45 mF: 0.51 / 0.64 / 0.85 s; a standby bus load above 15 mA would stop the close (worst)
+      24.0 V, 7.04 mF: 0.39 / 0.46 / 0.53 s; a standby bus load above 58 mA would stop the close (worst)
+      24.0 V, 8.45 mF: 0.47 / 0.55 / 0.64 s; a standby bus load above 58 mA would stop the close (worst)
+      29.4 V, 7.04 mF: 0.38 / 0.44 / 0.49 s; a standby bus load above 87 mA would stop the close (worst)
+      29.4 V, 8.45 mF: 0.46 / 0.52 / 0.59 s; a standby bus load above 87 mA would stop the close (worst)
+    The contactor closes at max(CON_DLY 0.63-0.80 s, bus-ready) + pull-in 0.05 s: worst 0.90 s vs PRE_WIN min 1.71 s: margin 0.81 s (need >= 0.20). TO MEASURE: the power boards' standby bus load during precharge (the 16 V row allows only the mA shown)
+    Draft10 firmware checks from K_BUF high (MOTOR_POWER_SENSE vs PACK_SENSE, same /15 ratio): slowest healthy charge (27R +5 %, 8.45 mF, 0.9 V diodes) at 16 V: 63 % of the pack at 0.3 s (check >= 40 %); at 1.0 s 87 % on precharge alone, ~100 % once the contactor has closed (<= 0.90 s) (check >= 85 %)
+    If precharge fails (open R_PRE, F703 open, a shorted bus): BUS_RDY never rises, K-main never closes, PRE_WIN ends, PRE_DONE latches 0, SW_24V stays off. Firmware's two checks from K_BUF high (0.3 s, 1.0 s) are the backup
+    Parked: 0 (comparator on K_BUF; MOTOR_BUS and CHAIN_K dead). With a welded contactor the 1M divider draws ~28 uA from the bus, as R_MB_TOP already does. Cost: 1 comparator + 2 gates + 9 passives
+  PERIPH_OK (H7Main): 10k from 3V3_PERIPH, 1M to GND, 11 uA leakage: 3.06 V high (VIH 0.7 x 3.4 V = 2.38 V)  <- fitted
+  PERIPH_OK (H7Main): 100k from 3V3_PERIPH, 1M to GND, 11 uA leakage: 1.91 V high (VIH 0.7 x 3.4 V = 2.38 V)  (Draft9 value: fails with the module buffer)
+  PERIPH_OK: 0 V with PERIPH off; 3.3 uA with PERIPH on (10k + 1M); 0 parked
+  P04/P05 (ONB_N, MDD_N): 10k up from PERIPH, now 1M down: with PERIPH off they read LOW (both 'link fitted') -> firmware must not read them as a mode until PERIPH_OK is high. With PERIPH on: 3.17 V high
+  K1 pull-in with a hot coil (open item 23): see the K1 pull-in table (fix 2): worst ~22.0 V at a 70 C coil vs a resting pack of ~23.0 V nearly empty, ~24.4 V at 50 % (EST)
+
+== Idle (parked), Draft9, whole budget (uA). 3V3 items x 0.19 to the pack
+                                                                                                              typ   hot5  hot20   DSmax
+  pack LMR36520 3V3 buck no-load Iq (spec figure; hot/max not read: est flat)                               26.00  26.00  26.00    26.0
+  pack R101 4.7M reverse-FET gate resistor (Ohm: 25 V / 29.4 V)                                              2.60   3.10   3.10     3.1
+  pack C101 100 uF 63 V electrolytic leakage (est; class max 0.01CV)                                         2.00   3.00   3.00    63.0
+  pack SMCJ33A TVS + 25 C FET off-state leakage (est)                                                        1.00   1.00   1.00     6.0
+  pack Hot FET leakage Q708 + Q710 in the sun (est; IDSS ~x10 per 25-30 C)                                   0.00   5.00  20.00    20.0
+  pack Q1501/Q1502 + Q1101/Q1102 off (est)                                                                   0.20   1.00   1.00     4.0
+  pack Draft12 (nit 5): Q2001 wheel-sensor switch off, IDSS (Diodes-ZXMP6A13F.pdf p4: 0.5 uA max at 25 C; hot est x10; TECH PUBLIC part UNCONFIRMED); BAT41 reverse ~0 with SENS_VIN dead   0.05   0.50   2.00     5.0
+  pack Tracker LMR36520: cut off by Q1101 (Draft7)                                                           0.00   0.00   0.00     0.0
+  3V3  R201/R202 buck FB divider 1M / 432k (Ohm)                                                             2.30   2.30   2.30     2.3
+  3V3  R203/R204 TPS2116 PR1 divider (Ohm)                                                                   1.65   1.65   1.65     1.6
+  3V3  H7Main: R802 68k + R801 10k + the 68k end-of-line resistor at the XLR socket, unplugged (Ohm: 3.3 V / 146k)  22.60  22.60  22.60    22.6
+  3V3  R708 10M on CHG_OK, high while unplugged (Ohm)                                                        0.33   0.33   0.33     0.3
+  3V3  H7Main: charger window divider R804/R805/R806 1M + 1.5M + 1M (Ohm)                                    0.94   0.94   0.94     0.9
+  3V3  R714 ESTOP pull-up: Draft8 on 3V3_PERIPH (BUILDER CHANGE; was 33 uA with the contact closed)          0.00   0.00   0.00     0.0
+  3V3  D802 zener at <= 3.3 V (est; MainBoardOptoInputs removed D720, which sat at 0 V parked: kept as margin)   0.10   0.50   0.50     1.0
+  3V3  MainBoardOptoInputs: U_ST_OPTO + U_SS_OPTO dark current, 3V3 to the 10k pull-downs, buttons open (LTV-817S p.8 100 nA max at 25 C only, NO hot maximum; hot from Fig. 9 x the 25 C max ratio, EST, ~3 uA each; the max column uses the hot EST)   0.00   2.00   6.00     6.0
+  3V3  ESP32 deep sleep (est)                                                                               10.00  15.00  15.00    20.0
+  3V3  TPS2116 + TPS22917 off (est)                                                                          2.00   3.00   3.00     5.0
+  3V3  TCA9534 x2 U501/U504 standby (TI: 4 max with inputs at the rails)                                     2.00   3.00   3.00     8.0
+  3V3  TCA9535 U1601 standby (SRC SCPS201F: 0.9 typ, 4 max)                                                  0.90   1.50   1.50     4.0
+  3V3  ADS7828 x2 full power-down (SRC SBAS181C: 0.4 typ, 3 max each)                                        0.80   1.50   1.50     6.0
+  3V3  LVC/AUP logic on 3V3: 26 gates (Draft6's 15 + U718, U719, U602, U603, U1605, U_BRK_OK, U_SW24_BUF; Draft9 U_BRK_SB, U_CON_OR, U_CON_AND; H7Main U804) (est)   2.60   5.20   5.20   260.0
+  3V3  TLV7031 x6 U707, U711, U713, U714 + H7Main U802, U803 (SRC SLVSE13J p.8: 335 nA typ, 900 nA max)      2.01   5.40   5.40     5.4
+  3V3  R747 10M MB_SEL pull-down (Ohm, worst)                                                                0.33   0.33   0.33     0.3
+  3V3  CHG3 divider 10M + 1M (H7Main; Ohm, at most 3.3 V / 11M)                                              0.30   0.30   0.30     0.3
+  3V3  BAS416 clamps reverse (est)                                                                           0.02   0.50   0.50     0.5
+  3V3  C209 470 uF polymer leakage (est; class max 0.1CV)                                                    2.00   5.00   5.00   300.0
+  on 3V3: 50.9 / 71.0 / 75.0 / 644 uA
+  TOTAL from the pack, mode B: 41.5 typ, 53.1-70.4 hot, 250 at datasheet/class max (target < 60)
+  PLAINLY: the hot case still tops 60 uA at its upper end (70.4 uA), and only because of the estimated hot leakage of Q708 + Q710 (20 uA, est). With 5 uA of it, 53.1 uA. Fix if the bench shows it: low-IDSS parts for Q708/Q710 (open item 20). Datasheet maximums exceed 60 uA (C209, C101 and LVC max alone)
+  H7Main (2026-12-26): the charger detect that fails safe adds ~24 uA typ on always-on 3V3 parked and unplugged (22.6 end-of-line path, 0.94 divider, 0.67 comparators, 0.1 gate), ~+4.6 uA from the pack. Was 36.9 typ / 47.9-64.4 hot before H7Main. A 150k end-of-line resistor with a 150k pull-up would halve it, and halve the leakage tolerance too
+  Mode B adds ~0 now: R611 (LNK_STRPU_A) is not fitted and LNK_STRPU_B pulls up from MOD_3V3 (Draft7 fed 17-28 uA on 3V3 into a dead module's NRST = +3-5 uA from the pack). R1628/R1629 are gone. The other mode-B links on always-on 3V3 face Ioff inputs (~0 typ, <= 10 uA DS max each)
+  Draft7 was 44 typ, 52-62 hot. Draft8 savings: R714 to PERIPH (-6.3 uA typ from the pack). Draft8 adds: TLV7031 at 900 nA hot (+0.4), C209 now counted (+0.4 typ), U_BRK_OK (~0). Zero parked: everything on 3V3_PERIPH, 3V3_MOTOR, MOD_3V3
+  Draft9: the supervisor, the brake Schmitt, PERIPH_OK's divider and the ONB/MDD pull-downs are on 3V3_PERIPH; the bus-ready comparator is on K_BUF and its dividers on MOTOR_BUS / CHAIN_K: all 0 parked. Three new gates on always-on 3V3 (U_BRK_SB, U_CON_OR, U_CON_AND): +0.3 uA typ on 3V3 (+0.06 uA from the pack); the 1G3208 -> 1G32 swaps change nothing. Idle budget unchanged within rounding

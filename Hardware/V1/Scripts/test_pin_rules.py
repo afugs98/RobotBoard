@@ -285,7 +285,21 @@ CASES = [
     # the check of 01c8447 (Should fix 1): REMOTE_START must reach U_START's VIH at worst case
     ("Opto check: R_RS (R769) at 4.7k (REMOTE_START worst case below U_START's VIH)",
      lambda r: set_value(r, ROLE["R_RS"], "4.7k"),
-     ["REMOTE_START worst case: START_RAW 1.53 V is below U_START's VIH 2.0 V"]),
+     ["REMOTE_START worst case: START_RAW 1.53 V is below 2.10 V"]),
+    # the re-check of a0b9da1: the RC is read from the netlist, with margin (>= 2.10 V, <= 80 ms); the old 1k fails
+    ("Opto re-check: R_RS (R769) back at the old 1k (2.06 V, ~93 ms: under the 2.10 V / 80 ms margin)",
+     lambda r: set_value(r, ROLE["R_RS"], "1k"),
+     ["REMOTE_START worst case: START_RAW 2.06 V is below 2.10 V",
+      "REMOTE_START worst case: START_DB crosses VIH after 93 ms, past 80 ms"]),
+    ("Opto re-check: C701 (START_DB) at 4.7 uF (timing branch: VIH after ~129 ms)",
+     lambda r: set_value(r, "C701", "4.7uF X7R 10V"),
+     ["REMOTE_START worst case: START_DB crosses VIH after 129 ms, past 80 ms"]),
+    ("Re-check: F_SAFETY (F102) back on the 30 V PTC C960026",
+     lambda r: set_comp_field(r, ROLE["F_SAFETY"], "LCSC", "C960026 (BHFUSE BSMD1812-200-30V)"),
+     ["F_SAFETY F102 (C960026): rated 30 V, must be >= 60 V"]),
+    ("Re-check: F_SAFETY (F102) on a PTC with no rating on file",
+     lambda r: set_comp_field(r, ROLE["F_SAFETY"], "LCSC", "C123456 (some PTC)"),
+     ["F_SAFETY F102 (C123456): rated None V, must be >= 60 V"]),
 ]
 
 

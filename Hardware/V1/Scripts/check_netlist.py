@@ -752,11 +752,15 @@ for (nm_, u_, d_, rail_, cab_, cpin_, rpin_, out_, safe_, mean_) in OPTO_IN:
           and (not ups_ or res(out_, rail_) == ups_),
           "%s: the output needs one 10k pull resistor (to %s or GND; the opto's dark-current margin), got %s"
           % (nm_, rail_, [(r_, comp_value.get(r_)) for r_ in pull_]))
-# MainBoardOptoInputs check (Should fix 1): REMOTE_START (U501 P4 -> R_RS -> D_RS -> START_RAW, R_ST_PD to GND) must
-# reach U_START's VIH at worst case, read from the netlist's values. Worst case: 3V3 3.2 V; TCA9534 VOH drop 13 mV
-# (<= 50 ohm, TI-TCA9534 p.6); BAS416 VF 0.9 V max at 1 mA (Datasheets/Nexperia-BAS416-viaLCSC.pdf p.2); R_ST_PD
-# -1.5 %, R_RS +1.5 %; U701 input leakage 1 uA through R703 10k (SCES586E); C701 +10 %. VIH 2.0 V (SCES586E p.4).
+# MainBoardOptoInputs check (Should fix 1), tightened on the re-check of a0b9da1: REMOTE_START (U501 P4 -> R_RS ->
+# D_RS -> START_RAW, R_ST_PD to GND, then the RC R703 -> START_DB with C701 to GND) must reach U_START's VIH at worst
+# case, every value read from the netlist. Worst case: 3V3 3.2 V; TCA9534 VOH drop 13 mV (<= 50 ohm, TI-TCA9534 p.6);
+# BAS416 VF 0.9 V max at 1 mA (Datasheets/Nexperia-BAS416-viaLCSC.pdf, printed p.3, "3 / 10"); R_ST_PD -1.5 %, R_RS
+# and the RC resistor +1.5 %; U701 input leakage 1 uA through the RC resistor (SCES586E); the RC cap +10 %. VIH 2.0 V
+# (SCES586E p.4). Margin (coordinator): START_RAW >= 2.10 V worst, and START_DB past VIH within 80 ms (Firmware holds
+# REMOTE_START 100 ms). The old 1k R_RS (2.06 V, ~95 ms) fails both.
 import math  # noqa: E402
+RS_V_MIN, RS_T_MAX = 2.10, 0.080
 
 
 def _ohms(v_):
@@ -775,21 +779,59 @@ def _ohms(v_):
         return None
 
 
+def _farads(v_):
+    """'2.2uF X7R 10V' -> 2.2e-6; '100nF' -> 1e-7; '4u7' -> 4.7e-6. None if unreadable."""
+    v_ = ((v_ or "").split() or [""])[0].replace("\u00b5", "u").rstrip("F")
+    for k_, m_ in (("p", 1e-12), ("n", 1e-9), ("u", 1e-6), ("m", 1e-3)):
+        if k_ in v_:
+            a_, _, b_ = v_.partition(k_)
+            try:
+                return float(a_ if "." in a_ or not b_ else a_ + "." + b_) * m_
+            except ValueError:
+                return None
+    return None
+
+
 _rs, _pd = BYROLE["R_RS"]["ref"], BYROLE["R_ST_PD"]["ref"]
 _rrs, _rpd = _ohms(comp_value.get(_rs)), _ohms(comp_value.get(_pd))
+_rcr, _rcc = res("START_RAW", "START_DB"), two_terminal("Device:C", "START_DB", "GND")
+_rdb = _ohms(comp_value.get(_rcr[0])) if len(_rcr) == 1 else None
+_cdb = sum(_farads(comp_value.get(c_)) or float("nan") for c_ in _rcc) if _rcc else None
 check(pin_net("R_RS", "1") == "REMOTE_START" and pin_net("R_RS", "2") == "RS_D" and pin_net("D_RS", "2") == "RS_D"
       and pin_net("D_RS", "1") == "START_RAW" and {pin_net("R_ST_PD", "1"), pin_net("R_ST_PD", "2")} == {"START_RAW", "GND"}
       and _rrs and _rpd, "REMOTE_START path: U501 P4 -> R_RS -> D_RS -> START_RAW, R_ST_PD to GND")
-if _rrs and _rpd:
-    _rs_w, _pd_w = _rrs * 1.015, _rpd * 0.985
-    _v_rs = (3.2 - 0.013 - 0.9) * _pd_w / (_pd_w + _rs_w) - 1e-6 * 10e3
-    check(_v_rs >= 2.0, "REMOTE_START worst case: START_RAW %.2f V is below U_START's VIH 2.0 V (R_RS %s, R_ST_PD %s)"
-          % (_v_rs, comp_value.get(_rs), comp_value.get(_pd)))
+check(bool(_rdb) and bool(_cdb) and _cdb == _cdb,
+      "REMOTE_START RC: need one readable resistor START_RAW -> START_DB and readable caps START_DB -> GND, got %s / %s"
+      % ([(r_, comp_value.get(r_)) for r_ in _rcr], [(c_, comp_value.get(c_)) for c_ in _rcc]))
+if _rrs and _rpd and _rdb and _cdb and _cdb == _cdb:
+    _rs_w, _pd_w, _rdb_w, _cdb_w = _rrs * 1.015, _rpd * 0.985, _rdb * 1.015, _cdb * 1.1
+    _v_rs = (3.2 - 0.013 - 0.9) * _pd_w / (_pd_w + _rs_w) - 1e-6 * _rdb_w
+    check(_v_rs >= RS_V_MIN, "REMOTE_START worst case: START_RAW %.2f V is below %.2f V (U_START's VIH 2.0 V + margin; "
+          "R_RS %s, R_ST_PD %s)" % (_v_rs, RS_V_MIN, comp_value.get(_rs), comp_value.get(_pd)))
     if _v_rs > 2.0:
-        _tau = (10e3 * 1.015 + _rs_w * _pd_w / (_rs_w + _pd_w)) * 2.2e-6 * 1.1
+        _tau = (_rdb_w + _rs_w * _pd_w / (_rs_w + _pd_w)) * _cdb_w
         _t_rs = -_tau * math.log(1 - 2.0 / _v_rs)
-        check(_t_rs < 0.100, "REMOTE_START worst case: START_DB crosses VIH after %.0f ms, not inside Firmware's 100 ms "
-                             "hold" % (_t_rs * 1e3))
+        check(_t_rs <= RS_T_MAX, "REMOTE_START worst case: START_DB crosses VIH after %.0f ms, past %.0f ms (Firmware "
+              "holds 100 ms; RC %s / %s)" % (_t_rs * 1e3, RS_T_MAX * 1e3, comp_value.get(_rcr[0]),
+                                            " + ".join(comp_value.get(c_) for c_ in _rcc)))
+# Re-check of a0b9da1 (coordinator): F_SAFETY must be rated >= 60 V. The stop loop sees the 29.4 V pack and whatever
+# the SMCJ33A lets through (clamp ~53 V); the old BSMD1812-200-30V's 30 V didn't cover either. Ratings come only from a
+# datasheet on file, by the LCSC code bought; a code not in this table fails, so a swap has to bring its rating here.
+PTC_VMAX = {"C56705121": (60, "LUTE 1812L100/60GRW, Datasheets/LUTE-1812L-viaLCSC.pdf"),
+            "C960026": (30, "BHFUSE BSMD1812-200-30V, LCSC listing"),
+            "C48985875": (30, "LUTE 1812L300/30GR, LCSC listing")}
+F_SAFETY_V_MIN = 60
+_fs = BYROLE["F_SAFETY"]["ref"]
+_fs_code = ""
+for c_ in findall(find(root, "components"), "comp"):
+    if find(c_, "ref")[1] == _fs:
+        for f_ in findall(find(c_, "fields"), "field"):
+            if find(f_, "name")[1] == "LCSC" and len(f_) > 2:
+                _fs_code = str(f_[2]).split()[0] if str(f_[2]).split() else ""
+_fs_v = PTC_VMAX.get(_fs_code, (None, "no datasheet rating on file"))
+check(_fs_v[0] is not None and _fs_v[0] >= F_SAFETY_V_MIN,
+      "F_SAFETY %s (%s): rated %s V, must be >= %d V (pack 29.4 V + TVS clamp; %s)"
+      % (_fs, _fs_code or "no LCSC code", _fs_v[0], F_SAFETY_V_MIN, _fs_v[1]))
 print("structure: %d checks" % nstruct)
 
 # ---------------------------------------------------------------- Draft11: every pad on a net; pin-map audit

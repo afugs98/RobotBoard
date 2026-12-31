@@ -110,7 +110,7 @@ label(20, 52, "Red = 24 V power path, blue = 3.3 V logic. Every wire is checked 
 
 # ---------------------------------------------------------------- 24 V latch path (top band)
 box(20, 80, 150, 60, "PACK_PROT", ["after F101, Q101 (sheet 1)"], fill="#fde")
-box(200, 80, 120, 60, r("F_SAFETY") + " 2 A", ["-> SAFETY_24V"], fill="#fde")
+box(200, 80, 120, 60, r("F_SAFETY") + " 1 A 60 V", ["PTC -> SAFETY_24V"], fill="#fde")
 box(350, 70, 230, 80, "STOP LOOP (off-board)", [r("J_STOP") + " 1 -> e-stop AUX NC", "-> radio-stop NC -> " + r("J_STOP") + " 3",
                                                  r("J_STOP") + " 2,4 = GND guard pins"], fill="#eee")
 wire([(170, 110), (200, 110)], "PACK_PROT", ["Q101", "F_SAFETY"], P, 3)

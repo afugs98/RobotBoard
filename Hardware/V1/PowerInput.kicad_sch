@@ -2649,7 +2649,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "2A"
+		(property "Value" "1A"
 			(at 96.52 89.688 90)
 			(effects
 				(font
@@ -2695,7 +2695,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "C960026 (BHFUSE BSMD1812-200-30V)"
+		(property "LCSC" "C56705121 (LUTE 1812L100/60GRW, 1.0 A hold, 60 V)"
 			(at 96.52 91.888 0)
 			(hide yes)
 			(effects
@@ -2704,7 +2704,7 @@
 				)
 			)
 		)
-		(property "Notes" "Feeds the stop loop and K1. A RESETTABLE PTC: C960026 BHFUSE BSMD1812-200-30V, 2 A hold, 4 A trip, 30 V max, 40 A max fault current (LCSC listing, read by the checker 2026-12-31; was wrongly noted as a one-shot fuse). A J_STOP short trips it; it resets once the short is gone. TO VERIFY with its datasheet: 30 V leaves 0.6 V over a 29.4 V pack, and a transient clamped by the TVS can exceed it"
+		(property "Notes" "Feeds the stop loop, K1 and (through CHAIN_K) the contactor coil. A RESETTABLE PTC rated 60 V (MainBoardOptoInputs re-check: the old BSMD1812-200-30V's 30 V sat 0.6 V over a 29.4 V pack, under the TVS clamp). C56705121 LUTE 1812L100/60GRW, the part F_MOD already uses (same F1812 footprint, no new BOM line). Datasheet (LUTE-1812L-viaLCSC.pdf): 1.00 A hold, 1.80 A trip at 25 C; 60 V max; 10 A max fault current; trips in <= 0.30 s at 8 A; R1max 0.35 R. Hold derates to 0.58 A at 70 C, 0.46 A at 85 C. Load: contactor coil 0.25 A (TO VERIFY, ~0.34 A cold at 29.4 V) + K1 ~28 mA cold at 29.4 V + ~15 mA of senses = ~0.38 A worst: 1.5x margin at 70 C, 1.2x at 85 C. TO VERIFY: 10 A max fault current (the old part was 40 A) against a hard J_STOP short; check_netlist pins this fuse at >= 60 V"
 			(at 96.52 91.888 0)
 			(hide yes)
 			(effects

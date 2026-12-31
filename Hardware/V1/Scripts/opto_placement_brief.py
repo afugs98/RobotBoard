@@ -102,11 +102,15 @@ for kind, blk in blocks(text):
                 if pl:
                     pts += [(float(q[1]), float(q[2])) for q in findall(pl, "xy")]
         pads = {}
+        nets = set()
         tht = False
         for pd in findall(node, "pad"):
             pat = find(pd, "at")
             px, py = rot(float(pat[1]), float(pat[2]), a)
             pads.setdefault(str(pd[1]), (round(x0 + px, 2), round(y0 + py, 2)))
+            pn = find(pd, "net")
+            if pn and len(pn) > 1:
+                nets.add(str(pn[-1]).rsplit("/", 1)[-1])   # "(net 12 \"/7. Safety chain/STOP_RET\")" or "(net \"STOP_RET\")"
             if pd[2] in ("thru_hole", "np_thru_hole"):
                 tht = True
             if not pts:
@@ -119,7 +123,7 @@ for kind, blk in blocks(text):
                    y0 + max(p[1] for p in g))
         else:
             box = (x0, y0, x0, y0)
-        fps[ref] = dict(at=(x0, y0, a), layer=layer, box=box, tht=tht, pads=pads)
+        fps[ref] = dict(at=(x0, y0, a), layer=layer, box=box, tht=tht, pads=pads, nets=nets)
     elif kind == "zone":
         ko = find(node, "keepout")
         if ko and find(ko, "footprints") and find(ko, "footprints")[1] == "not_allowed":
@@ -267,13 +271,68 @@ for name, jrole, pin, keep, new in CHANNELS:
             else:
                 print("     %s, if %s move away: still none within %.0f mm" % (label, ", ".join(movable), REACH))
     print()
+# The coordinator's call on the re-check of a0b9da1: no safety-chain part moves and no new BOM line, so the two J701
+# optos split. U723 (e-stop sense) takes the one free slot by J701; U724 (Start) goes ~57 mm away on the bottom edge,
+# with C743 kept at J701-8.
+SAFETY_NETS = {"SAFETY_24V", "STOP_RET", "CHAIN_K", "K1_COIL_HI", "K1_COIL_LO", "K1_HOLD", "PACK_PROT", "TRIP_A",
+               "ARM_A", "QST_G", "CON_PG", "CON_GH"}
+ASSIGN = [("U723", "U_ES_OPTO", "ESTOP_SENSE", "5", (112.5, 191.5, 125.5, 198.0), ["D_ES_RV", "R_ES_LED"],
+           "by J701: the cable net ESTOP_SNS_RAW stays a few mm long"),
+          ("U724", "U_ST_OPTO", "Start", "8", (51.5, 191.5, 64.5, 198.0), ["D_ST_RV", "R_ST_LED", "R_ST_PD"],
+           "on the bottom edge, ~57 mm from J701-8: START_SUP runs along the edge to its LED cathode (pin 2)")]
+
+
+def overlaps(b, c, gap=GAP):
+    return not (c[2] + gap <= b[0] or c[0] - gap >= b[2] or c[3] + gap <= b[1] or c[1] - gap >= b[3])
+
+
+print("Assignment at J701 (the coordinator's call after the re-check of a0b9da1): no safety-chain part moves, no new "
+      "BOM line.")
+jf = fps[ROLE["J_STOP"]]
+for ref, role, name, pin, box, follow, why in ASSIGN:
+    px, py = jf["pads"][pin]
+    dx = max(box[0] - px, 0, px - box[2])
+    dy = max(box[1] - py, 0, py - box[3])
+    print("- %s (%s, %s): %s, %s; nearest edge %.1f mm from J701-%s at (%.2f, %.2f)"
+          % (ref, role, name, fmt_box(box), why, math.hypot(dx, dy), pin, px, py))
+    hit = sorted(r for r, f in fps.items() if r not in removed_refs and r != ref and (f["layer"] == "F.Cu" or f["tht"])
+                 and overlaps(box, f["box"]))
+    for r in hit:
+        f = fps[r]
+        sc = sorted(f["nets"] & SAFETY_NETS)
+        print("    in the way today: %s at (%.2f, %.2f), board nets %s%s" % (
+            r, f["at"][0], f["at"][1], ", ".join(sorted(n for n in f["nets"] if not n.startswith("unconnected"))) or "-",
+            ("  ** SAFETY-CHAIN NET %s: must not move **" % ", ".join(sc)) if sc else ": not safety chain, moves"))
+    if not hit:
+        print("    free today")
+    print("    goes with it: %s" % ", ".join("%s (%s)" % (ROLE[r_], r_) for r_ in follow))
+# C742 and C743 stay at their cable pins, C743 even with U724 57 mm away (ESD and noise at the connector)
+movers = [r for r, f in fps.items() if overlaps(ASSIGN[0][4], f["box"]) and not (f["nets"] & SAFETY_NETS)]
+n_ko = len(keepouts)
+keepouts.append(tuple(ASSIGN[0][4]))   # U723's slot is taken: the caps go outside it
+for cref, crole, cpin in ((ROLE["C_ES_ESD"], "C_ES_ESD", "5"), (ROLE["C_ST_ESD"], "C_ST_ESD", "8")):
+    px, py = jf["pads"][cpin]
+    b = best_spot(px, py, (2.6, 1.9), S=grid(exclude=movers))
+    if b:
+        print("- %s (%s, 100 nF 0603) at J701-%s: nearest free 2.6 x 1.9 mm (0603 + gap) %s, %.1f mm from the pin%s"
+              % (cref, crole, cpin, fmt_box(b[1]), b[0],
+                 "; START_SUP leaves J701-8 for U724 only after this cap" if cpin == "8" else ""))
+        keepouts.append(b[1])   # taken
+    else:
+        print("- %s (%s): NO free 0603 spot within %.0f mm of J701-%s" % (cref, crole, REACH, cpin))
+del keepouts[n_ko:]   # back to the board's own keep-outs
+print("- START_SUP (24 V on a miswire, LED current ~6 mA) runs ~57 mm along the bottom edge: 24 V-class clearance, away "
+      "from the 3.3 V logic it passes, and not under the J701 flex zone. Its far end has no cap of its own; the LED's "
+      "BAS416 and 330R sit at U724.")
+print("- %s (F_SAFETY) keeps its F1812 footprint: the 60 V part (C56705121) is the same 1812 size. Nothing to re-place.\n"
+      % ROLE["F_SAFETY"])
 print("Layout notes (the check of 01c8447):")
 print("- Keep each opto by its connector. The cable nets (ESTOP_SNS_RAW, START_SUP, START_SUP2, BUMP1_IN, BUMP2_IN) can")
 print("  carry 24 V on a miswire: keep them short, with 24 V-class clearance. The output nets are 3.3 V logic on a 10k.")
 print("- Put each cable-pin 100 nF at its pin, but out of the connector's flex zone, long axis parallel to the board edge")
 print("  (mating forces crack MLCCs, and a shorted cap reads released / not hit, or a stuck Start / wake).")
 print("- Tie J701-7 (now GND, the Start return) into the GND pour as solidly as pins 2, 4 and 6: a 24 V fault on it")
-print("  carries F102's trip current (>= 4 A, more for ms) or another harness's fuse current.")
+print("  carries F102's fault current (1.8 A trip, up to its 10 A rating for <= 0.3 s) or another harness's fuse current.")
 print("- A smaller opto package (SO-4, ~half the area) would help at J701: a new BOM line, not checked.\n")
 for r in REMOVED:
     g = fps.get(r)

@@ -148,7 +148,7 @@ Fix all of these in Draft2. References are to Draft1 designators. Where a value 
 **Nits**
 12. **Start pulse:** shorten the one-shot to about 50 ms (K1 pulls in in about 10 ms). That shrinks the window in which a fault that clears during the pulse still arms.
 13. **LED resistors R732/R733:** size for at least 0.1 W at 29.4 V (0805 or larger), or raise the value.
-14. **F102:** note that it isn't field-replaceable; consider a PTC.
+14. **F102:** ~~note that it isn't field-replaceable; consider a PTC.~~ **Correction (MainBoardOptoInputs, 2026-12-31): F102 was already a resettable PTC (C960026, 2 A hold, 30 V). It changes before fab to a 60 V PTC, C56705121 LUTE 1812L100/60GRW (1.00 A hold, 1.80 A trip, same 1812 footprint); see README "Opto inputs".**
 15. **Bus-fall time:** block 4 says about 1 s and block 7 about 3 s. Use "about 3 s (depends on the drivers' capacitance; measure)" everywhere.
 16. **TRK_EN:** check that its idle level of about 0.6 V (ESP32 internal pull-up against 10 k) is below the LMR36520's EN threshold. If not, lower the pull-down.
 
