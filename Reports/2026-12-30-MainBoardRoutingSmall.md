@@ -290,3 +290,15 @@ Notes:
 - **ASSUMED:** from route_width.py, 3V3_PERIPH 1 A, MOD_3V3 0.3 A and GND 1 A per pad.
 - **Reproducibility:** no random choices in the router; not proven with a second run.
 - **ASSUMED** (V2.2, unchanged): SPI3_MISO is AF6 on PC11.
+
+## Corrections (added 2026-12-30, after the checker's review of 03c9070)
+
+*Added after the fact; the text above is left as it was. The checker's report is `Jobs/2026-12-RobotBoard/Reports/2026-12-30-CheckRouteSmall.md` (finding 13). The fixes are on the branch from MainBoardRouteSmall 11 on, and in `2026-12-30-MainBoardRoutingSmall2.md`.*
+
+- **Section 4, "F1101 3 A + F1501 1 A + F2001 1.1 A = 4.11 A": wrong.** The PACK_PROT run feeds four fuses: F102 (2 A), F1501 (1 A), F2001 (1.1 A) and F1101 (3 A). By the fuse sum that's 7.1 A from the pack to F102's T-join and 5.1 A after it, not 4.11 A. The 4.11 A that check_routing printed came from a WIDTH graph bug (T-joins split the net), which lost F1501 and F102. The basis is now real load plus one fault, about 4.3 A EST (lead with the checker, on Wags's word): a 1.0 mm floor, and vias rated 4.3 A together at every layer change. Section 10's "4.11 A cut current" is replaced by that.
+- **Section 3 and the README, "signal nets only" and "R5's guarded nets stay 0.2 mm with 0.6/0.3 vias": not true on 03c9070.** The switch nodes (BUCK_SW, TRK_SW, NVB_SW, AUX_SW), the fused feeds (TRK_FUSED, MOD_FUSED, SENS_FUSED), several rails (5V_AUX, NUC_VIN, 5V_DISP, 5V_EXP, 5V_RLY, EXP_3V3, GATE_12V, CON2_HI/LO) and K_BUF went to 0.15 mm. They had no floor, or, for K_BUF, the high-Z class was tested before the guarded one.
+- **"Every power and supply net with a current floor is joined":** true as worded, but EXP_3V3 and GATE_12V are supplies, had no floor, and were stuck.
+- **Section 5, "EXP_3V3 (the 100 mA expansion LDO output)":** it's a 600 mA AP2112 with a 100 mA budget.
+- **stats.txt, "0.5/0.2 mm: 1963":** that rounds 1,939 0.45/0.2 mm vias in with 24 0.5/0.2 mm ones.
+- **Sections 8 and the open points (item 4, "a female socket in the BOM"):** closed. J1901 is cable-only, with a male 1×8 pin header (662099f).
+- **Not in this report, found later (the Freerouting check, `2026-12-30-CheckFreeroute.md`):** in d18acdb's copper, which this branch started from, BRAKE_PWR changed layer through 7 single 0.8/0.4 vias, each carrying 5 A against its 2.0 A (EST). 3V3 and 3V3_BUCK had 0.6/0.3 vias at 2 A against 1.5 A, and tracks under 0.51 mm. No check before 9bf1be8 rated vias, so none of them was flagged. test_route_rules cases 24–26 now cover them. The re-routed board has no layer change on BRAKE_PWR's 5 A path (`2026-12-30-MainBoardRoutingSmall2.md`, section 3).

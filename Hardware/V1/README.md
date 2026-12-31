@@ -143,10 +143,10 @@ $K pcb render --side top -w 2400 -h 2000 --quality high -o $L-top3d.png RobotBoa
 ```sh
 cp RobotBoardV1.kicad_pcb RobotBoardV1.kicad_pro <scratch>/    # the placed board: build_layout.py's output, or a35c030
 nice -n 20 $PY Scripts/route_board.py --board=<scratch>/RobotBoardV1.kicad_pcb --passes=1
-$K pcb drc --format json --severity-error -o <scratch>/drc.json <scratch>/RobotBoardV1.kicad_pcb
-$PY Scripts/route_repair.py <scratch>/RobotBoardV1.kicad_pcb <scratch>/drc.json   # takes out segments too close; prints the nets
+$K pcb drc --format json --severity-all -o <scratch>/drc.json <scratch>/RobotBoardV1.kicad_pcb
+$PY Scripts/route_repair.py <scratch>/RobotBoardV1.kicad_pcb <scratch>/drc.json   # takes out segments too close, dangling vias and stubs (needs --severity-all); prints the nets
 nice -n 20 $PY Scripts/route_board.py --board=<scratch>/RobotBoardV1.kicad_pcb --passes=1 --only=<those nets>   # U0TXD at 27e0d92
-$PY Scripts/check_routing.py <scratch>/RobotBoardV1.kicad_pcb   # R2, R3, R4, R5, WSn_PWR, FANOUT
+$PY Scripts/check_routing.py <scratch>/RobotBoardV1.kicad_pcb   # R2-R5, R4I, WSn_PWR, FANOUT, ISLANDS, PADLESS, ONE, WIDTH, FLOOR, CLASS, VIP (zones refilled)
 $PY Scripts/route_stuck.py <scratch>/RobotBoardV1.kicad_pcb <out>.tsv
 $PY Scripts/route_stats.py <scratch>/RobotBoardV1.kicad_pcb
 cp <scratch>/RobotBoardV1.kicad_pcb .                           # the board only; keep the repo's .kicad_pro
@@ -154,9 +154,37 @@ $K pcb drc --refill-zones --severity-all --schematic-parity --format report -o $
 $K pcb export svg --layers "F.Cu,B.Cu,Edge.Cuts" --mode-single --fit-page-to-board --exclude-drawing-sheet -o <out>.svg RobotBoardV1.kicad_pcb
 ```
 
-The router has no random choices; a second run to prove the same output wasn't done (2 hours).
+The router has no random choices; a second run to prove the same output wasn't done (2 hours). The router reads the Power class patterns from the `.kicad_pro` beside the board: keep the repo's copy next to any board copy. A board loaded without it gets default netclasses. Self-tests: `$PY Scripts/test_route_rules.py <d18acdb board> <scratch> <03c9070 board, zones refilled> <routed board>` (expect "26 of 26 as expected") and `$PY Scripts/test_r5.py <routed board>` (expect "12 of 12"). The full sequence for the current board is in `Reports/2026-12-30-MainBoardRoutingSmall2.md`, section 8.
 
-## Routing (MainBoardRouteSmall, 2026-12-30, branch MainBoardRouteSmall) — NOT FINISHED, not checked yet
+## Routing fixes (MainBoardRouteSmall 11–17, 2026-12-30, branch MainBoardRouteSmall) — NOT FINISHED, not checked yet
+
+**Routing is not finished. Not for fab.** Re-routed from 089ce85's placement after the checker's review of 03c9070 (`Jobs/2026-12-RobotBoard/Reports/2026-12-30-CheckRouteSmall.md`). Full report: `Reports/2026-12-30-MainBoardRoutingSmall2.md`, also in `Jobs/2026-12-RobotBoard/Reports/`, with the copper drawing next to it.
+
+- **Widths:** WIDTH finds 0 tracks and 0 via groups below their current on all 71 nets with a floor.
+- **Vias:** 0 vias in or touching an SMD pad. 03c9070 had 844 in and 207 touching. The 60 thermal-pad vias are allowed.
+- **The cost:** 210 stuck islands on 131 nets (03c9070: 180 on 117) and 271 unconnected (241).
+- **Nets with a floor still open:** GATE_12V (5 islands, 130 mm from its source), USB_VBUS (J301.A9/B4 and U301.5), 3V3_PERIPH (U1605.3), PERIPH_EN (U501.4), and NUC_VIN's J1503.15 anchor.
+- **Width rule** (`route_width.py`, IPC-2221, 1 oz, 20 °C rise):
+  - **Classes:** every switch node, fused feed and rail has a floor. CON2_HI, CON2_LO and CON2_CL are sized as if fitted. R5's guarded nets keep 0.2 mm and 0.6/0.3 vias; K_BUF is tested as guarded before high-Z.
+  - **The cut:** each track segment is cut out of the net's copper overlap graph, so T-joins and overlapping corners count as joined. It's sized by the worst side.
+  - **Vias:** each layer change's vias, rated together, must carry the cut's current (EST: 0.45/0.2 1.0 A, 0.6/0.3 1.5 A, 0.8/0.4 2.0 A, 1.2/0.6 3.0 A).
+- **PACK_PROT** (lead with the checker, on Wags's word, 2026-12-30): the basis is real load plus one fault, about 4.3 A EST, in place of the fuse sum (it feeds F102, F1101, F1501 and F2001). Floor 1.0 mm, wider where there's room. Every layer change has vias rated together for at least 4.3 A.
+  - **On this board:** 1.0 mm narrowest outside two 0.4 mm necks at U201's 0.5 mm pins, and 2.0 mm for 319 mm of it. Five layer changes, each two 1.2/0.6 vias (6.0 A EST).
+- **Router:**
+  - Each join is sized by the whole net, both ways round, as WIDTH cuts it.
+  - Up to 3 A a join changes layer on a via rated for its current (1.2/0.6 for 1.5–3 A). Over 3 A it stays on one layer, except PACK_PROT, which gets paired 1.2/0.6 vias.
+  - No via touches an SMD pad of its own net.
+  - fix_widths widens or re-routes any floored net's copper that WIDTH finds short.
+- **New checks:** FLOOR (every net on an inductor, a fuse, a regulator power pin, a rated FET or a rated diode has a floor: 63, 0 missing). CLASS (83 nets with current, switch nodes, fused feeds, rails and guarded nets; none on sig or high-Z). VIP (vias in or touching an SMD pad). All three run in check_routing.
+- **Checks on this board:** check_routing passes R2, R3, R4 and R4I (all four), R5, ONE, WSn_PWR, WIDTH, FLOOR, CLASS and VIP. It fails ISLANDS 210, PADLESS 4 and FANOUT 4 (the NUC_VIN, N_SPI3_MISO, N_UARTA_RX and N_UARTB_RX anchors).
+  - DRC (refilled, parity): 0 parity, 0 clearance, 271 unconnected, 18 fan-out anchor vias dangling (by design), 19 footprint mismatches (deliberate).
+  - test_route_rules 26 of 26, test_r5 12 of 12, check_netlist 0, test_pin_rules 49 of 49, ERC 1 (the U302/U303 tie), check_placement PASS, canary PASS.
+- **Exports:** `Exports/RobotBoardV1-MainBoardRouteSmall2-2026-12-30-{route.log, check_routing.txt, drc.rpt, erc.rpt, stuck.txt, stuck.tsv, stats.txt}` and `.net`.
+
+## Routing (MainBoardRouteSmall, 2026-12-30, branch MainBoardRouteSmall) — NOT FINISHED, copper superseded by the routing fixes above
+
+*Kept for history. Two lines below were not true on 03c9070: "signal nets only" (switch nodes, fused feeds, several rails and K_BUF went to 0.15 mm), and the PACK_PROT basis (4.11 A came from a graph bug; it's 4.3 A now). See the Corrections section at the end of `Reports/2026-12-30-MainBoardRoutingSmall.md`.*
+
 
 **Routing is not finished. Not for fab.** 180 stuck islands on 117 nets that the router couldn't join (counted the corrected way: pad-less anchor vias included), plus the 61 Zio socket stubs that wait on purpose; DRC lists 241 unconnected items. d18acdb (MainBoardRoute) had 247 on 169, 308 unconnected. Every power and supply net with a current floor is joined; R5's guarded nets and WSn_PWR are one island each. Stopped here as the brief says: Freerouting not started. Full report: `Reports/2026-12-30-MainBoardRoutingSmall.md` (also in `Jobs/2026-12-RobotBoard/Reports/`), copper drawing next to it.
 
