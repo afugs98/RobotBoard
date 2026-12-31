@@ -154,7 +154,7 @@ $K pcb drc --refill-zones --severity-all --schematic-parity --format report -o $
 $K pcb export svg --layers "F.Cu,B.Cu,Edge.Cuts" --mode-single --fit-page-to-board --exclude-drawing-sheet -o <out>.svg RobotBoardV1.kicad_pcb
 ```
 
-The router has no random choices; a second run to prove the same output wasn't done (2 hours). The router reads the Power class patterns from the `.kicad_pro` beside the board: keep the repo's copy next to any board copy. A board loaded without it gets default netclasses. Self-tests: `$PY Scripts/test_route_rules.py <d18acdb board> <scratch> <03c9070 board, zones refilled> <routed board, or -> <81924ee board, zones filled>` (expect "35 of 35 as expected" with a routed board, "31 of 31" with `-`; cases 27–32 are the checker's holes from 81924ee, 33–35 the ones from 377dc68, each failing as it must) and `$PY Scripts/test_r5.py <routed board>` (expect "12 of 12"). The steps for the current board are in `Scripts/hand/run_fixes2.sh`, then `Scripts/hand/run_fixes3.sh`, and `Reports/2026-12-31-MainBoardRoutingSmall3.md`, sections 5 and 10 (the copper up to 81924ee: `Reports/2026-12-30-MainBoardRoutingSmall2.md`, section 8).
+The router has no random choices; a second run to prove the same output wasn't done (2 hours). The router reads the Power class patterns from the `.kicad_pro` beside the board: keep the repo's copy next to any board copy. A board loaded without it gets default netclasses. Self-tests: `$PY Scripts/test_route_rules.py <d18acdb board> <scratch> <03c9070 board, zones refilled> <routed board, or -> <81924ee board, zones filled> [<cff772c board>]` (expect "37 of 37 as expected" with a routed board, "31 of 31" with `-`; cases 27–32 are the checker's holes from 81924ee, 33–35 the ones from 377dc68 and 36–37 from the re-check of cff772c, each failing as it must; cases 33–37 plant faults on cff772c's copper, so give cff772c's board as the 6th argument when the routed board is another route) and `$PY Scripts/test_r5.py <routed board>` (expect "12 of 12"). The steps for the current board are in `Scripts/hand/run_fixes2.sh`, then `Scripts/hand/run_fixes3.sh`, and `Reports/2026-12-31-MainBoardRoutingSmall3.md`, sections 5 and 10 (the copper up to 81924ee: `Reports/2026-12-30-MainBoardRoutingSmall2.md`, section 8).
 
 ## MainBoardReroute4 (2026-12-31, branch MainBoardReroute4) — NOT FINISHED, worse than cff772c
 
@@ -163,7 +163,8 @@ one `--only` run on the stuck nets, the switch-node pours, fix_widths and three 
 (`Scripts/hand/run_reroute4.sh`). DRC 0 errors and 253 unconnected; islands 192 on 133 nets; JOINED 48; six floored
 power nets open. cff772c has 230 unconnected, 169 islands on 113 nets, JOINED 28 and one floored net open, so it stays
 the line. This route is better on the power and safety list (18 of the 32 open; all 32 are open on cff772c) and on
-unrouted length (8,367 mm against 8,569). Logs: `Exports/RobotBoardV1-MainBoardReroute4-2026-12-31-*`. Report, with
+unrouted length (8,367 mm against 8,569). The list can only improve against cff772c, since it is cff772c's open nets: this route opened 60 nets
+joined on cff772c (ESTOP_SENSE, DRIVE_EN and BRK_PG among them) and joined 40, and R4I fails on WS2_LDO. Logs: `Exports/RobotBoardV1-MainBoardReroute4-2026-12-31-*`. Report, with
 what it would take to finish four layers: `Reports/2026-12-31-MainBoardReroute4.md`.
 
 ## Routing fixes 2 (MainBoardRouteSmall 19–23, 2026-12-30/31, branch MainBoardRouteSmall) — NOT FINISHED, not checked yet

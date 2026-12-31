@@ -12,6 +12,8 @@
 | DRC unconnected | 230 | **253** |
 | JOINED (nets joined on 03c9070 and now open) | 28 | **48** |
 | Floored power nets open | 1 (NUC_VIN) | **6**: GATE_12V, MOD_3V3, PERIPH_EN, SW_24V, TRK_VCC, WS2_LDO |
+| R4I | pass | **fails: WS2_LDO** (U2003.1 and F2003.1 on different islands) |
+| Nets that changed state against cff772c | | **60 opened, 40 joined** |
 
 It is better on these:
 
@@ -21,6 +23,16 @@ It is better on these:
 | Unrouted straight-line length | 8,569 mm (8,267 without the Zio sockets) | **8,367 mm (8,132)** |
 
 The `--first` order did what it was meant to. 14 of the 32 nets joined, including 7 of the 9 regressions since 03c9070. But the nets routed after them lost more than the first ones gained.
+
+**[Added after the check of e9b5283]** The 32-net list was taken from the nets open on cff772c, so against cff772c it can only improve. The fair count is the churn: this route opened 60 nets that are joined on cff772c, and joined 40 that are open there. Several of the 60 are on the safety path, though not on the list:
+- ESTOP_SENSE (3 islands: R1703.1, R713.2, R715.2);
+- DRIVE_EN (R1603.1, U1710.3);
+- BRK_PG (R912.2, Q905.3);
+- SHORT_TRIP, TRIP_SET_N, BUS_GOOD_BRK, POR_OK, PR_SHORT_N, and MOTOR_POWER_SENSE (5 islands).
+
+The safety-list gain doesn't change the verdict. With these added, it strengthens it.
+
+**[Added]** 77c3427's tightened WIDTH code is only on this branch so far. It goes onto MainBoardFinish4 (from cff772c), where WIDTH and test_route_rules are re-run on cff772c's own board.
 
 MainBoardRouteSmall is untouched at cff772c.
 
@@ -94,7 +106,7 @@ These are the 32 nets on the list.
 - START_RAW (R703.1), START_RAW2 and START_SUP2 (J402.2 and J402.1);
 - SHORT_OK (U904.1), ONB_SNS, MB_SEL (U1702.3), DSE_INT (U1806.1), CK_DIV, RS_D (R769.2).
 
-All 32 were open on cff772c, so nothing on this list got worse. What got worse is JOINED and the floored power nets (section 1).
+All 32 were open on cff772c, so nothing on this list got worse. What got worse is JOINED and the floored power nets (section 1). **[Corrected: that's true by construction, since the list is cff772c's open nets. Section 1 now names the safety-path nets this route opened: ESTOP_SENSE, DRIVE_EN, BRK_PG, SHORT_TRIP, TRIP_SET_N, BUS_GOOD_BRK, POR_OK, PR_SHORT_N, MOTOR_POWER_SENSE.]**
 
 ## 5. The checker's light edits (re-check of cff772c), folded in
 
@@ -126,11 +138,11 @@ By area (50 × 35 mm cells; board mm, EST from the stuck boxes):
 | x 150–200, y 105–140 | 19 | R1537, R1618, R1624, U1604, U1802, R1703 | Finishing pass (below) |
 | x 150–200, y 0–35 | 12 | U401, the ESP32 (7 pins), U2008 | Hand escapes. U401's pin row is boxed by its own fan-out. |
 | x 100–150, y 140+ and x 150–200, y 140+ | 20 | J1802, J1803, J402 (START_RAW2, START_SUP2), U1806 (DSE_INT) | Connector pins: short hand routes to the nearest via; START_RAW2 and START_SUP2 first. |
-| x 0–50, y 0–50 | 8 | R912 (GATE_12V), R916/R918/R920/R922 (BRAKE1–4_SNS), U904 (SHORT_OK) | Hand routes. GATE_12V at R912.1 is the same problem run_fixes2 r2 solved on cff772c (a B.Cu drop under BRAKE_PWR); redo it on this copper. The BRAKEn_SNS pins sit in one column at x 15–16 against BRAKE_PWR's 2 mm trunk: a B.Cu lane beside the trunk would take all four. |
+| x 0–50, y 0–70 **[corrected: was y 0–50; two cells, 7 + 1]** | 8 | R912 (GATE_12V; BRK_PG at R912.2 and Q905.3), R916/R918/R920/R922 (BRAKE1–4_SNS), U904 (SHORT_OK) | Hand routes. GATE_12V at R912.1 is the same problem run_fixes2 r2 solved on cff772c (a B.Cu drop under BRAKE_PWR); redo it on this copper. The BRAKEn_SNS pins sit in one column at x 15–16 against BRAKE_PWR's 2 mm trunk: a B.Cu lane beside the trunk would take all four. |
 | x 150–200, y 35–70 | 11 | The WS2_LDO block: U2003, C2007, R2012, R2013, D2007 are 5 separate islands; U502, U504 | The 5 islands are a local cluster cut apart. Short hand joins inside it first (as PS_G on cff772c), then one leg out. |
 | Elsewhere | 79 | Small groups: the Zio socket rows, J2104/J2105, the H7 and Nucleo I/O | Finishing pass |
 
-**The power nets first.** Each of the six floored nets open here is a single cut-off pad, so each is a short hand route:
+**The power nets first.** Each of the six floored nets open here is a single cut-off pad, so each is a short hand route. **[Corrected: five are single pads. WS2_LDO is 5 islands (U2003.1, C2007.1, R2012.1, R2013.1, D2007.2), with pours and pads only.]**
 
 | Net | Pad |
 |---|---|
@@ -141,7 +153,7 @@ By area (50 × 35 mm cells; board mm, EST from the stuck boxes):
 | PERIPH_EN | U501.4 |
 | WS2_LDO | U2003.1 and its cluster |
 
-TRK_VCC's way on cff772c (run_fixes2 r2: B.Cu under TRK_SW between U1101 pins 6 and 5) may apply directly, because the placement is the same. Those six would bring the floored count back to cff772c's level. EST: 1–2 h of hand steps with DRC after each.
+TRK_VCC's way on cff772c (run_fixes2 r2: B.Cu under TRK_SW between U1101 pins 6 and 5) may apply directly, because the placement is the same. Those six would bring the floored count back to cff772c's level. **[Corrected: with all six fixed, this board would have 0 floored nets open, against cff772c's 1. On cff772c itself only NUC_VIN is floored and open, so the six hand routes apply to this board, not to the line.]** EST: 1–2 h of hand steps with DRC after each.
 
 **A finishing pass.** The router today can't rip copper that was on the board before the run. That's why `--ripup` and the replay `--only` run did little: 9 islands for 73 nets.
 - The change: let an `--only` run rip up any other net's signal copper within 1–2 mm of an open pad, then route the open pad first and the ripped net after it. It would keep the round only if the unconnected count goes down, as `ripup` does now.
@@ -150,7 +162,7 @@ TRK_VCC's way on cff772c (run_fixes2 r2: B.Cu under TRK_SW between U1101 pins 6 
 
 **Placement.** The three dense areas (SafetyBus, DriveEnable, the ESP32) hold 55 islands. A 0.5–1 mm spread of their resistor rows is the move most likely to stop the same pins sticking again on any later route. That's a placement change, and it needs a new full pass after it (about 2 h), so I'm asking first.
 
-**Suggested order:** first the hand routes for the six power nets, on whichever board stays the line. Then the finishing-pass code, run on cff772c's board. A placement spread and a third full pass should come only if those two leave more than about 100 islands (EST).
+**Suggested order:** first the hand routes for the six power nets, on whichever board stays the line. Then the finishing-pass code, run on cff772c's board. **[Superseded: the finishing pass runs first, from cff772c, on MainBoardFinish4. Its keep rule: nothing floored, on the safety list, already joined on cff772c, or failing a check may get worse. Hand routes come after it.]** A placement spread and a third full pass should come only if those two leave more than about 100 islands (EST).
 
 ## 7. Files
 
