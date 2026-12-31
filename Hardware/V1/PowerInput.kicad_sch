@@ -3019,6 +3019,15 @@
 				)
 			)
 		)
+		(property "Notes" "C960026 BSMD1812-200-30V: 30 V, but MOTOR_BUS_IN is the pack through the contactor (plus regen up to the TVS clamp). NOT moved to the 1 A 60 V C56705121 (MainBoardOptoInputs 3 follow-up, the lead's call pending, README item 70): it carries the precharge current (~1.0 A peak, and 1.0 A for 2.21 s into a dead-short bus), above that part's 0.58 A hold at 70 C, and a trip here is NOT fail-safe: the board-side MOTOR_BUS (U_BUS_RDY's sense) would charge alone, BUS_RDY would rise, and the contactor would close onto an uncharged or shorted bus. Candidate: C49326266 LUTE 2920L200/60GR (2.00 A hold, 1.16 A at 70 C, 60 V, 40 A; 2920 footprint, new BOM line)"
+			(at 170.18 91.888 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "16dd9641-f8e9-5bf0-b8bf-b2a73f68b587")
 		)

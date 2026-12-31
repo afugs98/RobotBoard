@@ -15608,7 +15608,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "2A"
+		(property "Value" "1A"
 			(at 732.79 254.788 90)
 			(effects
 				(font
@@ -15654,7 +15654,16 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "C960026 (BHFUSE BSMD1812-200-30V)"
+		(property "LCSC" "C56705121 (LUTE 1812L100/60GRW, 1.0 A hold, 60 V)"
+			(at 732.79 256.988 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "MainBoardOptoInputs 3 follow-up: on PACK_PROT, so it sees the pack (and the whole pack when tripped): now the 60 V PTC C56705121 LUTE 1812L100/60GRW, as F_SAFETY (was the 30 V C960026; same F1812 footprint). Load: only the precharge pulse, ~1.0 A peak at 29.4 V through R_PRE 27R, tau 0.23 s (I2t ~0.12 A2s), against 1.00 A hold at 25 C, 0.58 A at 70 C: the peak passes the hot hold for ~0.13 s; a trip is unlikely (EST: the datasheet gives no trip curve, only <= 0.30 s at 8 A). A trip stops the precharge, BUS_RDY never comes and the contactor stays open: fail-safe. On a dead-short bus (1.0 A for the 2.21 s window) it may trip, which helps R_PRE. BENCH: precharge the full bus at 70 C ambient without a trip"
 			(at 732.79 256.988 0)
 			(hide yes)
 			(effects

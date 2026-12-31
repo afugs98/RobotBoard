@@ -991,7 +991,7 @@ def f102_hold():
     """Re-check of a0b9da1: F102 (F_SAFETY) becomes a 60 V PTC. Its hold current against everything it feeds
     (design.py: SAFETY_24V, STOP_RET, CHAIN_K), at 29.4 V with cold coils, against the datasheet's hot derating
     (Datasheets/LUTE-1812L-viaLCSC.pdf: C56705121 LUTE 1812L100/60GRW)."""
-    print("\n== F102 (F_SAFETY): 60 V PTC hold current (re-check of a0b9da1) ==")
+    print("\n== F102 (F_SAFETY), F701, F103: 60 V PTC hold current (re-check of a0b9da1 and its follow-up) ==")
     v = 29.4
     con = v / (24 / 0.25 * 0.9)        # contactor coil 0.25 A at 24 V (TO VERIFY, LEV100 unread), -10 % cold
     k1 = v / (1152 * 0.9)              # K1 G5V-2 DC24 coil 1152 R (Omron), -10 % cold, pull-in through Q_START
@@ -1007,6 +1007,25 @@ def f102_hold():
     for t, ih in ((25, 1.00), (60, 0.65), (70, 0.58), (85, 0.46)):
         print("  hold at %2d C %.2f A (datasheet): margin x%.2f" % (t, ih, ih / tot))
     print("  trip 1.80 A at 25 C; trips in <= 0.30 s at 8 A; 60 V max; 10 A max fault current (old C960026: 40 A, 30 V)")
+    # open item 69: 60 V parts with >= 40 A fault current and ~1 A hold (datasheets on file); hold at 70 / 85 C
+    for name, ih25, ih70, ih85, imax, fp in (
+            ("Bel Fuse 0ZCF0100AF2A (C3202936)", 1.00, 0.56, 0.43, 100, "2920"),
+            ("LUTE 2920L100/60GRL (C18198350)", 1.10, 0.64, 0.50, 40, "2920"),
+            ("LUTE 2512L100/60QR (C41414038)", 1.00, 0.54, 0.50, 50, "2512")):
+        print("  option %s: %.2f A hold, %.2f A at 70 C (x%.2f), %.2f A at 85 C (x%.2f), %d A max fault, %s"
+              % (name, ih25, ih70, ih70 / tot, ih85, ih85 / tot, imax, fp))
+    # follow-up: F701 (F_PRE, PACK_PROT) and F103 (F_MBUS, the pack through the contactor) carry the precharge current
+    i0 = (v - 1.0 - 1.0) / 27.0         # R_PRE 27R, D_PRE S2M + D_PRE2 ES2D ~1 V each at 1 A (EST)
+    tau = 0.23                          # R_PRE note: 7.04 mF +20 % of drive capacitance
+    print("  precharge through F701 and F103: %.2f A peak at %.1f V, tau %.2f s, I2t %.2f A2s; a dead-short bus: %.2f A "
+          "for the 2.21 s window (%.1f A2s)" % (i0, v, tau, i0 ** 2 * tau / 2, i0, i0 ** 2 * 2.21))
+    print("    1812L100/60GRW: hold 0.58 A at 70 C < the %.2f A peak for ~%.2f s. No trip curve in its datasheet; it trips "
+          "in <= 0.3 s at 8 A (<= %.0f A2s), and a hot part needs less. The pulse is %.2f A2s: a trip is unlikely (EST, "
+          "BENCH at 70 C)" % (i0, tau * log(i0 / 0.58), 64 * 0.3, i0 ** 2 * tau / 2))
+    print("    F701: a trip only stops precharge (BUS_RDY never rises, contactor stays open): fail-safe -> moved to it")
+    print("    F103: a trip lets the board-side MOTOR_BUS charge alone, BUS_RDY rises and the contactor closes onto an "
+          "uncharged or shorted bus: NOT fail-safe -> not moved; candidate LUTE 2920L200/60GR (C49326266): 2.00 A hold, "
+          "1.16 A at 70 C (x%.2f the peak), 0.90 A at 85 C (x%.2f), 60 V, 40 A, 2920" % (1.16 / i0, 0.90 / i0))
 
 
 if __name__ == "__main__":

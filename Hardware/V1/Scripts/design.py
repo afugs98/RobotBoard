@@ -278,7 +278,13 @@ FUSE(s, "1A", "PACK_PROT", "SAFETY_24V", role="F_SAFETY",
           "fault current (the old part was 40 A) against a hard J_STOP short; check_netlist pins this fuse at >= 60 V")
 CONN(s, 2, ["MOTOR_BUS_IN", "GND"], MF2, role="J_MOTOR_BUS",
      note="Motor supply after the frame contactor: precharge target, sense and bleed only")
-FUSE(s, "2A", "MOTOR_BUS_IN", "MOTOR_BUS", role="F_MBUS")
+FUSE(s, "2A", "MOTOR_BUS_IN", "MOTOR_BUS", role="F_MBUS",
+     note="C960026 BSMD1812-200-30V: 30 V, but MOTOR_BUS_IN is the pack through the contactor (plus regen up to the "
+          "TVS clamp). NOT moved to the 1 A 60 V C56705121 (MainBoardOptoInputs 3 follow-up, the lead's call pending, README "
+          "item 70): it carries the precharge current (~1.0 A peak, and 1.0 A for 2.21 s into a dead-short bus), above that "
+          "part's 0.58 A hold at 70 C, and a trip here is NOT fail-safe: the board-side MOTOR_BUS (U_BUS_RDY's sense) would "
+          "charge alone, BUS_RDY would rise, and the contactor would close onto an uncharged or shorted bus. Candidate: "
+          "C49326266 LUTE 2920L200/60GR (2.00 A hold, 1.16 A at 70 C, 60 V, 40 A; 2920 footprint, new BOM line)")
 DZ(s, "SMBJ33A (TVS)", "GND", "MOTOR_BUS", fp=SMB, role="TVS_MBUS", note="Builder addition: regen spikes")
 
 # ===================================================================== 2. logic 3.3 V
@@ -682,7 +688,14 @@ DZ(s, "SMBJ24A (TVS)", "CON2_HI", "CON2_CL", fp=SMB, dnp=True)
 NFET(s, "DMN10H220L (candidate)", "CON_G", "CON2_LO", "GND", lib="Transistor_FET:DMN10H220L", dnp=True,
      role="Q_CON2", note="Low side follows the latch so the coil is off while parked. 12 V gate (Draft3)")
 # precharge: only inside a ~1 s hardware window after CHAIN_K comes up (B2)
-FUSE(s, "2A", "PACK_PROT", "PRE_IN", role="F_PRE")
+FUSE(s, "1A", "PACK_PROT", "PRE_IN", role="F_PRE",
+     note="MainBoardOptoInputs 3 follow-up: on PACK_PROT, so it sees the pack (and the whole pack when tripped): now the "
+          "60 V PTC C56705121 LUTE 1812L100/60GRW, as F_SAFETY (was the 30 V C960026; same F1812 footprint). Load: only "
+          "the precharge pulse, ~1.0 A peak at 29.4 V through R_PRE 27R, tau 0.23 s (I2t ~0.12 A2s), against 1.00 A hold "
+          "at 25 C, 0.58 A at 70 C: the peak passes the hot hold for ~0.13 s; a trip is unlikely (EST: the datasheet "
+          "gives no trip curve, only <= 0.30 s at 8 A). A trip stops the precharge, BUS_RDY never comes and the contactor "
+          "stays open: fail-safe. On a dead-short bus (1.0 A for the 2.21 s window) it may trip, which helps R_PRE. "
+          "BENCH: precharge the full bus at 70 C ambient without a trip")
 PFET_DPAK(s, "P-FET 60V >=5A (TBD)", "PRE_G", "PRE_SW", "PRE_IN", role="Q_PRE")
 R(s, "100k", "PRE_G", "PRE_IN")
 DZ(s, "BZT52C15", "PRE_G", "PRE_IN")

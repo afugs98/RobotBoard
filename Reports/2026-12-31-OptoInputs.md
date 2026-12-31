@@ -1,6 +1,6 @@
 # Opto inputs on the main board V1 (MainBoardOptoInputs)
 
-*Schematic builder for ElectricalTeam, 2026-12-31. Branch MainBoardOptoInputs, from MainBoardRouteSmall at cff772c. Schematic and netlist only: **the `.kicad_pcb` is unchanged.** Design: `ElectricalTeam/Jobs/2026-12-RobotBoard/Research/2026-12-30-OptoInputReview.md`, with the checker's fixes. First pass 01c8447. It was checked on 2026-12-31 (`Jobs/2026-12-RobotBoard/Reports/2026-12-31-CheckOptoInputs.md`) as **OK with fixes**; a0b9da1 has the fixes and the lead's calls (section 8). The re-check of a0b9da1 was **OK with fixes, nothing blocking the merge**; this version (MainBoardOptoInputs 3) has those fixes too (section 9).*
+*Schematic builder for ElectricalTeam, 2026-12-31. Branch MainBoardOptoInputs, from MainBoardRouteSmall at cff772c. Schematic and netlist only: **the `.kicad_pcb` is unchanged.** Design: `ElectricalTeam/Jobs/2026-12-RobotBoard/Research/2026-12-30-OptoInputReview.md`, with the checker's fixes. First pass 01c8447. It was checked on 2026-12-31 (`Jobs/2026-12-RobotBoard/Reports/2026-12-31-CheckOptoInputs.md`) as **OK with fixes**; a0b9da1 has the fixes and the lead's calls (section 8). The re-check of a0b9da1 was **OK with fixes, nothing blocking the merge**; 05ffdb9 (MainBoardOptoInputs 3) has those fixes (section 9), and this version (MainBoardOptoInputs 4) the lead's PTC follow-up (section 10).*
 
 ## Summary
 
@@ -17,7 +17,11 @@
   - **F102 is now a 60 V PTC,** C56705121 LUTE 1812L100/60GRW: 1.00 A hold, 1.80 A trip, 0.58 A hold at 70 °C against ~0.38 A of worst load (×1.5). It's the part F1501 already uses, so **same footprint, no new BOM line.** A rule pins F102 at ≥ 60 V. Its 10 A fault rating is a quarter of the old part's: open item 69.
   - **The REMOTE_START rule** reads R703 and C701 from the netlist too, and fails below 2.10 V or past 80 ms. The old 1k now fails both.
   - **J701:** U723 goes by J701, U724 ~57 mm away on the bottom edge, C743 at J701-8. No safety-chain part moves.
-- **Checks:** check_netlist 0 problems; test_pin_rules 64 of 64; ERC only the known U302/U303 tie.
+- **PTC follow-up (section 10):**
+  - **F701 (precharge, on the pack) is now the 60 V C56705121 too,** same footprint. Its precharge pulse briefly exceeds the hot hold, but a trip there is fail-safe (the contactor stays open).
+  - **F103 is not changed:** it also sees the pack, but a trip there can close the contactor onto an uncharged or shorted bus. Candidate LUTE 2920L200/60GR (2 A, 60 V, 2920): the lead's call, item 70.
+  - **F102 options with ≥ 40 A fault current:** LUTE 2512L100/60QR (50 A, fits at F102's spot as a 2512) or Bel Fuse 0ZCF0100AF2A (100 A, 2920, needs re-placing). Not swapped: item 69.
+- **Checks:** check_netlist 0 problems; test_pin_rules 65 of 65; ERC only the known U302/U303 tie.
 - **Start pins:** J701-7 is GND and J701-8 is the LED, swapped against the note. Pin 6 is GND, so with the LED on pin 7 a 6–7 short would read Start; with the swap, only a 7–8 short reads Start, as today. The check agreed.
 - **Placement:** there's room beside J402, J2102 and J2103. Near J701 there's room for **one** opto once R701, R702, R713, D725 and R715 (DNP) move. The second needs more moved. See the placement brief.
 
@@ -93,7 +97,7 @@ Every channel uses the same recipe: rail → 330R → BAS416 (reverse guard) →
   - **Start sense:** a collector-emitter short in U402, or a shorted C406, is a stuck wake. Start itself still needs U724.
   - **Bumpers:** a cable short from pin 1 to pin 2 (GND), a shorted C2125 / C2126, or a collector-emitter short in the opto reads "not hit", as before for the cable short.
 
-## 5. Checks (logs in `Hardware/V1/Exports/RobotBoardV1-MainBoardOptoInputs3-2026-12-31-*`; a0b9da1's are `…-MainBoardOptoInputs2-…`, the first pass's `…-MainBoardOptoInputs-2026-12-31-*`)
+## 5. Checks (logs in `Hardware/V1/Exports/RobotBoardV1-MainBoardOptoInputs4-2026-12-31-*`; 05ffdb9's are `…-MainBoardOptoInputs3-…`, a0b9da1's `…-MainBoardOptoInputs2-…`, the first pass's `…-MainBoardOptoInputs-2026-12-31-*`)
 
 - **check_netlist: 0 problems** (1,014 parts, 582 nets).
   - **`OPTO_IN` rules, per channel:**
@@ -105,9 +109,9 @@ Every channel uses the same recipe: rail → 330R → BAS416 (reverse guard) →
     - **the fail-safe direction:** dark reads the safe state;
     - one 10k output pull.
   - **New after the check, tightened after the re-check:** the REMOTE_START worst case, computed from R769, R702, R703 and C701 in the netlist, must reach 2.10 V and cross VIH within 80 ms.
-  - **New after the re-check:** F_SAFETY (F102) must be rated ≥ 60 V. The rating comes from a table of LCSC codes with a datasheet on file (`PTC_VMAX`); an unknown code fails.
+  - **New after the re-check, extended in the follow-up:** F_SAFETY (F102) and F_PRE (F701) must be rated ≥ 60 V. The rating comes from a table of LCSC codes with a datasheet on file (`PTC_VMAX`); an unknown code fails.
   - The Start-path and bumper rules follow the new topology.
-- **test_pin_rules: 64 of 64 as expected** (49 before this branch; 15 new):
+- **test_pin_rules: 65 of 65 as expected** (49 before this branch; 16 new):
   - each channel's output pull flipped, so a dead opto would read the unsafe state;
   - the ESTOP LED fed from always-on 3V3;
   - the Start BAS416 bypassed;
@@ -117,9 +121,10 @@ Every channel uses the same recipe: rail → 330R → BAS416 (reverse guard) →
   - **R769 at 4.7k** (REMOTE_START worst case 1.53 V, below 2.10 V);
   - **R769 back at the old 1k** (2.06 V and ~93 ms: fails both limits);
   - **C701 at 4.7 µF** (the timing branch: VIH after ~129 ms);
-  - **F102 back on the 30 V C960026,** and F102 on a code with no rating on file.
+  - **F102 back on the 30 V C960026,** and F102 on a code with no rating on file;
+  - **F701 back on the 30 V C960026** (follow-up).
 - **ERC: 1**, the known U302/U303 tie.
-- Also run: `design_calcs.py` (now with `f102_hold()`), `safety_diagram.py` (0 problems) and the placement brief. Everything ran at nice 20, one check at a time. The `.kicad_pcb` and `.kicad_pro` are unchanged.
+- Also run: `design_calcs.py` (`f102_hold()` now covers F701, F103 and the item 69 options), `safety_diagram.py` (0 problems) and the placement brief. Everything ran at nice 20, one check at a time. The `.kicad_pcb` and `.kicad_pro` are unchanged.
 
 ## 6. Placement brief for the routing builder
 
@@ -144,7 +149,8 @@ These come from `python3 Scripts/opto_placement_brief.py RobotBoardV1.kicad_pcb`
   - **U724 (Start)** with D727, R701 and R702 goes **~57 mm away on the bottom edge: x 51.5–64.5, y 191.5–198**, free today. START_SUP runs along the edge to the LED cathode (U724 pin 2), with 24 V-class clearance, away from the 3.3 V logic it passes, and clear of J701's flex zone. START_RAW then runs back to R703 and D725 as a 3.3 V net.
   - **C743 stays at J701-8:** the nearest free 0603 spot with U723 placed is x 126–129, y 194–196, 5.8 mm from the pin. START_SUP should leave for U724 only after it.
   - **C742** at J701-5: x 126.5–129.5, y 196–198, 2.5 mm from the pin.
-  - **F102 keeps its 1812 footprint** (the 60 V part is the same size): nothing to re-place.
+  - **F102 and F701 keep their 1812 footprint** (the 60 V part is the same size): nothing to re-place.
+  - **Options, not in the schematic:** F102 as a 2512 (item 69, option a) fits where F102 is today; as a 2920 there's no free 9.2 × 6.0 mm within 20 mm. F103 as a 2920 (item 70) fits at its spot.
   - A smaller package (SO-4, ~half the area) would fit both optos at J701, but it's a new BOM line and isn't checked.
 - **Keep each opto by its connector.** The cable nets (ESTOP_SNS_RAW, START_SUP, START_SUP2, BUMP1_IN, BUMP2_IN) can carry 24 V on a miswire, so keep them short, with 24 V-class clearance. The output nets are 3.3 V logic on a 10k and can run long.
 - **Put each cable-pin 100 nF at its pin,** but out of the connector's flex zone, with its long axis parallel to the board edge.
@@ -169,7 +175,7 @@ These come from `python3 Scripts/opto_placement_brief.py RobotBoardV1.kicad_pcb`
 - `Hardware/V1/README.md`: the "Opto inputs" section; the bumper row; the stuck-Start interlock; the changed designators; open items 22 and 34 (closed), 66, 68 and 69 (open) and 67 (closed: accepted); a correction pointer at the old F102 nit; the F102 bullet.
 - `Hardware/V1/DesignSpec-V1-Draft.md`: the GPIO39, J_STOP and ESTOP-clamp lines are marked superseded; item 14 (F102) has a correction marker.
 - `Jobs/2026-12-RobotBoard/Research/2026-12-30-OptoInputReview.md`: correction markers on F102.
-- `Jobs/2026-12-RobotBoard/Datasheets/Nexperia-BAS416-viaLCSC.pdf` and `LUTE-1812L-viaLCSC.pdf` (456,090 bytes, from LCSC's datasheet link for C56705121), each with its `Downloads.tsv` line.
+- `Jobs/2026-12-RobotBoard/Datasheets/Nexperia-BAS416-viaLCSC.pdf` and `LUTE-1812L-viaLCSC.pdf` (456,090 bytes, from LCSC's datasheet link for C56705121); in the follow-up `LUTE-2512L-viaLCSC.pdf` (1,068,143), `BelFuse-0ZCF-viaLCSC.pdf` (565,584; Bel's own sheet, Rev. Apr2023) and `LUTE-2920L-viaLCSC.pdf` (1,125,489). Each has its `Downloads.tsv` line.
 - The regenerated `Esp32`, `SafetyChain`, `NucleoIo` and `PowerInput` sheets, and the exports above.
 
 ## 8. The lead's calls after the check (2026-12-31)
@@ -193,3 +199,16 @@ These come from `python3 Scripts/opto_placement_brief.py RobotBoardV1.kicad_pcb`
    - **Not changed:** F103 (MOTOR_BUS) and F701 (precharge) still use the 30 V C960026, with the same 30 V vs 29.4 V question.
 3. **The second J701 opto:** U723 by J701, U724 ~57 mm away on the bottom edge, C743 at J701-8; no safety-chain moves, no new BOM line (section 6).
 4. **Small fixes:** DesignSpec item 14 (F102) has a correction marker; the BAS416 VF citations now say printed p.3 ("3 / 10") in `design_calcs.py`, `check_netlist.py`, the README and this report.
+
+## 10. The lead's PTC follow-up (2026-12-31)
+
+1. **F701 and F103 both see the pack.** F701 sits on PACK_PROT. F103 is the pack through the contactor, plus regen up to the SMBJ33A's clamp. Tripped, either one has the whole voltage across it. Both carry the precharge current: ~1.0 A peak at 29.4 V through R_PRE 27R (two ~1 V diodes), τ 0.23 s, and 1.0 A for the whole 2.21 s window into a dead-short bus. The C56705121's hold is 0.58 A at 70 °C, so **its hold doesn't cover the peak in either place.** What a trip does decides it:
+   - **F701 → C56705121 (done).** It has no steady load. The peak sits above the hot hold for ~0.13 s, so a trip is unlikely, but the datasheet has no trip curve to prove it (EST). **A trip is fail-safe:** precharge stops, BUS_RDY never rises (the contactor closes only at ≥ ~85 % of CHAIN_K), and the contactor stays open. Into a dead-short bus it may trip, which spares R_PRE. **Bench:** precharge the full bus at 70 °C ambient with no trip. Same 1812 footprint, no new BOM line. `check_netlist` now holds F_SAFETY and F_PRE at ≥ 60 V; must-fail case: F701 back on C960026.
+   - **F103 is left on C960026 (30 V) and flagged, open item 70.** **A trip there is not fail-safe.** U_BUS_RDY senses the board-side MOTOR_BUS, downstream of F103. With F103 tripped, the precharge current charges only the board side, BUS_RDY rises, and the contactor closes onto an uncharged bus, or onto the dead short. So F103 needs a hold above ~1.0 A when hot. **Candidate: LUTE 2920L200/60GR, C49326266** (15,305 in stock): 2.00 A hold, 4.00 A trip, 60 V, 40 A, ≤ 4.5 s at 8 A; 1.16 A at 70 °C (×1.14 the peak), 0.90 A at 85 °C (below it). It means a **2920 footprint** (room at F103's spot, per the brief) and a new BOM line, so it's the lead's call. Either way, a review point: any F103 trip during precharge fools BUS_RDY. F103 isn't in the ≥ 60 V rule yet: add `F_MBUS` to `PTC_60V_ROLES` when it changes.
+   - Also seen, not changed: PTC_DIS (F702, the bleed fuse) is "0.1A 35V (TO SIZE)" on the same bus.
+2. **F102's fault rating (item 69).** LCSC's catalog (searched through JLCPCB's parts search, then LCSC's own part pages) has no 1812 part at 60 V with ≥ 40 A above 0.75 A hold. That's ×1.1 hot, too thin. Found, with datasheets:
+   - **(a) LUTE 2512L100/60QR, C41414038** (14,180 in stock): 1.00 A hold, 1.80 A trip (as today), 60 V, **50 A**, ≤ 0.5 s at 8 A, 0.54 A at 70 °C (×1.42 the 0.38 A load), 0.50 A at 85 °C (×1.32). Footprint **1812 → 2512** (Fuse_2512_6332Metric), which **fits at F102's current spot.** My pick, as the smallest change.
+   - **(b) Bel Fuse 0ZCF0100AF2A, C3202936** (8,179): 1.00 A hold, 2.00 A trip, 60 V, **100 A**, ≤ 0.5 s at 8 A, 0.56 A at 70 °C (×1.47), 0.43 A at 85 °C (×1.13). AEC-Q, UL and TÜV. Footprint **2920** (Fuse_2920_7451Metric; Bel's pads 2.30 × 5.60 mm with a 5.10 mm gap). There's no free 9.2 × 6.0 mm area within 20 mm of F102 today, so it needs re-placing near J701.
+   - (c) LUTE 2920L100/60GRL, C18198350: 1.10 A, 2.20 A trip, 60 V, 40 A, 0.64 A at 70 °C; 2920.
+   - **Not swapped**, as asked. `PTC_VMAX` already carries their 60 V ratings, so a swap passes the rule once the LCSC code changes.
+   - **If F102 stays,** the first-board bench test: short J701-1 to GND from a charged pack, at room temperature and hot. It must show the peak current (near or within the 10 A rating), that F102 trips and K1 drops, that F102 doesn't smoke or crack, and that it then resets to ≤ 0.35 Ω (R1max) and holds the stop loop again. Repeat a few times.

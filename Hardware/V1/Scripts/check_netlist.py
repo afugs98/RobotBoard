@@ -817,21 +817,30 @@ if _rrs and _rpd and _rdb and _cdb and _cdb == _cdb:
 # Re-check of a0b9da1 (coordinator): F_SAFETY must be rated >= 60 V. The stop loop sees the 29.4 V pack and whatever
 # the SMCJ33A lets through (clamp ~53 V); the old BSMD1812-200-30V's 30 V didn't cover either. Ratings come only from a
 # datasheet on file, by the LCSC code bought; a code not in this table fails, so a swap has to bring its rating here.
+# Follow-up: F_PRE (on PACK_PROT, the whole pack across it when tripped) too. F_MBUS (F103) also sees the pack but is
+# NOT listed yet: the 1 A part can't carry its precharge current safely, and its 2 A 60 V replacement is the lead's
+# call (README item 70). Add "F_MBUS" here when it changes.
 PTC_VMAX = {"C56705121": (60, "LUTE 1812L100/60GRW, Datasheets/LUTE-1812L-viaLCSC.pdf"),
             "C960026": (30, "BHFUSE BSMD1812-200-30V, LCSC listing"),
-            "C48985875": (30, "LUTE 1812L300/30GR, LCSC listing")}
-F_SAFETY_V_MIN = 60
-_fs = BYROLE["F_SAFETY"]["ref"]
-_fs_code = ""
+            "C48985875": (30, "LUTE 1812L300/30GR, LCSC listing"),
+            "C3202936": (60, "Bel Fuse 0ZCF0100AF2A, Datasheets/BelFuse-0ZCF-viaLCSC.pdf"),
+            "C18198350": (60, "LUTE 2920L100/60GRL, Datasheets/LUTE-2920L-viaLCSC.pdf"),
+            "C49326266": (60, "LUTE 2920L200/60GR, Datasheets/LUTE-2920L-viaLCSC.pdf"),
+            "C41414038": (60, "LUTE 2512L100/60QR, Datasheets/LUTE-2512L-viaLCSC.pdf")}
+PTC_60V_ROLES = ["F_SAFETY", "F_PRE"]
+PTC_V_MIN = 60
+_lcsc_field = {}
 for c_ in findall(find(root, "components"), "comp"):
-    if find(c_, "ref")[1] == _fs:
-        for f_ in findall(find(c_, "fields"), "field"):
-            if find(f_, "name")[1] == "LCSC" and len(f_) > 2:
-                _fs_code = str(f_[2]).split()[0] if str(f_[2]).split() else ""
-_fs_v = PTC_VMAX.get(_fs_code, (None, "no datasheet rating on file"))
-check(_fs_v[0] is not None and _fs_v[0] >= F_SAFETY_V_MIN,
-      "F_SAFETY %s (%s): rated %s V, must be >= %d V (pack 29.4 V + TVS clamp; %s)"
-      % (_fs, _fs_code or "no LCSC code", _fs_v[0], F_SAFETY_V_MIN, _fs_v[1]))
+    for f_ in findall(find(c_, "fields"), "field"):
+        if find(f_, "name")[1] == "LCSC" and len(f_) > 2:
+            _lcsc_field[find(c_, "ref")[1]] = str(f_[2])
+for role_ in PTC_60V_ROLES:
+    _f = BYROLE[role_]["ref"]
+    _code = (_lcsc_field.get(_f, "").split() or [""])[0]
+    _fv = PTC_VMAX.get(_code, (None, "no datasheet rating on file"))
+    check(_fv[0] is not None and _fv[0] >= PTC_V_MIN,
+          "%s %s (%s): rated %s V, must be >= %d V (pack 29.4 V + TVS clamp; %s)"
+          % (role_, _f, _code or "no LCSC code", _fv[0], PTC_V_MIN, _fv[1]))
 print("structure: %d checks" % nstruct)
 
 # ---------------------------------------------------------------- Draft11: every pad on a net; pin-map audit

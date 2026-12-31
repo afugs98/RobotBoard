@@ -300,6 +300,10 @@ CASES = [
     ("Re-check: F_SAFETY (F102) on a PTC with no rating on file",
      lambda r: set_comp_field(r, ROLE["F_SAFETY"], "LCSC", "C123456 (some PTC)"),
      ["F_SAFETY F102 (C123456): rated None V, must be >= 60 V"]),
+    # follow-up: F_PRE (F701, on PACK_PROT) is held to 60 V too
+    ("Follow-up: F_PRE (F701) back on the 30 V PTC C960026",
+     lambda r: set_comp_field(r, ROLE["F_PRE"], "LCSC", "C960026 (BHFUSE BSMD1812-200-30V)"),
+     ["F_PRE F701 (C960026): rated 30 V, must be >= 60 V"]),
 ]
 
 
