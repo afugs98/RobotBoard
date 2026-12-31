@@ -234686,7 +234686,7 @@
 	(gr_text "3V3: J1 SHORTED"
 		(at 244.6 152.6 90)
 		(layer "F.SilkS")
-		(uuid "0cacf9dc-7bb8-4bb0-aa71-934246e26c32")
+		(uuid "14c3c47f-f5a4-4b70-a96a-8a88d140314f")
 		(effects
 			(font
 				(size 1 1)
@@ -234695,9 +234695,9 @@
 		)
 	)
 	(gr_text "5V: J1 OPEN"
-		(at 254.9 114.11 90)
+		(at 249.5 114.11 90)
 		(layer "F.SilkS")
-		(uuid "f59095ba-60d7-481a-8c32-f908c964dd8c")
+		(uuid "2e862f70-8366-4a23-a36c-145cfddb6c8c")
 		(effects
 			(font
 				(size 1 1)
