@@ -37,6 +37,25 @@ for p in design.PARTS:
             if g != net:
                 print("MISMATCH %s.%s: design %s, netlist %s" % (p["ref"], pn, net, g)); bad += 1
 print("pin-by-pin: checked %d parts, %d nets: %d problems" % (len(design.PARTS), len(nets_design), bad))
+# Checker fix 12 (2026-12-31): every part's VALUE and FOOTPRINT in the netlist must be design.py's (KiCad appends
+# " (DNP)" to a DNP part's value), so a part swapped on the schematic (a PTC for a 0R, a zener for a 1N4148W) is caught
+vf_bad = 0
+for c_ in findall(find(root, "components"), "comp"):
+    ref_ = find(c_, "ref")[1]
+    p_ = next((q for q in design.PARTS if q["ref"] == ref_), None)
+    if p_ is None:
+        print("PART %s is in the netlist but not in design.py" % ref_); vf_bad += 1
+        continue
+    v_ = find(c_, "value")[1]
+    v_ = v_[:-len(" (DNP)")] if v_.endswith(" (DNP)") else v_
+    fp_ = find(c_, "footprint")[1] if find(c_, "footprint") else ""
+    if v_ != p_["value"]:
+        print("VALUE %s: design %r, netlist %r" % (ref_, p_["value"], v_)); vf_bad += 1
+    if fp_ != p_["fp"]:
+        print("FOOTPRINT %s: design %s, netlist %s" % (ref_, p_["fp"], fp_)); vf_bad += 1
+print("values and footprints: checked %d parts against design.py: %d problems"
+      % (len(findall(find(root, "components"), "comp")), vf_bad))
+bad += vf_bad
 
 # ---------------------------------------------------------------- Draft7 structural checks (on the NETLIST's nets)
 N_PHYS = len(design.PARTS)

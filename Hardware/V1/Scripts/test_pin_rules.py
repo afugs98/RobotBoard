@@ -3,7 +3,7 @@
 they are for: break a good netlist on purpose, one fault
 per copy, and expect check_netlist.py to fail with the right message.  The good netlist must pass.
 
-Usage: python3 Scripts/test_pin_rules.py <good netlist.net> <scratch dir>
+Usage: python3 Scripts/test_pin_rules.py <good netlist.net> <scratch dir> [case numbers, comma-separated: a partial run]
 Exit 0 when the good netlist passes and every broken copy fails with its expected message.
 """
 import os
@@ -282,6 +282,19 @@ CASES = [
     ("ChargerFallback: Q704 and Q729 swapped in the stack (Q729 drain on K1_Q3, Q704 source on GND)",
      lambda r: (move(r, ROLE["Q_K1_ALLOW"], "3", "K1_Q3"), move(r, ROLE["Q_CHG"], "2", "GND")),
      ["the fallback build (JP_CHG_Q cut, Q704 + R708 fitted, JP_CHG_AND bridged 2-3) is not the old design's chain"]),
+    # Checker fix 12 (2026-12-31): part values and footprints must be design.py's. The checker planted F801 -> 0R and
+    # D804 -> 1N4148W on the opto build; in this (software-only) build the equivalents are the inhibit input's series
+    # R801 and its zener D802
+    ("Checker fix 12: R801 (the inhibit input's 10k series R) changed to 0R",
+     lambda r: set_value(r, "R801", "0R"), ["VALUE R801: design '10k', netlist '0R'"]),
+    ("Checker fix 12: D802 (the inhibit input's zener) changed to a 1N4148W",
+     lambda r: set_value(r, "D802", "1N4148W"), ["VALUE D802: design 'BZT52C5V6 (IR at 3.3 V TO VERIFY)', netlist '1N4148W'"]),
+    ("Checker fix 12: Q703 (Q_WDT) on a smaller SOT-323 footprint",
+     lambda r: set_footprint(r, ROLE["Q_WDT"], "Package_TO_SOT_SMD:SOT-323_SC-70"),
+     ["FOOTPRINT %s: design Package_TO_SOT_SMD:SOT-23, netlist Package_TO_SOT_SMD:SOT-323_SC-70" % ROLE["Q_WDT"]]),
+    ("Checker fix 12: DNP Q704 (Q_CHG, the fallback gate) changed to a 2N7002",
+     lambda r: set_value(r, ROLE["Q_CHG"], "2N7002 (DNP)"),
+     ["VALUE %s: design " % ROLE["Q_CHG"]]),
     ("H7Main fix 1: R778 renumbered (the 150k 0.1 % tap's designator given to another part)",
      lambda r: set_value(r, "R778", "100k"), ["precision part R778 must stay 150k 0.1%"]),
     ("H7Main fix 2: MODE_E pull-down back to 100k", lambda r: set_value(r, ROLE["R_MODE_E_PD"], "100k"),
@@ -362,7 +375,10 @@ bad = 0
 code, out = run(GOOD)
 print("good netlist: exit %d (%s)" % (code, out.strip().splitlines()[-1]))
 bad += code != 0
+ONLY = {int(x) for x in sys.argv[3].split(",")} if len(sys.argv) > 3 else None   # quick check of some cases only
 for i, (name, mutate, expect) in enumerate(CASES, 1):
+    if ONLY is not None and i not in ONLY:
+        continue
     r = load()
     mutate(r)
     path = os.path.join(OUT, "broken%d.net" % i)
@@ -376,5 +392,7 @@ for i, (name, mutate, expect) in enumerate(CASES, 1):
     for line in out.splitlines():
         if any(m in line for m in expect):
             print("        " + line)
-print("rule tests: %d of %d as expected" % (len(CASES) + 1 - bad, len(CASES) + 1))
+n_run = len(CASES) if ONLY is None else len(ONLY & set(range(1, len(CASES) + 1)))
+print("rule tests: %d of %d as expected%s" % (n_run + 1 - bad, n_run + 1,
+      "" if ONLY is None else " (PARTIAL RUN: cases %s only; the full run is the gate)" % sorted(ONLY)))
 sys.exit(1 if bad else 0)

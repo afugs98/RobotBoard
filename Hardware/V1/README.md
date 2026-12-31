@@ -31,7 +31,7 @@
 | `Scripts/route_board.py`, `Scripts/route_lib.py` | Stage 2: the grid maze router, adapted from the power board's (credited in the header). Run with KiCad's Python after `build_layout.py`: `route_board.py [--passes=N] [--margins=3,8,25] [--save_passes] [--only=NETS] [--verbose]`. Saves the board in place. Fix pass: 300 × 160 grid, rule R5 for the guarded MCU nets (see "Placement"). |
 | `Scripts/route_stats.py`, `Scripts/route_stuck.py` | MainBoardRoute (KiCad Python): layer use, vias and the guarded nets' lengths; and what the router left unjoined, by group and sheet, with a TSV (`route_stuck.py <board> [out.tsv]`). |
 | `Scripts/route_first_run4.txt` | MainBoardRoute: full route 4's failed nets, the `--first` list that was tried (it didn't help; routing report section 5). |
-| `Exports/RobotBoardV1-ChargerSoftware-2026-12-30-*` | ChargerSoftware + ChargerFallback (software-only as built; Q704/R708 DNP, JP701/JP702 bridged; JP_CHG_OVR): ERC, netlist, safety-chain diagram. The PDF is commit 3's (stale on sheet 7). |
+| `Exports/RobotBoardV1-ChargerSoftware-2026-12-30-*` | ChargerSoftware + ChargerFallback (software-only as built; Q704/R708 DNP, JP701/JP702 bridged; JP_CHG_OVR): ERC, netlist, safety-chain diagram. **No PDF:** commit 3's was stale (no JP701/JP702, no DNP marks) and was removed; regenerate with `kicad-cli sch export pdf`. |
 | `Exports/RobotBoardV1-MainBoardRoute-2026-12-29-*` | MainBoardRoute: router log, DRC report, check_routing output, stuck list (TSV and summary), stats, ERC, netlist. |
 | `Scripts/check_routing.py` | Stage 2: checks R2 (no B.Cu over In2 splits), R3 (high-Z nets 1 mm from Power-class copper), R4 (LDO thermal vias, PTC on its pour), WSn_PWR on F.Cu only, and (fix pass) R5, the guarded nets, through `r5_rule.py`. |
 | `Scripts/r5_rule.py`, `Scripts/test_r5.py` | Fix pass 2: rule R5 as a function (waived only at the point where the two nets meet, near a net's own pad), and its self-test (`$PY Scripts/test_r5.py`, expect "12 of 12"): the checker's 40 mm segment, the splits at 1 and 3 mm, an aggressor via and (fix pass 3) an SCK_E track 0.3 mm beside R1506's pad must fail; the controls must pass. MainBoardRoute adds GUARD_ESC's size (0.6 mm from the pad outline fails, 0.3 mm is waived) and the aggressor track's own-pad waiver. |
@@ -105,7 +105,7 @@ $K sch erc -o $B-erc.rpt RobotBoardV1.kicad_sch
 $K sch export pdf -o $B-schematic.pdf RobotBoardV1.kicad_sch
 $K sch export netlist -o $B.net RobotBoardV1.kicad_sch
 python3 Scripts/check_netlist.py $B.net                 # expect "0 problems"
-python3 Scripts/test_pin_rules.py $B.net <scratch dir>   # expect "70 of 70 as expected" (69 broken copies + the good one; ChargerSoftware + ChargerFallback, 2026-12-30)
+python3 Scripts/test_pin_rules.py $B.net <scratch dir>   # expect "73 of 73 as expected" (72 broken copies + the good one; ChargerSoftware + ChargerFallback + checker fix 12, 2026-12-31)
 python3 Scripts/safety_diagram.py $B.net $B-SafetyChain.svg   # fails if a wire isn't in the netlist
 python3 Scripts/design_calcs.py                          # the README's worst-case numbers
 qlmanage -t -s 2400 -o Exports $B-schematic.pdf         # PNG of page 1
@@ -190,7 +190,7 @@ The router has no random choices; a second run to prove the same output wasn't d
 | Build | Catches | Doesn't catch |
 |---|---|---|
 | **As built** | Arming with a charger in or a broken wire, **only through firmware** (the rows below). | Any firmware mistake about the charger: nothing in hardware stops arming or driving with a charger in. |
-| **Fallback** | Arming with a charger in or a broken wire, in hardware (Q704 opens the coil, U702 blocks Start), even if firmware is wrong. A plug-in while armed drops K1 at once. | A charger whose own contact fails open; a window comparator, U804 or U703B stuck high; the resistive blind band (all as the old design). **JP801 does NOT override the hardware gate** (it acts downstream of CHG_OK, on CHARGER_PRESENT only): to override in the fallback build, re-bridge JP701 and JP702 1–2 as well. |
+| **Fallback** | Arming with a charger in or a broken wire, in hardware (Q704 opens the coil, U702 blocks Start), even if firmware is wrong. A plug-in while armed drops K1 at once. | A charger whose own contact fails open; a window comparator, U804 or U703B stuck high; the resistive blind band (all as the old design). **JP801 can't override the hardware gate** (Q704's gate and U703B read CHG_OK, upstream of U801, R803 and JP801). The fallback's override is the full procedure under "Bring-up and the documented fallback": remove JP702's 2–3 blob first, then bridge 1–2, re-bridge JP701, and bridge JP801 too if firmware also misreads a charger. |
 
 As built, layer by layer:
 
@@ -209,9 +209,10 @@ As built, layer by layer:
 
 ### Bring-up and the documented fallback
 
+- **Bring-up, bare board, before the first power-up (checker fix 3):** check continuity across **JP701** (K1_Q3 to K1_Q4) and across **JP702 pads 1–2** (3V3 to U702 pin 6), and that JP702 pads 2–3 are open. If JP702 1–2 is open, U702 pin 6 floats (an undefined CMOS input). If JP701 is open, K1 can't arm: safe, but puzzling at bring-up.
 - **Bring-up checklist item (before the robot drives):** Firmware's software charger lockout is bench-tested, override included: with a charger plugged in (and with the inhibit wire open) the robot refuses to arm and drops K1 if it was armed; with JP801 bridged it arms, and P14 reads "override on".
-- **If that bench test fails:** cut the two bridged jumpers, fit Q704 and R708, and bridge the Start AND jumper to CHG_OK_BUF. In detail: cut JP701's bridge; fit Q704 (the Q703/Q727 part line) and R708 (10M 0603); on JP702 cut pads 1–2 and bridge pads 2–3. The board is then the old design's hardware gate exactly (check_netlist proves it on every run).
-- **The fallback's override:** JP801 alone doesn't release the hardware gate (see the table). Re-bridging JP701 and JP702 1–2 does.
+- **If that bench test fails:** cut the two bridged jumpers, fit Q704 and R708, and bridge the Start AND jumper to CHG_OK_BUF. In detail: cut JP701's bridge; fit Q704 (the Q703/Q727 part line) and R708 (10M 0603); on JP702 **cut pads 1–2 first, check they're open, then** bridge pads 2–3 (with 1–2 still bridged, 3V3 is shorted onto U703B's push-pull output, which sinks from the rail whenever CHG_OK_BUF is low, that is, with a charger in). The board is then the old design's hardware gate exactly (check_netlist proves it on every run).
+- **The fallback's override:** in the fallback build **JP801 can't override**: Q704's gate and U703B read CHG_OK, which is upstream of U801, R803 and JP801. The fallback's override is to go back to the as-built jumpers, in this order: **remove JP702's 2–3 blob and check pads 2–3 are open; bridge JP702 1–2; re-bridge JP701.** (Q704 and R708 can stay fitted: JP701 shorts Q704, and R708 only loads CHG_OK with 10M.) If firmware also misreads a charger, bridge JP801 as well.
 
 ### Board update needed (for the routing builder; `RobotBoardV1.kicad_pcb` was not edited)
 
@@ -233,10 +234,11 @@ As built, layer by layer:
 - **As-built rules:** no charger net (CHG_INH_RAW … M_CHG, CHG_OVR_N) on any fitted pin of K1's coil chain or the Start logic; nothing fitted on the chain nets shares a part with a charger net; Q704 and R708 DNP and K1_Q4 merged away; K1_Q3 holds only Q727, Q729 and JP701 (plus the DNP Q704); U702 = START_PULSE AND WDT_OK with its third input on 3V3; CHG_OK_BUF reaches only JP702's bridged-away pad; CHG_OK holds only U804, U801, U703B and the DNP Q704/R708; every firmware copy of the charger state is downstream of JP801; CHG_OVR_N has exactly U504 P14, JP801 pad 3 and one pull-up.
 - **Fallback rule:** with JP701 cut, Q704 and R708 fitted and JP702 bridged 2–3, every pin of Q703, Q727, Q704, Q729, R708, U702, U703, U804 and U801, and every member of K1_Q2, K1_Q3, K1_Q4, CHG_OK and CHG_OK_BUF, must equal the old design (4082091, read from its netlist), with Q704 on the Q703 part line and R708 10M. It passes.
 - **test_pin_rules: 70 of 70 as expected** (69 broken copies + the good one; 49 at 4082091, 61 at commit 2). Commit 4 reworked two cases (CHG_OK_BUF into U702 is now "JP702's outer pads swapped"; the new-K1_Q4 case is now "Q704 fitted as built") and added nine: JP701 open with Q704/R708 fitted; JP701 open alone; JP702 open; JP702 as a Bridged123; Q704's gate on CHARGER_PRESENT; R708 as a pull-up; JP702 pad 3 on CHG_OK; U703B's input tied low; Q704 and Q729 swapped in the stack. Each fails with its expected message; the good netlist passes.
+- **Checker fixes (2026-12-31, branch ChargerSoftwareFixes):** check_netlist now compares every part's **value and footprint** with design.py (0 problems on this netlist; fix 12). Four new must-fail cases (43–46): R801 → 0R and D802 → 1N4148W (this build's equivalents of the checker's F801 → 0R and D804 → 1N4148W on the opto build), Q703 on SOT-323, DNP Q704 → 2N7002; each fails with its VALUE or FOOTPRINT message. **The full suite (expected "73 of 73") was NOT re-run after this change** (the Mac was lent to another team); only the good netlist and cases 43–46 were run. Run it in full before merging.
 - **ERC:** 1 error, 0 warnings: the usual U302/U303 tie, unchanged.
 - **safety_diagram:** 0 problems (65 wires, 155 designators); the Q_CHG box shows JP701 bridged, Q704 DNP.
 - **design_calcs:** runs; K1 pull-in for both builds as above; idle unchanged (R708 DNP).
-- **Exports:** `Exports/RobotBoardV1-ChargerSoftware-2026-12-30-{erc.rpt, SafetyChain.svg}` and `.net` are commit 4's. **The schematic PDF is still commit 3's** (it lacks JP701, JP702 and the DNP Q704/R708): not regenerated, because the Mac was lent to another team; regenerate with `kicad-cli sch export pdf`.
+- **Exports:** `Exports/RobotBoardV1-ChargerSoftware-2026-12-30-{erc.rpt, SafetyChain.svg}` and `.net` are commit 4's. **No schematic PDF:** commit 3's was stale (it lacked JP701, JP702 and the DNP marks on Q704/R708) and was removed (checker fix 2); it isn't regenerated yet because the Mac was lent to another team. Regenerate with `kicad-cli sch export pdf -o Exports/RobotBoardV1-ChargerSoftware-2026-12-30-schematic.pdf RobotBoardV1.kicad_sch`.
 
 ## Routing fixes (MainBoardRouteSmall 11–17, 2026-12-30, branch MainBoardRouteSmall) — NOT FINISHED, not checked yet
 
