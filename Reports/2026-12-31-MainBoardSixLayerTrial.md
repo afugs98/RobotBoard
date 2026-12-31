@@ -22,7 +22,7 @@ Where the 73 stuck connections are, by the checker's count from `stuck.tsv`:
 | Nucleo socket and Nucleo I/O sheets (p15 and p21) | **41** |
 | Drive ports (p18) | 10 |
 | WS1_FB and WS2_FB inside the WSn_LDO pours | 3 |
-| Spread over p16, p5, p4, p17 and others | 19 |
+| Spread over p16 (the safety I2C bus, 12 by `stuck.txt`), p5, p4, p17 and others | 19 |
 
 If local placement or pour changes are the lever, the Nucleo area comes first.
 
@@ -166,7 +166,7 @@ The full list with pads and boxes is in `stuck.tsv`.
   - also open: M_KBUF (1).
 
 **Closed since 4082091:**
-- 3V3 (U601.3), 3V3_PERIPH, USB_VBUS and PERIPH_EN (was stuck at U501.4);
+- 3V3_PERIPH, USB_VBUS and PERIPH_EN (was stuck at U501.4);
 - GATE_12V's U1001 group;
 - the rest of the route-first list.
 
@@ -265,7 +265,7 @@ Six layers costs more at JLCPCB than four. I didn't price it, as asked. Section 
 
 **Against it, or not settled by it:**
 1. **73 stuck connections on 55 nets remain,** including 10 newly stuck nets (three on the safety chain) and the GATE_12V R912.1 leg.
-2. **Most of the 73 are in the Nucleo socket and Nucleo I/O sheets** (41). Next come the drive ports (10) and WS1_FB and WS2_FB in the WSn_LDO pours (3). My view is that most are pad escapes and local crowding rather than a lack of layers. That's a judgment from looking at the examples, not a count on disk.
+2. **Most of the 73 are in the Nucleo socket and Nucleo I/O sheets** (41). Next come p16, the safety I2C bus (12), then the drive ports, p18 (10), and WS1_FB and WS2_FB in the WSn_LDO pours (3). My view is that most are pad escapes and local crowding rather than a lack of layers. That's a judgment from looking at the examples, not a count on disk.
 3. **A six-layer order changes the finish to ENIG or OSP** and needs the stackup named. The 1.2/0.6 and 0.8/0.4 vias need confirming with JLC. The six-layer rule values were never tested.
 4. **The known power-copper fixes apply to either board.** That's BRAKE_PWR's trunk necks and TRK_SW's single vias, being fixed on MainBoardRouteSmall. The other measure_paths shortfalls are unconfirmed.
 
