@@ -97,22 +97,31 @@ for v in d.get("violations", []):
         continue
     print("removed via", RB.short(small.GetNetname()), round(p.ToMM(small.GetBoundingBox().GetWidth()), 2),
           [round(p.ToMM(c) - 50, 3) for c in (small.GetPosition().x, small.GetPosition().y)], "(hole to hole, same net)")
-# MainBoardRouteSmall: a dangling via or a dangling track stub under 0.2 mm left by a re-route (needs a DRC report
+# MainBoardRouteSmall: a dangling via or a dangling track stub (any length since the fixes) left by a re-route (needs a DRC report
 # with warnings: --severity-all). Removed only if the board's unconnected count doesn't change. Never a via of a Zio
 # socket net: the fan-out anchors dangle by design until their stubs are drawn, and removing one opens nothing that
 # the unconnected count would show (a first try took out 18 of them).
 SOCKETS = ("J1502", "J1503", "J1504", "J1505")
 socket_nets = {pd.GetNetCode() for f in b.GetFootprints() if f.GetReference() in SOCKETS for pd in f.Pads()}
 items = {t.m_Uuid.AsString(): t for t in b.GetTracks()}
+SOCKET_NEAR = p.FromMM(10.0)
+socket_pads = [pd.GetPosition() for f in b.GetFootprints() if f.GetReference() in SOCKETS for pd in f.Pads()]
+
+
+def near_socket(x):
+    q = x.GetPosition() if x.Type() == p.PCB_VIA_T else x.GetStart()
+    return any((q - s_).EuclideanNorm() < SOCKET_NEAR for s_ in socket_pads)
+
+
 for v in d.get("violations", []):
     if v.get("type") not in ("via_dangling", "track_dangling"):
         continue
     for it in v.get("items", []):
         x = items.get(it.get("uuid"))
-        if x is None or (x.Type() != p.PCB_VIA_T and x.GetLength() > p.FromMM(0.2)):
-            continue
-        if x.Type() == p.PCB_VIA_T and x.GetNetCode() in socket_nets:
-            continue
+        if x is None or (x.GetNetCode() in socket_nets and near_socket(x)):
+            continue                                  # MainBoardRouteSmall fixes: any length now (a 3.3 mm 3V3 stub
+                                                      # was left); never a socket net's via or track within
+                                                      # SOCKET_NEAR of a socket pad (the fan-out anchors)
         if not removable(x):
             continue
         nm_ = RB.short(x.GetNetname())
