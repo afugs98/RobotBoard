@@ -36,7 +36,11 @@ Synthetic, on the same board, in memory:
         table) is put on "sig", or K_BUF (guarded) on "hz"; each one alone
  21 FLOOR fails when TRK_SW's floor is taken out of route_width.NET_AMPS
 Controls that must PASS: 22 CLASS and FLOOR as the code stands. With the new routed board: 23 WIDTH passes TRK_SW,
-TRK_5V, TRK_VIN and PACK_PROT (tracks and vias).
+TRK_5V, TRK_VIN, PACK_PROT, BRAKE_PWR, 3V3 and 3V3_BUCK (tracks and vias).
+The Freerouting check's via findings (ac14571), cases that must FAIL:
+ 24 BRAKE_PWR: the 7 single 0.8/0.4 vias in d18acdb's copper, each carrying 5 A against its 2.0 A (EST)
+ 25 3V3 and 3V3_BUCK: d18acdb's 0.6/0.3 vias at 2 A against 1.5 A, and their tracks under 0.51 mm
+ 26 (03c9070 board, in memory) a 5 A BRAKE_PWR segment moved to B.Cu through one 0.8/0.4 via at each end
 Exit 1 if any case goes the wrong way.
 """
 import json
@@ -241,6 +245,53 @@ if B03:
     case(19, "(b) net_graph: a T-join (TRK_VIN, end onto mid-segment)", False, n19 != n0,
          "%d pieces with pads, %d before" % (n19, n0))
 
+    # 26: a 5 A net with single 0.8/0.4 vias (the Freerouting check: BRAKE_PWR's 7 in d18acdb's copper). In memory:
+    # a long BRAKE_PWR F.Cu segment that carries the full 5 A is split in three, the middle third moved to B.Cu
+    # through one 0.8/0.4 via at each end.
+    nb5 = [k for k, v in b3.GetNetsByNetcode().items() if RB.short(v.GetNetname()) == "BRAKE_PWR"][0]
+    J5, adj5 = RR.net_graph(b3, nb5)
+    pick = None
+    for k in sorted(range(len(J5)), key=lambda k: -(J5[k][1].GetLength() if J5[k][0] == "trk" else 0)):
+        if J5[k][0] != "trk" or J5[k][1].GetLayer() != p.F_Cu or J5[k][1].GetLength() < p.FromMM(4.0):
+            continue
+        need_, cur_, loop_ = RR._cut_need("BRAKE_PWR", J5, RR._cut(adj5, {k}, len(J5)))
+        if not loop_ and cur_ >= 5.0 - 1e-6:
+            pick = J5[k][1]
+            break
+    v26 = []
+    if pick:
+        A, Bp = pick.GetStart(), pick.GetEnd()
+        Mv = p.VECTOR2I(A.x + (Bp.x - A.x) // 3, A.y + (Bp.y - A.y) // 3)
+        Nv = p.VECTOR2I(A.x + 2 * (Bp.x - A.x) // 3, A.y + 2 * (Bp.y - A.y) // 3)
+        added = []
+        for a_, c_, L in ((Mv, Nv, p.B_Cu), (Nv, Bp, p.F_Cu)):
+            t_ = p.PCB_TRACK(b3)
+            t_.SetStart(a_)
+            t_.SetEnd(c_)
+            t_.SetWidth(pick.GetWidth())
+            t_.SetLayer(L)
+            t_.SetNetCode(nb5)
+            b3.Add(t_)
+            added.append(t_)
+        for pos in (Mv, Nv):
+            v_ = p.PCB_VIA(b3)
+            v_.SetPosition(pos)
+            v_.SetDrill(p.FromMM(0.4))
+            v_.SetWidth(p.FromMM(0.8))
+            v_.SetLayerPair(p.F_Cu, p.B_Cu)
+            v_.SetViaType(p.VIATYPE_THROUGH)
+            v_.SetNetCode(nb5)
+            b3.Add(v_)
+            added.append(v_)
+        pick.SetEnd(Mv)
+        f26, l26, _ = RR.width_rule(b3, {"BRAKE_PWR"})
+        pick.SetEnd(Bp)
+        for x in added:
+            b3.Remove(x)
+        v26 = [x for x in bad_lines(l26, "BRAKE_PWR") if "via 0.80" in x and "rated 2.0 A < 5.00 A" in x]
+    case(26, "BRAKE_PWR (5 A): a layer change through one 0.8/0.4 via", True, len(v26) == 2,
+         "; ".join(v26) if v26 else ("no 5 A segment found" if not pick else "not flagged"))
+
 # 20-22: CLASS and FLOOR (code only, no board needed)
 names = {RB.short(n.GetNetname()): n.GetNetname() for n in b.GetNetsByNetcode().values()}
 f22c, _ = RR.class_rule(names)
@@ -260,11 +311,22 @@ W.NET_AMPS["TRK_SW"] = keep
 case(21, "FLOOR: TRK_SW's floor taken out", True, bool(f21) and any("TRK_SW" in x for x in l21), ", ".join(f21))
 case(22, "CLASS and FLOOR as the code stands", False, bool(f22c or f22f), ", ".join(f22c + f22f))
 
+# 24, 25: the Freerouting check's via findings, on d18acdb's own copper (the first board)
+b.BuildConnectivity()
+f24, l24, _ = RR.width_rule(b, {"BRAKE_PWR", "3V3", "3V3_BUCK"})
+v24 = [x for x in bad_lines(l24, "BRAKE_PWR") if "via 0.80" in x and "rated 2.0 A < 5.00 A" in x]
+case(24, "BRAKE_PWR: d18acdb's 7 single 0.8/0.4 vias at 5 A", True, len(v24) == 7, "%d vias" % len(v24))
+v25 = [x for n_ in ("3V3", "3V3_BUCK") for x in bad_lines(l24, n_) if "via 0.60" in x and "rated 1.5 A < 2.00 A" in x]
+t25 = [x for n_ in ("3V3", "3V3_BUCK") for x in bad_lines(l24, n_) if "< 0.51 mm (2.00 A)" in x]
+case(25, "3V3, 3V3_BUCK: 0.6/0.3 vias and tracks under 0.51 mm at 2 A (d18acdb)", True, len(v25) == 8 and bool(t25),
+     "%d vias, %d tracks" % (len(v25), len(t25)))
+
 if BNEW:
     bn = p.LoadBoard(BNEW)
     bn.BuildConnectivity()
-    fn, ln, _ = RR.width_rule(bn, {"TRK_SW", "TRK_5V", "TRK_VIN", "PACK_PROT"})
-    case(23, "WIDTH on the new board: TRK_SW, TRK_5V, TRK_VIN, PACK_PROT", False, bool(fn), ", ".join(fn))
+    fn, ln, _ = RR.width_rule(bn, {"TRK_SW", "TRK_5V", "TRK_VIN", "PACK_PROT", "BRAKE_PWR", "3V3", "3V3_BUCK"})
+    case(23, "WIDTH on the new board: TRK_SW, TRK_5V, TRK_VIN, PACK_PROT, BRAKE_PWR, 3V3, 3V3_BUCK", False, bool(fn),
+         ", ".join(fn))
 
 print("%d of %d as expected" % (sum(res), len(res)))
 sys.exit(0 if all(res) else 1)
