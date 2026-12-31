@@ -301,7 +301,8 @@ def leak_inputs():
     print("  ESTOP_SENSE: 100k to 3V3 (Draft4 fallback); reads high while leakage <= %.1f uA (VCC 3.2 V); TCA II 1 uA, "
           "Draft7 U_ESOK (AUP) 0.5 uA through R_ESOK -> zener IR(3.3 V, hot) must be <= %.1f uA"
           % (allow * 1e6, allow * 1e6 - 1.5))
-    # CHG_INH_N -> U703B, U801 (LVC Schmitt inputs), Q_CHG gate, R708 10M
+    # CHG_INH_N: Draft4 history (U703B, U801, Q_CHG gate, R708). Since H7Main its readers are the TLV7031 window
+    # inputs, and since ChargerSoftware (2026-12-30) Q_CHG and R708 are gone; this line is kept as the Draft4 record
     rpu = 68e3
     for case, lvc, z in (("real", 0.1e-6, 1e-6), ("dsmax", 5e-6, 3e-6)):
         ileak = 2 * lvc + z + 0.1e-6 + V33[0] / 10e6
@@ -507,19 +508,21 @@ def draft7():
           "(spec ~5 ms); reset at once through D_BLANK" % tuple(x * 1e3 for x in bl))
     # K1
     # K1 pull-in (MainBoardNucleo fix 2, re-check section 2 / N1): pack needed = must-operate at the coil's temperature
-    # + ~0.3 V of STOP_RET path + the four coil-chain FETs. All four (Q703 Q_WDT, Q727 Q_STR, Q704 Q_CHG, Q729
-    # Q_K1_ALLOW) are now on the 60 V logic-level line (LL_NFET). Its part is TBD: assumed <= 3 ohm max at VGS 2.5 V
-    # at 25 C (EST, the re-check's assumption), x1.5 hot; gates at ~3.3 V; coil + opto branch ~20 mA.
+    # + ~0.3 V of STOP_RET path + the coil-chain FETs. ChargerSoftware (Owner, 2026-12-30): Q704 (Q_CHG) is gone, so
+    # THREE FETs now (Q703 Q_WDT, Q727 Q_STR, Q729 Q_K1_ALLOW), all on the 60 V logic-level line (LL_NFET). Its part
+    # is TBD: assumed <= 3 ohm max at VGS 2.5 V at 25 C (EST, the re-check's assumption), x1.5 hot; gates at ~3.3 V;
+    # coil + opto branch ~20 mA.
     i_k1 = 0.020
-    fet = (4 * 1.0 * i_k1, 4 * 3.0 * i_k1, 4 * 4.5 * i_k1)          # typ (EST ~1 ohm), worst 25 C, worst hot
+    n_fet = 3                                                          # ChargerSoftware: was 4
+    fet = (n_fet * 1.0 * i_k1, n_fet * 3.0 * i_k1, n_fet * 4.5 * i_k1)  # typ (EST ~1 ohm), worst 25 C, worst hot
     path = 0.3                                                         # STOP_RET path (re-check, EST)
     alpha = 0.0039                                                     # copper, /K
     mean_pct = {23: 0.62, 60: 0.72, 70: 0.74}                          # Omron-G5V-2.pdf p.2 plot, mean of 10 (read off)
     print("  K1 G5V-2 DC24 coil %.0f-%.0f R, must operate 75 %% = %.0f V at a 23 C coil, max %.1f V (Omron-G5V-2.pdf "
-          "p.2). Pack needed to pull in = must-operate + %.1f V STOP_RET path (EST) + four FETs (fix 2: Q704 and Q729 "
-          "moved from BSS138 to the 60 V LL line) %.2f V typ (EST ~1 ohm each), %.2f V worst, %.2f V hot worst (EST "
-          "at <= 3 ohm); ~0.05 V if the pick meets <= 0.5 ohm:"
-          % (K1_COIL[0], K1_COIL[2], K1_MUST_OP, K1_VMAX, path, fet[0], fet[1], fet[2]))
+          "p.2). Pack needed to pull in = must-operate + %.1f V STOP_RET path (EST) + three FETs (ChargerSoftware: "
+          "Q704 removed; was four) %.2f V typ (EST ~1 ohm each), %.2f V worst, %.2f V hot worst (EST at <= 3 ohm); "
+          "~%.2f V if the pick meets <= 0.5 ohm:"
+          % (K1_COIL[0], K1_COIL[2], K1_MUST_OP, K1_VMAX, path, fet[0], fet[1], fet[2], n_fet * 0.5 * i_k1))
     print("    %-10s %-34s %-16s %s" % ("coil", "spec-limit relay (75 % scaled)", "typical relay", "re-check (BSS138s)"))
     old = {23: ("18.5 (19.0)", "~15.4"), 60: ("21.6", "~17.7"), 70: ("22.3", "~18.4")}
     worst = 0
@@ -589,7 +592,8 @@ def draft7():
 
 R_K1_HOLD = 330.0
 K1_COIL_HOT = 1152 * 1.1 * 1.15                # +10 % tolerance, +15 % copper at ~+38 C self-heat + sun (est)
-DROP_K1 = 0.3                                  # STOP_RET path + Q_WDT/Q_STR/Q_CHG (est, as draft7)
+DROP_K1 = 0.3                                  # STOP_RET path + the coil-chain FETs (est, as draft7; ChargerSoftware:
+#                                                Q_WDT/Q_STR/Q_K1_ALLOW, Q_CHG gone, so this is now slightly pessimistic)
 
 
 def k1_hold(vloop, rc):
@@ -659,7 +663,8 @@ def idle():
         ("R203/R204 TPS2116 PR1 divider (Ohm)", 1.65, 1.65, 1.65, 1.65),
         ("H7Main: R802 68k + R801 10k + the 68k end-of-line resistor at the XLR socket, unplugged (Ohm: 3.3 V / 146k)",
          22.6, 22.6, 22.6, 22.6),
-        ("R708 10M on CHG_OK, high while unplugged (Ohm)", 0.33, 0.33, 0.33, 0.33),
+        ("R708 10M on CHG_OK: REMOVED (ChargerSoftware, 2026-12-30; was 0.33 uA)", 0, 0, 0, 0),
+        ("ChargerSoftware: R518 100k CHG_OVR_N pull-up, jumper OPEN (as built; 33 uA if bridged)", 0, 0, 0, 0),
         ("H7Main: charger window divider R804/R805/R806 1M + 1.5M + 1M (Ohm)", 0.94, 0.94, 0.94, 0.94),
         ("R714 ESTOP pull-up: Draft8 on 3V3_PERIPH (BUILDER CHANGE; was 33 uA with the contact closed)", 0, 0, 0, 0),
         ("D802, D720 zeners at <= 3.3 V (est)", 0.1, 0.5, 0.5, 1),

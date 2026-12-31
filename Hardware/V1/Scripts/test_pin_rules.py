@@ -79,6 +79,16 @@ def new_unconnected(root, ref, pin, name):
     find(root, "nets").append([Sym("net"), [Sym("code"), "9999"], [Sym("name"), name], nd])
 
 
+def new_net(root, name, pins):
+    """ChargerSoftware: move (ref, pin) nodes onto a new net of their own."""
+    net = [Sym("net"), [Sym("code"), "9998"], [Sym("name"), name]]
+    for ref, pin in pins:
+        n, nd = node(root, ref, pin)
+        n.remove(nd)
+        net.append(nd)
+    find(root, "nets").append(net)
+
+
 def set_footprint(root, ref, fp):
     for c in findall(find(root, "components"), "comp"):
         if find(c, "ref")[1] == ref:
@@ -178,11 +188,54 @@ CASES = [
      ["M_PERIPH_OK: PERIPH_OK -> U_MODBUF4 ch4"]),
     ("H7Main: K1_ALLOW pulled to 'allow' (pull-down moved to 3V3)", lambda r: move(r, ROLE["R_K1_ALLOW_PD"], "2", "3V3"),
      ["K1_ALLOW: J1501 39 -> 330R -> K1_ALLOW with a pull-down"]),
-    ("H7Main: Q_K1_ALLOW bypassed (Q_CHG source on GND)", lambda r: move(r, ROLE["Q_CHG"], "2", "GND"),
-     ["Q_CHG is not K1_Q3 -> K1_Q4"]),
-    ("H7Main: Q_CHG gate back on the raw inhibit line (open wire = 'no charger')",
-     lambda r: move(r, ROLE["Q_CHG"], "1", "CHG_INH_N"),
-     ["Q_CHG, U_SCHMITT B and U801 must all take CHG_OK", "CHG_INH_N may hold only R801"]),
+    ("H7Main: Q_K1_ALLOW bypassed (Q_STR source on GND)", lambda r: move(r, ROLE["Q_STR"], "2", "GND"),
+     ["Q_STR is not in series K1_Q2 -> K1_Q3"]),
+    # ChargerSoftware (Owner, 2026-12-30): the charger lockout is firmware-only
+    ("ChargerSoftware: CHG_OK back on the Start AND's third input",
+     lambda r: move(r, ROLE["U_AND"], "6", "CHG_OK"),
+     ["a charger signal reaches K1's coil chain or the Start logic", "CHG_OK may hold only U_CHG_OK's output",
+      "Start path: START_RAW"]),
+    ("ChargerSoftware: the old CHG_OK_BUF path back (U_SCHMITT B from CHG_OK into U_AND)",
+     lambda r: (move(r, ROLE["U_SCHMITT"], "3", "CHG_OK"),
+                new_net(r, "CHG_OK_BUF", [(ROLE["U_SCHMITT"], "4"), (ROLE["U_AND"], "6")])),
+     ["a charger signal reaches K1's coil chain or the Start logic", "CHG_OK may hold only U_CHG_OK's output",
+      "U_SCHMITT B input must be tied to a rail"]),
+    ("ChargerSoftware: CHG_OK on Q_WDT's gate (a hardware charger lockout in K1's coil chain again)",
+     lambda r: move(r, ROLE["Q_WDT"], "1", "CHG_OK"),
+     ["a charger signal reaches K1's coil chain or the Start logic", "CHG_OK may hold only U_CHG_OK's output"]),
+    ("ChargerSoftware: CHARGER_PRESENT on Q_K1_ALLOW's gate",
+     lambda r: move(r, ROLE["Q_K1_ALLOW"], "1", "CHARGER_PRESENT"),
+     ["a charger signal reaches K1's coil chain or the Start logic", "Q_K1_ALLOW is not K1_Q3 -> GND",
+      "a firmware-facing charger input is not downstream of JP_CHG_OVR"]),
+    ("ChargerSoftware: a charger FET back in series (Q_K1_ALLOW's drain on a new K1_Q4, a charger part between)",
+     lambda r: new_net(r, "K1_Q4", [(ROLE["Q_K1_ALLOW"], "3"), (ROLE["R_CHG_W_TOP"], "2")]),
+     ["Q_K1_ALLOW is not K1_Q3 -> GND", "Q_CHG / K1_Q4 are back in K1's coil chain"]),
+    ("ChargerSoftware: U504 P12 read upstream of the jumper (on U801's output, CHG_INV)",
+     lambda r: move(r, ROLE["U_EXP3"], "15", "CHG_INV"),
+     ["a firmware-facing charger input is not downstream of JP_CHG_OVR: CHARGER_PRESENT may hold only",
+      "U504 pin 15 is not CHARGER_PRESENT"]),
+    ("ChargerSoftware: the M4's copy taken upstream of the jumper (LNK_CHG_B from CHG_INV)",
+     lambda r: move(r, ROLE["LNK_CHG_B"], "1", "CHG_INV"),
+     ["a firmware-facing charger input is not downstream of JP_CHG_OVR: the M4's copy",
+      "a firmware-facing charger input is not downstream of JP_CHG_OVR: CHARGER_PRESENT may hold only"]),
+    ("ChargerSoftware: the M4's buffer fed from CHG_OK, not CHARGER_PRESENT",
+     lambda r: move(r, ROLE["U_MODBUF2"], "9", "CHG_OK"),
+     ["a firmware-facing charger input is not downstream of JP_CHG_OVR: the M4's copy",
+      "CHG_OK may hold only U_CHG_OK's output"]),
+    ("ChargerSoftware: R803 bypassed (U801 straight onto CHARGER_PRESENT: the jumper would short a push-pull output)",
+     lambda r: bypass(r, "R803", "CHARGER_PRESENT", "CHG_INV"),
+     ["a firmware-facing charger input is not downstream of JP_CHG_OVR: CHARGER_PRESENT may hold only"]),
+    ("ChargerSoftware: JP_CHG_OVR's pad 1 on CHG_INV (U801's output) instead of CHARGER_PRESENT",
+     lambda r: move(r, ROLE["JP_CHG_OVR"], "1", "CHG_INV"),
+     ["JP_CHG_OVR: an open 3-pad solder jumper", "a firmware-facing charger input is not downstream of JP_CHG_OVR"]),
+    ("ChargerSoftware (a): override-sense pull-up removed (U504 P14 floats with the jumper open)",
+     lambda r: new_net(r, "unconnected-(R518-Pad1)", [(ROLE["R_CHG_OVR_PU"], "1")]),
+     ["the override-sense pin floats or moved"]),
+    ("ChargerSoftware (a): override-sense pull-up turned back into a pull-down (always reads 'override on')",
+     lambda r: move(r, ROLE["R_CHG_OVR_PU"], "2", "GND"), ["the override-sense pin floats or moved"]),
+    ("ChargerSoftware (a): jumper pad 3 left off U504 P14 (firmware can't see the override)",
+     lambda r: new_net(r, "unconnected-(JP801-B-Pad3)", [(ROLE["JP_CHG_OVR"], "3")]),
+     ["the override-sense pin floats or moved"]),
     ("H7Main fix 1: R778 renumbered (the 150k 0.1 % tap's designator given to another part)",
      lambda r: set_value(r, "R778", "100k"), ["precision part R778 must stay 150k 0.1%"]),
     ("H7Main fix 2: MODE_E pull-down back to 100k", lambda r: set_value(r, ROLE["R_MODE_E_PD"], "100k"),
@@ -194,9 +247,9 @@ CASES = [
     ("MainBoardNucleo: NUC_VIN moved to a signal contact (CN8-15 -> CN8-16)",
      lambda r: (move(r, ROLE["J_CN8"], "15", "unconnected-(J1503-Pin_16-Pad16)"), move(r, ROLE["J_CN8"], "16", "NUC_VIN")),
      ["Nucleo power: MOD_3V3 on CN8-7 and NUC_VIN on CN8-15 only"]),
-    ("MainBoardNucleo: K1_ALLOW 3-pad's A pad moved onto K1_Q4 (a bypass path)",
-     lambda r: move(r, ROLE["LNK3_KALLOW"], "1", "K1_Q4"),
-     ["K1_Q4 has extra members", "K1_ALLOW links: A (3V3 -> gate)"]),
+    ("MainBoardNucleo: K1_ALLOW 3-pad's A pad moved onto K1_Q3 (a bypass path; K1_Q4 since ChargerSoftware)",
+     lambda r: move(r, ROLE["LNK3_KALLOW"], "1", "K1_Q3"),
+     ["K1_Q3 has extra members", "K1_ALLOW links: A (3V3 -> gate)"]),
     ("MainBoardNucleo: encoder 1 A buffer bypassed (header straight to the 330R)",
      lambda r: move(r, _enc_bypass(r), "1", "EXP_ENC1_A"),
      ["N_ENC1_A is not driven by an Ioff buffer on MOD_3V3"]),

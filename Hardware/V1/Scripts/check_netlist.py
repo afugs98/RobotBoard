@@ -185,12 +185,12 @@ check(pin_net("U_STR_INV", "2") == "STR_Q" and pin_net("U_STR_INV", "4") == "STR
 check(pin_net("Q_WDT", "3") == "K1_COIL_LO" and pin_net("Q_WDT", "2") == "K1_Q2", "Q_WDT moved")
 check(pin_net("Q_STR", "1") == "STR_OK" and pin_net("Q_STR", "3") == "K1_Q2" and pin_net("Q_STR", "2") == "K1_Q3",
       "Q_STR is not in series K1_Q2 -> K1_Q3 with gate STR_OK")
-check(pin_net("Q_CHG", "3") == "K1_Q3" and pin_net("Q_CHG", "2") == "K1_Q4", "Q_CHG is not K1_Q3 -> K1_Q4")
+# ChargerSoftware (Owner, 2026-12-30): Q_CHG is gone; the chain is K1_COIL_LO -> Q_WDT -> Q_STR -> Q_K1_ALLOW -> GND
+check("Q_CHG" not in BYROLE and "K1_Q4" not in members, "Q_CHG / K1_Q4 are back in K1's coil chain (the charger "
+      "lockout is firmware-only, Owner 2026-12-30)")
 # H7Main (Firmware): Q_K1_ALLOW at the bottom of the coil chain, gate from J1501 pin 39 through 330R, pulled to DROP
-check(pin_net("Q_K1_ALLOW", "3") == "K1_Q4" and pin_net("Q_K1_ALLOW", "2") == "GND" and pin_net("Q_K1_ALLOW", "1") == "K1_ALLOW",
-      "Q_K1_ALLOW is not K1_Q4 -> GND with gate K1_ALLOW")
-check({r for r, _ in members.get("K1_Q4", ())} == {BYROLE[x]["ref"] for x in ("Q_CHG", "Q_K1_ALLOW")},
-      "K1_Q4 has extra members (nothing may bypass Q_K1_ALLOW)")
+check(pin_net("Q_K1_ALLOW", "3") == "K1_Q3" and pin_net("Q_K1_ALLOW", "2") == "GND" and pin_net("Q_K1_ALLOW", "1") == "K1_ALLOW",
+      "Q_K1_ALLOW is not K1_Q3 -> GND with gate K1_ALLOW")
 # MainBoardNucleo (Firmware): the gate is a 3-pad either/or: LNK_KALLOW_B (the M4's PE0 via 330R) or LNK_KALLOW_A (a
 # fixed allow level, mode A only); with neither fitted the pull-down holds 'drop'
 check(BYROLE["LNK_KALLOW_A"]["dnp"] == (design.BUILD_MODE != "A") and BYROLE["LNK_KALLOW_B"]["dnp"] == (design.BUILD_MODE != "B")
@@ -206,8 +206,8 @@ check({(r, pn) for r, pn in members.get("K1_ALLOW", ())} == {(BYROLE["R_K1_ALLOW
       "K1_ALLOW has another member (nothing may pull it toward 'allow' but the M4 or the mode-A link)")
 check({r for r, _ in members.get("K1_Q2", ())} == {BYROLE["Q_WDT"]["ref"], BYROLE["Q_STR"]["ref"]},
       "K1_Q2 has extra members")
-check({r for r, _ in members.get("K1_Q3", ())} == {BYROLE["Q_STR"]["ref"], BYROLE["Q_CHG"]["ref"]},
-      "K1_Q3 has extra members")
+check({r for r, _ in members.get("K1_Q3", ())} == {BYROLE["Q_STR"]["ref"], BYROLE["Q_K1_ALLOW"]["ref"]},
+      "K1_Q3 has extra members (nothing may bypass Q_K1_ALLOW)")
 check(bool(res("STR_OK", "GND")), "STR_OK has no pull-down (Q_STR must fail off)")
 lnk = BYROLE["LNK_STR_B"]
 check(lnk["dnp"] == (design.BUILD_MODE != "B") and {got.get((lnk["ref"], "1")), got.get((lnk["ref"], "2"))} == {"H7_NRST", "STR_IN"},
@@ -502,8 +502,9 @@ check(pin_net("U_ARM", "7") == "START_GATE_N" and pin_net("U_ARM", "6") == "K1_O
 # (b) stuck Start: the button and REMOTE_START both reach K1 only through the edge-triggered one-shot and U_AND
 check(pin_net("U_START", "2") == "START_DB" and bool(res("START_RAW", "START_DB")) and pin_net("U_START", "1") == "GND"
       and pin_net("D_RS", "1") == "START_RAW" and pin_net("J_STOP", "8") == "START_RAW"
-      and gate("U_AND") == ({"START_PULSE", "WDT_OK", "CHG_OK_BUF"}, "START_GATE"),
-      "Start path: START_RAW (button, REMOTE_START via D_RS) -> RC -> '123 B (edge) -> U_AND with WDT_OK, CHG_OK_BUF")
+      and gate("U_AND") == ({"START_PULSE", "WDT_OK"}, "START_GATE"),
+      "Start path: START_RAW (button, REMOTE_START via D_RS) -> RC -> '123 B (edge) -> U_AND with WDT_OK (third input "
+      "tied to 3V3: ChargerSoftware)")
 # H7Main (Wags; checker 2026-12-26: keep): the charger detect fails safe. A window on CHG_INH_N makes CHG_OK =
 # no charger AND wire intact; every reader of the charger state takes CHG_OK, so an open wire reads "charger in"
 check(pin_net("U_CHG_WLO", "3") == "CHG_INH_N" and pin_net("U_CHG_WLO", "4") == "CHG_VLO"
@@ -516,8 +517,54 @@ check(gate("U_CHG_OK") == ({"CHG_NOT_IN", "CHG_WIRE_OK"}, "CHG_OK") and kind("U_
       and pin_net("U_CHG_OK", "5") == "3V3", "CHG_OK is not CHG_NOT_IN AND CHG_WIRE_OK")
 check(bool(res("3V3", "CHG_VHI")) and bool(res("CHG_VHI", "CHG_VLO")) and bool(res("CHG_VLO", "GND")),
       "charger window divider 3V3 -> CHG_VHI -> CHG_VLO -> GND")
-check(pin_net("Q_CHG", "1") == "CHG_OK" and pin_net("U_SCHMITT", "3") == "CHG_OK" and pin_net("U_CHG_INV", "2") == "CHG_OK"
-      and bool(res("CHG_OK", "GND")), "Q_CHG, U_SCHMITT B and U801 must all take CHG_OK (pulled down)")
+# ChargerSoftware (Owner, 2026-12-30): the charger lockout is software-only. CHG_OK's one reader is U801 (-> R803 ->
+# CHARGER_PRESENT, firmware only); nothing in K1's coil chain or the Start logic may sit on any charger net.
+CHG_NETS = {"CHG_INH_RAW", "CHG_INH_N", "CHG_NOT_IN", "CHG_WIRE_OK", "CHG_OK", "CHG_OK_BUF", "CHG_INV", "CHARGER_PRESENT",
+            "CHG_E", "CHG_B", "M_CHG", "CHG_OVR_N", "CHG3_A", "CHG_VHI", "CHG_VLO"}
+HW_ARM = [("Q_WDT", "1"), ("Q_STR", "1"), ("Q_K1_ALLOW", "1"), ("Q_K1_ALLOW", "3"), ("Q_STR", "2"), ("Q_STR", "3"),
+          ("Q_WDT", "2"), ("Q_WDT", "3"), ("U_AND", "1"), ("U_AND", "3"), ("U_AND", "6"), ("U_AND", "4"),
+          ("U_SCHMITT", "1"), ("U_SCHMITT", "3"), ("U_SCHMITT", "4"), ("U_SCHMITT", "6"), ("U_START", "2"),
+          ("U_ARM", "5"), ("U_ARM", "6"), ("U_ARM", "7"), ("U_KBUF_AND", "1"), ("U_KBUF_AND", "3"), ("U_KBUF_AND", "6"),
+          ("U_WDT", "2"), ("U_WDT", "5"), ("Q_START_DRV", "1")]
+hit_ = sorted("%s.%s on %s" % (r_, k_, pin_net(r_, k_)) for r_, k_ in HW_ARM if pin_net(r_, k_) in CHG_NETS)
+check(not hit_, "a charger signal reaches K1's coil chain or the Start logic (%s): the lockout is firmware-only" % hit_)
+for n_ in ("K1_COIL_LO", "K1_Q2", "K1_Q3", "K1_ALLOW", "START_GATE", "START_PULSE", "WDT_OK", "STR_OK"):
+    check(not [r_ for r_, _ in members.get(n_, ()) if any(got.get((r_, k_)) in CHG_NETS for k_ in ("1", "2", "3", "4", "5", "6"))
+               and BYREF[r_]["lib"].split(":")[0] in ("Device", "Transistor_FET", "74xGxx", "74xx")],
+          "%s shares a part with a charger net (a charger path into the arming hardware)" % n_)
+check({(r_, k_) for r_, k_ in members.get("CHG_OK", ())} == {(BYROLE["U_CHG_OK"]["ref"], "4"), (BYROLE["U_CHG_INV"]["ref"], "2")},
+      "CHG_OK may hold only U_CHG_OK's output and U801's input (firmware's CHARGER_PRESENT is its only reader)")
+check(pin_net("U_SCHMITT", "3") in ("GND", "3V3") and str(pin_net("U_SCHMITT", "4")).startswith("unconnected-")
+      and pin_net("U_AND", "6") == "3V3", "U_SCHMITT B input must be tied to a rail with its output open, and U_AND's "
+      "third input tied to 3V3 (no floating CMOS input)")
+# ChargerSoftware: every firmware-facing copy of the charger state is downstream of JP_CHG_OVR. U504 P12 and the
+# jumper's pad 1 are on CHARGER_PRESENT itself; U801 reaches it only through R803 (so a bridged jumper wins); the M4's
+# copy is CHARGER_PRESENT -> LNK_CHG_B -> CHG_E -> U_MODBUF2 ch3 -> CHG_B -> 330R -> M_CHG (J1501 22).
+jp_ = BYROLE.get("JP_CHG_OVR")
+check(bool(jp_) and not jp_["dnp"] and jp_.get("nobom") and pin_net("JP_CHG_OVR", "1") == "CHARGER_PRESENT"
+      and pin_net("JP_CHG_OVR", "2") == "GND" and jp_["fp"].startswith("Jumper:SolderJumper-3_") and "_Open_" in jp_["fp"],
+      "JP_CHG_OVR: an open 3-pad solder jumper (no BOM part), pad 1 CHARGER_PRESENT, pad 2 GND")
+lchg_ = BYROLE["LNK_CHG_B"]
+cp_members = {(r_, k_) for r_, k_ in members.get("CHARGER_PRESENT", ())}
+cp_ok = {(BYROLE["JP_CHG_OVR"]["ref"], "1"), (BYROLE["U_EXP3"]["ref"], "15"), (BYROLE["D_CHG_CLAMP"]["ref"], "3")} | {
+    (r_, k_) for r_ in res("CHG_INV", "CHARGER_PRESENT") + [lchg_["ref"]] for k_ in "12"
+    if got.get((r_, k_)) == "CHARGER_PRESENT"} if jp_ else set()
+check(cp_members == cp_ok and len(res("CHG_INV", "CHARGER_PRESENT")) == 1
+      and BYREF[res("CHG_INV", "CHARGER_PRESENT")[0]]["value"] == "10k" and pin_net("U_CHG_INV", "4") == "CHG_INV"
+      and {r_ for r_, _ in members.get("CHG_INV", ())} == {BYROLE["U_CHG_INV"]["ref"], res("CHG_INV", "CHARGER_PRESENT")[0]},
+      "a firmware-facing charger input is not downstream of JP_CHG_OVR: CHARGER_PRESENT may hold only R803 (10k from "
+      "U801), the jumper's pad 1, U504 P12, D_CHG_CLAMP and LNK_CHG_B")
+check({got.get((lchg_["ref"], k_)) for k_ in "12"} == {"CHARGER_PRESENT", "CHG_E"} and pin_net("U_MODBUF2", "9") == "CHG_E"
+      and pin_net("U_MODBUF2", "8") == "CHG_B" and bool(res("CHG_B", "M_CHG"))
+      and {r_ for r_, _ in members.get("CHG_E", ())} == {lchg_["ref"], BYROLE["U_MODBUF2"]["ref"]} | set(res("CHG_E", "GND"))
+      and {r_ for r_, _ in members.get("CHG_B", ())} == {BYROLE["U_MODBUF2"]["ref"]} | set(res("CHG_B", "M_CHG")),
+      "a firmware-facing charger input is not downstream of JP_CHG_OVR: the M4's copy must be CHARGER_PRESENT -> "
+      "LNK_CHG_B -> CHG_E -> U_MODBUF2 -> CHG_B -> 330R -> M_CHG")
+# ChargerSoftware option (a): one blob also bridges pad 3, so U504 P14 (CHG_OVR_N) tells firmware. It must never float.
+check(pin_net("JP_CHG_OVR", "3") == "CHG_OVR_N" and pin_net("U_EXP3", "17") == "CHG_OVR_N"
+      and res("CHG_OVR_N", "3V3") == [BYROLE["R_CHG_OVR_PU"]["ref"]]
+      and {r_ for r_, _ in members.get("CHG_OVR_N", ())} == {BYROLE[x]["ref"] for x in ("JP_CHG_OVR", "U_EXP3", "R_CHG_OVR_PU")},
+      "the override-sense pin floats or moved: CHG_OVR_N must be U504 P14 + JP_CHG_OVR pad 3 with one pull-up to 3V3")
 # H7Main (checker nit 18): a whitelist, so any future reader on the raw node is caught. R801/R802/C801 have no role:
 # R801 is the series R from J_CHG_INH, R802 the pull-up from 3V3, C801 the filter cap
 check({r_ for r_, _ in members.get("CHG_INH_N", ())} ==
@@ -749,7 +796,7 @@ for L_ in design.LINK3S:
 lcsc_unknown = 0
 for c in findall(find(root, "components"), "comp"):
     ref = find(c, "ref")[1]
-    if ref.startswith(("TP", "H")) or ref not in BYREF or BYREF[ref]["dnp"]:
+    if ref.startswith(("TP", "H")) or ref not in BYREF or BYREF[ref]["dnp"] or BYREF[ref].get("nobom"):
         continue
     fl_ = {find(f, "name")[1]: (f[2] if len(f) > 2 else "") for f in findall(find(c, "fields"), "field")}
     code_ = str(fl_.get("LCSC", "")).strip()

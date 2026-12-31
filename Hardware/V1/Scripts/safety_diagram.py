@@ -128,12 +128,12 @@ box(880, 80, 190, 70, "K1 coil (G5V-2)", [r("D_K1_FLY") + " flyback", r("U_K1_CO
 wire([(840, 115), (880, 115)], "K1_COIL_HI", ["K1", "D_K1_FLY", "R_OPT"], P, 3)
 box(1090, 80, 130, 60, r("Q_WDT") + " Q_WDT", ["gate WDT_OK (" + r("U_WDT") + ")"], fill="#fde")
 box(1240, 80, 130, 60, r("Q_STR") + " Q_STR", ["gate STR_OK (Draft7)", "NRST stretch, below"], fill="#fde")
-box(1390, 80, 130, 60, r("Q_CHG") + " Q_CHG", ["gate CHG_OK (window,", "open wire = charger)"], fill="#fde")
+box(1390, 80, 130, 60, "(no Q_CHG)", ["ChargerSoftware: the", "charger is firmware's,", "via K1_ALLOW"], fill="#eee")
 wire([(1070, 110), (1090, 110)], "K1_COIL_LO", ["K1", "Q_WDT", "U_K1_ON"], P, 3)
 wire([(1220, 110), (1240, 110)], "K1_Q2", ["Q_WDT", "Q_STR"], P, 3)
-wire([(1370, 110), (1390, 110)], "K1_Q3", ["Q_STR", "Q_CHG"], P, 3)
+wire([(1370, 110), (1390, 110)], "K1_Q3", ["Q_STR", "Q_K1_ALLOW"], P, 3)
 box(1540, 80, 115, 60, r("Q_K1_ALLOW") + " K1_ALLOW", ["gate PE0 (M4) via LNK_KALLOW_B", "pull-down = drop"], fill="#fde")
-wire([(1520, 110), (1540, 110)], "K1_Q4", ["Q_CHG", "Q_K1_ALLOW"], P, 3)
+wire([(1520, 110), (1540, 110)], "K1_Q3", ["Q_STR", "Q_K1_ALLOW"], P, 3)
 wire([(1655, 110), (1665, 110)], "GND", ["Q_K1_ALLOW"], G, 3)
 label(1660, 135, "GND", 13, G, bold=True)
 
@@ -158,7 +158,7 @@ wire([(870, 220), (870, 290), (1540, 290), (1540, 270)], "CHAIN_K", ["R_K1S_TOP"
 box(20, 320, 170, 70, "Start button " + r("J_STOP") + " 7-8", ["debounce ~22 ms", "+ REMOTE_START (TCA P4)",
                                                                   "via " + r("R_RS") + " + " + r("D_RS")], fill="#e8f0ff")
 box(220, 320, 170, 70, r("U_START") + " one-shot", ["~50 ms on the press edge"], fill="#e8f0ff")
-box(420, 310, 190, 90, r("U_AND") + " AND", ["START_PULSE", "AND WDT_OK", "AND CHG_OK_BUF (" + r("U_SCHMITT") + "B)"], fill="#e8f0ff")
+box(420, 310, 190, 90, r("U_AND") + " AND", ["START_PULSE", "AND WDT_OK", "(3rd input 3V3: no charger)"], fill="#e8f0ff")
 box(640, 320, 170, 70, r("Q_START_DRV"), ["level shift", "-> " + r("Q_START") + " gate (above)"], fill="#e8f0ff")
 wire([(190, 355), (220, 355)], "START_DB", ["U_START"], L, 2, arrow=True)
 wire([(390, 355), (420, 355)], "START_PULSE", ["U_START", "U_AND"], L, 2, arrow=True)
@@ -336,7 +336,7 @@ label(1440, 1372, "STR_OK", 11, L)
 label(20, 1445, "Sequence: Start -> K1 latches -> CHAIN_K up -> precharge for PRE_WIN (" + T_PW + ", then OFF whatever happens) -> "
                 "contactor after " + T_CON + " AND bus >= 85 % -> PRE_DONE (only if PD_OK) -> SW_24V " + T_TOTAL + " after CHAIN_K, "
                 "only if MOTOR_BUS is up.", 13)
-label(20, 1465, "Trip (stop loop, watchdog or charger): K1 coil drops -> K_BUF falls (even with pole B welded) -> Q_CON off at once, precharge off (PRE_WIN = 0), "
+label(20, 1465, "Trip (stop loop, watchdog, or K1_ALLOW low from firmware): K1 coil drops -> K_BUF falls (even with pole B welded) -> Q_CON off at once, precharge off (PRE_WIN = 0), "
                 "PRE_DONE cleared, SW_24V off (Q_SW_K) -> brakes engage (U_BRK) -> bleed on. All delays reset fully.", 13)
 label(20, 1505, "Driver enable: a trip brakes at once (PWM AND DRV_RUN), then DRV_SLEEP_EN falls after the ~1 s hold "
                 "(coast); SHORT_TRIP coasts and brakes at once, LOW_BUS coasts at once and brakes after ~30 ms (" + r("U_BRK_OK") + "). After a "
