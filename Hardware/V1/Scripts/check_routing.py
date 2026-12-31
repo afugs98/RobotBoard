@@ -41,7 +41,7 @@ short = RB.short
 fails = []
 
 power = {n.GetNetCode() for n in b.GetNetsByNetcode().values() if RB.wclass(n.GetNetname()) in ("p10", "p20")}
-highz = {n.GetNetCode() for n in b.GetNetsByNetcode().values() if RB.wclass(n.GetNetname()) == "hz"}
+highz = {n.GetNetCode() for n in b.GetNetsByNetcode().values() if RB.wclass(n.GetNetname()) in ("hz", "hzg")}
 split = {n.GetNetCode() for n in b.GetNetsByNetcode().values()
          if RB.ANALOG_RE.match(short(n.GetNetname())) or short(n.GetNetname()) in RB.FAST_CLK
          or RB.SPI_RE.match(short(n.GetNetname())) or short(n.GetNetname()) in RB.GUARDED_2L}   # fix pass 3: K_BUF
@@ -296,6 +296,16 @@ f_, l_, _, _ = RR.islands_rules(M, ISL)
 print("\n".join(l_))
 fails += f_
 f_, l_, _ = RR.width_rule(b)
+print("\n".join(l_))
+fails += f_
+# MainBoardRouteSmall fixes (checker on 03c9070, findings 1-3, 6): every current-carrying net has a floor, and none
+# of them, nor an R5 guarded net, is on the signal or high-Z class
+for rule in (RR.floor_rule, lambda: RR.class_rule({short(n.GetNetname()): n.GetNetname()
+                                                    for n in b.GetNetsByNetcode().values()})):
+    f_, l_ = rule()
+    print("\n".join(l_))
+    fails += f_
+f_, l_, _ = RR.vip_rule(b)                             # finding 9: via-in-pad
 print("\n".join(l_))
 fails += f_
 

@@ -2,7 +2,7 @@
 """Self-test for route_rules.py and route_repair.py's protected nets (MainBoardRouteSmall, checker on d18acdb).
 KiCad's bundled Python, run from Hardware/V1:
 
-    test_route_rules.py <d18acdb board> <scratch dir>
+    test_route_rules.py <d18acdb board> <scratch dir> [<03c9070 board> [<new routed board>]]
 
 The board must be the routed board of d18acdb (git show d18acdb:Hardware/V1/RobotBoardV1.kicad_pcb), where the
 checker found each problem by hand. Nothing is saved to it; route_repair runs on a copy in <scratch dir>.
@@ -22,6 +22,21 @@ Controls that must PASS:
  10 ONE passes for H7_HB and WS1_PWR on the board as it is
  11 WIDTH passes SW_24V's 0.2 mm link to R910 (a light pad: the 12 A net's only failure is elsewhere)
  12 FANOUT_END: N_UARTA_RX's 330R pad is on an island with a pad
+MainBoardRouteSmall fixes (checker on 03c9070; Wags's cases a-c). With the 03c9070 board (zones refilled), cases
+that must FAIL on its copper, as the checker found it:
+ 13 (a) WIDTH: TRK_SW at 0.15 mm from U1101.8 to L1101.1 (a switch node with no floor before)
+ 14 (b) WIDTH: TRK_5V 0.40 mm < 0.45 mm and TRK_VIN 0.55 mm < 0.63 mm, joined by T-joins the old graph split off
+ 15 (b) WIDTH: the two TRK_5V 0.6/0.3 vias that carry 1.8 A against their 1.5 A rating
+ 16 PACK_PROT: its 1.2/0.6 via at (163.47, 117.18) is below the 4.3 A layer-change rating
+ 17 PACK_PROT: one of its 1.0 mm segments narrowed to 0.9 mm (in memory) fails the 1.0 mm floor
+Synthetic, on the same board, in memory:
+ 18 (b) net_graph: a TRK_VIN corner pulled back 0.05 mm along its segment (an overlapping corner) stays one piece
+ 19 (b) net_graph: a TRK_VIN segment's end moved onto the middle of the next segment (a T-join) stays one piece
+ 20 (c) CLASS fails when any of TRK_SW (switch node), TRK_FUSED (fused feed), 5V_AUX (rail), BRAKE_PWR (current
+        table) is put on "sig", or K_BUF (guarded) on "hz"; each one alone
+ 21 FLOOR fails when TRK_SW's floor is taken out of route_width.NET_AMPS
+Controls that must PASS: 22 CLASS and FLOOR as the code stands. With the new routed board: 23 WIDTH passes TRK_SW,
+TRK_5V, TRK_VIN and PACK_PROT (tracks and vias).
 Exit 1 if any case goes the wrong way.
 """
 import json
@@ -32,6 +47,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOARD, SCR = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
+B03 = os.path.abspath(sys.argv[3]) if len(sys.argv) > 3 else None    # 03c9070's board (cases 13-19)
+BNEW = os.path.abspath(sys.argv[4]) if len(sys.argv) > 4 else None   # the new routed board (case 23)
 sys.argv = [sys.argv[0], "--board=" + BOARD]           # route_board reads its options at import
 sys.path.insert(0, HERE)
 import pcbnew as p  # noqa: E402
@@ -140,6 +157,114 @@ can = code["N_UARTA_RX"]
 rpad = [pd for fp in b.GetFootprints() if fp.GetReference().startswith("R") and fp.GetValue() == "330R"
         for pd in fp.Pads() if pd.GetNetCode() == can]
 case(12, "FANOUT_END: N_UARTA_RX's 330R pad", False, not (rpad and RR.fanout_end_ok(ISL, can, rpad[0])))
+
+# ------------------------------------------------------------------ MainBoardRouteSmall fixes (cases 13-23)
+import route_width as W  # noqa: E402
+
+
+def bad_lines(lines, net):
+    return [x.strip() for x in lines if x.strip().startswith(net + " ") and ("mm <" in x or "rated" in x)]
+
+
+if B03:
+    b3 = p.LoadBoard(B03)
+    b3.BuildConnectivity()
+    f3, l3, _ = RR.width_rule(b3, {"TRK_SW", "TRK_5V", "TRK_VIN", "PACK_PROT"})
+    u1101 = b3.FindFootprintByReference("U1101").FindPadByNumber("8")
+    l1101 = b3.FindFootprintByReference("L1101").FindPadByNumber("1")
+    sw = [t for n, t, need in RR.LAST_BAD if n == "TRK_SW"]
+    near_u = any(u1101.HitTest(t.GetStart()) or u1101.HitTest(t.GetEnd()) for t in sw)
+    near_l = any(l1101.HitTest(t.GetStart()) or l1101.HitTest(t.GetEnd()) for t in sw)
+    case(13, "(a) WIDTH: TRK_SW 0.15 mm, U1101.8 to L1101.1", True,
+         bool(sw) and all(p.ToMM(t.GetWidth()) < 0.16 for t in sw) and near_u and near_l,
+         "%d segments, at U1101.8 %s, at L1101.1 %s" % (len(sw), near_u, near_l))
+    t5 = [x for x in bad_lines(l3, "TRK_5V") if "0.40 mm < 0.45 mm" in x]
+    tv = [x for x in bad_lines(l3, "TRK_VIN") if "0.55 mm < 0.63 mm" in x]
+    case(14, "(b) WIDTH: TRK_5V 0.40 < 0.45 and TRK_VIN 0.55 < 0.63 (T-joins)", True, bool(t5) and bool(tv),
+         "%d and %d segments" % (len(t5), len(tv)))
+    v5 = [x for x in bad_lines(l3, "TRK_5V") if "rated 1.5 A" in x]
+    case(15, "(b) WIDTH: two TRK_5V 0.6 mm vias over their 1.5 A", True, len(v5) == 2, "; ".join(v5))
+    vp = [x for x in bad_lines(l3, "PACK_PROT") if "(163.47, 117.18)" in x and "< 4.30 A" in x]
+    case(16, "PACK_PROT: the 1.2/0.6 via at (163.47, 117.18) under 4.3 A", True, bool(vp), "; ".join(vp))
+    pp = sorted([t for t in b3.GetTracks() if t.Type() == p.PCB_TRACE_T and RB.short(t.GetNetname()) == "PACK_PROT"
+                 and p.ToMM(t.GetWidth()) >= 0.99], key=lambda t: -t.GetLength())[0]
+    w0 = pp.GetWidth()
+    pp.SetWidth(p.FromMM(0.9))
+    f17, l17, _ = RR.width_rule(b3, {"PACK_PROT"})
+    hit = [x for x in bad_lines(l17, "PACK_PROT") if "0.90 mm < 1.00 mm" in x]
+    pp.SetWidth(w0)
+    case(17, "PACK_PROT: a 1.0 mm segment at 0.9 mm", True, bool(hit), hit[0] if hit else "")
+
+    # 18, 19: move a TRK_VIN track end, in memory, and count net_graph's pieces with pads
+    def pieces(bd, net):
+        J, adj = RR.net_graph(bd, net)
+        seen, n = set(), 0
+        for s0 in range(len(J)):
+            if s0 in seen or J[s0][0] != "pad":
+                continue
+            n += 1
+            st = [s0]
+            seen.add(s0)
+            while st:
+                x = st.pop()
+                for y in adj[x]:
+                    if y not in seen:
+                        seen.add(y)
+                        st.append(y)
+        return n
+    nv = [k for k, v in b3.GetNetsByNetcode().items() if RB.short(v.GetNetname()) == "TRK_VIN"][0]
+    trs = [t for t in b3.GetTracks() if t.Type() == p.PCB_TRACE_T and t.GetNetCode() == nv]
+    n0 = pieces(b3, nv)
+    pair = None
+    for t in sorted(trs, key=lambda t: -t.GetLength()):
+        for u in trs:
+            if u is not t and u.GetLayer() == t.GetLayer() and u.GetStart() == t.GetEnd() and \
+                    u.GetLength() > p.FromMM(1.0) and t.GetLength() > p.FromMM(1.0):
+                pair = (t, u)
+                break
+        if pair:
+            break
+    t, u = pair
+    A, Bp = t.GetStart(), t.GetEnd()
+    d = (A - Bp)
+    k = p.FromMM(0.05) / max(d.EuclideanNorm(), 1)
+    back = p.VECTOR2I(int(Bp.x + d.x * k), int(Bp.y + d.y * k))
+    t.SetEnd(back)                                   # t now ends 0.05 mm short of u's start: the copper overlaps
+    n18 = pieces(b3, nv)
+    t.SetEnd(Bp)
+    case(18, "(b) net_graph: an overlapping corner (TRK_VIN, 0.05 mm)", False, n18 != n0,
+         "%d pieces with pads, %d before" % (n18, n0))
+    mid = p.VECTOR2I((A.x + Bp.x) // 2, (A.y + Bp.y) // 2)
+    u.SetStart(mid)                                  # u starts mid-way along t: a T-join
+    n19 = pieces(b3, nv)
+    u.SetStart(Bp)
+    case(19, "(b) net_graph: a T-join (TRK_VIN, end onto mid-segment)", False, n19 != n0,
+         "%d pieces with pads, %d before" % (n19, n0))
+
+# 20-22: CLASS and FLOOR (code only, no board needed)
+names = {RB.short(n.GetNetname()): n.GetNetname() for n in b.GetNetsByNetcode().values()}
+f22c, _ = RR.class_rule(names)
+f22f, _ = RR.floor_rule()
+orig = RB.wclass
+got = []
+for net, cls in (("TRK_SW", "sig"), ("TRK_FUSED", "sig"), ("5V_AUX", "sig"), ("BRAKE_PWR", "sig"), ("K_BUF", "hz")):
+    RB.wclass = (lambda f, net=net, cls=cls: cls if RB.short(f) == net else orig(f))
+    fx, lx = RR.class_rule(names)
+    got.append((net, bool(fx) and any(x.strip().startswith(net + " ") for x in lx)))
+RB.wclass = orig
+case(20, "(c) CLASS: TRK_SW, TRK_FUSED, 5V_AUX, BRAKE_PWR on sig, K_BUF on hz", True, all(g for _, g in got),
+     ", ".join("%s %s" % (n, "caught" if g else "MISSED") for n, g in got))
+keep = W.NET_AMPS.pop("TRK_SW")
+f21, l21 = RR.floor_rule()
+W.NET_AMPS["TRK_SW"] = keep
+case(21, "FLOOR: TRK_SW's floor taken out", True, bool(f21) and any("TRK_SW" in x for x in l21), ", ".join(f21))
+case(22, "CLASS and FLOOR as the code stands", False, bool(f22c or f22f), ", ".join(f22c + f22f))
+
+if BNEW:
+    bn = p.LoadBoard(BNEW)
+    bn.BuildConnectivity()
+    fn, ln, _ = RR.width_rule(bn, {"TRK_SW", "TRK_5V", "TRK_VIN", "PACK_PROT"})
+    case(23, "WIDTH on the new board: TRK_SW, TRK_5V, TRK_VIN, PACK_PROT", False, bool(fn), ", ".join(fn))
 
 print("%d of %d as expected" % (sum(res), len(res)))
 sys.exit(0 if all(res) else 1)

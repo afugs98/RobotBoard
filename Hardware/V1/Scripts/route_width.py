@@ -26,6 +26,10 @@ LIGHT_AMPS = 0.01                # A given to a light pad
 NECK_LEN = 1.0                   # mm from a pad's outline: a track may neck to LIGHT_FLOOR there when the pad itself
                                  # is narrower than the width the current needs (fine-pitch pins; ASSUMED fine for
                                  # a 1 mm neck next to the pad, which sinks its heat; TO CHECK by the checker)
+# MainBoardRouteSmall fixes (checker on 03c9070, finding 1: 1.15 mm necks at 0.15 mm on the buck switch nodes): a
+# neck is no narrower than the pad allows. Its floor is the widest of these steps that fits the net's narrowest
+# fine pad (narrower than the need) and the need: a 0.6 mm SOIC pin's neck is 0.55 mm, a 0.3 mm QFN pin's 0.2 mm. The router's neck classes are the same widths (s2 / s4 / s6, p02 / p04 / p06).
+NECK_STEPS = (0.20, 0.40, 0.55)
 
 # Design current per net (A) and its source. The default current of a pad on the net; fuses and the parts listed
 # in PART_AMPS carry their own.
@@ -49,15 +53,45 @@ NET_AMPS = {
     "BUCK_VCC": (0.05, "LMR36520 VCC pin"), "TRK_VCC": (0.05, "LMR36520 VCC pin"),
     "PERIPH_EN": (0.05, "enable and gate line"),
     "GND": (1.0, "per pad, ASSUMED 1 A (plane via stubs)"),
+    # MainBoardRouteSmall fixes (checker on 03c9070, findings 1-3): the switch nodes, the fused feeds and the rails
+    # that had no floor and went to 0.15 mm
+    "BUCK_SW": (2.5, "LMR36520 2 A out + ripple, inductor peak EST"),
+    "TRK_SW": (2.5, "LMR36520 2 A out + ripple, inductor peak EST"),
+    "NVB_SW": (2.5, "LMR36520 2 A out + ripple, inductor peak EST"),
+    "AUX_SW": (2.5, "LMR36520 2 A out + ripple, inductor peak EST"),
+    "TRK_FUSED": (3.0, "F1101 3 A"), "MOD_FUSED": (1.0, "F1501 1 A"), "SENS_FUSED": (1.1, "F2001 PTC 1.1 A"),
+    "5V_AUX": (2.0, "U2102 LMR36520 2 A (load 1.22 A EST)"),
+    "NUC_VIN": (0.45, "Nucleo VIN budget 450 mA (UM2408 Table 5)"),
+    "5V_DISP": (0.5, "F2103 PTC 0.5 A hold"), "5V_EXP": (0.5, "F2101 PTC 0.5 A hold"),
+    "5V_RLY": (0.5, "F2104 PTC 0.5 A hold"),
+    "EXP_3V3": (0.6, "U2107 AP2112 600 mA (budget 100 mA)"), "TRK_3V3": (0.6, "U1102 AP2112 600 mA"),
+    "GATE_12V": (0.5, "UCC27511 VDD: gate-drive peaks from C1001 / C1002, EST"),
+    "CON2_HI": (2.0, "F102 2 A, as CON_LO (second contactor, DNP: sized as if fitted)"),
+    "CON2_LO": (2.0, "F102 2 A, as CON_LO (second contactor, DNP: sized as if fitted)"),
+    "CON_CL": (2.0, "contactor coil flyback through D704, as CON_LO"),
+    "CON2_CL": (2.0, "contactor coil flyback through D706, as CON_LO (DNP: sized as if fitted)"),
 }
+# PACK_PROT (lead with the checker, on Wags's word, 2026-12-30): its rule basis is the real load plus one fault,
+# about 4.3 A (EST; tracker 0.71 + F_MOD 0.70 + sensors 0.15 + safety loop, plus F1101 faulted just under 3 A), in
+# place of the sum of the four fuses it feeds (F102, F1101, F1501, F2001: 7.1 A). Floor 1.0 mm, wider where there's
+# room; every layer change needs vias rated together for at least 4.3 A (two 1.2/0.6 mm vias, 3 A each EST).
+NET_AMPS["PACK_PROT"] = (4.3, "real load + one fault, EST (lead and checker, Wags 2026-12-30)")
+FIXED_W = {"PACK_PROT": 1.0}     # mm for any connection that carries real current (not IPC of the basis)
+VIA_GROUP_AMPS = {"PACK_PROT": 4.3}   # A: what the vias at any one layer change must be rated for together
+SIZE_IF_FITTED = {"CON2_HI", "CON2_LO", "CON2_CL"}   # DNP pads on these count as fitted
 for _n in (1, 2, 3, 4):
     NET_AMPS["BRAKE%d_LO" % _n] = (1.0, "brakes 4 x 1 A (F1001 note)")
     NET_AMPS["WS%d_LDO" % _n] = (0.03, "F%d PTC 30 mA hold" % (2001 + _n))
     NET_AMPS["WS%d_PWR" % _n] = (0.03, "F%d PTC 30 mA hold" % (2001 + _n))
+    NET_AMPS["BRAKE%d_CL" % _n] = (1.0, "brake coil flyback through D%d, as BRAKE%d_LO" % (899 + 2 * _n, _n))
 
 # The net's floor for a connection that carries real current (mm).
 BASE = {n: 0.40 for n in ("USB_VBUS", "USB_3V3", "3V3_BUCK", "3V3", "3V3_PERIPH", "MOD_VIN", "MOD_3V3", "TRK_VIN",
-                         "TRK_5V", "SENS_VIN", "GND", "WS1_LDO", "WS2_LDO", "WS3_LDO", "WS4_LDO")}
+                         "TRK_5V", "SENS_VIN", "GND", "WS1_LDO", "WS2_LDO", "WS3_LDO", "WS4_LDO",
+                         # MainBoardRouteSmall fixes: the fused feeds and rails above
+                         "TRK_FUSED", "MOD_FUSED", "SENS_FUSED", "5V_AUX", "NUC_VIN", "5V_DISP", "5V_EXP", "5V_RLY",
+                         "EXP_3V3", "TRK_3V3", "GATE_12V")}
+BASE.update({n: 0.55 for n in ("BUCK_SW", "TRK_SW", "NVB_SW", "AUX_SW")})
 
 # Parts whose pads carry less than their net (A), by value prefix or by role; everything else not light carries the
 # net's design current. Reason with each.
@@ -112,7 +146,7 @@ def pad_amps(ref, value, net, dnp=False):
     """(amps, light?) for one pad of part ref (value) on net (short name)."""
     na = NET_AMPS.get(net, (0.0, ""))[0]
     v = value or ""
-    if dnp or "(DNP)" in v:
+    if (dnp or "(DNP)" in v) and net not in SIZE_IF_FITTED:
         return LIGHT_AMPS, True
     if ref in REF_AMPS:
         a = REF_AMPS[ref][0]
@@ -152,7 +186,21 @@ def need_width(net, side_a, side_b):
     i = min(sa, sb, NET_AMPS.get(net, (99.0,))[0])     # never more than the net's design current
     if not small or all(lt for _, lt in small):
         return LIGHT_FLOOR, i
+    if net in FIXED_W:
+        return FIXED_W[net], i
     return max(ipc_w(i), BASE.get(net, LIGHT_FLOOR)), i
+
+
+def neck_floor(pad_narrow, need):
+    """The narrowest a neck may be at a pad whose narrow side is pad_narrow mm, for a connection that needs need mm:
+    the widest NECK_STEPS width that fits both."""
+    st = [x for x in NECK_STEPS if x <= min(pad_narrow, need) + 1e-6] or [LIGHT_FLOOR]
+    return max(st)
+
+
+def via_amps(diameter):
+    """A via's own current (EST, 20 um plating; route_board.VIA_AMPS by size; 0.45/0.2 mm: 1.0 A)."""
+    return 3.0 if diameter >= 1.19 else 2.0 if diameter >= 0.79 else 1.5 if diameter >= 0.59 else 1.0
 
 
 def has_floor(net):

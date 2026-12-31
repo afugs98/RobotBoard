@@ -110,7 +110,10 @@ CLASSES = {"sig": (0.20, 0.15, False, 0), "s4": (0.40, 0.15, False, 0),
            "sv": (0.60, 0.15, True, 0.30),    # MainBoardRouteSmall: signal nets' via (0.45/0.2 with --small)
            "hvia": (1.20, 0.25, True, 0.60),
            "s6": (0.55, 0.15, False, 0),      # MainBoardRouteSmall: 2 A at IPC-2221 20 C rise, 1 oz (0.51 mm), so a
-           "p06": (0.55, 0.25, False, 0)}     # 2 A supply doesn't jump to 1.0 mm round fine-pitch parts  # MainBoardRouteSmall: one via for a 2-3 A connection (F1101's 3 A)
+           "p06": (0.55, 0.25, False, 0),
+           # MainBoardRouteSmall fixes (checker on 03c9070, finding 6): an R5 guarded net that is also high-Z
+           # (K_BUF) keeps 0.2 mm and 0.6/0.3 mm vias under --small, and R3's 1 mm from Power-class copper
+           "hzg": (0.20, 0.15, False, 0), "hzgvia": (0.60, 0.15, True, 0.30)}     # 2 A supply doesn't jump to 1.0 mm round fine-pitch parts  # MainBoardRouteSmall: one via for a 2-3 A connection (F1101's 3 A)
 SMALL = "small" in OPT
 if SMALL:
     # MainBoardRouteSmall (Wags's call, 2026-12-30): signal nets only, 0.15 mm tracks and 0.45/0.2 mm vias, JLC's
@@ -121,8 +124,9 @@ if SMALL:
                     "sv": (0.45, 0.15, True, 0.20), "hzvia": (0.45, 0.15, True, 0.20)})
 # A via's own current (EST, 20 um plating: barrel area as an equivalent 1 oz track, then route_width.ipc_w); a
 # connection carrying more is routed on one layer, with no via (route_net).
-VIA_AMPS = {"pvia": 2.0, "via": 1.5, "sv": 1.0 if SMALL else 1.5, "hzvia": 1.0 if SMALL else 1.5, "hvia": 3.0}
-FAMILY = {"power": ["p02", "p04", "p06", "p10", "p20"], "plain": ["sig", "s2", "s4", "s6", "w10"], "hz": ["hz"]}
+VIA_AMPS = {"pvia": 2.0, "via": 1.5, "sv": 1.0 if SMALL else 1.5, "hzvia": 1.0 if SMALL else 1.5, "hvia": 3.0,
+            "hzgvia": 1.5}
+FAMILY = {"power": ["p02", "p04", "p06", "p10", "p20"], "plain": ["sig", "s2", "s4", "s6", "w10"], "hz": ["hz", "hzg"]}
 HV_CLR = 1.0                      # R3: mm from a high-Z net to Power-class copper
 SPLIT_GUARD = 0.25                # R2: mm kept between a B.Cu track's edge and an In2 split or void
 IN2_SLIVER = 0.30                 # R2 (fix pass 3): In2 web kept round a split net's via antipad (zone min width 0.25)
@@ -130,7 +134,7 @@ THERM_EXT = 0.40                  # MainBoardRouteSmall: mm of free pour kept be
 THERM_MIN_A = 1.0                 # outer-pour spoke keep-outs only for nets of at least this design current
 IN2_CLR = 0.50                    # R2 (fix pass 2): In2's zone clearance, the antipad round other nets' holes
 SPLIT_VIA_GAP = 2 * (0.30 + IN2_CLR) + IN2_SLIVER + 0.05   # R2 (routing stage): min spacing of a split net's own vias
-FALLBACK = {"hz": ["hz"], "s2": ["s2"], "w10": ["w10", "s4", "sig"], "p20": ["p20", "p10", "p04", "p02"], "p10": ["p10", "p04", "p02"], "s4": ["s4", "sig"],
+FALLBACK = {"hz": ["hz"], "hzg": ["hzg"], "s2": ["s2"], "w10": ["w10", "s4", "sig"], "p20": ["p20", "p10", "p04", "p02"], "p10": ["p10", "p04", "p02"], "s4": ["s4", "sig"],
             "sig": ["sig"]}       # signal nets only since MainBoardRouteSmall; floored nets use width_classes()
 PLANE_NETS = {"GND": ("In1", "GND"), "3V3": ("In2", "3V3"), "3V3_PERIPH": ("In2", "3V3_PERIPH")}
 SUPPLY = {"MOD_3V3", "USB_3V3", "3V3_MOTOR", "3V3_BUCK", "TRK_5V", "SENS_VIN", "MOD_VIN", "USB_VBUS", "TRK_VIN",
@@ -236,9 +240,19 @@ for _q in design.PARTS:
         HIGHZ |= set(_q["pins"].values())
 
 
+def is_highz(full):
+    """R3's high-Z nets: on a resistor >= 470k (or a 0.1 % one >= 50k), and not a power, supply, plane or floored
+    net (MainBoardRouteSmall fixes: SENS_FUSED, on R2001 1M, is a 24 V feed, not a high-Z node)."""
+    s = short(full)
+    return s in HIGHZ and not (full in POWER_FULL or s in POWER_FULL or s in SUPPLY or s in PLANE_NETS
+                               or W.has_floor(s))
+
+
 def wclass(full):
     s = short(full)
-    if s in HIGHZ and not (full in POWER_FULL or s in POWER_FULL or s in SUPPLY or s in PLANE_NETS):
+    if s in GUARDED or s in GUARDED_2L:   # MainBoardRouteSmall fixes (checker on 03c9070, finding 6): R5's guarded
+        return "hzg" if is_highz(full) else "s2"   # nets first: K_BUF (high-Z too) had gone to 0.15 mm as "hz"
+    if is_highz(full):
         return "hz"
     if re.match(r"^WS[1-4]_LDO$", s):
         return "w10"
@@ -248,9 +262,24 @@ def wclass(full):
         return "p10"
     if s in SUPPLY or s in PLANE_NETS:
         return "s4"
-    if s in GUARDED or s in GUARDED_2L:   # MainBoardRouteSmall: R5's guarded nets keep 0.2 mm under --small (only
-        return "s2"                       # signal nets go to 0.15; with sig at 0.15, H7_HB failed at R1506.2)
+    if W.has_floor(s):                    # MainBoardRouteSmall fixes (findings 1-3): a net with a current floor never
+        return "s2"                       # takes the 0.15 mm signal class; width_classes widens it to its need
     return "sig"
+
+
+def via_class_of(full):
+    """The via class route_board gives a net (via_class, by name)."""
+    s = short(full)
+    c = wclass(full)
+    if c in ("p10", "p20"):
+        return "pvia"
+    if c == "hzg":
+        return "hzgvia"
+    if s in GUARDED or W.has_floor(s) or s in PLANE_NETS:
+        return "via"                      # guarded: R5's via band (abandv) is sized for 0.6 mm
+    if c == "hz":
+        return "hzvia"
+    return "sv"
 
 
 SHORT_GUARDED = {"WDT_AC", "WDT_B", "HEARTBEAT_SEL", "NRST_PULL", "K1_ALLOW", "M_HB", "M_K1_ALLOW", "M_NRST"}
@@ -400,7 +429,7 @@ class Model:
                 self.nets[nc] = short(ni.GetNetname())
         self.code = {v: k for k, v in self.nets.items()}
         self.powercls = {nc for nc, f in self.full.items() if wclass(f) in ("p10", "p20")}
-        self.highz = {nc for nc, f in self.full.items() if wclass(f) == "hz"}
+        self.highz = {nc for nc, f in self.full.items() if wclass(f) in ("hz", "hzg")}
         self.hzx = [np.full((NY, NX), -1, np.int16) for _ in LAYS]   # R3 bands of high-Z pads on power parts
         self.hzx_sets = []
         self.hzx_idx = {}
@@ -499,7 +528,7 @@ class Model:
                 self._mark_hzx(li, local_mask(item_rings(item, L, HV_CLR + 1.0 + M_)), frozenset(part_pw))
             for c, (wd, cc, _, _) in CLASSES.items():
                 rad = round(max(cc, ic) + wd / 2 + M_, 3)
-                if c in ("hz", "hzvia") and net in self.powercls:
+                if c in ("hz", "hzvia", "hzg", "hzgvia") and net in self.powercls:
                     rad = round(HV_CLR + wd / 2 + M_, 3)
                 if hz_far and c in ("p02", "p04", "p06", "p10", "p20", "pvia", "hvia"):
                     rad = round(HV_CLR + wd / 2 + M_, 3)
@@ -643,7 +672,7 @@ class Model:
                         for tgt, half in ((self.aband, 0.10), (self.abandv, 0.30)):
                             k_ = int(math.ceil((0.15 + GUARD_GAP + half + M_) / RES))
                             _or_grown(tgt[li], local_mask(R.poly_rings(z.GetFilledPolysList(L))), k_)
-        self.highz = {nc for nc, f in self.full.items() if wclass(f) == "hz"}
+        self.highz = {nc for nc, f in self.full.items() if wclass(f) in ("hz", "hzg")}
         pw = np.array(sorted(self.powercls), dtype=np.int16)
         self.hv = []
         for li in range(len(LAYS)):
@@ -1265,7 +1294,7 @@ def group_amps(M, g):
 def width_classes(M, net, cls0, w_req):
     """Track classes to try for a connection that needs w_req mm: the net's own class if wide enough, then its
     narrower fall-backs down to w_req; if the own class is too narrow, the next wider classes of its family."""
-    if not W.has_floor(M.nets[net]) or cls0 == "hz":
+    if not W.has_floor(M.nets[net]) or cls0 in ("hz", "hzg"):
         return FALLBACK[cls0]
     fam = FAMILY["power"] if cls0 in FAMILY["power"] else FAMILY["plain"]
     ok = [c for c in fam if CLASSES[c][0] >= w_req - 1e-6 and c != "sig"]   # floored nets: s2, never sig
@@ -1322,13 +1351,7 @@ def neck_for(M, net, cls0, pads, w_req):
 
 
 def via_class(M, net):
-    if net in M.powercls:
-        return "pvia"
-    if net in M.highz:
-        return "hzvia"
-    if W.has_floor(M.nets[net]) or M.nets[net] in PLANE_NETS or net in M.guarded:
-        return "via"                                      # guarded: R5's via band (abandv) is sized for 0.6 mm
-    return "sv"
+    return via_class_of(M.full[net])
 
 
 def cells_of(items, win):
