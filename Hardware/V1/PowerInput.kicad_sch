@@ -2658,7 +2658,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Fuse:Fuse_1812_4532Metric"
+		(property "Footprint" "Fuse:Fuse_2512_6332Metric"
 			(at 96.52 91.888 0)
 			(hide yes)
 			(effects
@@ -2695,7 +2695,7 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "C56705121 (LUTE 1812L100/60GRW, 1.0 A hold, 60 V)"
+		(property "LCSC" "C41414038 (LUTE 2512L100/60QR, 1.0 A hold, 60 V, 50 A)"
 			(at 96.52 91.888 0)
 			(hide yes)
 			(effects
@@ -2704,7 +2704,7 @@
 				)
 			)
 		)
-		(property "Notes" "Feeds the stop loop, K1 and (through CHAIN_K) the contactor coil. A RESETTABLE PTC rated 60 V (MainBoardOptoInputs re-check: the old BSMD1812-200-30V's 30 V sat 0.6 V over a 29.4 V pack, under the TVS clamp). C56705121 LUTE 1812L100/60GRW, the part F_MOD already uses (same F1812 footprint, no new BOM line). Datasheet (LUTE-1812L-viaLCSC.pdf): 1.00 A hold, 1.80 A trip at 25 C; 60 V max; 10 A max fault current; trips in <= 0.30 s at 8 A; R1max 0.35 R. Hold derates to 0.58 A at 70 C, 0.46 A at 85 C. Load: contactor coil 0.25 A (TO VERIFY, ~0.34 A cold at 29.4 V) + K1 ~28 mA cold at 29.4 V + ~15 mA of senses = ~0.38 A worst: 1.5x margin at 70 C, 1.2x at 85 C. TO VERIFY: 10 A max fault current (the old part was 40 A) against a hard J_STOP short; check_netlist pins this fuse at >= 60 V"
+		(property "Notes" "Feeds the stop loop, K1 and (through CHAIN_K) the contactor coil. A RESETTABLE PTC, 1 A, 60 V. MainBoardOptoInputs 5 (the lead's call on item 69): C41414038 LUTE 2512L100/60QR in a 2512, placed in F102's spot. Datasheet (LUTE-2512L-viaLCSC.pdf p.1, p.3): 1.00 A hold, 1.80 A trip at 25 C; 60 V max; 50 A max fault current; trips in <= 0.5 s at 8 A; R 0.070-0.400 R. Hold derates to 0.54 A at 70 C, 0.50 A at 85 C. Load: contactor coil 0.25 A (TO VERIFY, ~0.34 A cold at 29.4 V) + K1 ~28 mA cold + ~11 mA of senses = ~0.38 A worst: 1.42x at 70 C, 1.32x at 85 C. Was C56705121 (1812, 10 A fault) after the re-check, and the 30 V C960026 before. check_netlist pins it at >= 60 V and >= 40 A. BRING-UP: short J701-1 to GND from a charged pack (see README item 69)"
 			(at 96.52 91.888 0)
 			(hide yes)
 			(effects
@@ -2796,7 +2796,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x02")
-		(at 162.56 95.25 0)
+		(at 165.1 95.25 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2893,8 +2893,8 @@
 	)
 	(wire
 		(pts
+			(xy 160.02 95.25)
 			(xy 157.48 95.25)
-			(xy 154.94 95.25)
 		)
 		(stroke
 			(width 0)
@@ -2902,21 +2902,32 @@
 		)
 		(uuid "4ae91109-0be5-5a00-b84b-ee69621ffffc")
 	)
-	(label "MOTOR_BUS_IN"
-		(at 154.94 95.25 180)
+	(global_label "MOTOR_BUS_IN"
+		(shape passive)
+		(at 157.48 95.25 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "3f6fadfa-bc13-5355-9172-731647961bce")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 157.48 95.25 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
 	)
 	(wire
 		(pts
+			(xy 160.02 97.79)
 			(xy 157.48 97.79)
-			(xy 154.94 97.79)
 		)
 		(stroke
 			(width 0)
@@ -2926,7 +2937,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 154.94 97.79 180)
+		(at 157.48 97.79 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -2936,7 +2947,7 @@
 		)
 		(uuid "85060d7f-2030-541f-8f00-2a1566f7431e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 154.94 97.79 180)
+			(at 157.48 97.79 180)
 			(hide yes)
 			(effects
 				(font
@@ -2948,7 +2959,7 @@
 	)
 	(symbol
 		(lib_id "Device:Fuse")
-		(at 189.23 95.25 90)
+		(at 195.58 95.25 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2956,7 +2967,7 @@
 		(dnp no)
 		(uuid "7a28d01e-99be-5125-b48f-0537894fd719")
 		(property "Reference" "F103"
-			(at 170.18 87.288 90)
+			(at 173.99 87.288 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2965,7 +2976,7 @@
 			)
 		)
 		(property "Value" "2A"
-			(at 170.18 89.688 90)
+			(at 173.99 89.688 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -2973,8 +2984,8 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Fuse:Fuse_1812_4532Metric"
-			(at 170.18 91.888 0)
+		(property "Footprint" "Fuse:Fuse_2920_7451Metric"
+			(at 173.99 91.888 0)
 			(hide yes)
 			(effects
 				(font
@@ -2984,7 +2995,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 170.18 91.888 0)
+			(at 173.99 91.888 0)
 			(hide yes)
 			(effects
 				(font
@@ -2993,7 +3004,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 170.18 91.888 0)
+			(at 173.99 91.888 0)
 			(hide yes)
 			(effects
 				(font
@@ -3002,7 +3013,7 @@
 			)
 		)
 		(property "Role" "F_MBUS"
-			(at 170.18 91.888 90)
+			(at 173.99 91.888 90)
 			(effects
 				(font
 					(size 1 1)
@@ -3010,8 +3021,8 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "C960026 (BHFUSE BSMD1812-200-30V)"
-			(at 170.18 91.888 0)
+		(property "LCSC" "C49326266 (LUTE 2920L200/60GR, 2.0 A hold, 60 V, 40 A)"
+			(at 173.99 91.888 0)
 			(hide yes)
 			(effects
 				(font
@@ -3019,8 +3030,8 @@
 				)
 			)
 		)
-		(property "Notes" "C960026 BSMD1812-200-30V: 30 V, but MOTOR_BUS_IN is the pack through the contactor (plus regen up to the TVS clamp). NOT moved to the 1 A 60 V C56705121 (MainBoardOptoInputs 3 follow-up, the lead's call pending, README item 70): it carries the precharge current (~1.0 A peak, and 1.0 A for 2.21 s into a dead-short bus), above that part's 0.58 A hold at 70 C, and a trip here is NOT fail-safe: the board-side MOTOR_BUS (U_BUS_RDY's sense) would charge alone, BUS_RDY would rise, and the contactor would close onto an uncharged or shorted bus. Candidate: C49326266 LUTE 2920L200/60GR (2.00 A hold, 1.16 A at 70 C, 60 V, 40 A; 2920 footprint, new BOM line)"
-			(at 170.18 91.888 0)
+		(property "Notes" "MOTOR_BUS_IN is the pack through the contactor (plus regen up to the TVS clamp). MainBoardOptoInputs 5: C49326266 LUTE 2920L200/60GR in a 2920, placed in F103's spot (was the 30 V C960026). Datasheet (LUTE-2920L-viaLCSC.pdf): 2.00 A hold, 4.00 A trip, 60 V, 40 A max fault, <= 4.5 s at 8 A; 1.16 A at 70 C, 0.90 A at 85 C. Load: the precharge current, ~1.01 A peak at 29.4 V (tau 0.23 s) and 1.01 A for 2.21 s into a dead-short bus: 1.15x at 70 C, 0.89x at 85 C. A trip is fail-safe since U_BUS_RDY's tap (R_RDY_MB_TOP) moved to MOTOR_BUS_IN: the real bus stays low, BUS_RDY never rises, the contactor stays open"
+			(at 173.99 91.888 0)
 			(hide yes)
 			(effects
 				(font
@@ -3045,8 +3056,8 @@
 	)
 	(wire
 		(pts
-			(xy 185.42 95.25)
-			(xy 182.88 95.25)
+			(xy 191.77 95.25)
+			(xy 189.23 95.25)
 		)
 		(stroke
 			(width 0)
@@ -3054,21 +3065,32 @@
 		)
 		(uuid "d5eaf994-d139-50cf-a1c1-e3e685448ee1")
 	)
-	(label "MOTOR_BUS_IN"
-		(at 182.88 95.25 180)
+	(global_label "MOTOR_BUS_IN"
+		(shape passive)
+		(at 189.23 95.25 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "3965ef3d-a694-5d18-b564-7475a4bc70d9")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 189.23 95.25 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
 	)
 	(wire
 		(pts
-			(xy 193.04 95.25)
-			(xy 195.58 95.25)
+			(xy 199.39 95.25)
+			(xy 201.93 95.25)
 		)
 		(stroke
 			(width 0)
@@ -3078,7 +3100,7 @@
 	)
 	(global_label "MOTOR_BUS"
 		(shape passive)
-		(at 195.58 95.25 0)
+		(at 201.93 95.25 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3088,7 +3110,7 @@
 		)
 		(uuid "6e891de9-6b4a-56d8-94e2-42294214b830")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 195.58 95.25 0)
+			(at 201.93 95.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -3100,7 +3122,7 @@
 	)
 	(symbol
 		(lib_id "Device:D_Zener")
-		(at 233.68 95.25 0)
+		(at 240.03 95.25 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3108,7 +3130,7 @@
 		(dnp no)
 		(uuid "2eb9b1aa-bf97-59f2-8516-f4354a064711")
 		(property "Reference" "D103"
-			(at 214.63 86.78 0)
+			(at 220.98 86.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3117,7 +3139,7 @@
 			)
 		)
 		(property "Value" "SMBJ33A (TVS)"
-			(at 214.63 89.18 0)
+			(at 220.98 89.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3126,7 +3148,7 @@
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_SMB"
-			(at 214.63 91.38 0)
+			(at 220.98 91.38 0)
 			(hide yes)
 			(effects
 				(font
@@ -3136,7 +3158,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 214.63 91.38 0)
+			(at 220.98 91.38 0)
 			(hide yes)
 			(effects
 				(font
@@ -3145,7 +3167,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 214.63 91.38 0)
+			(at 220.98 91.38 0)
 			(hide yes)
 			(effects
 				(font
@@ -3154,7 +3176,7 @@
 			)
 		)
 		(property "Role" "TVS_MBUS"
-			(at 214.63 91.38 0)
+			(at 220.98 91.38 0)
 			(effects
 				(font
 					(size 1 1)
@@ -3163,7 +3185,7 @@
 			)
 		)
 		(property "LCSC" "C435842 (Vishay SMBJ33A-E3/52)"
-			(at 214.63 91.38 0)
+			(at 220.98 91.38 0)
 			(hide yes)
 			(effects
 				(font
@@ -3172,7 +3194,7 @@
 			)
 		)
 		(property "Notes" "Builder addition: regen spikes"
-			(at 214.63 91.38 0)
+			(at 220.98 91.38 0)
 			(hide yes)
 			(effects
 				(font
@@ -3197,8 +3219,8 @@
 	)
 	(wire
 		(pts
-			(xy 229.87 95.25)
-			(xy 227.33 95.25)
+			(xy 236.22 95.25)
+			(xy 233.68 95.25)
 		)
 		(stroke
 			(width 0)
@@ -3208,7 +3230,7 @@
 	)
 	(global_label "MOTOR_BUS"
 		(shape passive)
-		(at 227.33 95.25 180)
+		(at 233.68 95.25 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3218,7 +3240,7 @@
 		)
 		(uuid "bdccbe12-66ed-546a-ba5b-5401f51c9d3b")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 227.33 95.25 180)
+			(at 233.68 95.25 180)
 			(hide yes)
 			(effects
 				(font
@@ -3230,8 +3252,8 @@
 	)
 	(wire
 		(pts
-			(xy 237.49 95.25)
-			(xy 240.03 95.25)
+			(xy 243.84 95.25)
+			(xy 246.38 95.25)
 		)
 		(stroke
 			(width 0)
@@ -3241,7 +3263,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 240.03 95.25 0)
+		(at 246.38 95.25 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -3251,7 +3273,7 @@
 		)
 		(uuid "16006fc5-13dd-532a-9a6c-6b669a0d30c1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 240.03 95.25 0)
+			(at 246.38 95.25 0)
 			(hide yes)
 			(effects
 				(font
@@ -3263,7 +3285,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 254 92.71 0)
+		(at 260.35 92.71 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -3271,7 +3293,7 @@
 		(dnp no)
 		(uuid "b7f05af4-03db-50e0-8809-0a34db1dab2f")
 		(property "Reference" "#FLG001"
-			(at 254 86.71 0)
+			(at 260.35 86.71 0)
 			(hide yes)
 			(effects
 				(font
@@ -3280,7 +3302,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 254 89.21 0)
+			(at 260.35 89.21 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3288,7 +3310,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 254 92.71 0)
+			(at 260.35 92.71 0)
 			(hide yes)
 			(effects
 				(font
@@ -3297,7 +3319,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 254 92.71 0)
+			(at 260.35 92.71 0)
 			(hide yes)
 			(effects
 				(font
@@ -3306,7 +3328,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 254 92.71 0)
+			(at 260.35 92.71 0)
 			(hide yes)
 			(effects
 				(font
@@ -3328,8 +3350,8 @@
 	)
 	(wire
 		(pts
-			(xy 254 92.71)
-			(xy 254 95.25)
+			(xy 260.35 92.71)
+			(xy 260.35 95.25)
 		)
 		(stroke
 			(width 0)
@@ -3338,7 +3360,7 @@
 		(uuid "6d2bfb2e-a8b9-5b2a-bc4d-5054de5b55ff")
 	)
 	(label "PACK_IN"
-		(at 254 95.25 0)
+		(at 260.35 95.25 0)
 		(fields_autoplaced yes)
 		(effects
 			(font

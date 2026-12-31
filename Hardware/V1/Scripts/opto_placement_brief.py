@@ -324,23 +324,32 @@ del keepouts[n_ko:]   # back to the board's own keep-outs
 print("- START_SUP (24 V on a miswire, LED current ~6 mA) runs ~57 mm along the bottom edge: 24 V-class clearance, away "
       "from the 3.3 V logic it passes, and not under the J701 flex zone. Its far end has no cap of its own; the LED's "
       "BAS416 and 330R sit at U724.")
-print("- %s (F_SAFETY) and %s (F_PRE) keep their F1812 footprint: the 60 V part (C56705121) is the same 1812 size. "
-      "Nothing to re-place." % (ROLE["F_SAFETY"], ROLE["F_PRE"]))
-# Options for the lead, not in the schematic: F102 to a >= 40 A fault-rated 2920 or 2512 (open item 69), F103 to a
-# 2 A 60 V 2920 (item 70). Room for the bigger body at or near today's spot, the part's own footprint counted free.
-# courtyards from KiCad's Fuse_2920_7451Metric / Fuse_2512_6332Metric pads + 0.25 mm (the grid already keeps GAP)
-for role_, opts in (("F_SAFETY", (("2920", (9.2, 6.0)), ("2512", (7.7, 3.9)))), ("F_MBUS", (("2920", (9.2, 6.0)),))):
+print("- %s (F_PRE) and %s (PTC_DIS) keep their F1812 footprint (the 60 V parts are 1812 too)."
+      % (ROLE["F_PRE"], ROLE["PTC_DIS"]))
+# MainBoardOptoInputs 5 (the lead's calls): F102 becomes a 2512 and F103 a 2920, each in its own spot. Courtyards from
+# KiCad's Fuse_2512_6332Metric / Fuse_2920_7451Metric pads + 0.25 mm (the grid already keeps GAP around the others).
+for role_, fpn, size in (("F_SAFETY", "2512 (C41414038 LUTE 2512L100/60QR)", (7.7, 3.9)),
+                         ("F_MBUS", "2920 (C49326266 LUTE 2920L200/60GR)", (9.2, 6.0))):
     ref_ = ROLE[role_]
     f_ = fps[ref_]
-    for fpn, size in opts:
-        b_ = best_spot(f_["at"][0], f_["at"][1], size, reach=20, S=grid(exclude=[ref_]))
-        if b_:
-            print("- option (not in the schematic): %s (%s) as a %s (courtyard ~%.1f x %.1f mm): nearest free %s, "
-                  "%.1f mm from today's centre (%.2f, %.2f; 0 = it covers today's spot)" % (ref_, role_, fpn, size[0], size[1], fmt_box(b_[1]),
-                                                               b_[0], f_["at"][0], f_["at"][1]))
-        else:
-            print("- option (not in the schematic): %s (%s) as a %s: no free %.1f x %.1f mm within 20 mm of today's spot"
-                  % (ref_, role_, fpn, size[0], size[1]))
+    b_ = best_spot(f_["at"][0], f_["at"][1], size, reach=20, S=grid(exclude=[ref_]))
+    if b_:
+        print("- FOOTPRINT CHANGE: %s (%s) is now a %s, courtyard ~%.1f x %.1f mm: free %s, %.1f mm from today's centre "
+              "(%.2f, %.2f; 0 = it covers today's spot). Re-place it there; the 1812 footprint goes"
+              % (ref_, role_, fpn, size[0], size[1], fmt_box(b_[1]), b_[0], f_["at"][0], f_["at"][1]))
+    else:
+        print("- FOOTPRINT CHANGE: %s (%s) is now a %s: NO free %.1f x %.1f mm within 20 mm of today's spot"
+              % (ref_, role_, fpn, size[0], size[1]))
+_r = ROLE["R_RDY_MB_TOP"]
+if _r in fps:
+    _j = fps[ROLE["J_MOTOR_BUS"]]["pads"]["1"]
+    _fp1 = fps[ROLE["F_MBUS"]]["pads"]["1"]
+    print("- NET CHANGE: %s (R_RDY_MB_TOP, 1M) pin 1 moves from MOTOR_BUS to MOTOR_BUS_IN (J102 side of F103). %s sits at "
+          "(%.2f, %.2f); J102-1 is at (%.2f, %.2f) and F103-1 at (%.2f, %.2f) on today's board, ~%.0f mm away. Run a thin "
+          "MOTOR_BUS_IN sense trace (uA) to its pin 1 with 24 V-class clearance, from the J102-1 / F103-1 copper, never "
+          "from the board-side MOTOR_BUS; keep RDY_MB (60k node) short at the comparator"
+          % (_r, _r, fps[_r]["at"][0], fps[_r]["at"][1], _j[0], _j[1], _fp1[0], _fp1[1],
+             math.hypot(fps[_r]["at"][0] - _fp1[0], fps[_r]["at"][1] - _fp1[1])))
 print()
 print("Layout notes (the check of 01c8447):")
 print("- Keep each opto by its connector. The cable nets (ESTOP_SNS_RAW, START_SUP, START_SUP2, BUMP1_IN, BUMP2_IN) can")

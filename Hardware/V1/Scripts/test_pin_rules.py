@@ -304,6 +304,19 @@ CASES = [
     ("Follow-up: F_PRE (F701) back on the 30 V PTC C960026",
      lambda r: set_comp_field(r, ROLE["F_PRE"], "LCSC", "C960026 (BHFUSE BSMD1812-200-30V)"),
      ["F_PRE F701 (C960026): rated 30 V, must be >= 60 V"]),
+    # MainBoardOptoInputs 5 (the lead's calls): F102's fault rating, F103 and F702 at 60 V, BUS_RDY on the real bus
+    ("Lead: F_SAFETY (F102) back on the 10 A-fault 1812 part C56705121",
+     lambda r: set_comp_field(r, ROLE["F_SAFETY"], "LCSC", "C56705121 (LUTE 1812L100/60GRW, 1.0 A hold, 60 V)"),
+     ["F_SAFETY F102 (C56705121): max fault current 10 A, must be >= 40 A"]),
+    ("Lead: F_MBUS (F103) back on the 30 V PTC C960026",
+     lambda r: set_comp_field(r, ROLE["F_MBUS"], "LCSC", "C960026 (BHFUSE BSMD1812-200-30V)"),
+     ["F_MBUS F103 (C960026): rated 30 V, must be >= 60 V"]),
+    ("Lead: PTC_DIS (F702) back to no code (the old 0.1 A 35 V TO SIZE)",
+     lambda r: set_comp_field(r, ROLE["PTC_DIS"], "LCSC", "unknown"),
+     ["PTC_DIS F702 (unknown): rated None V, must be >= 60 V"]),
+    ("Lead: BUS_RDY tap (R_RDY_MB_TOP) back on the board-side MOTOR_BUS",
+     lambda r: move(r, ROLE["R_RDY_MB_TOP"], "1", "MOTOR_BUS"),
+     ["BUS_RDY tap: R_RDY_MB_TOP must run from MOTOR_BUS_IN"]),
 ]
 
 

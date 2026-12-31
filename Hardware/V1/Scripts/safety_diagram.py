@@ -183,7 +183,7 @@ box(470, 450, 150, 70, r("U_CON_TMR") + " cmp", ["> 0.30 K_BUF", T_CON], fill="#
 box(650, 450, 190, 70, r("U_LOGIC") + "A + bus-ready", ["CON_PRE = K_BUF AND CON_DLY;",
     "CON_EN = CON_PRE AND (" + r("U_BUS_RDY") + " OR held)", r("U_CON_AND") + "/" + r("U_CON_OR") + " -> " + r("R_CON_EN")],
     fill="#e8f0ff")
-label(650, 437, r("U_BUS_RDY") + ": MOTOR_BUS >= 85 % CHAIN_K (Draft9, LEAD CHANGE)", 11, L)
+label(650, 437, r("U_BUS_RDY") + ": MOTOR_BUS_IN (J102 side of " + r("F_MBUS") + ") >= 85 % CHAIN_K", 11, L)
 box(870, 440, 250, 90, "Q_CON 12 V gate drive", [r("Q_CON_LS") + " (3.3 V) -> " + r("Q_CON_HS") + " (P-FET from CHAIN_K)",
                                                  "-> 10k -> CON_G, " + r("DZ_CON_G") + " 12 V",
                                                  "off at once when K_BUF or CHAIN_K falls"], fill="#fde")
@@ -272,7 +272,7 @@ wire([(1130, 1040), (1130, 1072), (1505, 1072), (1505, 1000), (1490, 1000)], "GA
 label(1150, 1089, "GATE_12V (from SW_24V via " + r("D_G12_BLK") + ": no back-feed; sheet 10)", 11, P)
 
 # ---------------------------------------------------------------- bleed and senses (right middle)
-box(1300, 560, 380, 110, "MOTOR_BUS bleed (while CHAIN_K is dead)", [r("PTC_DIS") + " PTC fault fuse, " + r("R_DIS") + " 470R 5W",
+box(1300, 560, 380, 110, "MOTOR_BUS bleed (while CHAIN_K is dead)", [r("PTC_DIS") + " 0.2 A 60 V PTC, " + r("R_DIS") + " 470R 5W",
                                                                      r("Q_DIS") + " gate biased on from 3V3 (1M)",
                                                                      "off only if CHAIN_K AND K_BUF: " + r("Q_DIS_OFF") + "+" + r("Q_KOFF"),
                                                                      "or during the hold: " + r("Q_DIS_HOLD") + " (DRV_HELD, Draft7)",

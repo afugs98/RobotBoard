@@ -413,8 +413,15 @@ check(pin_net("U_BUS_RDY", "3") == "RDY_MB" and pin_net("U_BUS_RDY", "4") == "RD
       and pin_net("U_BUS_RDY", "1") == "BUS_RDY" and pin_net("U_BUS_RDY", "5") == "RDY_VCC",
       "U_BUS_RDY: + RDY_MB, - RDY_CK, out BUS_RDY, supply RDY_VCC")
 check(bool(res("K_BUF", "RDY_VCC")), "RDY_VCC is not fed from K_BUF (zero parked)")
-check(bool(res("MOTOR_BUS", "RDY_MB")) and bool(res("RDY_MB", "GND")) and bool(res("CHAIN_K", "RDY_CK"))
-      and bool(res("RDY_CK", "GND")), "bus-ready dividers")
+check(bool(res("RDY_MB", "GND")) and bool(res("CHAIN_K", "RDY_CK")) and bool(res("RDY_CK", "GND")), "bus-ready dividers")
+# MainBoardOptoInputs 5 (the lead): BUS_RDY reads the real bus, J102 side of F_MBUS, so a tripped F103 keeps the
+# contactor open. The board-side MOTOR_BUS is what precharge feeds: no tap on it may reach RDY_MB
+_mb_in = pin_net("J_MOTOR_BUS", "1")
+check(_mb_in == "MOTOR_BUS_IN" and {pin_net("F_MBUS", "1"), pin_net("F_MBUS", "2")} == {"MOTOR_BUS_IN", "MOTOR_BUS"}
+      and pin_net("D_PRE2", "1") == "MOTOR_BUS" and res("MOTOR_BUS_IN", "RDY_MB") == [BYROLE["R_RDY_MB_TOP"]["ref"]]
+      and not res("MOTOR_BUS", "RDY_MB"),
+      "BUS_RDY tap: R_RDY_MB_TOP must run from MOTOR_BUS_IN (J102 side of F_MBUS) to RDY_MB, and nothing from the "
+      "board-side MOTOR_BUS (precharge-fed) may reach RDY_MB: a tripped F103 would let BUS_RDY rise")
 check(bool(res("BUS_RDY", "RDY_MB")) and bool(res("BUS_RDY", "GND")), "bus-ready hysteresis / pull-down")
 # Firmware: PERIPH_OK on U504 P5; the jumper bits are held low with PERIPH off
 check(pin_net("U_EXP3", "9") == "PERIPH_OK" and bool(res("3V3_PERIPH", "PERIPH_OK")) and bool(res("PERIPH_OK", "GND")),
@@ -541,7 +548,7 @@ PRECISION = {
     "R744": ("39.2k 0.1%", {"CK_DIV60", "GND"}), "R760": ("2.00M 0.1%", {"K_BUF", "TMR_HI"}),
     "R761": ("825k 0.1%", {"TMR_HI", "TMR_LO"}), "R762": ("1.21M 0.1%", {"TMR_LO", "GND"}),
     "R764": ("1M 0.1%", {"K_BUF", "PW_TAP"}), "R765": ("1.5M 0.1%", {"PW_TAP", "PW_TAP_M"}),
-    "R772": ("1M 0.1%", {"MOTOR_BUS", "RDY_MB"}), "R773": ("64.9k 0.1%", {"RDY_MB", "GND"}),
+    "R772": ("1M 0.1%", {"MOTOR_BUS_IN", "RDY_MB"}), "R773": ("64.9k 0.1%", {"RDY_MB", "GND"}),
     "R774": ("1M 0.1%", {"CHAIN_K", "RDY_CK"}), "R775": ("54.2k 0.1%", {"RDY_CK", "GND"}),
     "R778": ("150k 0.1%", {"PW_TAP_M", "GND"}),
     "R1618": ("100k 0.1%", {"PF_REGEN_I", "REGEN_F_A"}), "R1619": ("100k 0.1%", {"REGEN_F_A", "GND"}),
@@ -814,21 +821,21 @@ if _rrs and _rpd and _rdb and _cdb and _cdb == _cdb:
         check(_t_rs <= RS_T_MAX, "REMOTE_START worst case: START_DB crosses VIH after %.0f ms, past %.0f ms (Firmware "
               "holds 100 ms; RC %s / %s)" % (_t_rs * 1e3, RS_T_MAX * 1e3, comp_value.get(_rcr[0]),
                                             " + ".join(comp_value.get(c_) for c_ in _rcc)))
-# Re-check of a0b9da1 (coordinator): F_SAFETY must be rated >= 60 V. The stop loop sees the 29.4 V pack and whatever
-# the SMCJ33A lets through (clamp ~53 V); the old BSMD1812-200-30V's 30 V didn't cover either. Ratings come only from a
-# datasheet on file, by the LCSC code bought; a code not in this table fails, so a swap has to bring its rating here.
-# Follow-up: F_PRE (on PACK_PROT, the whole pack across it when tripped) too. F_MBUS (F103) also sees the pack but is
-# NOT listed yet: the 1 A part can't carry its precharge current safely, and its 2 A 60 V replacement is the lead's
-# call (README item 70). Add "F_MBUS" here when it changes.
-PTC_VMAX = {"C56705121": (60, "LUTE 1812L100/60GRW, Datasheets/LUTE-1812L-viaLCSC.pdf"),
-            "C960026": (30, "BHFUSE BSMD1812-200-30V, LCSC listing"),
-            "C48985875": (30, "LUTE 1812L300/30GR, LCSC listing"),
-            "C3202936": (60, "Bel Fuse 0ZCF0100AF2A, Datasheets/BelFuse-0ZCF-viaLCSC.pdf"),
-            "C18198350": (60, "LUTE 2920L100/60GRL, Datasheets/LUTE-2920L-viaLCSC.pdf"),
-            "C49326266": (60, "LUTE 2920L200/60GR, Datasheets/LUTE-2920L-viaLCSC.pdf"),
-            "C41414038": (60, "LUTE 2512L100/60QR, Datasheets/LUTE-2512L-viaLCSC.pdf")}
-PTC_60V_ROLES = ["F_SAFETY", "F_PRE"]
-PTC_V_MIN = 60
+# Re-check of a0b9da1 and its follow-ups (the lead): every PTC that sees the pack must be rated >= 60 V. The pack is
+# 29.4 V, and the SMCJ33A / SMBJ33A let more through (clamp ~53 V); a tripped PTC carries the whole of it. Ratings come
+# only from a datasheet on file, by the LCSC code bought; a code not in this table fails, so a swap has to bring its
+# rating here. F_SAFETY must also take a hard J_STOP short from the pack: max fault current >= 40 A.
+#   code: (Vmax, Imax fault, source)
+PTC_RATING = {"C56705121": (60, 10, "LUTE 1812L100/60GRW, Datasheets/LUTE-1812L-viaLCSC.pdf"),
+              "C960026": (30, 40, "BHFUSE BSMD1812-200-30V, LCSC listing"),
+              "C48985875": (30, None, "LUTE 1812L300/30GR, LCSC listing"),
+              "C3202936": (60, 100, "Bel Fuse 0ZCF0100AF2A, Datasheets/BelFuse-0ZCF-viaLCSC.pdf p.1"),
+              "C18198350": (60, 40, "LUTE 2920L100/60GRL, Datasheets/LUTE-2920L-viaLCSC.pdf"),
+              "C49326266": (60, 40, "LUTE 2920L200/60GR, Datasheets/LUTE-2920L-viaLCSC.pdf"),
+              "C41414038": (60, 50, "LUTE 2512L100/60QR, Datasheets/LUTE-2512L-viaLCSC.pdf p.1"),
+              "C20608683": (60, 40, "LUTE 1812L020/60GR, Datasheets/LUTE-1812L020-viaLCSC.pdf p.2")}
+PTC_60V_ROLES = ["F_SAFETY", "F_PRE", "F_MBUS", "PTC_DIS"]
+PTC_V_MIN, F_SAFETY_IMAX_MIN = 60, 40
 _lcsc_field = {}
 for c_ in findall(find(root, "components"), "comp"):
     for f_ in findall(find(c_, "fields"), "field"):
@@ -837,10 +844,14 @@ for c_ in findall(find(root, "components"), "comp"):
 for role_ in PTC_60V_ROLES:
     _f = BYROLE[role_]["ref"]
     _code = (_lcsc_field.get(_f, "").split() or [""])[0]
-    _fv = PTC_VMAX.get(_code, (None, "no datasheet rating on file"))
+    _fv = PTC_RATING.get(_code, (None, None, "no datasheet rating on file"))
     check(_fv[0] is not None and _fv[0] >= PTC_V_MIN,
           "%s %s (%s): rated %s V, must be >= %d V (pack 29.4 V + TVS clamp; %s)"
-          % (role_, _f, _code or "no LCSC code", _fv[0], PTC_V_MIN, _fv[1]))
+          % (role_, _f, _code or "no LCSC code", _fv[0], PTC_V_MIN, _fv[2]))
+    if role_ == "F_SAFETY":
+        check(_fv[1] is not None and _fv[1] >= F_SAFETY_IMAX_MIN,
+              "%s %s (%s): max fault current %s A, must be >= %d A (a hard J_STOP short from the pack; %s)"
+              % (role_, _f, _code or "no LCSC code", _fv[1], F_SAFETY_IMAX_MIN, _fv[2]))
 print("structure: %d checks" % nstruct)
 
 # ---------------------------------------------------------------- Draft11: every pad on a net; pin-map audit

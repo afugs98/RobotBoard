@@ -33,6 +33,8 @@ MF2 = "Connector_Molex:Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal"
 MF4 = "Connector_Molex:Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal"
 MF6 = "Connector_Molex:Molex_Micro-Fit_3.0_43650-0600_1x06_P3.00mm_Horizontal"
 F1812 = "Fuse:Fuse_1812_4532Metric"
+F2512 = "Fuse:Fuse_2512_6332Metric"   # MainBoardOptoInputs 5: F_SAFETY (50 A fault rating)
+F2920 = "Fuse:Fuse_2920_7451Metric"   # MainBoardOptoInputs 5: F_MBUS (2 A hold, 60 V)
 HTSOP8 = "Package_SO:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias"
 VSSOP8 = "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
 SC70_5 = "Package_TO_SOT_SMD:SOT-353_SC-70-5"      # Draft9: TI DCK / Nexperia GW
@@ -268,23 +270,23 @@ DZ(s, "BZT52C15", "RP_GATE", "PACK_PROT", role="DZ_REV", note="Vsg clamp 15 V")
 DZ(s, "SMCJ33A (TVS)", "GND", "PACK_PROT", fp=SMC, lcsc="C332239 (check)", role="TVS_PACK")
 CP(s, "100uF 63V", "PACK_PROT", "GND", note="Leakage counts in the idle audit")
 C(s, "100nF 100V", "PACK_PROT", "GND", fp=C0805)
-FUSE(s, "1A", "PACK_PROT", "SAFETY_24V", role="F_SAFETY",
-     note="Feeds the stop loop, K1 and (through CHAIN_K) the contactor coil. A RESETTABLE PTC rated 60 V (MainBoardOptoInputs "
-          "re-check: the old BSMD1812-200-30V's 30 V sat 0.6 V over a 29.4 V pack, under the TVS clamp). C56705121 LUTE "
-          "1812L100/60GRW, the part F_MOD already uses (same F1812 footprint, no new BOM line). Datasheet (LUTE-1812L-viaLCSC.pdf): "
-          "1.00 A hold, 1.80 A trip at 25 C; 60 V max; 10 A max fault current; trips in <= 0.30 s at 8 A; R1max 0.35 R. "
-          "Hold derates to 0.58 A at 70 C, 0.46 A at 85 C. Load: contactor coil 0.25 A (TO VERIFY, ~0.34 A cold at 29.4 V) + "
-          "K1 ~28 mA cold at 29.4 V + ~15 mA of senses = ~0.38 A worst: 1.5x margin at 70 C, 1.2x at 85 C. TO VERIFY: 10 A max "
-          "fault current (the old part was 40 A) against a hard J_STOP short; check_netlist pins this fuse at >= 60 V")
+FUSE(s, "1A", "PACK_PROT", "SAFETY_24V", fp=F2512, role="F_SAFETY",
+     note="Feeds the stop loop, K1 and (through CHAIN_K) the contactor coil. A RESETTABLE PTC, 1 A, 60 V. MainBoardOptoInputs 5 "
+          "(the lead's call on item 69): C41414038 LUTE 2512L100/60QR in a 2512, placed in F102's spot. Datasheet "
+          "(LUTE-2512L-viaLCSC.pdf p.1, p.3): 1.00 A hold, 1.80 A trip at 25 C; 60 V max; 50 A max fault current; trips in "
+          "<= 0.5 s at 8 A; R 0.070-0.400 R. Hold derates to 0.54 A at 70 C, 0.50 A at 85 C. Load: contactor coil 0.25 A "
+          "(TO VERIFY, ~0.34 A cold at 29.4 V) + K1 ~28 mA cold + ~11 mA of senses = ~0.38 A worst: 1.42x at 70 C, 1.32x at "
+          "85 C. Was C56705121 (1812, 10 A fault) after the re-check, and the 30 V C960026 before. check_netlist pins it at "
+          ">= 60 V and >= 40 A. BRING-UP: short J701-1 to GND from a charged pack (see README item 69)")
 CONN(s, 2, ["MOTOR_BUS_IN", "GND"], MF2, role="J_MOTOR_BUS",
      note="Motor supply after the frame contactor: precharge target, sense and bleed only")
-FUSE(s, "2A", "MOTOR_BUS_IN", "MOTOR_BUS", role="F_MBUS",
-     note="C960026 BSMD1812-200-30V: 30 V, but MOTOR_BUS_IN is the pack through the contactor (plus regen up to the "
-          "TVS clamp). NOT moved to the 1 A 60 V C56705121 (MainBoardOptoInputs 3 follow-up, the lead's call pending, README "
-          "item 70): it carries the precharge current (~1.0 A peak, and 1.0 A for 2.21 s into a dead-short bus), above that "
-          "part's 0.58 A hold at 70 C, and a trip here is NOT fail-safe: the board-side MOTOR_BUS (U_BUS_RDY's sense) would "
-          "charge alone, BUS_RDY would rise, and the contactor would close onto an uncharged or shorted bus. Candidate: "
-          "C49326266 LUTE 2920L200/60GR (2.00 A hold, 1.16 A at 70 C, 60 V, 40 A; 2920 footprint, new BOM line)")
+FUSE(s, "2A", "MOTOR_BUS_IN", "MOTOR_BUS", fp=F2920, role="F_MBUS",
+     note="MOTOR_BUS_IN is the pack through the contactor (plus regen up to the TVS clamp). MainBoardOptoInputs 5: C49326266 "
+          "LUTE 2920L200/60GR in a 2920, placed in F103's spot (was the 30 V C960026). Datasheet (LUTE-2920L-viaLCSC.pdf): 2.00 A "
+          "hold, 4.00 A trip, 60 V, 40 A max fault, <= 4.5 s at 8 A; 1.16 A at 70 C, 0.90 A at 85 C. Load: the precharge "
+          "current, ~1.01 A peak at 29.4 V (tau 0.23 s) and 1.01 A for 2.21 s into a dead-short bus: 1.15x at 70 C, 0.89x "
+          "at 85 C. A trip is fail-safe since U_BUS_RDY's tap (R_RDY_MB_TOP) moved to MOTOR_BUS_IN: the real bus stays "
+          "low, BUS_RDY never rises, the contactor stays open")
 DZ(s, "SMBJ33A (TVS)", "GND", "MOTOR_BUS", fp=SMB, role="TVS_MBUS", note="Builder addition: regen spikes")
 
 # ===================================================================== 2. logic 3.3 V
@@ -722,9 +724,13 @@ skip(s, "D")       # Draft1 D711 BZT52C18 (MB_Z): replaced by the comparator
 skip(s, "R", 2)    # Draft1 R728/R729 (MB_OK divider)
 skip(s, "D")       # Draft1 D712 V15P45 blocking diode: replaced by the LM74700 ideal diode
 # MOTOR_BUS bleed while CHAIN_K is dead
-part(s, "F", "Device:Polyfuse", "PTC 0.1A 35V (TO SIZE)", F1812,
+part(s, "F", "Device:Polyfuse", "PTC 0.2A 60V", F1812,
      {"1": "MOTOR_BUS", "2": "DIS_PTC"}, role="PTC_DIS",
-     note="0.1 A hold, >=35 V. Fault fuse only (welded contactor): must not trip on a normal bleed; check trip time at 50 C")
+     note="MainBoardOptoInputs 5 (sized; was 0.1 A 35 V TO SIZE): C20608683 LUTE 1812L020/60GR. Datasheet "
+          "(LUTE-1812L020-viaLCSC.pdf p.2, p.8): 0.20 A hold, 0.40 A trip, 60 V, 40 A max fault, <= 0.04 s at 8 A, "
+          "R 0.35-5 R; 0.12 A at 70 C, 0.10 A at 85 C. Load: the bleed, 29.4 V / 470R = 63 mA, continuous with a welded "
+          "contactor or Q726 open: 1.9x at 70 C, 1.6x at 85 C, so a normal or stuck bleed never trips it. Fault fuse only: "
+          "R_DIS or Q_DIS shorted puts the bus across it, and it trips (0.40 A trip, fast at 8 A). 0.3 V max drop at 63 mA")
 R(s, "470R 5W", "DIS_PTC", "DIS_D", fp=R5W, role="R_DIS",
   note="470R: ~1.8 W at 29.4 V into a welded contactor. Bus falls in ~3 s (depends on the drivers' capacitance; measure)")
 NFET(s, "N-FET 60V >=0.5A, Rds(on) spec'd at Vgs 2.5V (TBD)", "DIS_G", "DIS_D", "GND",
@@ -1011,7 +1017,10 @@ part(s, "U", "Comparator:TLV7031DBV", "TLV7031DBVR", SOT23_5,
           "falling at 24 V). Powered from K_BUF through R_RDY_VCC: 0 parked. Inputs rated to 7 V unpowered (TI)")
 R(s, "10k", "K_BUF", "RDY_VCC", role="R_RDY_VCC", note="Draft9: as R_PW_VCC: tau 1 ms, < 10 mV drop at 0.9 uA")
 C(s, "100nF", "RDY_VCC", "GND", role="C_RDY_VCC")
-R(s, "1M 0.1%", "MOTOR_BUS", "RDY_MB", role="R_RDY_MB_TOP")
+R(s, "1M 0.1%", "MOTOR_BUS_IN", "RDY_MB", role="R_RDY_MB_TOP",
+  note="MainBoardOptoInputs 5: taps MOTOR_BUS_IN (J102 side of F_MBUS), not the board-side MOTOR_BUS that precharge "
+       "feeds, so a tripped F103 keeps BUS_RDY low and the contactor open. Shift vs the old tap: "
+       "~85 mA x <= 0.12 R of F103 at the threshold, ~10 mV, ~1 ms later")
 R(s, "64.9k 0.1%", "RDY_MB", "GND", role="R_RDY_MB_BOT", note="Draft9: MOTOR_BUS x 0.0609 (as R_MB_TOP/BOT)")
 C(s, "10nF", "RDY_MB", "GND")
 R(s, "1M 0.1%", "CHAIN_K", "RDY_CK", role="R_RDY_CK_TOP")
@@ -2393,6 +2402,9 @@ CODES = {
     ("330R 1% 0.5W", R2010): "C421860 (UNI-ROYAL 201007F3300T4E)", ("680R 0.75W", R2010): "C407011 (UNI-ROYAL 201007F6800T4E)",
     ("2A", F1812): "C960026 (BHFUSE BSMD1812-200-30V)", ("3A", F1812): "C48985875 (LUTE 1812L300/30GR)",
     ("1A", F1812): "C56705121 (LUTE 1812L100/60GRW, 1.0 A hold, 60 V)",
+    ("1A", F2512): "C41414038 (LUTE 2512L100/60QR, 1.0 A hold, 60 V, 50 A)",
+    ("2A", F2920): "C49326266 (LUTE 2920L200/60GR, 2.0 A hold, 60 V, 40 A)",
+    ("PTC 0.2A 60V", F1812): "C20608683 (LUTE 1812L020/60GR, 0.2 A hold, 60 V, 40 A)",
     ("ES2D (2A 200V fast Si)", SMB): "C232831 (onsemi ES2D)", ("Schottky 1A 60V (e.g. SS16, TBD)", SMA): "C113257 (onsemi SS16T3G)",
     ("SMAZ24 (24V 1W)", SMA): "C155317 (Diodes SMAZ24-13-F)", ("SMAZ12 (12V 1W)", SMA): "C110523 (Diodes SMAZ12-13-F)",
     ("SMBJ33A (TVS)", SMB): "C435842 (Vishay SMBJ33A-E3/52)", ("SMBJ24A (TVS)", SMB): "C435936 (Vishay SMBJ24A-E3/52)",
@@ -2472,7 +2484,6 @@ LCSC_TO_FIND = {
     ('P-FET 60V >=30A low Rds(on) (e.g. SQD50P06-15L, TBD)', TO252),
     ('P-FET 60V >=3A (TBD)', TO252),
     ('P-FET 60V >=5A (TBD)', TO252),
-    ('PTC 0.1A 35V (TO SIZE)', F1812),
     ('PTC 0.5A hold 16V (TO SIZE)', F1812),
     ('Thermal cutoff, Tf ~130 C, >= 1 A at 50 VDC (TBD)', 'Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal'),
 }

@@ -988,10 +988,10 @@ def opto_inputs():
                                                                                 (led["typical"] + i_out) * 1e3 * 0.19))
 
 def f102_hold():
-    """Re-check of a0b9da1: F102 (F_SAFETY) becomes a 60 V PTC. Its hold current against everything it feeds
-    (design.py: SAFETY_24V, STOP_RET, CHAIN_K), at 29.4 V with cold coils, against the datasheet's hot derating
-    (Datasheets/LUTE-1812L-viaLCSC.pdf: C56705121 LUTE 1812L100/60GRW)."""
-    print("\n== F102 (F_SAFETY), F701, F103: 60 V PTC hold current (re-check of a0b9da1 and its follow-up) ==")
+    """The PTCs that see the pack (re-check of a0b9da1 and the lead's follow-ups, MainBoardOptoInputs 3-5): F102
+    (F_SAFETY), F701 (F_PRE), F103 (F_MBUS), F702 (PTC_DIS). Hold at 29.4 V with cold coils, against each datasheet's
+    hot derating (Datasheets/LUTE-*.pdf); and the BUS_RDY tap moved to the J102 side of F103."""
+    print("\n== PTCs on the pack: F102, F701, F103, F702 (MainBoardOptoInputs 3-5) ==")
     v = 29.4
     con = v / (24 / 0.25 * 0.9)        # contactor coil 0.25 A at 24 V (TO VERIFY, LEV100 unread), -10 % cold
     k1 = v / (1152 * 0.9)              # K1 G5V-2 DC24 coil 1152 R (Omron), -10 % cold, pull-in through Q_START
@@ -999,33 +999,48 @@ def f102_hold():
              ("coil-sense opto string 10k across K1", (v - 2.4) / 10e3), ("CON_GH 10k -> DZ_CON_G", 1.7e-3),
              ("100k / 1M dividers and gate pulls (7)", 5 * v / 100e3 + 2 * v / 1e6)]
     tot = con + k1 + sum(i for _, i in small)
+    print(" F102 (F_SAFETY): C41414038 LUTE 2512L100/60QR, 2512 (LUTE-2512L p.1, p.3)")
     print("  contactor coil %.0f mA (0.25 A nominal, TO VERIFY; cold coil at %.1f V)" % (con * 1e3, v))
     print("  K1 coil %.1f mA (cold, %.1f V)" % (k1 * 1e3, v))
     for n, i in small:
         print("  %s %.1f mA" % (n, i * 1e3))
     print("  total %.0f mA worst (precharge is on F_PRE; SW_24V is fed from PACK_PROT by Q_SW24, not this fuse)" % (tot * 1e3))
-    for t, ih in ((25, 1.00), (60, 0.65), (70, 0.58), (85, 0.46)):
+    for t, ih in ((25, 1.00), (60, 0.69), (70, 0.54), (85, 0.50)):
         print("  hold at %2d C %.2f A (datasheet): margin x%.2f" % (t, ih, ih / tot))
-    print("  trip 1.80 A at 25 C; trips in <= 0.30 s at 8 A; 60 V max; 10 A max fault current (old C960026: 40 A, 30 V)")
-    # open item 69: 60 V parts with >= 40 A fault current and ~1 A hold (datasheets on file); hold at 70 / 85 C
-    for name, ih25, ih70, ih85, imax, fp in (
-            ("Bel Fuse 0ZCF0100AF2A (C3202936)", 1.00, 0.56, 0.43, 100, "2920"),
-            ("LUTE 2920L100/60GRL (C18198350)", 1.10, 0.64, 0.50, 40, "2920"),
-            ("LUTE 2512L100/60QR (C41414038)", 1.00, 0.54, 0.50, 50, "2512")):
-        print("  option %s: %.2f A hold, %.2f A at 70 C (x%.2f), %.2f A at 85 C (x%.2f), %d A max fault, %s"
-              % (name, ih25, ih70, ih70 / tot, ih85, ih85 / tot, imax, fp))
-    # follow-up: F701 (F_PRE, PACK_PROT) and F103 (F_MBUS, the pack through the contactor) carry the precharge current
+    print("  trip 1.80 A at 25 C; <= 0.5 s at 8 A; 60 V max; 50 A max fault current (was C56705121: 10 A; C960026: 30 V)")
+    # F701 (F_PRE, PACK_PROT) and F103 (F_MBUS, the pack through the contactor) carry the precharge current
     i0 = (v - 1.0 - 1.0) / 27.0         # R_PRE 27R, D_PRE S2M + D_PRE2 ES2D ~1 V each at 1 A (EST)
     tau = 0.23                          # R_PRE note: 7.04 mF +20 % of drive capacitance
-    print("  precharge through F701 and F103: %.2f A peak at %.1f V, tau %.2f s, I2t %.2f A2s; a dead-short bus: %.2f A "
+    print(" precharge through F701 and F103: %.2f A peak at %.1f V, tau %.2f s, I2t %.2f A2s; a dead-short bus: %.2f A "
           "for the 2.21 s window (%.1f A2s)" % (i0, v, tau, i0 ** 2 * tau / 2, i0, i0 ** 2 * 2.21))
-    print("    1812L100/60GRW: hold 0.58 A at 70 C < the %.2f A peak for ~%.2f s. No trip curve in its datasheet; it trips "
-          "in <= 0.3 s at 8 A (<= %.0f A2s), and a hot part needs less. The pulse is %.2f A2s: a trip is unlikely (EST, "
-          "BENCH at 70 C)" % (i0, tau * log(i0 / 0.58), 64 * 0.3, i0 ** 2 * tau / 2))
-    print("    F701: a trip only stops precharge (BUS_RDY never rises, contactor stays open): fail-safe -> moved to it")
-    print("    F103: a trip lets the board-side MOTOR_BUS charge alone, BUS_RDY rises and the contactor closes onto an "
-          "uncharged or shorted bus: NOT fail-safe -> not moved; candidate LUTE 2920L200/60GR (C49326266): 2.00 A hold, "
-          "1.16 A at 70 C (x%.2f the peak), 0.90 A at 85 C (x%.2f), 60 V, 40 A, 2920" % (1.16 / i0, 0.90 / i0))
+    print(" F701 (F_PRE): C56705121 LUTE 1812L100/60GRW: hold 0.58 A at 70 C < the %.2f A peak for ~%.2f s. No trip curve "
+          "in its datasheet (<= 0.3 s at 8 A); a trip is unlikely (EST, BENCH at 70 C) and fail-safe: precharge stops, "
+          "BUS_RDY never rises, the contactor stays open" % (i0, tau * log(i0 / 0.58)))
+    print(" F103 (F_MBUS): C49326266 LUTE 2920L200/60GR, 2920: 2.00 A hold, 4.00 A trip, 60 V, 40 A, <= 4.5 s at 8 A")
+    for t, ih in ((25, 2.00), (60, 1.32), (70, 1.16), (85, 0.90)):
+        print("  hold at %2d C %.2f A against the %.2f A precharge peak (and the 2.21 s dead-short window): x%.2f"
+              % (t, ih, i0, ih / i0))
+    print("  other loads through it (board-side MOTOR_BUS): bleed 63 mA while CHAIN_K is dead, LM2936 and dividers "
+          "~1 mA: small. A trip is now fail-safe: BUS_RDY taps MOTOR_BUS_IN (below)")
+    # BUS_RDY tap moved from the board-side MOTOR_BUS to MOTOR_BUS_IN (J102 side of F103)
+    for vp in (29.4, 24.0, 16.0):
+        vend = vp - 2 * 0.7                       # precharge end value: two diodes at low current (EST 0.7 V each)
+        vth = 0.854 * vp                          # U_BUS_RDY rising threshold, 85.4 % of CHAIN_K (~PACK_PROT)
+        i_th = (vend - vth) / 27.0
+        dv = i_th * 0.12                          # F103 R1max 0.12 R
+        t_th = tau * log(vend / (vend - vth)) if vend > vth else float("inf")
+        dt = tau * dv / (vend - vth) if vend > vth else float("inf")
+        print(" BUS_RDY tap at %.1f V pack: threshold %.2f V, precharge end ~%.2f V, crossed after ~%.2f s; at the "
+              "crossing %.0f mA flows, so the J102 side reads <= %.0f mV lower than the old tap: ~%.1f ms later"
+              % (vp, vth, vend, t_th, i_th * 1e3, dv * 1e3, dt * 1e3))
+    print("  (the contactor's minimum wait is 0.63 s; unchanged by the move)")
+    print(" F702 (PTC_DIS): C20608683 LUTE 1812L020/60GR (LUTE-1812L020 p.2, p.8): 0.20 A hold, 0.40 A trip, 60 V, 40 A, "
+          "<= 0.04 s at 8 A")
+    ib = v / 470
+    for t, ih in ((25, 0.20), (70, 0.12), (85, 0.10)):
+        print("  hold at %2d C %.2f A against the %.0f mA bleed (continuous with a welded contactor or Q726 open): x%.2f"
+              % (t, ih, ib * 1e3, ih / ib))
+    print("  R_DIS or Q_DIS shorted: the bus across it, it trips (0.40 A trip)")
 
 
 if __name__ == "__main__":

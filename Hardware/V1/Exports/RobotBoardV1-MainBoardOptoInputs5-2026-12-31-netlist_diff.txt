@@ -1,0 +1,5 @@
+Netlist diff, MainBoardOptoInputs4 -> MainBoardOptoInputs5 (parts: value, footprint, LCSC; pins: net)
+part F102: ('1A', 'Fuse:Fuse_1812_4532Metric', 'C56705121 (LUTE 1812L100/60GRW, 1.0 A hold, 60 V)') -> ('1A', 'Fuse:Fuse_2512_6332Metric', 'C41414038 (LUTE 2512L100/60QR, 1.0 A hold, 60 V, 50 A)')
+part F103: ('2A', 'Fuse:Fuse_1812_4532Metric', 'C960026 (BHFUSE BSMD1812-200-30V)') -> ('2A', 'Fuse:Fuse_2920_7451Metric', 'C49326266 (LUTE 2920L200/60GR, 2.0 A hold, 60 V, 40 A)')
+part F702: ('PTC 0.1A 35V (TO SIZE)', 'Fuse:Fuse_1812_4532Metric', 'unknown') -> ('PTC 0.2A 60V', 'Fuse:Fuse_1812_4532Metric', 'C20608683 (LUTE 1812L020/60GR, 0.2 A hold, 60 V, 40 A)')
+pin R772-1: MOTOR_BUS -> MOTOR_BUS_IN
