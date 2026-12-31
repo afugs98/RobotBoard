@@ -731,7 +731,13 @@ class Model:
         in2nets = {self.code[n] for n, v in PLANE_NETS.items() if v[0] == "In2" and n in self.code}
         self.svia = np.full((NY, NX), -1, np.int32)        # R2: no via whose antipad would reach a split-net B.Cu track
         for t in self.b.GetTracks():
-            if t.Type() == p.PCB_VIA_T and t.GetNetCode() not in in2nets:
+            c0 = t.GetPosition() if t.Type() == p.PCB_VIA_T else None
+            own_region = c0 is not None and t.GetNetCode() in in2nets and 0 <= int((p.ToMM(c0.y) - OY) / RES) < NY \
+                and 0 <= int((p.ToMM(c0.x) - OX) / RES) < NX \
+                and self.eff[NL + 1][int((p.ToMM(c0.y) - OY) / RES), int((p.ToMM(c0.x) - OX) / RES)] == t.GetNetCode()
+            # MainBoardSixLayerTrial: a plane net's via is a void too where it stands in another net's plane region
+            # (a 3V3_PERIPH via in the 3V3 region at (182.47, 49.47): TFT_SCK_E's In3 track crossed its antipad)
+            if t.Type() == p.PCB_VIA_T and not own_region:
                 c_ = t.GetPosition()
                 lm = local_mask(disc_rings(p.ToMM(c_.x) - OX, p.ToMM(c_.y) - OY,
                                            p.ToMM(t.GetWidth(p.F_Cu)) / 2 + IN2_CLR))
