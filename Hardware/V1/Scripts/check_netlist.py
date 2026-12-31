@@ -37,8 +37,11 @@ for p in design.PARTS:
             if g != net:
                 print("MISMATCH %s.%s: design %s, netlist %s" % (p["ref"], pn, net, g)); bad += 1
 print("pin-by-pin: checked %d parts, %d nets: %d problems" % (len(design.PARTS), len(nets_design), bad))
-# Checker fix 12 (2026-12-31): every part's VALUE and FOOTPRINT in the netlist must be design.py's (KiCad appends
-# " (DNP)" to a DNP part's value), so a part swapped on the schematic (a PTC for a 0R, a zener for a 1N4148W) is caught
+# Checker fix 12 (2026-12-31): every part's VALUE and FOOTPRINT in the netlist must be design.py's
+# (build_schematic.py appends " (DNP)" to a DNP part's value), so a part swapped on the schematic (a PTC for a 0R, a
+# zener for a 1N4148W) is caught.
+# Checker re-check fix 6 (2026-12-31): every part's DNP state must be design.py's too, both ways (a fitted part shown
+# DNP, a DNP part shown fitted), read from the netlist's dnp flag AND the value's " (DNP)" suffix, each on its own.
 vf_bad = 0
 for c_ in findall(find(root, "components"), "comp"):
     ref_ = find(c_, "ref")[1]
@@ -47,13 +50,21 @@ for c_ in findall(find(root, "components"), "comp"):
         print("PART %s is in the netlist but not in design.py" % ref_); vf_bad += 1
         continue
     v_ = find(c_, "value")[1]
-    v_ = v_[:-len(" (DNP)")] if v_.endswith(" (DNP)") else v_
+    sfx_ = v_.endswith(" (DNP)")
+    flag_ = any(find(pr_, "name")[1] == "dnp" for pr_ in findall(c_, "property"))
+    want_ = "DNP" if p_["dnp"] else "fitted"
+    if flag_ != p_["dnp"]:
+        print("DNP %s: design %s, netlist %s (dnp flag)" % (ref_, want_, "DNP" if flag_ else "fitted")); vf_bad += 1
+    if sfx_ != p_["dnp"]:
+        print("DNP %s: design %s, netlist value %s" % (ref_, want_, "ends ' (DNP)'" if sfx_ else "has no ' (DNP)'"))
+        vf_bad += 1
+    v_ = v_[:-len(" (DNP)")] if sfx_ else v_
     fp_ = find(c_, "footprint")[1] if find(c_, "footprint") else ""
     if v_ != p_["value"]:
         print("VALUE %s: design %r, netlist %r" % (ref_, p_["value"], v_)); vf_bad += 1
     if fp_ != p_["fp"]:
         print("FOOTPRINT %s: design %s, netlist %s" % (ref_, p_["fp"], fp_)); vf_bad += 1
-print("values and footprints: checked %d parts against design.py: %d problems"
+print("values, footprints and DNP state: checked %d parts against design.py: %d problems"
       % (len(findall(find(root, "components"), "comp")), vf_bad))
 bad += vf_bad
 

@@ -4,7 +4,11 @@ they are for: break a good netlist on purpose, one fault
 per copy, and expect check_netlist.py to fail with the right message.  The good netlist must pass.
 
 Usage: python3 Scripts/test_pin_rules.py <good netlist.net> <scratch dir> [case numbers, comma-separated: a partial run]
-Exit 0 when the good netlist passes and every broken copy fails with its expected message.
+Full run (no case list), the gate: exit 0 when the good netlist passes and every broken copy fails with its expected
+message, else 1; the last line is "rule tests: N of N as expected".
+Partial run (a case list): never the gate. It prints "PARTIAL RUN, NOT THE GATE" before its count line, and exits 3
+when the good netlist and every selected case pass, else 1. An unknown or malformed case number: error, exit 2,
+nothing run.
 """
 import os
 import subprocess
@@ -106,6 +110,18 @@ def set_footprint(root, ref, fp):
     for c in findall(find(root, "components"), "comp"):
         if find(c, "ref")[1] == ref:
             find(c, "footprint")[1] = fp
+            return
+    raise KeyError(ref)
+
+
+def set_dnp(root, ref):
+    """Checker re-check fix 6: show a fitted part as DNP, as KiCad exports one (dnp flag + ' (DNP)' value suffix)."""
+    for c in findall(find(root, "components"), "comp"):
+        if find(c, "ref")[1] == ref:
+            c.append([Sym("property"), [Sym("name"), "dnp"]])
+            find(c, "value")[1] += " (DNP)"
+            return
+    raise KeyError(ref)
 
 
 def set_comp_field(root, ref, key, value):
@@ -362,6 +378,14 @@ CASES = [
     ("2026-12-30 (checker item 6): SD header MOSI and SCK swapped",
      lambda r: (move(r, ROLE["J_SD"], "2", "DISP_SCK"), move(r, ROLE["J_SD"], "4", "DISP_MOSI")),
      ["J_SD must be the 1x5 SD order"]),
+    # Checker re-check fix 6 (2026-12-31): a part's DNP state must be design.py's, both ways
+    ("Checker re-check fix 6: DNP Q704 (Q_CHG) shown fitted (dnp flag and ' (DNP)' suffix dropped)",
+     lambda r: set_fitted(r, ROLE["Q_CHG"]),
+     ["DNP %s: design DNP, netlist fitted (dnp flag)" % ROLE["Q_CHG"],
+      "DNP %s: design DNP, netlist value has no ' (DNP)'" % ROLE["Q_CHG"]]),
+    ("Checker re-check fix 6: fitted R803 (CHARGER_PRESENT's 10k) shown DNP",
+     lambda r: set_dnp(r, "R803"),
+     ["DNP R803: design fitted, netlist DNP (dnp flag)", "DNP R803: design fitted, netlist value ends ' (DNP)'"]),
 ]
 
 
@@ -371,11 +395,24 @@ def run(path):
     return p.returncode, p.stdout
 
 
+# Checker re-check fix 5 (2026-12-31): a partial run must never pass for the gate. Unknown case numbers are refused
+# before anything runs (exit 2); a partial run prints PARTIAL RUN before its count line and exits 3 even when every
+# selected case passed. The full run's output and exit code are unchanged.
+ONLY = None   # quick check of some cases only
+if len(sys.argv) > 3:
+    try:
+        ONLY = {int(x) for x in sys.argv[3].split(",")}
+    except ValueError:
+        print("ERROR: case list %r is not comma-separated case numbers 1-%d; nothing run" % (sys.argv[3], len(CASES)))
+        sys.exit(2)
+    unknown = sorted(i for i in ONLY if not 1 <= i <= len(CASES))
+    if unknown:
+        print("ERROR: no such case %s (cases are 1-%d); nothing run" % (unknown, len(CASES)))
+        sys.exit(2)
 bad = 0
 code, out = run(GOOD)
 print("good netlist: exit %d (%s)" % (code, out.strip().splitlines()[-1]))
 bad += code != 0
-ONLY = {int(x) for x in sys.argv[3].split(",")} if len(sys.argv) > 3 else None   # quick check of some cases only
 for i, (name, mutate, expect) in enumerate(CASES, 1):
     if ONLY is not None and i not in ONLY:
         continue
@@ -392,7 +429,10 @@ for i, (name, mutate, expect) in enumerate(CASES, 1):
     for line in out.splitlines():
         if any(m in line for m in expect):
             print("        " + line)
-n_run = len(CASES) if ONLY is None else len(ONLY & set(range(1, len(CASES) + 1)))
-print("rule tests: %d of %d as expected%s" % (n_run + 1 - bad, n_run + 1,
-      "" if ONLY is None else " (PARTIAL RUN: cases %s only; the full run is the gate)" % sorted(ONLY)))
-sys.exit(1 if bad else 0)
+if ONLY is None:
+    print("rule tests: %d of %d as expected" % (len(CASES) + 1 - bad, len(CASES) + 1))
+    sys.exit(1 if bad else 0)
+print("PARTIAL RUN, NOT THE GATE: cases %s only (of %d); run with no case list for the gate" % (sorted(ONLY), len(CASES)))
+print("partial rule tests: %d of %d selected (the good netlist + %d cases) passed" % (len(ONLY) + 1 - bad, len(ONLY) + 1,
+                                                                                   len(ONLY)))
+sys.exit(1 if bad else 3)
