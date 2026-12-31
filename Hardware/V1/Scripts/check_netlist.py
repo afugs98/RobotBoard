@@ -7,6 +7,7 @@ structural checks pass: drive-port pinout vs the spec table, DRV_SLEEP_EN pull-d
 the short-trip latch, H7 NRST open-drain, the mode links, and the analog-input clamps.
 """
 import os
+import re
 import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -828,6 +829,7 @@ if _rrs and _rpd and _rdb and _cdb and _cdb == _cdb:
 # MainBoardOptoInputs 6 (re-check of 7732b9b): the fuses are found from the NETLIST, not a list: every F-part with a
 # pin on PACK_PROT, MOTOR_BUS or MOTOR_BUS_IN. The floor is 60 V, except where PTC_V_FLOOR names a lower one, with
 # its reason. Max fault current is pinned only for F_SAFETY (the others are listed in the report: F1501 is 10 A).
+# MainBoardOptoInputs 7: F103 is now a one-time fuse (not a PTC); the voltage rule still holds it (>= 60 V).
 #   code: (Vmax, Imax fault, source)
 PTC_RATING = {"C56705121": (60, 10, "LUTE 1812L100/60GRW, Datasheets/LUTE-1812L-viaLCSC.pdf"),
               "C960026": (30, 40, "BHFUSE BSMD1812-200-30V, LCSC listing"),
@@ -837,7 +839,14 @@ PTC_RATING = {"C56705121": (60, 10, "LUTE 1812L100/60GRW, Datasheets/LUTE-1812L-
               "C49326266": (60, 40, "LUTE 2920L200/60GR, Datasheets/LUTE-2920L-viaLCSC.pdf"),
               "C41414038": (60, 50, "LUTE 2512L100/60QR, Datasheets/LUTE-2512L-viaLCSC.pdf p.1"),
               "C20608683": (60, 40, "LUTE 1812L020/60GR, Datasheets/LUTE-1812L020-viaLCSC.pdf p.2"),
-              "C19723490": (48, 40, "LUTE 1812L110/48QR, Datasheets/LUTE-1812L020-viaLCSC.pdf p.3 (the family table)")}
+              "C19723490": (48, 40, "LUTE 1812L110/48QR, Datasheets/LUTE-1812L020-viaLCSC.pdf p.3 (the family table)"),
+              # MainBoardOptoInputs 7: a one-time fuse not at LCSC, keyed by its MPN (found in the LCSC field's text)
+              "0679L2000": (125, None, "Bel Fuse 0679L2000, Datasheets/BelFuse-0679L-Series.pdf p.1")}
+# MainBoardOptoInputs 7 (the lead's call on item 72): F_MBUS is a one-time fuse that must clear a board-side short fed
+# by the pack through the closed contactor: DC breaking capacity >= 1 kA. code: (A DC, at V DC, source). EST: Bel's
+# 10 kA at 86 V DC is taken to cover 29.4 V (a fuse clears more easily at a lower voltage; the sheet has no 29 V figure).
+FUSE_BREAK = {"0679L2000": (10000, 86, "Bel Fuse 0679L2000, BelFuse-0679L-Series.pdf p.1 (250 mA-10 A: 10,000 A DC at 86 V)")}
+F_MBUS_BREAK_MIN = 1000
 PTC_NETS = {"PACK_PROT", "MOTOR_BUS", "MOTOR_BUS_IN"}
 PTC_V_DEFAULT, F_SAFETY_IMAX_MIN = 60, 40
 # role: (floor V, why). F_SENS (the sensor feed, not the safety chain): above the SMCJ33A's 40.6 V VBR max, so it
@@ -857,7 +866,10 @@ for role_ in PTC_MUST_FIND:     # a renamed net would otherwise empty the rule q
           % (role_, BYROLE[role_]["ref"], "/".join(sorted(PTC_NETS))))
 for _f in _ptc_refs:
     role_ = _role_of.get(_f) or "fuse"
-    _code = (_lcsc_field.get(_f, "").split() or [""])[0]
+    _txt = _lcsc_field.get(_f, "")
+    _code = (_txt.split() or [""])[0]
+    if not re.match(r"^C\d+$", _code):    # not an LCSC code: look for a known MPN in the text
+        _code = next((k_ for k_ in PTC_RATING if not k_.startswith("C") and k_ in _txt), _code)
     _fv = PTC_RATING.get(_code, (None, None, "no datasheet rating on file"))
     _vmin, _why = PTC_V_FLOOR.get(role_, (PTC_V_DEFAULT, "pack 29.4 V + TVS clamp"))
     check(_fv[0] is not None and _fv[0] >= _vmin,
@@ -867,6 +879,11 @@ for _f in _ptc_refs:
         check(_fv[1] is not None and _fv[1] >= F_SAFETY_IMAX_MIN,
               "%s %s (%s): max fault current %s A, must be >= %d A (a hard J_STOP short from the pack; %s)"
               % (role_, _f, _code or "no LCSC code", _fv[1], F_SAFETY_IMAX_MIN, _fv[2]))
+    if role_ == "F_MBUS":
+        _br = FUSE_BREAK.get(_code, (None, None, "no breaking-capacity figure on file (a PTC has none)"))
+        check(_br[0] is not None and _br[0] >= F_MBUS_BREAK_MIN,
+              "%s %s (%s): breaking capacity %s A DC, must be >= %d A DC (a board-side short fed by the pack through "
+              "the closed contactor; %s)" % (role_, _f, _code or "no LCSC code", _br[0], F_MBUS_BREAK_MIN, _br[2]))
 print("PTC rule: %d fuses on %s: %s" % (len(_ptc_refs), "/".join(sorted(PTC_NETS)), " ".join(_ptc_refs)))
 
 # MainBoardOptoInputs 6 (re-check of 7732b9b, must-fix 1): every Power net must match a Power netclass pattern in the

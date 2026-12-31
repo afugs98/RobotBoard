@@ -1,0 +1,1 @@
+part F103: ('2A', 'Fuse:Fuse_2920_7451Metric', 'C49326266 (LUTE 2920L200/60GR, 2.0 A hold, 60 V, 40 A)') -> ('2A fast 125V', 'RobotBoardV1:Fuse_BelFuse_0679L_2410_6125Metric', "NOT AT LCSC: Bel Fuse 0679L2000-01 (2 A fast-acting, 2410 ceramic, 125 V AC/DC; DigiKey 0679L2000-01). JLC global sourcing or hand-fit (Owner's purchase)")

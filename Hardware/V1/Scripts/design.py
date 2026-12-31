@@ -34,7 +34,8 @@ MF4 = "Connector_Molex:Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal"
 MF6 = "Connector_Molex:Molex_Micro-Fit_3.0_43650-0600_1x06_P3.00mm_Horizontal"
 F1812 = "Fuse:Fuse_1812_4532Metric"
 F2512 = "Fuse:Fuse_2512_6332Metric"   # MainBoardOptoInputs 5: F_SAFETY (50 A fault rating)
-F2920 = "Fuse:Fuse_2920_7451Metric"   # MainBoardOptoInputs 5: F_MBUS (2 A hold, 60 V)
+F2920 = "Fuse:Fuse_2920_7451Metric"   # MainBoardOptoInputs 5-6: F_TRK (2 A hold, 60 V); F_MBUS until 7
+F2410 = "RobotBoardV1:Fuse_BelFuse_0679L_2410_6125Metric"   # MainBoardOptoInputs 7: F_MBUS, Bel 0679L (one-time)
 HTSOP8 = "Package_SO:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias"
 VSSOP8 = "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
 SC70_5 = "Package_TO_SOT_SMD:SOT-353_SC-70-5"      # Draft9: TI DCK / Nexperia GW
@@ -282,13 +283,18 @@ FUSE(s, "1A", "PACK_PROT", "SAFETY_24V", fp=F2512, role="F_SAFETY",
           "the 50 A rating")
 CONN(s, 2, ["MOTOR_BUS_IN", "GND"], MF2, role="J_MOTOR_BUS",
      note="Motor supply after the frame contactor: precharge target, sense and bleed only")
-FUSE(s, "2A", "MOTOR_BUS_IN", "MOTOR_BUS", fp=F2920, role="F_MBUS",
-     note="MOTOR_BUS_IN is the pack through the contactor (plus regen up to the TVS clamp). MainBoardOptoInputs 5: C49326266 "
-          "LUTE 2920L200/60GR in a 2920, placed in F103's spot (was the 30 V C960026). Datasheet (LUTE-2920L-viaLCSC.pdf): 2.00 A "
-          "hold, 4.00 A trip, 60 V, 40 A max fault, <= 4.5 s at 8 A; 1.16 A at 70 C, 0.90 A at 85 C. Load: the precharge "
-          "current, ~1.01 A peak at 29.4 V (tau 0.23 s) and 1.01 A for 2.21 s into a dead-short bus: 1.15x at 70 C, 0.89x "
-          "at 85 C. A trip is fail-safe since U_BUS_RDY's tap (R_RDY_MB_TOP) moved to MOTOR_BUS_IN: the real bus stays "
-          "low, BUS_RDY never rises, the contactor stays open")
+FUSE(s, "2A fast 125V", "MOTOR_BUS_IN", "MOTOR_BUS", fp=F2410, role="F_MBUS",
+     lcsc="NOT AT LCSC: Bel Fuse 0679L2000-01 (2 A fast-acting, 2410 ceramic, 125 V AC/DC; DigiKey 0679L2000-01). JLC "
+          "global sourcing or hand-fit (Owner's purchase)",
+     note="MOTOR_BUS_IN is the pack through the contactor (plus regen up to the TVS clamp). MainBoardOptoInputs 7 (the "
+          "lead's call on item 72): a ONE-TIME fuse with a high DC breaking capacity, Bel 0679L2000 (was the PTC C49326266, "
+          "40 A fault rating: not enough for a board-side short fed by the pack through the closed contactor). Datasheet "
+          "(BelFuse-0679L-Series.pdf p.1-2, p.4): 2 A fast-acting, 125 V AC/DC, 300 A DC at 125 V, 10 kA DC at 86 V "
+          "(EST: taken to cover 29.4 V); 100 % for >= 4 h, 200 % <= 5 s; 0.035 R, 0.24 V at 2 A; ~1.97 A at 70 C (EST, "
+          "curve p.3). Load: the precharge, ~1.01 A for <= 2.21 s (~51 % of rating); steady with the contactor closed "
+          "~5 mA (dividers ~0.28 mA, LM2936 + 3V3_MOTOR ~5 mA EST), ~0.11 A bound (LM2936 at 50 mA + a stuck bleed). "
+          "A blown F103 needs a replacement; meanwhile U_BUS_RDY (tap on MOTOR_BUS_IN) keeps the contactor open: "
+          "fail-safe. Footprint from Bel's pad layout (p.4), in the project library. Not at LCSC")
 DZ(s, "SMBJ33A (TVS)", "GND", "MOTOR_BUS", fp=SMB, role="TVS_MBUS", note="Builder addition: regen spikes")
 
 # ===================================================================== 2. logic 3.3 V

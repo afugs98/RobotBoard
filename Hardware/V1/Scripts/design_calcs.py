@@ -990,7 +990,8 @@ def opto_inputs():
 def f102_hold():
     """The PTCs that see the pack (re-check of a0b9da1 and the lead's follow-ups, MainBoardOptoInputs 3-5): F102
     (F_SAFETY), F701 (F_PRE), F103 (F_MBUS), F702 (PTC_DIS). Hold at 29.4 V with cold coils, against each datasheet's
-    hot derating (Datasheets/LUTE-*.pdf); and the BUS_RDY tap moved to the J102 side of F103."""
+    hot derating (Datasheets/LUTE-*.pdf); and the BUS_RDY tap moved to the J102 side of F103. MainBoardOptoInputs 7:
+    F103 is a one-time fuse (Bel 0679L2000): its rating against the precharge and the steady load, no PTC hold."""
     print("\n== PTCs on the pack: F102, F701, F103, F702 (MainBoardOptoInputs 3-5) ==")
     v = 29.4
     con = v / (24 / 0.25 * 0.9)        # contactor coil 0.25 A at 24 V (TO VERIFY, LEV100 unread), -10 % cold
@@ -1016,18 +1017,41 @@ def f102_hold():
     print(" F701 (F_PRE): C56705121 LUTE 1812L100/60GRW: hold 0.58 A at 70 C < the %.2f A peak for ~%.2f s. No trip curve "
           "in its datasheet (<= 0.3 s at 8 A); a trip is unlikely (EST, BENCH at 70 C) and fail-safe: precharge stops, "
           "BUS_RDY never rises, the contactor stays open" % (i0, tau * log(i0 / 0.58)))
-    print(" F103 (F_MBUS): C49326266 LUTE 2920L200/60GR, 2920: 2.00 A hold, 4.00 A trip, 60 V, 40 A, <= 4.5 s at 8 A")
-    for t, ih in ((25, 2.00), (60, 1.32), (70, 1.16), (85, 0.90)):
-        print("  hold at %2d C %.2f A against the %.2f A precharge peak (and the 2.21 s dead-short window): x%.2f"
-              % (t, ih, i0, ih / i0))
-    print("  other loads through it (board-side MOTOR_BUS): bleed 63 mA while CHAIN_K is dead, LM2936 and dividers "
-          "~1 mA: small. A trip is now fail-safe: BUS_RDY taps MOTOR_BUS_IN (below)")
+    # MainBoardOptoInputs 7 (the lead's call on item 72): F103 is a one-time fuse, Bel 0679L2000 (no PTC hold any more)
+    print(" F103 (F_MBUS): Bel 0679L2000-01, 2 A fast-acting, 2410, 125 V AC/DC; 300 A DC at 125 V, 10 kA DC at 86 V "
+          "(BelFuse-0679L-Series.pdf p.1-2): 100 % for >= 4 h, 200 % <= 5 s; 0.035 R cold, 0.24 V at 2 A, 0.48 W max; "
+          "melting I2t 0.62 A2s (< 10 ms)")
+    i70 = 1.97                          # p.3 derating curve, ~98-99 % at 70 C (EST, read off the plot; research note)
+    print("  rating at 70 C ~%.2f A (EST, derating curve p.3). Precharge %.2f A for <= 2.21 s = %.1f %% of 2 A, "
+          "%.1f %% of %.2f A (no-blow floor: 100 %% for 4 h)" % (i70, i0, i0 / 2 * 100, i0 / i70 * 100, i70))
+    # steady current through F103 with the contactor closed: everything on the board-side MOTOR_BUS (design.py)
+    loads = [("R413+R414 (GPIO35 / M_MB divider, 150k)", v / 150e3),
+             ("R740+R741 (U707/U711 divider, 1.065M)", v / 1.0649e6),
+             ("R1707+R1708 (BUS_GOOD_FAST divider, 1.075M)", v / 1.075e6),
+             ("R1710+R1711 (MB_GT5 divider, 1.22M)", v / 1.22e6),
+             ("D103 SMBJ33A leakage at 29.4 V (< 33 V standoff, ~1 uA class, EST)", 1e-6),
+             ("C1201 100 nF", 0.0),
+             ("D717 precharge feed (Q_PRE off after PRE_WIN; ~0 with the bus at the pack while it's on)", 0.0),
+             ("F702 / R_DIS bleed (off while CHAIN_K is live)", 0.0),
+             ("U1201 LM2936 + 3V3_MOTOR (2x 1G240, R1211 100k, R1828/R1830 10k pulled low, Iq; EST)", 5e-3)]
+    tot = 0.0
+    for lbl, i_ in loads:
+        tot += i_
+        print("   %-90s %8.3f mA" % (lbl, i_ * 1e3))
+    print("  steady with the contactor closed: ~%.1f mA = %.2f %% of 2 A (%.2f %% of %.2f A at 70 C)"
+          % (tot * 1e3, tot / 2 * 100, tot / i70 * 100, i70))
+    worst = tot - 5e-3 + 50e-3 + v / 470
+    print("  bound: LM2936 at its 50 mA rating plus a stuck-on bleed (%.0f mA): ~%.0f mA = %.1f %% of %.2f A"
+          % (v / 470 * 1e3, worst * 1e3, worst / i70 * 100, i70))
+    print("  regen into D103 (board side, behind F103) is the one transient through it: only with the pack cut off "
+          "(contactor open while the wheels drive the bus over ~37 V). A long clamp can blow F103: a service event, "
+          "fail-safe (BUS_RDY keeps the contactor open). Not quantified (the drivers' regen isn't documented)")
     # BUS_RDY tap moved from the board-side MOTOR_BUS to MOTOR_BUS_IN (J102 side of F103)
     for vp in (29.4, 24.0, 16.0):
         vend = vp - 2 * 0.7                       # precharge end value: two diodes at low current (EST 0.7 V each)
         vth = 0.854 * vp                          # U_BUS_RDY rising threshold, 85.4 % of CHAIN_K (~PACK_PROT)
         i_th = (vend - vth) / 27.0
-        dv = i_th * 0.12                          # F103 R1max 0.12 R
+        dv = i_th * 0.035                         # F103 (0679L2000) 0.035 R cold, typ
         t_th = tau * log(vend / (vend - vth)) if vend > vth else float("inf")
         dt = tau * dv / (vend - vth) if vend > vth else float("inf")
         print(" BUS_RDY tap at %.1f V pack: threshold %.2f V, precharge end ~%.2f V, crossed after ~%.2f s; at the "

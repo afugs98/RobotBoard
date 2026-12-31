@@ -329,11 +329,14 @@ print("- %s (F_PRE) and %s (PTC_DIS) keep their F1812 footprint (the 60 V parts 
       % (ROLE["F_PRE"], ROLE["PTC_DIS"]))
 # MainBoardOptoInputs 5 (the lead's calls): F102 becomes a 2512 and F103 a 2920, each in its own spot. Courtyards from
 # KiCad's Fuse_2512_6332Metric / Fuse_2920_7451Metric pads + 0.25 mm (the grid already keeps GAP around the others).
-# MainBoardOptoInputs 6 (re-check of 7732b9b): F1101 (F_TRK) moves to the same 60 V 2920 as F103. The new fuse spots
+# MainBoardOptoInputs 6 (re-check of 7732b9b): F1101 (F_TRK) moves to the 60 V 2920. MainBoardOptoInputs 7: F103
+# becomes a 2410 one-time fuse (courtyard from Bel's pad layout + 0.25 mm). The new fuse spots
 # are kept out of R772's search below.
 _new_fuse_boxes = []
 for role_, fpn, size in (("F_SAFETY", "2512 (C41414038 LUTE 2512L100/60QR)", (7.7, 3.9)),
-                         ("F_MBUS", "2920 (C49326266 LUTE 2920L200/60GR)", (9.2, 6.0)),
+                         ("F_MBUS", "2410 one-time fuse (Bel 0679L2000-01, not at LCSC: project footprint "
+                                    "Fuse_BelFuse_0679L_2410_6125Metric; give its pads 5 mm of 1 oz copper, Bel's test "
+                                    "board)", (7.4, 3.7)),
                          ("F_TRK", "2920 (C49326266 LUTE 2920L200/60GR)", (9.2, 6.0))):
     ref_ = ROLE[role_]
     f_ = fps[ref_]

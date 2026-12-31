@@ -32,7 +32,8 @@
   - **F1101 (tracker feed) → the 60 V 2920 C49326266**, ×1.58 at 70 °C. The PTC rule now finds every fuse on PACK_PROT / MOTOR_BUS* from the netlist (7 today).
   - **F102's bring-up short is stepped up to:** a bare pack short could reach ~250 A, five times its rating.
   - **R740 / R413: analysis only, not netted.** Recommended: leave both, plus one Firmware check. My earlier "U_CMP can't be reached" was wrong at worst case: corrected.
-- **Checks:** check_netlist 0 problems; test_pin_rules 74 of 74; ERC only the known U302/U303 tie.
+- **F103 is a one-time fuse (section 13, item 72):** Bel 0679L2000-01, 2 A fast-acting, 2410, 10 kA DC at 86 V; not at LCSC. Steady load ~5.3 mA; precharge ~51 % of rating. A rule requires ≥ 1 kA DC breaking.
+- **Checks:** check_netlist 0 problems; test_pin_rules 75 of 75; ERC only the known U302/U303 tie.
 - **Start pins:** J701-7 is GND and J701-8 is the LED, swapped against the note. Pin 6 is GND, so with the LED on pin 7 a 6–7 short would read Start; with the swap, only a 7–8 short reads Start, as today. The check agreed.
 - **Placement:** there's room beside J402, J2102 and J2103. Near J701 there's room for **one** opto once R701, R702, R713, D725 and R715 (DNP) move. The second needs more moved. See the placement brief.
 
@@ -108,7 +109,7 @@ Every channel uses the same recipe: rail → 330R → BAS416 (reverse guard) →
   - **Start sense:** a collector-emitter short in U402, or a shorted C406, is a stuck wake. Start itself still needs U724.
   - **Bumpers:** a cable short from pin 1 to pin 2 (GND), a shorted C2125 / C2126, or a collector-emitter short in the opto reads "not hit", as before for the cable short.
 
-## 5. Checks (logs in `Hardware/V1/Exports/RobotBoardV1-MainBoardOptoInputs6-2026-12-31-*`; 7732b9b's are `…-MainBoardOptoInputs5-…`, 631ff5a's are `…-MainBoardOptoInputs4-…`, 05ffdb9's `…-MainBoardOptoInputs3-…`, a0b9da1's `…-MainBoardOptoInputs2-…`, the first pass's `…-MainBoardOptoInputs-2026-12-31-*`)
+## 5. Checks (logs in `Hardware/V1/Exports/RobotBoardV1-MainBoardOptoInputs7-2026-12-31-*`; 9a56599's are `…-MainBoardOptoInputs6-…`, 7732b9b's are `…-MainBoardOptoInputs5-…`, 631ff5a's are `…-MainBoardOptoInputs4-…`, 05ffdb9's `…-MainBoardOptoInputs3-…`, a0b9da1's `…-MainBoardOptoInputs2-…`, the first pass's `…-MainBoardOptoInputs-2026-12-31-*`)
 
 - **check_netlist: 0 problems** (1,014 parts, 582 nets).
   - **`OPTO_IN` rules, per channel:**
@@ -124,7 +125,7 @@ Every channel uses the same recipe: rail → 330R → BAS416 (reverse guard) →
   - **New in MainBoardOptoInputs 5:** the BUS_RDY tap must come from MOTOR_BUS_IN (J102 side of F103), with nothing from the board-side MOTOR_BUS reaching RDY_MB.
   - **New in MainBoardOptoInputs 6:** the PTC rule finds every fuse on PACK_PROT / MOTOR_BUS / MOTOR_BUS_IN from the netlist (≥ 60 V; F2001 ≥ 41 V); every Power net must match a Power netclass pattern by its full name and export as Power.
   - The Start-path and bumper rules follow the new topology.
-- **test_pin_rules: 74 of 74 as expected** (49 before this branch; 25 new):
+- **test_pin_rules: 75 of 75 as expected** (49 before this branch; 26 new):
   - each channel's output pull flipped, so a dead opto would read the unsafe state;
   - the ESTOP LED fed from always-on 3V3;
   - the Start BAS416 bypassed;
@@ -137,7 +138,8 @@ Every channel uses the same recipe: rail → 330R → BAS416 (reverse guard) →
   - **F102 back on the 30 V C960026,** and F102 on a code with no rating on file;
   - **F701 back on the 30 V C960026** (follow-up);
   - F102 back on the 10 A 1812 part, F103 back on the 30 V part, F702 with no code, and the BUS_RDY tap back on the board-side MOTOR_BUS (MainBoardOptoInputs 5);
-  - F1101 back on the 30 V part, F2001 on a 30 V part, F2002 moved onto PACK_PROT (found by net), MOTOR_BUS_IN with a sheet-local name, and MOTOR_BUS_IN exported as Default (MainBoardOptoInputs 6).
+  - F1101 back on the 30 V part, F2001 on a 30 V part, F2002 moved onto PACK_PROT (found by net), MOTOR_BUS_IN with a sheet-local name, and MOTOR_BUS_IN exported as Default (MainBoardOptoInputs 6);
+  - F103 back on the PTC C49326266, no breaking capacity (MainBoardOptoInputs 7).
 - **ERC: 1**, the known U302/U303 tie.
 - Also run: `design_calcs.py` (`f102_hold()` now covers F102, F701, F103, F702 and the moved BUS_RDY tap), `safety_diagram.py` (0 problems) and the placement brief. Everything ran at nice 20, one check at a time. The `.kicad_pcb` and `.kicad_pro` are unchanged.
 
@@ -370,3 +372,46 @@ These come from `python3 Scripts/opto_placement_brief.py RobotBoardV1.kicad_pcb`
 - Netlist diff against MainBoardOptoInputs5: F1101's value, footprint and LCSC only, no pin moves (`…-netlist_diff.txt`).
 - The `.kicad_pcb` is unchanged. The `.kicad_pro` changes one pattern, on purpose.
 - Everything ran at nice 20, one check at a time.
+
+## 13. F103 becomes a one-time fuse (MainBoardOptoInputs 7, the lead's call on item 72, 2026-12-31)
+
+*Research: `Jobs/2026-12-RobotBoard/Research/2026-12-31-F103Fuse.md`. Datasheet: `Datasheets/BelFuse-0679L-Series.pdf` (already logged; nothing new downloaded). Logs: `Hardware/V1/Exports/RobotBoardV1-MainBoardOptoInputs7-2026-12-31-*`.*
+
+1. **The part: Bel Fuse 0679L2000-01.**
+   - Ratings: 2 A fast-acting, 2410 ceramic SMD, 125 V AC/DC. **300 A DC at 125 V; 10 kA DC at 86 V** (p.1). 100 % for ≥ 4 h, 200 % in ≤ 5 s. 0.035 Ω cold, 0.24 V at 2 A, 0.48 W max (p.2).
+   - **Why:** a board-side short (D103, C1201, U1201) with the contactor closed is fed by the pack through the contactor, possibly at F102's ~250 A class (EST), and F103 has to clear it. The PTC's 40 A fault rating wasn't enough.
+   - **BOM:** value "2A fast 125V". The LCSC field reads "NOT AT LCSC: Bel Fuse 0679L2000-01 (…). JLC global sourcing or hand-fit (Owner's purchase)". The MPN is in that field. It's also in the README's sourcing notes (hand-fit list and BOM fixes).
+   - **Footprint:** new project footprint `RobotBoardV1:Fuse_BelFuse_0679L_2410_6125Metric`. KiCad has no stock 2410 fuse.
+     - Pads 1.96 × 3.15 mm with a 2.95 mm gap, from Bel's recommended pad layout (p.4), so the centres are ±2.455 mm. Body 6.10 × 2.54 mm. Courtyard = pads + 0.25 mm (7.38 × 3.66 mm).
+     - `kicad-cli fp export svg` reads it without error.
+   - **Placement brief:** F103's 2410 goes in its own spot. Bel rates the fuse on 1 oz copper, 5 mm wide (p.2), so give its pads that much copper. R772's search keeps clear of the new spot.
+2. **F103's real load** (`design_calcs.py`, `f102_hold()`; everything on the board-side MOTOR_BUS in design.py):
+   - **Steady, contactor closed: ~5.3 mA.**
+     - Dividers: R413/R414 0.196 mA, R740/R741 0.028 mA, R1707/R1708 0.027 mA, R1710/R1711 0.024 mA.
+     - U1201 (LM2936) and 3V3_MOTOR: ~5 mA, EST. That covers the two 1G240s, R1211, R1828/R1830 pulled low, and Iq.
+     - D103 leakage: ~1 µA.
+     - C1201: 0.
+     - The precharge feed: ~0 once the bus is at the pack, and Q_PRE is off after PRE_WIN.
+     - The bleed: off while CHAIN_K is live.
+     - **That's 0.27 % of ~1.97 A at 70 °C** (EST, from the curve on p.3).
+   - **Bound:** the LM2936 at its 50 mA rating plus a stuck-on bleed (63 mA) gives ~113 mA, 5.7 %.
+   - **Precharge:** ~1.01 A for ≤ 2.21 s is ~51 % of 2 A (51.5 % of 1.97 A). The datasheet's no-blow floor is 100 % for 4 h.
+   - **One transient goes through it:** regen into D103. It only happens with the pack cut off (contactor open, wheels driving the bus over ~37 V). A long clamp can blow F103: a service event, and fail-safe. Not quantified, because the drivers' regen isn't documented.
+   - The F103 PTC hold checks are gone. The BUS_RDY tap figure uses the fuse's 0.035 Ω (≤ 4 mV now).
+3. **Rules:**
+   - The fuse rule still finds F103 by net, and holds it at ≥ 60 V. The rating is looked up by MPN when the LCSC field isn't a C-code: "0679L2000" is 125 V.
+   - **New:** F_MBUS must break ≥ 1 kA DC (`FUSE_BREAK`: 10 kA at 86 V. EST: the 86 V rating is taken to cover 29.4 V; the sheet gives no 29 V figure, and a fuse clears more easily at a lower voltage). A PTC has no breaking-capacity figure, so it fails.
+   - New must-fail case: F103 back on the PTC C49326266.
+4. **Notes:**
+   - README items 70 and 72 now give the new part and why.
+   - **A blown F103 needs a replacement.** Meanwhile BUS_RDY, which reads MOTOR_BUS_IN, keeps the contactor open: fail-safe.
+   - Item 70's bench step is now "with F103 removed".
+   - Item 71's analysis still applies to "F103 open". A blown F103 is that case, and it lasts until the fuse is replaced.
+5. **Checks:**
+   - check_netlist **0 problems**.
+   - test_pin_rules **75 of 75**.
+   - ERC **1**, the known U302/U303 tie.
+   - safety_diagram **0 problems**.
+   - design_calcs and the brief ran.
+   - Netlist diff against MainBoardOptoInputs6: F103's value, footprint and LCSC only.
+   - The `.kicad_pcb` is unchanged.

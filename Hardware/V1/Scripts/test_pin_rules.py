@@ -333,6 +333,10 @@ CASES = [
     ("Re-check: MOTOR_BUS_IN exported in the Default class (7732b9b's state)",
      lambda r: find(net_named(r, "MOTOR_BUS_IN"), "class").__setitem__(1, "Default"),
      ["NETCLASS: MOTOR_BUS_IN exports as class 'Default', not Power"]),
+    # MainBoardOptoInputs 7 (the lead's call on item 72): F103 is a one-time fuse with >= 1 kA DC breaking capacity
+    ("Lead: F_MBUS (F103) back on the 60 V PTC C49326266 (40 A fault rating, no breaking capacity)",
+     lambda r: set_comp_field(r, ROLE["F_MBUS"], "LCSC", "C49326266 (LUTE 2920L200/60GR, 2.0 A hold, 60 V, 40 A)"),
+     ["F_MBUS F103 (C49326266): breaking capacity None A DC, must be >= 1000 A DC"]),
 ]
 
 
