@@ -268,17 +268,55 @@ def _seg_dist(a, b, q):
     return ((qx - ax - t * dx) ** 2 + (qy - ay - t * dy) ** 2) ** 0.5
 
 
-def _inside(t, u):
-    """Track u lies within track t's copper (both its ends within t's half width of t's centre line)."""
+def _near(t, u):
+    """Track u's centre line lies within track t's copper (both its ends within t's half width of t's centre line):
+    the two are cut together (_units)."""
     r = t.GetWidth() / 2 + 1000
     return _seg_dist(t.GetStart(), t.GetEnd(), u.GetStart()) <= r and _seg_dist(t.GetStart(), t.GetEnd(), u.GetEnd()) <= r
+
+
+def _inside(t, u):
+    """Track u's copper lies within track t's copper: both of u's centre-line ends within (w_t - w_u) / 2 of t's
+    centre line (MainBoardRouteSmall 23, checker on 377dc68, finding 1: the centre line alone let a 1.0 mm segment
+    count as "within" a 2.0 mm stair-step piece and take its width). 1 um of slack, so exact copies merge."""
+    r = (t.GetWidth() - u.GetWidth()) / 2 + 1000
+    if r < 0:
+        return False
+    return _seg_dist(t.GetStart(), t.GetEnd(), u.GetStart()) <= r and _seg_dist(t.GetStart(), t.GetEnd(), u.GetEnd()) <= r
+
+
+def _unit_width(J, adj, unit, sect=None):
+    """The width (mm) a unit is judged at (MainBoardRouteSmall 23, checker on 377dc68, finding 1: it was the widest
+    member's, so a 1.0 mm joint cut together with a 2.0 mm stair-step piece counted as 2.0 mm): the narrowest
+    member that adds copper of its own. A member adds none when its copper lies inside another member's (_inside:
+    a copy, or a piece inside a wider track) or inside the copper round it (_redundant). sect: {k: mm}, a member's
+    width with a same-net pour round it (_pour_section)."""
+    return _unit_width2(J, adj, unit, sect)[0]
+
+
+def _unit_width2(J, adj, unit, sect=None):
+    """(_unit_width, [the members at that width]): the members that set it, which is_neck judges."""
+    ws = []
+    for k in unit:
+        t = J[k][1]
+        if any(m != k and _inside(J[m][1], t) and not _inside(t, J[m][1]) for m in unit):
+            continue
+        if len(unit) > 1 and _redundant(J, adj, k):
+            continue
+        ws.append((sect[k] if sect and k in sect else p.ToMM(t.GetWidth()), k))
+    if not ws:
+        ws = [(sect[k] if sect and k in sect else p.ToMM(J[k][1].GetWidth()), k) for k in unit]
+    w = min(x for x, _ in ws)
+    return w, [k for x, k in ws if x < w + 1e-6]
 
 
 def _units(J, adj):
     """MainBoardRouteSmall fixes 2 (checker on 81924ee, finding 3): the track segments cut together. A segment and
     every same-layer segment that lies within it, or that it lies within (an overlapping copy, a stair-step corner
-    piece), are one unit: cutting one of them alone leaves the other and calls it a loop. The unit's width is its
-    widest member's (overlapping copper is the union, not the sum)."""
+    piece), are one unit: cutting one of them alone leaves the other and calls it a loop. MainBoardRouteSmall 23
+    (checker on 377dc68, finding 1): segments of one width join by the centre line (_near), segments of different
+    widths only when one's copper lies inside the other's (_inside), so a narrow joint is never cut together with
+    the wider copper it merely touches. The unit's width is _unit_width's."""
     out, seen = [], set()
     for k in range(len(J)):
         if J[k][0] != "trk" or k in seen:
@@ -292,7 +330,9 @@ def _units(J, adj):
             for m in adj[x]:
                 if m in u or J[m][0] != "trk" or J[m][1].GetLayer() != tx.GetLayer():
                     continue
-                if _inside(tx, J[m][1]) or _inside(J[m][1], tx):
+                tm = J[m][1]
+                if (abs(tx.GetWidth() - tm.GetWidth()) <= 1000 and (_near(tx, tm) or _near(tm, tx))) \
+                        or _inside(tx, tm) or _inside(tm, tx):
                     u.add(m)
                     st.append(m)
         seen |= u
@@ -301,27 +341,119 @@ def _units(J, adj):
 
 
 def _in_zone(J, adj, k):
-    """The track segment lies inside a same-net fill on its layer (start, end and middle): the pour carries it."""
+    """The same-net fill islands on the segment's layer that hold its start, end and middle: [vertex]."""
     t = J[k][1]
     L = t.GetLayer()
     a, c = t.GetStart(), t.GetEnd()
     mid = p.VECTOR2I((a.x + c.x) // 2, (a.y + c.y) // 2)
+    out = []
     for m in adj[k]:
         if J[m][0] == "zone" and L in J[m][2]:
             u = J[m][2][L]
             if u.Contains(a) and u.Contains(c) and u.Contains(mid):
-                return True
-    return False
+                out.append(m)
+    return out
 
 
-def is_neck(J, unit, need, comps):
+def _poly(J, x, L):
+    """Item x's copper on layer L as a SHAPE_POLY_SET (5 um error, inside)."""
+    if J[x][0] == "zone":
+        return J[x][2][L]
+    ps = p.SHAPE_POLY_SET()
+    J[x][1].TransformShapeToPolygon(ps, L, 0, p.FromMM(0.005), p.ERROR_INSIDE)
+    return ps
+
+
+REDUNDANT_MM2 = 0.002   # a segment with less copper than this outside the rest of the net's copper adds nothing
+
+
+def _redundant(J, adj, k):
+    """MainBoardRouteSmall 23: the segment's copper lies (but for REDUNDANT_MM2) inside its same-net neighbours'
+    copper on its layer (a short stair-step piece at a corner of wider track). Taking it out changes no copper, so
+    as a 'loop' it carries nothing of its own. Used only for loop members: a real cut never has this."""
+    L = J[k][1].GetLayer()
+    rest = p.SHAPE_POLY_SET()
+    for m in adj[k]:
+        if L in J[m][2] and J[m][0] in ("trk", "pad", "via", "zone"):
+            rest.BooleanAdd(_poly(J, m, L))
+    out = _poly(J, k, L)
+    out.BooleanSubtract(rest)
+    return out.Area() < REDUNDANT_MM2 * 1e12
+
+
+SECT_STEP = 0.05    # mm between sample points along a segment under a pour
+SECT_RAY = 0.01     # mm steps of the ray across it
+SECT_MAX = 3.0      # mm: a pour wider than this on a side counts as this
+SECT_TOL = 0.01     # mm: a pour section this much under the need passes (the fill's 5 um arc error on each edge)
+
+
+def _pour_section(J, k, zs):
+    """MainBoardRouteSmall 23 (checker on 377dc68, finding 3): the narrowest cross-section (mm) of the copper at a
+    segment under a same-net pour: at points SECT_STEP apart along it (not inside a same-net pad, which carries the
+    current there), rays both ways square to the segment, each side the larger of the track's half width and the
+    distance the fill reaches before its first gap."""
+    t = J[k][1]
+    L = t.GetLayer()
+    a, c = t.GetStart(), t.GetEnd()
+    dx, dy = c.x - a.x, c.y - a.y
+    Ln = (dx * dx + dy * dy) ** 0.5
+    if Ln == 0:
+        return p.ToMM(t.GetWidth())
+    nx, ny = -dy / Ln, dx / Ln
+    hw = t.GetWidth() / 2
+    fills = [J[m][2][L] for m in zs]
+    pads = [J[x][2][L] for x in range(len(J)) if J[x][0] == "pad" and L in J[x][2]]
+    n = max(1, int(p.ToMM(int(Ln)) / SECT_STEP))
+    best = None
+    for i in range(n + 1):
+        q = p.VECTOR2I(int(a.x + dx * i / n), int(a.y + dy * i / n))
+        if any(sh.Collide(q, 0) for sh in pads):
+            continue
+        w = 0.0
+        for sg in (1, -1):
+            d, st = 0, p.FromMM(SECT_RAY)
+            while d + st <= p.FromMM(SECT_MAX):
+                r = p.VECTOR2I(int(q.x + sg * nx * (d + st)), int(q.y + sg * ny * (d + st)))
+                if not any(f.Contains(r) for f in fills):
+                    break
+                d += st
+            h = st
+            while h > 1000:                              # the gap edge to 1 um
+                h //= 2
+                r = p.VECTOR2I(int(q.x + sg * nx * (d + h)), int(q.y + sg * ny * (d + h)))
+                if any(f.Contains(r) for f in fills):
+                    d += h
+            w += max(d, hw)
+        best = w if best is None else min(best, w)
+    return p.ToMM(int(best)) if best is not None else p.ToMM(t.GetWidth())
+
+
+POUR_NECK_OK = {
+    # Until the next layout change near U202: (net, box x0, y0, x1, y1 in board mm): why. Listed, not failed.
+    ("3V3", 47.8, 18.9, 48.4, 19.2): "U202 pin 7's exit (0.5 mm pitch): the 3V3 pour is 0.33 mm wide for the "
+    "0.36 mm from the pad's end to x 48.28, between pin 8's and pin 6's clearances (it was 0.26-0.38 mm for about "
+    "1 mm before USB_3V3's via moved to (48.43, 19.85)); a trunk neck, accepted for now (checker on 377dc68, "
+    "finding 3)",
+}
+
+
+def _pour_ok(name, t):
+    s_, e_ = t.GetStart(), t.GetEnd()
+    for (n_, x0, y0, x1, y1), why in POUR_NECK_OK.items():
+        if n_ == name and all(x0 <= p.ToMM(q.x) - RB.OX <= x1 and y0 <= p.ToMM(q.y) - RB.OY <= y1 for q in (s_, e_)):
+            return why
+    return None
+
+
+def is_neck(J, unit, need, comps, adj=None, w=None):
     """A unit narrower than need is a neck, and passes, only if (MainBoardRouteSmall fixes 2, checker on 81924ee,
     finding 2):
     - it lies within NECK_LEN of a same-net pad that is clearly narrower than the need (route_width.is_fine);
     - it is at least route_width.neck_floor of the pad it touches (the nearest such pad), not of the net's narrowest;
     - it is a leg, not a trunk: where the cut splits the net, the side holding that pad holds no pad of another part.
     Returns (neck?, why not)."""
-    w = max(p.ToMM(J[k][1].GetWidth()) for k in unit)
+    if w is None:
+        w = _unit_width(J, adj, unit) if adj is not None else min(p.ToMM(J[k][1].GetWidth()) for k in unit)
     lim = p.FromMM(W.NECK_LEN + 0.05)
     best = None
     for x in range(len(J)):
@@ -363,6 +495,7 @@ def is_neck(J, unit, need, comps):
 
 LAST_BAD = []      # (net name, track, width it needs) of the last width_rule run (route_widen.py)
 LAST_VIAS = []     # (net name, [vias], amps needed, amps rated) of the last width_rule run (route_vias.py)
+POUR_EXCEPTED = []      # pour necks under POUR_NECK_OK in the last width_rule run: listed, not failed
 LAST_NECKPADS = set()   # (ref, pad) of fine pads that a failing trunk neck touched (route_board: no neck there)
 VIA_ENUM_MAX = 12  # layer islands: up to this many, every bipartition is tried; more, the pairwise cuts only
 
@@ -465,14 +598,16 @@ def width_rule(b, only=None):
     - Tracks (MainBoardRouteSmall fixes 2): each unit (_units: a segment with the same-layer segments overlapping
       it lengthwise) is cut out of the net's copper graph; the current is route_width.need_width over the sides it
       leaves (the worst one at a T). Copper that still joins round it (a loop) is held to route_width.loop_floor.
-      A segment inside a same-net fill is the pour's. A neck at a fine pad passes (is_neck: by the pad it touches,
-      on a leg only).
+      A unit inside a same-net fill is cut together with the fill, and judged at the copper's narrowest
+      cross-section there (_pour_section); POUR_NECK_OK lists the accepted pour necks. A neck at a fine pad passes
+      (is_neck: by the pad it touches, on a leg only).
     - Vias: every via-only cut (via_cuts, any distance apart); their EST ratings (route_width.via_amps) summed must
       carry the cut's current, and for PACK_PROT at least route_width.VIA_GROUP_AMPS (4.3 A) wherever the current
       is real."""
     fails, lines, table = [], [], []
     del LAST_BAD[:]
     del LAST_VIAS[:]
+    del POUR_EXCEPTED[:]
     LAST_NECKPADS.clear()
     for nc, ni in sorted(b.GetNetsByNetcode().items(), key=lambda kv: RB.short(kv[1].GetNetname())):
         name = RB.short(ni.GetNetname())
@@ -485,19 +620,34 @@ def width_rule(b, only=None):
         narrow = None
         necks = 0
         for unit in _units(J, adj):
-            if all(_in_zone(J, adj, k) for k in unit):
-                continue
-            wmm = max(p.ToMM(J[k][1].GetWidth()) for k in unit)
-            comps = _cut(adj, set(unit), len(J))
+            zs = [_in_zone(J, adj, k) for k in unit]
+            gone = set(unit)
+            sect = None
+            if all(zs):                                  # under a same-net pour: the pour and the tracks together
+                zall = sorted({m for z in zs for m in z})
+                sect = {k: _pour_section(J, k, zall) for k in unit}
+                gone |= set(zall)
+            wmm, thin = _unit_width2(J, adj, unit, sect)
+            comps = _cut(adj, gone, len(J))
             need, cur, loop = _cut_need(name, J, comps)
             neck, why = (False, "")
-            if wmm < need - 1e-6:
-                neck, why = is_neck(J, unit, need, comps)
+            short_ = wmm < need - 1e-6 - (SECT_TOL if sect is not None else 0.0)
+            if short_ and loop and all(_redundant(J, adj, k) for k in unit):
+                continue                                 # stair-step pieces wholly inside the copper round them
+            if short_:
+                neck, why = is_neck(J, thin, need, comps, adj, wmm)
             if neck:
                 necks += 1
             elif narrow is None or wmm < narrow[0] - 1e-9 or (abs(wmm - narrow[0]) < 1e-9 and need > narrow[1]):
                 narrow = (wmm, need)
-            if wmm < need - 1e-6 and not neck:
+            if short_ and not neck and sect is not None:
+                why_ok = _pour_ok(name, J[unit[0]][1])
+                if why_ok:
+                    t = J[unit[0]][1]
+                    POUR_EXCEPTED.append("%s pour %.2f mm < %.2f mm at (%.1f, %.1f): %s" % (
+                        name, wmm, need, p.ToMM(t.GetStart().x) - RB.OX, p.ToMM(t.GetStart().y) - RB.OY, why_ok))
+                    continue
+            if short_ and not neck:
                 for k in unit:
                     LAST_BAD.append((name, J[k][1], need))
                 if why.startswith("a trunk") or why.startswith("under"):
@@ -510,8 +660,8 @@ def width_rule(b, only=None):
                                 LAST_NECKPADS.add((pd.GetParentFootprint().GetReference(), pd.GetNumber()))
                 t = J[unit[0]][1]
                 s_, e_ = t.GetStart(), t.GetEnd()
-                bad.append("%s %.2f mm < %.2f mm (%s)%s %s (%.1f, %.1f)-(%.1f, %.1f)%s" % (
-                    name, wmm, need, "in a loop" if loop else "%.2f A" % cur,
+                bad.append("%s %s%.2f mm < %.2f mm (%s)%s %s (%.1f, %.1f)-(%.1f, %.1f)%s" % (
+                    name, "pour " if sect is not None else "", wmm, need, "in a loop" if loop else "%.2f A" % cur,
                     " x%d" % len(unit) if len(unit) > 1 else "", t.GetLayerName(),
                     p.ToMM(s_.x) - RB.OX, p.ToMM(s_.y) - RB.OY, p.ToMM(e_.x) - RB.OX, p.ToMM(e_.y) - RB.OY,
                     "; not a neck: " + why if why and why != "no fine-pitch pad" else ""))
@@ -546,6 +696,7 @@ def width_rule(b, only=None):
             lines += ["   " + s_ for s_ in vbad[:12]]
     hdr = ["WIDTH: nets with a floor %d; nets with a track below the width its current needs: %d; with vias rated "
            "below their current: %d" % (len(table), len([r for r in table if r[3]]), len([r for r in table if r[5]]))]
+    hdr += ["   excepted (POUR_NECK_OK): " + x for x in POUR_EXCEPTED]
     for name, nw, need, nbad, nnk, nvb in table:
         base = W.FIXED_W.get(name, W.BASE.get(name, W.LIGHT_FLOOR))
         lf = W.loop_floor(name)

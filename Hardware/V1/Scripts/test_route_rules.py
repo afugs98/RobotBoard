@@ -46,11 +46,19 @@ must FAIL, on its own copper or planted in memory:
  27 TRK_SW's two series 0.6/0.3 vias at (190.38, 102.78) and (191.38, 106.78): the SW pin carries the net's 2.5 A
  28 BRAKE_PWR's 0.55 mm trunk segment (30.17, 36.97)-(30.22, 35.92): not a neck (a 1.80 mm pad isn't fine pitch
     against 1.82 mm, and it's a trunk)
- 29 the checker's P7b: a 5 A BRAKE_PWR trunk segment at 0.20 mm plus an identical 0.20 mm copy on top
+ 29 a 3V3 trunk segment (>= 1.5 A) at 0.40 mm plus an identical 0.40 mm copy on top: it must fail as one unit
+    ("x2", 0.51 mm needed) and pass with the units split, so the unit cut catches it (MainBoardRouteSmall 23; the
+    old case, a 0.20 mm BRAKE_PWR pair, failed on the loop floor either way)
  30 a PACK_PROT layer change made two 0.45/0.2 vias more than 3 mm apart (2.0 A < 4.3 A)
  31 FLOOR with any one of CHAIN_K, STOP_RET, CON2_HI, MOD_3V3, BUCK_VCC, TRK_VCC, PERIPH_EN, GND's floors removed
  32 VIP: a via touching a pad only through a diagonal hash cell, and one centred in a thermal pad that also
     touches a non-thermal pad
+MainBoardRouteSmall 23 (checker on 377dc68, findings 1 and 3). With the new routed board, in memory, cases that must
+FAIL:
+ 33 BRAKE_PWR's three B.Cu joints out of J902.1, J903.1 and J904.1 put back to 377dc68's 1.00 mm (each 1.03 mm long,
+    beside 2.00 mm stair-step copper that the old unit merge lent its width)
+ 34 the 3V3 pour neck at U202 pin 7 once its POUR_NECK_OK exception is taken out
+ 35 AUX_SW's tracks at 0.20 mm under a pour cut to a 0.25 mm band (a narrow pour over a narrow trunk)
 Exit 1 if any case goes the wrong way.
 """
 import json
@@ -346,6 +354,59 @@ if BNEW:
     bn.BuildConnectivity()
     fn, ln, _ = RR.width_rule(bn)
     case(23, "WIDTH on the new board: every floored net, tracks and vias", False, bool(fn), ", ".join(fn))
+    # MainBoardRouteSmall 23 (checker on 377dc68). 33: BRAKE_PWR's three B.Cu joints out of J902.1-J904.1 as 377dc68
+    # had them (1.00 mm, 1.03 mm long, beside 2.00 mm stair-step copper), put back in memory: each must fail
+    J33 = [(10.775, 26.275), (10.775, 37.875), (10.775, 49.475)]
+    t33 = []
+    for t in bn.GetTracks():
+        if t.Type() == p.PCB_TRACE_T and t.GetLayer() == p.B_Cu and RB.short(t.GetNetname()) == "BRAKE_PWR" and any(
+                abs(p.ToMM(t.GetStart().x) - 50 - x) < 0.02 and abs(p.ToMM(t.GetStart().y) - 50 - y) < 0.02
+                for x, y in J33):
+            t33.append((t, t.GetWidth()))
+            t.SetWidth(p.FromMM(1.0))
+    f33, l33, _ = RR.width_rule(bn, {"BRAKE_PWR"})
+    for t, w0 in t33:
+        t.SetWidth(w0)
+    h33 = [x for x in bad_lines(l33, "BRAKE_PWR") if "1.00 mm < 1.82 mm (5.00 A)" in x and
+           any("(%.1f, %.1f)" % (x_, y_) in x for x_, y_ in J33)]
+    case(33, "BRAKE_PWR: 377dc68's three 1.00 mm joints at J902.1-J904.1, beside 2.0 mm stair steps", True,
+         len(t33) == 3 and len(h33) == 3, "%d joints, %d fail: %s" % (len(t33), len(h33), "; ".join(h33)))
+    # 34: the 3V3 pour neck at U202 pin 7 must fail once its POUR_NECK_OK exception is taken out
+    keep34 = dict(RR.POUR_NECK_OK)
+    RR.POUR_NECK_OK.clear()
+    f34, l34, _ = RR.width_rule(bn, {"3V3"})
+    RR.POUR_NECK_OK.update(keep34)
+    h34 = [x for x in bad_lines(l34, "3V3") if x.startswith("3V3 pour ")]
+    case(34, "3V3: the pour neck at U202 pin 7, its exception taken out", True, bool(h34), h34[0] if h34 else "")
+    # 35: a narrow pour over a narrow trunk: AUX_SW's tracks to 0.20 mm and its pour's fill to a 0.25 mm band along
+    # them, in memory (the 2.5 A link needs 0.70 mm)
+    na = [k for k, v in bn.GetNetsByNetcode().items() if RB.short(v.GetNetname()) == "AUX_SW"][0]
+    za = [z for z in bn.Zones() if z.GetNetCode() == na and z.GetZoneName() == "SWPOUR_AUX_SW"]
+    h35, n35 = [], 0
+    if za:
+        keepf = p.SHAPE_POLY_SET(za[0].GetFilledPolysList(p.F_Cu))
+        band = p.SHAPE_POLY_SET()
+        kept = []
+        for t in bn.GetTracks():
+            if t.Type() == p.PCB_TRACE_T and t.GetNetCode() == na and t.GetLayer() == p.F_Cu:
+                kept.append((t, t.GetWidth()))
+                t.SetWidth(p.FromMM(0.20))
+                tt = p.PCB_TRACK(bn)
+                tt.SetStart(t.GetStart())
+                tt.SetEnd(t.GetEnd())
+                tt.SetWidth(p.FromMM(0.25))
+                tt.SetLayer(p.F_Cu)
+                sg = p.SHAPE_POLY_SET()
+                tt.TransformShapeToPolygon(sg, p.F_Cu, 0, p.FromMM(0.005), p.ERROR_INSIDE)
+                band.BooleanAdd(sg)
+                n35 += 1
+        za[0].SetFilledPolysList(p.F_Cu, band)
+        f35, l35, _ = RR.width_rule(bn, {"AUX_SW"})
+        za[0].SetFilledPolysList(p.F_Cu, keepf)
+        for t, w0 in kept:
+            t.SetWidth(w0)
+        h35 = [x for x in bad_lines(l35, "AUX_SW") if x.startswith("AUX_SW pour 0.2")]
+    case(35, "AUX_SW: a 0.25 mm pour over 0.20 mm tracks (%d segments)" % n35, True, bool(h35), h35[0] if h35 else "")
 
 if B81:
     b8 = p.LoadBoard(B81)
@@ -364,32 +425,45 @@ if B81:
     t28 = [x for x in bad_lines(l28, "BRAKE_PWR") if "0.55 mm < 1.82 mm" in x and "(30.2, 37.0)-(30.2, 35.9)" in x]
     case(28, "BRAKE_PWR: the 0.55 mm trunk 'neck' (30.17, 36.97)-(30.22, 35.92) (81924ee)", True, bool(t28),
          t28[0] if t28 else "")
-    # 29: the checker's P7b, in memory
-    nb8 = [k for k, v in b8.GetNetsByNetcode().items() if RB.short(v.GetNetname()) == "BRAKE_PWR"][0]
-    J8, adj8 = RR.net_graph(b8, nb8)
+    # 29 (MainBoardRouteSmall 23, checker on 377dc68, finding 4): an overlapping copy caught by the unit cut itself.
+    # A 3V3 trunk segment (a cut carrying >= 1.5 A) set to 0.40 mm with an identical 0.40 mm copy on top: cut
+    # together they carry the cut's current and need 0.51 mm, so the line must say "x2"; cut one at a time (units
+    # split, in memory) each is a loop at 3V3's BASE 0.40 mm and passes. So the merge, not a loop floor, catches it.
+    n29 = [k for k, v in b8.GetNetsByNetcode().items() if RB.short(v.GetNetname()) == "3V3"][0]
+    J8, adj8 = RR.net_graph(b8, n29)
     pick = None
     for k in sorted(range(len(J8)), key=lambda k: -(J8[k][1].GetLength() if J8[k][0] == "trk" else 0)):
-        if J8[k][0] != "trk":
+        if J8[k][0] != "trk" or RR._in_zone(J8, adj8, k):
             continue
-        need_, cur_, loop_ = RR._cut_need("BRAKE_PWR", J8, RR._cut(adj8, {k}, len(J8)))
-        if not loop_ and cur_ >= 4.9:
+        need_, cur_, loop_ = RR._cut_need("3V3", J8, RR._cut(adj8, {k}, len(J8)))
+        if not loop_ and cur_ >= 1.5 and need_ > 0.40 + 1e-6:
             pick = J8[k][1]
             break
-    w0 = pick.GetWidth()
-    pick.SetWidth(p.FromMM(0.20))
-    dup = p.PCB_TRACK(b8)
-    dup.SetStart(pick.GetStart())
-    dup.SetEnd(pick.GetEnd())
-    dup.SetWidth(p.FromMM(0.20))
-    dup.SetLayer(pick.GetLayer())
-    dup.SetNetCode(nb8)
-    b8.Add(dup)
-    f29, l29, _ = RR.width_rule(b8, {"BRAKE_PWR"})
-    b8.Remove(dup)
-    pick.SetWidth(w0)
-    t29 = [x for x in bad_lines(l29, "BRAKE_PWR") if "0.20 mm < 1.82 mm" in x]
-    case(29, "P7b: a 0.20 mm BRAKE_PWR trunk segment and its identical copy (%.1f mm)" % p.ToMM(pick.GetLength()), True,
-         bool(t29), t29[0] if t29 else "")
+    t29, c29, why29 = [], [], "no 3V3 trunk segment found"
+    if pick is not None:
+        w0 = pick.GetWidth()
+        pick.SetWidth(p.FromMM(0.40))
+        dup = p.PCB_TRACK(b8)
+        dup.SetStart(pick.GetStart())
+        dup.SetEnd(pick.GetEnd())
+        dup.SetWidth(p.FromMM(0.40))
+        dup.SetLayer(pick.GetLayer())
+        dup.SetNetCode(n29)
+        b8.Add(dup)
+        f29, l29, _ = RR.width_rule(b8, {"3V3"})
+        units0 = RR._units
+        RR._units = lambda J, adj: [[k] for k in range(len(J)) if J[k][0] == "trk"]
+        f29c, l29c, _ = RR.width_rule(b8, {"3V3"})
+        RR._units = units0
+        b8.Remove(dup)
+        pick.SetWidth(w0)
+        s0 = pick.GetStart()
+        where = "(%.1f, %.1f)" % (p.ToMM(s0.x) - 50, p.ToMM(s0.y) - 50)
+        t29 = [x for x in bad_lines(l29, "3V3") if "0.40 mm < 0.51 mm" in x and " x2 " in x and where in x]
+        c29 = [x for x in bad_lines(l29c, "3V3") if "0.40 mm" in x and where in x]
+        why29 = (t29[0] if t29 else "no x2 line") + ("; split: " + c29[0] if c29 else "; split units: passes")
+    case(29, "3V3: a 0.40 mm trunk segment and its identical copy fail only as one unit (x2)", True,
+         bool(t29) and not c29, why29)
     # 30: a PACK_PROT layer change as two 0.45/0.2 vias, the second moved 3.5 mm out on F.Cu and B.Cu stubs
     v1, v2 = at("PACK_PROT", 149.675, 88.825, 0.05), at("PACK_PROT", 150.875, 88.125, 0.05)
     keep = [(v.GetPosition(), v.GetWidth(p.F_Cu), v.GetDrillValue()) for v in (v1, v2)]

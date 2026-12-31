@@ -33,15 +33,16 @@ OLD = {
 NEW = {
     # pump driver, below / right of Q1001 (crt x 30.5-37.75, y 56.5-62.25; gate pin 4 at (31.22, 61.28)),
     # above F901 (crt y >= 65.5 for x <= 36.33), left of R721 (x >= 49.75)
-    "R1001": (34.78, 63.88, -90.0),    # OUTH -> PUMP_G, vertical in the 4.2 mm gap right of R1003, OUTH pad on top
-    "R1002": (36.63, 63.88, -90.0),    # OUTL -> PUMP_G, beside it; the PUMP_G pads at the bottom, towards R1003.1
-    # OPEN (fixes 2): R1001 / R1002's courtyards are 0.105 mm from Q1001's (a TDSON, so the DRU's SON rule wants 0.50);
-    # 0.40 mm lower they overlap F901's (top at y 65.50). The 3.25 mm between Q1001 and F901 can't hold a vertical
-    # 0603 pair with that gap. Needs another spot or rotation (DRC: courtyards_overlap 2).
-    "U1001": (39.75, 64.59, -90.0),    # UCC27511: OUTL / OUTH on top towards R1002 / R1001, VDD top right by C1002
-    "C1002": (43.23, 63.28, 0.0),      # 100 nF VDD cap, right of U1001
-    "C1001": (43.35, 66.64, -90.0),    # 4.7 uF VDD cap, below C1002
-    "D1001": (46.99, 66.05, 90.0),     # SMAZ12 GATE_12V clamp, right of the caps
+    # MainBoardRouteSmall 23 (checker on 377dc68, finding 6, the coordinator's call (b)): the gate resistors lie
+    # in one row 0.5 mm below Q1001's courtyard (a TDSON: the DRU's SON spacing), U1001 and its caps move right to
+    # make room, and D1001 (the GATE_12V clamp, not in the gate loop) goes below C1001. (Fixes 2 had R1001 / R1002
+    # vertical at (34.78 / 36.63, 63.88), 0.2 mm from Q1001's courtyard.)
+    "R1001": (35.15, 63.55, 180.0),    # OUTH -> PUMP_G: PUMP_G pad left (towards R1003 / Q1001.4), OUTH pad right
+    "R1002": (38.22, 63.55, 180.0),    # OUTL -> PUMP_G: PUMP_G pad left, OUTL pad right by U1001.3
+    "U1001": (41.55, 64.59, -90.0),    # UCC27511: OUTL / OUTH / VDD on top (x 40.60 / 41.55 / 42.50)
+    "C1002": (44.85, 63.28, 0.0),      # 100 nF VDD cap, right of U1001
+    "C1001": (45.00, 66.64, -90.0),    # 4.7 uF VDD cap, below C1002
+    "D1001": (43.50, 70.85, 0.0),      # SMAZ12 GATE_12V clamp, below C1001 (cathode left, on the GATE_12V feed)
     # tracker buck (U1101 crt x 181.25-189.74, y 100.25-105.84; J1901 crt x >= 195.97 for y <= 110.41)
     "L1101": (192.39, 109.24, 0.0),    # crt x 188.85-195.94, y 105.95-112.54; pad 1 (TRK_SW) at (190.32, 109.24)
     "R1101": (187.68, 107.78, 90.0),   # TRK_5V -> TRK_FB, 0.6 mm left (clear of L1101)
