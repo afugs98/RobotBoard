@@ -1,0 +1,467 @@
+# MainBoardFinish4 --ripold run (rs/f4/run): --passes=0 --small --only=<cff772c's stuck nets> --first=route_first_finish4.txt --ripold=1.0 --ripmax=2
+Thu Dec 31 10:58:56 MST 2026
+unconnected before: 230
+model: 146.9 s; In2 antipads 2449; thermal-spoke keep-outs 94
+fan-out zones (margin 1.2 mm): J1502 x 232.40-239.88 y 79.25-107.05; J1503 x 278.12-285.60 y 75.19-97.91; J1504 x 278.12-285.60 y 34.55-75.05; J1505 x 232.40-239.88 y 34.55-80.13
+model: 120.1 s; In2 antipads 2449; thermal-spoke keep-outs 94
+ripold: checks before: ['FANOUT', 'ISLANDS', 'JOINED', 'PADLESS']
+ripold: 168 open islands on 112 nets; 17 units; took out 4539 items of 96 other nets (within 1.0 mm)
+model: 102.0 s; In2 antipads 2113; thermal-spoke keep-outs 94
+    FAILED BRAKE2_SNS: island at (15.3, 18.3)-(16.2, 19.1) R918.2
+    BRAKE2_SNS         2 joined, 1 failed, 63 s (ripold)
+    FAILED BRAKE3_SNS: island at (15.3, 29.8)-(16.2, 30.6) R920.2
+    BRAKE3_SNS         2 joined, 1 failed, 46 s (ripold)
+    FAILED BRAKE4_SNS: island at (15.3, 41.3)-(16.2, 42.1) R922.2
+    BRAKE4_SNS         2 joined, 1 failed, 56 s (ripold)
+    FAILED BRAKE_RELEASE: island at (136.1, 131.8)-(136.5, 133.2) U1601.7
+    BRAKE_RELEASE      0 joined, 1 failed, 50 s (ripold)
+    CHG_OK_BUF         1 joined, 0 failed, 6 s (ripold)
+    FAILED CK_DIV: island at (94.8, 124.8)-(95.8, 125.7) C715.1
+    FAILED CK_DIV: island at (92.6, 122.9)-(93.9, 123.5) U707.4
+    FAILED CK_DIV: island at (92.8, 124.8)-(93.8, 125.6) R742.1
+    CK_DIV             0 joined, 3 failed, 25 s (ripold)
+    FAILED DSE_INT: island at (177.0, 118.7)-(178.4, 119.3) U1803.1
+    FAILED DSE_INT: island at (136.1, 94.2)-(137.0, 95.0) R1714.1
+    DSE_INT            3 joined, 2 failed, 107 s (ripold)
+    FAILED MB_SEL: island at (150.5, 92.1)-(151.9, 92.7) U1702.3
+    MB_SEL             0 joined, 1 failed, 15 s (ripold)
+    MDD                1 joined, 0 failed, 8 s (ripold)
+    MDD_N              2 joined, 0 failed, 9 s (ripold)
+    FAILED PRE_G: island at (59.2, 60.0)-(60.0, 61.0) R720.1
+    PRE_G              0 joined, 1 failed, 63 s (ripold)
+    QST_G              3 joined, 0 failed, 10 s (ripold)
+    FAILED SAFE_SCL: island at (133.5, 126.0)-(133.9, 127.5) U1601.22
+    SAFE_SCL           5 joined, 1 failed, 10 s (ripold)
+    FAILED SAFE_SDA: island at (145.2, 134.3)-(150.9, 137.1) R1541.2 U1605.1
+    FAILED SAFE_SDA: island at (182.0, 127.0)-(183.5, 127.4) U1603.15
+    FAILED SAFE_SDA: island at (186.1, 126.8)-(186.8, 127.8) R1537.2
+    SAFE_SDA           2 joined, 3 failed, 161 s (ripold)
+    FAILED SHF_S: island at (149.6, 125.3)-(150.2, 126.6) U1713.4
+    SHF_S              0 joined, 1 failed, 44 s (ripold)
+    FAILED START_RAW: island at (82.1, 61.5)-(82.8, 62.5) R703.1
+    START_RAW          0 joined, 1 failed, 29 s (ripold)
+    SW_DRV2            1 joined, 0 failed, 12 s (ripold)
+    FAILED ISR_R_A: island at (118.0, 132.8)-(118.4, 134.2) U1602.4
+    FAILED ISR_R_A: island at (178.6, 142.3)-(179.5, 143.1) R1612.2
+    ISR_R_A            0 joined, 2 failed, 81 s (ripold)
+    FAILED PF_REGEN_I: island at (166.4, 124.2)-(167.2, 125.1) R1618.1
+    PF_REGEN_I         0 joined, 1 failed, 27 s (ripold)
+    FAILED PF_REGEN_N: island at (138.0, 126.0)-(138.4, 127.5) U1601.15
+    PF_REGEN_N         0 joined, 1 failed, 6 s (ripold)
+    PF_VREF_L          2 joined, 0 failed, 25 s (ripold)
+    FAILED PF_VREF_R: island at (169.3, 141.9)-(170.2, 142.8) R1632.2
+    FAILED PF_VREF_R: island at (108.4, 149.4)-(109.9, 150.9) J1802.10
+    PF_VREF_R          1 joined, 2 failed, 64 s (ripold)
+    FAILED PR_REF_SENSE: island at (166.4, 129.9)-(167.2, 130.8) R1624.1
+    FAILED PR_REGEN_N: island at (137.4, 126.0)-(137.8, 127.5) U1601.16
+    FAILED PR_VREF_R: island at (151.4, 149.4)-(152.9, 150.9) J1803.10
+    FAILED PR_VREF_R: island at (174.4, 140.1)-(175.2, 141.0) R1636.2
+    PR_VREF_R          0 joined, 2 failed, 31 s (ripold)
+    FAILED TEMP_F_A: island at (118.7, 132.8)-(119.1, 134.2) U1602.5
+    WS1_F              2 joined, 0 failed, 21 s (ripold)
+    FAILED CS_E: island at (150.8, 27.0)-(151.7, 27.7) R1548.3
+    CS_E               0 joined, 1 failed, 51 s (ripold)
+    FAILED DISP_BL: island at (211.3, 76.4)-(211.9, 77.1) D2124.1
+    FAILED DISP_BL: island at (201.5, 81.0)-(203.2, 82.7) J2105.8
+    DISP_BL            0 joined, 2 failed, 53 s (ripold)
+    FAILED DISP_DC: island at (211.3, 73.9)-(211.9, 74.6) D2122.1
+    FAILED DISP_DC: island at (201.5, 73.4)-(203.2, 75.1) J2105.5
+    DISP_DC            0 joined, 2 failed, 58 s (ripold)
+    FAILED DISP_MOSI: island at (241.7, 59.3)-(242.5, 60.2) R2141.2
+    DISP_MOSI          1 joined, 1 failed, 9 s (ripold)
+    FAILED DISP_SCK: island at (201.5, 78.5)-(203.2, 80.2) J2105.7
+    FAILED DISP_SCK: island at (206.5, 70.9)-(208.2, 72.6) J2107.4
+    FAILED DISP_SCK: island at (198.9, 71.4)-(199.5, 72.1) D2119.1
+    DISP_SCK           0 joined, 3 failed, 165 s (ripold)
+    FAILED ESP33: island at (97.1, 34.8)-(97.8, 35.8) R1535.1
+    ESP33              0 joined, 1 failed, 46 s (ripold)
+    FAILED ESP_IO0: island at (196.9, 86.0)-(198.6, 87.7) J1902.6
+    ESP_IO0            0 joined, 1 failed, 42 s (ripold)
+    EXP_ENC2_A         1 joined, 0 failed, 18 s (ripold)
+    FAILED EXP_ENC2_B: island at (205.9, 49.7)-(207.6, 51.4) J2104.24
+    EXP_ENC2_B         0 joined, 1 failed, 21 s (ripold)
+    FAILED EXP_PWM1: island at (211.3, 44.6)-(211.9, 45.3) D2110.1
+    FAILED EXP_PWM1: island at (211.3, 40.0)-(212.1, 41.0) R2157.1
+    FAILED EXP_PWM1: island at (205.9, 39.6)-(207.6, 41.3) J2104.16
+    EXP_PWM1           0 joined, 3 failed, 94 s (ripold)
+    FAILED EXP_PWM3: island at (275.8, 75.8)-(276.8, 76.6) R2125.2
+    EXP_PWM3           2 joined, 1 failed, 14 s (ripold)
+    FAILED GPS_TX_O: island at (196.9, 125.7)-(198.6, 127.4) J1101.6
+    GPS_TX_O           0 joined, 1 failed, 50 s (ripold)
+    H7_PWM_L           1 joined, 0 failed, 6 s (ripold)
+    FAILED MODEM_RX: island at (168.0, 21.0)-(169.5, 21.9) U401.27
+    MODEM_RX           0 joined, 1 failed, 87 s (ripold)
+    FAILED PERIPH_OK: island at (179.1, 77.8)-(180.0, 78.6) R516.1
+    FAILED PERIPH_OK: island at (179.3, 73.5)-(180.1, 74.5) R513.2
+    FAILED PERIPH_OK: island at (175.9, 73.3)-(176.3, 74.7) U504.9
+    PERIPH_OK          0 joined, 3 failed, 108 s (ripold)
+    FAILED PF_ATL: island at (244.0, 84.0)-(245.5, 84.4) U1505.2
+    FAILED PF_ATL: island at (109.8, 137.8)-(110.8, 138.8) C1816.1
+    FAILED PF_ATL: island at (110.6, 140.1)-(111.5, 140.8) R1829.2
+    PF_ATL             0 joined, 3 failed, 111 s (ripold)
+    FAILED PF_AT_LIM_N: island at (108.6, 141.7)-(109.5, 142.5) R1828.1
+    FAILED PF_AT_LIM_N: island at (110.6, 141.7)-(111.5, 142.5) R1829.1
+    FAILED PF_AT_LIM_N: island at (108.4, 146.4)-(109.9, 147.9) J1802.22
+    PF_AT_LIM_N        0 joined, 3 failed, 196 s (ripold)
+    PF_PWM_L           1 joined, 0 failed, 27 s (ripold)
+    FAILED PR_ATL: island at (244.0, 86.0)-(245.5, 86.4) U1505.5
+    FAILED PR_ATL: island at (153.6, 140.1)-(154.5, 140.8) R1831.2
+    FAILED PR_ATL: island at (149.3, 140.1)-(150.2, 141.0) C1817.1
+    PR_ATL             1 joined, 3 failed, 148 s (ripold)
+    FAILED PR_AT_LIM_N: island at (95.9, 32.5)-(96.8, 33.5) R1210.2
+    PR_AT_LIM_N        0 joined, 1 failed, 48 s (ripold)
+    FAILED PR_DIR_R: island at (136.2, 139.1)-(137.0, 140.0) R1819.2
+    FAILED PWM_L: island at (79.3, 40.3)-(80.2, 41.0) R1533.2
+    PWM_L              3 joined, 1 failed, 60 s (ripold)
+    FAILED PWM_R: island at (116.6, 80.5)-(117.0, 81.8) U1801.5
+    FAILED PWM_R: island at (78.6, 124.9)-(79.8, 125.2) U1804.5
+    PWM_R              0 joined, 2 failed, 57 s (ripold)
+    FAILED SCK_E: island at (146.8, 21.3)-(147.6, 22.2) R1544.2
+    SCK_E              0 joined, 1 failed, 57 s (ripold)
+    FAILED SCL: island at (172.0, 67.5)-(172.4, 69.0) U504.22
+    FAILED SCL: island at (169.4, 61.3)-(171.0, 61.6) U502.5
+    FAILED SCL: island at (168.0, 9.6)-(169.5, 10.5) U401.36
+    FAILED SCL: island at (170.6, 9.5)-(171.3, 10.5) R404.1
+    SCL                0 joined, 4 failed, 114 s (ripold)
+    FAILED SDA: island at (187.3, 126.8)-(188.0, 127.8) R1537.1
+    SDA                2 joined, 1 failed, 53 s (ripold)
+    FAILED TFT_MOSI_E: island at (168.0, 8.3)-(169.5, 9.2) U401.37
+    TFT_MOSI_E         0 joined, 1 failed, 45 s (ripold)
+    FAILED TFT_SCK: island at (196.9, 105.2)-(198.6, 106.9) J1901.7
+    TFT_SCK            0 joined, 1 failed, 19 s (ripold)
+    FAILED TFT_SCK_E: island at (165.3, 24.5)-(166.2, 26.0) U401.24
+    TFT_SCK_E          0 joined, 1 failed, 25 s (ripold)
+    FAILED U0TXD: island at (194.4, 86.0)-(196.1, 87.7) J1902.5
+    U0TXD              1 joined, 1 failed, 42 s (ripold)
+    FAILED WS2: island at (266.0, 45.0)-(267.5, 45.4) U1504.5
+    WS2                1 joined, 1 failed, 22 s (ripold)
+    FAILED WS4: island at (175.1, 36.0)-(176.0, 36.8) R2037.1
+    FAILED WS4: island at (174.8, 34.1)-(176.1, 34.7) U2008.4
+    WS4                0 joined, 2 failed, 76 s (ripold)
+    CHG_INH_RAW        2 joined, 0 failed, 6 s (ripold)
+    FAILED CHG_WIRE_OK: island at (175.9, 67.5)-(176.3, 69.0) U504.16
+    CHG_WIRE_OK        0 joined, 1 failed, 36 s (ripold)
+    CON_DLY            1 joined, 0 failed, 16 s (ripold)
+    FAILED DRIVE_EN: island at (132.1, 85.8)-(132.7, 87.1) U1710.3
+    DRIVE_EN           0 joined, 1 failed, 18 s (ripold)
+    FAILED DRV_RUN: island at (115.6, 83.3)-(116.0, 84.6) U1801.2
+    FAILED DRV_RUN: island at (116.1, 80.5)-(116.5, 81.8) U1801.6
+    DRV_RUN            2 joined, 2 failed, 53 s (ripold)
+    FAILED EN_PULSE: island at (77.8, 67.0)-(78.8, 67.8) R709.2
+    EN_PULSE           0 joined, 1 failed, 14 s (ripold)
+    FAILED ESP4: island at (56.5, 51.3)-(57.5, 52.0) R602.1
+    ESP4               1 joined, 1 failed, 40 s (ripold)
+    ESP_EN             2 joined, 0 failed, 5 s (ripold)
+    FAILED K1_COIL_HI: island at (66.3, 126.2)-(69.0, 127.4) R770.2
+    K1_COIL_HI         0 joined, 1 failed, 9 s (ripold)
+    FAILED MB_GT5: island at (156.6, 78.8)-(157.2, 80.1) U1721.3
+    FAILED ONB_N: island at (136.7, 131.8)-(137.1, 133.2) U1601.8
+    FAILED RDY_OR: island at (93.8, 132.6)-(95.1, 133.2) U721.4
+    RDY_OR             0 joined, 1 failed, 11 s (ripold)
+    SHORT_TRIP         1 joined, 0 failed, 10 s (ripold)
+    START_PULSE        1 joined, 0 failed, 8 s (ripold)
+    FAILED TMR_RC: island at (118.4, 71.3)-(119.0, 74.4) D716.2 U713.3
+    FAILED TMR_RC: island at (119.2, 69.2)-(122.1, 72.5) C723.1 R717.2
+    TMR_RC             0 joined, 2 failed, 49 s (ripold)
+    FAILED WDT_OK: island at (65.3, 51.1)-(68.3, 53.5) R608.1 U601.5
+    WDT_OK             0 joined, 1 failed, 42 s (ripold)
+    FAILED ISF_R_A: island at (116.7, 132.8)-(117.1, 134.2) U1602.2
+    FAILED ISF_R_A: island at (113.7, 135.1)-(114.5, 136.0) R1609.1
+    FAILED ISF_R_A: island at (125.6, 132.8)-(126.3, 133.8) R1608.2
+    FAILED PF_ISENSE_R: island at (127.2, 132.8)-(128.0, 133.8) R1608.1
+    FAILED PF_REF_SENSE: island at (166.4, 126.1)-(167.2, 127.0) R1620.1
+    PF_REF_SENSE       0 joined, 1 failed, 16 s (ripold)
+    FAILED PF_TEMP: island at (129.4, 146.4)-(130.9, 147.9) J1802.15
+    FAILED REFS_F_A: island at (174.5, 126.1)-(175.4, 127.0) C1613.1
+    FAILED REFS_F_A: island at (176.3, 127.0)-(177.8, 127.4) U1603.2
+    REFS_F_A           0 joined, 2 failed, 14 s (ripold)
+    FAILED DAC_SCL: island at (171.1, 133.5)-(171.5, 135.0) U1604.6
+    DAC_SCL            0 joined, 1 failed, 16 s (ripold)
+    FAILED DIR_L: island at (133.3, 131.8)-(134.8, 135.1) R1601.1 U1601.4
+    FAILED EXP_ENC1_A: island at (203.4, 47.2)-(205.1, 48.9) J2104.21
+    EXP_ENC1_A         0 joined, 1 failed, 26 s (ripold)
+    FAILED ISO_SCL: island at (169.4, 60.6)-(171.0, 60.9) U502.6
+    ISO_SCL            0 joined, 1 failed, 51 s (ripold)
+    FAILED MODEM_PWRKEY: island at (196.9, 123.1)-(198.6, 124.8) J1101.5
+    MODEM_PWRKEY       0 joined, 1 failed, 64 s (ripold)
+    FAILED MOD_PG: island at (138.6, 91.0)-(139.8, 91.9) D1501.2
+    PF_DRV_SLEEP_EN    2 joined, 0 failed, 5 s (ripold)
+    FAILED PF_PWM_R: island at (129.4, 149.4)-(130.9, 150.9) J1802.3
+    PF_PWM_R           0 joined, 1 failed, 26 s (ripold)
+    PR_PWM_R           1 joined, 0 failed, 5 s (ripold)
+    TCA_INT            1 joined, 0 failed, 21 s (ripold)
+    TFT_CS_E           1 joined, 0 failed, 17 s (ripold)
+ripold: routed 162 nets, 3586 s
+ripold: 16 of 162 nets kept (4 open nets better), unconnected 230 -> 229, 3902 s
+  ripold open   undone  BRAKE2_SNS         undone: its new copper meets ONB_N's copper put back
+  ripold open   kept    BRAKE3_SNS         1 -> 1 open islands
+  ripold open   kept    BRAKE4_SNS         1 -> 1 open islands
+  ripold open   undone  BRAKE_RELEASE      no better: 1 -> 1 open islands
+  ripold open   undone  CHG_OK_BUF         undone: its new copper meets CON_DLY's copper put back
+  ripold open   undone  CK_DIV             no better: 3 -> 3 open islands
+  ripold open   undone  DSE_INT            undone: its new copper meets ONB_N's copper put back
+  ripold open   undone  HOLD_IN            undone: its new copper meets MOD_PG's copper put back
+  ripold open   undone  MB_DIV             undone: its new copper meets DRV_RUN's copper put back
+  ripold open   undone  MB_SEL             no better: 1 -> 1 open islands
+  ripold open   undone  MDD                undone: its new copper meets CLR_OR's copper put back
+  ripold open   undone  MDD_N              undone: its new copper meets ISF_L_A's copper put back
+  ripold open   undone  NF_OK              undone: its new copper meets CLR_OR's copper put back
+  ripold open   undone  PRE_G              no better: 1 -> 1 open islands
+  ripold open   undone  PR_NFAULT_N        undone: its new copper meets PF_NFAULT_N's copper put back
+  ripold open   undone  QST_G              undone: its new copper meets CON_DLY's copper put back
+  ripold open   undone  RS_D               undone: its new copper meets CHG_INH_RAW's copper put back
+  ripold open   undone  SAFE_SCL           undone: its new copper meets PF_NFAULT_N's copper put back
+  ripold open   undone  SAFE_SDA           undone: its new copper meets PF_BOARD_PRESENT_N's copper put back
+  ripold open   undone  SHF_S              no better: 1 -> 1 open islands
+  ripold open   undone  START_RAW          no better: 1 -> 1 open islands
+  ripold open   undone  SW24_BUF           undone: its new copper meets PWM_L's copper put back
+  ripold open   undone  SW_DRV2            undone: its new copper meets WDT_OK's copper put back
+  ripold open   undone  TRIP_CLR_N         undone: its new copper meets BUS_GOOD_FAST's copper put back
+  ripold open   undone  ISF_L_A            undone: its new copper meets SAFE_SDA's copper put back
+  ripold open   undone  ISR_L_A            undone: its new copper meets PF_BOARD_PRESENT_N's copper put back
+  ripold open   undone  ISR_R_A            no better: 2 -> 2 open islands
+  ripold open   undone  PF_ISENSE_L        undone: its new copper meets PF_BOARD_PRESENT_N's copper put back
+  ripold open   undone  PF_REGEN_I         no better: 1 -> 1 open islands
+  ripold open   undone  PF_REGEN_N         no better: 1 -> 1 open islands
+  ripold open   undone  PF_VREF_L          undone: its new copper meets PF_DRV_SLEEP_EN's copper put back
+  ripold open   undone  PF_VREF_R          undone: its new copper meets PR_SHORT_N's copper put back
+  ripold open   undone  PR_ISENSE_L        undone: its new copper meets PF_DRV_SLEEP_EN's copper put back
+  ripold open   undone  PR_REF_SENSE       no better: 1 -> 1 open islands
+  ripold open   undone  PR_REGEN_N         no better: 1 -> 1 open islands
+  ripold open   undone  PR_VREF_R          no better: 2 -> 2 open islands
+  ripold open   undone  REGEN_R_A          undone: its new copper meets PR_VREF_L's copper put back
+  ripold open   undone  TEMP_F_A           undone: its new copper meets DIR_L's copper put back
+  ripold open   undone  TEMP_R_A           undone: its new copper meets PR_VREF_L's copper put back
+  ripold open   undone  WS1_F              undone: its new copper meets ESP25's copper put back
+  ripold open   undone  CS_E               no better: 1 -> 1 open islands
+  ripold open   undone  DISP_BL            no better: 2 -> 2 open islands
+  ripold open   undone  DISP_DC            no better: 2 -> 2 open islands
+  ripold open   kept    DISP_MOSI          1 -> 1 open islands
+  ripold open   undone  DISP_SCK           no better: 3 -> 3 open islands
+  ripold open   undone  ESP33              no better: 1 -> 1 open islands
+  ripold open   undone  ESP_IO0            no better: 1 -> 1 open islands
+  ripold open   undone  EXP3_P15           undone: its new copper meets CHG_WIRE_OK's copper put back
+  ripold open   undone  EXP3_P17           undone: its new copper meets SDA's copper put back
+  ripold open   undone  EXP_ENC2_A         undone: its new copper meets CHAIN_OK's copper put back
+  ripold open   undone  EXP_ENC2_B         no better: 1 -> 1 open islands
+  ripold open   undone  EXP_PWM1           no better: 3 -> 3 open islands
+  ripold open   undone  EXP_PWM3           undone: its new copper meets EXP_ENC1_A's copper put back
+  ripold open   undone  GPS_TX_O           no better: 1 -> 1 open islands
+  ripold open   undone  H7_PWM_L           undone: its new copper meets TFT_CS_E's copper put back
+  ripold open   undone  MODEM_RX           no better: 1 -> 1 open islands
+  ripold open   undone  OLED_SDA           undone: its new copper meets ESP4's copper put back
+  ripold open   undone  PERIPH_OK          no better: 3 -> 3 open islands
+  ripold open   undone  PF_ATL             no better: 3 -> 3 open islands
+  ripold open   undone  PF_AT_LIM_N        no better: 3 -> 3 open islands
+  ripold open   undone  PF_PWM_L           undone: its new copper meets SAFE_SDA's copper put back
+  ripold open   undone  PR_ATL             undone: its new copper meets TFT_BL's copper put back
+  ripold open   undone  PR_AT_LIM_N        no better: 1 -> 1 open islands
+  ripold open   undone  PR_DIRR_G          undone: its new copper meets PF_ISENSE_R's copper put back
+  ripold open   undone  PR_DIR_L           undone: its new copper meets PF_NFAULT_N's copper put back
+  ripold open   undone  PR_DIR_R           no better: 1 -> 1 open islands
+  ripold open   undone  PWM_L              undone: its new copper meets TCA_INT's copper put back
+  ripold open   undone  PWM_R              no better: 2 -> 2 open islands
+  ripold open   undone  SCK_E              no better: 1 -> 1 open islands
+  ripold open   undone  SCL                no better: 4 -> 4 open islands
+  ripold open   undone  SDA                undone: its new copper meets MODEM_TX's copper put back
+  ripold open   undone  TFT_MOSI_E         no better: 1 -> 1 open islands
+  ripold open   undone  TFT_SCK            no better: 1 -> 1 open islands
+  ripold open   undone  TFT_SCK_E          no better: 1 -> 1 open islands
+  ripold open   kept    U0RXD              2 -> 0 open islands
+  ripold open   undone  U0TXD              undone: its new copper meets ESP4's copper put back
+  ripold open   undone  WS2                undone: its new copper meets WS2_F's copper put back
+  ripold open   undone  WS4                no better: 2 -> 2 open islands
+  ripold open   undone  WS4_E              undone: its new copper meets WS1_E's copper put back
+  ripold ripped kept    BRAKE_G12          0 -> 0 open islands
+  ripold ripped kept    BRAKE_GATE         0 -> 0 open islands
+  ripold ripped undone  BUS_GOOD_FAST      undone: its new copper meets PR_NFAULT_N's copper put back
+  ripold ripped undone  CHG_INH_RAW        undone: its new copper meets PF_BOARD_PRESENT_N's copper put back
+  ripold ripped undone  CHG_WIRE_OK        worse: 0 -> 1 open islands
+  ripold ripped undone  CK_DIV60           undone: its new copper meets CON_EN's copper put back
+  ripold ripped undone  CLR_OR             undone: its new copper meets SW24_SENSE's copper put back
+  ripold ripped undone  CMP_ON             undone: its new copper meets CON_EN's copper put back
+  ripold ripped undone  CON_DLY            undone: its new copper meets PWM_L's copper put back
+  ripold ripped undone  CON_EN             undone: its new copper meets RDY_OR's copper put back
+  ripold ripped undone  DRIVE_EN           worse: 0 -> 1 open islands
+  ripold ripped undone  DRV_RUN            undone: its new copper meets DIR_R's copper put back
+  ripold ripped undone  EN_PULSE           worse: 0 -> 1 open islands
+  ripold ripped undone  ESP4               worse: 0 -> 1 open islands
+  ripold ripped undone  ESP_EN             undone: its new copper meets BUS_GOOD_FAST's copper put back
+  ripold ripped undone  ESTOP_OK           undone: its new copper meets BUS_GOOD_FAST's copper put back
+  ripold ripped undone  ESTOP_SENSE        undone: its new copper meets PR_NFAULT_N's copper put back
+  ripold ripped undone  HOLD_CH            undone: its new copper meets ESTOP_OK's copper put back
+  ripold ripped undone  K1_COIL_HI         worse: 0 -> 1 open islands
+  ripold ripped undone  MB_GT5             worse: 0 -> 1 open islands
+  ripold ripped undone  MDDS_EN            undone: its new copper meets SW24_SENSE's copper put back
+  ripold ripped undone  NFF_S              undone: its new copper meets ESTOP_OK's copper put back
+  ripold ripped undone  NFR_S              undone: its new copper meets TCA_INT's copper put back
+  ripold ripped undone  ONB_N              undone: its new copper meets ESTOP_SENSE's copper put back
+  ripold ripped undone  PF_BOARD_PRESENT_N undone: its new copper meets ONB_N's copper put back
+  ripold ripped undone  PF_NFAULT_N        undone: its new copper meets BUS_LOW's copper put back
+  ripold ripped kept    PRE_WIN            0 -> 0 open islands
+  ripold ripped undone  PR_SHORT_N         undone: its new copper meets NFR_S's copper put back
+  ripold ripped undone  RDY_OR             worse: 0 -> 1 open islands
+  ripold ripped kept    SHORT_TRIP         0 -> 0 open islands
+  ripold ripped undone  START_PULSE        undone: its new copper meets TMR_RC's copper put back
+  ripold ripped undone  STR_OK             undone: its new copper meets EN_PULSE's copper put back
+  ripold ripped undone  SW24_SENSE         undone: its new copper meets MOD_PG's copper put back
+  ripold ripped kept    SW_EN              0 -> 0 open islands
+  ripold ripped undone  TMR_RC             worse: 0 -> 2 open islands
+  ripold ripped undone  WDT_OK             worse: 0 -> 1 open islands
+  ripold ripped undone  CHG3_A             undone: its new copper meets ISF_R_A's copper put back
+  ripold ripped undone  ISF_R_A            worse: 0 -> 3 open islands
+  ripold ripped undone  PF_ISENSE_R        worse: 0 -> 1 open islands
+  ripold ripped undone  PF_REF_SENSE       worse: 0 -> 1 open islands
+  ripold ripped undone  PF_TEMP            worse: 0 -> 1 open islands
+  ripold ripped undone  PR_VREF_L          undone: its new copper meets SAFE_SDA's copper put back
+  ripold ripped undone  REFS_F_A           worse: 0 -> 2 open islands
+  ripold ripped kept    REFS_R_A           0 -> 0 open islands
+  ripold ripped undone  WS2_F              undone: its new copper meets TFT_CS_E's copper put back
+  ripold ripped kept    AUX_FB             0 -> 0 open islands
+  ripold ripped undone  BUS_LOW            undone: its new copper meets PR_SHORT_N's copper put back
+  ripold ripped kept    CANL               0 -> 0 open islands
+  ripold ripped undone  CHAIN_OK           undone: its new copper meets EXP_ENC1_A's copper put back
+  ripold ripped undone  DAC_SCL            worse: 0 -> 1 open islands
+  ripold ripped undone  DIR_L              worse: 0 -> 1 open islands
+  ripold ripped undone  DIR_R              undone: its new copper meets PF_DIR_L's copper put back
+  ripold ripped kept    DISP_CS            0 -> 0 open islands
+  ripold ripped kept    DISP_MISO          0 -> 0 open islands
+  ripold ripped kept    DISP_RST           0 -> 0 open islands
+  ripold ripped undone  ESP14              undone: its new copper meets WS1_E's copper put back
+  ripold ripped undone  ESP25              undone: its new copper meets ESP14's copper put back
+  ripold ripped undone  EXP_ENC1_A         worse: 0 -> 1 open islands
+  ripold ripped kept    EXP_I2C4_SDA       0 -> 0 open islands
+  ripold ripped undone  GPIO13_ID          undone: its new copper meets ESP4's copper put back
+  ripold ripped undone  GPS_RX_I           undone: its new copper meets TFT_RST's copper put back
+  ripold ripped undone  GPS_TX             undone: its new copper meets GPIO13_ID's copper put back
+  ripold ripped undone  ISO_SCL            worse: 0 -> 1 open islands
+  ripold ripped undone  ISO_SDA            undone: its new copper meets ISO_SCL's copper put back
+  ripold ripped undone  MODEM_PWRKEY       worse: 0 -> 1 open islands
+  ripold ripped undone  MODEM_TX           undone: its new copper meets GPS_TX's copper put back
+  ripold ripped undone  MOD_PG             undone: its new copper meets HOLD_CH's copper put back
+  ripold ripped undone  OLED_SCL           undone: its new copper meets ESP4's copper put back
+  ripold ripped undone  PF_DIR_L           undone: its new copper meets PR_PWM_R's copper put back
+  ripold ripped undone  PF_DRV_SLEEP_EN    undone: its new copper meets SAFE_SDA's copper put back
+  ripold ripped undone  PF_PWM_R           worse: 0 -> 1 open islands
+  ripold ripped undone  PR_PWML_G          undone: its new copper meets DRV_RUN's copper put back
+  ripold ripped undone  PR_PWM_R           undone: its new copper meets PF_PWM_R's copper put back
+  ripold ripped undone  TCA_INT            undone: its new copper meets DRV_RUN's copper put back
+  ripold ripped undone  TFT_BL             undone: its new copper meets TFT_RST_E's copper put back
+  ripold ripped undone  TFT_BL_OUT         undone: its new copper meets TFT_DC's copper put back
+  ripold ripped undone  TFT_CS_E           undone: its new copper meets TFT_DC_E's copper put back
+  ripold ripped undone  TFT_DC             undone: its new copper meets MODEM_PWRKEY's copper put back
+  ripold ripped undone  TFT_DC_E           undone: its new copper meets TFT_RST's copper put back
+  ripold ripped undone  TFT_RST            undone: its new copper meets MODEM_PWRKEY's copper put back
+  ripold ripped undone  TFT_RST_E          undone: its new copper meets ESP_EN's copper put back
+  ripold ripped undone  TRK_PWR_EN         undone: its new copper meets TFT_RST_E's copper put back
+  ripold ripped undone  WS1_E              undone: its new copper meets ISO_SDA's copper put back
+ripold ripped nets (kept units): AUX_FB,BRAKE3_SNS,BRAKE4_SNS,BRAKE_G12,BRAKE_GATE,CANL,DISP_CS,DISP_MISO,DISP_MOSI,DISP_RST,EXP_I2C4_SDA,PRE_WIN,REFS_R_A,SHORT_TRIP,SW_EN,U0RXD
+vias added 446
+deferred socket stubs (fan-out waits): 0: 
+unconnected after: 229
+FAILED BRAKE2_SNS: island at (15.3, 18.3)-(16.2, 19.1) R918.2
+FAILED BRAKE3_SNS: island at (15.3, 29.8)-(16.2, 30.6) R920.2
+FAILED BRAKE4_SNS: island at (15.3, 41.3)-(16.2, 42.1) R922.2
+FAILED BRAKE_RELEASE: island at (136.1, 131.8)-(136.5, 133.2) U1601.7
+FAILED CK_DIV: island at (94.8, 124.8)-(95.8, 125.7) C715.1
+FAILED CK_DIV: island at (92.6, 122.9)-(93.9, 123.5) U707.4
+FAILED CK_DIV: island at (92.8, 124.8)-(93.8, 125.6) R742.1
+FAILED DSE_INT: island at (177.0, 118.7)-(178.4, 119.3) U1803.1
+FAILED DSE_INT: island at (136.1, 94.2)-(137.0, 95.0) R1714.1
+FAILED MB_SEL: island at (150.5, 92.1)-(151.9, 92.7) U1702.3
+FAILED PRE_G: island at (59.2, 60.0)-(60.0, 61.0) R720.1
+FAILED SAFE_SCL: island at (133.5, 126.0)-(133.9, 127.5) U1601.22
+FAILED SAFE_SDA: island at (145.2, 134.3)-(150.9, 137.1) R1541.2 U1605.1
+FAILED SAFE_SDA: island at (182.0, 127.0)-(183.5, 127.4) U1603.15
+FAILED SAFE_SDA: island at (186.1, 126.8)-(186.8, 127.8) R1537.2
+FAILED SHF_S: island at (149.6, 125.3)-(150.2, 126.6) U1713.4
+FAILED START_RAW: island at (82.1, 61.5)-(82.8, 62.5) R703.1
+FAILED ISR_R_A: island at (118.0, 132.8)-(118.4, 134.2) U1602.4
+FAILED ISR_R_A: island at (178.6, 142.3)-(179.5, 143.1) R1612.2
+FAILED PF_REGEN_I: island at (166.4, 124.2)-(167.2, 125.1) R1618.1
+FAILED PF_REGEN_N: island at (138.0, 126.0)-(138.4, 127.5) U1601.15
+FAILED PF_VREF_R: island at (169.3, 141.9)-(170.2, 142.8) R1632.2
+FAILED PF_VREF_R: island at (108.4, 149.4)-(109.9, 150.9) J1802.10
+FAILED PR_REF_SENSE: island at (166.4, 129.9)-(167.2, 130.8) R1624.1
+FAILED PR_REGEN_N: island at (137.4, 126.0)-(137.8, 127.5) U1601.16
+FAILED PR_VREF_R: island at (151.4, 149.4)-(152.9, 150.9) J1803.10
+FAILED PR_VREF_R: island at (174.4, 140.1)-(175.2, 141.0) R1636.2
+FAILED TEMP_F_A: island at (118.7, 132.8)-(119.1, 134.2) U1602.5
+FAILED CS_E: island at (150.8, 27.0)-(151.7, 27.7) R1548.3
+FAILED DISP_BL: island at (211.3, 76.4)-(211.9, 77.1) D2124.1
+FAILED DISP_BL: island at (201.5, 81.0)-(203.2, 82.7) J2105.8
+FAILED DISP_DC: island at (211.3, 73.9)-(211.9, 74.6) D2122.1
+FAILED DISP_DC: island at (201.5, 73.4)-(203.2, 75.1) J2105.5
+FAILED DISP_MOSI: island at (241.7, 59.3)-(242.5, 60.2) R2141.2
+FAILED DISP_SCK: island at (201.5, 78.5)-(203.2, 80.2) J2105.7
+FAILED DISP_SCK: island at (206.5, 70.9)-(208.2, 72.6) J2107.4
+FAILED DISP_SCK: island at (198.9, 71.4)-(199.5, 72.1) D2119.1
+FAILED ESP33: island at (97.1, 34.8)-(97.8, 35.8) R1535.1
+FAILED ESP_IO0: island at (196.9, 86.0)-(198.6, 87.7) J1902.6
+FAILED EXP_ENC2_B: island at (205.9, 49.7)-(207.6, 51.4) J2104.24
+FAILED EXP_PWM1: island at (211.3, 44.6)-(211.9, 45.3) D2110.1
+FAILED EXP_PWM1: island at (211.3, 40.0)-(212.1, 41.0) R2157.1
+FAILED EXP_PWM1: island at (205.9, 39.6)-(207.6, 41.3) J2104.16
+FAILED EXP_PWM3: island at (275.8, 75.8)-(276.8, 76.6) R2125.2
+FAILED GPS_TX_O: island at (196.9, 125.7)-(198.6, 127.4) J1101.6
+FAILED MODEM_RX: island at (168.0, 21.0)-(169.5, 21.9) U401.27
+FAILED PERIPH_OK: island at (179.1, 77.8)-(180.0, 78.6) R516.1
+FAILED PERIPH_OK: island at (179.3, 73.5)-(180.1, 74.5) R513.2
+FAILED PERIPH_OK: island at (175.9, 73.3)-(176.3, 74.7) U504.9
+FAILED PF_ATL: island at (244.0, 84.0)-(245.5, 84.4) U1505.2
+FAILED PF_ATL: island at (109.8, 137.8)-(110.8, 138.8) C1816.1
+FAILED PF_ATL: island at (110.6, 140.1)-(111.5, 140.8) R1829.2
+FAILED PF_AT_LIM_N: island at (108.6, 141.7)-(109.5, 142.5) R1828.1
+FAILED PF_AT_LIM_N: island at (110.6, 141.7)-(111.5, 142.5) R1829.1
+FAILED PF_AT_LIM_N: island at (108.4, 146.4)-(109.9, 147.9) J1802.22
+FAILED PR_ATL: island at (244.0, 86.0)-(245.5, 86.4) U1505.5
+FAILED PR_ATL: island at (153.6, 140.1)-(154.5, 140.8) R1831.2
+FAILED PR_ATL: island at (149.3, 140.1)-(150.2, 141.0) C1817.1
+FAILED PR_AT_LIM_N: island at (95.9, 32.5)-(96.8, 33.5) R1210.2
+FAILED PR_DIR_R: island at (136.2, 139.1)-(137.0, 140.0) R1819.2
+FAILED PWM_L: island at (79.3, 40.3)-(80.2, 41.0) R1533.2
+FAILED PWM_R: island at (116.6, 80.5)-(117.0, 81.8) U1801.5
+FAILED PWM_R: island at (78.6, 124.9)-(79.8, 125.2) U1804.5
+FAILED SCK_E: island at (146.8, 21.3)-(147.6, 22.2) R1544.2
+FAILED SCL: island at (172.0, 67.5)-(172.4, 69.0) U504.22
+FAILED SCL: island at (169.4, 61.3)-(171.0, 61.6) U502.5
+FAILED SCL: island at (168.0, 9.6)-(169.5, 10.5) U401.36
+FAILED SCL: island at (170.6, 9.5)-(171.3, 10.5) R404.1
+FAILED SDA: island at (187.3, 126.8)-(188.0, 127.8) R1537.1
+FAILED TFT_MOSI_E: island at (168.0, 8.3)-(169.5, 9.2) U401.37
+FAILED TFT_SCK: island at (196.9, 105.2)-(198.6, 106.9) J1901.7
+FAILED TFT_SCK_E: island at (165.3, 24.5)-(166.2, 26.0) U401.24
+FAILED U0TXD: island at (194.4, 86.0)-(196.1, 87.7) J1902.5
+FAILED WS2: island at (266.0, 45.0)-(267.5, 45.4) U1504.5
+FAILED WS4: island at (175.1, 36.0)-(176.0, 36.8) R2037.1
+FAILED WS4: island at (174.8, 34.1)-(176.1, 34.7) U2008.4
+FAILED CHG_WIRE_OK: island at (175.9, 67.5)-(176.3, 69.0) U504.16
+FAILED DRIVE_EN: island at (132.1, 85.8)-(132.7, 87.1) U1710.3
+FAILED DRV_RUN: island at (115.6, 83.3)-(116.0, 84.6) U1801.2
+FAILED DRV_RUN: island at (116.1, 80.5)-(116.5, 81.8) U1801.6
+FAILED EN_PULSE: island at (77.8, 67.0)-(78.8, 67.8) R709.2
+FAILED ESP4: island at (56.5, 51.3)-(57.5, 52.0) R602.1
+FAILED K1_COIL_HI: island at (66.3, 126.2)-(69.0, 127.4) R770.2
+FAILED MB_GT5: island at (156.6, 78.8)-(157.2, 80.1) U1721.3
+FAILED ONB_N: island at (136.7, 131.8)-(137.1, 133.2) U1601.8
+FAILED RDY_OR: island at (93.8, 132.6)-(95.1, 133.2) U721.4
+FAILED TMR_RC: island at (118.4, 71.3)-(119.0, 74.4) D716.2 U713.3
+FAILED TMR_RC: island at (119.2, 69.2)-(122.1, 72.5) C723.1 R717.2
+FAILED WDT_OK: island at (65.3, 51.1)-(68.3, 53.5) R608.1 U601.5
+FAILED ISF_R_A: island at (116.7, 132.8)-(117.1, 134.2) U1602.2
+FAILED ISF_R_A: island at (113.7, 135.1)-(114.5, 136.0) R1609.1
+FAILED ISF_R_A: island at (125.6, 132.8)-(126.3, 133.8) R1608.2
+FAILED PF_ISENSE_R: island at (127.2, 132.8)-(128.0, 133.8) R1608.1
+FAILED PF_REF_SENSE: island at (166.4, 126.1)-(167.2, 127.0) R1620.1
+FAILED PF_TEMP: island at (129.4, 146.4)-(130.9, 147.9) J1802.15
+FAILED REFS_F_A: island at (174.5, 126.1)-(175.4, 127.0) C1613.1
+FAILED REFS_F_A: island at (176.3, 127.0)-(177.8, 127.4) U1603.2
+FAILED DAC_SCL: island at (171.1, 133.5)-(171.5, 135.0) U1604.6
+FAILED DIR_L: island at (133.3, 131.8)-(134.8, 135.1) R1601.1 U1601.4
+FAILED EXP_ENC1_A: island at (203.4, 47.2)-(205.1, 48.9) J2104.21
+FAILED ISO_SCL: island at (169.4, 60.6)-(171.0, 60.9) U502.6
+FAILED MODEM_PWRKEY: island at (196.9, 123.1)-(198.6, 124.8) J1101.5
+FAILED MOD_PG: island at (138.6, 91.0)-(139.8, 91.9) D1501.2
+FAILED PF_PWM_R: island at (129.4, 149.4)-(130.9, 150.9) J1802.3
+saved /private/tmp/claude-501/s/859286711241/scratchpad/rs/f4/run/RobotBoardV1.kicad_pcb; tracks 17210; 4567 s
+Thu Dec 31 12:16:57 MST 2026

@@ -1,0 +1,8 @@
+ripped nets in the log: 16 (AUX_FB,BRAKE3_SNS,BRAKE4_SNS,BRAKE_G12,BRAKE_GATE,CANL,DISP_CS,DISP_MISO,DISP_MOSI,DISP_RST,EXP_I2C4_SDA,PRE_WIN,REFS_R_A,SHORT_TRIP,SW_EN,U0RXD)
+open islands, ripped nets: before 5, after 3
+open islands, all nets: before 169, after 167
+nets worse than before: 0
+check_routing, before: ['FANOUT', 'ISLANDS', 'JOINED', 'PADLESS']
+check_routing, new failures after: 1: JOINED: 3V3
+check_ripold: FAIL
+exit 1

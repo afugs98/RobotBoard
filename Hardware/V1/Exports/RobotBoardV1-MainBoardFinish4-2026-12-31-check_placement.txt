@@ -1,0 +1,58 @@
+Zio sockets: 100 pads on 4 sockets checked against the table (H1503 at (340.75, 155.60), 180 deg), 10 hand-computed points; 0 problems
+placement: 1013 footprints, 1002 design parts, 0 missing, 0 courtyard overlaps, 0 problems
+  note: U401 past the edge margin, accepted: the ESP32's stock courtyard includes its antenna clearance past the top edge (antenna at the edge, as in Layout2; the copper keep-out is the board's rule area)
+  note: MH5 under the Nucleo (height 3.0), accepted: main-board M3 screw head (HEIGHT_EST 3.0 mm) under a 0.75 x 1.85 mm corner of the Nucleo, 8.5 mm up; fit it before the Nucleo (FAB note)
+  note: standoff hole (333.13, 159.41): nearest socket body J1503 at 12.700 mm from the hole centre; a 4.0 mm round spacer clears it by 10.700 mm (largest that fits: 25.40 mm; body = pad rows +-1.27 mm)
+  note: standoff hole (331.86, 83.21): nearest socket body J1504 at 2.540 mm from the hole centre; a 4.0 mm round spacer clears it by 0.540 mm (largest that fits: 5.08 mm; body = pad rows +-1.27 mm)
+  note: standoff hole (300.20, 107.30): nearest socket body J1505 at 11.520 mm from the hole centre; a 4.0 mm round spacer clears it by 9.520 mm (largest that fits: 23.04 mm; body = pad rows +-1.27 mm)
+  note: standoff hole (286.15, 83.20): nearest socket body J1505 at 2.550 mm from the hole centre; a 4.0 mm round spacer clears it by 0.550 mm (largest that fits: 5.10 mm; body = pad rows +-1.27 mm)
+  note: standoff hole (284.85, 158.10): nearest socket body J1502 at 2.246 mm from the hole centre; a 4.0 mm round spacer clears it by 0.246 mm (largest that fits: 4.49 mm; body = pad rows +-1.27 mm)
+  note: under the Nucleo, <= 1.25 mm: 91 parts, tallest 1.25 mm: C1502 1.25, C1503 0.80, C1504 0.80, C1506 0.80, C1507 0.80, C2117 0.80, C2123 0.80, D2114 0.63, D2115 0.63, D2116 0.63, D2117 0.63, D2130 0.63, R1504 0.45, R1505 0.45, R1506 0.45, R1507 0.45, R1508 0.45, R1509 0.45, R1510 0.45, R1511 0.45, R1513 0.45, R1514 0.45, R1515 0.45, R1516 0.45, R1517 0.45, R1518 0.45, R1519 0.45, R1520 0.45, R1521 0.45, R1522 0.45, R1523 0.45, R1524 0.45, R1525 0.45, R1526 0.45, R1527 0.45, R1528 0.45, R1529 0.45, R1530 0.45, R1531 0.45, R1549 0.45, R1550 0.45, R1558 0.45, R1559 0.45, R1560 0.45, R1561 0.45, R1562 0.45, R1563 0.45, R1564 0.45, R1565 0.45, R1566 0.45, R1567 0.45, R1568 0.45, R1569 0.45, R1570 0.45, R2110 0.45, R2111 0.45, R2112 0.45, R2113 0.45, R2116 0.45, R2117 0.45, R2118 0.45, R2119 0.45, R2123 0.45, R2124 0.45, R2125 0.45, R2126 0.45, R2128 0.45, R2129 0.45, R2130 0.45, R2131 0.45, R2132 0.45, R2133 0.45, R2134 0.45, R2137 0.45, R2138 0.45, R2139 0.45, R2140 0.45, R2141 0.45, R2142 0.45, R2143 0.45, R2144 0.45, R2145 0.45, R2146 0.45, R2161 0.45, R2162 0.45, U1501 1.00, U1502 1.00, U1504 1.00, U1505 1.00, U2105 1.00, U2108 1.00
+parts taller than 4.5 mm: 45 (all heights in /private/tmp/claude-501/s/859286711241/scratchpad/rs/c1/heights.json)
+  F101    25.0 mm  Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin            fuse lifts out upward 
+  F1001   25.0 mm  Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin            fuse lifts out upward 
+  J1001   13.5 mm  Molex_Mini-Fit_Jr_5569-02A2_2x01_P4.20mm_Horizontal     out through the left edge (horizontal) 
+  J1803   13.0 mm  Molex_Micro-Fit_3.0_43045-2400_2x12_P3.00mm_Horizontal  out through the bottom edge (horizontal) 
+  J1802   13.0 mm  Molex_Micro-Fit_3.0_43045-2400_2x12_P3.00mm_Horizontal  out through the bottom edge (horizontal) 
+  K1      11.5 mm  Relay_DPDT_Omron_G5V-2                                   
+  C209    10.5 mm  CP_Elec_8x10.5                                           
+  C101    10.5 mm  CP_Elec_10x10.5                                          
+  J702    10.0 mm  Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal  out through the bottom edge (horizontal) 
+  J2001   10.0 mm  Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal  out through the top edge (horizontal) 
+  J2106   10.0 mm  Molex_Micro-Fit_3.0_43650-0600_1x06_P3.00mm_Horizontal  out through the bottom edge (horizontal) 
+  J701    10.0 mm  Molex_Micro-Fit_3.0_43650-0800_1x08_P3.00mm_Horizontal  out through the bottom edge (horizontal) 
+  J903    10.0 mm  Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal  out through the left edge (horizontal) 
+  J901    10.0 mm  Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal  out through the left edge (horizontal) 
+  J703    10.0 mm  Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal  out through the bottom edge (horizontal) DNP
+  J2103   10.0 mm  Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal  out through the bottom edge (horizontal) 
+  J904    10.0 mm  Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal  out through the left edge (horizontal) 
+  J101    10.0 mm  AMASS_XT60PW-M_1x02_P7.20mm_Horizontal                  out through the left edge (horizontal) 
+  J102    10.0 mm  Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal  out through the bottom edge (horizontal) 
+  J2102   10.0 mm  Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal  out through the bottom edge (horizontal) 
+  J801    10.0 mm  Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal  out through the bottom edge (horizontal) 
+  J902    10.0 mm  Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal  out through the left edge (horizontal) 
+  J2003    9.9 mm  Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical    up (vertical) 
+  J2002    9.9 mm  Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical    up (vertical) 
+  J2004    9.9 mm  Molex_Micro-Fit_3.0_43650-0415_1x04_P3.00mm_Vertical    up (vertical) 
+  J402     9.9 mm  Molex_Micro-Fit_3.0_43650-0215_1x02_P3.00mm_Vertical    up (vertical) 
+  J2104    9.1 mm  IDC-Header_2x13_P2.54mm_Vertical                        up (vertical) 
+  J401     8.7 mm  PinHeader_1x05_P2.54mm_Vertical                         up (vertical) 
+  J2107    8.7 mm  PinHeader_1x05_P2.54mm_Vertical                         up (vertical) 
+  J2101    8.7 mm  PinHeader_1x02_P2.54mm_Vertical                         up (vertical) 
+  J1902    8.7 mm  PinHeader_2x03_P2.54mm_Vertical                         up (vertical) DNP
+  J1101    8.7 mm  PinHeader_1x08_P2.54mm_Vertical                         up (vertical) 
+  J601     8.7 mm  PinHeader_1x03_P2.54mm_Vertical                         up (vertical) 
+  J502     8.7 mm  PinHeader_1x04_P2.54mm_Vertical                         up (vertical) 
+  J1901    8.7 mm  PinHeader_1x08_P2.54mm_Vertical                         up (vertical) 
+  J1801    8.7 mm  PinHeader_1x03_P2.54mm_Vertical                         up (vertical) 
+  J2105    8.7 mm  PinHeader_1x09_P2.54mm_Vertical                         up (vertical) 
+  J905     8.7 mm  PinHeader_1x02_P2.54mm_Vertical                         up (vertical) 
+  J1503    8.5 mm  NucleoZio_Socket_2x08_P2.54mm                           up (vertical) 
+  J1504    8.5 mm  NucleoZio_Socket_2x15_P2.54mm                           up (vertical) 
+  J1505    8.5 mm  NucleoZio_Socket_2x17_P2.54mm                           up (vertical) 
+  J1502    8.5 mm  NucleoZio_Socket_2x10_P2.54mm                           up (vertical) 
+  F901     7.4 mm  Fuseholder_Blade_Mini_Keystone_3568                     fuse lifts out upward 
+  R723     6.4 mm  R_Axial_Power_L20.0mm_W6.4mm_P22.40mm                    
+  R730     6.4 mm  R_Axial_Power_L20.0mm_W6.4mm_P22.40mm                    
+no height known: []
+check_placement: PASS

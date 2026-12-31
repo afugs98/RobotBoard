@@ -1,4 +1,4 @@
-model: 78.7 s; In2 antipads 2449; thermal-spoke keep-outs 94
+model: 76.6 s; In2 antipads 2449; thermal-spoke keep-outs 94
 plan: 168 open islands, 12 units, 5950 items of 124 nets
  1 ok   signal copper within 1.5 mm of an open island is planned                       yes
  2 ok   units share no net                                                             yes
@@ -7,5 +7,8 @@ plan: 168 open islands, 12 units, 5950 items of 124 nets
  5 ok   a ripped net joined before (0) and left open (1): kept?                        no (worse: 0 -> 1 open islands)
  6 ok   an open net no better (2 -> 2): kept?                                          no (no better: 2 -> 2 open islands)
  7 ok   an open net better (2 -> 1): kept?                                             yes (2 -> 1 open islands)
+11 ok   an open net also ripped, no better (1 -> 1): kept?                             no (no better: 1 -> 1 open islands)
  8 ok   AUX_FB's planned chain taken out and not routed again: kept?                   no (worse: 0 -> 1 open islands)
-8 of 8 as expected
+ 9 ok   check names read: 3V3 and 3V3_PERIPH on JOINED, GND on WIDTH, FANOUT 4         yes ({'FANOUT': 4, 'JOINED': {'3V3_PERIPH', 'BRAKE4_SNS', '3V3'}, 'WIDTH': {'GND'}})
+10 ok   a plane net new on JOINED is a new failure                                     yes
+11 of 11 as expected
