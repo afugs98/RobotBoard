@@ -122,7 +122,7 @@
 		)
 		(uuid "c1a86a56-6547-55fb-945c-8551910521ad")
 	)
-	(text "ChargerSoftware (Owner, 2026-12-30): THE CHARGER LOCKOUT IS FIRMWARE-ONLY. The charger signal no longer reaches K1's coil or the Start AND."
+	(text "ChargerSoftware (Owner, 2026-12-30): THE CHARGER LOCKOUT IS FIRMWARE-ONLY AS BUILT. The charger signal doesn't reach K1's coil or the Start AND."
 		(exclude_from_sim no)
 		(at 15 66 0)
 		(effects
@@ -146,7 +146,7 @@
 		)
 		(uuid "017db170-d0aa-5c52-a6c3-dce1862d8fb7")
 	)
-	(text "H7Main: MODE B (fitted): the H7 module drives the PWM / MDDS30 serial, the heartbeat and the safety I2C bus; the ESP32 talks to it over SPI."
+	(text "  ChargerFallback: the old hardware gate stays as DNP Q_CHG/R_CHG_PD + bridged JP_CHG_Q, JP_CHG_AND (sheet 7). If Firmware's"
 		(exclude_from_sim no)
 		(at 15 77 0)
 		(effects
@@ -158,7 +158,7 @@
 		)
 		(uuid "62f72da3-916f-54d1-a5e5-306b526a64ad")
 	)
-	(text "  Mode A (ESP32 does it all): unfitted 0R links marked MODE-A FALLBACK (the Owner keeps them). 3-pad either/or: never both."
+	(text "  lockout fails its bench test: cut both bridges, fit Q704 and R708, bridge JP_CHG_AND to CHG_OK_BUF."
 		(exclude_from_sim no)
 		(at 15 82.5 0)
 		(effects
@@ -170,7 +170,7 @@
 		)
 		(uuid "a769be87-4482-5134-a3a8-145d7537f974")
 	)
-	(text "GROUND: one star point at the pack-negative bus bar: this board's PACK- and both power boards' BUS- on one bolt (see sheet 18)."
+	(text "H7Main: MODE B (fitted): the H7 module drives the PWM / MDDS30 serial, the heartbeat and the safety I2C bus; the ESP32 talks to it over SPI."
 		(exclude_from_sim no)
 		(at 15 88 0)
 		(effects
@@ -182,7 +182,7 @@
 		)
 		(uuid "633d63ec-a4ef-5f62-a747-16ad6f8a24ed")
 	)
-	(text "(DNP) = not fitted. TBD / TO SIZE / TO VERIFY values are open items: see Hardware/V1/README.md."
+	(text "  Mode A (ESP32 does it all): unfitted 0R links marked MODE-A FALLBACK (the Owner keeps them). 3-pad either/or: never both."
 		(exclude_from_sim no)
 		(at 15 93.5 0)
 		(effects
@@ -194,8 +194,32 @@
 		)
 		(uuid "1996fea0-a9b6-5cab-a781-960f58d9c1f3")
 	)
+	(text "GROUND: one star point at the pack-negative bus bar: this board's PACK- and both power boards' BUS- on one bolt (see sheet 18)."
+		(exclude_from_sim no)
+		(at 15 99 0)
+		(effects
+			(font
+				(size 2 2)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "8347a949-2932-5ceb-9e3b-26463a45d4fb")
+	)
+	(text "(DNP) = not fitted. TBD / TO SIZE / TO VERIFY values are open items: see Hardware/V1/README.md."
+		(exclude_from_sim no)
+		(at 15 104.5 0)
+		(effects
+			(font
+				(size 2 2)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "f3f27774-138a-5d7c-a914-baa597b05355")
+	)
 	(sheet
-		(at 15 107)
+		(at 15 118)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -211,7 +235,7 @@
 		)
 		(uuid "d2fd4a91-6b26-5d03-89dc-c7c2715ca5ce")
 		(property "Sheetname" "1. Pack input and protection"
-			(at 15 106.3 0)
+			(at 15 117.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -220,7 +244,7 @@
 			)
 		)
 		(property "Sheetfile" "PowerInput.kicad_sch"
-			(at 15 121.6 0)
+			(at 15 132.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -237,7 +261,7 @@
 		)
 	)
 	(sheet
-		(at 147 107)
+		(at 147 118)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -253,7 +277,7 @@
 		)
 		(uuid "20a232ca-ff56-51b3-b3b2-0261b9d9b9ee")
 		(property "Sheetname" "2. Always-on 3.3 V, bench power mux, PERIPH switch"
-			(at 147 106.3 0)
+			(at 147 117.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -262,7 +286,7 @@
 			)
 		)
 		(property "Sheetfile" "Logic3V3.kicad_sch"
-			(at 147 121.6 0)
+			(at 147 132.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -279,7 +303,7 @@
 		)
 	)
 	(sheet
-		(at 279 107)
+		(at 279 118)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -295,7 +319,7 @@
 		)
 		(uuid "8c996cb0-5891-5e43-a521-eda14673a1bb")
 		(property "Sheetname" "3. USB-C programming and bench power"
-			(at 279 106.3 0)
+			(at 279 117.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -304,7 +328,7 @@
 			)
 		)
 		(property "Sheetfile" "UsbProgramming.kicad_sch"
-			(at 279 121.6 0)
+			(at 279 132.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -321,7 +345,7 @@
 		)
 	)
 	(sheet
-		(at 15 133)
+		(at 15 144)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -337,7 +361,7 @@
 		)
 		(uuid "b7580753-d0ee-5f3a-96be-59fecbc602ae")
 		(property "Sheetname" "4. ESP32-WROOM-32E and its pins"
-			(at 15 132.3 0)
+			(at 15 143.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -346,7 +370,7 @@
 			)
 		)
 		(property "Sheetfile" "Esp32.kicad_sch"
-			(at 15 147.6 0)
+			(at 15 158.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -363,7 +387,7 @@
 		)
 	)
 	(sheet
-		(at 147 133)
+		(at 147 144)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -379,7 +403,7 @@
 		)
 		(uuid "04ea4acf-6cea-5772-8dca-728c2f943d4c")
 		(property "Sheetname" "5. I/O expanders: TCA9534 0x20 (safety bus), TCA9535 0x22 (ESP32 segment); OLED isolator"
-			(at 147 132.3 0)
+			(at 147 143.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -388,7 +412,7 @@
 			)
 		)
 		(property "Sheetfile" "IoExpander.kicad_sch"
-			(at 147 147.6 0)
+			(at 147 158.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -405,7 +429,7 @@
 		)
 	)
 	(sheet
-		(at 279 133)
+		(at 279 144)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -421,7 +445,7 @@
 		)
 		(uuid "a5af2f85-befe-541a-ba73-e5afe4b37597")
 		(property "Sheetname" "6. Hardware watchdog and H7 NRST stretcher"
-			(at 279 132.3 0)
+			(at 279 143.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -430,7 +454,7 @@
 			)
 		)
 		(property "Sheetfile" "Watchdog.kicad_sch"
-			(at 279 147.6 0)
+			(at 279 158.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -447,7 +471,7 @@
 		)
 	)
 	(sheet
-		(at 15 159)
+		(at 15 170)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -463,7 +487,7 @@
 		)
 		(uuid "a3e3384c-89dd-5ab1-8620-dee9febad98f")
 		(property "Sheetname" "7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed"
-			(at 15 158.3 0)
+			(at 15 169.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -472,7 +496,7 @@
 			)
 		)
 		(property "Sheetfile" "SafetyChain.kicad_sch"
-			(at 15 173.6 0)
+			(at 15 184.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -489,7 +513,7 @@
 		)
 	)
 	(sheet
-		(at 147 159)
+		(at 147 170)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -505,7 +529,7 @@
 		)
 		(uuid "bef1f7fa-0834-56ab-bbbd-6a1bd5081982")
 		(property "Sheetname" "8. Charge port inhibit"
-			(at 147 158.3 0)
+			(at 147 169.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -514,7 +538,7 @@
 			)
 		)
 		(property "Sheetfile" "ChargeInhibit.kicad_sch"
-			(at 147 173.6 0)
+			(at 147 184.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -531,7 +555,7 @@
 		)
 	)
 	(sheet
-		(at 279 159)
+		(at 279 170)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -547,7 +571,7 @@
 		)
 		(uuid "d5550954-a24f-57bd-a3a4-ea8da5b33a95")
 		(property "Sheetname" "9. Brake coil switches"
-			(at 279 158.3 0)
+			(at 279 169.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -556,7 +580,7 @@
 			)
 		)
 		(property "Sheetfile" "Brakes.kicad_sch"
-			(at 279 173.6 0)
+			(at 279 184.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -573,7 +597,7 @@
 		)
 	)
 	(sheet
-		(at 15 185)
+		(at 15 196)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -589,7 +613,7 @@
 		)
 		(uuid "96c29c64-c347-5be0-b68a-d506b804a3cd")
 		(property "Sheetname" "10. Sprayer pump switch"
-			(at 15 184.3 0)
+			(at 15 195.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -598,7 +622,7 @@
 			)
 		)
 		(property "Sheetfile" "Pump.kicad_sch"
-			(at 15 199.6 0)
+			(at 15 210.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -615,7 +639,7 @@
 		)
 	)
 	(sheet
-		(at 147 185)
+		(at 147 196)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -631,7 +655,7 @@
 		)
 		(uuid "a7aad4c1-1e81-53e6-8a89-cd49e14549d1")
 		(property "Sheetname" "11. Tracker supply and header"
-			(at 147 184.3 0)
+			(at 147 195.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -640,7 +664,7 @@
 			)
 		)
 		(property "Sheetfile" "Tracker.kicad_sch"
-			(at 147 199.6 0)
+			(at 147 210.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -657,7 +681,7 @@
 		)
 	)
 	(sheet
-		(at 279 185)
+		(at 279 196)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -673,7 +697,7 @@
 		)
 		(uuid "2d79e34f-2219-5e8d-971a-028207a5bc72")
 		(property "Sheetname" "12. 3V3_MOTOR and the MDDS30 fallback TX buffers (to the drive ports)"
-			(at 279 184.3 0)
+			(at 279 195.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -682,7 +706,7 @@
 			)
 		)
 		(property "Sheetfile" "MotorPorts.kicad_sch"
-			(at 279 199.6 0)
+			(at 279 210.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -699,7 +723,7 @@
 		)
 	)
 	(sheet
-		(at 15 211)
+		(at 15 222)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -715,7 +739,7 @@
 		)
 		(uuid "b35e8831-d64b-5a6a-adde-fc1bf149d039")
 		(property "Sheetname" "15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)"
-			(at 15 210.3 0)
+			(at 15 221.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -724,7 +748,7 @@
 			)
 		)
 		(property "Sheetfile" "H7Module.kicad_sch"
-			(at 15 225.6 0)
+			(at 15 236.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -741,7 +765,7 @@
 		)
 	)
 	(sheet
-		(at 147 211)
+		(at 147 222)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -757,7 +781,7 @@
 		)
 		(uuid "966acda7-1c35-53c1-ba5f-904b031a6ed6")
 		(property "Sheetname" "16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C"
-			(at 147 210.3 0)
+			(at 147 221.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -766,7 +790,7 @@
 			)
 		)
 		(property "Sheetfile" "SafetyBus.kicad_sch"
-			(at 147 225.6 0)
+			(at 147 236.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -783,7 +807,7 @@
 		)
 	)
 	(sheet
-		(at 279 211)
+		(at 279 222)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -799,7 +823,7 @@
 		)
 		(uuid "59d57ff2-9c19-5028-ba07-5d3234009672")
 		(property "Sheetname" "17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator"
-			(at 279 210.3 0)
+			(at 279 221.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -808,7 +832,7 @@
 			)
 		)
 		(property "Sheetfile" "DriveEnable.kicad_sch"
-			(at 279 225.6 0)
+			(at 279 236.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -825,7 +849,7 @@
 		)
 	)
 	(sheet
-		(at 15 237)
+		(at 15 248)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -841,7 +865,7 @@
 		)
 		(uuid "2dea140a-a9ae-5283-a9aa-1086de70897f")
 		(property "Sheetname" "18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper"
-			(at 15 236.3 0)
+			(at 15 247.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -850,7 +874,7 @@
 			)
 		)
 		(property "Sheetfile" "DrivePorts.kicad_sch"
-			(at 15 251.6 0)
+			(at 15 262.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -867,7 +891,7 @@
 		)
 	)
 	(sheet
-		(at 147 237)
+		(at 147 248)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -883,7 +907,7 @@
 		)
 		(uuid "a5ba5790-821a-59f3-b13b-d015184d5d55")
 		(property "Sheetname" "19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)"
-			(at 147 236.3 0)
+			(at 147 247.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -892,7 +916,7 @@
 			)
 		)
 		(property "Sheetfile" "TftProg.kicad_sch"
-			(at 147 251.6 0)
+			(at 147 262.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -909,7 +933,7 @@
 		)
 	)
 	(sheet
-		(at 279 237)
+		(at 279 248)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -925,7 +949,7 @@
 		)
 		(uuid "7d48bc27-b4ba-56fd-bef8-3dde809797e6")
 		(property "Sheetname" "20. Wheel-speed inputs: four sensor ports, per-channel 5 V / 11 V supply, conditioning"
-			(at 279 236.3 0)
+			(at 279 247.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -934,7 +958,7 @@
 			)
 		)
 		(property "Sheetfile" "WheelSpeed.kicad_sch"
-			(at 279 251.6 0)
+			(at 279 262.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -951,7 +975,7 @@
 		)
 	)
 	(sheet
-		(at 15 263)
+		(at 15 274)
 		(size 120 14)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -967,7 +991,7 @@
 		)
 		(uuid "188dbc2b-42d2-5b71-85d7-dc8059168ba9")
 		(property "Sheetname" "21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board"
-			(at 15 262.3 0)
+			(at 15 273.3 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -976,7 +1000,7 @@
 			)
 		)
 		(property "Sheetfile" "NucleoIo.kicad_sch"
-			(at 15 277.6 0)
+			(at 15 288.6 0)
 			(effects
 				(font
 					(size 1.27 1.27)
