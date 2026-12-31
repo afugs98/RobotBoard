@@ -298,9 +298,10 @@ def leak_inputs():
     # ESTOP_SENSE -> TCA9534 P1 only. Pull-up and VIH share the rail: need I*R <= (1 - 0.7) * VCC
     rpu = 100e3
     allow = (1 - TCA_VIH) * V33[0] / rpu
-    print("  ESTOP_SENSE: 100k to 3V3 (Draft4 fallback); reads high while leakage <= %.1f uA (VCC 3.2 V); TCA II 1 uA, "
-          "Draft7 U_ESOK (AUP) 0.5 uA through R_ESOK -> zener IR(3.3 V, hot) must be <= %.1f uA"
-          % (allow * 1e6, allow * 1e6 - 1.5))
+    print("  ESTOP_SENSE (history, before MainBoardOptoInputs): 100k to 3V3 (Draft4 fallback); read high while leakage "
+          "<= %.1f uA (VCC 3.2 V); zener IR(3.3 V, hot) had to be <= %.1f uA. MainBoardOptoInputs: D720 is gone and the "
+          "pull-up is 10k on the opto's collector: reads high while leakage <= %.0f uA (opto_inputs())"
+          % (allow * 1e6, allow * 1e6 - 1.5, (1 - TCA_VIH) * V33[0] / 10e3 * 1e6))
     # CHG_INH_N: MainBoardChargerSW 2 (checker on 4be9720). The old Draft4 line here summed two LVC inputs at 5 uA
     # max, a zener at 3 uA and R708's 10M to 13.4 uA: none of those LVC readers or R708 is on the node any more (since
     # H7Main the readers are the TLV7031 window inputs; R708 is DNP). It was the stale figure the checker found. The
@@ -667,7 +668,11 @@ def idle():
         ("ChargerSoftware: R518 100k CHG_OVR_N pull-up, jumper OPEN (as built; 33 uA if bridged)", 0, 0, 0, 0),
         ("H7Main: charger window divider R804/R805/R806 1M + 1.5M + 1M (Ohm)", 0.94, 0.94, 0.94, 0.94),
         ("R714 ESTOP pull-up: Draft8 on 3V3_PERIPH (BUILDER CHANGE; was 33 uA with the contact closed)", 0, 0, 0, 0),
-        ("D802, D720 zeners at <= 3.3 V (est)", 0.1, 0.5, 0.5, 1),
+        ("D802 zener at <= 3.3 V (est; MainBoardOptoInputs removed D720, which sat at 0 V parked: kept as margin)",
+         0.1, 0.5, 0.5, 1),
+        ("MainBoardOptoInputs: U_ST_OPTO + U_SS_OPTO dark current, 3V3 to the 10k pull-downs, buttons open (LTV-817S "
+         "p.8 100 nA max at 25 C only, NO hot maximum; hot from Fig. 9 x the 25 C max ratio, EST, ~3 uA each; the "
+         "max column uses the hot EST)", 0.0, 2, 6, 6),
         ("ESP32 deep sleep (est)", 10, 15, 15, 20),
         ("TPS2116 + TPS22917 off (est)", 2, 3, 3, 5),
         ("TCA9534 x2 U501/U504 standby (TI: 4 max with inputs at the rails)", 2, 3, 3, 8),
@@ -950,14 +955,194 @@ def nucleo():
         rip = vo * (1 - vo / 29.4) / (L_ * 400e3)
         print("  %s at 400 kHz, 29.4 V in: ripple %.2f A p-p, K = %.2f of 2 A (TI 20-40 %%); Isat: SRN6045TA-220M 3.3 A, "
               "-150M 3.8 A (Bourns-SRN6045TA.pdf) >= ILS-LIMIT 2.8 A max" % (l_name, rip, rip / 2.0))
-    print("  bumpers: 10k series x 100 nF = %.1f ms on the closing edge, 20k x 100 nF = %.1f ms on a hit; a closed switch "
-          "costs %.2f mA each from MOD_3V3" % (10e3 * 100e-9 * 1e3, 20e3 * 100e-9 * 1e3, 3.3 / 10e3 * 1e3))
+    print("  bumpers (MainBoardOptoInputs: through optos, see opto_inputs()): 10k pull-up x 100 nF = %.1f ms on the hit "
+          "edge; a closed switch costs ~4.5 mA LED + %.2f mA pull-up each from MOD_3V3" % (10e3 * 100e-9 * 1e3, 3.3 / 10e3 * 1e3))
     print("  idle (parked): sheet 21 is all on MOD_VIN / MOD_3V3 / 5V_AUX / EXP_3V3, off while parked = 0. The 3-pad "
-          "links change no part's state. Unchanged: 41.5 uA typ, 52.7-69.2 hot from the pack")
+          "links change no part's state. Unchanged: 41.5 uA typ, 52.7-69.2 hot from the pack (before MainBoardOptoInputs: see idle())")
     print("  mode A only: the K1_ALLOW 3-pad at A holds Q_K1_ALLOW's gate at 3V3 through R779 100k: %.0f uA on always-on "
           "3V3, ~%.1f uA from the pack at the 3V3 buck's ratio (as R611 in Draft7)" % (3.3 / 100e3 * 1e6, 3.3 / 100e3 * 1e6 * 0.19))
 
+def opto_inputs():
+    """MainBoardOptoInputs (2026-12-31): the five opto inputs (ESTOP_SENSE, Start x2, bumpers x2). LTV-817S-TA1-C
+    (rank C): Research/2026-12-30-OptoInputReview.md with the checker's fixes, and the check of 01c8447
+    (Reports/2026-12-31-CheckOptoInputs.md). BAS416: Datasheets/Nexperia-BAS416-viaLCSC.pdf printed p.3 ("3 / 10"), VF max 0.9 V at
+    1 mA, 1.0 V at 10 mA (25 C; no cold maximum given)."""
+    rail = (3.2, 3.3, 3.4)
+    i_out = rail[1] / 10e3          # what a 10k to 3.3 V needs the opto to sink (or source)
+    print("\n== MainBoardOptoInputs: LED current, 330R 1 % from a 3.3 V rail")
+    cases = (("optimistic (BAS416 0.75 V EST, LED 1.2 V)", rail[0], 1.2, 0.75, 1.01),
+             ("typical (BAS416 0.7 V, LED 1.1 V; EST)", rail[1], 1.1, 0.7, 1.0),
+             ("datasheet worst (BAS416 0.95 V at ~4 mA, between p.3's 0.9 V @ 1 mA and 1.0 V @ 10 mA; LED 1.25 V EST)",
+              rail[0], 1.25, 0.95, 1.01),
+             ("maximum (3.4 V, hot: LED 1.0 V, BAS416 0.6 V; EST)", rail[2], 1.0, 0.6, 0.99))
+    led = {}
+    for name, v, vf, vd, rt in cases:
+        led[name.split()[0]] = (v - vf - vd) / (330 * rt)
+        print("  %-110s %.2f mA" % (name, led[name.split()[0]] * 1e3))
+    i_w = led["datasheet"]
+    rank_c = 2.0 * 0.85 * 0.70 * 0.5     # rank C 200 % x ~0.85 at 3 mA (Fig. 5) x 0.70 at 85 C (Fig. 7) x 0.5 aging
+    print("  rank-C floor at the datasheet-worst LED current: 200 %% x 0.85 x 0.70 x 0.5 = %.0f %% -> sinks %.2f mA vs "
+          "%.2f mA needed (x%.1f): THIS governs" % (rank_c * 100, rank_c * i_w * 1e3, i_out * 1e3, rank_c * i_w / i_out))
+    print("  the board's 10 %% rule: %.2f mA at the datasheet-worst current (x%.2f: NOT met), %.2f mA at the optimistic "
+          "minimum (x%.2f). Meets 10 %% only at typical VF; a shortfall reads the safe state"
+          % (0.1 * i_w * 1e3, 0.1 * i_w / i_out, 0.1 * led["optimistic"] * 1e3, 0.1 * led["optimistic"] / i_out))
+    for leak in (0.1e-6, 20e-6):
+        print("  dark current %.1f uA (%s) into 10k: %.3f V -> a HIGH stays >= %.2f V (TCA VIH %.2f V), a LOW <= %.3f V "
+              "('123 VIL 0.8 V)" % (leak * 1e6, "25 C max, p.8" if leak < 1e-6 else "hot worst, EST", leak * 10e3,
+                                    rail[0] - leak * 10e3, TCA_VIH * rail[2], leak * 10e3))
+    # REMOTE_START into START_RAW: U501 P4 -> R_RS 330R -> D_RS (BAS416) -> START_RAW, R_ST_PD 10k; START_RAW -> R703
+    # 10k -> START_DB (C701 2.2 uF) -> U701 B. check_netlist.py enforces the worst case from the netlist values.
+    for case, v33, vdrop, vd, rrs, rpd, leak, cx in (
+            ("typ", 3.3, 0.0, 0.6, 330, 10e3, 0, 1.0),
+            ("worst", 3.2, 0.013, 0.9, 330 * 1.015, 10e3 * 0.985, 1e-6, 1.1)):
+        v = (v33 - vdrop - vd) * rpd / (rpd + rrs) - leak * 10e3
+        tau = (10e3 * RES[2] + rrs * rpd / (rrs + rpd)) * 2.2e-6 * cx
+        t = -tau * log(1 - LVC_VIH / v) if v > LVC_VIH else float("inf")
+        print("  REMOTE_START %s (R_RS 330R): START_RAW %.2f V (VIH %.1f V), START_DB crosses ~%.0f ms after P4 rises "
+              "(tau %.0f ms); Firmware holds >= 100 ms" % (case, v, LVC_VIH, t * 1e3, tau * 1e3))
+    print("    worst = 3V3 3.2 V, TCA9534 VOH drop 13 mV (<= 50 ohm, TI p.6), BAS416 0.9 V max (p.3, 1 mA; its current here "
+          "is ~0.22 mA, which offsets cold), R_ST_PD -1.5 %, R_RS +1.5 %, U701 1 uA through R703, C701 +10 %. "
+          "With the old 1k: ~2.06 V and ~93 ms. check_netlist (re-check of a0b9da1) fails below 2.10 V or past 80 ms")
+    print("  running loads: ESTOP_SENSE ~%.1f mA on 3V3_PERIPH while released; each bumper ~%.1f mA LED + %.2f mA pull-up "
+          "on MOD_3V3 while not hit (both ~%.1f mA); Start x2 ~%.1f mA + %.2f mA on 3V3 only while pressed"
+          % (led["typical"] * 1e3, led["typical"] * 1e3, i_out * 1e3, 2 * (led["typical"] + i_out) * 1e3,
+             led["typical"] * 1e3, i_out * 1e3))
+    print("  parked: ESTOP and bumpers 0 (3V3_PERIPH, MOD_3V3 off); Start x2 0 unless pressed, plus dark current "
+          "(idle(): ~0 typ, ~6 uA hot worst on 3V3 = ~1.1 uA from the pack, EST)")
+    print("  parked FAULT (accepted): a held or stuck Start contact, a J701 7-8 short or a shorted C743 / C406 draws "
+          "~%.1f mA per contact on 3V3 (~%.1f mA from the pack); before, ~33 uA" % ((led["typical"] + i_out) * 1e3,
+                                                                                (led["typical"] + i_out) * 1e3 * 0.19))
+
+def f102_hold():
+    """The PTCs that see the pack (re-check of a0b9da1 and the lead's follow-ups, MainBoardOptoInputs 3-5): F102
+    (F_SAFETY), F701 (F_PRE), F103 (F_MBUS), F702 (PTC_DIS). Hold at 29.4 V with cold coils, against each datasheet's
+    hot derating (Datasheets/LUTE-*.pdf); and the BUS_RDY tap moved to the J102 side of F103. MainBoardOptoInputs 7:
+    F103 is a one-time fuse (Bel 0679L2000): its rating against the precharge and the steady load, no PTC hold."""
+    print("\n== PTCs on the pack: F102, F701, F103, F702 (MainBoardOptoInputs 3-5) ==")
+    v = 29.4
+    con = v / (24 / 0.25 * 0.9)        # contactor coil 0.25 A at 24 V (TO VERIFY, LEV100 unread), -10 % cold
+    k1 = v / (1152 * 0.9)              # K1 G5V-2 DC24 coil 1152 R (Omron), -10 % cold, pull-in through Q_START
+    small = [("R733 10k SAFETY_24V -> TRIP_A LED", (v - 2.0) / 10e3), ("R732 10k CHAIN_K -> ARM_A LED", (v - 2.0) / 10e3),
+             ("coil-sense opto string 10k across K1", (v - 2.4) / 10e3), ("CON_GH 10k -> DZ_CON_G", 1.7e-3),
+             ("100k / 1M dividers and gate pulls (7)", 5 * v / 100e3 + 2 * v / 1e6)]
+    tot = con + k1 + sum(i for _, i in small)
+    print(" F102 (F_SAFETY): C41414038 LUTE 2512L100/60QR, 2512 (LUTE-2512L p.1, p.3)")
+    print("  contactor coil %.0f mA (0.25 A nominal, TO VERIFY; cold coil at %.1f V)" % (con * 1e3, v))
+    print("  K1 coil %.1f mA (cold, %.1f V)" % (k1 * 1e3, v))
+    for n, i in small:
+        print("  %s %.1f mA" % (n, i * 1e3))
+    print("  total %.0f mA worst (precharge is on F_PRE; SW_24V is fed from PACK_PROT by Q_SW24, not this fuse)" % (tot * 1e3))
+    for t, ih in ((25, 1.00), (60, 0.69), (70, 0.54), (85, 0.50)):
+        print("  hold at %2d C %.2f A (datasheet): margin x%.2f" % (t, ih, ih / tot))
+    print("  trip 1.80 A at 25 C; <= 0.5 s at 8 A; 60 V max; 50 A max fault current (was C56705121: 10 A; C960026: 30 V)")
+    # F701 (F_PRE, PACK_PROT) and F103 (F_MBUS, the pack through the contactor) carry the precharge current
+    i0 = (v - 1.0 - 1.0) / 27.0         # R_PRE 27R, D_PRE S2M + D_PRE2 ES2D ~1 V each at 1 A (EST)
+    tau = 0.23                          # R_PRE note: 7.04 mF +20 % of drive capacitance
+    print(" precharge through F701 and F103: %.2f A peak at %.1f V, tau %.2f s, I2t %.2f A2s; a dead-short bus: %.2f A "
+          "for the 2.21 s window (%.1f A2s)" % (i0, v, tau, i0 ** 2 * tau / 2, i0, i0 ** 2 * 2.21))
+    print(" F701 (F_PRE): C56705121 LUTE 1812L100/60GRW: hold 0.58 A at 70 C < the %.2f A peak for ~%.2f s. No trip curve "
+          "in its datasheet (<= 0.3 s at 8 A); a trip is unlikely (EST, BENCH at 70 C) and fail-safe: precharge stops, "
+          "BUS_RDY never rises, the contactor stays open" % (i0, tau * log(i0 / 0.58)))
+    # MainBoardOptoInputs 7 (the lead's call on item 72): F103 is a one-time fuse, Bel 0679L2000 (no PTC hold any more)
+    print(" F103 (F_MBUS): Bel 0679L2000-01, 2 A fast-acting, 2410, 125 V AC/DC; 300 A DC at 125 V, 10 kA DC at 86 V "
+          "(BelFuse-0679L-Series.pdf p.1-2): 100 % for >= 4 h, 200 % <= 5 s; 0.035 R cold, 0.24 V at 2 A, 0.48 W max; "
+          "melting I2t 0.62 A2s (< 10 ms)")
+    i70 = 1.97                          # p.3 derating curve, ~98-99 % at 70 C (EST, read off the plot; research note)
+    print("  rating at 70 C ~%.2f A (EST, derating curve p.3). Precharge %.2f A for <= 2.21 s = %.1f %% of 2 A, "
+          "%.1f %% of %.2f A (no-blow floor: 100 %% for 4 h)" % (i70, i0, i0 / 2 * 100, i0 / i70 * 100, i70))
+    # steady current through F103 with the contactor closed: everything on the board-side MOTOR_BUS (design.py)
+    loads = [("R413+R414 (GPIO35 / M_MB divider, 150k)", v / 150e3),
+             ("R740+R741 (U707/U711 divider, 1.065M)", v / 1.0649e6),
+             ("R1707+R1708 (BUS_GOOD_FAST divider, 1.075M)", v / 1.075e6),
+             ("R1710+R1711 (MB_GT5 divider, 1.22M)", v / 1.22e6),
+             ("D103 SMBJ33A leakage at 29.4 V (< 33 V standoff, ~1 uA class, EST)", 1e-6),
+             ("C1201 100 nF", 0.0),
+             ("D717 precharge feed (Q_PRE off after PRE_WIN; ~0 with the bus at the pack while it's on)", 0.0),
+             ("F702 / R_DIS bleed (off while CHAIN_K is live)", 0.0),
+             ("U1201 LM2936 + 3V3_MOTOR (2x 1G240, R1211 100k, R1828/R1830 10k pulled low, Iq; EST)", 5e-3)]
+    tot = 0.0
+    for lbl, i_ in loads:
+        tot += i_
+        print("   %-90s %8.3f mA" % (lbl, i_ * 1e3))
+    print("  steady with the contactor closed: ~%.1f mA = %.2f %% of 2 A (%.2f %% of %.2f A at 70 C)"
+          % (tot * 1e3, tot / 2 * 100, tot / i70 * 100, i70))
+    worst = tot - 5e-3 + 50e-3 + v / 470
+    print("  bound: LM2936 at its 50 mA rating plus a stuck-on bleed (%.0f mA): ~%.0f mA = %.1f %% of %.2f A"
+          % (v / 470 * 1e3, worst * 1e3, worst / i70 * 100, i70))
+    print("  regen into D103 (board side, behind F103) is the one transient through it: only with the pack cut off "
+          "(contactor open while the wheels drive the bus over ~37 V). A long clamp can blow F103: a service event, "
+          "fail-safe (with F103 blown, precharge can't reach the motor bus; SW_24V and the drivers stay off). "
+          "Not quantified (the drivers' regen isn't documented)")
+    # BUS_RDY tap moved from the board-side MOTOR_BUS to MOTOR_BUS_IN (J102 side of F103)
+    for vp in (29.4, 24.0, 16.0):
+        vend = vp - 2 * 0.7                       # precharge end value: two diodes at low current (EST 0.7 V each)
+        vth = 0.854 * vp                          # U_BUS_RDY rising threshold, 85.4 % of CHAIN_K (~PACK_PROT)
+        i_th = (vend - vth) / 27.0
+        dv = i_th * 0.035                         # F103 (0679L2000) 0.035 R cold, typ
+        t_th = tau * log(vend / (vend - vth)) if vend > vth else float("inf")
+        dt = tau * dv / (vend - vth) if vend > vth else float("inf")
+        print(" BUS_RDY tap at %.1f V pack: threshold %.2f V, precharge end ~%.2f V, crossed after ~%.2f s; at the "
+              "crossing %.0f mA flows, so the J102 side reads <= %.0f mV lower than the old tap: ~%.1f ms later"
+              % (vp, vth, vend, t_th, i_th * 1e3, dv * 1e3, dt * 1e3))
+    print("  (the contactor's minimum wait is 0.63 s; unchanged by the move)")
+    print(" F702 (PTC_DIS): C20608683 LUTE 1812L020/60GR (LUTE-1812L020 p.2, p.8): 0.20 A hold, 0.40 A trip, 60 V, 40 A, "
+          "<= 0.04 s at 8 A")
+    ib = v / 470
+    for t, ih in ((25, 0.20), (70, 0.12), (85, 0.10)):
+        print("  hold at %2d C %.2f A against the %.0f mA bleed (continuous with a welded contactor or Q726 open): x%.2f"
+              % (t, ih, ib * 1e3, ih / ib))
+    print("  R_DIS or Q_DIS shorted: the bus across it, it trips (0.40 A trip)")
+
+
+def bus_taps():
+    """MainBoardOptoInputs 6 (re-check of 7732b9b): F1101's hold on the 60 V 2920, and the numbers behind the
+    R740 / R413 analysis (which side of F103 the contactor-closed test and weld detection read). Analysis only."""
+    print("\n== F1101 and the bus taps (MainBoardOptoInputs 6) ==")
+    print(" F1101 (F_TRK): C49326266 LUTE 2920L200/60GR: 2.00 A hold; 1.16 A at 70 C, 0.90 A at 85 C")
+    for vp in (16.0, 24.0, 29.4):
+        iin = 2.0 * 5.0 / 0.85 / vp
+        print("  U_TRK_BUCK at its 2 A limit, 5 V, 85 %% (EST), %.1f V pack: %.2f A in: x%.2f at 70 C, x%.2f at 85 C"
+              % (vp, iin, 1.16 / iin, 0.90 / iin))
+    vp = 29.4
+    # board-side MOTOR_BUS with F103 open: C1201 (100 nF) + the TVS, x1.5 for margin; resistive loads only (the
+    # LM2936 and its load only make it faster)
+    c_b = 0.1e-6 * 1.5
+    loads = {"R413+R414": 150e3, "R740+R741": 1.0649e6, "R1707+R1708": 1.075e6, "R1710+R1711": 1.22e6}
+    r_b = 1 / sum(1 / r for r in loads.values())
+    tau_b = r_b * c_b
+    v0 = vp - 0.8
+    print(" Board side, F103 open, after precharge stops (PRE_WIN's end): %.0f nF (with margin) on %.0f k of dividers: "
+          "tau %.1f ms" % (c_b * 1e9, r_b / 1e3, tau_b * 1e3))
+    for lbl, vth in (("below U707's lowest ON threshold (CHAIN_K - 1.02 V)", vp - 0.02 - 1.02),
+                     ("below U711's 60.5 % hold", 0.605 * (vp - 0.02))):
+        print("  from %.1f V %s: %.2f ms" % (v0, lbl, tau_b * log(v0 / vth) * 1e3))
+    print("  at the SW delay's 40 ms minimum the board side is at %.2f V: SW_EN can't rise (it needs CMP_ON then)"
+          % (v0 * exp(-0.040 / tau_b)))
+    print(" Motor side (the drivers' 7.04 mF, +20 % = 8.45 mF), contactor open:")
+    print("  F103 intact: the bleed reaches it through F103 (0.02-0.12 R): tau %.2f / %.2f s (470 R, +5 %%), as today"
+          % (470 * 7.04e-3, 470 * 1.05 * 8.45e-3))
+    r772 = 1.0649e6
+    r_mv = 1 / (1 / r772 + 1 / 1.0649e6 + 1 / 150e3)
+    print("  F103 open, bleed on the board side: only the taps on MOTOR_BUS_IN (and the drivers' own standby, not "
+          "documented) discharge it:")
+    print("    R772/R773 alone (today): tau %.0f s (%.1f h); with R740 and R413 moved there too: tau %.0f s (%.0f min)"
+          % (r772 * 7.04e-3, r772 * 7.04e-3 / 3600, r_mv * 7.04e-3, r_mv * 7.04e-3 / 60))
+    print(" Precharge end vs U707's ON window at %.1f V (two diodes at ~1 mA: 0.40-0.50 V each hot-cold, EST): bus "
+          "%.2f-%.2f V below the pack; ON fires above CHAIN_K - 0.18..1.02 V: they overlap, so with the whole bus "
+          "precharged and the contactor NOT closed, CMP_ON can read 'closed' (whichever side R740 taps)"
+          % (vp, 0.80, 1.00))
+    tau_min = 27 * 0.95 * 7.04e-3 * 0.8
+    for t in (0.05, 0.06, 0.10):
+        print("  healthy precharge, fastest (27 R -5 %%, 7.04 mF -20 %% EST, tau %.3f s): %.0f %% of its end value at "
+              "%.0f ms" % (tau_min, (1 - exp(-t / tau_min)) * 100, t * 1e3))
+    print("  J102 unplugged or F103 open: the board side alone (~0.15 uF) charges in ~%.0f us, so it reads ~97 %% "
+          "at the first poll" % (27 * 0.15e-6 * 5 * 1e6))
+
+
 if __name__ == "__main__":
+    f102_hold()
+    bus_taps()
+    opto_inputs()
     nucleo()
     h7main()
     draft11()

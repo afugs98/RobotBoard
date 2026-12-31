@@ -110,7 +110,7 @@ label(20, 52, "Red = 24 V power path, blue = 3.3 V logic. Every wire is checked 
 
 # ---------------------------------------------------------------- 24 V latch path (top band)
 box(20, 80, 150, 60, "PACK_PROT", ["after F101, Q101 (sheet 1)"], fill="#fde")
-box(200, 80, 120, 60, r("F_SAFETY") + " 2 A", ["-> SAFETY_24V"], fill="#fde")
+box(200, 80, 120, 60, r("F_SAFETY") + " 1 A 60 V", ["PTC -> SAFETY_24V"], fill="#fde")
 box(350, 70, 230, 80, "STOP LOOP (off-board)", [r("J_STOP") + " 1 -> e-stop AUX NC", "-> radio-stop NC -> " + r("J_STOP") + " 3",
                                                  r("J_STOP") + " 2,4 = GND guard pins"], fill="#eee")
 wire([(170, 110), (200, 110)], "PACK_PROT", ["Q101", "F_SAFETY"], P, 3)
@@ -155,8 +155,9 @@ box(1400, 180, 280, 90, "Other CHAIN_K loads", [r("R_K1S_TOP") + "/" + r("R_K1S_
 wire([(870, 220), (870, 290), (1540, 290), (1540, 270)], "CHAIN_K", ["R_K1S_TOP", "R_CK_TOP", "Q_CON_HS"], P, 2)
 
 # ---------------------------------------------------------------- Start logic
-box(20, 320, 170, 70, "Start button " + r("J_STOP") + " 7-8", ["debounce ~22 ms", "+ REMOTE_START (TCA P4)",
-                                                                  "via " + r("R_RS") + " + " + r("D_RS")], fill="#e8f0ff")
+box(20, 320, 170, 70, "Start button " + r("J_STOP") + " 7-8", ["opto " + r("U_ST_OPTO") + ", dark = no Start",
+                                                                  "debounce ~22 ms; + REMOTE_START",
+                                                                  "(TCA P4) via " + r("R_RS") + " + " + r("D_RS")], fill="#e8f0ff")
 box(220, 320, 170, 70, r("U_START") + " one-shot", ["~50 ms on the press edge"], fill="#e8f0ff")
 box(420, 310, 190, 90, r("U_AND") + " AND", ["START_PULSE", "AND WDT_OK", "AND " + r("JP_CHG_AND") + ": 3V3 as built"], fill="#e8f0ff")
 box(640, 320, 170, 70, r("Q_START_DRV"), ["level shift", "-> " + r("Q_START") + " gate (above)"], fill="#e8f0ff")
@@ -182,7 +183,7 @@ box(470, 450, 150, 70, r("U_CON_TMR") + " cmp", ["> 0.30 K_BUF", T_CON], fill="#
 box(650, 450, 190, 70, r("U_LOGIC") + "A + bus-ready", ["CON_PRE = K_BUF AND CON_DLY;",
     "CON_EN = CON_PRE AND (" + r("U_BUS_RDY") + " OR held)", r("U_CON_AND") + "/" + r("U_CON_OR") + " -> " + r("R_CON_EN")],
     fill="#e8f0ff")
-label(650, 437, r("U_BUS_RDY") + ": MOTOR_BUS >= 85 % CHAIN_K (Draft9, LEAD CHANGE)", 11, L)
+label(650, 437, r("U_BUS_RDY") + ": MOTOR_BUS_IN (J102 side of " + r("F_MBUS") + ") >= 85 % CHAIN_K", 11, L)
 box(870, 440, 250, 90, "Q_CON 12 V gate drive", [r("Q_CON_LS") + " (3.3 V) -> " + r("Q_CON_HS") + " (P-FET from CHAIN_K)",
                                                  "-> 10k -> CON_G, " + r("DZ_CON_G") + " 12 V",
                                                  "off at once when K_BUF or CHAIN_K falls"], fill="#fde")
@@ -271,13 +272,13 @@ wire([(1130, 1040), (1130, 1072), (1505, 1072), (1505, 1000), (1490, 1000)], "GA
 label(1150, 1089, "GATE_12V (from SW_24V via " + r("D_G12_BLK") + ": no back-feed; sheet 10)", 11, P)
 
 # ---------------------------------------------------------------- bleed and senses (right middle)
-box(1300, 560, 380, 110, "MOTOR_BUS bleed (while CHAIN_K is dead)", [r("PTC_DIS") + " PTC fault fuse, " + r("R_DIS") + " 470R 5W",
+box(1300, 560, 380, 110, "MOTOR_BUS bleed (while CHAIN_K is dead)", [r("PTC_DIS") + " 0.2 A 60 V PTC, " + r("R_DIS") + " 470R 5W",
                                                                      r("Q_DIS") + " gate biased on from 3V3 (1M)",
                                                                      "off only if CHAIN_K AND K_BUF: " + r("Q_DIS_OFF") + "+" + r("Q_KOFF"),
                                                                      "or during the hold: " + r("Q_DIS_HOLD") + " (DRV_HELD, Draft7)",
                                                                      "bus falls in ~3 s (measure)"], fill="#fde")
 wire([(1260, 730), (1490, 730), (1490, 670)], "MOTOR_BUS", ["PTC_DIS"], P, 2)
-box(1310, 790, 370, 120, "Senses into TCA9534 (always-on 3V3)", ["P1 ESTOP_SENSE (" + r("R_ES_A") + ", " + r("R_ES_PU") + ", " + r("DZ_ES") + ")",
+box(1310, 790, 370, 120, "Senses into TCA9534 (always-on 3V3)", ["P1 ESTOP_SENSE (opto " + r("U_ES_OPTO") + ", " + r("R_ES_PU") + " 10k; dark = pressed)",
                                                                   "P2 K1_SENSE = CHAIN_K live (reads to 16 V)",
                                                                   "P6 SW24_SENSE = SW_24V on (reads to 16 V)",
                                                                   "P7 K1_COIL_SENSE LOW = coil on (" + r("U_K1_COIL") + ")",

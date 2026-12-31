@@ -1,0 +1,71 @@
+Bottom-side footprints on the board: 0 (the brief places on the top side)
+Board RobotBoardV1.kicad_pcb: outline x 50.0..350.0, y 50.0..210.0 mm; 1013 footprints read; 0 footprint keep-outs
+Free = no top-side or THT courtyard within 0.5 mm, 1.0 mm from the edge, outside footprint keep-outs. Cluster 15 x 10 mm (either way round) = opto + BAS416 + 100 nF with routing room (EST). The footprints of D720, D2102, D2103 (removed) count as free.
+
+== ESTOP_SENSE: J701 pin 5 at (130.88, 200.13); J701 at (142.88, 200.13) rot 180, F.Cu, courtyard x 118.0..146.7, y 198.6..209.6
+   today R713   (R_ES_LED, not on a cable net: free to move) at (130.78, 196.53) rot 90 F.Cu, 3.6 mm from the pin
+   today R714   (R_ES_PU, not on a cable net: free to move) at (176.28, 156.28) rot 180 F.Cu, 63.1 mm from the pin
+   output side: C705 (ESTOP_SENSE 100 nF, stays) at (176.28, 158.28), 61.7 mm from the pin
+   output side: R1703 (to U1701) at (218.03, 171.78), 91.6 mm from the pin
+   output side: U501 pin 5 at (182.40, 156.04), 67.8 mm from the pin
+   NEW U723 (U_ES_OPTO), D726 (D_ES_RV), C742 (C_ES_ESD):
+     crowded: the parts within 15 mm of the pin: R713 (p7, 4 mm), R715 (p7, 7 mm), R701 (p7, 7 mm), R702 (p7, 10 mm), D722 (p7, 11 mm), Q707 (p7, 12 mm), D725 (p7, 12 mm), F102 (p1, 13 mm), J1801 (p18, 15 mm)
+     whole cluster: no free 15.0 x 10.0 mm area within 35 mm; widening to 88 mm
+     whole cluster: nearest free 10.0 x 15.0 mm area x 191.5..201.5, y 155.5..170.5 (centre 196.5, 163.0), 67.5 mm from the pin
+     whole cluster, if R713, R714, R715, D725, R701, R702 move away: still none within 35 mm
+     opto alone: no free 13.0 x 6.5 mm area within 35 mm; widening to 88 mm
+     opto alone: nearest free 6.5 x 13.0 mm area x 152.5..159.0, y 130.5..143.5 (centre 155.8, 137.0), 60.6 mm from the pin
+     opto alone, if R713, R714, R715, D725, R701, R702 move away: free 13.0 x 6.5 mm area x 112.5..125.5, y 191.5..198.0 (centre 119.0, 194.8), 5.8 mm from the pin
+
+== Start: J701 pin 8 at (121.88, 200.13); J701 at (142.88, 200.13) rot 180, F.Cu, courtyard x 118.0..146.7, y 198.6..209.6
+   today R701   (R_ST_LED, not on a cable net: free to move) at (124.78, 196.53) rot -90 F.Cu, 4.6 mm from the pin
+   today R702   (R_ST_PD, not on a cable net: free to move) at (121.78, 196.53) rot 90 F.Cu, 3.6 mm from the pin
+   output side: R703 (START_RAW -> START_DB) at (133.28, 112.03), 88.8 mm from the pin
+   output side: D725 (D_RS) at (119.50, 196.40), 4.4 mm from the pin
+   NEW U724 (U_ST_OPTO), D727 (D_ST_RV), C743 (C_ST_ESD):
+     crowded: the parts within 15 mm of the pin: R702 (p7, 4 mm), D725 (p7, 4 mm), R701 (p7, 5 mm), J801 (p8, 9 mm), R713 (p7, 10 mm), D722 (p7, 12 mm), R718 (p7, 13 mm), Q706 (p7, 13 mm)
+     whole cluster: no free 15.0 x 10.0 mm area within 35 mm; widening to 88 mm
+     whole cluster: nearest free 15.0 x 10.0 mm area x 51.0..66.0, y 156.5..166.5 (centre 58.5, 161.5), 65.2 mm from the pin
+     whole cluster, if R701, R702, R715, D725, R713 move away: still none within 35 mm
+     opto alone: no free 13.0 x 6.5 mm area within 35 mm; widening to 88 mm
+     opto alone: nearest free 13.0 x 6.5 mm area x 51.5..64.5, y 191.5..198.0 (centre 58.0, 194.8), 57.4 mm from the pin
+     opto alone, if R701, R702, R715, D725, R713 move away: free 13.0 x 6.5 mm area x 109.5..122.5, y 191.5..198.0 (centre 116.0, 194.8), 2.1 mm from the pin
+
+== Start sense: J402 pin 1 at (240.13, 193.88); J402 at (240.13, 193.88) rot -90, F.Cu, courtyard x 236.3..243.1, y 190.0..200.7
+   today R410   (R_SS_LED, not on a cable net: free to move) at (185.03, 59.52) rot 0 F.Cu, 145.2 mm from the pin
+   today R411   (R_SS_PD, not on a cable net: free to move) at (190.53, 64.28) rot 180 F.Cu, 138.8 mm from the pin
+   output side: R412 (START_RAW2 -> START_SENSE) at (195.78, 62.52), 138.6 mm from the pin
+   NEW U402 (U_SS_OPTO), D404 (D_SS_RV), C406 (C_SS_ESD):
+     whole cluster: nearest free 15.0 x 10.0 mm area x 244.5..259.5, y 184.5..194.5 (centre 252.0, 189.5), 4.4 mm from the pin
+     opto alone: nearest free 13.0 x 6.5 mm area x 244.5..257.5, y 187.5..194.0 (centre 251.0, 190.8), 4.4 mm from the pin
+
+== bumper 1: J2102 pin 1 at (309.88, 200.13); J2102 at (309.88, 200.13) rot 180, F.Cu, courtyard x 303.0..313.7, y 198.6..209.6
+   today R2149  (R_BUMP1_LED, not on a cable net: free to move) at (313.77, 197.28) rot 0 F.Cu, 4.8 mm from the pin
+   today R2150  (R_BUMP1_PU, not on a cable net: free to move) at (305.52, 197.28) rot 180 F.Cu, 5.2 mm from the pin
+   output side: C2119 (N_BUMP1 100 nF, stays) at (302.52, 196.53), 8.2 mm from the pin
+   output side: J1504 pin 14 (CN9) at (333.13, 122.58), 81.0 mm from the pin
+   NEW U2110 (U_BUMP1_OPTO), D2132 (D_BUMP1_RV), C2125 (C_BUMP1_ESD):
+     whole cluster: nearest free 10.0 x 15.0 mm area x 304.5..314.5, y 181.0..196.0 (centre 309.5, 188.5), 4.1 mm from the pin
+     opto alone: nearest free 6.5 x 13.0 mm area x 304.5..311.0, y 183.0..196.0 (centre 307.8, 189.5), 4.1 mm from the pin
+
+== bumper 2: J2103 pin 1 at (322.88, 200.13); J2103 at (322.88, 200.13) rot 180, F.Cu, courtyard x 316.0..326.7, y 198.6..209.6
+   today R2151  (R_BUMP2_LED, not on a cable net: free to move) at (326.77, 197.28) rot 0 F.Cu, 4.8 mm from the pin
+   today R2152  (R_BUMP2_PU, not on a cable net: free to move) at (318.52, 197.28) rot 180 F.Cu, 5.2 mm from the pin
+   output side: C2120 (N_BUMP2 100 nF, stays) at (317.77, 194.28), 7.8 mm from the pin
+   output side: J1502 pin 7 (CN7) at (287.41, 154.58), 57.7 mm from the pin
+   NEW U2111 (U_BUMP2_OPTO), D2133 (D_BUMP2_RV), C2126 (C_BUMP2_ESD):
+     whole cluster: nearest free 15.0 x 10.0 mm area x 329.5..344.5, y 197.0..207.0 (centre 337.0, 202.0), 6.6 mm from the pin
+     opto alone: nearest free 13.0 x 6.5 mm area x 328.0..341.0, y 199.5..206.0 (centre 334.5, 202.8), 5.1 mm from the pin
+
+Layout notes (the check of 01c8447):
+- Keep each opto by its connector. The cable nets (ESTOP_SNS_RAW, START_SUP, START_SUP2, BUMP1_IN, BUMP2_IN) can
+  carry 24 V on a miswire: keep them short, with 24 V-class clearance. The output nets are 3.3 V logic on a 10k.
+- Put each cable-pin 100 nF at its pin, but out of the connector's flex zone, long axis parallel to the board edge
+  (mating forces crack MLCCs, and a shorted cap reads released / not hit, or a stuck Start / wake).
+- Tie J701-7 (now GND, the Start return) into the GND pour as solidly as pins 2, 4 and 6: a 24 V fault on it
+  carries F102's trip current (>= 4 A, more for ms) or another harness's fuse current.
+- A smaller opto package (SO-4, ~half the area) would help at J701: a new BOM line, not checked.
+
+removed from the schematic: D720 at (179.44, 161.64) F.Cu, courtyard x 178.3..180.6, y 159.3..164.0: delete when the board is updated
+removed from the schematic: D2102 at (309.73, 196.50) F.Cu, courtyard x 307.8..311.7, y 194.8..198.2: delete when the board is updated
+removed from the schematic: D2103 at (322.73, 196.50) F.Cu, courtyard x 320.8..324.7, y 194.8..198.2: delete when the board is updated

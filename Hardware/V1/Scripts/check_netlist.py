@@ -7,6 +7,7 @@ structural checks pass: drive-port pinout vs the spec table, DRV_SLEEP_EN pull-d
 the short-trip latch, H7 NRST open-drain, the mode links, and the analog-input clamps.
 """
 import os
+import re
 import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -496,8 +497,15 @@ check(pin_net("U_BUS_RDY", "3") == "RDY_MB" and pin_net("U_BUS_RDY", "4") == "RD
       and pin_net("U_BUS_RDY", "1") == "BUS_RDY" and pin_net("U_BUS_RDY", "5") == "RDY_VCC",
       "U_BUS_RDY: + RDY_MB, - RDY_CK, out BUS_RDY, supply RDY_VCC")
 check(bool(res("K_BUF", "RDY_VCC")), "RDY_VCC is not fed from K_BUF (zero parked)")
-check(bool(res("MOTOR_BUS", "RDY_MB")) and bool(res("RDY_MB", "GND")) and bool(res("CHAIN_K", "RDY_CK"))
-      and bool(res("RDY_CK", "GND")), "bus-ready dividers")
+check(bool(res("RDY_MB", "GND")) and bool(res("CHAIN_K", "RDY_CK")) and bool(res("RDY_CK", "GND")), "bus-ready dividers")
+# MainBoardOptoInputs 5 (the lead): BUS_RDY reads the real bus, J102 side of F_MBUS, so with F103 blown
+# precharge can't raise BUS_RDY and the contactor can't close onto an uncharged bus. The board-side MOTOR_BUS is what precharge feeds: no tap on it may reach RDY_MB
+_mb_in = pin_net("J_MOTOR_BUS", "1")
+check(_mb_in == "MOTOR_BUS_IN" and {pin_net("F_MBUS", "1"), pin_net("F_MBUS", "2")} == {"MOTOR_BUS_IN", "MOTOR_BUS"}
+      and pin_net("D_PRE2", "1") == "MOTOR_BUS" and res("MOTOR_BUS_IN", "RDY_MB") == [BYROLE["R_RDY_MB_TOP"]["ref"]]
+      and not res("MOTOR_BUS", "RDY_MB"),
+      "BUS_RDY tap: R_RDY_MB_TOP must run from MOTOR_BUS_IN (J102 side of F_MBUS) to RDY_MB, and nothing from the "
+      "board-side MOTOR_BUS (precharge-fed) may reach RDY_MB: a tripped F103 would let BUS_RDY rise")
 check(bool(res("BUS_RDY", "RDY_MB")) and bool(res("BUS_RDY", "GND")), "bus-ready hysteresis / pull-down")
 # Firmware: PERIPH_OK on U504 P5; the jumper bits are held low with PERIPH off
 check(pin_net("U_EXP3", "9") == "PERIPH_OK" and bool(res("3V3_PERIPH", "PERIPH_OK")) and bool(res("PERIPH_OK", "GND")),
@@ -584,10 +592,10 @@ check(pin_net("U_ARM", "7") == "START_GATE_N" and pin_net("U_ARM", "6") == "K1_O
       "ARMED_L is not set by START_GATE_N and cleared by K1_ON (U_ARM)")
 # (b) stuck Start: the button and REMOTE_START both reach K1 only through the edge-triggered one-shot and U_AND
 check(pin_net("U_START", "2") == "START_DB" and bool(res("START_RAW", "START_DB")) and pin_net("U_START", "1") == "GND"
-      and pin_net("D_RS", "1") == "START_RAW" and pin_net("J_STOP", "8") == "START_RAW"
+      and pin_net("D_RS", "1") == "START_RAW" and pin_net("U_ST_OPTO", "3") == "START_RAW"
       and gate("U_AND") == ({"START_PULSE", "WDT_OK"}, "START_GATE"),
-      "Start path: START_RAW (button, REMOTE_START via D_RS) -> RC -> '123 B (edge) -> U_AND with WDT_OK (third input "
-      "on 3V3 through JP_CHG_AND as built: ChargerSoftware)")
+      "Start path: START_RAW (button through U_ST_OPTO, REMOTE_START via D_RS) -> RC -> '123 B (edge) -> U_AND with "
+      "WDT_OK (third input on 3V3 through JP_CHG_AND as built: ChargerSoftware)")
 # H7Main (Wags; checker 2026-12-26: keep): the charger detect fails safe. A window on CHG_INH_N makes CHG_OK =
 # no charger AND wire intact; every reader of the charger state takes CHG_OK, so an open wire reads "charger in"
 check(pin_net("U_CHG_WLO", "3") == "CHG_INH_N" and pin_net("U_CHG_WLO", "4") == "CHG_VLO"
@@ -718,7 +726,7 @@ PRECISION = {
     "R744": ("39.2k 0.1%", {"CK_DIV60", "GND"}), "R760": ("2.00M 0.1%", {"K_BUF", "TMR_HI"}),
     "R761": ("825k 0.1%", {"TMR_HI", "TMR_LO"}), "R762": ("1.21M 0.1%", {"TMR_LO", "GND"}),
     "R764": ("1M 0.1%", {"K_BUF", "PW_TAP"}), "R765": ("1.5M 0.1%", {"PW_TAP", "PW_TAP_M"}),
-    "R772": ("1M 0.1%", {"MOTOR_BUS", "RDY_MB"}), "R773": ("64.9k 0.1%", {"RDY_MB", "GND"}),
+    "R772": ("1M 0.1%", {"MOTOR_BUS_IN", "RDY_MB"}), "R773": ("64.9k 0.1%", {"RDY_MB", "GND"}),
     "R774": ("1M 0.1%", {"CHAIN_K", "RDY_CK"}), "R775": ("54.2k 0.1%", {"RDY_CK", "GND"}),
     "R778": ("150k 0.1%", {"PW_TAP_M", "GND"}),
     "R1618": ("100k 0.1%", {"PF_REGEN_I", "REGEN_F_A"}), "R1619": ("100k 0.1%", {"REGEN_F_A", "GND"}),
@@ -801,9 +809,11 @@ check(pin_net("U_CAN", "5") == "MOD_3V3" and pin_net("U_CAN", "4") == "N_CAN_RX"
       and pin_net("U_CAN", "8") == "GND" and bool(res("N_CAN_TX", "MOD_3V3")),
       "CAN: MCP2562FD VIO on MOD_3V3 (RXD can't exceed it), STBY low, TXD pulled up to MOD_3V3")
 for k_ in (1, 2):
-    n_ = "BUMP%d_IN" % k_
+    # MainBoardOptoInputs: the bumper's pull-up is now on the opto's collector, N_BUMPn (the opto rules below)
+    n_ = "N_BUMP%d" % k_
     check(bool(res(n_, "MOD_3V3")) and not any(res(n_, r_) for r_ in RAILS_) and pin_net("J_BUMP%d" % k_, "2") == "GND"
-          and bool(res(n_, "N_BUMP%d" % k_)), "bumper %d: pull-up to MOD_3V3 only, series R to N_BUMP%d, switch to GND" % (k_, k_))
+          and pin_net("U_BUMP%d_OPTO" % k_, "4") == n_,
+          "bumper %d: pull-up to MOD_3V3 only, on the opto's collector N_BUMP%d; switch to GND" % (k_, k_))
 for k_ in (1, 2, 3, 4):
     check(bool(res("N_PWM%d" % k_, "GND")), "expansion PWM %d has no pull-down (must rest low through a reset)" % k_)
     check(bool(res("EXP_PWM%d" % k_, "GND")), "expansion PWM %d has no header-side pull-down (buffer unpowered)" % k_)
@@ -883,6 +893,221 @@ check(bool(res("N_I2C4_SCL", "EXP_I2C4_SCL")) and bool(res("N_I2C4_SDA", "EXP_I2
 for name_ in ("R_HB", "LNK_PWML", "LNK_PWMR", "LNK_SDA", "LNK_SCL", "LNK_SDAPU", "LNK_SCLPU", "LNK_KALLOW", "LNK_E14",
               "LNK_STRAP", "LNK_STRPU", "LNK_ID"):
     check(name_ in links and set(links[name_]) == {"A", "B"}, "%s: needs an A/B either/or pair" % name_)
+
+# MainBoardOptoInputs (2026-12-31; the Owner said yes through Wags; ElectricalTeam Research/2026-12-30-OptoInputReview.md
+# with the checker's fixes): five external contact inputs through an LTV-817S. Each channel must be
+#   rail -> 330R -> BAS416 (reverse guard, cathode to the LED) -> LED (pin 1 A, pin 2 K) -> the cable pin, contact to GND;
+#   the cable pin carries only the LED, the connector and a 100 nF / ESD part to GND (nothing bypasses the opto);
+#   output 10k (dark-current margin), the pull on the same rail as the LED;
+#   and, the fail-safe direction: with NO LED current (dead LED, worn CTR, open wire, unplugged) the output reads the
+#   channel's SAFE state. Common emitter (E on GND, C = output) with a pull-up reads HIGH dark; an emitter follower
+#   (C on the rail, E = output) with a pull-down reads LOW dark.
+OPTO_IN = [   # name, opto role, guard role, rail, cable net, cable pin, return pin, output net, safe dark reading, meaning
+    ("ESTOP_SENSE", "U_ES_OPTO", "D_ES_RV", "3V3_PERIPH", "ESTOP_SNS_RAW", ("J_STOP", "5"), ("J_STOP", "6"),
+     "ESTOP_SENSE", "HIGH", "pressed"),
+    ("Start", "U_ST_OPTO", "D_ST_RV", "3V3", "START_SUP", ("J_STOP", "8"), ("J_STOP", "7"), "START_RAW", "LOW",
+     "no Start"),
+    ("Start sense", "U_SS_OPTO", "D_SS_RV", "3V3", "START_SUP2", ("J_START_SENSE", "1"), ("J_START_SENSE", "2"),
+     "START_RAW2", "LOW", "no Start"),
+    ("bumper 1", "U_BUMP1_OPTO", "D_BUMP1_RV", "MOD_3V3", "BUMP1_IN", ("J_BUMP1", "1"), ("J_BUMP1", "2"), "N_BUMP1",
+     "HIGH", "hit"),
+    ("bumper 2", "U_BUMP2_OPTO", "D_BUMP2_RV", "MOD_3V3", "BUMP2_IN", ("J_BUMP2", "1"), ("J_BUMP2", "2"), "N_BUMP2",
+     "HIGH", "hit"),
+]
+for (nm_, u_, d_, rail_, cab_, cpin_, rpin_, out_, safe_, mean_) in OPTO_IN:
+    up_ = BYROLE.get(u_)
+    check(up_ is not None and not up_["dnp"] and comp_value.get(up_["ref"], "").startswith("LTV-817S")
+          and up_["fp"] == "Package_DIP:SMDIP-4_W9.53mm", "%s: needs a fitted LTV-817S (%s)" % (nm_, u_))
+    if up_ is None:
+        continue
+    a_, k_, e_, c_ = (pin_net(u_, x) for x in ("1", "2", "3", "4"))
+    check(k_ == cab_ and pin_net(*cpin_) == cab_ and pin_net(*rpin_) == "GND",
+          "%s: the LED's cathode must be the cable pin %s-%s (%s), its contact returning on %s-%s (GND)"
+          % (nm_, cpin_[0], cpin_[1], cab_, rpin_[0], rpin_[1]))
+    others_ = [(r_, pn_) for r_, pn_ in members.get(cab_, ()) if (r_, pn_) not in
+               {(up_["ref"], "2"), (BYROLE[cpin_[0]]["ref"], cpin_[1])}]
+    caps_ = [r_ for r_, pn_ in others_ if BYREF[r_]["lib"] in ("Device:C", "Device:D_TVS") and not BYREF[r_]["dnp"]
+             and "GND" in {got.get((r_, "1")), got.get((r_, "2"))}]
+    check(len(caps_) >= 1 and len(caps_) == len(others_),
+          "%s: the cable pin %s must carry only the LED, the connector and a 100 nF / ESD part to GND (got %s)"
+          % (nm_, cab_, sorted(r_ for r_, _ in others_)))
+    dp_ = BYROLE.get(d_)
+    dk_, da_ = (pin_net(d_, "1"), pin_net(d_, "2")) if dp_ else (None, None)
+    led_r_ = res(da_, rail_) if da_ else []
+    check(dp_ is not None and comp_value.get(dp_["ref"], "").startswith("BAS416") and dk_ == a_ and da_ != dk_
+          and {x for x in members.get(a_, ())} == {(up_["ref"], "1"), (dp_["ref"], "1")}
+          and len(led_r_) == 1 and comp_value.get(led_r_[0]) == "330R"
+          and len(members.get(da_, ())) == 2,
+          "%s: the LED must be fed %s -> 330R -> BAS416 (reverse guard) -> LED anode, nothing else on those nodes"
+          % (nm_, rail_))
+    if e_ == "GND" and c_ == out_:
+        form_, lit_ = "common emitter", "LOW"
+    elif c_ == rail_ and e_ == out_:
+        form_, lit_ = "emitter follower", "HIGH"
+    else:
+        form_, lit_ = "neither", None
+    check(lit_ is not None, "%s: the opto output must be a common emitter (E GND, C %s) or an emitter follower "
+                            "(C %s, E %s)" % (nm_, out_, rail_, out_))
+    ups_ = [r_ for x_ in RAILS_ | {"MOD_3V3"} for r_ in res(out_, x_)]
+    downs_ = res(out_, "GND")
+    dark_ = "HIGH" if ups_ and not downs_ else "LOW" if downs_ and not ups_ else "undefined"
+    check(dark_ == safe_ and lit_ != safe_,
+          "%s: with no LED current (dead LED, worn CTR, open wire) %s reads %s; it must read %s (%s)"
+          % (nm_, out_, dark_, safe_, mean_))
+    pull_ = ups_ + downs_
+    check(len(pull_) == 1 and comp_value.get(pull_[0]) == "10k"
+          and (not ups_ or res(out_, rail_) == ups_),
+          "%s: the output needs one 10k pull resistor (to %s or GND; the opto's dark-current margin), got %s"
+          % (nm_, rail_, [(r_, comp_value.get(r_)) for r_ in pull_]))
+# MainBoardOptoInputs check (Should fix 1), tightened on the re-check of a0b9da1: REMOTE_START (U501 P4 -> R_RS ->
+# D_RS -> START_RAW, R_ST_PD to GND, then the RC R703 -> START_DB with C701 to GND) must reach U_START's VIH at worst
+# case, every value read from the netlist. Worst case: 3V3 3.2 V; TCA9534 VOH drop 13 mV (<= 50 ohm, TI-TCA9534 p.6);
+# BAS416 VF 0.9 V max at 1 mA (Datasheets/Nexperia-BAS416-viaLCSC.pdf, printed p.3, "3 / 10"); R_ST_PD -1.5 %, R_RS
+# and the RC resistor +1.5 %; U701 input leakage 1 uA through the RC resistor (SCES586E); the RC cap +10 %. VIH 2.0 V
+# (SCES586E p.4). Margin (coordinator): START_RAW >= 2.10 V worst, and START_DB past VIH within 80 ms (Firmware holds
+# REMOTE_START 100 ms). The old 1k R_RS (2.06 V, ~95 ms) fails both.
+import math  # noqa: E402
+RS_V_MIN, RS_T_MAX = 2.10, 0.080
+
+
+def _ohms(v_):
+    v_ = (v_ or "").split()[0] if v_ else ""
+    mult = {"R": 1, "k": 1e3, "M": 1e6}
+    for k_, m_ in mult.items():
+        if k_ in v_:
+            a_, _, b_ = v_.partition(k_)
+            try:
+                return float(a_ if "." in a_ or not b_ else a_ + "." + b_) * m_   # 4.7k, 10k, 4k7
+            except ValueError:
+                return None
+    try:
+        return float(v_)
+    except ValueError:
+        return None
+
+
+def _farads(v_):
+    """'2.2uF X7R 10V' -> 2.2e-6; '100nF' -> 1e-7; '4u7' -> 4.7e-6. None if unreadable."""
+    v_ = ((v_ or "").split() or [""])[0].replace("\u00b5", "u").rstrip("F")
+    for k_, m_ in (("p", 1e-12), ("n", 1e-9), ("u", 1e-6), ("m", 1e-3)):
+        if k_ in v_:
+            a_, _, b_ = v_.partition(k_)
+            try:
+                return float(a_ if "." in a_ or not b_ else a_ + "." + b_) * m_
+            except ValueError:
+                return None
+    return None
+
+
+_rs, _pd = BYROLE["R_RS"]["ref"], BYROLE["R_ST_PD"]["ref"]
+_rrs, _rpd = _ohms(comp_value.get(_rs)), _ohms(comp_value.get(_pd))
+_rcr, _rcc = res("START_RAW", "START_DB"), two_terminal("Device:C", "START_DB", "GND")
+_rdb = _ohms(comp_value.get(_rcr[0])) if len(_rcr) == 1 else None
+_cdb = sum(_farads(comp_value.get(c_)) or float("nan") for c_ in _rcc) if _rcc else None
+check(pin_net("R_RS", "1") == "REMOTE_START" and pin_net("R_RS", "2") == "RS_D" and pin_net("D_RS", "2") == "RS_D"
+      and pin_net("D_RS", "1") == "START_RAW" and {pin_net("R_ST_PD", "1"), pin_net("R_ST_PD", "2")} == {"START_RAW", "GND"}
+      and _rrs and _rpd, "REMOTE_START path: U501 P4 -> R_RS -> D_RS -> START_RAW, R_ST_PD to GND")
+check(bool(_rdb) and bool(_cdb) and _cdb == _cdb,
+      "REMOTE_START RC: need one readable resistor START_RAW -> START_DB and readable caps START_DB -> GND, got %s / %s"
+      % ([(r_, comp_value.get(r_)) for r_ in _rcr], [(c_, comp_value.get(c_)) for c_ in _rcc]))
+if _rrs and _rpd and _rdb and _cdb and _cdb == _cdb:
+    _rs_w, _pd_w, _rdb_w, _cdb_w = _rrs * 1.015, _rpd * 0.985, _rdb * 1.015, _cdb * 1.1
+    _v_rs = (3.2 - 0.013 - 0.9) * _pd_w / (_pd_w + _rs_w) - 1e-6 * _rdb_w
+    check(_v_rs >= RS_V_MIN, "REMOTE_START worst case: START_RAW %.2f V is below %.2f V (U_START's VIH 2.0 V + margin; "
+          "R_RS %s, R_ST_PD %s)" % (_v_rs, RS_V_MIN, comp_value.get(_rs), comp_value.get(_pd)))
+    if _v_rs > 2.0:
+        _tau = (_rdb_w + _rs_w * _pd_w / (_rs_w + _pd_w)) * _cdb_w
+        _t_rs = -_tau * math.log(1 - 2.0 / _v_rs)
+        check(_t_rs <= RS_T_MAX, "REMOTE_START worst case: START_DB crosses VIH after %.0f ms, past %.0f ms (Firmware "
+              "holds 100 ms; RC %s / %s)" % (_t_rs * 1e3, RS_T_MAX * 1e3, comp_value.get(_rcr[0]),
+                                            " + ".join(comp_value.get(c_) for c_ in _rcc)))
+# Re-check of a0b9da1 and its follow-ups (the lead): every PTC that sees the pack must be rated >= 60 V. The pack is
+# 29.4 V, and the SMCJ33A / SMBJ33A let more through (clamp ~53 V); a tripped PTC carries the whole of it. Ratings come
+# only from a datasheet on file, by the LCSC code bought; a code not in this table fails, so a swap has to bring its
+# rating here. F_SAFETY must also take a hard J_STOP short from the pack: max fault current >= 40 A.
+# MainBoardOptoInputs 6 (re-check of 7732b9b): the fuses are found from the NETLIST, not a list: every F-part with a
+# pin on PACK_PROT, MOTOR_BUS or MOTOR_BUS_IN. The floor is 60 V, except where PTC_V_FLOOR names a lower one, with
+# its reason. Max fault current is pinned only for F_SAFETY (the others are listed in the report: F1501 is 10 A).
+# MainBoardOptoInputs 7: F103 is now a one-time fuse (not a PTC); the voltage rule still holds it (>= 60 V).
+#   code: (Vmax, Imax fault, source)
+PTC_RATING = {"C56705121": (60, 10, "LUTE 1812L100/60GRW, Datasheets/LUTE-1812L-viaLCSC.pdf"),
+              "C960026": (30, 40, "BHFUSE BSMD1812-200-30V, LCSC listing"),
+              "C48985875": (30, None, "LUTE 1812L300/30GR, LCSC listing"),
+              "C3202936": (60, 100, "Bel Fuse 0ZCF0100AF2A, Datasheets/BelFuse-0ZCF-viaLCSC.pdf p.1"),
+              "C18198350": (60, 40, "LUTE 2920L100/60GRL, Datasheets/LUTE-2920L-viaLCSC.pdf"),
+              "C49326266": (60, 40, "LUTE 2920L200/60GR, Datasheets/LUTE-2920L-viaLCSC.pdf"),
+              "C41414038": (60, 50, "LUTE 2512L100/60QR, Datasheets/LUTE-2512L-viaLCSC.pdf p.1"),
+              "C20608683": (60, 40, "LUTE 1812L020/60GR, Datasheets/LUTE-1812L020-viaLCSC.pdf p.2"),
+              "C19723490": (48, 40, "LUTE 1812L110/48QR, Datasheets/LUTE-1812L020-viaLCSC.pdf p.3 (the family table)"),
+              # MainBoardOptoInputs 7: a one-time fuse not at LCSC, keyed by its MPN (found in the LCSC field's text)
+              "0679L2000": (125, None, "Bel Fuse 0679L2000, Datasheets/BelFuse-0679L-Series.pdf p.1")}
+# MainBoardOptoInputs 7 (the lead's call on item 72): F_MBUS is a one-time fuse that must clear a board-side short fed
+# by the pack through the closed contactor: DC breaking capacity >= 1 kA. code: (A DC, at V DC, source). EST: Bel's
+# 10 kA at 86 V DC is taken to cover 29.4 V (a fuse clears more easily at a lower voltage; the sheet has no 29 V figure).
+FUSE_BREAK = {"0679L2000": (10000, 86, "Bel Fuse 0679L2000, BelFuse-0679L-Series.pdf p.1 (250 mA-10 A: 10,000 A DC at 86 V)")}
+F_MBUS_BREAK_MIN = 1000
+PTC_NETS = {"PACK_PROT", "MOTOR_BUS", "MOTOR_BUS_IN"}
+PTC_V_DEFAULT, F_SAFETY_IMAX_MIN = 60, 40
+# role: (floor V, why). F_SENS (the sensor feed, not the safety chain): above the SMCJ33A's 40.6 V VBR max, so it
+# only sees more than its 48 V during a clamped surge (the checker's call on 7732b9b)
+PTC_V_FLOOR = {"F_SENS": (41, "above the SMCJ33A's 40.6 V VBR max; not on the safety chain")}
+PTC_MUST_FIND = ["F_SAFETY", "F_PRE", "F_MBUS", "PTC_DIS", "F_TRK", "F_MOD", "F_SENS"]
+_lcsc_field = {}
+for c_ in findall(find(root, "components"), "comp"):
+    for f_ in findall(find(c_, "fields"), "field"):
+        if find(f_, "name")[1] == "LCSC" and len(f_) > 2:
+            _lcsc_field[find(c_, "ref")[1]] = str(f_[2])
+_ptc_refs = sorted({ref for (ref, pn), n in got.items() if ref.startswith("F") and n in PTC_NETS},
+                   key=lambda r_: (len(r_), r_))
+_role_of = {p_["ref"]: p_["role"] for p_ in design.PARTS}
+for role_ in PTC_MUST_FIND:     # a renamed net would otherwise empty the rule quietly
+    check(BYROLE[role_]["ref"] in _ptc_refs, "PTC rule: %s (%s) not found on %s; the rule finds fuses by net"
+          % (role_, BYROLE[role_]["ref"], "/".join(sorted(PTC_NETS))))
+for _f in _ptc_refs:
+    role_ = _role_of.get(_f) or "fuse"
+    _txt = _lcsc_field.get(_f, "")
+    _code = (_txt.split() or [""])[0]
+    if not re.match(r"^C\d+$", _code):    # not an LCSC code: look for a known MPN in the text
+        _code = next((k_ for k_ in PTC_RATING if not k_.startswith("C") and k_ in _txt), _code)
+    _fv = PTC_RATING.get(_code, (None, None, "no datasheet rating on file"))
+    _vmin, _why = PTC_V_FLOOR.get(role_, (PTC_V_DEFAULT, "pack 29.4 V + TVS clamp"))
+    check(_fv[0] is not None and _fv[0] >= _vmin,
+          "%s %s (%s): rated %s V, must be >= %d V (%s; %s)"
+          % (role_, _f, _code or "no LCSC code", _fv[0], _vmin, _why, _fv[2]))
+    if role_ == "F_SAFETY":
+        check(_fv[1] is not None and _fv[1] >= F_SAFETY_IMAX_MIN,
+              "%s %s (%s): max fault current %s A, must be >= %d A (a hard J_STOP short from the pack; %s)"
+              % (role_, _f, _code or "no LCSC code", _fv[1], F_SAFETY_IMAX_MIN, _fv[2]))
+    if role_ == "F_MBUS":
+        _br = FUSE_BREAK.get(_code, (None, None, "no breaking-capacity figure on file (a PTC has none)"))
+        check(_br[0] is not None and _br[0] >= F_MBUS_BREAK_MIN,
+              "%s %s (%s): breaking capacity %s A DC, must be >= %d A DC (a board-side short fed by the pack through "
+              "the closed contactor; %s)" % (role_, _f, _code or "no LCSC code", _br[0], F_MBUS_BREAK_MIN, _br[2]))
+print("PTC rule: %d fuses on %s: %s" % (len(_ptc_refs), "/".join(sorted(PTC_NETS)), " ".join(_ptc_refs)))
+
+# MainBoardOptoInputs 6 (re-check of 7732b9b, must-fix 1): every Power net must match a Power netclass pattern in the
+# .kicad_pro, by its FULL netlist name (KiCad matches the whole name; a global net has no sheet path). Otherwise the
+# router gives that copper default-class width and clearance. The list is layout_placement.POWER_NETS, read with ast
+# (that file runs board code on import).
+import ast  # noqa: E402
+import fnmatch  # noqa: E402
+import json  # noqa: E402
+POWER_NETS = next(ast.literal_eval(n_.value) for n_ in ast.parse(open(os.path.join(HERE, "layout_placement.py")).read()).body
+                  if isinstance(n_, ast.Assign) and getattr(n_.targets[0], "id", "") == "POWER_NETS")
+_pro = json.load(open(os.path.join(os.path.dirname(HERE), "RobotBoardV1.kicad_pro")))
+_pow_pat = [d_["pattern"] for d_ in _pro["net_settings"].get("netclass_patterns", []) if d_["netclass"] == "Power"]
+_full = {}
+for net_ in findall(find(root, "nets"), "net"):
+    _nm = find(net_, "name")[1]
+    _cl = find(net_, "class")
+    _full.setdefault(_nm.split("/")[-1], []).append((_nm, _cl[1] if _cl else None))
+for n_ in POWER_NETS:
+    for fn_, cl_ in _full.get(n_, [(None, None)]):
+        check(fn_ is not None and any(fnmatch.fnmatchcase(fn_, pt_) for pt_ in _pow_pat),
+              "NETCLASS: %s (netlist name %r) matches no Power pattern in RobotBoardV1.kicad_pro: the router would "
+              "give it default-class width and clearance" % (n_, fn_))
+        # the export also names the class KiCad itself matched (the netlist must be exported with this .kicad_pro)
+        check(cl_ in (None, "Power"), "NETCLASS: %s exports as class %r, not Power (KiCad's own match)" % (n_, cl_))
 print("structure: %d checks" % nstruct)
 
 # ---------------------------------------------------------------- Draft11: every pad on a net; pin-map audit

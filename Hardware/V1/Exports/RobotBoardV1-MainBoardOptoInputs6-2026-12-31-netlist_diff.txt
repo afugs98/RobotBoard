@@ -1,0 +1,1 @@
+part F1101: ('3A', 'Fuse:Fuse_1812_4532Metric', 'C48985875 (LUTE 1812L300/30GR)') -> ('2A', 'Fuse:Fuse_2920_7451Metric', 'C49326266 (LUTE 2920L200/60GR, 2.0 A hold, 60 V, 40 A)')

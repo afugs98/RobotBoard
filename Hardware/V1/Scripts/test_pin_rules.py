@@ -170,7 +170,7 @@ def _enc_bypass(r):
 
 
 def _bump_pu(k):
-    return _r_between("BUMP%d_IN" % k, "MOD_3V3")
+    return _r_between("N_BUMP%d" % k, "MOD_3V3")   # MainBoardOptoInputs: the pull-up is on the opto's collector
 
 
 CASES = [
@@ -392,6 +392,93 @@ CASES = [
      lambda r: set_value(r, "D802", "BZT52C8V2"), ["CHG CLAMP D802 BZT52C8V2: VZ up to 8.98 V at 70 C"]),
     ("MainBoardChargerSW 2: charger clamp D802 as a part with no datasheet limits on file",
      lambda r: set_value(r, "D802", "MMSZ5V6"), ["CHG CLAMP D802: 'MMSZ5V6' has no datasheet limits"]),
+    # MainBoardOptoInputs (2026-12-31): one must-fail case per channel for the fail-safe direction (the output's pull
+    # flipped, so a dead LED / worn CTR / open wire would read the UNSAFE state), and one more fault per channel
+    ("Opto: ESTOP_SENSE pull-up flipped to GND (a dead opto would read released)",
+     lambda r: move(r, ROLE["R_ES_PU"], "2", "GND"),
+     ["ESTOP_SENSE: with no LED current (dead LED, worn CTR, open wire) ESTOP_SENSE reads LOW; it must read HIGH"]),
+    ("Opto: Start pull-down flipped to 3V3 (a dead opto would read Start)",
+     lambda r: move(r, ROLE["R_ST_PD"], "2", "3V3"),
+     ["Start: with no LED current (dead LED, worn CTR, open wire) START_RAW reads HIGH; it must read LOW"]),
+    ("Opto: Start sense pull-down flipped to 3V3 (a dead opto would read Start)",
+     lambda r: move(r, ROLE["R_SS_PD"], "2", "3V3"),
+     ["Start sense: with no LED current (dead LED, worn CTR, open wire) START_RAW2 reads HIGH; it must read LOW"]),
+    ("Opto: bumper 1 pull-up flipped to GND (a dead opto would read not hit)",
+     lambda r: move(r, ROLE["R_BUMP1_PU"], "2", "GND"),
+     ["bumper 1: with no LED current (dead LED, worn CTR, open wire) N_BUMP1 reads LOW; it must read HIGH"]),
+    ("Opto: bumper 2 pull-up flipped to GND (a dead opto would read not hit)",
+     lambda r: move(r, ROLE["R_BUMP2_PU"], "2", "GND"),
+     ["bumper 2: with no LED current (dead LED, worn CTR, open wire) N_BUMP2 reads LOW; it must read HIGH"]),
+    ("Opto: ESTOP_SENSE LED fed from always-on 3V3 (draws parked)",
+     lambda r: move(r, ROLE["R_ES_LED"], "1", "3V3"),
+     ["ESTOP_SENSE: the LED must be fed 3V3_PERIPH -> 330R -> BAS416"]),
+    ("Opto: Start reverse guard (BAS416) bypassed (24 V on J701-8 would reverse the LED)",
+     lambda r: bypass(r, ROLE["D_ST_RV"], "ST_LED_D", "ST_LED_A"),
+     ["Start: the LED must be fed 3V3 -> 330R -> BAS416"]),
+    ("Opto: Start sense pull-down back to 100k (hot dark current could lift START_RAW2)",
+     lambda r: set_value(r, ROLE["R_SS_PD"], "100k"),
+     ["Start sense: the output needs one 10k pull resistor"]),
+    ("Opto: bumper 1 cable pin's 100 nF removed (no ESD part at J2102-1)",
+     lambda r: move(r, ROLE["C_BUMP1_ESD"], "1", "GND"),
+     ["bumper 1: the cable pin BUMP1_IN must carry only the LED, the connector and a 100 nF / ESD part to GND"]),
+    ("Opto: bumper 2 pull-up moved onto the cable pin (bypasses the opto)",
+     lambda r: move(r, ROLE["R_BUMP2_PU"], "1", "BUMP2_IN"),
+     ["bumper 2: the cable pin BUMP2_IN must carry only the LED", "bumper 2: with no LED current"]),
+    # the check of 01c8447 (Should fix 1): REMOTE_START must reach U_START's VIH at worst case
+    ("Opto check: R_RS (R769) at 4.7k (REMOTE_START worst case below U_START's VIH)",
+     lambda r: set_value(r, ROLE["R_RS"], "4.7k"),
+     ["REMOTE_START worst case: START_RAW 1.53 V is below 2.10 V"]),
+    # the re-check of a0b9da1: the RC is read from the netlist, with margin (>= 2.10 V, <= 80 ms); the old 1k fails
+    ("Opto re-check: R_RS (R769) back at the old 1k (2.06 V, ~93 ms: under the 2.10 V / 80 ms margin)",
+     lambda r: set_value(r, ROLE["R_RS"], "1k"),
+     ["REMOTE_START worst case: START_RAW 2.06 V is below 2.10 V",
+      "REMOTE_START worst case: START_DB crosses VIH after 93 ms, past 80 ms"]),
+    ("Opto re-check: C701 (START_DB) at 4.7 uF (timing branch: VIH after ~129 ms)",
+     lambda r: set_value(r, "C701", "4.7uF X7R 10V"),
+     ["REMOTE_START worst case: START_DB crosses VIH after 129 ms, past 80 ms"]),
+    ("Re-check: F_SAFETY (F102) back on the 30 V PTC C960026",
+     lambda r: set_comp_field(r, ROLE["F_SAFETY"], "LCSC", "C960026 (BHFUSE BSMD1812-200-30V)"),
+     ["F_SAFETY F102 (C960026): rated 30 V, must be >= 60 V"]),
+    ("Re-check: F_SAFETY (F102) on a PTC with no rating on file",
+     lambda r: set_comp_field(r, ROLE["F_SAFETY"], "LCSC", "C123456 (some PTC)"),
+     ["F_SAFETY F102 (C123456): rated None V, must be >= 60 V"]),
+    # follow-up: F_PRE (F701, on PACK_PROT) is held to 60 V too
+    ("Follow-up: F_PRE (F701) back on the 30 V PTC C960026",
+     lambda r: set_comp_field(r, ROLE["F_PRE"], "LCSC", "C960026 (BHFUSE BSMD1812-200-30V)"),
+     ["F_PRE F701 (C960026): rated 30 V, must be >= 60 V"]),
+    # MainBoardOptoInputs 5 (the lead's calls): F102's fault rating, F103 and F702 at 60 V, BUS_RDY on the real bus
+    ("Lead: F_SAFETY (F102) back on the 10 A-fault 1812 part C56705121",
+     lambda r: set_comp_field(r, ROLE["F_SAFETY"], "LCSC", "C56705121 (LUTE 1812L100/60GRW, 1.0 A hold, 60 V)"),
+     ["F_SAFETY F102 (C56705121): max fault current 10 A, must be >= 40 A"]),
+    ("Lead: F_MBUS (F103) back on the 30 V PTC C960026",
+     lambda r: set_comp_field(r, ROLE["F_MBUS"], "LCSC", "C960026 (BHFUSE BSMD1812-200-30V)"),
+     ["F_MBUS F103 (C960026): rated 30 V, must be >= 60 V"]),
+    ("Lead: PTC_DIS (F702) back to no code (the old 0.1 A 35 V TO SIZE)",
+     lambda r: set_comp_field(r, ROLE["PTC_DIS"], "LCSC", "unknown"),
+     ["PTC_DIS F702 (unknown): rated None V, must be >= 60 V"]),
+    ("Lead: BUS_RDY tap (R_RDY_MB_TOP) back on the board-side MOTOR_BUS",
+     lambda r: move(r, ROLE["R_RDY_MB_TOP"], "1", "MOTOR_BUS"),
+     ["BUS_RDY tap: R_RDY_MB_TOP must run from MOTOR_BUS_IN"]),
+    # MainBoardOptoInputs 6 (re-check of 7732b9b): the PTC rule finds its fuses by net; the Power netclass check
+    ("Re-check: F_TRK (F1101) back on the 30 V PTC C48985875",
+     lambda r: set_comp_field(r, ROLE["F_TRK"], "LCSC", "C48985875 (LUTE 1812L300/30GR)"),
+     ["F_TRK F1101 (C48985875): rated 30 V, must be >= 60 V"]),
+    ("Re-check: F_SENS (F2001) on a 30 V PTC, under its 41 V floor",
+     lambda r: set_comp_field(r, ROLE["F_SENS"], "LCSC", "C960026 (BHFUSE BSMD1812-200-30V)"),
+     ["F_SENS F2001 (C960026): rated 30 V, must be >= 41 V"]),
+    ("Re-check: a fuse not on any list (F_WS1) moved onto PACK_PROT is found by net",
+     lambda r: move(r, ROLE["F_WS1"], "1", "PACK_PROT"),
+     ["F_WS1 %s (C3762327): rated None V, must be >= 60 V" % ROLE["F_WS1"]]),
+    ("Re-check: MOTOR_BUS_IN back to a sheet-local name the Power pattern doesn't match",
+     lambda r: find(net_named(r, "MOTOR_BUS_IN"), "name").__setitem__(1, "/1. Pack input and protection/MOTOR_BUS_IN"),
+     ["NETCLASS: MOTOR_BUS_IN (netlist name '/1. Pack input and protection/MOTOR_BUS_IN') matches no Power pattern"]),
+    ("Re-check: MOTOR_BUS_IN exported in the Default class (7732b9b's state)",
+     lambda r: find(net_named(r, "MOTOR_BUS_IN"), "class").__setitem__(1, "Default"),
+     ["NETCLASS: MOTOR_BUS_IN exports as class 'Default', not Power"]),
+    # MainBoardOptoInputs 7 (the lead's call on item 72): F103 is a one-time fuse with >= 1 kA DC breaking capacity
+    ("Lead: F_MBUS (F103) back on the 60 V PTC C49326266 (40 A fault rating, no breaking capacity)",
+     lambda r: set_comp_field(r, ROLE["F_MBUS"], "LCSC", "C49326266 (LUTE 2920L200/60GR, 2.0 A hold, 60 V, 40 A)"),
+     ["F_MBUS F103 (C49326266): breaking capacity None A DC, must be >= 1000 A DC"]),
 ]
 
 

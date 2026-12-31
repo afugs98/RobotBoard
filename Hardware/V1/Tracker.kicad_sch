@@ -2569,7 +2569,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "3A"
+		(property "Value" "2A"
 			(at 19.05 41.428 90)
 			(effects
 				(font
@@ -2578,7 +2578,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Fuse:Fuse_1812_4532Metric"
+		(property "Footprint" "Fuse:Fuse_2920_7451Metric"
 			(at 19.05 43.628 0)
 			(hide yes)
 			(effects
@@ -2615,7 +2615,16 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "C48985875 (LUTE 1812L300/30GR)"
+		(property "LCSC" "C49326266 (LUTE 2920L200/60GR, 2.0 A hold, 60 V, 40 A)"
+			(at 19.05 43.628 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "MainBoardOptoInputs 6 (re-check of 7732b9b): C49326266 LUTE 2920L200/60GR in a 2920 (was the 30 V C48985875 1812L300/30GR on PACK_PROT). Datasheet (LUTE-2920L-viaLCSC.pdf): 2.00 A hold, 4.00 A trip, 60 V, 40 A max fault, <= 4.5 s at 8 A; 1.16 A at 70 C, 0.90 A at 85 C. Load: U_TRK_BUCK at its 2 A output limit, 5 V, 85 % (EST): 0.74 A in at a 16 V pack, 0.40 A at 29.4 V (GSM bursts ~2 A peak average far lower): 1.58x at 70 C, 1.22x at 85 C. No 60 V 1812 on file holds it: the best, 1812L100/60GRW (C56705121), holds 0.58 A at 70 C"
 			(at 19.05 43.628 0)
 			(hide yes)
 			(effects
