@@ -12294,7 +12294,7 @@
 				)
 			)
 		)
-		(property "Notes" "ChargerFallback (Owner via Wags, 2026-12-30): DNP. The old hardware charger gate, kept as a footprint; JP_CHG_Q (bridged) shorts its drain-source as built. FALLBACK: cut JP_CHG_Q, fit this and R_CHG_PD. H7Main: source to K1_Q4 (Q_K1_ALLOW below it). Gate CHG_OK (3.3 V push-pull, charger detect): conducts only with the wire supervised as 'no charger'. The Q_WDT / Q_STR 60 V logic-level line, for K1 pull-in margin. Not a 30 V part (AO3400A): an open FET here sees the pack plus D702's flyback, ~30 V. K1 coil ~20 mA"
+		(property "Notes" "ChargerFallback (Owner via Wags, 2026-12-30): DNP. The old hardware charger gate, kept as a footprint; JP_CHG_Q (bridged) shorts its drain-source as built. FALLBACK: cut JP_CHG_Q, fit this and R_CHG_PD. H7Main: source to K1_Q4 (Q_K1_ALLOW below it). Gate CHG_OK (ChargerOpto: the opto's collector, 10k to 3V3, LOW = charger in; a broken inhibit wire reads 'no charger' here too): conducts only with the wire supervised as 'no charger'. The Q_WDT / Q_STR 60 V logic-level line, for K1 pull-in margin. Not a 30 V part (AO3400A): an open FET here sees the pack plus D702's flyback, ~30 V. K1 coil ~20 mA"
 			(at 890.27 214.92 0)
 			(hide yes)
 			(effects
@@ -12471,7 +12471,7 @@
 				)
 			)
 		)
-		(property "Notes" "ChargerFallback: DNP; fit with Q_CHG. Q_CHG gate pull-down, on CHG_OK, the window AND's output"
+		(property "Notes" "ChargerFallback: DNP; fit with Q_CHG. Q_CHG gate pull-down, on CHG_OK (ChargerOpto: the opto's collector, 10k up; 10M down leaves it at 3.3 V x 10M / 10.01M)"
 			(at 971.55 214.824 0)
 			(hide yes)
 			(effects

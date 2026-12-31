@@ -5046,7 +5046,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft11: TCA9535 (16 I/O; was a TCA9534) at 0x22 (A1 high, A0/A2 low), so four ESP32 GPIOs could go to the wheel sensors. No reset pin, no internal pull-ups (TI-TCA9535.pdf p1), so it holds its outputs through an ESP32 reset. All pins are inputs at power-up: every output has a pull-down. ESP32-owned in both modes. P00 MODULE_PWR_EN, P01 NRST_PULL, P02 spare (U504_P02_SPARE, R511 pull-down; was H7_BOOT0, renamed 2026-12-30: not wired to BOOT0), P03 TFT_RST_E, P04 TFT_BL, P05 PERIPH_OK, P06/P07 AT_LIMIT_N front/rear (in), P10 TRK_PWR_EN (out, was GPIO27), P11 MODEM_PWRKEY (out, was GPIO26), P12 CHARGER_PRESENT (in, was GPIO34), P13 CHG_WIRE_OK (in), P14 CHG_OVR_N (in; ChargerSoftware 2026-12-30: LOW = JP_CHG_OVR bridged; KEEP P14 AN INPUT, a bridged jumper shorts it to GND), P15-P17 spare. INT not used"
+		(property "Notes" "Draft11: TCA9535 (16 I/O; was a TCA9534) at 0x22 (A1 high, A0/A2 low), so four ESP32 GPIOs could go to the wheel sensors. No reset pin, no internal pull-ups (TI-TCA9535.pdf p1), so it holds its outputs through an ESP32 reset. All pins are inputs at power-up: every output has a pull-down. ESP32-owned in both modes. P00 MODULE_PWR_EN, P01 NRST_PULL, P02 spare (U504_P02_SPARE, R511 pull-down; was H7_BOOT0, renamed 2026-12-30: not wired to BOOT0), P03 TFT_RST_E, P04 TFT_BL, P05 PERIPH_OK, P06/P07 AT_LIMIT_N front/rear (in), P10 TRK_PWR_EN (out, was GPIO27), P11 MODEM_PWRKEY (out, was GPIO26), P12 CHARGER_PRESENT (in, was GPIO34), P13 spare (ChargerOpto: was CHG_WIRE_OK), P14 CHG_OVR_N (in; ChargerSoftware 2026-12-30: LOW = JP_CHG_OVR bridged; KEEP P14 AN INPUT, a bridged jumper shorts it to GND), P15-P17 spare. INT not used"
 			(at 171.45 132.64 0)
 			(hide yes)
 			(effects
@@ -5602,27 +5602,16 @@
 		)
 		(uuid "52287eb0-f08b-52d0-8032-449c0b96213f")
 	)
-	(global_label "CHG_WIRE_OK"
-		(shape passive)
+	(label "EXP3_P13"
 		(at 218.44 182.88 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
 		(uuid "9c843efb-653b-5642-a02f-083c33fe932d")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 218.44 182.88 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
 	)
 	(wire
 		(pts
@@ -7123,14 +7112,14 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 194.31 224.79 90)
+		(at 190.5 224.79 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "916e44fe-b803-5de4-ae3b-fba0794da067")
-		(property "Reference" "R518"
+		(uuid "255c46f0-44bb-50c9-a571-ecd9e8bad504")
+		(property "Reference" "R517"
 			(at 175.26 216.574 90)
 			(effects
 				(font
@@ -7176,7 +7165,7 @@
 				)
 			)
 		)
-		(property "Role" "R_CHG_OVR_PU"
+		(property "Role" "R_P13_PD"
 			(at 175.26 221.174 90)
 			(effects
 				(font
@@ -7194,8 +7183,160 @@
 				)
 			)
 		)
-		(property "Notes" "ChargerSoftware (Owner, 2026-12-30): U504 P14 (CHG_OVR_N) pull-up, was this pin's 100k pull-down (same part line). HIGH = no override; LOW = JP_CHG_OVR bridged (its pad 3 to the GND pad). 0 uA unbridged; 33 uA on always-on 3V3 while bridged (~6 uA from the pack)"
+		(property "Notes" "Draft11: spare U504 pin, pulled down. H7Main used P13 for CHG_WIRE_OK and burned this designator; ChargerOpto (2026-12-30) removed the window and restored it"
 			(at 175.26 221.174 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e6058649-893c-504b-a06c-89d8c57ae511")
+		)
+		(pin "2"
+			(uuid "1937de38-e439-52d3-8122-303ea948805d")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/04ea4acf-6cea-5772-8dca-728c2f943d4c"
+					(reference "R517")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 186.69 224.79)
+			(xy 184.15 224.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f06682df-57db-5757-b27e-46ae18610507")
+	)
+	(label "EXP3_P13"
+		(at 184.15 224.79 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "589ea4e7-af5d-50c4-a177-461b21665e63")
+	)
+	(wire
+		(pts
+			(xy 194.31 224.79)
+			(xy 196.85 224.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "23f339f2-545b-55c8-be41-04037877f781")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 196.85 224.79 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "96f09ea3-e070-5105-bbae-62bd6beaf7c6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 196.85 224.79 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 228.6 224.79 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "916e44fe-b803-5de4-ae3b-fba0794da067")
+		(property "Reference" "R518"
+			(at 209.55 216.574 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "100k"
+			(at 209.55 218.974 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 209.55 221.174 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 209.55 221.174 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 209.55 221.174 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "R_CHG_OVR_PU"
+			(at 209.55 221.174 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
+			(at 209.55 221.174 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "ChargerSoftware (Owner, 2026-12-30): U504 P14 (CHG_OVR_N) pull-up, was this pin's 100k pull-down (same part line). HIGH = no override; LOW = JP_CHG_OVR bridged (its pad 3 to the GND pad). 0 uA unbridged; 33 uA on always-on 3V3 while bridged (~6 uA from the pack)"
+			(at 209.55 221.174 0)
 			(hide yes)
 			(effects
 				(font
@@ -7220,8 +7361,8 @@
 	)
 	(wire
 		(pts
-			(xy 190.5 224.79)
-			(xy 187.96 224.79)
+			(xy 224.79 224.79)
+			(xy 222.25 224.79)
 		)
 		(stroke
 			(width 0)
@@ -7231,7 +7372,7 @@
 	)
 	(global_label "CHG_OVR_N"
 		(shape passive)
-		(at 187.96 224.79 180)
+		(at 222.25 224.79 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7241,7 +7382,7 @@
 		)
 		(uuid "867f5891-964e-52ed-ad7f-3ea9135ffbfe")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 187.96 224.79 180)
+			(at 222.25 224.79 180)
 			(hide yes)
 			(effects
 				(font
@@ -7253,8 +7394,8 @@
 	)
 	(wire
 		(pts
-			(xy 198.12 224.79)
-			(xy 200.66 224.79)
+			(xy 232.41 224.79)
+			(xy 234.95 224.79)
 		)
 		(stroke
 			(width 0)
@@ -7264,7 +7405,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 200.66 224.79 0)
+		(at 234.95 224.79 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7274,150 +7415,7 @@
 		)
 		(uuid "0eb83c6a-94ef-595f-91c9-a0de7e7dbe3f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 200.66 224.79 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 228.6 222.25 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "9709d00a-1d91-56de-ac5a-e1dfece25752")
-		(property "Reference" "R519"
-			(at 213.36 216.534 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "100k"
-			(at 213.36 218.934 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 213.36 221.134 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Datasheet" ""
-			(at 213.36 221.134 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 213.36 221.134 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
-			(at 213.36 221.134 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Notes" "Draft11: spare U504 pin, pulled down"
-			(at 213.36 221.134 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e257637c-80b1-558e-86a7-8a826d3d0651")
-		)
-		(pin "2"
-			(uuid "134899d1-11c7-503c-a113-dbfa66054181")
-		)
-		(instances
-			(project "RobotBoardV1"
-				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/04ea4acf-6cea-5772-8dca-728c2f943d4c"
-					(reference "R519")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 224.79 222.25)
-			(xy 222.25 222.25)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ff1b43f1-1a92-5f3d-8709-eea6e85f0d30")
-	)
-	(label "EXP3_P15"
-		(at 222.25 222.25 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "f4526aa7-bbef-5411-a30e-a082c1c9f6d9")
-	)
-	(wire
-		(pts
-			(xy 232.41 222.25)
-			(xy 234.95 222.25)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "11594d72-2d72-53dc-aeb5-c93b2c21026a")
-	)
-	(global_label "GND"
-		(shape passive)
-		(at 234.95 222.25 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "746c5a1a-2688-5cba-a8cc-3374c39d5b30")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 234.95 222.25 0)
+			(at 234.95 224.79 0)
 			(hide yes)
 			(effects
 				(font
@@ -7435,8 +7433,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "df4da634-cc1c-50a4-906c-b07b7eb02a88")
-		(property "Reference" "R520"
+		(uuid "9709d00a-1d91-56de-ac5a-e1dfece25752")
+		(property "Reference" "R519"
 			(at 248.92 216.534 90)
 			(effects
 				(font
@@ -7501,15 +7499,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "4f9f1f5b-f049-5aae-a8b2-827e8e4e2515")
+			(uuid "e257637c-80b1-558e-86a7-8a826d3d0651")
 		)
 		(pin "2"
-			(uuid "da326888-e6cc-5849-9075-c51752e396bd")
+			(uuid "134899d1-11c7-503c-a113-dbfa66054181")
 		)
 		(instances
 			(project "RobotBoardV1"
 				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/04ea4acf-6cea-5772-8dca-728c2f943d4c"
-					(reference "R520")
+					(reference "R519")
 					(unit 1)
 				)
 			)
@@ -7524,9 +7522,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d98c72f2-7454-5125-8a91-ae82030d4873")
+		(uuid "ff1b43f1-1a92-5f3d-8709-eea6e85f0d30")
 	)
-	(label "EXP3_P16"
+	(label "EXP3_P15"
 		(at 257.81 222.25 180)
 		(fields_autoplaced yes)
 		(effects
@@ -7535,7 +7533,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "1fb2103a-bbd0-5c83-b1e8-faa759a9e81e")
+		(uuid "f4526aa7-bbef-5411-a30e-a082c1c9f6d9")
 	)
 	(wire
 		(pts
@@ -7546,7 +7544,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f4580be5-0227-5254-874d-17535ed26e60")
+		(uuid "11594d72-2d72-53dc-aeb5-c93b2c21026a")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -7558,7 +7556,7 @@
 			)
 			(justify left)
 		)
-		(uuid "fd08d00e-c898-564a-8656-f10bd3ed84c4")
+		(uuid "746c5a1a-2688-5cba-a8cc-3374c39d5b30")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 270.51 222.25 0)
 			(hide yes)
@@ -7578,8 +7576,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "bf19cb65-f0ce-5f2c-a8ac-a2b4d6b80a61")
-		(property "Reference" "R521"
+		(uuid "df4da634-cc1c-50a4-906c-b07b7eb02a88")
+		(property "Reference" "R520"
 			(at 283.21 216.534 90)
 			(effects
 				(font
@@ -7644,6 +7642,149 @@
 			)
 		)
 		(pin "1"
+			(uuid "4f9f1f5b-f049-5aae-a8b2-827e8e4e2515")
+		)
+		(pin "2"
+			(uuid "da326888-e6cc-5849-9075-c51752e396bd")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/04ea4acf-6cea-5772-8dca-728c2f943d4c"
+					(reference "R520")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 294.64 222.25)
+			(xy 292.1 222.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d98c72f2-7454-5125-8a91-ae82030d4873")
+	)
+	(label "EXP3_P16"
+		(at 292.1 222.25 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1fb2103a-bbd0-5c83-b1e8-faa759a9e81e")
+	)
+	(wire
+		(pts
+			(xy 302.26 222.25)
+			(xy 304.8 222.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f4580be5-0227-5254-874d-17535ed26e60")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 304.8 222.25 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "fd08d00e-c898-564a-8656-f10bd3ed84c4")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 304.8 222.25 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 332.74 222.25 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "bf19cb65-f0ce-5f2c-a8ac-a2b4d6b80a61")
+		(property "Reference" "R521"
+			(at 317.5 216.534 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "100k"
+			(at 317.5 218.934 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 317.5 221.134 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 317.5 221.134 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 317.5 221.134 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
+			(at 317.5 221.134 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "Draft11: spare U504 pin, pulled down"
+			(at 317.5 221.134 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
 			(uuid "71aaee43-f8fe-5757-855e-fdfe4df2cccc")
 		)
 		(pin "2"
@@ -7660,8 +7801,8 @@
 	)
 	(wire
 		(pts
-			(xy 294.64 222.25)
-			(xy 292.1 222.25)
+			(xy 328.93 222.25)
+			(xy 326.39 222.25)
 		)
 		(stroke
 			(width 0)
@@ -7670,7 +7811,7 @@
 		(uuid "bc15948c-0817-5fce-a7fb-13f5d7731066")
 	)
 	(label "EXP3_P17"
-		(at 292.1 222.25 180)
+		(at 326.39 222.25 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7682,8 +7823,8 @@
 	)
 	(wire
 		(pts
-			(xy 302.26 222.25)
-			(xy 304.8 222.25)
+			(xy 336.55 222.25)
+			(xy 339.09 222.25)
 		)
 		(stroke
 			(width 0)
@@ -7693,7 +7834,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 304.8 222.25 0)
+		(at 339.09 222.25 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7703,7 +7844,7 @@
 		)
 		(uuid "654296a1-8f03-526b-b815-a2c2e9623cf8")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 304.8 222.25 0)
+			(at 339.09 222.25 0)
 			(hide yes)
 			(effects
 				(font
