@@ -4,12 +4,12 @@
 
 **Routing is still not finished. Not for fab.**
 
-- **Every check hole the checker found is closed.** Each has a test case that fails on 81924ee's real copper, as it must (section 2).
+- **Every check hole the checker found is closed.** Each has a test case that fails on 81924ee's real copper, as it must (section 2). **[Corrected in section 10: not so. The new unit cut lent a 1.0 mm joint the width of 2.0 mm copper it touched, so A2 wasn't closed, and cases 29–32 are plants in memory, not copper that was on 81924ee.]**
 - **Widths:** WIDTH finds 0 tracks and 0 via groups below their current on the 77 nets with a floor, under the stricter rules.
 - **Joins:** 169 stuck islands on 113 nets, against 210 on 131 at 81924ee. DRC lists 230 unconnected, against 271.
-- **Joined now:** WS1–4_FB, BRAKE2_G, BRAKE3_G, GATE_12V, USB_VBUS (both islands), 3V3_PERIPH, PERIPH_EN, TRK_VCC, WS2_LDO, CHG_INH_N, K1_Q4, CON_AUX_RAW, ONB_OK, PS_G, SW_ON_K and PF_DIR_R.
-- **Still open on the power and safety list:** NUC_VIN's socket anchor, PUMP_ON, and 21 safety-path nets (section 6). 14 of them were open on 03c9070 too.
-- **One DRC error is left:** R1001 and R1002 sit 0.105 mm (courtyard to courtyard) from Q1001, a TDSON, and the DRU's SON rule wants 0.50 mm. There's no room to fix it in place (section 4).
+- **Joined now:** WS1–4_FB, BRAKE2_G, BRAKE3_G, GATE_12V, USB_VBUS (both islands), 3V3_PERIPH, PERIPH_EN, TRK_VCC, WS2_LDO, CHG_INH_N, K1_Q4, CON_AUX_RAW, ONB_OK, PS_G, SW_ON_K and PF_DIR_R. **[Section 10: TRK_VCC, WS2_LDO and PF_DIR_R weren't open on 81924ee. This round's own moves opened TRK_VCC and WS2_LDO, and PF_DIR_R's opening came from the RouteAB branch.]**
+- **Still open on the power and safety list:** NUC_VIN's socket anchor, PUMP_ON, and 21 safety-path nets (section 6). 14 of them were open on 03c9070 too. **[Corrected in section 10: 32 nets in all. 9 were joined on 03c9070 and 23 were already open there.]**
+- **One DRC error is left:** R1001 and R1002 sit 0.105 mm (courtyard to courtyard) from Q1001, a TDSON, and the DRU's SON rule wants 0.50 mm. There's no room to fix it in place (section 4). **[Corrected in section 10: DRC gives 0.205 mm. Fixed in MainBoardRouteSmall 23 by moving U1001 and D1001.]**
 
 - **Routed board:** `Hardware/V1/RobotBoardV1.kicad_pcb`, as of MainBoardRouteSmall 22.
 - **Copper drawing:** `2026-12-31-MainBoardRoutingSmall3.svg`, next to this report: F.Cu, B.Cu and the outline, top view.
@@ -28,7 +28,7 @@
 
 ## 2. A: the check holes, each with a case that fails on real copper
 
-The fixes are in `Scripts/route_width.py` and `Scripts/route_rules.py`. Each has a test_route_rules case on 81924ee's own copper that must fail, and does.
+The fixes are in `Scripts/route_width.py` and `Scripts/route_rules.py`. Each has a test_route_rules case on 81924ee's own copper that must fail, and does. **[Corrected in section 10: 27 and 28 are 81924ee's copper, but 29–32 are plants in memory. Case 29 failed on the loop floor either way; it's rebuilt as a 3V3 plant in section 10.]**
 
 | Item | The fix | Case: what it catches on 81924ee |
 |---|---|---|
@@ -68,7 +68,7 @@ Two older cases changed with the model fixes:
 | C1104 | (191.78, 103.78) 0° | (192.38, 103.78) 0° |
 
 **Open, a placement call: R1001 and R1002 against Q1001 (DRC: 2 courtyards_overlap errors).**
-- Their courtyards are 0.105 mm from Q1001's. Q1001 is a TDSON, so the DRU's QFN/DFN/SON rule wants 0.50 mm.
+- Their courtyards are 0.105 mm from Q1001's. Q1001 is a TDSON, so the DRU's QFN/DFN/SON rule wants 0.50 mm. **[Corrected: DRC gives 0.205 mm; 0.105 was my bounding-box reading. Moved in section 10.]**
 - Moved 0.40 mm down, they overlap F901's courtyard (its top is at y 65.50). That was tried and put back.
 - The 3.25 mm between Q1001 and F901 can't hold a vertical 0603 pair with that gap.
 - **Options:**
@@ -93,7 +93,7 @@ Checked stage by stage: none of the six is joined on any board from the raw full
 
 ### BRAKE_PWR's trunk
 
-- **Narrowest:** 2.00 mm. There are no necks on the trunk, and WIDTH passes it.
+- **Narrowest:** 2.00 mm. There are no necks on the trunk, and WIDTH passes it. **[Corrected in section 10: not true. Three 1.00 × 1.03 mm B.Cu joints out of J902.1, J903.1 and J904.1 were trunk necks, and WIDTH's unit merge hid them. They're now 1.90–2.00 mm.]**
 - **The cost:** GATE_12V's straight 0.2 mm F.Cu feed to R912.1 (x 42.12, y 28–46) went down to B.Cu under BRAKE_PWR's way, through two 0.6/0.3 vias, before BRAKE_PWR would join again.
 
 ### The switch nodes
@@ -209,7 +209,7 @@ All the steps are in `Scripts/hand/run_fixes2.sh`, in order, from 81924ee's boar
 
 **Vias:** 2,279 in all.
 - 1,835 × 0.45/0.2 or 0.50/0.2 (route_stats rounds both to 0.5/0.2).
-- 36 × 0.6/0.2 (thermal), 272 × 0.6/0.3, 107 × 0.8/0.4, 29 × 1.2/0.6.
+- 36 × 0.6/0.2 (thermal; that's 12 × 0.60/0.2 plus 24 × 0.63/0.2), 272 × 0.6/0.3, 107 × 0.8/0.4, 29 × 1.2/0.6.
 
 **Tracks:** F.Cu 10,352 mm, B.Cu 7,782 mm.
 
@@ -227,3 +227,168 @@ All the steps are in `Scripts/hand/run_fixes2.sh`, in order, from 81924ee's boar
 - **EST, the via ratings,** as before: 0.45/0.2 1.0 A, 0.6/0.3 1.5 A, 0.8/0.4 2.0 A, 1.2/0.6 3.0 A.
 - **EST, weld detection 5.2 s,** until the bus capacitance ("Values to verify", item 14) is measured.
 - **ASSUMED, the SON spacing rule:** the DRU calls JLC's measurement method "guidance". R1001/R1002 against Q1001 is still a DRC error until the placement is fixed or the Owner waives it.
+
+## 10. Fixes after the check of 377dc68 (MainBoardRouteSmall 23, 2026-12-31)
+
+*The checker's verdict on 377dc68 was "OK with fixes, for a snapshot" (`2026-12-31-CheckRouteSmall3.md`). These are the fixes, made by hand at nice 20 with no router run. Not checked yet. The board and every log are in `Hardware/V1/Exports/RobotBoardV1-MainBoardRouteSmall4-2026-12-31-*`. The steps are in `Scripts/hand/run_fixes3.sh`.*
+
+### Progress, measured two ways (finding 2)
+
+| | 81924ee | 377dc68 | Now (MainBoardRouteSmall 23) | Six-layer trial (MainBoardSixLayerTrial 2abd147) |
+|---|---|---|---|---|
+| Stuck islands | 210 on 131 nets | 169 on 113 | 169 on 113 | 73 on 55 |
+| DRC unconnected | 271 | 230 | 230 | n/a |
+| Unrouted length, straight line | 9,152 mm | 8,565 mm | 8,569 mm | 3,456 mm |
+| The same without the Zio socket pairs | 8,850 mm | 8,263 mm | 8,267 mm | 3,221 mm |
+
+- **What the numbers say:** the islands fell 20 %, but the unrouted length fell only 6 %. The hand steps closed many short local islands. The long runs through the power strip and over In2's splits are almost all still there.
+  - The lengths come from the DRC report's unconnected pairs, using the checker's `unrouted.py`. It gives 9,152 / 8,850 mm on 81924ee, the same as the six-layer report.
+  - Since 377dc68, PUMP_ON's open pair grew 4 mm, because U1001 moved.
+- **The two routes aren't like for like:**
+  - The six-layer trial started from 4082091's board and width rules (before A1–A6). It had no placement moves and no hand steps.
+  - This board has the stricter rules and about a day of hand steps on four layers.
+  - Neither has a four-layer control run.
+  - So the gap (3,456 mm against 8,569 mm) points to six layers, but it doesn't measure what the layers alone are worth.
+- **This changes my "next step" line in section 6:** a full four-layer re-route or Freerouting should be weighed against the six-layer result, not chosen alone.
+
+### WIDTH: the unit merge's hole (finding 1)
+
+**The hole:**
+- `_inside` tested only centre lines.
+- `_units` gave a unit the width of its widest member.
+- So a 1.00 mm joint whose centre line touched 2.00 mm stair-step copper was judged at 2.00 mm.
+
+**The fix, in `route_rules.py`:**
+- **Merging:**
+  - Segments of the same width merge by centre line (`_near`, as before), so stair-step chains are still cut together.
+  - Segments of different widths merge only when one's copper lies inside the other's (`_inside`: centre-line distance ≤ (w_t − w_u)/2).
+- **A unit's width** (`_unit_width`) is the narrowest member that adds copper of its own. A member adds none if it is a copy or piece inside a wider member, or if its copper lies inside the copper around it (`_redundant`: under 0.002 mm² outside).
+- **Necks:** the neck test (`is_neck`) judges the members at that width, not the whole unit. So PACK_PROT's second 0.40 mm neck at U201.3 is now counted as a neck, not as 2.00 mm.
+- **Stair-step corner pieces** lying wholly inside the copper around them are skipped as loops.
+  - These are the pieces the stricter merge would otherwise flag.
+  - My first version merged by copper only, at any width, with no skip. It failed 71 such pieces on 5 nets (GATE_12V 39, SW_24V 11, 5V_AUX 11, TRK_5V 7, TRK_VIN 3), each a short piece "in a loop" with its neighbors. The same-width centre-line merge and the skip remove those.
+
+**The result on 377dc68's copper:** WIDTH failed exactly the three BRAKE_PWR joints the checker found, and nothing else:
+- BRAKE_PWR 1.00 mm < 1.82 mm (5.00 A), B.Cu, at J902.1 (10.8, 26.3), J903.1 (10.8, 37.9) and J904.1 (10.8, 49.5).
+- Each is "not a neck: a trunk".
+
+**The copper:**
+- The J903 and J904 joints are now 2.00 mm.
+- The J902 joint is 1.90 mm: at 2.00 mm it came 0.25 mm from a GND via at (12.33, 26.88), which is just under the Power class's 0.25 mm clearance.
+- **BRAKE_PWR's narrowest is now 1.90 mm, against its 1.82 mm floor.**
+
+**The new must-fail case, 33:** on this board, in memory, the three joints are put back to 377dc68's 1.00 mm. All three fail.
+
+### Pours (finding 3)
+
+**The check:**
+- A unit under a same-net fill is no longer skipped as "the pour's".
+- It is cut together with the fill, and judged at the copper's narrowest cross-section (`_pour_section`).
+  - Sample points are 0.05 mm apart along each segment, skipping points inside a same-net pad.
+  - At each point, rays go both ways square to the segment, to the fill's first gap.
+- A section 0.01 mm under the need passes (SECT_TOL), for the fill's arc error. BUCK_SW, NVB_SW and AUX_SW's fills measure 0.70 mm, against the 2.5 A link's 0.70 mm.
+
+**The accepted neck:**
+- `POUR_NECK_OK` lists the accepted pour necks, which WIDTH prints as "excepted" lines, not failures. There is one: 3V3 at U202 pin 7.
+- **Cheap fix first:** I moved USB_3V3's via from (48.28, 19.62) to (48.43, 19.85) and widened the pour band to 0.80 mm.
+- **3V3 at U202 is now 0.33 mm for 0.36 mm,** from pin 7's end to x 48.28, and 0.60 mm or more beyond that. Before, it was 0.26–0.38 mm for about 1 mm.
+- **Why it can't go wider:** the last 0.36 mm sits between pin 8's and pin 6's clearances at 0.5 mm pitch.
+- It's a trunk neck: the rail's only exit. Accepted for now, as the checker and the coordinator said.
+
+**The new must-fail cases:**
+- 34: the U202 neck fails once its exception is taken out.
+- 35: AUX_SW's tracks set to 0.20 mm under a fill cut to a 0.25 mm band, in memory. It fails, 0.25 mm < 0.70 mm.
+
+### Case 29 (finding 4)
+
+- **The old case:** a 0.20 mm BRAKE_PWR pair. It failed on the loop floor whether or not the copies merged, so it didn't test the merge.
+- **The new case:** a 3V3 trunk segment carrying at least 1.5 A, on 81924ee's copper, set to 0.40 mm with an identical copy, in memory.
+  - Merged, it must fail as one unit: "0.40 mm < 0.51 mm (2.00 A) x2".
+  - With the units split, it must pass: each copy is then a loop held to 3V3's BASE 0.40 mm.
+  - Both hold, so it's the merge that catches the copy.
+- **What test_route_rules covers now:**
+  - 27 and 28 are 81924ee's own copper.
+  - 29–32 are plants in memory (my section 2 said "on 81924ee's own copper": wrong for these).
+  - 33–35 are on this board, in memory.
+
+### The pump driver's placement (findings 6 and 7; the coordinator's call)
+
+**The gap:** DRC gave 0.205 mm for R1001/R1002 against Q1001, not 0.105 mm. My 0.105 was a bounding-box reading.
+
+**The moves** (`board_route_move.py`'s NEW table and `Scripts/hand/run_fixes3.sh`):
+
+| Part | Was (fixes 2) | Now |
+|---|---|---|
+| R1001 | (34.78, 63.88) −90° | (35.15, 63.55) 180° |
+| R1002 | (36.63, 63.88) −90° | (38.22, 63.55) 180° |
+| U1001 | (39.75, 64.59) −90° | (41.55, 64.59) −90° |
+| C1002 | (43.23, 63.28) 0° | (44.85, 63.28) 0° |
+| C1001 | (43.35, 66.64) −90° | (45.00, 66.64) −90° |
+| D1001 | (46.99, 66.05) 90° | (43.50, 70.85) 0°, below C1001 |
+
+**The result:**
+- **Courtyards:** the two resistors now lie in one row, 0.525 mm below Q1001's courtyard (bounding box). DRC has no courtyard errors.
+  - R1001's courtyard is 0.025 mm from R1003's.
+  - R1002's is 0.06 mm from U1001's.
+  - No DRU rule covers those pairs. Both are tight for assembly (EST).
+- **The gate loop** (PUMPG passes; all three 0.40 mm on F.Cu, no vias):
+  - PUMP_G is 10.5 mm (was 6.3 mm), joining R1001.2 and R1002.2 under the row.
+  - PUMP_GH is 7.8 mm, running over the row.
+  - PUMP_GL is 1.6 mm.
+- **GATE_12V:**
+  - U1001.1, C1002.1 and C1001.1 are joined at 0.40 mm, so C1002's 0.20 mm leg (the checker's nit) is gone.
+  - C1001.1 reaches D1001.1 by a 0.40 mm F.Cu path at x 43.2.
+  - The 0.20 mm feed from the west now ends on D1001.1.
+- **GND:** two new 0.6/0.3 vias under U1001.4/.5, and one by C1001.2, which D1001.2 shares.
+- **PUMP_ON** stays open: U1001.6 moved 1.8 mm farther from U401, and its DRC pair grew 4 mm.
+
+**PACK_PROT's dip** (finding 7; it's from the first pump move in fixes 2, not this one):
+- PACK_PROT drops to B.Cu and back near C1001/C1002/D1001.
+- It does so through two more 1.2/0.6 pairs, at (49.03, 65.22) + (49.38, 63.88) and (49.38, 69.22) + (49.03, 70.58).
+- Each pair is rated 6.0 A (EST) against 4.3 A. That makes 7 pairs on PACK_PROT's path in all.
+- My section 4 should have said so.
+
+### Section 6, corrected (finding 5)
+
+**The counts:** the table lists NUC_VIN, PUMP_ON and 23 safety-path nets (25 in all).
+- 18 of the 23 were open on 03c9070 too, not 14 of 21.
+- The checker found seven more safety-chain nets that are open; I'd filed them under "signals" or left them out:
+
+| Net | Open island(s) | Sheet | On 03c9070 |
+|---|---|---|---|
+| MB_DIV (the contactor-closed comparator's motor-bus divider) | R741.1, R740.2, C714.1, U711.3 | p7 | joined: **a regression** |
+| CHG_OK_BUF (the charger lockout into the Start AND gate) | U702.6 | p7 | joined: **a regression** |
+| SHF_S (short-trip latch) | U1713.4 | p17 | open |
+| MB_SEL | U1702.3 | p7, p17 | open |
+| DSE_INT | U1806.1, R1714.1, R1715.1, U1711.4, U1803.1 | p17, p18 | open |
+| CK_DIV | C715.1, U707.4, R742.1 | p7 | open |
+| RS_D | R769.2 | p7 | open |
+
+**So the power and safety list has 32 nets:**
+- **9 were joined on 03c9070 and are open now:** BRAKE4_SNS, HOLD_IN, NF_OK, NUC_VIN, PUMP_ON, SW_DRV2, TRIP_CLR_N, MB_DIV and CHG_OK_BUF.
+- **23 were open on 03c9070 too.**
+
+None of the 32 was joined on 81924ee, so none is a regression of this round. CHG_OK_BUF is on the ChargerSoftware branch's charger lockout; I didn't route it specially (as asked).
+
+### Checks (MainBoardRouteSmall 23, run in Hardware/V1 with the repo's `.kicad_dru`; every log in Exports)
+
+| Check | Result | Log |
+|---|---|---|
+| check_routing | **Passes:** R2, R3, R4/R4I, R5, WSn_PWR, ONE, WIDTH 0 (77 nets with a floor; 1 excepted pour neck), FLOOR, CLASS, VIP, PUMPG. **Fails:** ISLANDS 169 on 113 nets, PADLESS 4, FANOUT 4, JOINED 28. | `-check_routing.txt` |
+| DRC (`--refill-zones --severity-all --schematic-parity`) | 0 errors. 0 clearance, 0 courtyard, 0 shorts, 0 parity, 0 track_dangling. 230 unconnected. 18 via_dangling: the fan-out anchors. 19 lib_footprint_mismatch: deliberate. | `-drc.rpt` |
+| test_route_rules (d18acdb, 03c9070 refilled, this board, 81924ee filled) | 35 of 35 | `-test_route_rules.txt` |
+| test_r5 | 12 of 12 | `-test_r5.txt` |
+| check_netlist | 0 problems (1,002 parts, 572 nets) | `-check_netlist.txt` |
+| test_pin_rules | 49 of 49 | `-test_pin_rules.txt` |
+| ERC | 1: the U302/U303 tie, as before | `-erc.rpt` |
+| check_placement | PASS | `-check_placement.txt` |
+| JLCPCB rules canary (RunTest-V3) | PASS | `-canary.txt` |
+
+**Vias:** 2,278 in all. 1,834 are 0.45/0.2 or 0.50/0.2; 36 are 0.6/0.2 (12 × 0.60 plus 24 × 0.63, thermal); 272 are 0.6/0.3; 107 are 0.8/0.4; 29 are 1.2/0.6.
+
+**Tracks:** F.Cu 10,361 mm, B.Cu 7,782 mm.
+
+**Not done:**
+- The checker's other notes: the via_cuts limit on big nets, and RATED_FET / LIGHT_DIODES. They're unchanged.
+- L1101's tight courtyard: 0.125 mm to J1101 and J1901, with no DRU rule. Unchanged.
+

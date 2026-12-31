@@ -27,7 +27,7 @@
 | `RobotBoardV1.kicad_sym`, `sym-lib-table` | Project symbols LMR36520ADDAR, TCA4307 (both pinouts confirmed in Draft7) and DAC7574 (new; pins from TI SLAS375). |
 | `Scripts/build_layout.py`, `Scripts/layout_placement.py` | Layout stage 1: generate `RobotBoardV1.kicad_pcb` (KiCad's bundled Python). `layout_placement.py` is the plan: fixed placements, zones per sheet, pours, proximity limits, notes. See "Layout stage 1". |
 | `Scripts/layout_project_template.json` | Board and net-class settings skeleton, copied from `Tools/JlcpcbRules/test/Template-from-ToolchainTest.kicad_pro`; `build_layout.py` sets the JLCPCB values on top. |
-| `RobotBoardV1.kicad_pcb` | The board: **MainBoardRouteSmall 22, routed but NOT finished** (see "Routing fixes 2 (MainBoardRouteSmall 19–22)"); the placed board with the display / SD change is at 089ce85; 300 × 160 mm, the Nucleo on its Zio sockets. The placement-only board is at a35c030; Layout2's routing is in git history (90d4029). |
+| `RobotBoardV1.kicad_pcb` | The board: **MainBoardRouteSmall 23, routed but NOT finished** (see "Routing fixes 2 (MainBoardRouteSmall 19–23)"); the placed board with the display / SD change is at 089ce85; 300 × 160 mm, the Nucleo on its Zio sockets. The placement-only board is at a35c030; Layout2's routing is in git history (90d4029). |
 | `Scripts/route_board.py`, `Scripts/route_lib.py` | Stage 2: the grid maze router, adapted from the power board's (credited in the header). Run with KiCad's Python after `build_layout.py`: `route_board.py [--passes=N] [--margins=3,8,25] [--save_passes] [--only=NETS] [--verbose]`. Saves the board in place. Fix pass: 300 × 160 grid, rule R5 for the guarded MCU nets (see "Placement"). |
 | `Scripts/route_stats.py`, `Scripts/route_stuck.py` | MainBoardRoute (KiCad Python): layer use, vias and the guarded nets' lengths; and what the router left unjoined, by group and sheet, with a TSV (`route_stuck.py <board> [out.tsv]`). |
 | `Scripts/route_first_run4.txt` | MainBoardRoute: full route 4's failed nets, the `--first` list that was tried (it didn't help; routing report section 5). |
@@ -154,11 +154,18 @@ $K pcb drc --refill-zones --severity-all --schematic-parity --format report -o $
 $K pcb export svg --layers "F.Cu,B.Cu,Edge.Cuts" --mode-single --fit-page-to-board --exclude-drawing-sheet -o <out>.svg RobotBoardV1.kicad_pcb
 ```
 
-The router has no random choices; a second run to prove the same output wasn't done (2 hours). The router reads the Power class patterns from the `.kicad_pro` beside the board: keep the repo's copy next to any board copy. A board loaded without it gets default netclasses. Self-tests: `$PY Scripts/test_route_rules.py <d18acdb board> <scratch> <03c9070 board, zones refilled> <routed board, or -> <81924ee board, zones filled>` (expect "32 of 32 as expected" with a routed board, "31 of 31" with `-`; cases 27–32 are the checker's holes on 81924ee's copper, each failing as it must) and `$PY Scripts/test_r5.py <routed board>` (expect "12 of 12"). The steps for the current board are in `Scripts/hand/run_fixes2.sh` and `Reports/2026-12-31-MainBoardRoutingSmall3.md`, section 5 (the copper up to 81924ee: `Reports/2026-12-30-MainBoardRoutingSmall2.md`, section 8).
+The router has no random choices; a second run to prove the same output wasn't done (2 hours). The router reads the Power class patterns from the `.kicad_pro` beside the board: keep the repo's copy next to any board copy. A board loaded without it gets default netclasses. Self-tests: `$PY Scripts/test_route_rules.py <d18acdb board> <scratch> <03c9070 board, zones refilled> <routed board, or -> <81924ee board, zones filled>` (expect "35 of 35 as expected" with a routed board, "31 of 31" with `-`; cases 27–32 are the checker's holes from 81924ee, 33–35 the ones from 377dc68, each failing as it must) and `$PY Scripts/test_r5.py <routed board>` (expect "12 of 12"). The steps for the current board are in `Scripts/hand/run_fixes2.sh`, then `Scripts/hand/run_fixes3.sh`, and `Reports/2026-12-31-MainBoardRoutingSmall3.md`, sections 5 and 10 (the copper up to 81924ee: `Reports/2026-12-30-MainBoardRoutingSmall2.md`, section 8).
 
-## Routing fixes 2 (MainBoardRouteSmall 19–22, 2026-12-30/31, branch MainBoardRouteSmall) — NOT FINISHED, not checked yet
+## Routing fixes 2 (MainBoardRouteSmall 19–23, 2026-12-30/31, branch MainBoardRouteSmall) — NOT FINISHED, not checked yet
 
-The checker's fixes on 4082091. Full report: `Reports/2026-12-31-MainBoardRoutingSmall3.md`.
+The checker's fixes on 4082091 (19–22), then on 377dc68 (23). Full report: `Reports/2026-12-31-MainBoardRoutingSmall3.md`; section 10 covers 23.
+
+- **MainBoardRouteSmall 23 (hand steps only, `Scripts/hand/run_fixes3.sh`):**
+  - WIDTH: a unit's width is now its narrowest member with copper of its own, and different widths merge only when one's copper is inside the other's. That found BRAKE_PWR's three 1.00 mm trunk joints at J902–J904, now 1.90–2.00 mm.
+  - Copper under a same-net pour is judged at the pour's narrowest cross-section. The one accepted neck, 3V3 at U202 pin 7 (0.33 mm for 0.36 mm), is listed in `POUR_NECK_OK`.
+  - The pump driver moved again: the gate resistors lie in one row 0.5 mm below Q1001, U1001 and its caps moved right, and D1001 went below C1001. DRC has no courtyard errors.
+  - Unrouted length (straight line): 8,569 mm (81924ee: 9,152; the six-layer trial: 3,456).
+  - test_route_rules 35 of 35. Logs: `Exports/RobotBoardV1-MainBoardRouteSmall4-2026-12-31-*`.
 
 - **Check holes closed:** SW pin current, necks judged by the touched pad (none on a trunk), overlapping copies and loops, via-only cuts over the whole net, a wider FLOOR, and VIP on every cell. Each has a test_route_rules case (27–32) that fails on 81924ee's copper. New checks: JOINED (nets joined on 03c9070 must stay joined; `Scripts/joined_base.txt`) and PUMPG.
 - **Moved:** the pump gate driver (U1001, C1001, C1002, D1001, R1001, R1002) next to Q1001. L1101, R1101, R1102 and C1104 moved so TRK_SW is short and on one layer. The "3V3: J1 SHORTED" silk moved to (200.75, 112.75).
