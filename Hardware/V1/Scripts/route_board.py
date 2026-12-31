@@ -305,6 +305,11 @@ def group(full):
         return 0
     if s == "USB_3V3":                # MainBoardRouteSmall: U302 -> U202's only feed, ~40 mm at 0.4 mm now; routed after
         return 0.9                    # 3V3, 3V3_BUCK and GND (the same 0.5 mm-pitch U202), it failed (test, 12-30)
+    if re.match(r"^(WS[1-4]_FB|BRAKE[1-4]_G)$", s):
+        return 0.8                    # MainBoardRouteSmall fixes 2 (checker on 81924ee, finding 5): joined on 03c9070,
+                                      # lost on 81924ee: WSn_LDO's vias and B.Cu took WSn_FB's way out of U200x.2, and a
+                                      # 0.4 mm GND track from Q902/Q903's source pins round to its vias closed the gate
+                                      # pin in. Short local pin nets, so before GND and the supplies.
     if s == "GND":                    # ... and with USB_3V3 first, U202.1's GND via had no room: the plane stubs
         return 0.85                   # (short, local) go first of the three (test, 12-30)
     if s in PLANE_NETS or s in SUPPLY or s in SW_NETS:
@@ -1656,7 +1661,8 @@ def route_net(M, net, log):
         uv = vcls
         if i_cut > VIA_AMPS[vcls] and i_cut <= VIA_AMPS["hvia"] and vcls in ("pvia", "via"):
             uv = "hvia"                                   # a bigger via for 2-3 A
-        NOVIA[0] = i_cut > VIA_AMPS[uv]                   # more than one via carries: one layer, no via
+        NOVIA[0] = i_cut > VIA_AMPS[uv] or name in SW_NETS   # more than one via carries: one layer, no via
+        # MainBoardRouteSmall fixes 2 (the lead's C): a buck's switch node stays on one layer, with no via
         if name in W.VIA_GROUP_AMPS and i_cut > 0.05:     # MainBoardRouteSmall fixes: PACK_PROT may change layer on
             uv, NOVIA[0] = "hvia", False                  # a 1.2/0.6 via (dearly, VIA_COST_GROUP); route_vias.py
                                                           # then adds the vias it needs beside it (4.3 A together)
