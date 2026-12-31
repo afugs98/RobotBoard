@@ -1,0 +1,22 @@
+--- route_board.py	2026-12-30 16:37:38
++++ route_board.py	2026-12-30 22:23:11
+@@ -70,6 +70,10 @@
+         _ln = _ln.split("#")[0].strip()
+         if _ln:
+             FIRST.add(_ln)
++
++
++import hashlib                        # noqa: E402  RouteAB
++AB_ORDER = os.environ.get("AB_ORDER", "")   # RouteAB: empty = the normal name order
+ 
+ 
+ def order_key(full):
+@@ -79,6 +83,8 @@
+         g = 1.9
+     if g < 0:                         # R5's guarded nets and WSn_PWR keep their own order
+         return (g, 1, s)
++    if AB_ORDER:                      # RouteAB: a fixed shuffle of the nets within each group (order churn test)
++        return (g, 0 if s in FIRST else 1, hashlib.md5((AB_ORDER + s).encode()).hexdigest())
+     return (g, 0 if s in FIRST else 1, s)
+ VERBOSE = "verbose" in OPT
+ MARGINS = tuple(float(m) for m in OPT.get("margins", "3,8,25").split(","))

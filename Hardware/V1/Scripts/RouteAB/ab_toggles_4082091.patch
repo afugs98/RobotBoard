@@ -1,0 +1,69 @@
+--- route_board.py	2026-12-30 21:13:43
++++ route_board.py	2026-12-30 22:23:11
+@@ -70,6 +70,10 @@
+         _ln = _ln.split("#")[0].strip()
+         if _ln:
+             FIRST.add(_ln)
++
++
++import hashlib                        # noqa: E402  RouteAB
++AB_ORDER = os.environ.get("AB_ORDER", "")   # RouteAB: empty = the normal name order
+ 
+ 
+ def order_key(full):
+@@ -79,6 +83,8 @@
+         g = 1.9
+     if g < 0:                         # R5's guarded nets and WSn_PWR keep their own order
+         return (g, 1, s)
++    if AB_ORDER:                      # RouteAB: a fixed shuffle of the nets within each group (order churn test)
++        return (g, 0 if s in FIRST else 1, hashlib.md5((AB_ORDER + s).encode()).hexdigest())
+     return (g, 0 if s in FIRST else 1, s)
+ VERBOSE = "verbose" in OPT
+ MARGINS = tuple(float(m) for m in OPT.get("margins", "3,8,25").split(","))
+@@ -924,7 +930,8 @@
+         vf &= M.in2vok[sl]
+     if net in M.powercls:
+         vf &= ~hzv
+-    vf &= ~nvip                                           # vias sit beside the pad, joined by a short track
++    if "vip" not in W.AB_OFF:                            # RouteAB: AB_OFF=vip lets vias sit on own pads again
++        vf &= ~nvip                                           # vias sit beside the pad, joined by a short track
+     if VBLOCK[0] is not None:                             # R2: a retry's closed via cells (route_net)
+         vf &= ~VBLOCK[0][sl]
+     sv = M.svia[sl]                                       # R2: no via antipad onto another net's split B.Cu track
+@@ -1607,7 +1614,9 @@
+         # MainBoardRouteSmall fixes (checker on 03c9070, findings 4-5, option 3): the join is sized by the whole net:
+         # its far side is every pad of the net not in the island, joined yet or not (was the main island so far, so
+         # a heavy island joined later pushed its current through a join sized before it)
+-        if W.has_floor(name):
++        if W.has_floor(name) and "whole" in W.AB_OFF:   # RouteAB: 03c9070's sizing (island against main)
++            w_req, i_cut = W.need_width(name, group_amps(M, g), group_amps(M, main))
++        elif W.has_floor(name):
+             def key_(it):
+                 return it.GetParentFootprint().GetReference(), it.GetNumber()
+             ing = {key_(it) for it in g if it.Type() == p.PCB_PAD_T}
+--- route_width.py	2026-12-30 21:13:43
++++ route_width.py	2026-12-30 22:20:30
+@@ -205,3 +205,23 @@
+ 
+ def has_floor(net):
+     return net in NET_AMPS
++
++
++# RouteAB (2026-12-31), experiment only: AB_OFF turns single fixes off, to price each one.
++#   floors: every floor the fixes added (switch nodes, fused feeds, rails, GATE_12V, CON*, BRAKEn_CL) taken out
++#   sw:     only the four switch-node floors taken out
++#   pack:   PACK_PROT back to 03c9070's rule (15 A fuse basis, no fixed 1.0 mm, no paired vias)
++import os as _os
++AB_OFF = set(filter(None, _os.environ.get("AB_OFF", "").split(",")))
++_SW = ("BUCK_SW", "TRK_SW", "NVB_SW", "AUX_SW")
++_NEW = _SW + ("TRK_FUSED", "MOD_FUSED", "SENS_FUSED", "5V_AUX", "NUC_VIN", "5V_DISP", "5V_EXP", "5V_RLY", "EXP_3V3",
++              "TRK_3V3", "GATE_12V", "CON2_HI", "CON2_LO", "CON_CL", "CON2_CL") + tuple("BRAKE%d_CL" % _n for _n in (1, 2, 3, 4))
++for _n in (_NEW if "floors" in AB_OFF else _SW if "sw" in AB_OFF else ()):
++    NET_AMPS.pop(_n, None)
++    BASE.pop(_n, None)
++if "floors" in AB_OFF:
++    SIZE_IF_FITTED = set()
++if "pack" in AB_OFF:
++    NET_AMPS["PACK_PROT"] = (15.0, "F101 15 A ATO")
++    FIXED_W = {}
++    VIA_GROUP_AMPS = {}
