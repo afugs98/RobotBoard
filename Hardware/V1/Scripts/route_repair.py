@@ -9,6 +9,9 @@ the --only re-route joins the two halves again under the normal rules. Nothing i
 MainBoardRouteSmall: one segment per violation, never a guarded or WSn_PWR one (see PROTECTED). Also a same-net
 via pair too close hole to hole: the smaller via goes, if that opens nothing; and dangling vias and track stubs
 (DRC warnings, so run DRC with --severity-all), each only if removing it opens nothing.
+MainBoardRouteSmall fixes (checker on 03c9070, finding 10): the via and stub deletions also never touch a protected
+net, and never one whose removal leaves a floored net with more WIDTH failures (a parallel via that carried current
+opens nothing the unconnected count would show). It never adds a via, so it adds no via-in-pad.
 """
 import json
 import os
@@ -21,6 +24,8 @@ board, rpt = sys.argv[1], sys.argv[2]
 sys.argv = [sys.argv[0], "--board=" + board]          # route_board reads its options at import
 sys.path.insert(0, HERE)
 import route_board as RB    # noqa: E402  (net sets and groups only)
+import route_rules as RR    # noqa: E402  (WIDTH, for the current check)
+import route_width as W     # noqa: E402
 
 # MainBoardRouteSmall (checker, d18acdb): this used to delete every track segment in a clearance violation, on both
 # nets, R5's guarded nets included, and R5 would still pass on the broken net. Now, per violation, only one segment
@@ -30,6 +35,24 @@ PROTECTED = set(RB.GUARDED) | {"WS%d_PWR" % n for n in (1, 2, 3, 4)}
 
 b = p.LoadBoard(board)
 d = json.load(open(rpt))
+
+
+def width_fails(net_name):
+    """Tracks and via groups of a floored net below their current (route_rules.width_rule); 0 for other nets."""
+    if not W.has_floor(net_name):
+        return 0
+    b.BuildConnectivity()
+    RR.width_rule(b, {net_name})
+    return len(RR.LAST_BAD) + len(RR.LAST_VIAS)
+
+
+def removable(x):
+    """Whether x (a via or track) may go: not a protected net's, and the current check holds."""
+    if RB.short(x.GetNetname()) in PROTECTED:
+        stuck.append("%s %s: a protected net, left" % ("via" if x.Type() == p.PCB_VIA_T else "track",
+                                                       RB.short(x.GetNetname())))
+        return False
+    return True
 tracks = {t.m_Uuid.AsString(): t for t in b.GetTracks() if t.Type() == p.PCB_TRACE_T}
 take, stuck = {}, []
 for v in d.get("violations", []):
@@ -54,13 +77,18 @@ for v in d.get("violations", []):
         stuck.append("hole_to_hole: " + " / ".join(it.get("description", "?") for it in v.get("items", [])))
         continue
     small = min(vv, key=lambda x: x.GetBoundingBox().GetWidth())
+    if not removable(small):
+        continue
+    nm_ = RB.short(small.GetNetname())
+    w0 = width_fails(nm_)
+    conn = b.GetConnectivity()
     conn.RecalculateRatsnest()
     n0 = conn.GetUnconnectedCount(True)
     b.Remove(small)
     b.BuildConnectivity()
     conn = b.GetConnectivity()
     conn.RecalculateRatsnest()
-    if conn.GetUnconnectedCount(True) != n0:
+    if conn.GetUnconnectedCount(True) != n0 or width_fails(nm_) > w0:
         b.Add(small)
         b.BuildConnectivity()
         conn = b.GetConnectivity()
@@ -85,6 +113,10 @@ for v in d.get("violations", []):
             continue
         if x.Type() == p.PCB_VIA_T and x.GetNetCode() in socket_nets:
             continue
+        if not removable(x):
+            continue
+        nm_ = RB.short(x.GetNetname())
+        w0 = width_fails(nm_)
         conn = b.GetConnectivity()
         conn.RecalculateRatsnest()
         n0 = conn.GetUnconnectedCount(True)
@@ -92,7 +124,7 @@ for v in d.get("violations", []):
         b.BuildConnectivity()
         conn = b.GetConnectivity()
         conn.RecalculateRatsnest()
-        if conn.GetUnconnectedCount(True) != n0:
+        if conn.GetUnconnectedCount(True) != n0 or width_fails(nm_) > w0:
             b.Add(x)
             b.BuildConnectivity()
             continue

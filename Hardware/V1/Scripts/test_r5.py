@@ -13,6 +13,8 @@ guarded-pad check catches; controls that must pass (aggressor 1.0 mm away; a gua
 a HEARTBEAT_SEL track that passes ESP4's pad only inside its own pad waiver). Routing stage (checker carry-overs):
 GUARD_ESC's size (an aggressor meeting the guarded track 0.6 mm past the pad outline fails, at 0.3 mm it's waived) and
 the aggressor-track own-pad waiver (an ESP4 track ending 0.35 mm past its own pad is waived, 0.65 mm fails). 12 cases. Exit 1 if any case goes the wrong way.
+MainBoardRouteSmall fixes: works on a routed board too (the test nets' real copper near the test pads is taken out
+first, in memory).
 """
 import os
 import sys
@@ -99,6 +101,19 @@ def own_pad_case(x_end):
     centre), and a HEARTBEAT_SEL track 1.3 mm out, which clears pad 1 itself by 0.85 mm."""
     return [trk(E_, (P1.x, P1.y), (P1.x + mm(x_end), P1.y)),
             trk(H, (P1.x + mm(1.3), P1.y - mm(1.0)), (P1.x + mm(1.3), P1.y + mm(1.0)))]
+
+# MainBoardRouteSmall fixes (checker on 03c9070, finding 12): on a routed board the test nets' own real copper near
+# the test spots (R1506's H7_HB track, PUMP_GH, SCK_E, HEARTBEAT_SEL, ESP4) mixed into the cases: the GUARD_ESC 0.3 mm
+# case met the real H7_HB track at (242.45, 48.88). So their real tracks and vias within FIX_R of the test pads are
+# taken out first, in memory (nothing is saved); on the placed board there are none.
+FIX_R = mm(45)
+TEST_NETS = {G, A, S_, H, E_}
+_cleared = [t for t in b.GetTracks() if t.GetNetCode() in TEST_NETS and any(
+    (t.GetPosition() - c).EuclideanNorm() < FIX_R or (t.GetStart() - c).EuclideanNorm() < FIX_R
+    or (t.GetEnd() - c).EuclideanNorm() < FIX_R for c in (P0, Q0, P1))]
+for _t in _cleared:
+    b.Remove(_t)
+print("fixture: %d real tracks and vias of the test nets near the test pads taken out (in memory)" % len(_cleared))
 
 CASES = [
     # name, builder, aggressor net, expect a problem naming its track / via, none, or only waived points
