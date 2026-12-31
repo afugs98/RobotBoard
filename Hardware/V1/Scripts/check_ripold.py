@@ -8,6 +8,10 @@ ripold took out (the log's "ripold ripped nets" line) and left open or worse. Op
 counts them (route_board.open_islands: zone fills included, deferred socket stubs left out). --selftest adds two
 cases on the after board: it against itself must pass, and with one track of a ripped net taken out (in memory)
 it must fail.
+[Added, MainBoardFinish4 after the run] The plane nets (3V3, GND, 3V3_PERIPH) aren't in that count, so it also runs
+check_routing.py on both boards and fails on any check failure the board before didn't have: a net new on the
+JOINED list (the first run's 3V3 at U1601.21 was one), a net new under WIDTH / R4I / ONE ..., or a count check
+higher. --nocheck skips that step.
 """
 import os
 import re
@@ -15,6 +19,7 @@ import sys
 
 BEFORE, AFTER, LOG = (os.path.abspath(a) for a in sys.argv[1:4])
 SELF = "--selftest" in sys.argv
+NOCHECK = "--nocheck" in sys.argv
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.argv = [sys.argv[0], "--board=" + AFTER]
 sys.path.insert(0, HERE)
@@ -58,6 +63,19 @@ print("open islands, all nets: before %d, after %d" % (sum(c0.values()), sum(c1.
 print("nets worse than before: %d%s" % (len(worse), (": " + ", ".join(
     "%s %d -> %d%s" % (n, c0.get(n, 0), c1[n], " (ripped)" if n in ripped else "") for n in worse)) if worse else ""))
 ok = not worse and not unstable
+if not NOCHECK:
+    f0, f1 = RB._fail_keys(RB._check_fails(b0, "chk_before")), RB._fail_keys(RB._check_fails(b1, "chk_after"))
+    newf = []
+    for k, v in sorted(f1.items()):
+        w = f0.get(k)
+        if isinstance(v, int):
+            if v > (w if isinstance(w, int) else 0):
+                newf.append("%s %s -> %d" % (k, w if isinstance(w, int) else 0, v))
+        else:
+            newf += ["%s: %s" % (k, n) for n in sorted(v - (w if isinstance(w, set) else set()))]
+    print("check_routing, before: %s" % sorted(f0))
+    print("check_routing, new failures after: %d%s" % (len(newf), (": " + "; ".join(newf)) if newf else ""))
+    ok = ok and not newf
 if unstable:
     print("the log says RIPOLD UNSTABLE")
 res = []

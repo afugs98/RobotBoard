@@ -2191,11 +2191,13 @@ def ripold_plan(board, M, rip):
 
 def ripold_verdict(n, is_open, is_ripped, cnt0, cnt, names):
     """(keep?, why) for one net of a ripold run: a ripped net may not end with more open islands than before (one
-    that was joined and is left open fails here); an open net that wasn't ripped is kept only if it ends with
-    fewer (its new copper is no use otherwise)."""
+    that was joined and is left open fails here); an open net is kept only if it ends with fewer (its new copper is
+    no use otherwise), ripped or not. [Changed after the first run: an open net that another island's plan also
+    ripped was kept at no gain (BRAKE3_SNS, BRAKE4_SNS, DISP_MOSI 1 -> 1), and the BRAKEn_SNS vias it moved cut
+    3V3 at U1601.21 off its pour.]"""
     if cnt[n] > cnt0[n]:
         return False, "worse: %d -> %d open islands" % (cnt0[n], cnt[n])
-    if is_open and not is_ripped and cnt[n] >= cnt0[n]:
+    if is_open and cnt[n] >= cnt0[n]:
         return False, "no better: %d -> %d open islands" % (cnt0[n], cnt[n])
     return True, "%d -> %d open islands" % (cnt0[n], cnt[n])
 
@@ -2226,7 +2228,8 @@ def _fail_keys(fails):
         if re.match(r"^\d+$", rest):
             out[k] = int(rest)
         else:
-            out[k] = {x for x in re.split(r"[ ,]+", rest) if re.match(r"^[A-Z][A-Z0-9_]+$", x)}
+            # a name may start with a digit (3V3, 3V3_PERIPH): the first run's 3V3 on JOINED was missed by ^[A-Z]
+            out[k] = {x for x in re.split(r"[ ,]+", rest) if re.match(r"^[A-Z0-9][A-Z0-9_]*[A-Z_][A-Z0-9_]*$", x)}
     return out
 
 
@@ -2239,7 +2242,8 @@ def ripold(board, filler, rip, log):
     ripped nets. Judged net by net, kept only if nothing gets worse:
     - ripold_verdict: a ripped net may not end with more open islands (one joined before and left open is undone);
       an open net is kept only if it ends with fewer;
-    - every other net on the board: none ends with more open islands than before (a pour cut apart, say);
+    - every other net on the board: none ends with more open islands than before (a pour cut apart, say); the
+      plane nets aren't counted here, so check_routing's JOINED list below covers them;
     - every check of check_routing.py: no failure that the board before didn't have (WIDTH, R4I, ONE, PUMPG, R2,
       R3, R5 ...), and no count check (FANOUT, PADLESS) higher; the nets whose new copper is near the net named
       are undone;
@@ -2351,8 +2355,10 @@ def ripold(board, filler, rip, log):
         fails1 = _fail_keys(_check_fails(board, "after%d" % rd))
         newf = []
         for k, v in fails1.items():
-            if k in ("ISLANDS", "JOINED"):
+            if k == "ISLANDS":
                 continue                            # by net, above: open islands per net
+            # JOINED stays in: the plane nets (3V3, GND, 3V3_PERIPH) aren't in the per-net count above, and the
+            # first run left 3V3 at U1601.21 cut off from its In2 pour (MainBoardFinish4, kept BRAKE3/4_SNS vias)
             if isinstance(v, int):
                 if v > (fails0.get(k) if isinstance(fails0.get(k), int) else 0):
                     newf.append((k, None))
@@ -2385,7 +2391,7 @@ def ripold(board, filler, rip, log):
         if kept[n] and n in ripped_nets:
             RIPOLD_RIPPED.add(names[n])
     nk = sum(1 for n in order if kept[n])
-    print("ripold: %d of %d nets kept (%d open nets better), unconnected %d -> %d, %.0f s" % (
+    print("ripold: %d of %d nets kept (%d open nets kept), unconnected %d -> %d, %.0f s" % (
         nk, len(order), sum(1 for n in opens if kept[n]), u0, unconnected(board), time.time() - t0), flush=True)
     for name, kind, k, r in RIPOLD_LOG:
         print("  ripold %-6s %-7s %-18s %s" % (kind, "kept" if k else "undone", name, r), flush=True)

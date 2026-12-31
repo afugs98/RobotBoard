@@ -17,6 +17,8 @@ A NET THAT MUST BE UNDONE (ripold_verdict, net by net):
   7 an open net better                                                                            -> kept
   8 on the board: one planned chain of a joined net taken out and not routed again, counted
     as ripold counts it                                                                           -> undone
+Cases 9 and 10 [added after the first run]: the check names are read with a leading digit (3V3). Case 11:
+an open net that was also ripped is kept only if better.
 Exit 1 if any case goes the wrong way.
 """
 import os
@@ -91,6 +93,8 @@ v6 = RB.ripold_verdict(1, True, False, {1: 2}, {1: 2}, nm)
 case(6, "an open net no better (2 -> 2): kept?", False, v6[0], v6[1])
 v7 = RB.ripold_verdict(1, True, False, {1: 2}, {1: 1}, nm)
 case(7, "an open net better (2 -> 1): kept?", True, v7[0], v7[1])
+v7b = RB.ripold_verdict(1, True, True, {1: 1}, {1: 1}, nm)  # [added after the first run]
+case(11, "an open net also ripped, no better (1 -> 1): kept?", False, v7b[0], v7b[1])
 # 8: on the board: take out one planned chain of a net with no open island, route nothing, count as ripold does
 pick = None
 for k, u8 in enumerate(units):
@@ -114,5 +118,12 @@ if pick:
     case(8, "%s's planned chain taken out and not routed again: kept?" % M.nets[c], False, ok8, why8)
 else:
     case(8, "a joined net's planned chain taken out and not routed again: kept?", False, True, "no such chain")
+# [Added after the first run] the check results are read by name, and a plane net's name starts with a digit: the
+# first run's 3V3 on JOINED (U1601.21 cut off from its pour) was dropped by the name filter and not caught
+fk = RB._fail_keys(["FANOUT: 4", "JOINED: 3V3, BRAKE4_SNS, 3V3_PERIPH", "WIDTH: GND (0.20 mm < 0.30)"])
+case(9, "check names read: 3V3 and 3V3_PERIPH on JOINED, GND on WIDTH, FANOUT 4", True,
+     fk == {"FANOUT": 4, "JOINED": {"3V3", "BRAKE4_SNS", "3V3_PERIPH"}, "WIDTH": {"GND"}}, str(fk))
+f0, f1 = RB._fail_keys(["JOINED: BRAKE4_SNS"]), RB._fail_keys(["JOINED: BRAKE4_SNS, 3V3"])
+case(10, "a plane net new on JOINED is a new failure", True, f1["JOINED"] - f0["JOINED"] == {"3V3"})
 print("%d of %d as expected" % (sum(res), len(res)))
 sys.exit(0 if all(res) else 1)
