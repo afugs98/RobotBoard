@@ -670,7 +670,7 @@ check(not fb_bad and BYROLE["R_CHG_PD"]["value"] == "10M" and BYROLE["Q_CHG"]["v
       % fb_bad)
 # ChargerSoftware: every firmware-facing copy of the charger state is downstream of JP_CHG_OVR. U504 P12 and the
 # jumper's pad 1 are on CHARGER_PRESENT itself; U801 reaches it only through R803 (so a bridged jumper wins); the M4's
-# copy is CHARGER_PRESENT -> LNK_CHG_B -> CHG_E -> U_MODBUF2 ch3 -> CHG_B -> 330R -> M_CHG (J1501 22).
+# copy is CHARGER_PRESENT -> LNK_CHG_B -> CHG_E -> U_MODBUF2 ch3 -> CHG_B -> 330R -> M_CHG (logical pin 22; J1504.27 = Zio CN9-27, PD1).
 jp_ = BYROLE.get("JP_CHG_OVR")
 check(bool(jp_) and not jp_["dnp"] and jp_.get("nobom") and pin_net("JP_CHG_OVR", "1") == "CHARGER_PRESENT"
       and pin_net("JP_CHG_OVR", "2") == "GND" and jp_["fp"].startswith("Jumper:SolderJumper-3_") and "_Open_" in jp_["fp"],
@@ -704,7 +704,7 @@ check({r_ for r_, _ in members.get("CHG_INH_N", ())} ==
       "CHG_INH_N may hold only R801, R802, C801, D802, U802, U803 (a reader on the raw node would read an open wire "
       "as 'no charger')")
 check(pin_net("U_EXP3", "16") == "CHG_WIRE_OK" and pin_net("U_EXP3", "15") == "CHARGER_PRESENT"
-      and jpin(22) == "M_CHG", "charger bits: U504 P12 CHARGER_PRESENT, P13 CHG_WIRE_OK, J1501 22")
+      and jpin(22) == "M_CHG", "charger bits: U504 P12 CHARGER_PRESENT, P13 CHG_WIRE_OK, M_CHG on J1504.27 (CN9-27, PD1)")
 # H7Main (checker fix 1): every 0.1 % part keeps its designator, value and nets, so a layout update can't re-link a
 # placed precision part to another part (symbol UUIDs follow the designator)
 comp_value = {}

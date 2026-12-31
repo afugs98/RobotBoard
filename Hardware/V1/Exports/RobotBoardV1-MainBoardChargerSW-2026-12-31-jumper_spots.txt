@@ -1,0 +1,49 @@
+# $PY Scripts/hand/charger_jumper_spots.py RobotBoardV1.kicad_pcb  (board = cff772c, read only)
+Q704 at (140.97, 128.00) rot 0 top | 1:CHG_OK@(140.04,127.05), 2:K1_Q4@(140.04,128.94), 3:K1_Q3@(141.91,128.00)
+R708 at (149.78, 136.28) rot 0 top | 1:CHG_OK@(148.95,136.28), 2:GND@(150.60,136.28)
+Q703 at (121.50, 122.72) rot 90 top | 1:WDT_OK@(120.55,123.66), 2:K1_Q2@(122.44,123.66), 3:K1_COIL_LO@(121.50,121.79)
+Q727 at (134.00, 118.97) rot 90 top | 1:STR_OK@(133.04,119.91), 2:K1_Q3@(134.94,119.91), 3:K1_Q2@(134.00,118.04)
+Q729 at (151.75, 121.47) rot 90 top | 1:K1_ALLOW@(150.79,122.41), 2:GND@(152.69,122.41), 3:K1_Q4@(151.75,120.54)
+U702 at (125.25, 114.34) rot 90 top | 1:START_PULSE@(124.30,115.48), 2:GND@(125.25,115.48), 3:WDT_OK@(126.19,115.48), 4:START_GATE@(126.19,113.21), 5:3V3@(125.25,113.21), 6:CHG_OK_BUF@(124.30,113.21)
+U703 at (146.00, 135.09) rot 90 top | 1:K1_SENSE@(145.04,136.23), 2:GND@(146.00,136.23), 3:CHG_OK@(146.94,136.23), 4:CHG_OK_BUF@(146.94,133.96), 5:3V3@(146.00,133.96), 6:K_SCH@(145.04,133.96)
+U504 at (224.44, 121.14) rot 90 top | 1:unconnected-(U504-~{INT}-Pad1)@(220.87,124.01), 2:3V3@(221.52,124.01), 3:GND@(222.17,124.01), 4:MODULE_PWR_EN@(222.82,124.01), 5:NRST_PULL@(223.47,124.01), 6:U504_P02_SPARE@(224.12,124.01), 7:TFT_RST_E@(224.77,124.01), 8:TFT_BL@(225.42,124.01), 9:PERIPH_OK@(226.07,124.01), 10:PF_ATL@(226.72,124.01), 11:PR_ATL@(227.37,124.01), 12:GND@(228.02,124.01), 13:TRK_PWR_EN@(228.02,118.28), 14:MODEM_PWRKEY@(227.37,118.28), 15:CHARGER_PRESENT@(226.72,118.28), 16:CHG_WIRE_OK@(226.07,118.28), 17:EXP3_P14@(225.42,118.28), 18:EXP3_P15@(224.77,118.28), 19:EXP3_P16@(224.12,118.28), 20:EXP3_P17@(223.47,118.28), 21:GND@(222.82,118.28), 22:SCL@(222.17,118.28), 23:SDA@(221.52,118.28), 24:3V3@(220.87,118.28)
+R518 at (223.78, 115.03) rot 90 top | 1:EXP3_P14@(223.78,115.85), 2:GND@(223.78,114.20)
+R803 at (177.03, 138.03) rot 0 top | 1:CHG_INV@(176.20,138.03), 2:CHARGER_PRESENT@(177.85,138.03)
+U801 at (173.25, 139.09) rot 90 top | 1:unconnected-(U801-NC-Pad1)@(172.29,140.23), 2:CHG_OK@(173.25,140.23), 3:GND@(174.19,140.23), 4:CHG_INV@(174.19,137.96), 5:3V3@(172.29,137.96)
+
+
+JP701 (2.9 x 2.0 mm courtyard, EST) near Q704 at (140.97, 128.00) rot 0 top:
+  (135.47, 128.00) rot 90, 5.5 mm from Q704, top copper/vias in the box: none
+  (135.47, 127.50) rot 90, 5.5 mm from Q704, top copper/vias in the box: none
+  (135.47, 127.00) rot 90, 5.6 mm from Q704, top copper/vias in the box: none
+  (141.97, 133.50) rot 0, 5.6 mm from Q704, top copper/vias in the box: none
+  (141.97, 134.00) rot 0, 6.1 mm from Q704, top copper/vias in the box: none
+  (149.47, 131.00) rot 90, 9.0 mm from Q704, top copper/vias in the box: none
+
+JP702 (4.2 x 2.0 mm courtyard, EST) near U702 at (125.25, 114.34) rot 90 top:
+  (121.75, 111.84) rot 90, 4.3 mm from U702, top copper/vias in the box: {'TMR_RC': 15, 'TMR_HI': 1}
+  (121.75, 111.34) rot 90, 4.6 mm from U702, top copper/vias in the box: {'TMR_RC': 11, 'TMR_HI': 1}
+  (121.75, 110.84) rot 90, 4.9 mm from U702, top copper/vias in the box: {'TMR_RC': 11, 'TMR_HI': 1}
+  (122.75, 109.84) rot 90, 5.1 mm from U702, top copper/vias in the box: {'TMR_RC': 12, 'TMR_HI': 1, 'START_PULSE': 3}
+  (121.75, 110.34) rot 90, 5.3 mm from U702, top copper/vias in the box: {'TMR_RC': 11, 'TMR_HI': 1}
+  (122.25, 109.84) rot 90, 5.4 mm from U702, top copper/vias in the box: {'TMR_RC': 12, 'TMR_HI': 1}
+
+JP801 (4.2 x 2.0 mm courtyard, EST) near U504 at (224.44, 121.14) rot 90 top:
+  (218.94, 123.14) rot 90, 5.9 mm from U504, top copper/vias in the box: none
+  (218.94, 123.64) rot 90, 6.0 mm from U504, top copper/vias in the box: none
+  (218.44, 123.14) rot 90, 6.3 mm from U504, top copper/vias in the box: none
+  (218.44, 123.64) rot 90, 6.5 mm from U504, top copper/vias in the box: none
+  (217.44, 124.64) rot 0, 7.8 mm from U504, top copper/vias in the box: none
+  (217.44, 114.64) rot 90, 9.6 mm from U504, top copper/vias in the box: none
+
+copper on nets the change touches (count of track/arc/via items):
+  K1_Q3            12
+  K1_Q4            49
+  CHG_OK_BUF       0
+  EXP3_P14         7
+  CHARGER_PRESENT  52
+  CHG_OK           77
+  U702 pad 6 now on CHG_OK_BUF: 0 track ends/vias on the pad
+  R518 pad 2 now on GND: 1 track ends/vias on the pad
+  R518 pad 1 now on EXP3_P14: 1 track ends/vias on the pad
+  U504 pad 17 now on EXP3_P14: 1 track ends/vias on the pad

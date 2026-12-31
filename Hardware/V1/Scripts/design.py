@@ -1853,7 +1853,7 @@ PROP = "CHARGER DETECT (H7Main; checker 2026-12-26: keep): "
 # (68k, off-board, in the robot's XLR charge socket, pin 3 to pack negative) makes the inhibit line three-state at
 # CHG_INH_N: charger in ~0.4 V, unplugged ~1.8 V (mid), open wire ~3.2 V (R802). A window comparator on always-on
 # 3V3 gives CHG_OK = "unplugged and wire intact". ChargerSoftware (Owner, 2026-12-30): as built U801 is CHG_OK's only
-# reader that acts (CHARGER_PRESENT, so U504 P12 and J1501 pin 22, to firmware); Q_CHG/R_CHG_PD are DNP and U_SCHMITT B's
+# reader that acts (CHARGER_PRESENT, so U504 P12 and M_CHG on J1504.27 / CN9-27, PD1, to firmware); Q_CHG/R_CHG_PD are DNP and U_SCHMITT B's
 # CHG_OK_BUF stops at JP_CHG_AND's bridged-away pad (ChargerFallback: the documented hardware fallback). An open
 # wire still reads exactly like "charger in" on CHARGER_PRESENT, unless JP_CHG_OVR is bridged.
 # CHG_WIRE_OK (LOW = open wire) is the diagnostic bit on U504 P13. Thresholds 0.286 / 0.714 x 3V3 (design_calcs.py).
