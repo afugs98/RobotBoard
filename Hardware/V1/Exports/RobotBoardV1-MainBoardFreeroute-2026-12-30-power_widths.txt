@@ -1,0 +1,46 @@
+net            class  class narrowest   minimum  below cls  minimum from
+3V3            s4      0.40      0.24      0.40      4.6mm  2.80 A: fed by the 3V3_BUCK (2.8 A limit) through U202  BELOW
+3V3_BUCK       s4      0.40      0.30      0.40      0.5mm  2.80 A: LMR36520 current limit 2.8 A max  BELOW
+3V3_MOTOR      s4      0.40      0.40      0.40      0.0mm  no lower design current on file: the class width
+3V3_PERIPH     s4      0.40      0.30      0.40      1.3mm  no lower design current on file: the class width  BELOW
+BRAKE1_LO      p10     1.00      1.00      1.00      0.0mm  no lower design current on file: the class width
+BRAKE2_LO      p10     1.00      1.00      1.00      0.0mm  no lower design current on file: the class width
+BRAKE3_LO      p10     1.00      1.00      1.00      0.0mm  no lower design current on file: the class width
+BRAKE4_LO      p10     1.00      1.00      1.00      0.0mm  no lower design current on file: the class width
+BRAKE_PWR      p20     2.00      2.00      1.82      0.0mm  5.00 A: F901 5 A
+BUCK_VCC       s4      0.40      0.40      0.40      0.0mm  no lower design current on file: the class width
+CHAIN_K        p10     1.00      1.00      1.00      0.0mm  no lower design current on file: the class width
+CON_LO         p10     1.00      1.00      1.00      0.0mm  no lower design current on file: the class width
+DIS_D          p10     1.00      1.00      1.00      0.0mm  no lower design current on file: the class width
+DIS_PTC        p10     1.00      1.00      1.00      0.0mm  no lower design current on file: the class width
+GND            s4      0.40      0.24      0.40      1.3mm  no lower design current on file: the class width  BELOW
+MOD_3V3        s4      0.40      0.40      0.20      0.0mm  1.00 A: F1501 1 A upstream
+MOD_VIN        s4      0.40      0.40      0.20      0.0mm  1.00 A: F_MOD 1 A
+MOTOR_BUS      p10     1.00      1.00      0.51      0.0mm  2.00 A: F103 2 A
+MOTOR_BUS_IN   p10     1.00      1.00      0.51      0.0mm  2.00 A: F103 2 A
+PACK_PROT      p10     1.00      0.60      0.90      0.3mm  3.00 A: largest track-fed fuse F1101 3 A (F102 2 A, F701 2 A, F1501 1 A, F2001 1.1 A PTC; the 15 A path is the pour)  BELOW
+PERIPH_EN      s4      0.40      0.40      0.40      0.0mm  no lower design current on file: the class width
+PRE_IN         p10     1.00      1.00      0.51      0.0mm  2.00 A: F701 2 A
+PRE_R          p10     1.00      1.00      0.51      0.0mm  2.00 A: F701 2 A
+PRE_R2         p10     1.00      1.00      0.51      0.0mm  2.00 A: F701 2 A
+PRE_SW         p10     1.00      1.00      0.51      0.0mm  2.00 A: F701 2 A
+PRE_TCO        p10     1.00      1.00      0.51      0.0mm  2.00 A: F701 2 A
+SAFETY_24V     p10     1.00      1.00      0.51      0.0mm  2.00 A: F102 2 A
+SENS_VIN       s4      0.40      0.40      0.20      0.0mm  1.00 A: F_SENS 1 A
+STOP_RET       p10     1.00      1.00      1.00      0.0mm  no lower design current on file: the class width
+SW_24V         p10     1.00      0.20      0.15     95.2mm  0.01 A: tracks reach only U708.4 (LM74700 sense) and the 100k sense divider; the 12 A path is the pour
+SW_PRE         p10     1.00      1.00      1.00      0.0mm  no lower design current on file: the class width
+TRK_5V         s4      0.40      0.40      0.40      0.0mm  no lower design current on file: the class width
+TRK_VCC        s4      0.40      0.40      0.40      0.0mm  no lower design current on file: the class width
+TRK_VIN        s4      0.40      0.40      0.40      0.0mm  no lower design current on file: the class width
+USB_3V3        s4      0.40      0.40      0.15      0.0mm  0.60 A: AP2112K-3.3 U302, 600 mA rating
+USB_VBUS       s4      0.40      0.40      0.40      0.0mm  no lower design current on file: the class width
+WS1_LDO        w10     1.00      1.00      0.15      0.0mm  0.09 A: PTC F2002 trip 90 mA
+WS1_PWR        s4      0.40      0.40      0.40      0.0mm  no lower design current on file: the class width
+WS2_LDO        w10     1.00      1.00      0.15      0.0mm  0.09 A: PTC F2003 trip 90 mA
+WS2_PWR        s4      0.40      0.40      0.40      0.0mm  no lower design current on file: the class width
+WS3_LDO        w10     1.00      1.00      0.15      0.0mm  0.09 A: PTC F2004 trip 90 mA
+WS3_PWR        s4      0.40      0.40      0.40      0.0mm  no lower design current on file: the class width
+WS4_LDO        w10     1.00      1.00      0.15      0.0mm  0.09 A: PTC F2005 trip 90 mA
+WS4_PWR        s4      0.40      0.40      0.40      0.0mm  no lower design current on file: the class width
+nets below their minimum: 5

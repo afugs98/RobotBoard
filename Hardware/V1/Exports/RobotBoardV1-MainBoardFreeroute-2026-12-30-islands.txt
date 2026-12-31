@@ -1,0 +1,19 @@
+H7_HB           2 pads (socket pads left out): 1 island
+H7_NRST         3 pads (socket pads left out): 1 island
+HEARTBEAT_SEL   3 pads (socket pads left out): 1 island
+K1A_H7          2 pads (socket pads left out): 1 island
+K1_ALLOW        3 pads (socket pads left out): 1 island
+K_BUF          19 pads (socket pads left out): 1 island
+M_HB            1 pads (socket pads left out): 1 island
+M_K1_ALLOW      1 pads (socket pads left out): 1 island
+M_NRST          1 pads (socket pads left out): 1 island
+NRST_PULL       3 pads (socket pads left out): 1 island
+WDT_AC          3 pads (socket pads left out): 1 island
+WDT_B           2 pads (socket pads left out): 1 island
+WS1_PWR         5 pads (socket pads left out): 1 island
+WS2_PWR         5 pads (socket pads left out): 1 island
+WS3_PWR         5 pads (socket pads left out): 1 island
+WS4_PWR         5 pads (socket pads left out): 1 island
+placement vs a35c030.kicad_pcb: 1012 footprints, 0 moved or missing, 0 extra
+guarded-net copper vs RobotBoardV1.kicad_pcb: 892 items there, 892 here, 0 missing, 0 new
+islands/placement FAILS: 0

@@ -1,0 +1,15 @@
+tracks: B.Cu 3709 segments, 9019 mm; F.Cu 11845 segments, 10355 mm
+vias: 2286 (0.5/0.2 mm: 184, 0.6/0.2 mm: 36, 0.6/0.3 mm: 1947, 0.8/0.4 mm: 119)
+guarded nets (R5): routed length vs the placement tree (MST over pad centres)
+   H7_HB          routed  221.8 mm (F.Cu 221.8), vias 0, tree 185.1 mm
+   H7_NRST        routed  247.1 mm (F.Cu 247.1), vias 0, tree 220.4 mm
+   HEARTBEAT_SEL  routed    6.7 mm (F.Cu 6.7), vias 0, tree 7.9 mm
+   K1A_H7         routed  163.8 mm (F.Cu 163.8), vias 0, tree 141.3 mm
+   K1_ALLOW       routed    3.9 mm (F.Cu 3.9), vias 0, tree 6.1 mm
+   K_BUF          routed  424.1 mm (B.Cu 178.2, F.Cu 245.9), vias 10, tree 401.6 mm
+   M_HB           routed    0.0 mm (-), vias 0, tree 3.0 mm
+   M_K1_ALLOW     routed    0.0 mm (-), vias 0, tree 3.2 mm
+   M_NRST         routed    0.0 mm (-), vias 0, tree 3.1 mm
+   NRST_PULL      routed   15.1 mm (F.Cu 15.1), vias 0, tree 16.7 mm
+   WDT_AC         routed    2.5 mm (F.Cu 2.5), vias 0, tree 4.2 mm
+   WDT_B          routed    1.4 mm (F.Cu 1.4), vias 0, tree 2.3 mm
