@@ -1,4 +1,4 @@
-# Robot main board V1: DRAFT schematic (ChargerSoftware: charger lockout software-only, 2026-12-30; MainBoardNucleo + fix pass, 2026-12-26; Nucleo on Zio sockets, mode B), MainBoardPlacement + fix pass (300 × 160, 2026-12-28) MainBoardRoute (routing, NOT finished, 2026-12-29) and MainBoardRouteSmall (routing, NOT finished, 2026-12-30)
+# Robot main board V1: DRAFT schematic (ChargerSoftware: charger lockout software-only, plus ChargerOpto: opto charger sense, 2026-12-30; MainBoardNucleo + fix pass, 2026-12-26; Nucleo on Zio sockets, mode B), MainBoardPlacement + fix pass (300 × 160, 2026-12-28) MainBoardRoute (routing, NOT finished, 2026-12-29) and MainBoardRouteSmall (routing, NOT finished, 2026-12-30)
 
 **DRAFT, not for fab.** Before this board drives anything:
 - The pins are Firmware's 2026-12-23 plan; assumptions A1–A9 still need the Owner's answers (table below).
@@ -31,6 +31,7 @@
 | `Scripts/route_board.py`, `Scripts/route_lib.py` | Stage 2: the grid maze router, adapted from the power board's (credited in the header). Run with KiCad's Python after `build_layout.py`: `route_board.py [--passes=N] [--margins=3,8,25] [--save_passes] [--only=NETS] [--verbose]`. Saves the board in place. Fix pass: 300 × 160 grid, rule R5 for the guarded MCU nets (see "Placement"). |
 | `Scripts/route_stats.py`, `Scripts/route_stuck.py` | MainBoardRoute (KiCad Python): layer use, vias and the guarded nets' lengths; and what the router left unjoined, by group and sheet, with a TSV (`route_stuck.py <board> [out.tsv]`). |
 | `Scripts/route_first_run4.txt` | MainBoardRoute: full route 4's failed nets, the `--first` list that was tried (it didn't help; routing report section 5). |
+| `Exports/RobotBoardV1-ChargerOpto-2026-12-30-*` | ChargerOpto (opto charger sense, on top of ChargerSoftware + ChargerFallback): ERC, netlist, safety-chain diagram (no PDF). |
 | `Exports/RobotBoardV1-ChargerSoftware-2026-12-30-*` | ChargerSoftware + ChargerFallback (software-only as built; Q704/R708 DNP, JP701/JP702 bridged; JP_CHG_OVR): ERC, netlist, safety-chain diagram. The PDF is commit 3's (stale on sheet 7). |
 | `Exports/RobotBoardV1-MainBoardRoute-2026-12-29-*` | MainBoardRoute: router log, DRC report, check_routing output, stuck list (TSV and summary), stats, ERC, netlist. |
 | `Scripts/check_routing.py` | Stage 2: checks R2 (no B.Cu over In2 splits), R3 (high-Z nets 1 mm from Power-class copper), R4 (LDO thermal vias, PTC on its pour), WSn_PWR on F.Cu only, and (fix pass) R5, the guarded nets, through `r5_rule.py`. |
@@ -91,7 +92,7 @@ Draft8 has 717 parts (38 DNP), 408 nets and 17 sheets (Draft7: 704 parts, 37 DNP
 - **Changed in Draft8:** R611 is now LNK_STRPU_A (the mode-A stretcher pull-up); K1 pin 8 is on K1_HOLD; U901 pin 6 is BRK_OK; U1718 pin 7 is TRIP_PRE_N; U1709's output is MDDS_OE_DRV; R714's top is 3V3_PERIPH; R1512 is fed from U1503; U1602 pin 13 and U1603 pin 13 go to 3V3.
 - **Changed in Draft9:** U1719 is now the TPS3808G30 supervisor (was a 1G17 Schmitt) and R1716 its POR_OK pull-up (was the RC's resistor); U901 and U1717 are 74LVC1G32 OR gates (were 1G3208s; U903 / U1721 do the AND); U903's inputs are BRK_REQ, SW24_BUF, BRK_SB and it drives BRAKE_GATE; U705 pin 7 is CON_PRE; R513 is PERIPH_OK's 100k from 3V3_PERIPH (was EXP3_P5's pull-down); R1631/R1633/R1635/R1637 are 20k; BUS_GOOD is renamed BUS_GOOD_FAST. Package changes, same pinout: U304, U305, U1103, U1104, U1503, U1902 (SC-70-5), U1707 (SC-70-6), U502, U1605 (SSOP-8 DCT).
 - **Changed in Draft10:** nothing changed job. New: R926 (R_BG_PD).
-- **Removed parts leave gaps:** D711, D712, R728, R729, R506, R507, J501, (Draft4) C720, and (Draft7) R501–R503, R505, R1201–R1206, J1201–J1203 and the whole of sheet 13 (49 parts), (Draft8) R1628/R1629, and (Draft9) C1724, D1704, and (2026-12-30) D2128. (ChargerSoftware removed Q704 and R708 on 2026-12-30; ChargerFallback put them back the same day as DNP footprints, same designators.)
+- **Removed parts leave gaps:** D711, D712, R728, R729, R506, R507, J501, (Draft4) C720, and (Draft7) R501–R503, R505, R1201–R1206, J1201–J1203 and the whole of sheet 13 (49 parts), (Draft8) R1628/R1629, and (Draft9) C1724, D1704, and (2026-12-30) D2128. (ChargerSoftware removed Q704 and R708 on 2026-12-30; ChargerFallback put them back the same day as DNP footprints, same designators.) (ChargerOpto, 2026-12-30) R801, R802, R804–R806, U802–U804, C803–C805 and D802 are removed (R517 is back).
 
 ## Regenerate
 
@@ -105,7 +106,7 @@ $K sch erc -o $B-erc.rpt RobotBoardV1.kicad_sch
 $K sch export pdf -o $B-schematic.pdf RobotBoardV1.kicad_sch
 $K sch export netlist -o $B.net RobotBoardV1.kicad_sch
 python3 Scripts/check_netlist.py $B.net                 # expect "0 problems"
-python3 Scripts/test_pin_rules.py $B.net <scratch dir>   # expect "70 of 70 as expected" (69 broken copies + the good one; ChargerSoftware + ChargerFallback, 2026-12-30)
+python3 Scripts/test_pin_rules.py $B.net <scratch dir>   # expect "83 of 83 as expected" (82 broken copies + the good one; ChargerSoftware + ChargerFallback + ChargerOpto, 2026-12-30)
 python3 Scripts/safety_diagram.py $B.net $B-SafetyChain.svg   # fails if a wire isn't in the netlist
 python3 Scripts/design_calcs.py                          # the README's worst-case numbers
 qlmanage -t -s 2400 -o Exports $B-schematic.pdf         # PNG of page 1
@@ -202,6 +203,9 @@ As built, layer by layer:
 
 ### Firmware (rule 20 replaced; TO AGREE with Firmware)
 
+*ChargerOpto (below) changes this: with the opto, a broken wire reads "no charger", and the CH6 proposal there would let CH6 refuse arming unless P14 says override.*
+
+
 - **The arm decision uses CHARGER_PRESENT alone:** M_CHG (PD1) on the M4, U504 P12 on the ESP32. HIGH = charger in **or** broken inhibit wire → hold K1_ALLOW low (mode A: withhold the heartbeat). If it goes high while armed, drop K1_ALLOW.
 - **CHG_WIRE_OK (U504 P13), CH6 (ADS7828, 1/11) and CHG_OVR_N (U504 P14) are for display and log only.** Never use them to refuse arming, or the jumper won't override.
 - **U504 P14 (CHG_OVR_N) must stay an input** (the TCA9535's power-up default). A bridged jumper ties it to GND: driven high as an output, it would short. LOW = override on: show it on the display and log it. The M4 can't read P14 (U504 is on the ESP32's I²C); the ESP32 passes it on over SPI.
@@ -237,6 +241,105 @@ As built, layer by layer:
 - **safety_diagram:** 0 problems (65 wires, 155 designators); the Q_CHG box shows JP701 bridged, Q704 DNP.
 - **design_calcs:** runs; K1 pull-in for both builds as above; idle unchanged (R708 DNP).
 - **Exports:** `Exports/RobotBoardV1-ChargerSoftware-2026-12-30-{erc.rpt, SafetyChain.svg}` and `.net` are commit 4's. **The schematic PDF is still commit 3's** (it lacks JP701, JP702 and the DNP Q704/R708): not regenerated, because the Mac was lent to another team; regenerate with `kicad-cli sch export pdf`.
+
+## Opto charger sense (ChargerOpto, 2026-12-30, branch ChargerSoftware; separate commits, can be dropped alone)
+
+**Why:** the Owner, through Wags (2026-12-30), wants simple external signal inputs opto-isolated where possible. This puts an opto (U805) between the charger inhibit wire (J801) and the logic. Only the opto's output reaches logic. **It sits on top of the software-only lockout and its fallback above:** as built the lockout stays firmware-only, and JP_CHG_OVR still forces "no charger" downstream. To drop it, revert the ChargerOpto commits; ChargerSoftware commits 1–6 stand alone.
+
+### The circuit (sheet 8)
+
+3V3 → **R807** 330R → U805 LED (pin 1 A → pin 2 K; **R808** 10k across it) → **D804** BAT41ZFILM (anode at the LED) → CHG_INH_N (C801 100 nF, **D803** SS16 from GND) → **F801** PTC → J801.1 → harness → 68k end-of-line resistor ∥ the charger's inhibit contact → pack negative (= board GND).
+
+U805 output: emitter (pin 3) GND, collector (pin 4) on the net **CHG_OK** (kept as the name: HIGH = LED dark = no charger, as the window's CHG_OK was), **R809** 10k to 3V3 → U801 (74LVC1G14, kept) → CHG_INV → R803 10k → CHARGER_PRESENT → U504 P12 and the M4's copy, with JP801 after R803 as before. CHARGER_PRESENT HIGH = LED lit = charger in.
+
+**The fallback still works:** CHG_OK also feeds U703B (→ CHG_OK_BUF → JP702 pad 3) and the DNP Q704 gate and R708, exactly as before. Fitting the fallback (cut JP701, fit Q704 + R708, JP702 2–3) puts the opto's output on the hardware gate. R708's 10M against R809's 10k leaves CHG_OK at 3.3 V × 10M / 10.01M when the LED is dark. **But in the opto build the fallback gate also reads a broken wire as "no charger"**: it no longer catches a broken wire, only a charger that is plugged in.
+
+- **U805 is the LTV-817S-TA1-C** (C109227, Basic, LCSC), the part already used for U709 and U715: **no new BOM line**. Pins 1 A, 2 K, 3 E, 4 C (`Datasheets/LiteOn-LTV-817S-viaLCSC.pdf`).
+- D803, D804 and F801 reuse lines already on the board: SS16 (C113257, as D715), BAT41ZFILM (C222251, as the wheel ports) and the 0603L003/36 PTC (C3762327, as the wheel ports). R807–R809 and R517 reuse the 330R, 10k and 100k lines.
+
+### Isolation: honest
+
+**This is not galvanic isolation, and it can't be without changing the charger side.** The charger's inhibit contact closes XLR pin 3 to pack negative, which is our GND, and the charge current flows through that same pack negative. So the LED loop returns through board GND whatever we do on the board. What the opto does buy:
+- **Overvoltage and miswiring stay off the logic.** No logic input connects to the wire. 29 V on J801.1 reverse-biases D804 (100 V part), so no LED current and no feed into 3V3 beyond D804's leakage (0.1 µA at 25 °C, 20 µA at 100 °C, at 50 V: `ST-BAT41.pdf` p.2). It reads "no charger". C801 is a 50 V part.
+- **Noise and ESD on the harness land on the LED loop, D803, F801 and C801,** not on a CMOS input. The LED needs about 1 V and milliamps to switch, so small induced voltages do nothing.
+- **What it doesn't stop:** a ground shift or a ground fault on pack negative (it's shared), and the CH6 tap (below), which still has a 10M wire from J801.1 to the ADC.
+
+**Real separation would need:** the LED loop powered from an isolated supply (a small isolated DC/DC, for example 1 W 5 V to 5 V: about $1–2 EST plus its idle current, likely more than the whole 60 µA budget, or switched off when parked), **and** a charger with a dry (floating) inhibit contact, not one tied to pack negative. With today's charger the DC/DC buys nothing. Not recommended.
+
+### Wire supervision: lost in hardware (say it plainly)
+
+**With the opto, a broken inhibit wire reads "no charger"**, in firmware and in the fallback build. The opto has one threshold and can't tell a broken wire (no current) from unplugged (only the end-of-line current, about 38 µA). This is the **unsafe direction**: before (H7Main window) a broken wire read "charger in". With a broken wire and a charger plugged in, firmware sees "no charger" and lets the robot arm.
+
+Cheapest supervision options:
+1. **CH6 (zero cost, already fitted):** R1626 10M / R1627 1M from J801.1 to ADS7828 CH6. With REF = VDD: charger in ≤ 0.003 of VDD, unplugged 0.069–0.073, open wire ≥ 0.081. **The gap is about 27 mV, 33 LSB: marginal; bench it** (`design_calcs.py opto()`, EST). **It undoes the isolation for that one ADC input**, as it does today: the wire reaches CH6 through 10M (29 V gives about 2.6 µA into the ADS7828's input). It doesn't touch CHARGER_PRESENT or the opto path.
+2. **A second opto with a changed end-of-line resistor** (about 1k so "unplugged" lights a low-threshold opto): this gives true three-state sensing, but the unplugged loop then draws about 2 mA. **That breaks the 60 µA parked budget** unless the loop is switched. Not done.
+3. **One comparator on CH6's node** (TLV7031, a part already on the board, about $0.30 EST, 0.9 µA max): a hardware "wire OK" bit to U504 P13. Possible, but the same 27 mV gap makes it a tight threshold. Not done; offer it if CH6 benches poorly.
+
+**Proposal for Firmware (TO AGREE, it changes rule 20 above):** refuse arming on CHARGER_PRESENT **or** CH6 "open wire", **unless P14 reads override** (LOW). Then a broken wire still blocks arming and the jumper still always overrides. Without this, the broken-wire case is uncovered. This is the Owner's call, through Wags.
+
+### Currents (`design_calcs.py opto()` and `idle()`; 1 % parts, 3V3 at 3.2–3.4 V)
+
+| State | LED current | Reads |
+|---|---|---|
+| **Charger in** (contact closed) | 3.1 min / 4.5 typ / 5.9 max mA (abs max 50 mA; PTC holds 14.8 mA at 85 °C) plus 0.33 mA in R809 | "charger in" |
+| **Unplugged** (68k end-of-line) | loop 38 µA typ, 41 µA max, nearly all in R808; LED at ≤ 0.41 V, dark | "no charger" |
+| **Broken wire** | ~0.27 µA (the CH6 tap only) | **"no charger"** |
+| J801 wires swapped | as charger in (5.9 mA max) | "charger in" (won't arm) |
+| −29 V on J801.1 | D803 clamps CHG_INH_N near −0.9 V until F801 trips (Imax 40 A); LED about 8.9 mA meanwhile | "charger in" |
+
+**Parked (unplugged) delta:** the loop is 38.3 µA typ on 3V3 (was 22.6 µA through R802/R801/68k), the window's divider (0.94 µA), two TLV7031s, U804 and D802's leakage are gone, and R809 adds the opto's dark current (0 typ; up to about 32 µA at 85 °C, EST). **Pack total, mode B: 44.1 µA typ (was 41.5), 56.0–73.9 µA hot (was 52.7–69.2), against the < 60 µA target.** So about +2.6 µA typ and +3 to +5 µA hot from the pack. The typical case stays under 60; the hot worst case was already over and gets a little worse.
+
+### CTR floor and dark current (the checker's two points)
+
+- **Which floor:** I design to the **board's 10 % worst-case rule** (as U709/U715), because it covers any rank, temperature and aging without reading curves off a plot. At the minimum LED current (3.1 mA), 10 % gives 0.31 mA; U801's input needs (3.4 − 0.80) / 9.9k = 0.26 mA to pull below its lowest falling threshold (0.80 V min at 3 V: `Diodes-74LVC1G17.pdf`, the LVC Schmitt figures, standing in for the 1G14; TO VERIFY on TI's 1G14 sheet). **Margin ×1.2 at the floor.**
+- **Cross-check from the curves (EST):** rank C 200 % × 0.9 (CTR vs IF near 3 mA, Fig.5) × 0.7 (85 °C, Fig.7) × 0.5 aging = 63 %: ×7.5 margin. Any rank (L, 50 % min) on the same derating: 16 %, ×1.9. The checker's "about 50 % for rank C at 1.6 mA, 85 °C, after ×0.5 aging" sits between these. The ordered part is rank C.
+- **Dark current:** 100 nA max at 25 °C (p.8). Scaled by Fig.9's slope (about ×316 to 85 °C) that is about 32 µA (EST; the checker says up to about 20 µA). Into 10k that is 0.32 V: the collector stays ≥ 2.87 V, above U801's 2.00 V max rising threshold. It would take about 104 µA to read "charger in". **Leakage only adds collector current, so it can only pull toward "charger in". It can never make "charger in" read "no charger".** This is why R809 is 10k, not 100k.
+
+### Protection summary
+
+- **+29 V on J801:** D804 blocks it, no LED current, no 3V3 back-feed beyond D804's leakage (≤ 20 µA at 100 °C, which the 3V3 load absorbs). C801 50 V, F801 36 V, the CH6 tap as today.
+- **Reverse polarity / negative voltage:** D803 clamps, F801 trips, the LED and 3V3 see at most about 9 mA meanwhile.
+- **Nothing on the wire side connects to a logic pin** (check_netlist enforces it).
+
+### Parts removed and kept
+
+- **Removed (designators burned):** R801 10k, R802 68k, D802 BZT52C5V6 (DZ_CHG), the window R804 1M, R805 1.5M 0.1 %, R806 1M, U802 and U803 TLV7031, U804 74LVC1G11, and their decoupling caps C803–C805. The nets CHG_VHI, CHG_VLO, CHG_NOT_IN and CHG_WIRE_OK are gone; CHG_OK stays, now driven by the opto. R805 left the 0.1 % precision list.
+- **The BZT52C5V6 line leaves the BOM** (D802 was its only user). No other line leaves: TLV7031, 1G11, 1.5M 0.1 % and 68k are used elsewhere.
+- **Kept:** J801, C801, U801 (now reads the opto), the fallback (U703B, DNP Q704/R708, JP701, JP702), R803, D_CHG_CLAMP, JP801, the CH6 tap (R1626/R1627), the 68k end-of-line resistor at the XLR socket, and everything after CHARGER_PRESENT.
+- **U504 P13 is spare again:** CHG_WIRE_OK is gone, so its 100k pull-down is back as **R517** (the designator H7Main burned).
+- **Added:** U805, D803, D804, F801, R807, R808, R809, R517.
+
+### Cost and area
+
+- **Cost (EST; LCSC's product pages didn't show prices to my fetch, so these are typical LCSC unit prices, to confirm):** added about $0.18 (LTV-817S ~$0.06, SS16 ~$0.03, BAT41 ~$0.05, PTC ~$0.04, four 0603 resistors ~$0.004). Removed about $0.73 (two TLV7031 ~$0.30 each, 1G11 ~$0.06, 0.1 % 1.5M ~$0.05, zener ~$0.01, three caps and four resistors ~$0.01). **Net about $0.55 cheaper per board, no new BOM line, one line fewer.**
+- **Area (footprint courtyards from KiCad's library):** added 124 mm² (SMDIP-4 67 mm², SMA 24.5 mm², SOD-123 10.8 mm², five 0603s), removed 89 mm² (three SOT-23-5/6, a SOD-123, an 0805, seven 0603s). **Net about +35 mm².** The SMDIP-4 is the big one (about 10.6 × 6.3 mm).
+
+### Trade-offs
+
+| | H7Main window (ChargerSoftware 1–6) | Opto (this) |
+|---|---|---|
+| Logic pins on the wire | two comparator inputs (via 10k, zener) | none |
+| Broken wire | "charger in" (safe), firmware and fallback | **"no charger" (unsafe)** in firmware and in the fallback: needs firmware + CH6, or more parts |
+| 29 V miswire | zener clamps, reads "open" | blocked, reads "no charger" |
+| Parked, pack, typ | 41.5 µA | 44.1 µA |
+| Cost / area | — | about −$0.55, +35 mm² |
+
+### Board update needed (in addition to the ChargerSoftware list)
+
+- **Remove:** R801, R802, D802, R804, R805, R806, U802, U803, U804, C803, C804, C805 and their copper.
+- **Add:** U805 (`Package_DIP:SMDIP-4_W9.53mm`), D803 (`Diode_SMD:D_SMA`), D804 (`Diode_SMD:D_SOD-123`), F801 (`Fuse:Fuse_0603_1608Metric`), R807, R808, R809 (0603) on sheet 8's area near J801 and U801; R517 (0603) by U504.
+- **Nets:** new CHG_LED_A (R807.2, R808.1, U805.1) and CHG_LED_K (R808.2, U805.2, D804 anode). CHG_OK is now U805.4, R809.2, U801.2, U703.3, Q704.1 (DNP) and R708.1 (DNP); U804 pad 4 leaves it. CHG_INH_N is now F801, D804 cathode, D803 cathode, C801; CHG_INH_RAW is J801.1, F801, R1626. U504 pad 16: CHG_WIRE_OK → EXP3_P13 with R517 to GND.
+- **Keep the wire side compact:** J801 → F801 → D803/D804 → U805, with U805's LED side away from the logic side.
+
+### Checks (ChargerOpto)
+
+- **check_netlist:** 0 problems; 1,001 parts (53 DNP), 572 nets; 1,462 structural checks; 2,953 pads, 95 on the NC list; 70 fitted parts with an LCSC code still to find; 52 audit rows (D803 added to the SS16 row).
+- **New rules:** the opto LED path (330R from 3V3, 10k shunt, nothing else on CHG_LED_A/K); D804 blocking, D803 clamping, F801 between J801.1 and the loop node; only F801, D804, D803 and C801 on CHG_INH_N and only F801 and the 10M CH6 tap on J801.1 (no logic pin on the wire); the opto's collector (CHG_OK) with one 10k pull-up, read only by U801 as built plus the fallback's U703B and DNP Q704/R708; U504 P13 spare with its pull-down; the window gone. Values read from the netlist. The fallback rule now expects the opto on CHG_OK in place of U804.
+- **test_pin_rules: 83 of 83 as expected** (82 broken copies + the good one; 70 before). 13 new opto must-fail cases, each failing with its expected message on a planted fault; the 3 earlier cases that used the window's CHG_OK now plant the fault on the opto's CHG_OK.
+- **ERC:** 1 error, 0 warnings: the usual U302/U303 tie, unchanged.
+- **safety_diagram:** 0 problems (65 wires, 155 designators).
+- **design_calcs:** runs; `opto()` gives the numbers above; idle as above.
+- **Exports:** `Exports/RobotBoardV1-ChargerOpto-2026-12-30-{erc.rpt, SafetyChain.svg}` and `.net`. **No PDF** for this build (not regenerated: the Mac was lent to another team); regenerate with `kicad-cli sch export pdf`.
 
 ## Routing fixes (MainBoardRouteSmall 11–17, 2026-12-30, branch MainBoardRouteSmall) — NOT FINISHED, not checked yet
 
