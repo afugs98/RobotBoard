@@ -1,11 +1,13 @@
 # Main board V1: Freerouting pass (MainBoardFreeroute, 2026-12-30)
 
-**Not checked yet.** The checker hasn't read this board or this report.
+**Parked 2026-12-30: not the base; finishing continues on MainBoardRouteSmall. Keep the Freerouting scripts.**
+
+**Checked:** the checker passed ac14571 as OK with fixes, as a parked snapshot (`Jobs/2026-12-RobotBoard/Reports/2026-12-30-CheckFreeroute.md`). The text fixes it asked for are made below; the copper is unchanged.
 
 **Routing is not finished.** Freerouting 2.6.0 closed 78 of the 243 stuck connections. **165 stuck connections on 131 nets are left**, plus the 61 deferred stubs. Everything else on the board is clean:
 
 - DRC: 0 clearance, 0 starved thermals, 0 parity.
-- check_routing: all 0.
+- check_routing: all 0, but this branch's check_routing has no ISLANDS, R4I, PADLESS or WIDTH rule. The fixed version from 8b346a4 fails this board (section 1).
 - Guarded copper is identical to d18acdb, and placement is unchanged.
 
 Two fixes from the d18acdb check came out worse. The fix took out the PACK_PROT and USB_3V3 necks, and Freerouting didn't rejoin either net:
@@ -29,7 +31,7 @@ The checker's net-class finding (section 5) also holds here. Several power-like 
 | DRC unconnected = only the 61 deferred stubs | **No.** 228 unconnected: 63 on Zio socket pads (the 61 stubs; two socket nets also have a second island) and **165 stuck on 131 nets** | 308: 65 on socket pads, 243 stuck on 166 nets |
 | 0 clearance, 0 parity, 0 starved thermals | **Yes:** 0 clearance, 0 hole clearance, 0 short, 0 parity (DRC in the worktree, with the schematic), 0 starved thermals | 0, 0, 3 starved |
 | Only the known DRC leftovers | 19 footprint mismatches (known). **19 dangling vias**: the 17 anchors plus START_RAW (53.41, 149.75) and H7_PWM_R (125.37, 33.24). **1 dangling track**: EXP_PWM3 (209.68, 56.03). All three are dead ends left by the cuts in section 6 | 19, 17 |
-| check_routing all 0 | **Yes:** R2 0, R3 0, R4 pass, R5 0 (19 own-pad waivers, as before), WSn_PWR 0, FANOUT 0 (61 deferred). FAILS: none | all 0 |
+| check_routing all 0 | **Only by this branch's version:** R2 0, R3 0, R4 pass, R5 0 (19 own-pad waivers, as before), WSn_PWR 0, FANOUT 0 (61 deferred). FAILS: none. **Caveat:** that version has no ISLANDS, R4I, PADLESS or WIDTH rule. The checker ran 8b346a4's fixed check_routing on this board: ISLANDS 167 on 133 nets; R4I fails WS1, WS2 and WS4_LDO; FANOUT 6 (socket anchor vias not on their net's main island); PADLESS 6; WIDTH fails 21 nets, with under-rated vias on 10 of them. R2, R3, R5, ONE and WSn_PWR pass | all 0 (old version) |
 | Guarded and WSn_PWR nets one island each | **Yes**, all 16. The guarded copper is identical to d18acdb item for item: 892 tracks and vias, 0 missing, 0 new | yes |
 | ERC 1; check_netlist 0; test_pin_rules; test_r5 | ERC 1 (U302/U303 tie); check_netlist 0 problems; test_pin_rules 38 of 38; test_r5 12 of 12 (on a35c030); JLC canary PASS | same |
 | Placement unchanged | **Yes:** 1012 footprints, 0 moved, 0 extra, against a35c030 | — |
@@ -144,9 +146,16 @@ The minimum is IPC-2221 (1 oz outer, 20 °C rise) for the net's fuse or design c
 | 3V3_BUCK | 0.40 (2.8 A) | 0.30 | 0.45 mm into U202.5 | Yes |
 | 3V3_PERIPH | 0.40 | 0.30 | 1.06 mm into U1604.8; ≤ 0.17 mm into U1718.8, U1801.8 | Yes (0.35 mm pins) |
 | GND | 0.40 | 0.24 | 1.06 mm into U1604.3; 0.2 mm into U701.4; 0.05 mm into U202.1 | Yes |
-| PACK_PROT | 0.90 (F1101 3 A) | 0.60 | 0.24 mm into Q401.2 (0.6 mm pad); 0.1 mm at 0.9 into D402.1 | Yes |
+| PACK_PROT | 1.00 (4.3 A, settled basis) | 0.60 | 0.24 mm into Q401.2 (0.6 mm pad, light); 0.1 mm at 0.9 into D402.1 | Yes |
 
-**PACK_PROT by the fuse-sum rule:** the checker's 03c9070 report counts four fuses on the run: F102, F1101, F1501 and F2001. That gives 7.1 A (2.96 mm) from the pack to the F102 T-join and 5.1 A (1.88 mm) beyond it. The 1.0 mm here meets neither. The checker's pick (accept 1.0 mm on a worst-load-plus-one-fault basis) is still an open decision for Wags. Three PACK_PROT joins are open in this route anyway.
+**PACK_PROT basis (settled):** real load plus one fault, about 4.3 A (EST). The floor is 1.0 mm, and the vias at each layer change must be rated for at least 4.3 A together. power_widths.py's 0.90 mm minimum (F1101's 3 A) is superseded; its table still prints it. The tracks meet the 1.0 mm floor (258 mm at 1.0 mm, narrowing only at the pin entries above). **The vias don't:** the run changes layer through **7 single 0.8/0.4 vias** (2.0 A EST each). Each needs three 0.8/0.4 vias, or a 1.2/0.6 plus a 0.8/0.4:
+
+- (168.32, 114.38), (168.32, 76.83), (166.12, 71.97), (165.47, 46.03), (161.62, 39.17) and (146.57, 19.58), on the F1101 run;
+- (49.58, 108.32), the lone via that feeds the U201 run off the pour.
+
+Three PACK_PROT joins are also open in this route (section 1).
+
+**BRAKE_PWR vias (d18acdb copper, new to the record):** 7 single 0.8/0.4 vias each carry 5 A against 2 A (EST), at (25.58, 21.28), (29.58, 15.33), (29.58, 20.17), (31.72, 24.42), (31.72, 33.03), (32.67, 47.67) and (41.62, 61.67). The checker found these; no earlier check flagged them.
 
 ### 5b. The checker's late finding: nets that `wclass()` leaves in the 0.15 mm class
 
@@ -164,11 +173,11 @@ The table gives the narrowest track on that copper, how much of it is under 0.4 
 | NVB_SW | 0.20 | 2.85 | 2.8 | 0 | d18acdb copper |
 | AUX_SW | 0.20 | 2.85 | 2.8 | 0 | d18acdb copper |
 | TRK_SW | 0.20 | 11.60 | 11.6 | 0 | d18acdb copper; the 2 A switch node the checker flags (L1101 placement) |
-| TRK_FUSED | 0.20 | 7.08 | 7.1 | 0 | needs 0.90 (3 A) |
-| MOD_FUSED | 0.20 | 4.81 | 4.8 | 0 | |
-| SENS_FUSED | 0.20 | 5.01 | 5.0 | 0 | |
+| TRK_FUSED | 0.20 | 7.08 | 7.1 | 0 | **Widened where the current flows:** F1101.2 to Q1101.3 is 0.9 mm. The 0.2 mm left is only the light divider and zener branch |
+| MOD_FUSED | 0.20 | 4.81 | 4.8 | 0 | **Widened:** F1501.2 to Q1501.2 is 0.4 mm; 0.2 mm only on the light branch |
+| SENS_FUSED | 0.20 | 5.01 | 5.0 | 0 | **Widened:** F2001.2 to Q2001.2 is 0.4 mm, through no vias; 0.2 mm only on the light branch |
 | 5V_AUX | 0.20 | 44.02 | 44.0 | 0 | the checker says 0.51 mm on the 2 A part |
-| NUC_VIN | **0.15** | 35.29 | 35.3 | 35.3 | Freerouting's new copper |
+| NUC_VIN | **0.15** | 71 | 71 | 71 | Freerouting's new copper. overlap_widths.py printed 35 mm, which was wrong: the checker measures 71.1 mm of 0.15 mm in 10 load-carrying segments, and 71.3 mm of new 0.15 mm copper in all |
 | 5V_DISP | **0.15** | 74.36 | 74.4 | 74.4 | Freerouting's new copper (d18acdb had none) |
 | 5V_EXP | 0.20 | 51.75 | 51.7 | 0 | |
 | 5V_RLY | 0.40 | 1.25 | 0 | 0 | widened |
@@ -300,7 +309,7 @@ $PY $S/widen_nets.py apply <in> <out> rec.json NET:w,…;  WIDEN_RADIUS=0 $PY $S
 
 ## 10. What's left, and where
 
-- **165 stuck connections on 131 nets.** They're densest at x 100–150, y 80–160 (the safety I2C, drive-port and analog blocks) and at x 150–250, y 40–80. Most are long. Freerouting's last two rounds show it has run out of room at these widths and with this placement. The options from the d18acdb report still stand.
+- **165 stuck connections on 131 nets**, 8.25 m of ratsnest in all (the checker's figure; 03c9070 has 8.1 m). They're densest at x 100–150, y 80–160 (the safety I2C, drive-port and analog blocks) and at x 150–250, y 40–80. Most are long. Freerouting's last two rounds show it has run out of room at these widths and with this placement. The options from the d18acdb report still stand.
 - **Power joins to finish by hand or with our router:**
   - PACK_PROT ×3: F102.1 to the pour; the F1101 group to the main run; F1501.1.
   - USB_3V3 at U202.6.
@@ -308,4 +317,4 @@ $PY $S/widen_nets.py apply <in> <out> rec.json NET:w,…;  WIDEN_RADIUS=0 $PY $S
   - 3V3_MOTOR, PERIPH_EN at U501.4, GND at U1804.4, and GATE_12V.
 - **Width floors** for the nets in section 5b, then a reroute of those nets. Plus the 3V3 run from C210.1 to U202.7 at 0.24 mm.
 - **Dead ends to delete:** vias at (53.41, 149.75) START_RAW and (125.37, 33.24) H7_PWM_R, and the EXP_PWM3 track end at (209.68, 56.03).
-- **Decision for Wags:** the PACK_PROT basis (fuse-sum against worst load plus one fault), as in the 03c9070 check.
+- **PACK_PROT vias:** the 7 single 0.8/0.4 via groups in section 5a need upgrading to the 4.3 A basis once the net is joined. **BRAKE_PWR** has 7 single 0.8/0.4 vias at 5 A (section 5a).
