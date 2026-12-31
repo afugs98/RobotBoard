@@ -4,10 +4,10 @@
     board_display_silk.py <board in> <board out>
 
 - Copies every symbol field (value, LCSC, Notes, ...) from the schematic's netlist onto the board's footprints, as
-  board_display_move.py does, but never a pad net, a position or a footprint: J1901's BOM line is now a 1x8 female
-  socket, and the J1901 / J2105 notes changed.
+  board_display_move.py does, but never a pad net, a position or a footprint: J1901's BOM line (a 1x8 male pin header,
+  cable only) and the J1901 / J2105 notes.
 - Adds the J1 warning on F.Silkscreen beside each display header (checker 12-30, display pins item 5): "5V: J1 OPEN"
-  beside J2105 (pins 6-9, below J2107) and "3V3: J1 SHORTED" beside J1901 (left of its pins, below Q1902): the header's
+  level with J2105 pin 1, the 5 V pin (re-check nit; was beside pins 6-9) and "3V3: J1 SHORTED" beside J1901 (left of its pins, below Q1902): the header's
   supply and the module's J1 setting. "3V3 IN: J1 SHORTED" (15.7 mm) doesn't fit between Q1902 and L1101. Reading
   bottom to top, 1.0 mm high, 0.15 mm stroke (JLC's minimum text). Run twice, it replaces its own two texts.
 - Fails if any track, via or zone would change (it doesn't touch them) or a text would sit on a pad.
@@ -29,7 +29,7 @@ KCLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 OX = OY = 50.0
 SRC, DST = sys.argv[1], sys.argv[2]
 # board mm: text centre, rotation; the text's long axis runs along y
-TEXTS = [("5V: J1 OPEN", 204.90, 81.60, 90.0),       # J2105 silk edge x ~203.65, R2163 from x 206.7; J2107 ends y 76.1
+TEXTS = [("5V: J1 OPEN", 204.90, 64.11, 90.0),       # level with J2105 pin 1; J2105 silk x ~203.76, J2107 silk x ~205.96, J2104 silk y 58.39
          ("3V3: J1 SHORTED", 194.60, 102.60, 90.0)]  # J1901 silk edge x ~196.45; R1904 / C1104 / R1102 end x 193.3
 MINE = {t[0] for t in TEXTS}
 BOARD_ONLY = ("H1503", "MH", "FID")
@@ -82,10 +82,9 @@ for r, c in sorted(COMPS.items()):
     if old != (fp.GetValue(), {f_.GetName(): f_.GetText() for f_ in fp.GetFields()}):
         changed.append(r)
 
-for d in list(b.GetDrawings()):
-    if d.GetClass() == "PCB_TEXT" and d.GetText() in MINE:
-        b.Remove(d)
 pads = [pd for f in b.GetFootprints() for pd in f.Pads() if pd.IsOnLayer(p.F_Cu)]
+for d in [d for d in b.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetText() in MINE]:
+    b.Delete(d)  # on a re-run: replace this script's own texts (pads listed first: SWIG trips after a Remove)
 for text, x, y, rot in TEXTS:
     t = p.PCB_TEXT(b)
     t.SetText(text)

@@ -1711,8 +1711,8 @@ PFET_SOT23(s, "AO3401A (Rds spec'd at Vgs -2.5 V)", "BL_PG", "TFT_BL_OUT", "3V3_
            note="Draft7 (14): backlight high-side switch from 3V3_PERIPH (panel BL current unknown)")
 C(s, "10uF", "3V3_PERIPH", "GND", fp=C0805)
 CONN(s, 8, ["3V3_PERIPH", "GND", "TFT_CS", "TFT_RST", "TFT_DC", "TFT_MOSI", "TFT_SCK", "TFT_BL_OUT"], PH % "1x08",
-     role="J_TFT", lcsc="TO FIND (1x8 2.54 mm FEMALE socket, vertical: the module's male pins plug in; on the 1x8 header pads)",
-     note="BOM: a 1x8 2.54 mm female socket, not a male header (checker 12-30: the module has male pins). Draft7 (14, A9): SPI TFT, mode A. Check the module has no SCK pull-up (GPIO2 strap). 2026-12-30 "
+     role="J_TFT", lcsc="TO FIND (1x8 2.54 mm male pin header, vertical)",
+     note="Cable only; don't plug the module on: its 40.1 x 67.2 mm board (LCDWiki outline) would cover J1101, J1902 and more. A 9-way F-F cable to the module; at the board end an 8-way housing: pin 9 (MISO) isn't used on J1901, and a 9-way housing would leave only about 0.14 mm to a housing on J1101. Draft7 (14, A9): SPI TFT, mode A. Check the module has no SCK pull-up (GPIO2 strap). 2026-12-30 "
           "(Wags, Owner approved; Firmware agreed): the generic SPI-display order 1 3V3_PERIPH, 2 GND, 3 CS, 4 RST, "
           "5 DC, 6 MOSI, 7 SCK, 8 BL (was 3V3, GND, SCK, MOSI, CS, DC, RST, BL). Pin 9 of that order is NC here, and a "
           "1x9 doesn't fit between J1902 and J1101 without moving one of them (0.66 mm short): the header stays 1x8 "
@@ -1911,7 +1911,7 @@ ZIO_NC = {
     ("CN8", 9): "5V: a two-way Nucleo rail. NEVER connect it to our rails",
     ("CN8", 14): "PG10 D49: SMPS pin, avoided",
     ("CN8", 16): "PG8 D50: SMPS pin, avoided",
-    ("CN9", 5): "PC3_C A2: free", ("CN9", 9): "PC2_C A4 (SB62/SB39 default): free",
+    ("CN9", 5): "PC3_C A2: free", ("CN9", 9): "PC2_C A4 (SB69 on, SB62 off by default; UM2408 Rev 6 Table 16): free",
     ("CN9", 16): "PE4 D57: NC (was display DC): port E is reserved for the M4 and the safety lines (Owner, 12-30)",
     ("CN9", 22): "PE3 D60: NC (was display RST): port E is reserved for the M4 and the safety lines (Owner, 12-30)",
     ("CN9", 13): "PB2 D72: NC by default (PB2 = display MOSI on CN10-15)", ("CN9", 15): "PE9 D71: TT pin, left unrouted",

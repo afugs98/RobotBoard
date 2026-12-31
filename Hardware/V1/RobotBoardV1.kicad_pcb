@@ -169107,7 +169107,7 @@
 				)
 			)
 		)
-		(property "LCSC" "TO FIND (1x8 2.54 mm FEMALE socket, vertical: the module's male pins plug in; on the 1x8 header pads)"
+		(property "LCSC" "TO FIND (1x8 2.54 mm male pin header, vertical)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -169119,7 +169119,7 @@
 				)
 			)
 		)
-		(property "Notes" "BOM: a 1x8 2.54 mm female socket, not a male header (checker 12-30: the module has male pins). Draft7 (14, A9): SPI TFT, mode A. Check the module has no SCK pull-up (GPIO2 strap). 2026-12-30 (Wags, Owner approved; Firmware agreed): the generic SPI-display order 1 3V3_PERIPH, 2 GND, 3 CS, 4 RST, 5 DC, 6 MOSI, 7 SCK, 8 BL (was 3V3, GND, SCK, MOSI, CS, DC, RST, BL). Pin 9 of that order is NC here, and a 1x9 doesn't fit between J1902 and J1101 without moving one of them (0.66 mm short): the header stays 1x8 (BUILDER, for the lead to confirm); a 9-pin module's pin 9 (MISO, unused) overhangs toward J1101. Pin 1 is 3.3 V. J1 WARNING: an MSP2202-type module has a J1 link: open = 5 V in, shorted = 3.3 V in. J2105 feeds 5 V, so the module's J1 must be OPEN; J1901 feeds 3.3 V, so J1 must be SHORTED. A module set up for one header must not go on the other: a J1-shorted module on J2105 puts 5 V on its 3.3 V rail (ILI9341, SD card, LEDs). ESP32 side unchanged"
+		(property "Notes" "Cable only; don't plug the module on: its 40.1 x 67.2 mm board (LCDWiki outline) would cover J1101, J1902 and more. A 9-way F-F cable to the module; at the board end an 8-way housing: pin 9 (MISO) isn't used on J1901, and a 9-way housing would leave only about 0.14 mm to a housing on J1101. Draft7 (14, A9): SPI TFT, mode A. Check the module has no SCK pull-up (GPIO2 strap). 2026-12-30 (Wags, Owner approved; Firmware agreed): the generic SPI-display order 1 3V3_PERIPH, 2 GND, 3 CS, 4 RST, 5 DC, 6 MOSI, 7 SCK, 8 BL (was 3V3, GND, SCK, MOSI, CS, DC, RST, BL). Pin 9 of that order is NC here, and a 1x9 doesn't fit between J1902 and J1101 without moving one of them (0.66 mm short): the header stays 1x8 (BUILDER, for the lead to confirm); a 9-pin module's pin 9 (MISO, unused) overhangs toward J1101. Pin 1 is 3.3 V. J1 WARNING: an MSP2202-type module has a J1 link: open = 5 V in, shorted = 3.3 V in. J2105 feeds 5 V, so the module's J1 must be OPEN; J1901 feeds 3.3 V, so J1 must be SHORTED. A module set up for one header must not go on the other: a J1-shorted module on J2105 puts 5 V on its 3.3 V rail (ILI9341, SD card, LEDs). ESP32 side unchanged"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -234686,7 +234686,7 @@
 	(gr_text "3V3: J1 SHORTED"
 		(at 244.6 152.6 90)
 		(layer "F.SilkS")
-		(uuid "f873c043-6ea6-46bc-b5e7-5814e6038a5d")
+		(uuid "0cacf9dc-7bb8-4bb0-aa71-934246e26c32")
 		(effects
 			(font
 				(size 1 1)
@@ -234695,9 +234695,9 @@
 		)
 	)
 	(gr_text "5V: J1 OPEN"
-		(at 254.9 131.6 90)
+		(at 254.9 114.11 90)
 		(layer "F.SilkS")
-		(uuid "d37ac10c-a577-477d-904d-350983d8f2fc")
+		(uuid "f59095ba-60d7-481a-8c32-f908c964dd8c")
 		(effects
 			(font
 				(size 1 1)
