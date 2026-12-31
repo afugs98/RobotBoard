@@ -1,4 +1,4 @@
-# Robot main board V1: DRAFT schematic (MainBoardNucleo + fix pass, 2026-12-26; Nucleo on Zio sockets, mode B), MainBoardPlacement + fix pass (300 × 160, 2026-12-28) MainBoardRoute (routing, NOT finished, 2026-12-29) and MainBoardRouteSmall (routing, NOT finished, 2026-12-30)
+# Robot main board V1: DRAFT schematic (ChargerSoftware: charger lockout software-only, 2026-12-30; MainBoardNucleo + fix pass, 2026-12-26; Nucleo on Zio sockets, mode B), MainBoardPlacement + fix pass (300 × 160, 2026-12-28) MainBoardRoute (routing, NOT finished, 2026-12-29) and MainBoardRouteSmall (routing, NOT finished, 2026-12-30)
 
 **DRAFT, not for fab.** Before this board drives anything:
 - The pins are Firmware's 2026-12-23 plan; assumptions A1–A9 still need the Owner's answers (table below).
@@ -31,6 +31,7 @@
 | `Scripts/route_board.py`, `Scripts/route_lib.py` | Stage 2: the grid maze router, adapted from the power board's (credited in the header). Run with KiCad's Python after `build_layout.py`: `route_board.py [--passes=N] [--margins=3,8,25] [--save_passes] [--only=NETS] [--verbose]`. Saves the board in place. Fix pass: 300 × 160 grid, rule R5 for the guarded MCU nets (see "Placement"). |
 | `Scripts/route_stats.py`, `Scripts/route_stuck.py` | MainBoardRoute (KiCad Python): layer use, vias and the guarded nets' lengths; and what the router left unjoined, by group and sheet, with a TSV (`route_stuck.py <board> [out.tsv]`). |
 | `Scripts/route_first_run4.txt` | MainBoardRoute: full route 4's failed nets, the `--first` list that was tried (it didn't help; routing report section 5). |
+| `Exports/RobotBoardV1-ChargerSoftware-2026-12-30-*` | ChargerSoftware (charger lockout software-only, JP_CHG_OVR): ERC, netlist, PDF, safety-chain diagram. |
 | `Exports/RobotBoardV1-MainBoardRoute-2026-12-29-*` | MainBoardRoute: router log, DRC report, check_routing output, stuck list (TSV and summary), stats, ERC, netlist. |
 | `Scripts/check_routing.py` | Stage 2: checks R2 (no B.Cu over In2 splits), R3 (high-Z nets 1 mm from Power-class copper), R4 (LDO thermal vias, PTC on its pour), WSn_PWR on F.Cu only, and (fix pass) R5, the guarded nets, through `r5_rule.py`. |
 | `Scripts/r5_rule.py`, `Scripts/test_r5.py` | Fix pass 2: rule R5 as a function (waived only at the point where the two nets meet, near a net's own pad), and its self-test (`$PY Scripts/test_r5.py`, expect "12 of 12"): the checker's 40 mm segment, the splits at 1 and 3 mm, an aggressor via and (fix pass 3) an SCK_E track 0.3 mm beside R1506's pad must fail; the controls must pass. MainBoardRoute adds GUARD_ESC's size (0.6 mm from the pad outline fails, 0.3 mm is waived) and the aggressor track's own-pad waiver. |
@@ -90,7 +91,7 @@ Draft8 has 717 parts (38 DNP), 408 nets and 17 sheets (Draft7: 704 parts, 37 DNP
 - **Changed in Draft8:** R611 is now LNK_STRPU_A (the mode-A stretcher pull-up); K1 pin 8 is on K1_HOLD; U901 pin 6 is BRK_OK; U1718 pin 7 is TRIP_PRE_N; U1709's output is MDDS_OE_DRV; R714's top is 3V3_PERIPH; R1512 is fed from U1503; U1602 pin 13 and U1603 pin 13 go to 3V3.
 - **Changed in Draft9:** U1719 is now the TPS3808G30 supervisor (was a 1G17 Schmitt) and R1716 its POR_OK pull-up (was the RC's resistor); U901 and U1717 are 74LVC1G32 OR gates (were 1G3208s; U903 / U1721 do the AND); U903's inputs are BRK_REQ, SW24_BUF, BRK_SB and it drives BRAKE_GATE; U705 pin 7 is CON_PRE; R513 is PERIPH_OK's 100k from 3V3_PERIPH (was EXP3_P5's pull-down); R1631/R1633/R1635/R1637 are 20k; BUS_GOOD is renamed BUS_GOOD_FAST. Package changes, same pinout: U304, U305, U1103, U1104, U1503, U1902 (SC-70-5), U1707 (SC-70-6), U502, U1605 (SSOP-8 DCT).
 - **Changed in Draft10:** nothing changed job. New: R926 (R_BG_PD).
-- **Removed parts leave gaps:** D711, D712, R728, R729, R506, R507, J501, (Draft4) C720, and (Draft7) R501–R503, R505, R1201–R1206, J1201–J1203 and the whole of sheet 13 (49 parts), (Draft8) R1628/R1629, and (Draft9) C1724, D1704, and (2026-12-30) D2128.
+- **Removed parts leave gaps:** D711, D712, R728, R729, R506, R507, J501, (Draft4) C720, and (Draft7) R501–R503, R505, R1201–R1206, J1201–J1203 and the whole of sheet 13 (49 parts), (Draft8) R1628/R1629, and (Draft9) C1724, D1704, and (2026-12-30) D2128, and (ChargerSoftware, 2026-12-30) Q704 and R708.
 
 ## Regenerate
 
@@ -104,7 +105,7 @@ $K sch erc -o $B-erc.rpt RobotBoardV1.kicad_sch
 $K sch export pdf -o $B-schematic.pdf RobotBoardV1.kicad_sch
 $K sch export netlist -o $B.net RobotBoardV1.kicad_sch
 python3 Scripts/check_netlist.py $B.net                 # expect "0 problems"
-python3 Scripts/test_pin_rules.py $B.net <scratch dir>   # expect "49 of 49 as expected" (48 broken copies + the good one; MainBoardRouteSmall display change and the RST/DC move)
+python3 Scripts/test_pin_rules.py $B.net <scratch dir>   # expect "61 of 61 as expected" (60 broken copies + the good one; ChargerSoftware added 13, 2026-12-30)
 python3 Scripts/safety_diagram.py $B.net $B-SafetyChain.svg   # fails if a wire isn't in the netlist
 python3 Scripts/design_calcs.py                          # the README's worst-case numbers
 qlmanage -t -s 2400 -o Exports $B-schematic.pdf         # PNG of page 1
@@ -155,6 +156,61 @@ $K pcb export svg --layers "F.Cu,B.Cu,Edge.Cuts" --mode-single --fit-page-to-boa
 ```
 
 The router has no random choices; a second run to prove the same output wasn't done (2 hours). The router reads the Power class patterns from the `.kicad_pro` beside the board: keep the repo's copy next to any board copy. A board loaded without it gets default netclasses. Self-tests: `$PY Scripts/test_route_rules.py <d18acdb board> <scratch> <03c9070 board, zones refilled> <routed board>` (expect "26 of 26 as expected") and `$PY Scripts/test_r5.py <routed board>` (expect "12 of 12"). The full sequence for the current board is in `Reports/2026-12-30-MainBoardRoutingSmall2.md`, section 8.
+
+## Charger lockout: software-only (ChargerSoftware, 2026-12-30, branch ChargerSoftware)
+
+**The Owner's decision (2026-12-30, about 22:00, in Wags's chat):** the robot shouldn't refuse to arm in hardware because of the charger. Firmware watches the charger signal and refuses to arm itself; the charger signal must not disable K1 directly. The override is a zero-cost solder jumper for a field fix, and "override is always override" (no re-arm refusal tied to it). **The charger lockout is now firmware-only.** The DPDT slide-switch override (SW_CHG_OVR) was never built; it is **dropped**.
+
+### What changed
+
+1. **CHG_OK leaves K1's coil chain.** Q704 (Q_CHG) and R708 (its 10M gate pull-down) are removed; both designators are burned. The chain is now K1_COIL_LO → Q703 (Q_WDT) → Q727 (Q_STR) → Q729 (Q_K1_ALLOW) → GND. Q729's drain moves from K1_Q4 to K1_Q3; the net K1_Q4 is gone.
+   - **K1 pull-in:** three FETs now, not four. At ≤ 3 Ω each (EST, line TBD) they drop 0.06 V typ, 0.18 V worst, 0.27 V hot worst at 20 mA (was 0.08 / 0.24 / 0.36 V). Worst pull-in pack, 70 °C coil: **21.9 V** (was 22.0 V); margin to a nearly empty resting pack (~23.0 V, EST) is 1.1 V (`design_calcs.py`, draft7(); must-operate from `Datasheets/Omron-G5V-2.pdf` p.2).
+2. **CHG_OK leaves the Start AND.** U702 (U_AND, 74LVC1G11) is now START_PULSE AND WDT_OK; its third input (pin 6, was CHG_OK_BUF) is tied to 3V3. U703B (U_SCHMITT's spare half) has its input (pin 3) tied to GND and its output (pin 4) open, on the NC list. No CMOS input floats. Part types are unchanged; the net CHG_OK_BUF is gone.
+3. **The charger signal goes only to firmware.** Kept as they were: J801, R801, R802, C801, D802, the window (U802, U803, R804–R806), U804 (CHG_OK), U801 → R803 10k → **CHARGER_PRESENT** (U504 P12; the M4 through LNK_CHG_B → CHG_E → U1502 → CHG_B → 330R → M_CHG, J1501 pin 22, Nucleo PD1), CHG_WIRE_OK (U504 P13) and the CH6 tap (R1626/R1627). **CHG_OK now drives only U801.** A broken inhibit wire still reads "charger in" on CHARGER_PRESENT.
+4. **The override, JP801 (JP_CHG_OVR): option (a), a 3-pad open solder jumper.** Pad 1 CHARGER_PRESENT, pad 2 (middle) GND, pad 3 **CHG_OVR_N** (U504 P14). Footprint `Jumper:SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm` (KiCad stock: three 1.0 × 1.5 mm pads at 1.3 mm pitch). One blob across all three pads:
+   - forces CHARGER_PRESENT to "no charger" after R803, so U504 P12 **and** the M4's copy both read "no charger" (the M4's copy is taken from CHARGER_PRESENT, downstream of the jumper; check_netlist now enforces this);
+   - pulls U504 P14 low, so firmware reads "override on";
+   - costs U801 3.3 V / 10k = 0.33 mA into the short through R803 (Ohm's law), far under the LVC output rating.
+   - **Why (a):** it needs no new part and no new BOM line. U504 P14 was a spare input with a fitted 100k pull-down (R518, the existing 100k 0603 line). R518 now goes to 3V3 instead of GND and becomes P14's pull-up. The jumper itself is copper only (not in the BOM).
+   - **Idle:** 0 µA with the jumper open (as built). Bridged, R518 draws 33 µA on always-on 3V3, about 6 µA from the pack (× 0.19, `design_calcs.py idle()`).
+   - **Silkscreen** beside it: "CHG OVR: bridge = no charger".
+   - **A partly bridged jumper:** pads 1–2 only = override in effect, but P14 doesn't show it; pads 2–3 only = P14 says "override" but the charger signal is real. Firmware can spot both (rule 20).
+
+### What each layer does and doesn't catch now (replaces the "Charger lockout" rows below)
+
+| Layer | Catches | Doesn't catch |
+|---|---|---|
+| **Charger lockout, firmware-only** (the M4 reads M_CHG = CHARGER_PRESENT and holds K1_ALLOW low; in mode A the ESP32 reads U504 P12) | Arming with a charger in. Arming with a broken inhibit wire or a missing end-of-line resistor (CHARGER_PRESENT reads "charger in"). A plug-in while driving, **only if** firmware drops K1_ALLOW when CHARGER_PRESENT goes high while armed. | **A firmware mistake:** nothing in hardware stops arming or driving with a charger in any more. **A plug-in while driving** if firmware doesn't act. A charger whose own inhibit contact fails open; a window comparator or U804 stuck high; the resistive blind band (as before). |
+| **Chain watchdog** (U601, Q703) | A hung, crashed or unpowered M4: the heartbeat stops and K1 drops in ~0.15–0.5 s, charger or not. | Firmware that runs but decides wrongly, about the charger or anything else. |
+| **JP_CHG_OVR** (field override) | A firmware that wrongly reads "charger in": bridged, CHARGER_PRESENT and M_CHG read "no charger", so the robot can arm again. **Only if firmware's arm decision uses CHARGER_PRESENT alone.** | A firmware fault elsewhere, or one that also uses CH6, CHG_WIRE_OK or P14 to refuse arming. Once bridged, **a real charger is invisible**: the robot can arm and drive with a charger plugged in. |
+
+### Firmware (rule 20 replaced; TO AGREE with Firmware)
+
+- **The arm decision uses CHARGER_PRESENT alone:** M_CHG (PD1) on the M4, U504 P12 on the ESP32. HIGH = charger in **or** broken inhibit wire → hold K1_ALLOW low (mode A: withhold the heartbeat). If it goes high while armed, drop K1_ALLOW.
+- **CHG_WIRE_OK (U504 P13), CH6 (ADS7828, 1/11) and CHG_OVR_N (U504 P14) are for display and log only.** Never use them to refuse arming, or the jumper won't override.
+- **U504 P14 (CHG_OVR_N) must stay an input** (the TCA9535's power-up default). A bridged jumper ties it to GND: driven high as an output, it would short. LOW = override on: show it on the display and log it. The M4 can't read P14 (U504 is on the ESP32's I²C); the ESP32 passes it on over SPI.
+- **Half-bridged jumper:** P14 LOW with CHARGER_PRESENT HIGH = pads 2–3 only. CH6 or CHG_WIRE_OK saying "charger in" while CHARGER_PRESENT reads "no charger" and P14 is HIGH = pads 1–2 only, or a fault. Log both.
+
+### Board update needed (for the routing builder; `RobotBoardV1.kicad_pcb` was not edited)
+
+- **Remove:** Q704 (SOT-23, at 140.97, 128.00) and R708 (0603, at 149.78, 136.28), with their copper.
+- **Add:** JP801, `Jumper:SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm`, top side. Pad 1 CHARGER_PRESENT, pad 2 GND, pad 3 CHG_OVR_N. Silk "CHG OVR: bridge = no charger". **Suggested spot:** beside U504 pins 15–17 (P12–P14, adjacent on the TSSOP-24; U504 at 224.44, 121.14) or by R518 (223.78, 115.03), reachable with an iron. CHARGER_PRESENT already runs to U504 pin 15.
+- **Nets:**
+  - K1_Q4 removed: Q729 pad 3 → K1_Q3 (with Q727 pad 2).
+  - CHG_OK_BUF removed: U702 pad 6 → 3V3; U703 pad 3 → GND; U703 pad 4 → no net.
+  - CHG_OK loses Q704.1 and R708.1 (left: U804.4, U801.2).
+  - EXP3_P14 renamed **CHG_OVR_N**: U504 pad 17, R518 pad 1, JP801 pad 3. **R518 pad 2: GND → 3V3.**
+  - CHARGER_PRESENT gains JP801 pad 1; GND gains JP801 pad 2.
+
+### Checks (ChargerSoftware)
+
+- **check_netlist:** 0 problems; 1,001 parts, 570 nets; 1,463 structural checks (1,450 before); 2,959 pads, 95 on the NC list (U703 pad 4 added with a reason); 71 fitted parts with an LCSC code still to find (Q704 gone); 52 audit rows.
+- **New rules:** no charger net (CHG_INH_RAW … M_CHG, CHG_OVR_N) on any pin of K1's coil chain, the Start AND, U_SCHMITT, the '123s, U_ARM or U_KBUF_AND; CHG_OK's only reader is U801; Q_CHG and K1_Q4 must not come back; U_SCHMITT B and U_AND's third input are tied off; every firmware copy of the charger state is downstream of JP_CHG_OVR (CHARGER_PRESENT whitelist, R803 10k as U801's only path, the M4 chain from CHARGER_PRESENT); CHG_OVR_N has exactly U504 P14, the jumper's pad 3 and one pull-up to 3V3.
+- **test_pin_rules: 61 of 61 as expected** (60 broken copies + the good one; 49 before). 13 new must-fail cases (tests 21–33), each shown failing with its expected message on a planted fault. Two old cases were reworked for the new chain (the Q_K1_ALLOW bypass now moves Q_STR's source to GND; the K1_ALLOW 3-pad bypass now targets K1_Q3) and one was dropped (Q_CHG's gate on the raw line: Q_CHG is gone).
+- **ERC:** 1 error, 0 warnings: the usual U302/U303 tie, unchanged.
+- **safety_diagram:** 0 problems (65 wires, 154 designators); Q_CHG's box now says the charger is firmware's.
+- **design_calcs:** runs; K1 pull-in and idle as above.
+- **Exports:** `Exports/RobotBoardV1-ChargerSoftware-2026-12-30-{erc.rpt, schematic.pdf, SafetyChain.svg}` and `.net`.
 
 ## Routing fixes (MainBoardRouteSmall 11–17, 2026-12-30, branch MainBoardRouteSmall) — NOT FINISHED, not checked yet
 
@@ -507,7 +563,7 @@ No spare pin is left.
 | No arming with a **welded contactor** | Not hardware-blocked. Firmware sees the bus on M_MB (pin 23) with K1 off (rule 12), latches the fault and, with proposed rule 18, holds **K1_ALLOW low**, so even the Start button can't arm. The breaker stays the backstop | Firmware rule; K1_ALLOW rules |
 | No arming with **K1 latched without Start** | ARMED_L is set only by START_GATE and cleared whenever K1_ON is low (U719) | U_ARM rule |
 | No arming with a **stuck Start** | START_RAW (the button, and REMOTE_START through R769 + D725) reaches K1 only through U701's edge-triggered one-shot and U702 | Start-path rule |
-| No arming with the **charger in** | Q704 in the coil chain, and CHG_OK_BUF in U702 (with the proposal: also with an open inhibit wire) | charger rules |
+| No arming with the **charger in** | ~~Q704 in the coil chain, and CHG_OK_BUF in U702~~ **ChargerSoftware (Owner, 2026-12-30): firmware only.** The M4 reads CHARGER_PRESENT (M_CHG) and holds K1_ALLOW low; an open inhibit wire also reads "charger in". JP_CHG_OVR overrides it | the ChargerSoftware rules (no charger net in the coil chain or the Start logic; every firmware copy downstream of JP_CHG_OVR) |
 
 ### What each safety layer does and doesn't catch (H7Main; replaces the 2026-12-23 study's table)
 
@@ -519,13 +575,13 @@ No spare pin is left.
 | **Watchdog** (U601) | M4 hung, crashed, rebooting or unpowered: K1 drops in ~0.15–0.5 s (jumper). | Firmware alive but commanding the wrong thing. |
 | **NRST stretcher** (U602, Q727) | Any H7 reset, the Nucleo's button and ST-LINK included: K1 drops. | Firmware alive but wrong. |
 | **K1_ALLOW** (Q729, pin 39; new) | The M4 deciding to stop (a latched weld, a lost gamepad, a fault): K1 drops at once, without waiting for the watchdog. An open, cut or unplugged line, or a powered-off H7, drops K1 too. Q729 open or G–S shorted: K1 can't arm (safe). | It can't stop a robot the M4 thinks is fine. It shares the M4 with the heartbeat, so it adds no independence from an M4 that runs but is wrong. **Its own faults, not detected in hardware:** Q729 shorted D–S, or the K1_ALLOW 3-pad (R781) fitted at A by mistake: K1_ALLOW silently does nothing (both A and B fitted is impossible: one footprint); R779 (pull-down) open: an open or unpowered line may leave the gate floating, so "an open line drops K1" is lost. The watchdog and the stretcher still drop K1 for a dead or resetting M4. Firmware's proof-test (rule 18) finds the first two. |
-| **Charger lockout** (Q704, window U802–U804) | Arming with the charger plugged in. A broken or unplugged inhibit wire too. | A charger whose own inhibit contact fails open. A comparator or the AND stuck high. The resistive blind band (17.5k–157k to pack negative, or > 12.5 µA leakage). |
+| ~~**Charger lockout** (Q704, window U802–U804)~~ **Firmware-only since ChargerSoftware (2026-12-30): see that section's table.** | ~~Arming with the charger plugged in. A broken or unplugged inhibit wire too.~~ | ~~A charger whose own inhibit contact fails open. A comparator or the AND stuck high. The resistive blind band.~~ |
 
 ### Firmware rules added (TO AGREE with Firmware)
 
 18. **K1_ALLOW (pin 39):** drive it high only while the M4 allows K1; drive it low for any latched fault (a weld included). It's push-pull from the M4; the board pulls it low. **Proof-test (checker fix 4):** at each planned disarm, drop K1 with K1_ALLOW first and confirm the coil sense falls (U501 P7 K1_COIL_SENSE, or K1_ON) within a set time; if it doesn't, latch a fault (Q729 shorted or R781 fitted at A). **No glitches (nit 12):** a low pulse on pin 39 longer than the coil-sense opto's response disarms the board even if K1's contacts never open (K1_ON drops, U719 clears ARMED_L, K_BUF falls). That is safe, but never pulse pin 39 low while armed unless you mean to stop.
 19. **PERIPH_OK (pin 38):** the M4 reads it directly; rule 6's "check PERIPH_OK first" now applies on the M4 too. It reads high from about 2.4 V on 3V3_PERIPH: a rail-present flag, not a supervisor.
-20. **Charger (with the proposal):** CHARGER_PRESENT HIGH means "charger in **or** open inhibit wire"; U504 P13 (CHG_WIRE_OK) LOW means the wire or its end-of-line resistor is broken. Report it; it already blocks arming in hardware.
+20. **Charger (replaced by ChargerSoftware, 2026-12-30):** CHARGER_PRESENT HIGH means "charger in **or** open inhibit wire". **Firmware now does the lockout:** refuse to arm (K1_ALLOW low) on CHARGER_PRESENT alone. CHG_WIRE_OK (U504 P13), CH6 and the override sense (U504 P14) are display and log only. ~~Report it; it already blocks arming in hardware.~~ Details in "Charger lockout: software-only".
 21. **Ratios (checker nits 10, 11):** in mode B, R1530/R1531 (1M) sit across the 10k 0.1 % divider bottoms, so MOTOR_POWER_SENSE and PACK_SENSE (GPIO35/36 and M_MB/M_PACK) are **1/15.14**, not 1/15 (−0.93 %); the two stay matched. CHG3 (ADS7828 CH6) is now **1/11** (R1627 1M). With the end-of-line resistor, CH6 shows three levels (about 0.03 / 0.16 / 0.30 V: charger in / unplugged / open wire, EST); cross-checking them against CHG_WIRE_OK and CHARGER_PRESENT catches a comparator or AND stuck high.
 
 ### TO AGREE / open
@@ -533,7 +589,7 @@ No spare pin is left.
 - **Mode A:** keep as a DNP fallback or delete (Firmware recommends deleting; the Owner decides through Wags).
 - **The Nucleo plug-on pass:** J1501, MOD_VIN/MOD_3V3, the H_MOD standoffs (kept for now) and the box header all get redone then.
 - **J1501's box header:** LCSC part and stock; re-placement at layout (it doesn't fit Layout2's spot).
-- **The charger detect:** the 68k end-of-line resistor in the harness, at the XLR socket; metering the XLR pinout; the idle cost (+4.6 µA) against the < 60 µA target.
+- **The charger detect:** the 68k end-of-line resistor in the harness, at the XLR socket; metering the XLR pinout; the idle cost (+4.6 µA) against the < 60 µA target. **ChargerSoftware (2026-12-30): the lockout is firmware-only; Firmware rule 20 and the board update (Q704, R708 out; JP801 in) are open.** The DPDT override (SW_CHG_OVR) is dropped.
 - **Firmware rules 15 and 18–20.**
 - **The H7-redundant parts** (the plan's "drop the parts the H7 makes redundant") weren't removed in this pass: wait for the mode-A decision.
 - **Layout:** the board file is still Layout2 with the old socket and none of the new parts; a schematic-parity DRC will flag that until the next layout pass.
@@ -573,9 +629,9 @@ The chain, from `design.py` (sheet 7):
 - **Start:**
   - Q702 (P-FET) runs from **STOP_RET** to K1_COIL_HI, in parallel with pole A.
   - It conducts only while START_GATE is high.
-  - START_GATE = START_PULSE AND WDT_OK AND CHG_OK_BUF (U702).
+  - START_GATE = START_PULSE AND WDT_OK AND CHG_OK_BUF (U702). *(ChargerSoftware, 2026-12-30: superseded, the charger lockout is firmware-only; see "Charger lockout: software-only".)*
   - START_PULSE is U701, a '123 **edge-triggered** one-shot of ~50 ms, fired by START_RAW. START_RAW is fed by the physical Start (J701 pins 7–8) and by REMOTE_START (the TCA9534's P4, through R769 + D725).
-- **The coil's low side:** Q703 (watchdog) → Q727 (NRST stretch, mode B) → Q704 (charger lockout) → GND.
+- **The coil's low side:** Q703 (watchdog) → Q727 (NRST stretch, mode B) → Q704 (charger lockout) → GND. *(ChargerSoftware: now Q703 → Q727 → Q729 (K1_ALLOW) → GND; Q704 is gone.)*
 - **ARMED_L latch (U719):** set only by START_GATE and cleared by K1_ON. It covers a welded pole B (Draft6).
 
 **Answers:**
@@ -583,7 +639,7 @@ The chain, from `design.py` (sheet 7):
   - A press opens the loop, so STOP_RET dies, the coil drops and pole A opens.
   - On release STOP_RET comes back, but pole A is open and Q702 is off. So the coil stays off.
   - With K1 off, CHAIN_K is dead: the contactor opens and the drivers lose their enable and their bus.
-- **Does the board stay disarmed after release until Start?** Yes. Re-arming needs a new rising edge on START_RAW while WDT_OK and CHG_OK are high.
+- **Does the board stay disarmed after release until Start?** Yes. Re-arming needs a new rising edge on START_RAW while WDT_OK and CHG_OK are high (ChargerSoftware: WDT_OK only in hardware; the charger is firmware's, through K1_ALLOW).
   - A Start held through the press and release gives no new edge, because U701 triggers on the edge.
   - With a welded pole B, ARMED_L still keeps K_BUF low until a Start (Draft6).
 - **Can anything hold K1 on during a press?** No.
@@ -693,7 +749,7 @@ The board already covers (c), and (a) once: an edge-only one-shot gives one arm 
 **What a P3 lean board must keep** (I haven't seen the cost-down plan's P3 contents; this is the safety minimum from this study):
 - J701, the stop loop and F102;
 - K1 with its pole-A self-hold, and pole B to CHAIN_K and the contactor;
-- the edge-only Start one-shot (U701) and U702's AND with WDT_OK and CHG_OK;
+- the edge-only Start one-shot (U701) and U702's AND with WDT_OK ~~and CHG_OK~~ (ChargerSoftware);
 - the watchdog (U601/Q703);
 - ESTOP_SENSE;
 - the ARMED_L latch (U719), unless the lead accepts losing the weld protection;
@@ -711,7 +767,7 @@ The brake relay, gate and sense stay as designed (the Owner, for V1.5); V1 runs 
 | **Remote re-arm (ESP32 AND chip, edge-only)** | A stuck output (one attempt only), and one device running away. | Both devices failing together. An operator who confirms wrongly on the camera. |
 | **E-stop chip** | Records why it stopped (counter and time) and enforces "e-stop needs the remote OK". | It can't stop anything: it only gates re-arming. A chip fault means no re-arm, or one AND input stuck high. |
 | **Watchdog** (U601) | ESP32 hung, crashed, rebooting or unpowered: K1 drops in ~0.15–0.5 s (jumper). | Firmware alive but commanding the wrong thing. |
-| **Charger lockout** (Q704) | Driving with the charger plugged in. | A broken charge-detect wire. |
+| ~~**Charger lockout** (Q704)~~ | ~~Driving with the charger plugged in.~~ | ~~A broken charge-detect wire.~~ ChargerSoftware (2026-12-30): firmware-only now; see that section. |
 
 
 ## Layout2 routing (paused for Owner review, 2026-12-23)
@@ -2343,7 +2399,7 @@ Each one is printed on the sheet it affects as "ASSUMED A<n>: …".
 All designators below are Draft6's. The spec items are "Draft 6 changes" 1–4 (spec at f509cd4), from the checker's Draft5 review (W1 and its notes).
 
 **1 (W1). A Start-set latch: K_BUF = K_SCH AND K1_ON AND ARMED_L.**
-- **Why:** the G5V-2 isn't force-guided. A welded pole B usually holds pole A (the hold contact) closed too, so when the coil's path comes back (e-stop released, watchdog recovered, charger unplugged), the coil re-energises with no Start. In Draft5 K1_ON then went high and the board re-armed by itself. Draft5's README said pole A would need "a second weld"; that was wrong.
+- **Why:** the G5V-2 isn't force-guided. A welded pole B usually holds pole A (the hold contact) closed too, so when the coil's path comes back (e-stop released, watchdog recovered; ~~charger unplugged~~, firmware-only since ChargerSoftware), the coil re-energises with no Start. In Draft5 K1_ON then went high and the board re-armed by itself. Draft5's README said pole A would need "a second weld"; that was wrong.
 - **What changed:**
   - U718 (74LVC1G14, new) makes START_GATE_N = NOT START_GATE.
   - U719 (74AUP1G74 D flip-flop, new, used as a set/reset latch): ~PRE = START_GATE_N, ~CLR = K1_ON, CLK and D tied to GND, Q = **ARMED_L**. So ARMED_L is set only while START_GATE is high, and cleared whenever K1_ON is low: any coil drop, and at power-up (the coil is off, so K1_ON is low).
@@ -2351,8 +2407,8 @@ All designators below are Draft6's. The spec items are "Draft 6 changes" 1–4 (
   - Part choice: the checker suggested a 74LVC1G74. KiCad's stock library has no 74LVC1G74 symbol, but it has the 74AUP1G74, so the board uses the SN74AUP1G74DCUR with the pins from that symbol (1 CLK, 2 D, 3 ~Q, 4 GND, 5 Q, 6 ~CLR, 7 ~PRE, 8 VCC). The AUP part runs at 3.3 V, drives one CMOS input, and draws ≤ ~0.5 µA (est). An SN74LVC1G74DCU should be a drop-in, TO VERIFY.
 - **The PRE/CLR overlap at Start:** Start raises START_GATE (~50 ms, ≥ 40 ms), so ~PRE goes low at once. ~CLR is still low (coil off), so for a moment both are asserted. In a '74 that gives Q = H (and ~Q = H): a set wins while both are held (TI function table: PRE L, CLR L → Q H, ~Q H; TO VERIFY against the AUP datasheet, open item 37). **Draft9 correction:** TI SCES644D has ~CLR winning (Q low, ~Q high) while both are held; U719 still arms, because ~CLR releases while ~PRE is held (open item 37). The coil energises through Q702, U715's LED lights and K1_ON rises within tens of µs (opto turn-on, est), so ~CLR releases while ~PRE is still held for the rest of the ~50 ms pulse: Q stays H with no "both released at once" race. When START_GATE falls, ~PRE releases and Q holds H. ARMED_L is high long before K_SCH rises (pole B closes after the coil operates), so it doesn't move the timing.
 - **What a welded armature now does** (pole B welded, and pole A usually held closed with it):
-  - At a trip (e-stop press, watchdog, charger), the coil drops, K1_ON falls and clears ARMED_L. K_BUF falls: the contactor opens, precharge, PRE_DONE and SW_24V go off, the bleed comes on, the brakes stay engaged.
-  - When the coil's path comes back (e-stop released, watchdog recovered, charger unplugged), pole A re-energises the coil and K1_ON rises, but ARMED_L stays low with no START_GATE. **The board stays disarmed** (contactor open, bleed on, brakes on) until a real Start: the Start button's one-shot, with WDT_OK and CHG_OK.
+  - At a trip (e-stop press, watchdog, K1_ALLOW; ~~charger~~: firmware's since ChargerSoftware, through K1_ALLOW), the coil drops, K1_ON falls and clears ARMED_L. K_BUF falls: the contactor opens, precharge, PRE_DONE and SW_24V go off, the bleed comes on, the brakes stay engaged.
+  - When the coil's path comes back (e-stop released, watchdog recovered, K1_ALLOW high again; ~~charger unplugged~~), pole A re-energises the coil and K1_ON rises, but ARMED_L stays low with no START_GATE. **The board stays disarmed** (contactor open, bleed on, brakes on) until a real Start: the Start button's one-shot, with WDT_OK ~~and CHG_OK~~ (ChargerSoftware).
   - CHAIN_K is live through the weld meanwhile (with the coil on, through pole A too), and the ARMED LED is lit. Firmware sees P2 high and P7 showing the coil on, but no Start on GPIO39: re-arm without Start (see open item 21).
 - **What still needs the e-stop:**
   - **Pressing Start with a welded armature arms the board normally.** It can't tell a welded relay from a good one. After that, a coil drop disarms it again (Draft5's K1_ON term), but CHAIN_K stays live through the weld.
@@ -2392,7 +2448,7 @@ All designators below are Draft5's. The spec items are "Draft 5 changes" 1–6, 
   - U717 (74LVC1G08) makes **K_BUF = K_SCH AND K1_ON**, where K_SCH is U703A's Schmitt copy of K1_SENSE.
   - Everything that used K_BUF now needs both CHAIN_K live and the coil energised: the contactor timer and CON_EN, PRE_WIN (and so precharge, Q709), PD_OK, the PRE_DONE latch's CLR, and through PRE_DONE, SW_EN.
   - **5a, bleed:** Q726 (Q_KOFF, new, gate K_BUF) is in series with the sources of Q714 (bleed off) and Q716 (TRIPPED off). The bleed now turns off only while CHAIN_K is live **and** K_BUF is high. Otherwise it's on, and the TRIPPED LED is lit if 3V3_PERIPH is up.
-- **What a pole-B weld now does** (stop loop closed, coil dropped by the watchdog, the charger lockout, or an e-stop press then release):
+- **What a pole-B weld now does** (stop loop closed, coil dropped by the watchdog, K1_ALLOW (~~the charger lockout~~: firmware's since ChargerSoftware), or an e-stop press then release):
   - CHAIN_K stays live through the weld, but K_BUF stays low.
   - The contactor stays open (Q706 off), precharge doesn't run (PRE_WIN = 0), PRE_DONE stays cleared, SW_24V stays off, and the brakes stay engaged, J905 or not.
   - The bleed is on, so MOTOR_BUS drains and GPIO35 reads off.
@@ -2401,7 +2457,7 @@ All designators below are Draft5's. The spec items are "Draft 5 changes" 1–6, 
 - **What still needs the e-stop:**
   - Removing 24 V from CHAIN_K itself. Opening the stop loop does that, since pole B is fed from STOP_RET.
   - Any **second** fault on top of the weld that makes K_BUF high: U717 or U703A stuck high, or U715/U716 stuck "coil on". Plus Q706, Q710/Q711 or Q712 shorted, as before.
-- **Timing:** unchanged. The coil energises before pole B closes, so K1_ON is already high when CHAIN_K arrives, and K_BUF rises with K_SCH as before. On a trip by the coil (watchdog or charger), K1_ON falls as soon as the coil voltage reverses into D702. That's about the contact-opening time sooner than before, so it's faster, not slower.
+- **Timing:** unchanged. The coil energises before pole B closes, so K1_ON is already high when CHAIN_K arrives, and K_BUF rises with K_SCH as before. On a trip by the coil (watchdog or K1_ALLOW; ~~charger~~ since ChargerSoftware), K1_ON falls as soon as the coil voltage reverses into D702. That's about the contact-opening time sooner than before, so it's faster, not slower.
 - **Single failures in the new path** can't turn anything on. U715, U716 and U717 only add a condition to K_BUF, and Q726 only adds one to "bleed off":
 
 | Failure | Effect |
@@ -2870,7 +2926,7 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 | 20 | **Bulk-cap leakage** (C101, C209) and **hot FET leakage**, against the idle budget. Draft8: the hot case tops 60 µA (62.3 µA) only if Q708 + Q710 leak 20 µA hot (est). Measure; if so, choose low-IDSS parts for Q708/Q710. | Idle budget |
 | 21 | **Firmware notes:**<br>- **Draft6 (checker's W1 notes):** no heartbeat while P2 is high and P7 shows the coil off; P2 and P7 rising with no Start seen on GPIO39 = re-arm without Start (a welded K1): stop the heartbeat and latch the fault; poll P2/P7/P6 at ≥ 20 Hz, or use the TCA9534's INT pin;<br>- **Draft5:** P2 high with P7 showing the coil off = welded pole B: alarm; the board stays disarmed (contactor open, bleed on, brakes on) but CHAIN_K draws ~2 mA;<br>- disable the GPIO13 pull-up before sleep; keep GPIO27's internal pull-up off at all times (it is wheel sensor 1 since Draft11; H7Main 2026-12-26 fix);<br>- GPIO3 now has an external 100 k pull-up (R310);<br>- keep GPIO25/33 hi-Z or high in sleep;<br>- toggle HEARTBEAT from the CPU;<br>- P7 LOW = coil on;<br>- P6 on while P7 is off = SW_24V stuck on;<br>- P2 on while P7 is off = welded pole B;<br>- P6 off while P2 and P7 are on, beyond ~2.5 s = no SW_24V: a timer or PRE_DONE fault, or the contactor dropped out;<br>- SW_24V can come on from 1.76 s after CHAIN_K (1.77 s after Start);<br>- **checker's rules (Draft4):** P6 less than ~1.3 s after P2 = fault; P6 on with no bus on GPIO35 = fault; GPIO35 stepping from 0 to pack with no ramp = precharge skipped. | Firmware |
 | 22 | **Zener leakage at 3.3 V:** D720 (BZT52C5V1) must leak ≤ ~8.1 µA hot (Draft7: U1701 adds 0.5 µA). SRC: 2 µA max at 2 V, 25 °C only; MMSZ4689 fails (10 µA at 3 V). Kept (BUILDER CHANGE 5); measure (item 34). | Values to verify |
-| 23 | **K1 (G5V-2) and the LEV100 contactor at a ~16 V sag.** Draft7: the G5V-2 figures are now SRC (must operate 18 V, release 1.2 V, 1152 Ω ±10 %, max 28.8 V: ~~a full 29.4 V pack is 0.5 V over the coil's maximum~~ **Draft8 (B2): R770 330 Ω in the hold branch: 12.2–21.6 V held; see items 47–48**). LEV100 still unread: SRC snippets only: LEV100A5ANG operate 16 V, release 2.4 V; both LEV100 versions 96 Ω. So both hold at 16 V, and Start may not pull K1 in below ~18 V (fine: at-rest arming is above 21 V). Confirm from datasheets. **Draft9 (checker): a hot coil also raises the pull-in:** must-operate scales with coil resistance, so expect ~20–21 V at the coil and **no Start below about a 21 V pack on a hot day** (est). Arming at rest above 21 V covers it. **MainBoardNucleo fix pass (checker P1-3): four FETs in the coil path (Q703, Q727, Q704, Q729), ~0.5 V typ, ~1.0 V hot worst: no pull-in below ~18.5 V typ, up to ~19 V cold-coil worst, ~21.5 V with a hot coil (est). Bench it.** **MainBoardNucleo fix 2 (re-check N1): "arming at rest above 21 V covers it" no longer holds as worded.** Q704 and Q729 moved to the 60 V logic-level line (four FETs ≤ 0.36 V hot worst, EST). A spec-limit relay needs 18.5 V at a 23 °C coil, 21.3 V at 60 °C and 22.0 V at 70 °C (typical relay ~15.3 / 17.7 / 18.1 V; the re-check's figures with the BSS138s were 18.5 / 21.6 / 22.3 V and ~15.4 / 17.7 / 18.4 V). Against the lead-acid **resting** floor (Start is pressed with the motors off; EST): ~23.0 V nearly empty leaves 1.0 V at worst, ~24.4 V at 50 % leaves 2.4 V. Fails safe (no arm). **Bench: pull-in with a hot coil at the lowest resting pack.** | Values to verify |
+| 23 | **K1 (G5V-2) and the LEV100 contactor at a ~16 V sag.** Draft7: the G5V-2 figures are now SRC (must operate 18 V, release 1.2 V, 1152 Ω ±10 %, max 28.8 V: ~~a full 29.4 V pack is 0.5 V over the coil's maximum~~ **Draft8 (B2): R770 330 Ω in the hold branch: 12.2–21.6 V held; see items 47–48**). LEV100 still unread: SRC snippets only: LEV100A5ANG operate 16 V, release 2.4 V; both LEV100 versions 96 Ω. So both hold at 16 V, and Start may not pull K1 in below ~18 V (fine: at-rest arming is above 21 V). Confirm from datasheets. **Draft9 (checker): a hot coil also raises the pull-in:** must-operate scales with coil resistance, so expect ~20–21 V at the coil and **no Start below about a 21 V pack on a hot day** (est). Arming at rest above 21 V covers it. **MainBoardNucleo fix pass (checker P1-3): four FETs in the coil path (Q703, Q727, Q704, Q729), ~0.5 V typ, ~1.0 V hot worst: no pull-in below ~18.5 V typ, up to ~19 V cold-coil worst, ~21.5 V with a hot coil (est). Bench it.** **MainBoardNucleo fix 2 (re-check N1): "arming at rest above 21 V covers it" no longer holds as worded.** Q704 and Q729 moved to the 60 V logic-level line (four FETs ≤ 0.36 V hot worst, EST). A spec-limit relay needs 18.5 V at a 23 °C coil, 21.3 V at 60 °C and 22.0 V at 70 °C (typical relay ~15.3 / 17.7 / 18.1 V; the re-check's figures with the BSS138s were 18.5 / 21.6 / 22.3 V and ~15.4 / 17.7 / 18.4 V). Against the lead-acid **resting** floor (Start is pressed with the motors off; EST): ~23.0 V nearly empty leaves 1.0 V at worst, ~24.4 V at 50 % leaves 2.4 V. Fails safe (no arm). **ChargerSoftware (2026-12-30): three FETs now (Q704 removed), ≤ 0.27 V hot worst (EST): 18.5 / 21.2 / 21.9 V spec-limit, ~15.2 / 17.6 / 18.1 V typical; 1.1 V margin to ~23.0 V.** **Bench: pull-in with a hot coil at the lowest resting pack.** | Values to verify |
 | 24 | **TLV7031 offset** (U707, U711, U713, U714, U706): 8 mV max at 25 °C (SRC). On U707 that moves the ON threshold by ±0.13 V at the bus (±0.16 V with 10 mV hot; **Draft8: ±0.30 V with the hysteresis half-band added**), on top of ±0.06–0.12 V from resistors: ON stays between ~0.1 V (16 V pack) and ~0.9 V (29.4 V) below CHAIN_K. In the timers it's included. | Values to verify |
 | 25 | ~~D723 vs the pump~~ **Closed in Draft4:** D723 carries the brake coils' and wiring inductance's current only, not the pump's (checker). ES2D, 2 A. | Closed |
 | 26 | **Measure each '123 timing on the first board** (U601 at each jumper, U701): TI gives no K for Cext ≥ 1 µF. | Measure |
