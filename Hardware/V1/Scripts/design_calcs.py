@@ -882,6 +882,9 @@ def h7main():
     edge = (V33[0] * (1 - vhi[1]) - 0.008 - CMP_HYS) / (rp * (1 + tol))
     print("  blind-band edge: an open wire reads 'unplugged' above %.1f uA on the node (3V3 3.2 V, high threshold max "
           "%.3f, 8 mV offset, %.1f mV half-hysteresis, R802 +1 %%)" % (edge * 1e6, vhi[1], CMP_HYS * 1e3))
+    top = (V33[2] * (1 - vlo[0]) + 0.008 + CMP_HYS) / (rp * (1 - tol))
+    print("  blind band: from %.1f uA to %.1f uA an open wire can read 'unplugged'; above that it reads 'charger in' "
+          "again (3V3 3.4 V, low threshold min %.3f, R802 -1 %%)" % (edge * 1e6, top * 1e6, vlo[0]))
     t_edge = 25 + 10 * log((edge - fixed) / ir_dz) / log(2)
     print("  D802 at its 25 C limit reaches the edge at ~%.0f C if it doubles every 10 C (EST). A typical part leaks "
           "far less (EST), but the datasheet bounds only 25 C: bench-check the open-wire reading hot (README)" % t_edge)
@@ -893,7 +896,7 @@ def h7main():
     print("  idle (always-on 3V3): EOL path 3.3 V / 146k = %.1f uA unplugged (%.0f uA with a charger in), window divider "
           "%.2f uA, 2 x TLV7031 0.67 uA typ (1.8 max), 1G11 ~0.1 uA typ" % (3.3 / 146e3 * 1e6, 3.3 / 78e3 * 1e6, 3.3 / 3.5e6 * 1e6))
     print("  blind band (checker nit 7): a broken wire whose loose end leaks to pack negative through ~17.5k-157k, or "
-          "> ~12.5 uA of leakage on CHG_INH_N, reads 'unplugged, wire intact'")
+          "12.9-36 uA of leakage on CHG_INH_N (the band above), reads 'unplugged, wire intact'")
     # checker fix 2: MODE_E high. 3V3_PERIPH -> R1801 10k -> ONB_N (R1826 1M down) -> R1803 47k -> ONB_SNS -> R1550 0R
     # -> MODE_E, pull-down R1529. LVC125A input current +-5 uA (TI SCAS290). EST rail 3.2 V min
     for rpd in (100e3, 1e6):

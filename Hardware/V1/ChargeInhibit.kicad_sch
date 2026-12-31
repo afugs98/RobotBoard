@@ -2280,7 +2280,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft3 (3): 68k (was 100k). H7Main: with the 68k end-of-line resistor at the XLR socket it now draws ~23 uA while unplugged (the idle budget counts it) and ~42 uA with a charger in. Its readers are the two TLV7031 window inputs (2 pA, TI SLVSE13J p.8), so leakage above ~12.5 uA (zener, dirt) is the blind band (README)"
+		(property "Notes" "Draft3 (3): 68k (was 100k). H7Main: with the 68k end-of-line resistor at the XLR socket it now draws ~23 uA while unplugged (the idle budget counts it) and ~42 uA with a charger in. Its readers are the two TLV7031 window inputs (2 pA, TI SLVSE13J p.8), so leakage of about 12.9-36 uA (zener, dirt) is the blind band (README)"
 			(at 92.71 82.704 0)
 			(hide yes)
 			(effects
@@ -3275,7 +3275,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft2 (S5): protects the inputs on CHG_INH_N (H7Main: U802/U803, which take 7 V at any supply, TI SLVSE13J §6.4.1) if the XLR pinout puts 29 V here. A zener, not a BAT54S: a BAT54S would push ~2.5 mA into 3V3, which the buck can't sink. MainBoardChargerSW 2 (checker on 4be9720): BZT52C6V2, was BZT52C5V6. Its leakage pulls an open wire's reading down, and above ~12.5 uA an open wire reads 'unplugged' (the blind band). The 5V6's only IR limit is 1 uA at 2 V (Diodes DS18004), nothing at the node's 3.4 V; the 6V2's is 3 uA at 4 V, which covers 3.4 V (25 C; no hot limit in the datasheet). VZ <= 6.6 V at 5 mA, +3.7 mV/C max: <= 6.8 V at 70 C, under the TLV7031's 7 V. Same SOD-123"
+		(property "Notes" "Draft2 (S5): protects the inputs on CHG_INH_N (H7Main: U802/U803, which take 7 V at any supply, TI SLVSE13J §6.4.1) if the XLR pinout puts 29 V here. A zener, not a BAT54S: a BAT54S would push ~2.5 mA into 3V3, which the buck can't sink. MainBoardChargerSW 2 (checker on 4be9720): BZT52C6V2, was BZT52C5V6. Its leakage pulls an open wire's reading down, and from 12.9 to ~36 uA an open wire reads 'unplugged' (the blind band). The 5V6's only IR limit is 1 uA at 2 V (Diodes DS18004), nothing at the node's 3.4 V; the 6V2's is 3 uA at 4 V, which covers 3.4 V (25 C; no hot limit in the datasheet). VZ <= 6.6 V at 5 mA, +3.7 mV/C max: <= 6.8 V at 70 C, under the TLV7031's 7 V. Same SOD-123"
 			(at 340.36 82.49 0)
 			(hide yes)
 			(effects

@@ -224,7 +224,7 @@ ZENER_DS18004 = {
 # The charger-sense node CHG_INH_N (DZ_CHG's cathode): at most 3V3 max with an open wire; its readers (U802/U803,
 # TLV7031) take 7 V at most (TI SLVSE13J 5.1); an open wire stops reading "charger in" once the node leaks more than
 # CHG_LEAK_EDGE (design_calcs h7main(), the blind band). Hot = 70 C (the RES range in design_calcs).
-CHG_NODE_VMAX, CHG_IN_ABSMAX, CHG_LEAK_EDGE, CHG_HOT_C = 3.4, 7.0, 12.5e-6, 70
+CHG_NODE_VMAX, CHG_IN_ABSMAX, CHG_LEAK_EDGE, CHG_HOT_C = 3.4, 7.0, 12.9e-6, 70
 CHG_FIXED_LEAK = 3.4 / (10e3 + 10e6 + 1e6)   # R801 -> CHG_INH_RAW -> the CH6 divider (10M + 1M) with the wire open
 
 
@@ -1029,7 +1029,7 @@ R(s, "10k", "CHG_INH_RAW", "CHG_INH_N", note="Draft2: 10k (was 1k) so 29 V on th
 R(s, "68k", "3V3", "CHG_INH_N",
   note="Draft3 (3): 68k (was 100k). H7Main: with the 68k end-of-line resistor at the XLR socket it now draws ~23 uA "
        "while unplugged (the idle budget counts it) and ~42 uA with a charger in. Its readers are the two TLV7031 "
-       "window inputs (2 pA, TI SLVSE13J p.8), so leakage above ~12.5 uA (zener, dirt) is the blind band (README)")
+       "window inputs (2 pA, TI SLVSE13J p.8), so leakage of about 12.9-36 uA (zener, dirt) is the blind band (README)")
 C(s, "100nF", "CHG_INH_N", "GND")
 part(s, "U", "74xGxx:74LVC1G14", "SN74LVC1G14DBVR", SOT23_5,
      {"1": "NC", "2": "CHG_OK", "3": "GND", "4": "CHG_INV", "5": "3V3"}, role="U_CHG_INV",
@@ -1041,7 +1041,7 @@ ZCLAMP(s, "CHG_INH_N", val="BZT52C6V2", role="DZ_CHG",
        note="Draft2 (S5): protects the inputs on CHG_INH_N (H7Main: U802/U803, which take 7 V at any supply, TI "
             "SLVSE13J §6.4.1) if the XLR pinout puts 29 V here. A zener, not a BAT54S: "
             "a BAT54S would push ~2.5 mA into 3V3, which the buck can't sink. MainBoardChargerSW 2 (checker on "
-            "4be9720): BZT52C6V2, was BZT52C5V6. Its leakage pulls an open wire's reading down, and above ~12.5 uA an "
+            "4be9720): BZT52C6V2, was BZT52C5V6. Its leakage pulls an open wire's reading down, and from 12.9 to ~36 uA an "
             "open wire reads 'unplugged' (the blind band). The 5V6's only IR limit is 1 uA at 2 V (Diodes DS18004), "
             "nothing at the node's 3.4 V; the 6V2's is 3 uA at 4 V, which covers 3.4 V (25 C; no hot limit in the "
             "datasheet). VZ <= 6.6 V at 5 mA, +3.7 mV/C max: <= 6.8 V at 70 C, under the TLV7031's 7 V. Same SOD-123")

@@ -154,13 +154,14 @@ Source: the checker's review, `Jobs/2026-12-RobotBoard/Reports/2026-12-31-CheckC
   - for the BZT52C5V6, IR ≤ 1.0 µA at VR = 2 V, TA = 25 °C, and nothing at the node's 3.4 V or hot. **So the old part had no bound at all at this node.**
   - IR is given at 25 °C only, for every type.
 - **The edge:** an open wire reads "unplugged" above **12.9 µA** on the node. That's with 3V3 at 3.2 V, the high threshold's max of 0.717, 8 mV offset, 8.5 mV half-hysteresis and R802 at +1 %.
-- **The fix, done** (a value swap only: same SOD-123 footprint, same datasheet, no board change): **D802 → BZT52C6V2**.
+- **The fix, done, and kept (Wags, option (i))** (a value swap only: same SOD-123 footprint, same datasheet, no board change): **D802 → BZT52C6V2**.
   - **Leakage:** IR ≤ 3.0 µA at 4 V (25 °C), which bounds the node's 3.4 V. With the fixed 0.31 µA (R801 → the CH6 divider, 10M + 1M), an open wire reads ≥ 0.929 × 3V3 at 3.2 V. That's a margin of 0.212 to the high threshold, and the leakage is 4.0× under the edge.
   - **Clamp:** VZ ≤ 6.6 V at 5 mA, +3.7 mV/°C max, so ≤ 6.77 V at 70 °C. That's under the TLV7031 inputs' 7 V (SLVSE13J 5.1). The 5V6 clamped at ≤ 6.0 V, so the margin is smaller. The fault current with 29.4 V on the pin is ≤ 2.4 mA, and ≤ 53 µA flows back into 3V3 through R802 in that fault (was ~41 µA).
   - **Why not a part already on the BOM:** the BZT52C8V2 has the lowest IR but clamps at up to 8.98 V hot, above 7 V. The BZT52C5V1 (D720) is worse than the 5V6. No other zener on the BOM fits.
   - **The LCSC code is still to find,** as it was for the 5V6. It's in `LCSC_TO_FIND`. Not checked at JLC.
-- **What it still doesn't prove:** hot leakage. The datasheet has no IR limit above 25 °C. If a part sat at its 25 °C limit and doubled every 10 °C (EST: TI states that rule for the TLV7031's inputs, not Diodes for the zener), it would reach the edge near **46 °C**. Typical parts are orders of magnitude below the limit (EST), but that isn't proven.
-  - So the README adds a **bring-up check:** with the inhibit wire unplugged at J801, warm the board to about 70 °C. CHG_INH_N must stay above 0.75 × 3V3, and CHARGER_PRESENT must read "charger in".
+- **What it still doesn't prove:** hot leakage. The datasheet has no IR limit above 25 °C. The unsafe band is about **12.9–36 µA** on the node: an open wire reads "unplugged" in between, "open" below and "charger in" above. If a part sat at its 25 °C limit and doubled every 10 °C (EST: TI states that rule for the TLV7031's inputs, not Diodes for the zener), it would be in the band at about 46–61 °C. Typical parts are orders of magnitude below the limit (EST), but that isn't proven.
+  - So the README adds a **bring-up check** (threshold from the re-check of ef46df6). With the inhibit wire open at J801 and the board at about 70 °C, CHG_INH_N must read **≥ 0.90 × 3V3** on a meter, and CHARGER_PRESENT must read "charger in". That proves this board's D802 leaks ≤ 4.9 µA hot, so (doubling every 10 °C, EST) it can't reach the band below about 84 °C. Repeat it if D802 is replaced.
+  - **If it fails, the fallback is the BAS416 clamp** (option (iii) in the re-check). A BAS416 (on the BOM; IR ≤ 80 nA at 75 V, Tj 150 °C, datasheet) goes from the node into a held clamp node, in place of D802. That's about three parts and a layout change. The Wags decision is to keep the BZT52C6V2, option (i).
   - **The robust fix, proposed and not done** (it changes a footprint and the harness): scale the sense network. R802 and the 68k end-of-line resistor become 33k, and R801 becomes 4.7k. R801 must then be 0805: (29.4 − 5.8) V across 4.7k is 0.12 W. The window readings barely move: unplugged 0.533 (was 0.534) and charger in 0.125 (was 0.128). The edge doubles to about 26 µA, and the sense idle current doubles to ~47 µA unplugged and ~88 µA with a charger in.
 - **The must-fail tests** (test_pin_rules cases 76–78; check_netlist's new "CHG CLAMP" rule, reading `design.ZENER_DS18004`):
   - D802 as BZT52C5V6 fails: "IR is specified only up to 2.0 V, below the node's 3.4 V".
@@ -181,7 +182,14 @@ Source: the checker's review, `Jobs/2026-12-RobotBoard/Reports/2026-12-31-CheckC
 | Jumper spots | section 4 | `jumper_spots.txt` |
 | Schematic PDF, netlist | regenerated, exported | `schematic.pdf`, `.net` |
 
-**Not run:** DRC, check_routing and the routing self-tests. The board wasn't changed. I tested the JOINED guard on its own, with a stand-in board model.
+**Not run:** DRC, check_routing and the full routing self-tests. The board wasn't changed.
+
+**MainBoardChargerSW 3 (documents and tests only, after the re-check of ef46df6, "OK"):**
+- the hot bring-up check now asks for ≥ 0.90 × 3V3, states the 12.9–36 µA band and names the BAS416 fallback;
+- the edge is 12.9 µA everywhere: `design.CHG_LEAK_EDGE`, the notes, design_calcs and the README;
+- `design_calcs` now prints the band's top, 36.5 µA;
+- test_route_rules has cases 36–37 for JOINED's missing-net message, on a stand-in board model. I ran those two cases on their own: both ok. The full test_route_rules needs the old boards and wasn't re-run. Expect 37 of 37 with a routed board, 33 of 33 with `-`.
+- The schematic was regenerated: only two notes changed, on D802 and R802, and the netlist's parts and nets are identical to ef46df6's. check_netlist gives 0 problems, and test_pin_rules gives "rule tests: 79 of 79 as expected" (exit 0). Logs: `Hardware/V1/Exports/RobotBoardV1-MainBoardChargerSW3-2026-12-31-*`.
 
 ## Files
 

@@ -59,6 +59,9 @@ FAIL:
     beside 2.00 mm stair-step copper that the old unit merge lent its width)
  34 the 3V3 pour neck at U202 pin 7 once its POUR_NECK_OK exception is taken out
  35 AUX_SW's tracks at 0.20 mm under a pour cut to a 0.25 mm band (a narrow pour over a narrow trunk)
+MainBoardChargerSW (checker on ef46df6), always run, on a stand-in board model:
+ 36 JOINED with every listed net present and none stuck must PASS
+ 37 JOINED with CHG_OVR_N missing (the net still named EXP3_P14) must FAIL, naming CHG_OVR_N
 Exit 1 if any case goes the wrong way.
 """
 import json
@@ -533,6 +536,24 @@ if B81:
     b8.Remove(via)
     case(32, "VIP: a diagonal-cell touch, and a thermal-pad via touching a non-thermal pad", True,
          c32a[1] >= 1 and c32b[1] >= 1, "touching: %d (diagonal), %d (thermal + neighbour)" % (c32a[1], c32b[1]))
+
+# MainBoardChargerSW (checker on ef46df6): JOINED's missing-net branch, on a stand-in board model (no board needed).
+# 36: every net in joined_base.txt present, nothing stuck: passes. 37: CHG_OVR_N still named EXP3_P14 (a board without
+# the charger update): must fail, naming CHG_OVR_N.
+class _StandIn:
+    pass
+
+
+_m = _StandIn()
+_base = RR.joined_base()
+_m.nets = {i + 1: n for i, n in enumerate(_base)}
+f36, l36 = RR.joined_rule(_m, {})
+case(36, "JOINED: every listed net on the board, none stuck (stand-in model)", False, bool(f36), ", ".join(f36))
+_m.nets = {i + 1: ("EXP3_P14" if n == "CHG_OVR_N" else n) for i, n in enumerate(_base)}
+f37, l37 = RR.joined_rule(_m, {})
+case(37, "JOINED: CHG_OVR_N missing (still EXP3_P14): fails by name", True,
+     f37 == ["JOINED missing nets: CHG_OVR_N"] and any("not on this board" in x and "CHG_OVR_N" in x for x in l37),
+     ", ".join(f37))
 
 print("%d of %d as expected" % (sum(res), len(res)))
 sys.exit(0 if all(res) else 1)
