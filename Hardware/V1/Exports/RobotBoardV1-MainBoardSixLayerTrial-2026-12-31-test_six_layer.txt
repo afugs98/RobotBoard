@@ -1,0 +1,5 @@
+ 4 ok   WIDTH on GATE_12V as routed                                            passes 
+ 1 ok   GATE_12V In2.Cu segment at 0.40 mm (16.0 mm long)                      fails 0.40 < 0.45
+ 2 ok   the same In2.Cu segment at 0.50 mm (0.53 A inner, IPC)                 passes 
+ 3 ok   INNER: a PACK_PROT track copied onto In2.Cu                            fails 1 found
+six-layer self-test: 4 of 4 as expected

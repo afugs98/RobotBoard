@@ -1,0 +1,27 @@
+ 1 ok   ISLANDS: 247 stuck on d18acdb                                            fails (247 stuck, 61 deferred)
+ 2 ok   PADLESS: 17 anchor vias joined to nothing                                fails (17)
+ 3 ok   R4I: all four WSn_LDO                                                    fails (R4I: WS1_LDO, R4I: WS2_LDO, R4I: WS3_LDO, R4I: WS4_LDO)
+ 4 ok   WIDTH: PACK_PROT                                                         fails (WIDTH: PACK_PROT 28, WIDTH: PACK_PROT vias 10, WIDTH: USB_3V3 16)
+ 5 ok   WIDTH: USB_3V3                                                           fails
+ 6 ok   FANOUT_END: N_BUMP1's anchor via                                         fails
+ 7 ok   ONE: H7_HB with one segment taken out                                    fails (segment 42.5 mm)
+10 ok   ONE: H7_HB and WS1_PWR as routed                                         passes
+ 8 ok   route_repair: H7_HB kept, SCK_E taken                                    passes (exit 0)
+ 9 ok   route_repair: H7_HB against WS1_PWR, nothing taken, exit 1               fails (exit 1)
+11 ok   WIDTH: SW_24V 0.2 mm link to R910                                        passes (1 thin segments at R910, 0 flagged)
+12 ok   FANOUT_END: N_UARTA_RX's 330R pad                                        passes
+13 ok   (a) WIDTH: TRK_SW 0.15 mm, U1101.8 to L1101.1                            fails (17 segments, at U1101.8 True, at L1101.1 True)
+14 ok   (b) WIDTH: TRK_5V 0.40 < 0.45 and TRK_VIN 0.55 < 0.63 (T-joins)          fails (5 and 2 segments)
+15 ok   (b) WIDTH: two TRK_5V 0.6 mm vias over their 1.5 A                       fails (TRK_5V via 0.60 at (192.72, 111.28): rated 1.5 A < 1.83 A; TRK_5V via 0.60 at (187.03, 99.78): rated 1.5 A < 1.82 A)
+16 ok   PACK_PROT: the 1.2/0.6 via at (163.47, 117.18) under 4.3 A               fails (PACK_PROT via 1.20 at (163.47, 117.18): rated 3.0 A < 4.30 A)
+17 ok   PACK_PROT: a 1.0 mm segment at 0.9 mm                                    fails (PACK_PROT 0.90 mm < 1.00 mm (4.30 A) B.Cu (163.5, 117.2)-(61.5, 117.7))
+18 ok   (b) net_graph: an overlapping corner (TRK_VIN, 0.05 mm)                  passes (1 pieces with pads, 1 before)
+19 ok   (b) net_graph: a T-join (TRK_VIN, end onto mid-segment)                  passes (1 pieces with pads, 1 before)
+26 ok   BRAKE_PWR (5 A): a layer change through one 0.8/0.4 via                  fails (BRAKE_PWR via 0.80 at (41.08, 64.01): rated 2.0 A < 5.00 A; BRAKE_PWR via 0.80 at (36.67, 66.19): rated 2.0 A < 5.00 A)
+20 ok   (c) CLASS: TRK_SW, TRK_FUSED, 5V_AUX, BRAKE_PWR on sig, K_BUF on hz      fails (TRK_SW caught, TRK_FUSED caught, 5V_AUX caught, BRAKE_PWR caught, K_BUF caught)
+21 ok   FLOOR: TRK_SW's floor taken out                                          fails (FLOOR: 1)
+22 ok   CLASS and FLOOR as the code stands                                       passes
+24 ok   BRAKE_PWR: d18acdb's 7 single 0.8/0.4 vias at 5 A                        fails (7 vias)
+25 ok   3V3, 3V3_BUCK: 0.6/0.3 vias and tracks under 0.51 mm at 2 A (d18acdb)    fails (8 vias, 9 tracks)
+23 ok   WIDTH on the new board: TRK_SW, TRK_5V, TRK_VIN, PACK_PROT, BRAKE_PWR, 3V3, 3V3_BUCK passes
+26 of 26 as expected
