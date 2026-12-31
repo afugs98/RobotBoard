@@ -41,10 +41,10 @@
 <text x="1305" y="112" font-size="10.2" text-anchor="middle">gate STR_OK (Draft7)</text>
 <text x="1305" y="125" font-size="10.2" text-anchor="middle">NRST stretch, below</text>
 <rect x="1390" y="80" width="130" height="60" rx="6" fill="#eee" stroke="#333" stroke-width="1.5"/>
-<text x="1455" y="97" font-size="11.6" font-weight="bold" text-anchor="middle">(no Q_CHG)</text>
-<text x="1455" y="112" font-size="9.3" text-anchor="middle">ChargerSoftware: the</text>
-<text x="1455" y="125" font-size="9.3" text-anchor="middle">charger is firmware's,</text>
-<text x="1455" y="138" font-size="9.3" text-anchor="middle">via K1_ALLOW</text>
+<text x="1455" y="97" font-size="10.3" font-weight="bold" text-anchor="middle">JP701 bridged</text>
+<text x="1455" y="112" font-size="8.3" text-anchor="middle">Q704 Q_CHG DNP (fallback)</text>
+<text x="1455" y="125" font-size="8.3" text-anchor="middle">as built: charger is</text>
+<text x="1455" y="138" font-size="8.3" text-anchor="middle">firmware's, via K1_ALLOW</text>
 <path d="M1070,110 L1090,110" fill="none" stroke="#b00000" stroke-width="3"/>
 <path d="M1220,110 L1240,110" fill="none" stroke="#b00000" stroke-width="3"/>
 <path d="M1370,110 L1390,110" fill="none" stroke="#b00000" stroke-width="3"/>
@@ -90,7 +90,7 @@
 <text x="515" y="327" font-size="13.0" font-weight="bold" text-anchor="middle">U702 AND</text>
 <text x="515" y="342" font-size="10.5" text-anchor="middle">START_PULSE</text>
 <text x="515" y="355" font-size="10.5" text-anchor="middle">AND WDT_OK</text>
-<text x="515" y="368" font-size="10.5" text-anchor="middle">(3rd input 3V3: no charger)</text>
+<text x="515" y="368" font-size="10.5" text-anchor="middle">AND JP702: 3V3 as built</text>
 <rect x="640" y="320" width="170" height="70" rx="6" fill="#e8f0ff" stroke="#333" stroke-width="1.5"/>
 <text x="725" y="337" font-size="13.0" font-weight="bold" text-anchor="middle">Q701</text>
 <text x="725" y="352" font-size="10.5" text-anchor="middle">level shift</text>

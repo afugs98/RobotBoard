@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/private/tmp/claude-501/s/859286711241/scratchpad/RobotBoardCharger/Hardware/V1/RobotBoardV1.kicad_sch")
-		(date "2026-12-30T22:15:53")
+		(date "2026-12-30T22:56:13")
 		(tool "Eeschema 10.0.6")
 		(sheet
 			(number "1")
@@ -15375,6 +15375,159 @@
 			)
 		)
 		(comp
+			(ref "JP701")
+			(value "CHG Q BYPASS")
+			(footprint "Jumper:SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm")
+			(fields
+				(field
+					(name "Role") "JP_CHG_Q")
+				(field
+					(name "LCSC") "none (solder jumper: copper only, no part, not in the BOM)")
+				(field
+					(name "Notes") "ChargerFallback: BRIDGED as fabricated: shorts DNP Q_CHG's drain-source, so K1's chain is Q_WDT -> Q_STR -> Q_K1_ALLOW. FALLBACK: cut the bridge, fit Q_CHG and R_CHG_PD. SILK: 'CUT + FIT Q704 = HW CHG LOCK'. Place beside Q704")
+				(field
+					(name "Footprint") "Jumper:SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Jumper")
+				(part "SolderJumper_2_Bridged")
+				(description "Solder Jumper, 2-pole, closed/bridged")
+			)
+			(property
+				(name "Role")
+				(value "JP_CHG_Q")
+			)
+			(property
+				(name "LCSC")
+				(value "none (solder jumper: copper only, no part, not in the BOM)")
+			)
+			(property
+				(name "Notes")
+				(value "ChargerFallback: BRIDGED as fabricated: shorts DNP Q_CHG's drain-source, so K1's chain is Q_WDT -> Q_STR -> Q_K1_ALLOW. FALLBACK: cut the bridge, fit Q_CHG and R_CHG_PD. SILK: 'CUT + FIT Q704 = HW CHG LOCK'. Place beside Q704")
+			)
+			(property
+				(name "Sheetname")
+				(value "7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed")
+			)
+			(property
+				(name "Sheetfile")
+				(value "SafetyChain.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "solder jumper SPST")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SolderJumper*Bridged*")
+			)
+			(sheetpath
+				(names "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/")
+				(tstamps "/a3e3384c-89dd-5ab1-8620-dee9febad98f/")
+			)
+			(tstamps "ba41c4a8-b2c9-579e-acdd-f1aead7d6331")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "JP702")
+			(value "CHG START SEL")
+			(footprint "Jumper:SolderJumper-3_P1.3mm_Bridged12_Pad1.0x1.5mm")
+			(fields
+				(field
+					(name "Role") "JP_CHG_AND")
+				(field
+					(name "LCSC") "none (solder jumper: copper only, no part, not in the BOM)")
+				(field
+					(name "Notes") "ChargerFallback: BRIDGED 1-2 as fabricated: U_AND's third input on 3V3 (no charger in the Start AND). FALLBACK: cut 1-2, bridge 2-3 (centre to CHG_OK_BUF, U_SCHMITT B). SILK: '3V3 | AND | CHG'. Place by U702")
+				(field
+					(name "Footprint") "Jumper:SolderJumper-3_P1.3mm_Bridged12_Pad1.0x1.5mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Jumper")
+				(part "SolderJumper_3_Bridged12")
+				(description "3-pole Solder Jumper, pins 1+2 closed/bridged")
+			)
+			(property
+				(name "Role")
+				(value "JP_CHG_AND")
+			)
+			(property
+				(name "LCSC")
+				(value "none (solder jumper: copper only, no part, not in the BOM)")
+			)
+			(property
+				(name "Notes")
+				(value "ChargerFallback: BRIDGED 1-2 as fabricated: U_AND's third input on 3V3 (no charger in the Start AND). FALLBACK: cut 1-2, bridge 2-3 (centre to CHG_OK_BUF, U_SCHMITT B). SILK: '3V3 | AND | CHG'. Place by U702")
+			)
+			(property
+				(name "Sheetname")
+				(value "7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed")
+			)
+			(property
+				(name "Sheetfile")
+				(value "SafetyChain.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "Solder Jumper SPDT")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SolderJumper*Bridged12*")
+			)
+			(sheetpath
+				(names "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/")
+				(tstamps "/a3e3384c-89dd-5ab1-8620-dee9febad98f/")
+			)
+			(tstamps "2ed8be30-00d1-58c1-9514-49b6b5ef2209")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "K1")
 			(value "G5V-2 DC24")
 			(footprint "Relay_THT:Relay_DPDT_Omron_G5V-2")
@@ -15654,6 +15807,80 @@
 				(tstamps "/a3e3384c-89dd-5ab1-8620-dee9febad98f/")
 			)
 			(tstamps "34b16dec-cf02-58ab-b05d-d2705d1e4082")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Q704")
+			(value "N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD) (DNP)")
+			(footprint "Package_TO_SOT_SMD:SOT-23")
+			(fields
+				(field
+					(name "Role") "Q_CHG")
+				(field
+					(name "LCSC") "unknown")
+				(field
+					(name "Notes") "ChargerFallback (Owner via Wags, 2026-12-30): DNP. The old hardware charger gate, kept as a footprint; JP_CHG_Q (bridged) shorts its drain-source as built. FALLBACK: cut JP_CHG_Q, fit this and R_CHG_PD. H7Main: source to K1_Q4 (Q_K1_ALLOW below it). Gate CHG_OK (3.3 V push-pull, charger detect): conducts only with the wire supervised as 'no charger'. The Q_WDT / Q_STR 60 V logic-level line, for K1 pull-in margin. Not a 30 V part (AO3400A): an open FET here sees the pack plus D702's flyback, ~30 V. K1 coil ~20 mA")
+				(field
+					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Transistor_FET")
+				(part "Q_NMOS_GSD")
+				(description "N-MOSFET transistor, gate/source/drain")
+			)
+			(property
+				(name "Role")
+				(value "Q_CHG")
+			)
+			(property
+				(name "LCSC")
+				(value "unknown")
+			)
+			(property
+				(name "Notes")
+				(value "ChargerFallback (Owner via Wags, 2026-12-30): DNP. The old hardware charger gate, kept as a footprint; JP_CHG_Q (bridged) shorts its drain-source as built. FALLBACK: cut JP_CHG_Q, fit this and R_CHG_PD. H7Main: source to K1_Q4 (Q_K1_ALLOW below it). Gate CHG_OK (3.3 V push-pull, charger detect): conducts only with the wire supervised as 'no charger'. The Q_WDT / Q_STR 60 V logic-level line, for K1 pull-in margin. Not a 30 V part (AO3400A): an open FET here sees the pack plus D702's flyback, ~30 V. K1 coil ~20 mA")
+			)
+			(property
+				(name "Sheetname")
+				(value "7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed")
+			)
+			(property
+				(name "Sheetfile")
+				(value "SafetyChain.kicad_sch")
+			)
+			(property
+				(name "dnp")
+			)
+			(property
+				(name "ki_keywords")
+				(value "transistor NMOS N-MOS N-MOSFET")
+			)
+			(sheetpath
+				(names "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/")
+				(tstamps "/a3e3384c-89dd-5ab1-8620-dee9febad98f/")
+			)
+			(tstamps "96b6ccd3-08ce-5afb-b15c-675100ba3ea6")
 			(units
 				(unit
 					(name "A")
@@ -17397,7 +17624,7 @@
 				(field
 					(name "LCSC") "unknown")
 				(field
-					(name "Notes") "H7Main: in series in K1's coil path below Q_STR (ChargerSoftware 2026-12-30: drain on K1_Q3, was K1_Q4 below Q_CHG, which is gone). Firmware refuses to arm with a charger in by holding this gate low; on only while J1501 pin 39 is driven high (M4). 21-28 mA coil. MainBoardNucleo fix 2 (re-check section 2): the Q_WDT / Q_STR / Q_CHG 60 V logic-level line (was BSS138, RDS(on) specified only at 4.5 V), RDS(on) guaranteed at VGS 2.5 V with ~3.29 V on the gate. Never the 2N7002 line (C8545, VGS(th) up to 2.5 V) and never a 30 V part")
+					(name "Notes") "H7Main: in series in K1's coil path below Q_CHG (ChargerFallback 2026-12-30: drain on K1_Q4; Q_CHG is DNP and JP_CHG_Q bridges K1_Q3-K1_Q4 as built). Firmware refuses to arm with a charger in by holding this gate low; on only while J1501 pin 39 is driven high (M4). 21-28 mA coil. MainBoardNucleo fix 2 (re-check section 2): the Q_WDT / Q_STR / Q_CHG 60 V logic-level line (was BSS138, RDS(on) specified only at 4.5 V), RDS(on) guaranteed at VGS 2.5 V with ~3.29 V on the gate. Never the 2N7002 line (C8545, VGS(th) up to 2.5 V) and never a 30 V part")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
@@ -17422,7 +17649,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "H7Main: in series in K1's coil path below Q_STR (ChargerSoftware 2026-12-30: drain on K1_Q3, was K1_Q4 below Q_CHG, which is gone). Firmware refuses to arm with a charger in by holding this gate low; on only while J1501 pin 39 is driven high (M4). 21-28 mA coil. MainBoardNucleo fix 2 (re-check section 2): the Q_WDT / Q_STR / Q_CHG 60 V logic-level line (was BSS138, RDS(on) specified only at 4.5 V), RDS(on) guaranteed at VGS 2.5 V with ~3.29 V on the gate. Never the 2N7002 line (C8545, VGS(th) up to 2.5 V) and never a 30 V part")
+				(value "H7Main: in series in K1's coil path below Q_CHG (ChargerFallback 2026-12-30: drain on K1_Q4; Q_CHG is DNP and JP_CHG_Q bridges K1_Q3-K1_Q4 as built). Firmware refuses to arm with a charger in by holding this gate low; on only while J1501 pin 39 is driven high (M4). 21-28 mA coil. MainBoardNucleo fix 2 (re-check section 2): the Q_WDT / Q_STR / Q_CHG 60 V logic-level line (was BSS138, RDS(on) specified only at 4.5 V), RDS(on) guaranteed at VGS 2.5 V with ~3.29 V on the gate. Never the 2N7002 line (C8545, VGS(th) up to 2.5 V) and never a 30 V part")
 			)
 			(property
 				(name "Sheetname")
@@ -17900,6 +18127,81 @@
 				(tstamps "/a3e3384c-89dd-5ab1-8620-dee9febad98f/")
 			)
 			(tstamps "6a19c484-d1f2-5da1-9036-26da9dfc7450")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R708")
+			(value "10M (DNP)")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Role") "R_CHG_PD")
+				(field
+					(name "LCSC") "C7250 (UNI-ROYAL 0603WAF1005T5E; Basic)")
+				(field
+					(name "Notes") "ChargerFallback: DNP; fit with Q_CHG. Q_CHG gate pull-down, on CHG_OK, the window AND's output")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Role")
+				(value "R_CHG_PD")
+			)
+			(property
+				(name "LCSC")
+				(value "C7250 (UNI-ROYAL 0603WAF1005T5E; Basic)")
+			)
+			(property
+				(name "Notes")
+				(value "ChargerFallback: DNP; fit with Q_CHG. Q_CHG gate pull-down, on CHG_OK, the window AND's output")
+			)
+			(property
+				(name "Sheetname")
+				(value "7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed")
+			)
+			(property
+				(name "Sheetfile")
+				(value "SafetyChain.kicad_sch")
+			)
+			(property
+				(name "dnp")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/")
+				(tstamps "/a3e3384c-89dd-5ab1-8620-dee9febad98f/")
+			)
+			(tstamps "bc3743b2-70a2-594e-989f-75050146624f")
 			(units
 				(unit
 					(name "A")
@@ -22838,7 +23140,7 @@
 				(field
 					(name "LCSC") "C22046 (LCSC 31965 in stock, 2026-12-23)")
 				(field
-					(name "Notes") "START_PULSE AND WDT_OK. ChargerSoftware (Owner, 2026-12-30: the charger lockout is software-only): the third input (was CHG_OK_BUF from U_SCHMITT B) is tied to 3V3. Part kept (1G11 line)")
+					(name "Notes") "START_PULSE AND WDT_OK AND START_CHG_SEL. ChargerFallback (2026-12-30): the third input goes to JP_CHG_AND's centre pad: as built bridged to 3V3 (software-only lockout); fallback, cut that and bridge it to CHG_OK_BUF (U_SCHMITT B's copy of CHG_OK), as the old design")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
 				(field
@@ -22863,7 +23165,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "START_PULSE AND WDT_OK. ChargerSoftware (Owner, 2026-12-30: the charger lockout is software-only): the third input (was CHG_OK_BUF from U_SCHMITT B) is tied to 3V3. Part kept (1G11 line)")
+				(value "START_PULSE AND WDT_OK AND START_CHG_SEL. ChargerFallback (2026-12-30): the third input goes to JP_CHG_AND's centre pad: as built bridged to 3V3 (software-only lockout); fallback, cut that and bridge it to CHG_OK_BUF (U_SCHMITT B's copy of CHG_OK), as the old design")
 			)
 			(property
 				(name "Sheetname")
@@ -22922,7 +23224,7 @@
 				(field
 					(name "LCSC") "C10429 (LCSC 55570 in stock, 2026-12-23)")
 				(field
-					(name "Notes") "A: K1_SENSE -> K_SCH (K_BUF = K_SCH AND K1_ON AND ARMED_L, via U_KBUF_AND). B: spare. ChargerSoftware (2026-12-30): its input (was CHG_OK, the copy for U_AND) is tied to GND and its output left open, so no CMOS input floats")
+					(name "Notes") "A: K1_SENSE -> K_SCH (K_BUF = K_SCH AND K1_ON AND ARMED_L, via U_KBUF_AND). B: Draft4 (12): CHG_OK -> CHG_OK_BUF, a clean copy for U_AND. ChargerFallback (2026-12-30): CHG_OK_BUF goes to JP_CHG_AND pad 3 only, unused as built (the jumper is bridged 1-2 to 3V3); bridge 2-3 for the hardware fallback")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
 				(field
@@ -22947,7 +23249,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "A: K1_SENSE -> K_SCH (K_BUF = K_SCH AND K1_ON AND ARMED_L, via U_KBUF_AND). B: spare. ChargerSoftware (2026-12-30): its input (was CHG_OK, the copy for U_AND) is tied to GND and its output left open, so no CMOS input floats")
+				(value "A: K1_SENSE -> K_SCH (K_BUF = K_SCH AND K1_ON AND ARMED_L, via U_KBUF_AND). B: Draft4 (12): CHG_OK -> CHG_OK_BUF, a clean copy for U_AND. ChargerFallback (2026-12-30): CHG_OK_BUF goes to JP_CHG_AND pad 3 only, unused as built (the jumper is bridged 1-2 to 3V3); bridge 2-3 for the hardware fallback")
 			)
 			(property
 				(name "Sheetname")
@@ -23065,7 +23367,7 @@
 				(names "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/")
 				(tstamps "/a3e3384c-89dd-5ab1-8620-dee9febad98f/")
 			)
-			(tstamps "698ed0ce-26b8-5171-aaae-a8d95d874e9d" "66f9ac0a-3a38-55d4-b4e1-6672e54dfa46"
+			(tstamps "66f9ac0a-3a38-55d4-b4e1-6672e54dfa46" "698ed0ce-26b8-5171-aaae-a8d95d874e9d"
 				"0f10fcac-38af-5d70-bf04-fb16f525615d"
 			)
 			(units
@@ -25859,7 +26161,7 @@
 				(field
 					(name "LCSC") "C22046 (LCSC 31965 in stock, 2026-12-23)")
 				(field
-					(name "Notes") "CHARGER DETECT (H7Main; checker 2026-12-26: keep): CHG_OK = no charger AND wire intact. ChargerSoftware: read by U801 only (firmware's CHARGER_PRESENT)")
+					(name "Notes") "CHARGER DETECT (H7Main; checker 2026-12-26: keep): CHG_OK = no charger AND wire intact. As built read by U801 (firmware's CHARGER_PRESENT); also DNP Q_CHG, R_CHG_PD and U_SCHMITT B for the ChargerFallback build")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23-6")
 				(field
@@ -25884,7 +26186,7 @@
 			)
 			(property
 				(name "Notes")
-				(value "CHARGER DETECT (H7Main; checker 2026-12-26: keep): CHG_OK = no charger AND wire intact. ChargerSoftware: read by U801 only (firmware's CHARGER_PRESENT)")
+				(value "CHARGER DETECT (H7Main; checker 2026-12-26: keep): CHG_OK = no charger AND wire intact. As built read by U801 (firmware's CHARGER_PRESENT); also DNP Q_CHG, R_CHG_PD and U_SCHMITT B for the ChargerFallback build")
 			)
 			(property
 				(name "Sheetname")
@@ -74657,6 +74959,79 @@
 		)
 		(libpart
 			(lib "Jumper")
+			(part "SolderJumper_2_Bridged")
+			(description "Solder Jumper, 2-pole, closed/bridged")
+			(footprints
+				(fp "SolderJumper*Bridged*")
+			)
+			(fields
+				(field
+					(name "Reference") "JP")
+				(field
+					(name "Value") "SolderJumper_2_Bridged")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Solder Jumper, 2-pole, closed/bridged")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "A")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "B")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Jumper")
+			(part "SolderJumper_3_Bridged12")
+			(description "3-pole Solder Jumper, pins 1+2 closed/bridged")
+			(footprints
+				(fp "SolderJumper*Bridged12*")
+			)
+			(fields
+				(field
+					(name "Reference") "JP")
+				(field
+					(name "Value") "SolderJumper_3_Bridged12")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "3-pole Solder Jumper, pins 1+2 closed/bridged")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "A")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "C")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "B")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Jumper")
 			(part "SolderJumper_3_Open")
 			(description "Solder Jumper, 3-pole, open")
 			(footprints
@@ -77413,6 +77788,22 @@
 		)
 		(net
 			(code "57")
+			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CHG_OK_BUF")
+			(class "Default")
+			(node
+				(ref "JP702")
+				(pin "3")
+				(pinfunction "B_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U703")
+				(pin "4")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "58")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CK_DIV")
 			(class "Default")
 			(node
@@ -77438,7 +77829,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "59")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CK_DIV60")
 			(class "Default")
 			(node
@@ -77459,7 +77850,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "60")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CMP_HOLD")
 			(class "Default")
 			(node
@@ -77474,7 +77865,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "61")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CMP_ON")
 			(class "Default")
 			(node
@@ -77489,7 +77880,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "62")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON2_CL")
 			(class "Default")
 			(node
@@ -77506,7 +77897,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "63")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON2_HI")
 			(class "Default")
 			(node
@@ -77529,7 +77920,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "64")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON2_LO")
 			(class "Default")
 			(node
@@ -77552,7 +77943,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "65")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON_AUX")
 			(class "Default")
 			(node
@@ -77578,7 +77969,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "66")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON_AUX_RAW")
 			(class "Default")
 			(node
@@ -77594,7 +77985,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "67")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON_CL")
 			(class "Default")
 			(node
@@ -77611,7 +78002,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "68")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON_DLY")
 			(class "Default")
 			(node
@@ -77626,7 +78017,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "69")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON_EN")
 			(class "Default")
 			(node
@@ -77646,7 +78037,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "70")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON_G")
 			(class "Default")
 			(node
@@ -77679,7 +78070,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "71")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON_GH")
 			(class "Default")
 			(node
@@ -77695,7 +78086,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "72")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON_LO")
 			(class "Power")
 			(node
@@ -77718,7 +78109,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "73")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON_LSG")
 			(class "Default")
 			(node
@@ -77739,7 +78130,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "74")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON_PG")
 			(class "Default")
 			(node
@@ -77766,7 +78157,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "75")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON_PGD")
 			(class "Default")
 			(node
@@ -77782,7 +78173,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "76")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON_PRE")
 			(class "Default")
 			(node
@@ -77797,7 +78188,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "77")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON_RST")
 			(class "Default")
 			(node
@@ -77813,7 +78204,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "78")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/DIS_D")
 			(class "Power")
 			(node
@@ -77829,7 +78220,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "79")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/DIS_G")
 			(class "Default")
 			(node
@@ -77857,7 +78248,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "80")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/DIS_PTC")
 			(class "Power")
 			(node
@@ -77872,7 +78263,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "81")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/EN_PULSE")
 			(class "Default")
 			(node
@@ -77893,7 +78284,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "82")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/ESTOP_SNS_RAW")
 			(class "Default")
 			(node
@@ -77909,7 +78300,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "83")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/IDL_CAP")
 			(class "Default")
 			(node
@@ -77925,7 +78316,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "84")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/IDL_G")
 			(class "Default")
 			(node
@@ -77942,7 +78333,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "85")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/K1_ALLOW")
 			(class "Default")
 			(node
@@ -77964,7 +78355,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "86")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/K1_COIL_HI")
 			(class "Default")
 			(node
@@ -77996,7 +78387,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "87")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/K1_COIL_LO")
 			(class "Default")
 			(node
@@ -78023,7 +78414,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "88")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/K1_HOLD")
 			(class "Default")
 			(node
@@ -78038,7 +78429,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "89")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/K1_ON")
 			(class "Default")
 			(node
@@ -78059,7 +78450,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "90")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/K1_ON_N")
 			(class "Default")
 			(node
@@ -78084,7 +78475,7 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "91")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/K1_Q2")
 			(class "Default")
 			(node
@@ -78101,11 +78492,40 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "92")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/K1_Q3")
 			(class "Default")
 			(node
+				(ref "JP701")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q704")
+				(pin "3")
+				(pinfunction "D_3")
+				(pintype "passive")
+			)
+			(node
 				(ref "Q727")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "93")
+			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/K1_Q4")
+			(class "Default")
+			(node
+				(ref "JP701")
+				(pin "2")
+				(pinfunction "B_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Q704")
 				(pin "2")
 				(pinfunction "S_2")
 				(pintype "passive")
@@ -78118,7 +78538,7 @@
 			)
 		)
 		(net
-			(code "92")
+			(code "94")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/KB_N")
 			(class "Default")
 			(node
@@ -78146,7 +78566,7 @@
 			)
 		)
 		(net
-			(code "93")
+			(code "95")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/KOFF_S")
 			(class "Default")
 			(node
@@ -78169,7 +78589,7 @@
 			)
 		)
 		(net
-			(code "94")
+			(code "96")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/K_SCH")
 			(class "Default")
 			(node
@@ -78184,7 +78604,7 @@
 			)
 		)
 		(net
-			(code "95")
+			(code "97")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_CMP")
 			(class "Default")
 			(node
@@ -78199,7 +78619,7 @@
 			)
 		)
 		(net
-			(code "96")
+			(code "98")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_DIV")
 			(class "Default")
 			(node
@@ -78231,7 +78651,7 @@
 			)
 		)
 		(net
-			(code "97")
+			(code "99")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/OPT_A")
 			(class "Default")
 			(node
@@ -78246,7 +78666,7 @@
 			)
 		)
 		(net
-			(code "98")
+			(code "100")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/OPT_B")
 			(class "Default")
 			(node
@@ -78261,7 +78681,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "101")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PD_OK")
 			(class "Default")
 			(node
@@ -78277,7 +78697,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "102")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PRE_DONE")
 			(class "Default")
 			(node
@@ -78298,7 +78718,7 @@
 			)
 		)
 		(net
-			(code "101")
+			(code "103")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PRE_DRV")
 			(class "Default")
 			(node
@@ -78314,7 +78734,7 @@
 			)
 		)
 		(net
-			(code "102")
+			(code "104")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PRE_DRV2")
 			(class "Default")
 			(node
@@ -78331,7 +78751,7 @@
 			)
 		)
 		(net
-			(code "103")
+			(code "105")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PRE_G")
 			(class "Default")
 			(node
@@ -78358,7 +78778,7 @@
 			)
 		)
 		(net
-			(code "104")
+			(code "106")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PRE_IN")
 			(class "Power")
 			(node
@@ -78385,7 +78805,7 @@
 			)
 		)
 		(net
-			(code "105")
+			(code "107")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PRE_ON")
 			(class "Default")
 			(node
@@ -78406,7 +78826,7 @@
 			)
 		)
 		(net
-			(code "106")
+			(code "108")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PRE_R")
 			(class "Power")
 			(node
@@ -78422,7 +78842,7 @@
 			)
 		)
 		(net
-			(code "107")
+			(code "109")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PRE_R2")
 			(class "Power")
 			(node
@@ -78439,7 +78859,7 @@
 			)
 		)
 		(net
-			(code "108")
+			(code "110")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PRE_SW")
 			(class "Power")
 			(node
@@ -78455,7 +78875,7 @@
 			)
 		)
 		(net
-			(code "109")
+			(code "111")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PRE_TCO")
 			(class "Power")
 			(node
@@ -78470,7 +78890,7 @@
 			)
 		)
 		(net
-			(code "110")
+			(code "112")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PRE_WIN")
 			(class "Default")
 			(node
@@ -78503,7 +78923,7 @@
 			)
 		)
 		(net
-			(code "111")
+			(code "113")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PW_END")
 			(class "Default")
 			(node
@@ -78525,7 +78945,7 @@
 			)
 		)
 		(net
-			(code "112")
+			(code "114")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PW_RC")
 			(class "Default")
 			(node
@@ -78563,7 +78983,7 @@
 			)
 		)
 		(net
-			(code "113")
+			(code "115")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PW_RST")
 			(class "Default")
 			(node
@@ -78579,7 +78999,7 @@
 			)
 		)
 		(net
-			(code "114")
+			(code "116")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PW_TAP")
 			(class "Default")
 			(node
@@ -78605,7 +79025,7 @@
 			)
 		)
 		(net
-			(code "115")
+			(code "117")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PW_TAP_M")
 			(class "Default")
 			(node
@@ -78620,7 +79040,7 @@
 			)
 		)
 		(net
-			(code "116")
+			(code "118")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PW_VCC")
 			(class "Default")
 			(node
@@ -78641,7 +79061,7 @@
 			)
 		)
 		(net
-			(code "117")
+			(code "119")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/QST_DRV")
 			(class "Default")
 			(node
@@ -78657,7 +79077,7 @@
 			)
 		)
 		(net
-			(code "118")
+			(code "120")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/QST_G")
 			(class "Default")
 			(node
@@ -78684,7 +79104,7 @@
 			)
 		)
 		(net
-			(code "119")
+			(code "121")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/RDY_CK")
 			(class "Default")
 			(node
@@ -78710,7 +79130,7 @@
 			)
 		)
 		(net
-			(code "120")
+			(code "122")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/RDY_MB")
 			(class "Default")
 			(node
@@ -78741,7 +79161,7 @@
 			)
 		)
 		(net
-			(code "121")
+			(code "123")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/RDY_OR")
 			(class "Default")
 			(node
@@ -78756,7 +79176,7 @@
 			)
 		)
 		(net
-			(code "122")
+			(code "124")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/RDY_VCC")
 			(class "Default")
 			(node
@@ -78777,7 +79197,7 @@
 			)
 		)
 		(net
-			(code "123")
+			(code "125")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/RS_D")
 			(class "Default")
 			(node
@@ -78793,7 +79213,23 @@
 			)
 		)
 		(net
-			(code "124")
+			(code "126")
+			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/START_CHG_SEL")
+			(class "Default")
+			(node
+				(ref "JP702")
+				(pin "2")
+				(pinfunction "C_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U702")
+				(pin "6")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "127")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/START_DB")
 			(class "Default")
 			(node
@@ -78814,7 +79250,7 @@
 			)
 		)
 		(net
-			(code "125")
+			(code "128")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/START_GATE")
 			(class "Default")
 			(node
@@ -78845,7 +79281,7 @@
 			)
 		)
 		(net
-			(code "126")
+			(code "129")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/START_GATE_N")
 			(class "Default")
 			(node
@@ -78861,7 +79297,7 @@
 			)
 		)
 		(net
-			(code "127")
+			(code "130")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/START_PULSE")
 			(class "Default")
 			(node
@@ -78877,7 +79313,7 @@
 			)
 		)
 		(net
-			(code "128")
+			(code "131")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/START_RAW")
 			(class "Default")
 			(node
@@ -78904,7 +79340,7 @@
 			)
 		)
 		(net
-			(code "129")
+			(code "132")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/START_SUP")
 			(class "Default")
 			(node
@@ -78920,7 +79356,7 @@
 			)
 		)
 		(net
-			(code "130")
+			(code "133")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/STOP_RET")
 			(class "Power")
 			(node
@@ -78963,7 +79399,7 @@
 			)
 		)
 		(net
-			(code "131")
+			(code "134")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/ST_CX")
 			(class "Default")
 			(node
@@ -78979,7 +79415,7 @@
 			)
 		)
 		(net
-			(code "132")
+			(code "135")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/ST_RC")
 			(class "Default")
 			(node
@@ -79000,7 +79436,7 @@
 			)
 		)
 		(net
-			(code "133")
+			(code "136")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/SW_DLY")
 			(class "Default")
 			(node
@@ -79015,7 +79451,7 @@
 			)
 		)
 		(net
-			(code "134")
+			(code "137")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/SW_DRV")
 			(class "Default")
 			(node
@@ -79031,7 +79467,7 @@
 			)
 		)
 		(net
-			(code "135")
+			(code "138")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/SW_DRV2")
 			(class "Default")
 			(node
@@ -79048,7 +79484,7 @@
 			)
 		)
 		(net
-			(code "136")
+			(code "139")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/SW_EN")
 			(class "Default")
 			(node
@@ -79074,7 +79510,7 @@
 			)
 		)
 		(net
-			(code "137")
+			(code "140")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/SW_G")
 			(class "Default")
 			(node
@@ -79101,7 +79537,7 @@
 			)
 		)
 		(net
-			(code "138")
+			(code "141")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/SW_ON_K")
 			(class "Default")
 			(node
@@ -79134,7 +79570,7 @@
 			)
 		)
 		(net
-			(code "139")
+			(code "142")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/SW_PRE")
 			(class "Power")
 			(node
@@ -79185,7 +79621,7 @@
 			)
 		)
 		(net
-			(code "140")
+			(code "143")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/SW_RC")
 			(class "Default")
 			(node
@@ -79217,7 +79653,7 @@
 			)
 		)
 		(net
-			(code "141")
+			(code "144")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/SW_RST")
 			(class "Default")
 			(node
@@ -79233,7 +79669,7 @@
 			)
 		)
 		(net
-			(code "142")
+			(code "145")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/TMR_HI")
 			(class "Default")
 			(node
@@ -79259,7 +79695,7 @@
 			)
 		)
 		(net
-			(code "143")
+			(code "146")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/TMR_LO")
 			(class "Default")
 			(node
@@ -79285,7 +79721,7 @@
 			)
 		)
 		(net
-			(code "144")
+			(code "147")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/TMR_RC")
 			(class "Default")
 			(node
@@ -79329,7 +79765,7 @@
 			)
 		)
 		(net
-			(code "145")
+			(code "148")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/TRIP_A")
 			(class "Default")
 			(node
@@ -79345,7 +79781,7 @@
 			)
 		)
 		(net
-			(code "146")
+			(code "149")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/TRIP_G")
 			(class "Default")
 			(node
@@ -79367,7 +79803,7 @@
 			)
 		)
 		(net
-			(code "147")
+			(code "150")
 			(name "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/TRIP_K")
 			(class "Default")
 			(node
@@ -79384,7 +79820,7 @@
 			)
 		)
 		(net
-			(code "148")
+			(code "151")
 			(name "/8. Charge port inhibit/CHG_INH_N")
 			(class "Default")
 			(node
@@ -79422,7 +79858,7 @@
 			)
 		)
 		(net
-			(code "149")
+			(code "152")
 			(name "/8. Charge port inhibit/CHG_INV")
 			(class "Default")
 			(node
@@ -79437,7 +79873,7 @@
 			)
 		)
 		(net
-			(code "150")
+			(code "153")
 			(name "/8. Charge port inhibit/CHG_NOT_IN")
 			(class "Default")
 			(node
@@ -79452,22 +79888,7 @@
 			)
 		)
 		(net
-			(code "151")
-			(name "/8. Charge port inhibit/CHG_OK")
-			(class "Default")
-			(node
-				(ref "U801")
-				(pin "2")
-				(pintype "input")
-			)
-			(node
-				(ref "U804")
-				(pin "4")
-				(pintype "output")
-			)
-		)
-		(net
-			(code "152")
+			(code "154")
 			(name "/8. Charge port inhibit/CHG_VHI")
 			(class "Default")
 			(node
@@ -79488,7 +79909,7 @@
 			)
 		)
 		(net
-			(code "153")
+			(code "155")
 			(name "/8. Charge port inhibit/CHG_VLO")
 			(class "Default")
 			(node
@@ -79509,7 +79930,7 @@
 			)
 		)
 		(net
-			(code "154")
+			(code "156")
 			(name "/9. Brake coil switches/BG_RC")
 			(class "Default")
 			(node
@@ -79534,7 +79955,7 @@
 			)
 		)
 		(net
-			(code "155")
+			(code "157")
 			(name "/9. Brake coil switches/BRAKE1_CL")
 			(class "Default")
 			(node
@@ -79551,7 +79972,7 @@
 			)
 		)
 		(net
-			(code "156")
+			(code "158")
 			(name "/9. Brake coil switches/BRAKE1_G")
 			(class "Default")
 			(node
@@ -79572,7 +79993,7 @@
 			)
 		)
 		(net
-			(code "157")
+			(code "159")
 			(name "/9. Brake coil switches/BRAKE1_LO")
 			(class "Power")
 			(node
@@ -79600,7 +80021,7 @@
 			)
 		)
 		(net
-			(code "158")
+			(code "160")
 			(name "/9. Brake coil switches/BRAKE2_CL")
 			(class "Default")
 			(node
@@ -79617,7 +80038,7 @@
 			)
 		)
 		(net
-			(code "159")
+			(code "161")
 			(name "/9. Brake coil switches/BRAKE2_G")
 			(class "Default")
 			(node
@@ -79638,7 +80059,7 @@
 			)
 		)
 		(net
-			(code "160")
+			(code "162")
 			(name "/9. Brake coil switches/BRAKE2_LO")
 			(class "Power")
 			(node
@@ -79666,7 +80087,7 @@
 			)
 		)
 		(net
-			(code "161")
+			(code "163")
 			(name "/9. Brake coil switches/BRAKE3_CL")
 			(class "Default")
 			(node
@@ -79683,7 +80104,7 @@
 			)
 		)
 		(net
-			(code "162")
+			(code "164")
 			(name "/9. Brake coil switches/BRAKE3_G")
 			(class "Default")
 			(node
@@ -79704,7 +80125,7 @@
 			)
 		)
 		(net
-			(code "163")
+			(code "165")
 			(name "/9. Brake coil switches/BRAKE3_LO")
 			(class "Power")
 			(node
@@ -79732,7 +80153,7 @@
 			)
 		)
 		(net
-			(code "164")
+			(code "166")
 			(name "/9. Brake coil switches/BRAKE4_CL")
 			(class "Default")
 			(node
@@ -79749,7 +80170,7 @@
 			)
 		)
 		(net
-			(code "165")
+			(code "167")
 			(name "/9. Brake coil switches/BRAKE4_G")
 			(class "Default")
 			(node
@@ -79770,7 +80191,7 @@
 			)
 		)
 		(net
-			(code "166")
+			(code "168")
 			(name "/9. Brake coil switches/BRAKE4_LO")
 			(class "Power")
 			(node
@@ -79798,7 +80219,7 @@
 			)
 		)
 		(net
-			(code "167")
+			(code "169")
 			(name "/9. Brake coil switches/BRAKE_G12")
 			(class "Default")
 			(node
@@ -79845,7 +80266,7 @@
 			)
 		)
 		(net
-			(code "168")
+			(code "170")
 			(name "/9. Brake coil switches/BRAKE_GATE")
 			(class "Default")
 			(node
@@ -79861,7 +80282,7 @@
 			)
 		)
 		(net
-			(code "169")
+			(code "171")
 			(name "/9. Brake coil switches/BRAKE_PWR")
 			(class "Power")
 			(node
@@ -79924,7 +80345,7 @@
 			)
 		)
 		(net
-			(code "170")
+			(code "172")
 			(name "/9. Brake coil switches/BRK_BYP")
 			(class "Default")
 			(node
@@ -79945,7 +80366,7 @@
 			)
 		)
 		(net
-			(code "171")
+			(code "173")
 			(name "/9. Brake coil switches/BRK_HSD")
 			(class "Default")
 			(node
@@ -79961,7 +80382,7 @@
 			)
 		)
 		(net
-			(code "172")
+			(code "174")
 			(name "/9. Brake coil switches/BRK_PG")
 			(class "Default")
 			(node
@@ -79983,7 +80404,7 @@
 			)
 		)
 		(net
-			(code "173")
+			(code "175")
 			(name "/9. Brake coil switches/BRK_REQ")
 			(class "Default")
 			(node
@@ -79998,7 +80419,7 @@
 			)
 		)
 		(net
-			(code "174")
+			(code "176")
 			(name "/9. Brake coil switches/BRK_SB")
 			(class "Default")
 			(node
@@ -80013,7 +80434,7 @@
 			)
 		)
 		(net
-			(code "175")
+			(code "177")
 			(name "/9. Brake coil switches/BUS_GOOD_BRK")
 			(class "Default")
 			(node
@@ -80033,7 +80454,7 @@
 			)
 		)
 		(net
-			(code "176")
+			(code "178")
 			(name "/9. Brake coil switches/SW24_BUF")
 			(class "Default")
 			(node
@@ -80054,7 +80475,7 @@
 			)
 		)
 		(net
-			(code "177")
+			(code "179")
 			(name "/10. Sprayer pump switch/G12_IN")
 			(class "Default")
 			(node
@@ -80070,7 +80491,7 @@
 			)
 		)
 		(net
-			(code "178")
+			(code "180")
 			(name "/10. Sprayer pump switch/PUMP_G")
 			(class "Default")
 			(node
@@ -80096,7 +80517,7 @@
 			)
 		)
 		(net
-			(code "179")
+			(code "181")
 			(name "/10. Sprayer pump switch/PUMP_GH")
 			(class "Default")
 			(node
@@ -80112,7 +80533,7 @@
 			)
 		)
 		(net
-			(code "180")
+			(code "182")
 			(name "/10. Sprayer pump switch/PUMP_GL")
 			(class "Default")
 			(node
@@ -80128,7 +80549,7 @@
 			)
 		)
 		(net
-			(code "181")
+			(code "183")
 			(name "/10. Sprayer pump switch/PUMP_LO")
 			(class "Power")
 			(node
@@ -80163,7 +80584,7 @@
 			)
 		)
 		(net
-			(code "182")
+			(code "184")
 			(name "/10. Sprayer pump switch/PUMP_PWR")
 			(class "Power")
 			(node
@@ -80185,7 +80606,7 @@
 			)
 		)
 		(net
-			(code "183")
+			(code "185")
 			(name "/11. Tracker supply and header/GPS_RX_I")
 			(class "Default")
 			(node
@@ -80201,7 +80622,7 @@
 			)
 		)
 		(net
-			(code "184")
+			(code "186")
 			(name "/11. Tracker supply and header/GPS_TX_B")
 			(class "Default")
 			(node
@@ -80216,7 +80637,7 @@
 			)
 		)
 		(net
-			(code "185")
+			(code "187")
 			(name "/11. Tracker supply and header/GPS_TX_O")
 			(class "Default")
 			(node
@@ -80232,7 +80653,7 @@
 			)
 		)
 		(net
-			(code "186")
+			(code "188")
 			(name "/11. Tracker supply and header/MODEM_RX_I")
 			(class "Default")
 			(node
@@ -80248,7 +80669,7 @@
 			)
 		)
 		(net
-			(code "187")
+			(code "189")
 			(name "/11. Tracker supply and header/MODEM_TX_B")
 			(class "Default")
 			(node
@@ -80263,7 +80684,7 @@
 			)
 		)
 		(net
-			(code "188")
+			(code "190")
 			(name "/11. Tracker supply and header/MODEM_TX_O")
 			(class "Default")
 			(node
@@ -80279,7 +80700,7 @@
 			)
 		)
 		(net
-			(code "189")
+			(code "191")
 			(name "/11. Tracker supply and header/TRK_3V3")
 			(class "Default")
 			(node
@@ -80317,7 +80738,7 @@
 			)
 		)
 		(net
-			(code "190")
+			(code "192")
 			(name "/11. Tracker supply and header/TRK_5V")
 			(class "Default")
 			(node
@@ -80371,7 +80792,7 @@
 			)
 		)
 		(net
-			(code "191")
+			(code "193")
 			(name "/11. Tracker supply and header/TRK_BOOT")
 			(class "Default")
 			(node
@@ -80387,7 +80808,7 @@
 			)
 		)
 		(net
-			(code "192")
+			(code "194")
 			(name "/11. Tracker supply and header/TRK_DRV")
 			(class "Default")
 			(node
@@ -80403,7 +80824,7 @@
 			)
 		)
 		(net
-			(code "193")
+			(code "195")
 			(name "/11. Tracker supply and header/TRK_ENG")
 			(class "Default")
 			(node
@@ -80419,7 +80840,7 @@
 			)
 		)
 		(net
-			(code "194")
+			(code "196")
 			(name "/11. Tracker supply and header/TRK_FB")
 			(class "Default")
 			(node
@@ -80440,7 +80861,7 @@
 			)
 		)
 		(net
-			(code "195")
+			(code "197")
 			(name "/11. Tracker supply and header/TRK_FUSED")
 			(class "Default")
 			(node
@@ -80467,7 +80888,7 @@
 			)
 		)
 		(net
-			(code "196")
+			(code "198")
 			(name "/11. Tracker supply and header/TRK_PG")
 			(class "Default")
 			(node
@@ -80494,7 +80915,7 @@
 			)
 		)
 		(net
-			(code "197")
+			(code "199")
 			(name "/11. Tracker supply and header/TRK_SW")
 			(class "Default")
 			(node
@@ -80516,7 +80937,7 @@
 			)
 		)
 		(net
-			(code "198")
+			(code "200")
 			(name "/11. Tracker supply and header/TRK_VCC")
 			(class "Default")
 			(node
@@ -80532,7 +80953,7 @@
 			)
 		)
 		(net
-			(code "199")
+			(code "201")
 			(name "/11. Tracker supply and header/TRK_VIN")
 			(class "Default")
 			(node
@@ -80570,7 +80991,7 @@
 			)
 		)
 		(net
-			(code "200")
+			(code "202")
 			(name "/12. 3V3_MOTOR and the MDDS30 fallback TX buffers (to the drive ports)/3V3M_ESR")
 			(class "Default")
 			(node
@@ -80590,7 +81011,7 @@
 			)
 		)
 		(net
-			(code "201")
+			(code "203")
 			(name "/12. 3V3_MOTOR and the MDDS30 fallback TX buffers (to the drive ports)/MDDS_F_BUF")
 			(class "Default")
 			(node
@@ -80605,7 +81026,7 @@
 			)
 		)
 		(net
-			(code "202")
+			(code "204")
 			(name "/12. 3V3_MOTOR and the MDDS30 fallback TX buffers (to the drive ports)/MDDS_R_BUF")
 			(class "Default")
 			(node
@@ -80620,7 +81041,7 @@
 			)
 		)
 		(net
-			(code "203")
+			(code "205")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/ATLF_B")
 			(class "Default")
 			(node
@@ -80635,7 +81056,7 @@
 			)
 		)
 		(net
-			(code "204")
+			(code "206")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/ATLR_B")
 			(class "Default")
 			(node
@@ -80650,7 +81071,7 @@
 			)
 		)
 		(net
-			(code "205")
+			(code "207")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CHG_B")
 			(class "Default")
 			(node
@@ -80665,7 +81086,7 @@
 			)
 		)
 		(net
-			(code "206")
+			(code "208")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CHG_E")
 			(class "Default")
 			(node
@@ -80685,7 +81106,7 @@
 			)
 		)
 		(net
-			(code "207")
+			(code "209")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CS_B")
 			(class "Default")
 			(node
@@ -80700,7 +81121,7 @@
 			)
 		)
 		(net
-			(code "208")
+			(code "210")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CS_E")
 			(class "Default")
 			(node
@@ -80721,7 +81142,7 @@
 			)
 		)
 		(net
-			(code "209")
+			(code "211")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_MISO")
 			(class "Default")
 			(node
@@ -80736,7 +81157,7 @@
 			)
 		)
 		(net
-			(code "210")
+			(code "212")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_NRST")
 			(class "Default")
 			(node
@@ -80757,7 +81178,7 @@
 			)
 		)
 		(net
-			(code "211")
+			(code "213")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_PWM_L")
 			(class "Default")
 			(node
@@ -80773,7 +81194,7 @@
 			)
 		)
 		(net
-			(code "212")
+			(code "214")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_PWM_R")
 			(class "Default")
 			(node
@@ -80789,7 +81210,7 @@
 			)
 		)
 		(net
-			(code "213")
+			(code "215")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_SCL")
 			(class "Default")
 			(node
@@ -80805,7 +81226,7 @@
 			)
 		)
 		(net
-			(code "214")
+			(code "216")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_SDA")
 			(class "Default")
 			(node
@@ -80821,7 +81242,7 @@
 			)
 		)
 		(net
-			(code "215")
+			(code "217")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_STRAP")
 			(class "Default")
 			(node
@@ -80841,7 +81262,7 @@
 			)
 		)
 		(net
-			(code "216")
+			(code "218")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/KBUF_B")
 			(class "Default")
 			(node
@@ -80856,7 +81277,7 @@
 			)
 		)
 		(net
-			(code "217")
+			(code "219")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MB_M")
 			(class "Default")
 			(node
@@ -80876,7 +81297,7 @@
 			)
 		)
 		(net
-			(code "218")
+			(code "220")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MODE_B")
 			(class "Default")
 			(node
@@ -80891,7 +81312,7 @@
 			)
 		)
 		(net
-			(code "219")
+			(code "221")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MODE_E")
 			(class "Default")
 			(node
@@ -80911,7 +81332,7 @@
 			)
 		)
 		(net
-			(code "220")
+			(code "222")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MOD_DRV")
 			(class "Default")
 			(node
@@ -80927,7 +81348,7 @@
 			)
 		)
 		(net
-			(code "221")
+			(code "223")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MOD_FUSED")
 			(class "Default")
 			(node
@@ -80954,7 +81375,7 @@
 			)
 		)
 		(net
-			(code "222")
+			(code "224")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MOD_PG")
 			(class "Default")
 			(node
@@ -80981,7 +81402,7 @@
 			)
 		)
 		(net
-			(code "223")
+			(code "225")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MOSI_B")
 			(class "Default")
 			(node
@@ -80996,7 +81417,7 @@
 			)
 		)
 		(net
-			(code "224")
+			(code "226")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MOSI_E")
 			(class "Default")
 			(node
@@ -81016,7 +81437,7 @@
 			)
 		)
 		(net
-			(code "225")
+			(code "227")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_ATL_F")
 			(class "Default")
 			(node
@@ -81032,7 +81453,7 @@
 			)
 		)
 		(net
-			(code "226")
+			(code "228")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_ATL_R")
 			(class "Default")
 			(node
@@ -81048,7 +81469,7 @@
 			)
 		)
 		(net
-			(code "227")
+			(code "229")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_CHG")
 			(class "Default")
 			(node
@@ -81069,7 +81490,7 @@
 			)
 		)
 		(net
-			(code "228")
+			(code "230")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_CS")
 			(class "Default")
 			(node
@@ -81085,7 +81506,7 @@
 			)
 		)
 		(net
-			(code "229")
+			(code "231")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_HB")
 			(class "Default")
 			(node
@@ -81101,7 +81522,7 @@
 			)
 		)
 		(net
-			(code "230")
+			(code "232")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_K1_ALLOW")
 			(class "Default")
 			(node
@@ -81117,7 +81538,7 @@
 			)
 		)
 		(net
-			(code "231")
+			(code "233")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_KBUF")
 			(class "Default")
 			(node
@@ -81144,7 +81565,7 @@
 			)
 		)
 		(net
-			(code "232")
+			(code "234")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_MB")
 			(class "Default")
 			(node
@@ -81160,7 +81581,7 @@
 			)
 		)
 		(net
-			(code "233")
+			(code "235")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_MISO")
 			(class "Default")
 			(node
@@ -81176,7 +81597,7 @@
 			)
 		)
 		(net
-			(code "234")
+			(code "236")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_MODE")
 			(class "Default")
 			(node
@@ -81192,7 +81613,7 @@
 			)
 		)
 		(net
-			(code "235")
+			(code "237")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_MOSI")
 			(class "Default")
 			(node
@@ -81208,7 +81629,7 @@
 			)
 		)
 		(net
-			(code "236")
+			(code "238")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_NRST")
 			(class "Default")
 			(node
@@ -81224,7 +81645,7 @@
 			)
 		)
 		(net
-			(code "237")
+			(code "239")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_PACK")
 			(class "Default")
 			(node
@@ -81240,7 +81661,7 @@
 			)
 		)
 		(net
-			(code "238")
+			(code "240")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_PERIPH_OK")
 			(class "Default")
 			(node
@@ -81256,7 +81677,7 @@
 			)
 		)
 		(net
-			(code "239")
+			(code "241")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_PWM_L")
 			(class "Default")
 			(node
@@ -81272,7 +81693,7 @@
 			)
 		)
 		(net
-			(code "240")
+			(code "242")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_PWM_R")
 			(class "Default")
 			(node
@@ -81288,7 +81709,7 @@
 			)
 		)
 		(net
-			(code "241")
+			(code "243")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_RB_L")
 			(class "Default")
 			(node
@@ -81304,7 +81725,7 @@
 			)
 		)
 		(net
-			(code "242")
+			(code "244")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_RB_R")
 			(class "Default")
 			(node
@@ -81320,7 +81741,7 @@
 			)
 		)
 		(net
-			(code "243")
+			(code "245")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_SCK")
 			(class "Default")
 			(node
@@ -81336,7 +81757,7 @@
 			)
 		)
 		(net
-			(code "244")
+			(code "246")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_SCL")
 			(class "Default")
 			(node
@@ -81352,7 +81773,7 @@
 			)
 		)
 		(net
-			(code "245")
+			(code "247")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_SDA")
 			(class "Default")
 			(node
@@ -81368,7 +81789,7 @@
 			)
 		)
 		(net
-			(code "246")
+			(code "248")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_START")
 			(class "Default")
 			(node
@@ -81384,7 +81805,7 @@
 			)
 		)
 		(net
-			(code "247")
+			(code "249")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_STRAP")
 			(class "Default")
 			(node
@@ -81400,7 +81821,7 @@
 			)
 		)
 		(net
-			(code "248")
+			(code "250")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_WS1")
 			(class "Default")
 			(node
@@ -81416,7 +81837,7 @@
 			)
 		)
 		(net
-			(code "249")
+			(code "251")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_WS2")
 			(class "Default")
 			(node
@@ -81432,7 +81853,7 @@
 			)
 		)
 		(net
-			(code "250")
+			(code "252")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_WS3")
 			(class "Default")
 			(node
@@ -81448,7 +81869,7 @@
 			)
 		)
 		(net
-			(code "251")
+			(code "253")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_WS4")
 			(class "Default")
 			(node
@@ -81464,7 +81885,7 @@
 			)
 		)
 		(net
-			(code "252")
+			(code "254")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/PACK_M")
 			(class "Default")
 			(node
@@ -81484,7 +81905,7 @@
 			)
 		)
 		(net
-			(code "253")
+			(code "255")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/PERIPHOK_B")
 			(class "Default")
 			(node
@@ -81499,7 +81920,7 @@
 			)
 		)
 		(net
-			(code "254")
+			(code "256")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBL_B")
 			(class "Default")
 			(node
@@ -81514,7 +81935,7 @@
 			)
 		)
 		(net
-			(code "255")
+			(code "257")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBL_E")
 			(class "Default")
 			(node
@@ -81534,7 +81955,7 @@
 			)
 		)
 		(net
-			(code "256")
+			(code "258")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBR_B")
 			(class "Default")
 			(node
@@ -81549,7 +81970,7 @@
 			)
 		)
 		(net
-			(code "257")
+			(code "259")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBR_E")
 			(class "Default")
 			(node
@@ -81569,7 +81990,7 @@
 			)
 		)
 		(net
-			(code "258")
+			(code "260")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/SCK_B")
 			(class "Default")
 			(node
@@ -81584,7 +82005,7 @@
 			)
 		)
 		(net
-			(code "259")
+			(code "261")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/SCK_E")
 			(class "Default")
 			(node
@@ -81604,7 +82025,7 @@
 			)
 		)
 		(net
-			(code "260")
+			(code "262")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/START_B")
 			(class "Default")
 			(node
@@ -81619,7 +82040,7 @@
 			)
 		)
 		(net
-			(code "261")
+			(code "263")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/START_E")
 			(class "Default")
 			(node
@@ -81639,7 +82060,7 @@
 			)
 		)
 		(net
-			(code "262")
+			(code "264")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/WS1_B")
 			(class "Default")
 			(node
@@ -81654,7 +82075,7 @@
 			)
 		)
 		(net
-			(code "263")
+			(code "265")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/WS2_B")
 			(class "Default")
 			(node
@@ -81669,7 +82090,7 @@
 			)
 		)
 		(net
-			(code "264")
+			(code "266")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/WS3_B")
 			(class "Default")
 			(node
@@ -81684,7 +82105,7 @@
 			)
 		)
 		(net
-			(code "265")
+			(code "267")
 			(name "/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/WS4_B")
 			(class "Default")
 			(node
@@ -81699,7 +82120,7 @@
 			)
 		)
 		(net
-			(code "266")
+			(code "268")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/ADC1_REF")
 			(class "Default")
 			(node
@@ -81715,7 +82136,7 @@
 			)
 		)
 		(net
-			(code "267")
+			(code "269")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/ADC2_REF")
 			(class "Default")
 			(node
@@ -81731,7 +82152,7 @@
 			)
 		)
 		(net
-			(code "268")
+			(code "270")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/BUS_LOW")
 			(class "Default")
 			(node
@@ -81770,7 +82191,7 @@
 			)
 		)
 		(net
-			(code "269")
+			(code "271")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/CHG3_A")
 			(class "Default")
 			(node
@@ -81796,7 +82217,7 @@
 			)
 		)
 		(net
-			(code "270")
+			(code "272")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/DAC_FL")
 			(class "Default")
 			(node
@@ -81812,7 +82233,7 @@
 			)
 		)
 		(net
-			(code "271")
+			(code "273")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/DAC_FR")
 			(class "Default")
 			(node
@@ -81828,7 +82249,7 @@
 			)
 		)
 		(net
-			(code "272")
+			(code "274")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/DAC_RL")
 			(class "Default")
 			(node
@@ -81844,7 +82265,7 @@
 			)
 		)
 		(net
-			(code "273")
+			(code "275")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/DAC_RR")
 			(class "Default")
 			(node
@@ -81860,7 +82281,7 @@
 			)
 		)
 		(net
-			(code "274")
+			(code "276")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/DAC_SCL")
 			(class "Default")
 			(node
@@ -81876,7 +82297,7 @@
 			)
 		)
 		(net
-			(code "275")
+			(code "277")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/DAC_SDA")
 			(class "Default")
 			(node
@@ -81892,7 +82313,7 @@
 			)
 		)
 		(net
-			(code "276")
+			(code "278")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/ISF_L_A")
 			(class "Default")
 			(node
@@ -81918,7 +82339,7 @@
 			)
 		)
 		(net
-			(code "277")
+			(code "279")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/ISF_R_A")
 			(class "Default")
 			(node
@@ -81944,7 +82365,7 @@
 			)
 		)
 		(net
-			(code "278")
+			(code "280")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/ISR_L_A")
 			(class "Default")
 			(node
@@ -81970,7 +82391,7 @@
 			)
 		)
 		(net
-			(code "279")
+			(code "281")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/ISR_R_A")
 			(class "Default")
 			(node
@@ -81996,7 +82417,7 @@
 			)
 		)
 		(net
-			(code "280")
+			(code "282")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/REFS_F_A")
 			(class "Default")
 			(node
@@ -82022,7 +82443,7 @@
 			)
 		)
 		(net
-			(code "281")
+			(code "283")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/REFS_R_A")
 			(class "Default")
 			(node
@@ -82048,7 +82469,7 @@
 			)
 		)
 		(net
-			(code "282")
+			(code "284")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/REGEN_F_A")
 			(class "Default")
 			(node
@@ -82074,7 +82495,7 @@
 			)
 		)
 		(net
-			(code "283")
+			(code "285")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/REGEN_R_A")
 			(class "Default")
 			(node
@@ -82100,7 +82521,7 @@
 			)
 		)
 		(net
-			(code "284")
+			(code "286")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/TEMP_F_A")
 			(class "Default")
 			(node
@@ -82126,7 +82547,7 @@
 			)
 		)
 		(net
-			(code "285")
+			(code "287")
 			(name "/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A{slash}0x4B, DAC7574 0x4C/TEMP_R_A")
 			(class "Default")
 			(node
@@ -82152,7 +82573,7 @@
 			)
 		)
 		(net
-			(code "286")
+			(code "288")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/CLR_OR")
 			(class "Default")
 			(node
@@ -82167,7 +82588,7 @@
 			)
 		)
 		(net
-			(code "287")
+			(code "289")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/DSE_DLY_N")
 			(class "Default")
 			(node
@@ -82182,7 +82603,7 @@
 			)
 		)
 		(net
-			(code "288")
+			(code "290")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/DSE_RC")
 			(class "Default")
 			(node
@@ -82208,7 +82629,7 @@
 			)
 		)
 		(net
-			(code "289")
+			(code "291")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/EN_A")
 			(class "Default")
 			(node
@@ -82223,7 +82644,7 @@
 			)
 		)
 		(net
-			(code "290")
+			(code "292")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/ESOK_IN")
 			(class "Default")
 			(node
@@ -82244,7 +82665,7 @@
 			)
 		)
 		(net
-			(code "291")
+			(code "293")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/ESTOP_OK")
 			(class "Default")
 			(node
@@ -82259,7 +82680,7 @@
 			)
 		)
 		(net
-			(code "292")
+			(code "294")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/HOLD_CH")
 			(class "Default")
 			(node
@@ -82275,7 +82696,7 @@
 			)
 		)
 		(net
-			(code "293")
+			(code "295")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/HOLD_IN")
 			(class "Default")
 			(node
@@ -82290,7 +82711,7 @@
 			)
 		)
 		(net
-			(code "294")
+			(code "296")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/HOLD_RC")
 			(class "Default")
 			(node
@@ -82317,7 +82738,7 @@
 			)
 		)
 		(net
-			(code "295")
+			(code "297")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/LB_DIV")
 			(class "Default")
 			(node
@@ -82348,7 +82769,7 @@
 			)
 		)
 		(net
-			(code "296")
+			(code "298")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/MB5_DIV")
 			(class "Default")
 			(node
@@ -82374,7 +82795,7 @@
 			)
 		)
 		(net
-			(code "297")
+			(code "299")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/MB_GT5")
 			(class "Default")
 			(node
@@ -82394,7 +82815,7 @@
 			)
 		)
 		(net
-			(code "298")
+			(code "300")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/MDD")
 			(class "Default")
 			(node
@@ -82409,7 +82830,7 @@
 			)
 		)
 		(net
-			(code "299")
+			(code "301")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/MDDS_EN")
 			(class "Default")
 			(node
@@ -82430,7 +82851,7 @@
 			)
 		)
 		(net
-			(code "300")
+			(code "302")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/MDDS_OE_S")
 			(class "Default")
 			(node
@@ -82447,7 +82868,7 @@
 			)
 		)
 		(net
-			(code "301")
+			(code "303")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/NFF_S")
 			(class "Default")
 			(node
@@ -82462,7 +82883,7 @@
 			)
 		)
 		(net
-			(code "302")
+			(code "304")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/NFR_S")
 			(class "Default")
 			(node
@@ -82477,7 +82898,7 @@
 			)
 		)
 		(net
-			(code "303")
+			(code "305")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/NF_OK")
 			(class "Default")
 			(node
@@ -82492,7 +82913,7 @@
 			)
 		)
 		(net
-			(code "304")
+			(code "306")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/ONB")
 			(class "Default")
 			(node
@@ -82507,7 +82928,7 @@
 			)
 		)
 		(net
-			(code "305")
+			(code "307")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/ONB_OK")
 			(class "Default")
 			(node
@@ -82522,7 +82943,7 @@
 			)
 		)
 		(net
-			(code "306")
+			(code "308")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/POR_OK")
 			(class "Default")
 			(node
@@ -82543,7 +82964,7 @@
 			)
 		)
 		(net
-			(code "307")
+			(code "309")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/SHF_S")
 			(class "Default")
 			(node
@@ -82558,7 +82979,7 @@
 			)
 		)
 		(net
-			(code "308")
+			(code "310")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/SHR_S")
 			(class "Default")
 			(node
@@ -82573,7 +82994,7 @@
 			)
 		)
 		(net
-			(code "309")
+			(code "311")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/TRIP_CLR_N")
 			(class "Default")
 			(node
@@ -82589,7 +83010,7 @@
 			)
 		)
 		(net
-			(code "310")
+			(code "312")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/TRIP_PRE_N")
 			(class "Default")
 			(node
@@ -82605,7 +83026,7 @@
 			)
 		)
 		(net
-			(code "311")
+			(code "313")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/TRIP_SET_N")
 			(class "Default")
 			(node
@@ -82620,7 +83041,7 @@
 			)
 		)
 		(net
-			(code "312")
+			(code "314")
 			(name "/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/VREF09")
 			(class "Default")
 			(node
@@ -82658,7 +83079,7 @@
 			)
 		)
 		(net
-			(code "313")
+			(code "315")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_DIRL_G")
 			(class "Default")
 			(node
@@ -82673,7 +83094,7 @@
 			)
 		)
 		(net
-			(code "314")
+			(code "316")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_DIRR_G")
 			(class "Default")
 			(node
@@ -82688,7 +83109,7 @@
 			)
 		)
 		(net
-			(code "315")
+			(code "317")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_DIR_L")
 			(class "Default")
 			(node
@@ -82704,7 +83125,7 @@
 			)
 		)
 		(net
-			(code "316")
+			(code "318")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_DIR_R")
 			(class "Default")
 			(node
@@ -82720,7 +83141,7 @@
 			)
 		)
 		(net
-			(code "317")
+			(code "319")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_DRV_SLEEP_EN")
 			(class "Default")
 			(node
@@ -82741,7 +83162,7 @@
 			)
 		)
 		(net
-			(code "318")
+			(code "320")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_DSE_G")
 			(class "Default")
 			(node
@@ -82756,7 +83177,7 @@
 			)
 		)
 		(net
-			(code "319")
+			(code "321")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_PWML_G")
 			(class "Default")
 			(node
@@ -82771,7 +83192,7 @@
 			)
 		)
 		(net
-			(code "320")
+			(code "322")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_PWMR_G")
 			(class "Default")
 			(node
@@ -82786,7 +83207,7 @@
 			)
 		)
 		(net
-			(code "321")
+			(code "323")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_PWM_L")
 			(class "Default")
 			(node
@@ -82802,7 +83223,7 @@
 			)
 		)
 		(net
-			(code "322")
+			(code "324")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_PWM_R")
 			(class "Default")
 			(node
@@ -82818,7 +83239,7 @@
 			)
 		)
 		(net
-			(code "323")
+			(code "325")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIRL_G")
 			(class "Default")
 			(node
@@ -82833,7 +83254,7 @@
 			)
 		)
 		(net
-			(code "324")
+			(code "326")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIRR_G")
 			(class "Default")
 			(node
@@ -82848,7 +83269,7 @@
 			)
 		)
 		(net
-			(code "325")
+			(code "327")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIR_L")
 			(class "Default")
 			(node
@@ -82864,7 +83285,7 @@
 			)
 		)
 		(net
-			(code "326")
+			(code "328")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIR_R")
 			(class "Default")
 			(node
@@ -82880,7 +83301,7 @@
 			)
 		)
 		(net
-			(code "327")
+			(code "329")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DRV_SLEEP_EN")
 			(class "Default")
 			(node
@@ -82901,7 +83322,7 @@
 			)
 		)
 		(net
-			(code "328")
+			(code "330")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DSE_G")
 			(class "Default")
 			(node
@@ -82916,7 +83337,7 @@
 			)
 		)
 		(net
-			(code "329")
+			(code "331")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_PWML_G")
 			(class "Default")
 			(node
@@ -82931,7 +83352,7 @@
 			)
 		)
 		(net
-			(code "330")
+			(code "332")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_PWMR_G")
 			(class "Default")
 			(node
@@ -82946,7 +83367,7 @@
 			)
 		)
 		(net
-			(code "331")
+			(code "333")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_PWM_L")
 			(class "Default")
 			(node
@@ -82962,7 +83383,7 @@
 			)
 		)
 		(net
-			(code "332")
+			(code "334")
 			(name "/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_PWM_R")
 			(class "Default")
 			(node
@@ -82978,7 +83399,7 @@
 			)
 		)
 		(net
-			(code "333")
+			(code "335")
 			(name "/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/BL_PG")
 			(class "Default")
 			(node
@@ -83000,7 +83421,7 @@
 			)
 		)
 		(net
-			(code "334")
+			(code "336")
 			(name "/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_BL_OUT")
 			(class "Default")
 			(node
@@ -83017,7 +83438,7 @@
 			)
 		)
 		(net
-			(code "335")
+			(code "337")
 			(name "/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_CS")
 			(class "Default")
 			(node
@@ -83033,7 +83454,7 @@
 			)
 		)
 		(net
-			(code "336")
+			(code "338")
 			(name "/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_DC")
 			(class "Default")
 			(node
@@ -83049,7 +83470,7 @@
 			)
 		)
 		(net
-			(code "337")
+			(code "339")
 			(name "/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_MOSI")
 			(class "Default")
 			(node
@@ -83065,7 +83486,7 @@
 			)
 		)
 		(net
-			(code "338")
+			(code "340")
 			(name "/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_RST")
 			(class "Default")
 			(node
@@ -83081,7 +83502,7 @@
 			)
 		)
 		(net
-			(code "339")
+			(code "341")
 			(name "/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_SCK")
 			(class "Default")
 			(node
@@ -83097,7 +83518,7 @@
 			)
 		)
 		(net
-			(code "340")
+			(code "342")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/SENS_FUSED")
 			(class "Default")
 			(node
@@ -83124,7 +83545,7 @@
 			)
 		)
 		(net
-			(code "341")
+			(code "343")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/SENS_VIN")
 			(class "Default")
 			(node
@@ -83232,7 +83653,7 @@
 			)
 		)
 		(net
-			(code "342")
+			(code "344")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/SV_DRV")
 			(class "Default")
 			(node
@@ -83248,7 +83669,7 @@
 			)
 		)
 		(net
-			(code "343")
+			(code "345")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/SV_G")
 			(class "Default")
 			(node
@@ -83275,7 +83696,7 @@
 			)
 		)
 		(net
-			(code "344")
+			(code "346")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS1_F")
 			(class "Default")
 			(node
@@ -83306,7 +83727,7 @@
 			)
 		)
 		(net
-			(code "345")
+			(code "347")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS1_FB")
 			(class "Default")
 			(node
@@ -83327,7 +83748,7 @@
 			)
 		)
 		(net
-			(code "346")
+			(code "348")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS1_FBT")
 			(class "Default")
 			(node
@@ -83347,7 +83768,7 @@
 			)
 		)
 		(net
-			(code "347")
+			(code "349")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS1_LDO")
 			(class "Default")
 			(node
@@ -83384,7 +83805,7 @@
 			)
 		)
 		(net
-			(code "348")
+			(code "350")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS1_PWR")
 			(class "Default")
 			(node
@@ -83416,7 +83837,7 @@
 			)
 		)
 		(net
-			(code "349")
+			(code "351")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS1_SIG")
 			(class "Default")
 			(node
@@ -83442,7 +83863,7 @@
 			)
 		)
 		(net
-			(code "350")
+			(code "352")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS2_F")
 			(class "Default")
 			(node
@@ -83473,7 +83894,7 @@
 			)
 		)
 		(net
-			(code "351")
+			(code "353")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS2_FB")
 			(class "Default")
 			(node
@@ -83494,7 +83915,7 @@
 			)
 		)
 		(net
-			(code "352")
+			(code "354")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS2_FBT")
 			(class "Default")
 			(node
@@ -83514,7 +83935,7 @@
 			)
 		)
 		(net
-			(code "353")
+			(code "355")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS2_LDO")
 			(class "Default")
 			(node
@@ -83551,7 +83972,7 @@
 			)
 		)
 		(net
-			(code "354")
+			(code "356")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS2_PWR")
 			(class "Default")
 			(node
@@ -83583,7 +84004,7 @@
 			)
 		)
 		(net
-			(code "355")
+			(code "357")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS2_SIG")
 			(class "Default")
 			(node
@@ -83609,7 +84030,7 @@
 			)
 		)
 		(net
-			(code "356")
+			(code "358")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS3_F")
 			(class "Default")
 			(node
@@ -83640,7 +84061,7 @@
 			)
 		)
 		(net
-			(code "357")
+			(code "359")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS3_FB")
 			(class "Default")
 			(node
@@ -83661,7 +84082,7 @@
 			)
 		)
 		(net
-			(code "358")
+			(code "360")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS3_FBT")
 			(class "Default")
 			(node
@@ -83681,7 +84102,7 @@
 			)
 		)
 		(net
-			(code "359")
+			(code "361")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS3_LDO")
 			(class "Default")
 			(node
@@ -83718,7 +84139,7 @@
 			)
 		)
 		(net
-			(code "360")
+			(code "362")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS3_PWR")
 			(class "Default")
 			(node
@@ -83750,7 +84171,7 @@
 			)
 		)
 		(net
-			(code "361")
+			(code "363")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS3_SIG")
 			(class "Default")
 			(node
@@ -83776,7 +84197,7 @@
 			)
 		)
 		(net
-			(code "362")
+			(code "364")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS4_F")
 			(class "Default")
 			(node
@@ -83807,7 +84228,7 @@
 			)
 		)
 		(net
-			(code "363")
+			(code "365")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS4_FB")
 			(class "Default")
 			(node
@@ -83828,7 +84249,7 @@
 			)
 		)
 		(net
-			(code "364")
+			(code "366")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS4_FBT")
 			(class "Default")
 			(node
@@ -83848,7 +84269,7 @@
 			)
 		)
 		(net
-			(code "365")
+			(code "367")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS4_LDO")
 			(class "Default")
 			(node
@@ -83885,7 +84306,7 @@
 			)
 		)
 		(net
-			(code "366")
+			(code "368")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS4_PWR")
 			(class "Default")
 			(node
@@ -83917,7 +84338,7 @@
 			)
 		)
 		(net
-			(code "367")
+			(code "369")
 			(name "/20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS4_SIG")
 			(class "Default")
 			(node
@@ -83943,7 +84364,7 @@
 			)
 		)
 		(net
-			(code "368")
+			(code "370")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/5V_AUX")
 			(class "Default")
 			(node
@@ -84012,7 +84433,7 @@
 			)
 		)
 		(net
-			(code "369")
+			(code "371")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/5V_DISP")
 			(class "Default")
 			(node
@@ -84028,7 +84449,7 @@
 			)
 		)
 		(net
-			(code "370")
+			(code "372")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/5V_EXP")
 			(class "Default")
 			(node
@@ -84044,7 +84465,7 @@
 			)
 		)
 		(net
-			(code "371")
+			(code "373")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/5V_RLY")
 			(class "Default")
 			(node
@@ -84060,7 +84481,7 @@
 			)
 		)
 		(net
-			(code "372")
+			(code "374")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/AUX_BOOT")
 			(class "Default")
 			(node
@@ -84076,7 +84497,7 @@
 			)
 		)
 		(net
-			(code "373")
+			(code "375")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/AUX_FB")
 			(class "Default")
 			(node
@@ -84097,7 +84518,7 @@
 			)
 		)
 		(net
-			(code "374")
+			(code "376")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/AUX_SW")
 			(class "Default")
 			(node
@@ -84119,7 +84540,7 @@
 			)
 		)
 		(net
-			(code "375")
+			(code "377")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/AUX_VCC")
 			(class "Default")
 			(node
@@ -84135,7 +84556,7 @@
 			)
 		)
 		(net
-			(code "376")
+			(code "378")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/BUMP1_IN")
 			(class "Default")
 			(node
@@ -84156,7 +84577,7 @@
 			)
 		)
 		(net
-			(code "377")
+			(code "379")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/BUMP2_IN")
 			(class "Default")
 			(node
@@ -84177,7 +84598,7 @@
 			)
 		)
 		(net
-			(code "378")
+			(code "380")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/CANH")
 			(class "Default")
 			(node
@@ -84205,7 +84626,7 @@
 			)
 		)
 		(net
-			(code "379")
+			(code "381")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/CANL")
 			(class "Default")
 			(node
@@ -84234,7 +84655,7 @@
 			)
 		)
 		(net
-			(code "380")
+			(code "382")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/CAN_TERM")
 			(class "Default")
 			(node
@@ -84250,7 +84671,7 @@
 			)
 		)
 		(net
-			(code "381")
+			(code "383")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/CHAINOK_B")
 			(class "Default")
 			(node
@@ -84265,7 +84686,7 @@
 			)
 		)
 		(net
-			(code "382")
+			(code "384")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/CHAIN_OK")
 			(class "Default")
 			(node
@@ -84292,7 +84713,7 @@
 			)
 		)
 		(net
-			(code "383")
+			(code "385")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/DISP_BL")
 			(class "Default")
 			(node
@@ -84314,7 +84735,7 @@
 			)
 		)
 		(net
-			(code "384")
+			(code "386")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/DISP_CS")
 			(class "Default")
 			(node
@@ -84336,7 +84757,7 @@
 			)
 		)
 		(net
-			(code "385")
+			(code "387")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/DISP_DC")
 			(class "Default")
 			(node
@@ -84358,7 +84779,7 @@
 			)
 		)
 		(net
-			(code "386")
+			(code "388")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/DISP_MISO")
 			(class "Default")
 			(node
@@ -84390,7 +84811,7 @@
 			)
 		)
 		(net
-			(code "387")
+			(code "389")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/DISP_MISO_L")
 			(class "Default")
 			(node
@@ -84412,7 +84833,7 @@
 			)
 		)
 		(net
-			(code "388")
+			(code "390")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/DISP_MOSI")
 			(class "Default")
 			(node
@@ -84440,7 +84861,7 @@
 			)
 		)
 		(net
-			(code "389")
+			(code "391")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/DISP_RST")
 			(class "Default")
 			(node
@@ -84462,7 +84883,7 @@
 			)
 		)
 		(net
-			(code "390")
+			(code "392")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/DISP_SCK")
 			(class "Default")
 			(node
@@ -84490,7 +84911,7 @@
 			)
 		)
 		(net
-			(code "391")
+			(code "393")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/ENC1A_B")
 			(class "Default")
 			(node
@@ -84505,7 +84926,7 @@
 			)
 		)
 		(net
-			(code "392")
+			(code "394")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/ENC1B_B")
 			(class "Default")
 			(node
@@ -84520,7 +84941,7 @@
 			)
 		)
 		(net
-			(code "393")
+			(code "395")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/ENC2A_B")
 			(class "Default")
 			(node
@@ -84535,7 +84956,7 @@
 			)
 		)
 		(net
-			(code "394")
+			(code "396")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/ENC2B_B")
 			(class "Default")
 			(node
@@ -84550,7 +84971,7 @@
 			)
 		)
 		(net
-			(code "395")
+			(code "397")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/EXP_3V3")
 			(class "Default")
 			(node
@@ -84639,7 +85060,7 @@
 			)
 		)
 		(net
-			(code "396")
+			(code "398")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/EXP_ENC1_A")
 			(class "Default")
 			(node
@@ -84666,7 +85087,7 @@
 			)
 		)
 		(net
-			(code "397")
+			(code "399")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/EXP_ENC1_B")
 			(class "Default")
 			(node
@@ -84693,7 +85114,7 @@
 			)
 		)
 		(net
-			(code "398")
+			(code "400")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/EXP_ENC2_A")
 			(class "Default")
 			(node
@@ -84720,7 +85141,7 @@
 			)
 		)
 		(net
-			(code "399")
+			(code "401")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/EXP_ENC2_B")
 			(class "Default")
 			(node
@@ -84747,7 +85168,7 @@
 			)
 		)
 		(net
-			(code "400")
+			(code "402")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/EXP_I2C4_SCL")
 			(class "Default")
 			(node
@@ -84769,7 +85190,7 @@
 			)
 		)
 		(net
-			(code "401")
+			(code "403")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/EXP_I2C4_SDA")
 			(class "Default")
 			(node
@@ -84791,7 +85212,7 @@
 			)
 		)
 		(net
-			(code "402")
+			(code "404")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM1")
 			(class "Default")
 			(node
@@ -84818,7 +85239,7 @@
 			)
 		)
 		(net
-			(code "403")
+			(code "405")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM2")
 			(class "Default")
 			(node
@@ -84845,7 +85266,7 @@
 			)
 		)
 		(net
-			(code "404")
+			(code "406")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM3")
 			(class "Default")
 			(node
@@ -84872,7 +85293,7 @@
 			)
 		)
 		(net
-			(code "405")
+			(code "407")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM4")
 			(class "Default")
 			(node
@@ -84899,7 +85320,7 @@
 			)
 		)
 		(net
-			(code "406")
+			(code "408")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/EXP_UARTA_RX")
 			(class "Default")
 			(node
@@ -84926,7 +85347,7 @@
 			)
 		)
 		(net
-			(code "407")
+			(code "409")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/EXP_UARTA_TX")
 			(class "Default")
 			(node
@@ -84953,7 +85374,7 @@
 			)
 		)
 		(net
-			(code "408")
+			(code "410")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/EXP_UARTB_RX")
 			(class "Default")
 			(node
@@ -84980,7 +85401,7 @@
 			)
 		)
 		(net
-			(code "409")
+			(code "411")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/EXP_UARTB_TX")
 			(class "Default")
 			(node
@@ -85007,7 +85428,7 @@
 			)
 		)
 		(net
-			(code "410")
+			(code "412")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/MISO_B")
 			(class "Default")
 			(node
@@ -85022,7 +85443,7 @@
 			)
 		)
 		(net
-			(code "411")
+			(code "413")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/NVB_BOOT")
 			(class "Default")
 			(node
@@ -85038,7 +85459,7 @@
 			)
 		)
 		(net
-			(code "412")
+			(code "414")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/NVB_FB")
 			(class "Default")
 			(node
@@ -85059,7 +85480,7 @@
 			)
 		)
 		(net
-			(code "413")
+			(code "415")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/NVB_SW")
 			(class "Default")
 			(node
@@ -85081,7 +85502,7 @@
 			)
 		)
 		(net
-			(code "414")
+			(code "416")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/NVB_VCC")
 			(class "Default")
 			(node
@@ -85097,7 +85518,7 @@
 			)
 		)
 		(net
-			(code "415")
+			(code "417")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/PWM1_B")
 			(class "Default")
 			(node
@@ -85112,7 +85533,7 @@
 			)
 		)
 		(net
-			(code "416")
+			(code "418")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/PWM2_B")
 			(class "Default")
 			(node
@@ -85127,7 +85548,7 @@
 			)
 		)
 		(net
-			(code "417")
+			(code "419")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/PWM3_B")
 			(class "Default")
 			(node
@@ -85142,7 +85563,7 @@
 			)
 		)
 		(net
-			(code "418")
+			(code "420")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/PWM4_B")
 			(class "Default")
 			(node
@@ -85157,7 +85578,7 @@
 			)
 		)
 		(net
-			(code "419")
+			(code "421")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/RELAY_EN_O")
 			(class "Default")
 			(node
@@ -85179,7 +85600,7 @@
 			)
 		)
 		(net
-			(code "420")
+			(code "422")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/SD_CS")
 			(class "Default")
 			(node
@@ -85201,7 +85622,7 @@
 			)
 		)
 		(net
-			(code "421")
+			(code "423")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/UARTA_RX_B")
 			(class "Default")
 			(node
@@ -85216,7 +85637,7 @@
 			)
 		)
 		(net
-			(code "422")
+			(code "424")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/UARTA_TX_B")
 			(class "Default")
 			(node
@@ -85231,7 +85652,7 @@
 			)
 		)
 		(net
-			(code "423")
+			(code "425")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/UARTB_RX_B")
 			(class "Default")
 			(node
@@ -85246,7 +85667,7 @@
 			)
 		)
 		(net
-			(code "424")
+			(code "426")
 			(name "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/UARTB_TX_B")
 			(class "Default")
 			(node
@@ -85261,7 +85682,7 @@
 			)
 		)
 		(net
-			(code "425")
+			(code "427")
 			(name "3V3")
 			(class "Default")
 			(node
@@ -85538,6 +85959,12 @@
 				(ref "D915")
 				(pin "1")
 				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "JP702")
+				(pin "1")
+				(pinfunction "A_1")
 				(pintype "passive")
 			)
 			(node
@@ -85832,11 +86259,6 @@
 				(pintype "power_in")
 			)
 			(node
-				(ref "U702")
-				(pin "6")
-				(pintype "input")
-			)
-			(node
 				(ref "U703")
 				(pin "5")
 				(pinfunction "VCC_5")
@@ -85991,7 +86413,7 @@
 			)
 		)
 		(net
-			(code "426")
+			(code "428")
 			(name "3V3_MOTOR")
 			(class "Default")
 			(node
@@ -86044,7 +86466,7 @@
 			)
 		)
 		(net
-			(code "427")
+			(code "429")
 			(name "3V3_PERIPH")
 			(class "Default")
 			(node
@@ -86689,7 +87111,7 @@
 			)
 		)
 		(net
-			(code "428")
+			(code "430")
 			(name "BRAKE1_SNS")
 			(class "Default")
 			(node
@@ -86721,7 +87143,7 @@
 			)
 		)
 		(net
-			(code "429")
+			(code "431")
 			(name "BRAKE2_SNS")
 			(class "Default")
 			(node
@@ -86753,7 +87175,7 @@
 			)
 		)
 		(net
-			(code "430")
+			(code "432")
 			(name "BRAKE3_SNS")
 			(class "Default")
 			(node
@@ -86785,7 +87207,7 @@
 			)
 		)
 		(net
-			(code "431")
+			(code "433")
 			(name "BRAKE4_SNS")
 			(class "Default")
 			(node
@@ -86817,7 +87239,7 @@
 			)
 		)
 		(net
-			(code "432")
+			(code "434")
 			(name "BRAKE_RELEASE")
 			(class "Default")
 			(node
@@ -86838,7 +87260,7 @@
 			)
 		)
 		(net
-			(code "433")
+			(code "435")
 			(name "BUS_GOOD_FAST")
 			(class "Default")
 			(node
@@ -86914,7 +87336,7 @@
 			)
 		)
 		(net
-			(code "434")
+			(code "436")
 			(name "CHARGER_PRESENT")
 			(class "Default")
 			(node
@@ -86947,7 +87369,7 @@
 			)
 		)
 		(net
-			(code "435")
+			(code "437")
 			(name "CHG_INH_RAW")
 			(class "Default")
 			(node
@@ -86968,7 +87390,38 @@
 			)
 		)
 		(net
-			(code "436")
+			(code "438")
+			(name "CHG_OK")
+			(class "Default")
+			(node
+				(ref "Q704")
+				(pin "1")
+				(pinfunction "G_1")
+				(pintype "input")
+			)
+			(node
+				(ref "R708")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U703")
+				(pin "3")
+				(pintype "input")
+			)
+			(node
+				(ref "U801")
+				(pin "2")
+				(pintype "input")
+			)
+			(node
+				(ref "U804")
+				(pin "4")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "439")
 			(name "CHG_OVR_N")
 			(class "Default")
 			(node
@@ -86990,7 +87443,7 @@
 			)
 		)
 		(net
-			(code "437")
+			(code "440")
 			(name "CHG_WIRE_OK")
 			(class "Default")
 			(node
@@ -87011,7 +87464,7 @@
 			)
 		)
 		(net
-			(code "438")
+			(code "441")
 			(name "DIR_L")
 			(class "Default")
 			(node
@@ -87037,7 +87490,7 @@
 			)
 		)
 		(net
-			(code "439")
+			(code "442")
 			(name "DIR_R")
 			(class "Default")
 			(node
@@ -87063,7 +87516,7 @@
 			)
 		)
 		(net
-			(code "440")
+			(code "443")
 			(name "DRIVE_EN")
 			(class "Default")
 			(node
@@ -87084,7 +87537,7 @@
 			)
 		)
 		(net
-			(code "441")
+			(code "444")
 			(name "DRV_HELD")
 			(class "Default")
 			(node
@@ -87115,7 +87568,7 @@
 			)
 		)
 		(net
-			(code "442")
+			(code "445")
 			(name "DRV_RUN")
 			(class "Default")
 			(node
@@ -87150,7 +87603,7 @@
 			)
 		)
 		(net
-			(code "443")
+			(code "446")
 			(name "DSE_INT")
 			(class "Default")
 			(node
@@ -87186,7 +87639,7 @@
 			)
 		)
 		(net
-			(code "444")
+			(code "447")
 			(name "ESP4")
 			(class "Default")
 			(node
@@ -87208,7 +87661,7 @@
 			)
 		)
 		(net
-			(code "445")
+			(code "448")
 			(name "ESP14")
 			(class "Default")
 			(node
@@ -87225,7 +87678,7 @@
 			)
 		)
 		(net
-			(code "446")
+			(code "449")
 			(name "ESP25")
 			(class "Default")
 			(node
@@ -87247,7 +87700,7 @@
 			)
 		)
 		(net
-			(code "447")
+			(code "450")
 			(name "ESP33")
 			(class "Default")
 			(node
@@ -87269,7 +87722,7 @@
 			)
 		)
 		(net
-			(code "448")
+			(code "451")
 			(name "ESP_EN")
 			(class "Default")
 			(node
@@ -87320,7 +87773,7 @@
 			)
 		)
 		(net
-			(code "449")
+			(code "452")
 			(name "ESP_IO0")
 			(class "Default")
 			(node
@@ -87360,7 +87813,7 @@
 			)
 		)
 		(net
-			(code "450")
+			(code "453")
 			(name "ESTOP_SENSE")
 			(class "Default")
 			(node
@@ -87407,7 +87860,7 @@
 			)
 		)
 		(net
-			(code "451")
+			(code "454")
 			(name "GATE_12V")
 			(class "Default")
 			(node
@@ -87450,7 +87903,7 @@
 			)
 		)
 		(net
-			(code "452")
+			(code "455")
 			(name "GND")
 			(class "Default")
 			(node
@@ -90028,6 +90481,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R708")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "R710")
 				(pin "2")
 				(pintype "passive")
@@ -91094,11 +91552,6 @@
 				(pintype "power_in")
 			)
 			(node
-				(ref "U703")
-				(pin "3")
-				(pintype "input")
-			)
-			(node
 				(ref "U704")
 				(pin "2")
 				(pinfunction "GND_2")
@@ -91293,7 +91746,7 @@
 			)
 		)
 		(net
-			(code "453")
+			(code "456")
 			(name "GPS_RX")
 			(class "Default")
 			(node
@@ -91309,7 +91762,7 @@
 			)
 		)
 		(net
-			(code "454")
+			(code "457")
 			(name "GPS_TX")
 			(class "Default")
 			(node
@@ -91325,7 +91778,7 @@
 			)
 		)
 		(net
-			(code "455")
+			(code "458")
 			(name "H7_HB")
 			(class "Default")
 			(node
@@ -91341,7 +91794,7 @@
 			)
 		)
 		(net
-			(code "456")
+			(code "459")
 			(name "K1A_H7")
 			(class "Default")
 			(node
@@ -91357,7 +91810,7 @@
 			)
 		)
 		(net
-			(code "457")
+			(code "460")
 			(name "K1_COIL_SENSE")
 			(class "Default")
 			(node
@@ -91383,7 +91836,7 @@
 			)
 		)
 		(net
-			(code "458")
+			(code "461")
 			(name "K1_SENSE")
 			(class "Default")
 			(node
@@ -91420,7 +91873,7 @@
 			)
 		)
 		(net
-			(code "459")
+			(code "462")
 			(name "K_BUF")
 			(class "Default")
 			(node
@@ -91523,7 +91976,7 @@
 			)
 		)
 		(net
-			(code "460")
+			(code "463")
 			(name "MB_SEL")
 			(class "Default")
 			(node
@@ -91553,7 +92006,7 @@
 			)
 		)
 		(net
-			(code "461")
+			(code "464")
 			(name "MDDS_OE_N")
 			(class "Default")
 			(node
@@ -91579,7 +92032,7 @@
 			)
 		)
 		(net
-			(code "462")
+			(code "465")
 			(name "MDD_N")
 			(class "Default")
 			(node
@@ -91616,7 +92069,7 @@
 			)
 		)
 		(net
-			(code "463")
+			(code "466")
 			(name "MODEM_PWRKEY")
 			(class "Default")
 			(node
@@ -91638,7 +92091,7 @@
 			)
 		)
 		(net
-			(code "464")
+			(code "467")
 			(name "MODEM_RX")
 			(class "Default")
 			(node
@@ -91654,7 +92107,7 @@
 			)
 		)
 		(net
-			(code "465")
+			(code "468")
 			(name "MODEM_TX")
 			(class "Default")
 			(node
@@ -91670,7 +92123,7 @@
 			)
 		)
 		(net
-			(code "466")
+			(code "469")
 			(name "MODULE_PWR_EN")
 			(class "Default")
 			(node
@@ -91692,7 +92145,7 @@
 			)
 		)
 		(net
-			(code "467")
+			(code "470")
 			(name "MOD_3V3")
 			(class "Default")
 			(node
@@ -91907,7 +92360,7 @@
 			)
 		)
 		(net
-			(code "468")
+			(code "471")
 			(name "MOD_VIN")
 			(class "Default")
 			(node
@@ -91967,7 +92420,7 @@
 			)
 		)
 		(net
-			(code "469")
+			(code "472")
 			(name "MOTOR_BUS")
 			(class "Power")
 			(node
@@ -92030,7 +92483,7 @@
 			)
 		)
 		(net
-			(code "470")
+			(code "473")
 			(name "MOTOR_POWER_SENSE")
 			(class "Default")
 			(node
@@ -92067,7 +92520,7 @@
 			)
 		)
 		(net
-			(code "471")
+			(code "474")
 			(name "NRST_PULL")
 			(class "Default")
 			(node
@@ -92089,7 +92542,7 @@
 			)
 		)
 		(net
-			(code "472")
+			(code "475")
 			(name "NUC_VIN")
 			(class "Default")
 			(node
@@ -92121,7 +92574,7 @@
 			)
 		)
 		(net
-			(code "473")
+			(code "476")
 			(name "N_BUMP1")
 			(class "Default")
 			(node
@@ -92148,7 +92601,7 @@
 			)
 		)
 		(net
-			(code "474")
+			(code "477")
 			(name "N_BUMP2")
 			(class "Default")
 			(node
@@ -92175,7 +92628,7 @@
 			)
 		)
 		(net
-			(code "475")
+			(code "478")
 			(name "N_CAN_RX")
 			(class "Default")
 			(node
@@ -92192,7 +92645,7 @@
 			)
 		)
 		(net
-			(code "476")
+			(code "479")
 			(name "N_CAN_TX")
 			(class "Default")
 			(node
@@ -92214,7 +92667,7 @@
 			)
 		)
 		(net
-			(code "477")
+			(code "480")
 			(name "N_DISP_BL")
 			(class "Default")
 			(node
@@ -92230,7 +92683,7 @@
 			)
 		)
 		(net
-			(code "478")
+			(code "481")
 			(name "N_DISP_CS")
 			(class "Default")
 			(node
@@ -92251,7 +92704,7 @@
 			)
 		)
 		(net
-			(code "479")
+			(code "482")
 			(name "N_DISP_DC")
 			(class "Default")
 			(node
@@ -92267,7 +92720,7 @@
 			)
 		)
 		(net
-			(code "480")
+			(code "483")
 			(name "N_DISP_MOSI")
 			(class "Default")
 			(node
@@ -92283,7 +92736,7 @@
 			)
 		)
 		(net
-			(code "481")
+			(code "484")
 			(name "N_DISP_RST")
 			(class "Default")
 			(node
@@ -92299,7 +92752,7 @@
 			)
 		)
 		(net
-			(code "482")
+			(code "485")
 			(name "N_DISP_SCK")
 			(class "Default")
 			(node
@@ -92315,7 +92768,7 @@
 			)
 		)
 		(net
-			(code "483")
+			(code "486")
 			(name "N_ENC1_A")
 			(class "Default")
 			(node
@@ -92331,7 +92784,7 @@
 			)
 		)
 		(net
-			(code "484")
+			(code "487")
 			(name "N_ENC1_B")
 			(class "Default")
 			(node
@@ -92347,7 +92800,7 @@
 			)
 		)
 		(net
-			(code "485")
+			(code "488")
 			(name "N_ENC2_A")
 			(class "Default")
 			(node
@@ -92363,7 +92816,7 @@
 			)
 		)
 		(net
-			(code "486")
+			(code "489")
 			(name "N_ENC2_B")
 			(class "Default")
 			(node
@@ -92379,7 +92832,7 @@
 			)
 		)
 		(net
-			(code "487")
+			(code "490")
 			(name "N_I2C2_SCL")
 			(class "Default")
 			(node
@@ -92407,7 +92860,7 @@
 			)
 		)
 		(net
-			(code "488")
+			(code "491")
 			(name "N_I2C2_SDA")
 			(class "Default")
 			(node
@@ -92435,7 +92888,7 @@
 			)
 		)
 		(net
-			(code "489")
+			(code "492")
 			(name "N_I2C4_SCL")
 			(class "Default")
 			(node
@@ -92456,7 +92909,7 @@
 			)
 		)
 		(net
-			(code "490")
+			(code "493")
 			(name "N_I2C4_SDA")
 			(class "Default")
 			(node
@@ -92477,7 +92930,7 @@
 			)
 		)
 		(net
-			(code "491")
+			(code "494")
 			(name "N_PA15")
 			(class "Default")
 			(node
@@ -92493,7 +92946,7 @@
 			)
 		)
 		(net
-			(code "492")
+			(code "495")
 			(name "N_PB15")
 			(class "Default")
 			(node
@@ -92509,7 +92962,7 @@
 			)
 		)
 		(net
-			(code "493")
+			(code "496")
 			(name "N_PWM1")
 			(class "Default")
 			(node
@@ -92530,7 +92983,7 @@
 			)
 		)
 		(net
-			(code "494")
+			(code "497")
 			(name "N_PWM2")
 			(class "Default")
 			(node
@@ -92551,7 +93004,7 @@
 			)
 		)
 		(net
-			(code "495")
+			(code "498")
 			(name "N_PWM3")
 			(class "Default")
 			(node
@@ -92572,7 +93025,7 @@
 			)
 		)
 		(net
-			(code "496")
+			(code "499")
 			(name "N_PWM4")
 			(class "Default")
 			(node
@@ -92593,7 +93046,7 @@
 			)
 		)
 		(net
-			(code "497")
+			(code "500")
 			(name "N_RELAY_EN")
 			(class "Default")
 			(node
@@ -92614,7 +93067,7 @@
 			)
 		)
 		(net
-			(code "498")
+			(code "501")
 			(name "N_SD_CS")
 			(class "Default")
 			(node
@@ -92630,7 +93083,7 @@
 			)
 		)
 		(net
-			(code "499")
+			(code "502")
 			(name "N_SPI3_MISO")
 			(class "Default")
 			(node
@@ -92646,7 +93099,7 @@
 			)
 		)
 		(net
-			(code "500")
+			(code "503")
 			(name "N_UARTA_RX")
 			(class "Default")
 			(node
@@ -92662,7 +93115,7 @@
 			)
 		)
 		(net
-			(code "501")
+			(code "504")
 			(name "N_UARTA_TX")
 			(class "Default")
 			(node
@@ -92683,7 +93136,7 @@
 			)
 		)
 		(net
-			(code "502")
+			(code "505")
 			(name "N_UARTB_RX")
 			(class "Default")
 			(node
@@ -92699,7 +93152,7 @@
 			)
 		)
 		(net
-			(code "503")
+			(code "506")
 			(name "N_UARTB_TX")
 			(class "Default")
 			(node
@@ -92720,7 +93173,7 @@
 			)
 		)
 		(net
-			(code "504")
+			(code "507")
 			(name "ONB_N")
 			(class "Default")
 			(node
@@ -92762,7 +93215,7 @@
 			)
 		)
 		(net
-			(code "505")
+			(code "508")
 			(name "ONB_SNS")
 			(class "Default")
 			(node
@@ -92782,7 +93235,7 @@
 			)
 		)
 		(net
-			(code "506")
+			(code "509")
 			(name "PACK_PROT")
 			(class "Power")
 			(node
@@ -92901,7 +93354,7 @@
 			)
 		)
 		(net
-			(code "507")
+			(code "510")
 			(name "PACK_SENSE")
 			(class "Default")
 			(node
@@ -92938,7 +93391,7 @@
 			)
 		)
 		(net
-			(code "508")
+			(code "511")
 			(name "PERIPH_EN")
 			(class "Default")
 			(node
@@ -92972,7 +93425,7 @@
 			)
 		)
 		(net
-			(code "509")
+			(code "512")
 			(name "PERIPH_OK")
 			(class "Default")
 			(node
@@ -92998,7 +93451,7 @@
 			)
 		)
 		(net
-			(code "510")
+			(code "513")
 			(name "PF_ATL")
 			(class "Default")
 			(node
@@ -93029,7 +93482,7 @@
 			)
 		)
 		(net
-			(code "511")
+			(code "514")
 			(name "PF_AT_LIM_N")
 			(class "Default")
 			(node
@@ -93055,7 +93508,7 @@
 			)
 		)
 		(net
-			(code "512")
+			(code "515")
 			(name "PF_BOARD_PRESENT_N")
 			(class "Default")
 			(node
@@ -93087,7 +93540,7 @@
 			)
 		)
 		(net
-			(code "513")
+			(code "516")
 			(name "PF_ISENSE_L")
 			(class "Default")
 			(node
@@ -93103,7 +93556,7 @@
 			)
 		)
 		(net
-			(code "514")
+			(code "517")
 			(name "PF_ISENSE_R")
 			(class "Default")
 			(node
@@ -93119,7 +93572,7 @@
 			)
 		)
 		(net
-			(code "515")
+			(code "518")
 			(name "PF_NFAULT_N")
 			(class "Default")
 			(node
@@ -93151,7 +93604,7 @@
 			)
 		)
 		(net
-			(code "516")
+			(code "519")
 			(name "PF_REF_SENSE")
 			(class "Default")
 			(node
@@ -93167,7 +93620,7 @@
 			)
 		)
 		(net
-			(code "517")
+			(code "520")
 			(name "PF_REGEN_I")
 			(class "Default")
 			(node
@@ -93183,7 +93636,7 @@
 			)
 		)
 		(net
-			(code "518")
+			(code "521")
 			(name "PF_REGEN_N")
 			(class "Default")
 			(node
@@ -93210,7 +93663,7 @@
 			)
 		)
 		(net
-			(code "519")
+			(code "522")
 			(name "PF_SHORT_N")
 			(class "Default")
 			(node
@@ -93236,7 +93689,7 @@
 			)
 		)
 		(net
-			(code "520")
+			(code "523")
 			(name "PF_TEMP")
 			(class "Default")
 			(node
@@ -93252,7 +93705,7 @@
 			)
 		)
 		(net
-			(code "521")
+			(code "524")
 			(name "PF_VREF_L")
 			(class "Default")
 			(node
@@ -93279,7 +93732,7 @@
 			)
 		)
 		(net
-			(code "522")
+			(code "525")
 			(name "PF_VREF_R")
 			(class "Default")
 			(node
@@ -93306,7 +93759,7 @@
 			)
 		)
 		(net
-			(code "523")
+			(code "526")
 			(name "PR_ATL")
 			(class "Default")
 			(node
@@ -93337,7 +93790,7 @@
 			)
 		)
 		(net
-			(code "524")
+			(code "527")
 			(name "PR_AT_LIM_N")
 			(class "Default")
 			(node
@@ -93363,7 +93816,7 @@
 			)
 		)
 		(net
-			(code "525")
+			(code "528")
 			(name "PR_BOARD_PRESENT_N")
 			(class "Default")
 			(node
@@ -93396,7 +93849,7 @@
 			)
 		)
 		(net
-			(code "526")
+			(code "529")
 			(name "PR_ISENSE_L")
 			(class "Default")
 			(node
@@ -93412,7 +93865,7 @@
 			)
 		)
 		(net
-			(code "527")
+			(code "530")
 			(name "PR_ISENSE_R")
 			(class "Default")
 			(node
@@ -93428,7 +93881,7 @@
 			)
 		)
 		(net
-			(code "528")
+			(code "531")
 			(name "PR_NFAULT_N")
 			(class "Default")
 			(node
@@ -93460,7 +93913,7 @@
 			)
 		)
 		(net
-			(code "529")
+			(code "532")
 			(name "PR_REF_SENSE")
 			(class "Default")
 			(node
@@ -93476,7 +93929,7 @@
 			)
 		)
 		(net
-			(code "530")
+			(code "533")
 			(name "PR_REGEN_I")
 			(class "Default")
 			(node
@@ -93492,7 +93945,7 @@
 			)
 		)
 		(net
-			(code "531")
+			(code "534")
 			(name "PR_REGEN_N")
 			(class "Default")
 			(node
@@ -93519,7 +93972,7 @@
 			)
 		)
 		(net
-			(code "532")
+			(code "535")
 			(name "PR_SHORT_N")
 			(class "Default")
 			(node
@@ -93545,7 +93998,7 @@
 			)
 		)
 		(net
-			(code "533")
+			(code "536")
 			(name "PR_TEMP")
 			(class "Default")
 			(node
@@ -93561,7 +94014,7 @@
 			)
 		)
 		(net
-			(code "534")
+			(code "537")
 			(name "PR_VREF_L")
 			(class "Default")
 			(node
@@ -93588,7 +94041,7 @@
 			)
 		)
 		(net
-			(code "535")
+			(code "538")
 			(name "PR_VREF_R")
 			(class "Default")
 			(node
@@ -93615,7 +94068,7 @@
 			)
 		)
 		(net
-			(code "536")
+			(code "539")
 			(name "PUMP_ON")
 			(class "Default")
 			(node
@@ -93637,7 +94090,7 @@
 			)
 		)
 		(net
-			(code "537")
+			(code "540")
 			(name "PWM_L")
 			(class "Default")
 			(node
@@ -93673,7 +94126,7 @@
 			)
 		)
 		(net
-			(code "538")
+			(code "541")
 			(name "PWM_R")
 			(class "Default")
 			(node
@@ -93709,7 +94162,7 @@
 			)
 		)
 		(net
-			(code "539")
+			(code "542")
 			(name "REMOTE_START")
 			(class "Default")
 			(node
@@ -93730,7 +94183,7 @@
 			)
 		)
 		(net
-			(code "540")
+			(code "543")
 			(name "SAFETY_24V")
 			(class "Power")
 			(node
@@ -93757,7 +94210,7 @@
 			)
 		)
 		(net
-			(code "541")
+			(code "544")
 			(name "SAFE_SCL")
 			(class "Default")
 			(node
@@ -93803,7 +94256,7 @@
 			)
 		)
 		(net
-			(code "542")
+			(code "545")
 			(name "SAFE_SDA")
 			(class "Default")
 			(node
@@ -93849,7 +94302,7 @@
 			)
 		)
 		(net
-			(code "543")
+			(code "546")
 			(name "SCL")
 			(class "Default")
 			(node
@@ -93882,7 +94335,7 @@
 			)
 		)
 		(net
-			(code "544")
+			(code "547")
 			(name "SDA")
 			(class "Default")
 			(node
@@ -93915,7 +94368,7 @@
 			)
 		)
 		(net
-			(code "545")
+			(code "548")
 			(name "SHORT_OK")
 			(class "Default")
 			(node
@@ -93941,7 +94394,7 @@
 			)
 		)
 		(net
-			(code "546")
+			(code "549")
 			(name "SHORT_TRIP")
 			(class "Default")
 			(node
@@ -93963,7 +94416,7 @@
 			)
 		)
 		(net
-			(code "547")
+			(code "550")
 			(name "START_SENSE")
 			(class "Default")
 			(node
@@ -93984,7 +94437,7 @@
 			)
 		)
 		(net
-			(code "548")
+			(code "551")
 			(name "STR_IN")
 			(class "Default")
 			(node
@@ -94006,7 +94459,7 @@
 			)
 		)
 		(net
-			(code "549")
+			(code "552")
 			(name "STR_OK")
 			(class "Default")
 			(node
@@ -94027,7 +94480,7 @@
 			)
 		)
 		(net
-			(code "550")
+			(code "553")
 			(name "SW24_SENSE")
 			(class "Default")
 			(node
@@ -94064,7 +94517,7 @@
 			)
 		)
 		(net
-			(code "551")
+			(code "554")
 			(name "SW_24V")
 			(class "Power")
 			(node
@@ -94113,7 +94566,7 @@
 			)
 		)
 		(net
-			(code "552")
+			(code "555")
 			(name "TFT_BL")
 			(class "Default")
 			(node
@@ -94135,7 +94588,7 @@
 			)
 		)
 		(net
-			(code "553")
+			(code "556")
 			(name "TFT_CS_E")
 			(class "Default")
 			(node
@@ -94151,7 +94604,7 @@
 			)
 		)
 		(net
-			(code "554")
+			(code "557")
 			(name "TFT_DC_E")
 			(class "Default")
 			(node
@@ -94167,7 +94620,7 @@
 			)
 		)
 		(net
-			(code "555")
+			(code "558")
 			(name "TFT_MOSI_E")
 			(class "Default")
 			(node
@@ -94188,7 +94641,7 @@
 			)
 		)
 		(net
-			(code "556")
+			(code "559")
 			(name "TFT_RST_E")
 			(class "Default")
 			(node
@@ -94209,7 +94662,7 @@
 			)
 		)
 		(net
-			(code "557")
+			(code "560")
 			(name "TFT_SCK_E")
 			(class "Default")
 			(node
@@ -94230,7 +94683,7 @@
 			)
 		)
 		(net
-			(code "558")
+			(code "561")
 			(name "TRK_PWR_EN")
 			(class "Default")
 			(node
@@ -94251,7 +94704,7 @@
 			)
 		)
 		(net
-			(code "559")
+			(code "562")
 			(name "U0RXD")
 			(class "Default")
 			(node
@@ -94284,7 +94737,7 @@
 			)
 		)
 		(net
-			(code "560")
+			(code "563")
 			(name "U0TXD")
 			(class "Default")
 			(node
@@ -94312,7 +94765,7 @@
 			)
 		)
 		(net
-			(code "561")
+			(code "564")
 			(name "USB_3V3")
 			(class "Default")
 			(node
@@ -94373,7 +94826,7 @@
 			)
 		)
 		(net
-			(code "562")
+			(code "565")
 			(name "WDT_OK")
 			(class "Default")
 			(node
@@ -94400,7 +94853,7 @@
 			)
 		)
 		(net
-			(code "563")
+			(code "566")
 			(name "WS1")
 			(class "Default")
 			(node
@@ -94420,7 +94873,7 @@
 			)
 		)
 		(net
-			(code "564")
+			(code "567")
 			(name "WS1_E")
 			(class "Default")
 			(node
@@ -94441,7 +94894,7 @@
 			)
 		)
 		(net
-			(code "565")
+			(code "568")
 			(name "WS2")
 			(class "Default")
 			(node
@@ -94461,7 +94914,7 @@
 			)
 		)
 		(net
-			(code "566")
+			(code "569")
 			(name "WS2_E")
 			(class "Default")
 			(node
@@ -94482,7 +94935,7 @@
 			)
 		)
 		(net
-			(code "567")
+			(code "570")
 			(name "WS3")
 			(class "Default")
 			(node
@@ -94502,7 +94955,7 @@
 			)
 		)
 		(net
-			(code "568")
+			(code "571")
 			(name "WS3_E")
 			(class "Default")
 			(node
@@ -94523,7 +94976,7 @@
 			)
 		)
 		(net
-			(code "569")
+			(code "572")
 			(name "WS4")
 			(class "Default")
 			(node
@@ -94543,7 +94996,7 @@
 			)
 		)
 		(net
-			(code "570")
+			(code "573")
 			(name "WS4_E")
 			(class "Default")
 			(node
@@ -94564,7 +95017,7 @@
 			)
 		)
 		(net
-			(code "571")
+			(code "574")
 			(name "unconnected-(J301-SBU1-PadA8)")
 			(class "Default")
 			(node
@@ -94575,7 +95028,7 @@
 			)
 		)
 		(net
-			(code "572")
+			(code "575")
 			(name "unconnected-(J301-SBU2-PadB8)")
 			(class "Default")
 			(node
@@ -94586,7 +95039,7 @@
 			)
 		)
 		(net
-			(code "573")
+			(code "576")
 			(name "unconnected-(J1502-Pin_5-Pad5)")
 			(class "Default")
 			(node
@@ -94597,7 +95050,7 @@
 			)
 		)
 		(net
-			(code "574")
+			(code "577")
 			(name "unconnected-(J1502-Pin_6-Pad6)")
 			(class "Default")
 			(node
@@ -94608,7 +95061,7 @@
 			)
 		)
 		(net
-			(code "575")
+			(code "578")
 			(name "unconnected-(J1502-Pin_12-Pad12)")
 			(class "Default")
 			(node
@@ -94619,7 +95072,7 @@
 			)
 		)
 		(net
-			(code "576")
+			(code "579")
 			(name "unconnected-(J1502-Pin_14-Pad14)")
 			(class "Default")
 			(node
@@ -94630,7 +95083,7 @@
 			)
 		)
 		(net
-			(code "577")
+			(code "580")
 			(name "unconnected-(J1502-Pin_15-Pad15)")
 			(class "Default")
 			(node
@@ -94641,7 +95094,7 @@
 			)
 		)
 		(net
-			(code "578")
+			(code "581")
 			(name "unconnected-(J1502-Pin_20-Pad20)")
 			(class "Default")
 			(node
@@ -94652,7 +95105,7 @@
 			)
 		)
 		(net
-			(code "579")
+			(code "582")
 			(name "unconnected-(J1503-Pin_1-Pad1)")
 			(class "Default")
 			(node
@@ -94663,7 +95116,7 @@
 			)
 		)
 		(net
-			(code "580")
+			(code "583")
 			(name "unconnected-(J1503-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -94674,7 +95127,7 @@
 			)
 		)
 		(net
-			(code "581")
+			(code "584")
 			(name "unconnected-(J1503-Pin_9-Pad9)")
 			(class "Default")
 			(node
@@ -94685,7 +95138,7 @@
 			)
 		)
 		(net
-			(code "582")
+			(code "585")
 			(name "unconnected-(J1503-Pin_14-Pad14)")
 			(class "Default")
 			(node
@@ -94696,7 +95149,7 @@
 			)
 		)
 		(net
-			(code "583")
+			(code "586")
 			(name "unconnected-(J1503-Pin_16-Pad16)")
 			(class "Default")
 			(node
@@ -94707,7 +95160,7 @@
 			)
 		)
 		(net
-			(code "584")
+			(code "587")
 			(name "unconnected-(J1504-Pin_5-Pad5)")
 			(class "Default")
 			(node
@@ -94718,7 +95171,7 @@
 			)
 		)
 		(net
-			(code "585")
+			(code "588")
 			(name "unconnected-(J1504-Pin_9-Pad9)")
 			(class "Default")
 			(node
@@ -94729,7 +95182,7 @@
 			)
 		)
 		(net
-			(code "586")
+			(code "589")
 			(name "unconnected-(J1504-Pin_13-Pad13)")
 			(class "Default")
 			(node
@@ -94740,7 +95193,7 @@
 			)
 		)
 		(net
-			(code "587")
+			(code "590")
 			(name "unconnected-(J1504-Pin_15-Pad15)")
 			(class "Default")
 			(node
@@ -94751,7 +95204,7 @@
 			)
 		)
 		(net
-			(code "588")
+			(code "591")
 			(name "unconnected-(J1504-Pin_16-Pad16)")
 			(class "Default")
 			(node
@@ -94762,7 +95215,7 @@
 			)
 		)
 		(net
-			(code "589")
+			(code "592")
 			(name "unconnected-(J1504-Pin_17-Pad17)")
 			(class "Default")
 			(node
@@ -94773,7 +95226,7 @@
 			)
 		)
 		(net
-			(code "590")
+			(code "593")
 			(name "unconnected-(J1504-Pin_22-Pad22)")
 			(class "Default")
 			(node
@@ -94784,7 +95237,7 @@
 			)
 		)
 		(net
-			(code "591")
+			(code "594")
 			(name "unconnected-(J1504-Pin_29-Pad29)")
 			(class "Default")
 			(node
@@ -94795,7 +95248,7 @@
 			)
 		)
 		(net
-			(code "592")
+			(code "595")
 			(name "unconnected-(J1504-Pin_30-Pad30)")
 			(class "Default")
 			(node
@@ -94806,7 +95259,7 @@
 			)
 		)
 		(net
-			(code "593")
+			(code "596")
 			(name "unconnected-(J1505-Pin_1-Pad1)")
 			(class "Default")
 			(node
@@ -94817,7 +95270,7 @@
 			)
 		)
 		(net
-			(code "594")
+			(code "597")
 			(name "unconnected-(J1505-Pin_2-Pad2)")
 			(class "Default")
 			(node
@@ -94828,7 +95281,7 @@
 			)
 		)
 		(net
-			(code "595")
+			(code "598")
 			(name "unconnected-(J1505-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -94839,7 +95292,7 @@
 			)
 		)
 		(net
-			(code "596")
+			(code "599")
 			(name "unconnected-(J1505-Pin_11-Pad11)")
 			(class "Default")
 			(node
@@ -94850,7 +95303,7 @@
 			)
 		)
 		(net
-			(code "597")
+			(code "600")
 			(name "unconnected-(J1505-Pin_20-Pad20)")
 			(class "Default")
 			(node
@@ -94861,7 +95314,7 @@
 			)
 		)
 		(net
-			(code "598")
+			(code "601")
 			(name "unconnected-(J1505-Pin_24-Pad24)")
 			(class "Default")
 			(node
@@ -94872,7 +95325,7 @@
 			)
 		)
 		(net
-			(code "599")
+			(code "602")
 			(name "unconnected-(J1505-Pin_25-Pad25)")
 			(class "Default")
 			(node
@@ -94883,7 +95336,7 @@
 			)
 		)
 		(net
-			(code "600")
+			(code "603")
 			(name "unconnected-(J1505-Pin_28-Pad28)")
 			(class "Default")
 			(node
@@ -94894,7 +95347,7 @@
 			)
 		)
 		(net
-			(code "601")
+			(code "604")
 			(name "unconnected-(J1505-Pin_30-Pad30)")
 			(class "Default")
 			(node
@@ -94905,7 +95358,7 @@
 			)
 		)
 		(net
-			(code "602")
+			(code "605")
 			(name "unconnected-(J1505-Pin_31-Pad31)")
 			(class "Default")
 			(node
@@ -94916,7 +95369,7 @@
 			)
 		)
 		(net
-			(code "603")
+			(code "606")
 			(name "unconnected-(J1902-Pin_2-Pad2)")
 			(class "Default")
 			(node
@@ -94927,7 +95380,7 @@
 			)
 		)
 		(net
-			(code "604")
+			(code "607")
 			(name "unconnected-(J2001-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -94938,7 +95391,7 @@
 			)
 		)
 		(net
-			(code "605")
+			(code "608")
 			(name "unconnected-(J2002-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -94949,7 +95402,7 @@
 			)
 		)
 		(net
-			(code "606")
+			(code "609")
 			(name "unconnected-(J2003-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -94960,7 +95413,7 @@
 			)
 		)
 		(net
-			(code "607")
+			(code "610")
 			(name "unconnected-(J2004-Pin_3-Pad3)")
 			(class "Default")
 			(node
@@ -94971,7 +95424,7 @@
 			)
 		)
 		(net
-			(code "608")
+			(code "611")
 			(name "unconnected-(J2107-Pin_5-Pad5)")
 			(class "Default")
 			(node
@@ -94982,7 +95435,7 @@
 			)
 		)
 		(net
-			(code "609")
+			(code "612")
 			(name "unconnected-(K1-Pad6)")
 			(class "Default")
 			(node
@@ -94992,7 +95445,7 @@
 			)
 		)
 		(net
-			(code "610")
+			(code "613")
 			(name "unconnected-(K1-Pad11)")
 			(class "Default")
 			(node
@@ -95002,7 +95455,7 @@
 			)
 		)
 		(net
-			(code "611")
+			(code "614")
 			(name "unconnected-(U201-PG-Pad4)")
 			(class "Default")
 			(node
@@ -95013,7 +95466,7 @@
 			)
 		)
 		(net
-			(code "612")
+			(code "615")
 			(name "unconnected-(U202-ST-Pad8)")
 			(class "Default")
 			(node
@@ -95024,7 +95477,7 @@
 			)
 		)
 		(net
-			(code "613")
+			(code "616")
 			(name "unconnected-(U302-NC-Pad4)")
 			(class "Default")
 			(node
@@ -95035,7 +95488,7 @@
 			)
 		)
 		(net
-			(code "614")
+			(code "617")
 			(name "unconnected-(U303-NC-Pad7)")
 			(class "Default")
 			(node
@@ -95046,7 +95499,7 @@
 			)
 		)
 		(net
-			(code "615")
+			(code "618")
 			(name "unconnected-(U303-NC-Pad8)")
 			(class "Default")
 			(node
@@ -95057,7 +95510,7 @@
 			)
 		)
 		(net
-			(code "616")
+			(code "619")
 			(name "unconnected-(U303-~{CTS}-Pad9)")
 			(class "Default")
 			(node
@@ -95068,7 +95521,7 @@
 			)
 		)
 		(net
-			(code "617")
+			(code "620")
 			(name "unconnected-(U303-~{DCD}-Pad12)")
 			(class "Default")
 			(node
@@ -95079,7 +95532,7 @@
 			)
 		)
 		(net
-			(code "618")
+			(code "621")
 			(name "unconnected-(U303-~{DSR}-Pad10)")
 			(class "Default")
 			(node
@@ -95090,7 +95543,7 @@
 			)
 		)
 		(net
-			(code "619")
+			(code "622")
 			(name "unconnected-(U303-~{RI}-Pad11)")
 			(class "Default")
 			(node
@@ -95101,7 +95554,7 @@
 			)
 		)
 		(net
-			(code "620")
+			(code "623")
 			(name "unconnected-(U401-IO12-Pad14)")
 			(class "Default")
 			(node
@@ -95112,7 +95565,7 @@
 			)
 		)
 		(net
-			(code "621")
+			(code "624")
 			(name "unconnected-(U401-NC-Pad17)")
 			(class "Default")
 			(node
@@ -95123,7 +95576,7 @@
 			)
 		)
 		(net
-			(code "622")
+			(code "625")
 			(name "unconnected-(U401-NC-Pad18)")
 			(class "Default")
 			(node
@@ -95134,7 +95587,7 @@
 			)
 		)
 		(net
-			(code "623")
+			(code "626")
 			(name "unconnected-(U401-NC-Pad19)")
 			(class "Default")
 			(node
@@ -95145,7 +95598,7 @@
 			)
 		)
 		(net
-			(code "624")
+			(code "627")
 			(name "unconnected-(U401-NC-Pad20)")
 			(class "Default")
 			(node
@@ -95156,7 +95609,7 @@
 			)
 		)
 		(net
-			(code "625")
+			(code "628")
 			(name "unconnected-(U401-NC-Pad21)")
 			(class "Default")
 			(node
@@ -95167,7 +95620,7 @@
 			)
 		)
 		(net
-			(code "626")
+			(code "629")
 			(name "unconnected-(U401-NC-Pad22)")
 			(class "Default")
 			(node
@@ -95178,7 +95631,7 @@
 			)
 		)
 		(net
-			(code "627")
+			(code "630")
 			(name "unconnected-(U401-NC-Pad32)")
 			(class "Default")
 			(node
@@ -95189,7 +95642,7 @@
 			)
 		)
 		(net
-			(code "628")
+			(code "631")
 			(name "unconnected-(U503-READY-Pad5)")
 			(class "Default")
 			(node
@@ -95200,7 +95653,7 @@
 			)
 		)
 		(net
-			(code "629")
+			(code "632")
 			(name "unconnected-(U504-~{INT}-Pad1)")
 			(class "Default")
 			(node
@@ -95211,7 +95664,7 @@
 			)
 		)
 		(net
-			(code "630")
+			(code "633")
 			(name "unconnected-(U603-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95222,17 +95675,7 @@
 			)
 		)
 		(net
-			(code "631")
-			(name "unconnected-(U703-Pad4)")
-			(class "Default")
-			(node
-				(ref "U703")
-				(pin "4")
-				(pintype "output+no_connect")
-			)
-		)
-		(net
-			(code "632")
+			(code "634")
 			(name "unconnected-(U704-Pad4)")
 			(class "Default")
 			(node
@@ -95242,7 +95685,7 @@
 			)
 		)
 		(net
-			(code "633")
+			(code "635")
 			(name "unconnected-(U716-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95253,7 +95696,7 @@
 			)
 		)
 		(net
-			(code "634")
+			(code "636")
 			(name "unconnected-(U718-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95264,7 +95707,7 @@
 			)
 		)
 		(net
-			(code "635")
+			(code "637")
 			(name "unconnected-(U719-~{Q}-Pad3)")
 			(class "Default")
 			(node
@@ -95275,7 +95718,7 @@
 			)
 		)
 		(net
-			(code "636")
+			(code "638")
 			(name "unconnected-(U801-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95286,7 +95729,7 @@
 			)
 		)
 		(net
-			(code "637")
+			(code "639")
 			(name "unconnected-(U902-Pad4)")
 			(class "Default")
 			(node
@@ -95296,7 +95739,7 @@
 			)
 		)
 		(net
-			(code "638")
+			(code "640")
 			(name "unconnected-(U905-Pad4)")
 			(class "Default")
 			(node
@@ -95306,7 +95749,7 @@
 			)
 		)
 		(net
-			(code "639")
+			(code "641")
 			(name "unconnected-(U1101-PG-Pad4)")
 			(class "Default")
 			(node
@@ -95317,7 +95760,7 @@
 			)
 		)
 		(net
-			(code "640")
+			(code "642")
 			(name "unconnected-(U1102-NC-Pad4)")
 			(class "Default")
 			(node
@@ -95328,7 +95771,7 @@
 			)
 		)
 		(net
-			(code "641")
+			(code "643")
 			(name "unconnected-(U1601-~{INT}-Pad1)")
 			(class "Default")
 			(node
@@ -95339,7 +95782,7 @@
 			)
 		)
 		(net
-			(code "642")
+			(code "644")
 			(name "unconnected-(U1606-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95350,7 +95793,7 @@
 			)
 		)
 		(net
-			(code "643")
+			(code "645")
 			(name "unconnected-(U1701-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95361,7 +95804,7 @@
 			)
 		)
 		(net
-			(code "644")
+			(code "646")
 			(name "unconnected-(U1707-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95372,7 +95815,7 @@
 			)
 		)
 		(net
-			(code "645")
+			(code "647")
 			(name "unconnected-(U1712-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95383,7 +95826,7 @@
 			)
 		)
 		(net
-			(code "646")
+			(code "648")
 			(name "unconnected-(U1719-CT-Pad4)")
 			(class "Default")
 			(node
@@ -95394,7 +95837,7 @@
 			)
 		)
 		(net
-			(code "647")
+			(code "649")
 			(name "unconnected-(U1722-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95405,7 +95848,7 @@
 			)
 		)
 		(net
-			(code "648")
+			(code "650")
 			(name "unconnected-(U2001-NC-Pad3)")
 			(class "Default")
 			(node
@@ -95416,7 +95859,7 @@
 			)
 		)
 		(net
-			(code "649")
+			(code "651")
 			(name "unconnected-(U2001-NC-Pad6)")
 			(class "Default")
 			(node
@@ -95427,7 +95870,7 @@
 			)
 		)
 		(net
-			(code "650")
+			(code "652")
 			(name "unconnected-(U2001-NC-Pad7)")
 			(class "Default")
 			(node
@@ -95438,7 +95881,7 @@
 			)
 		)
 		(net
-			(code "651")
+			(code "653")
 			(name "unconnected-(U2002-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95449,7 +95892,7 @@
 			)
 		)
 		(net
-			(code "652")
+			(code "654")
 			(name "unconnected-(U2003-NC-Pad3)")
 			(class "Default")
 			(node
@@ -95460,7 +95903,7 @@
 			)
 		)
 		(net
-			(code "653")
+			(code "655")
 			(name "unconnected-(U2003-NC-Pad6)")
 			(class "Default")
 			(node
@@ -95471,7 +95914,7 @@
 			)
 		)
 		(net
-			(code "654")
+			(code "656")
 			(name "unconnected-(U2003-NC-Pad7)")
 			(class "Default")
 			(node
@@ -95482,7 +95925,7 @@
 			)
 		)
 		(net
-			(code "655")
+			(code "657")
 			(name "unconnected-(U2004-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95493,7 +95936,7 @@
 			)
 		)
 		(net
-			(code "656")
+			(code "658")
 			(name "unconnected-(U2005-NC-Pad3)")
 			(class "Default")
 			(node
@@ -95504,7 +95947,7 @@
 			)
 		)
 		(net
-			(code "657")
+			(code "659")
 			(name "unconnected-(U2005-NC-Pad6)")
 			(class "Default")
 			(node
@@ -95515,7 +95958,7 @@
 			)
 		)
 		(net
-			(code "658")
+			(code "660")
 			(name "unconnected-(U2005-NC-Pad7)")
 			(class "Default")
 			(node
@@ -95526,7 +95969,7 @@
 			)
 		)
 		(net
-			(code "659")
+			(code "661")
 			(name "unconnected-(U2006-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95537,7 +95980,7 @@
 			)
 		)
 		(net
-			(code "660")
+			(code "662")
 			(name "unconnected-(U2007-NC-Pad3)")
 			(class "Default")
 			(node
@@ -95548,7 +95991,7 @@
 			)
 		)
 		(net
-			(code "661")
+			(code "663")
 			(name "unconnected-(U2007-NC-Pad6)")
 			(class "Default")
 			(node
@@ -95559,7 +96002,7 @@
 			)
 		)
 		(net
-			(code "662")
+			(code "664")
 			(name "unconnected-(U2007-NC-Pad7)")
 			(class "Default")
 			(node
@@ -95570,7 +96013,7 @@
 			)
 		)
 		(net
-			(code "663")
+			(code "665")
 			(name "unconnected-(U2008-NC-Pad1)")
 			(class "Default")
 			(node
@@ -95581,7 +96024,7 @@
 			)
 		)
 		(net
-			(code "664")
+			(code "666")
 			(name "unconnected-(U2101-PG-Pad4)")
 			(class "Default")
 			(node
@@ -95592,7 +96035,7 @@
 			)
 		)
 		(net
-			(code "665")
+			(code "667")
 			(name "unconnected-(U2102-PG-Pad4)")
 			(class "Default")
 			(node
@@ -95603,7 +96046,7 @@
 			)
 		)
 		(net
-			(code "666")
+			(code "668")
 			(name "unconnected-(U2107-NC-Pad4)")
 			(class "Default")
 			(node
