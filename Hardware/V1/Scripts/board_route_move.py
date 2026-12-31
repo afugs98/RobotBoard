@@ -35,6 +35,9 @@ NEW = {
     # above F901 (crt y >= 65.5 for x <= 36.33), left of R721 (x >= 49.75)
     "R1001": (34.78, 63.88, -90.0),    # OUTH -> PUMP_G, vertical in the 4.2 mm gap right of R1003, OUTH pad on top
     "R1002": (36.63, 63.88, -90.0),    # OUTL -> PUMP_G, beside it; the PUMP_G pads at the bottom, towards R1003.1
+    # OPEN (fixes 2): R1001 / R1002's courtyards are 0.105 mm from Q1001's (a TDSON, so the DRU's SON rule wants 0.50);
+    # 0.40 mm lower they overlap F901's (top at y 65.50). The 3.25 mm between Q1001 and F901 can't hold a vertical
+    # 0603 pair with that gap. Needs another spot or rotation (DRC: courtyards_overlap 2).
     "U1001": (39.75, 64.59, -90.0),    # UCC27511: OUTL / OUTH on top towards R1002 / R1001, VDD top right by C1002
     "C1002": (43.23, 63.28, 0.0),      # 100 nF VDD cap, right of U1001
     "C1001": (43.35, 66.64, -90.0),    # 4.7 uF VDD cap, below C1002

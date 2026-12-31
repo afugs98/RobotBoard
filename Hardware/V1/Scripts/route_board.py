@@ -30,6 +30,7 @@ joining and the line-of-sight smoothing are theirs. What changed for this board 
 
 Run with KiCad's bundled Python, after build_layout.py:
     route_board.py [--board=RobotBoardV1.kicad_pcb] [--passes=3] [--png=DIR] [--only=NET,NET] [--verbose]
+                   [--fixw]   (with --only: fix_widths on each listed net with a floor, joined or not)
 It routes every unconnected pad with tracks and vias, refills the zones and saves the board in place. Nothing is
 installed: pcbnew for the geometry, numpy (bundled with KiCad) for the grid. DRC (kicad-cli) is the final check.
 """
@@ -1828,6 +1829,7 @@ def fix_widths(M, net, log, rounds=2):
             break
         fam = FAMILY["power"] if wclass(M.full[net]) in FAMILY["power"] else FAMILY["plain"]
         cut = 0
+        removed = []
         for t, need in bad:
             cls = min([c for c in fam if CLASSES[c][0] >= need - 1e-6] or [fam[-1]], key=lambda c: CLASSES[c][0])
             li = LAYS.index(t.GetLayer()) if t.GetLayer() in LAYS else None
@@ -1842,21 +1844,39 @@ def fix_widths(M, net, log, rounds=2):
                 t.SetWidth(p.FromMM(CLASSES[cls][0]))
                 M.add_item(t, net)
                 M.band_add(t, net)
-            else:
+            elif all(t is not r for r in removed):    # (a track can be listed twice: overlapping copies)
                 M.b.Remove(t)
+                removed.append(t)
                 cut += 1
         for vs, want, rated in vbad:
             if name in W.VIA_GROUP_AMPS:
                 continue                                  # double_vias adds beside them
             for v in vs:
-                M.b.Remove(v)
-                cut += 1
+                if all(v is not r for r in removed):
+                    M.b.Remove(v)
+                    removed.append(v)
+                    cut += 1
         log.append("%s: width check round %d: %d tracks widened in place, %d tracks and vias taken out" % (
             name, rnd + 1, len(bad) - min(cut, len(bad)), cut))
         print("    " + log[-1], flush=True)
         if cut:
             M.b.BuildConnectivity()
-            route_net(M, net, log)
+            ok_, fail_ = route_net(M, net, log)
+            if fail_:
+                # MainBoardRouteSmall fixes 2: the re-route left an island open (3V3_BUCK at U202.3 in a --fixw run):
+                # put back what this round took out, so a width fix never opens a net, and stop. (Going on to a
+                # second round here also crashed on a stale track.)
+                for x in removed:
+                    M.b.Add(x)
+                    M.add_item(x, net)
+                M.b.BuildConnectivity()
+                RR.width_rule(M.b, {name})
+                left = ["%s %.2f mm < %.2f mm" % (name, p.ToMM(t.GetWidth()), need) for n_, t, need in RR.LAST_BAD] + \
+                       ["%s vias %.1f A < %.1f A" % (name, rated, want) for _, vs, want, rated in RR.LAST_VIAS]
+                log.append("%s: width check round %d: re-route left %d islands open; the %d items put back" % (
+                    name, rnd + 1, fail_, len(removed)))
+                print("    " + log[-1], flush=True)
+                break
             if name in W.VIA_GROUP_AMPS:
                 double_vias(M, net, log)
     for s_ in left:
@@ -2126,6 +2146,16 @@ def main():
             M = Model(board)
     if "ripup" in OPT:
         ripup(board, filler, int(OPT["ripup"]), float(OPT.get("rip", "2.0")), log)
+    if "fixw" in OPT and ONLY:
+        # MainBoardRouteSmall fixes 2: fix_widths on each --only net with a floor even when it had nothing to join
+        # (copper routed before the width rules changed: the trunk, VCC-pin and loop floors of 3b6b0f9)
+        M = Model(board)
+        for n in sorted(M.nets, key=lambda n: order_key(M.full[n])):
+            if M.nets[n] in ONLY and W.has_floor(M.nets[n]):
+                lw = fix_widths(M, n, log)
+                print("    %-18s fixw: %d WIDTH failures left%s" % (M.nets[n], len(lw), (": " + "; ".join(lw[:3])) if lw else ""),
+                      flush=True)
+                board.BuildConnectivity()
     print("vias added %d" % len(NEW_VIAS))
     real = sorted((d for d in DEFERRED if not d[0].startswith("unconnected-")), key=lambda d: d[1])
     print("deferred socket stubs (fan-out waits): %d: %s" % (len(real), ", ".join("%s %s" % d for d in real)))

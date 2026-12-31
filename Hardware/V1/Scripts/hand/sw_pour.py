@@ -5,22 +5,27 @@ need, route_width: 0.70 mm at 2.5 A). The fill keeps the board's clearances, so 
 width at the pin, and route_rules.width_rule takes the tracks inside it as the pour's. KiCad's bundled Python, in
 place; refill the zones afterwards:
 
-    sw_pour.py <scripts dir> <board> [NET,NET] [--w=0.70]
+    sw_pour.py <scripts dir> <board> [NET,NET] [--w=0.70] [--box=x0,y0,x1,y1]
+
+--box (board mm): only the F.Cu tracks with both ends inside the box (used for 3V3 at U202's output pins, whose
+0.5 mm pitch can't take a 0.51 mm track: a small pour joins pins 2 and 7 to the wide trunk).
 
 A pour made by an earlier run (same net, name SWPOUR_<net>) is replaced.
 """
 import sys
 
 SD, B = sys.argv[1], sys.argv[2]
+ARGS = sys.argv[3:]          # read before sys.argv is reset for route_width's import (the nets and options were lost)
 sys.path.insert(0, SD)
 sys.argv = [sys.argv[0], "--board=" + B]
 import pcbnew as p           # noqa: E402
 import route_width as W      # noqa: E402
 
-NETS = [a for a in sys.argv[3:] if not a.startswith("--")]
+NETS = [a for a in ARGS if not a.startswith("--")]
 NETS = NETS[0].split(",") if NETS else ["BUCK_SW", "TRK_SW", "NVB_SW", "AUX_SW"]
-OPT = dict(a[2:].split("=", 1) for a in sys.argv[3:] if a.startswith("--") and "=" in a)
+OPT = dict(a[2:].split("=", 1) for a in ARGS if a.startswith("--") and "=" in a)
 
+BOX = [float(v) for v in OPT["box"].split(",")] if "box" in OPT else None
 b = p.LoadBoard(B)
 for name in NETS:
     full = [n for n in b.GetNetsByNetcode().values() if n.GetNetname().split("/")[-1] == name][0]
@@ -28,11 +33,14 @@ for name in NETS:
     need = max(need, W.BASE.get(name, 0.0))
     for z in list(b.Zones()):
         if z.GetZoneName() == "SWPOUR_" + name:
-            b.Remove(z)
+            b.Delete(z)                 # (Remove left the board's track list unreadable: SwigPyObject)
     ps = p.SHAPE_POLY_SET()
     n = 0
     for t in b.GetTracks():
         if t.Type() == p.PCB_VIA_T or t.GetNetCode() != full.GetNetCode() or t.GetLayer() != p.F_Cu:
+            continue
+        if BOX and not all(BOX[0] <= p.ToMM(q.x) - 50 <= BOX[2] and BOX[1] <= p.ToMM(q.y) - 50 <= BOX[3]
+                           for q in (t.GetStart(), t.GetEnd())):
             continue
         seg = p.SHAPE_POLY_SET()
         w = max(t.GetWidth(), p.FromMM(need))

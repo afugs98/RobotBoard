@@ -7,7 +7,7 @@
   board_display_move.py does, but never a pad net, a position or a footprint: J1901's BOM line (a 1x8 male pin header,
   cable only) and the J1901 / J2105 notes.
 - Adds the J1 warning on F.Silkscreen beside each display header (checker 12-30, display pins item 5): "5V: J1 OPEN"
-  level with J2105 pin 1, the 5 V pin, on its far side from J2107 (re-checks of 969a54b and 662099f) and "3V3: J1 SHORTED" beside J1901 (left of its pins, below Q1902): the header's
+  level with J2105 pin 1, the 5 V pin, on its far side from J2107 (re-checks of 969a54b and 662099f) and "3V3: J1 SHORTED" beside J1901 (right of its lower end since L1101 moved, MainBoardRouteSmall fixes 2): the header's
   supply and the module's J1 setting. "3V3 IN: J1 SHORTED" (15.7 mm) doesn't fit between Q1902 and L1101. Reading
   bottom to top, 1.0 mm high, 0.15 mm stroke (JLC's minimum text). Run twice, it replaces its own two texts.
 - Fails if any track, via or zone would change (it doesn't touch them) or a text would sit on a pad.
@@ -30,7 +30,9 @@ OX = OY = 50.0
 SRC, DST = sys.argv[1], sys.argv[2]
 # board mm: text centre, rotation; the text's long axis runs along y
 TEXTS = [("5V: J1 OPEN", 199.50, 64.11, 90.0),       # level with J2105 pin 1, on its far side from J2107: C2016 / R2034 end x 198.55, J2105 from x 200.5
-         ("3V3: J1 SHORTED", 194.60, 102.60, 90.0)]  # J1901 silk edge x ~196.45; R1904 / C1104 / R1102 end x 193.3
+         ("3V3: J1 SHORTED", 200.75, 112.75, 90.0)]  # MainBoardRouteSmall fixes 2: L1101 moved up to y 106-112.5, so
+                                                      # the old spot left of J1901 (194.60, 102.60) is gone; now right
+                                                      # of J1901's lower end (J1901 x 196.0-199.6, y 89.0-110.4)
 MINE = {t[0] for t in TEXTS}
 BOARD_ONLY = ("H1503", "MH", "FID")
 
