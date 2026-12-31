@@ -97,6 +97,9 @@ def merged(gmap, ties, keep=()):
     return {k: name_.get(v, v) for k, v in gmap.items()}
 
 
+comp_value = {}
+for c_ in findall(find(root, "components"), "comp"):
+    comp_value[find(c_, "ref")[1]] = find(c_, "value")[1]
 got_raw = dict(got)
 BRIDGES = [(r_, a_, b_) for r_, fp_ in NET_FP.items() for a_, b_ in bridged_pads(fp_)]
 got = merged(got_raw, BRIDGES)
@@ -558,22 +561,47 @@ check(pin_net("U_START", "2") == "START_DB" and bool(res("START_RAW", "START_DB"
       and gate("U_AND") == ({"START_PULSE", "WDT_OK"}, "START_GATE"),
       "Start path: START_RAW (button, REMOTE_START via D_RS) -> RC -> '123 B (edge) -> U_AND with WDT_OK (third input "
       "on 3V3 through JP_CHG_AND as built: ChargerSoftware)")
-# H7Main (Wags; checker 2026-12-26: keep): the charger detect fails safe. A window on CHG_INH_N makes CHG_OK =
-# no charger AND wire intact; every reader of the charger state takes CHG_OK, so an open wire reads "charger in"
-check(pin_net("U_CHG_WLO", "3") == "CHG_INH_N" and pin_net("U_CHG_WLO", "4") == "CHG_VLO"
-      and pin_net("U_CHG_WLO", "1") == "CHG_NOT_IN" and pin_net("U_CHG_WLO", "5") == "3V3",
-      "U_CHG_WLO is not CHG_INH_N > CHG_VLO -> CHG_NOT_IN on always-on 3V3")
-check(pin_net("U_CHG_WHI", "3") == "CHG_VHI" and pin_net("U_CHG_WHI", "4") == "CHG_INH_N"
-      and pin_net("U_CHG_WHI", "1") == "CHG_WIRE_OK" and pin_net("U_CHG_WHI", "5") == "3V3",
-      "U_CHG_WHI is not CHG_INH_N < CHG_VHI -> CHG_WIRE_OK on always-on 3V3")
-check(gate("U_CHG_OK") == ({"CHG_NOT_IN", "CHG_WIRE_OK"}, "CHG_OK") and kind("U_CHG_OK") == "AND"
-      and pin_net("U_CHG_OK", "5") == "3V3", "CHG_OK is not CHG_NOT_IN AND CHG_WIRE_OK")
-check(bool(res("3V3", "CHG_VHI")) and bool(res("CHG_VHI", "CHG_VLO")) and bool(res("CHG_VLO", "GND")),
-      "charger window divider 3V3 -> CHG_VHI -> CHG_VLO -> GND")
-# ChargerSoftware (Owner, 2026-12-30): the charger lockout is software-only. CHG_OK's one reader is U801 (-> R803 ->
-# CHARGER_PRESENT, firmware only); nothing in K1's coil chain or the Start logic may sit on any charger net.
+# ChargerOpto (Owner via Wags, 2026-12-30): the inhibit loop drives an opto LED; only the opto's output reaches logic.
+#   3V3 -> R_CHG_LED -> LED (R_CHG_SH across it) -> D_CHG_BLK -> CHG_INH_N -> F_CHG -> CHG_INH_RAW (J801.1)
+check(pin_net("U_CHG_OPTO", "1") == "CHG_LED_A" and pin_net("U_CHG_OPTO", "2") == "CHG_LED_K"
+      and pin_net("U_CHG_OPTO", "3") == "GND" and pin_net("U_CHG_OPTO", "4") == "CHG_OK",
+      "U_CHG_OPTO: LED CHG_LED_A -> CHG_LED_K, emitter GND, collector CHG_OK")
+check(res("3V3", "CHG_LED_A") == [BYROLE["R_CHG_LED"]["ref"]] and comp_value.get(BYROLE["R_CHG_LED"]["ref"]) == "330R"
+      and res("CHG_LED_A", "CHG_LED_K") == [BYROLE["R_CHG_SH"]["ref"]] and comp_value.get(BYROLE["R_CHG_SH"]["ref"]) == "10k"
+      and {r_ for r_, _ in members.get("CHG_LED_A", ())} == {BYROLE[x]["ref"] for x in ("R_CHG_LED", "R_CHG_SH", "U_CHG_OPTO")}
+      and {r_ for r_, _ in members.get("CHG_LED_K", ())} == {BYROLE[x]["ref"] for x in ("R_CHG_SH", "U_CHG_OPTO", "D_CHG_BLK")},
+      "opto LED: 330R from 3V3, a 10k shunt across the LED (unplugged, the end-of-line current must leave it dark), "
+      "nothing else on its nets")
+check(pin_net("D_CHG_BLK", "2") == "CHG_LED_K" and pin_net("D_CHG_BLK", "1") == "CHG_INH_N",
+      "D_CHG_BLK must block a positive wire voltage: anode CHG_LED_K, cathode CHG_INH_N")
+check(pin_net("D_CHG_NEG", "2") == "GND" and pin_net("D_CHG_NEG", "1") == "CHG_INH_N",
+      "D_CHG_NEG must clamp a negative wire voltage: anode GND, cathode CHG_INH_N")
+check({pin_net("F_CHG", "1"), pin_net("F_CHG", "2")} == {"CHG_INH_RAW", "CHG_INH_N"}
+      and BYROLE["F_CHG"]["lib"] == "Device:Polyfuse",
+      "F_CHG (PTC) must sit between J801.1 (CHG_INH_RAW) and the loop node CHG_INH_N")
+check({r_ for r_, _ in members.get("CHG_INH_N", ())} == {BYROLE[x]["ref"] for x in ("F_CHG", "D_CHG_BLK", "D_CHG_NEG")} | {"C801"}
+      and two_terminal("Device:C", "CHG_INH_N", "GND") == ["C801"],
+      "the wire reaches logic: CHG_INH_N may hold only F_CHG, D_CHG_BLK, D_CHG_NEG and C801")
+check({r_ for r_, _ in members.get("CHG_INH_RAW", ())} == {BYROLE[x]["ref"] for x in ("J_CHG_INH", "F_CHG", "R_CHG3_TOP")}
+      and BYROLE["R_CHG3_TOP"]["value"].startswith("10M"),
+      "the wire reaches logic: J801.1 may hold only F_CHG and the 10M CH6 tap")
+# checker (2026-12-30): the LTV-817S dark current reaches tens of uA hot, so the collector load is 10k, not 100k
+# ChargerOpto + ChargerFallback: the collector is the net CHG_OK (HIGH = LED dark = no charger), so the fallback's
+# Q_CHG, R_CHG_PD and U_SCHMITT B read it as they read the window's CHG_OK
+CHG_OK_SET = {(BYROLE["U_CHG_OPTO"]["ref"], "4"), (BYROLE["R_CHG_OPTO_PU"]["ref"], "2"), (BYROLE["U_CHG_INV"]["ref"], "2"),
+              (BYROLE["U_SCHMITT"]["ref"], "3"), (BYROLE["Q_CHG"]["ref"], "1"), (BYROLE["R_CHG_PD"]["ref"], "1")}
+check(res("3V3", "CHG_OK") == [BYROLE["R_CHG_OPTO_PU"]["ref"]] and comp_value.get(BYROLE["R_CHG_OPTO_PU"]["ref"]) == "10k"
+      and {(r_, k_) for r_, k_ in members.get("CHG_OK", ())} == CHG_OK_SET and pin_net("U_CHG_INV", "2") == "CHG_OK",
+      "opto output: collector with one 10k pull-up to 3V3 (dark current), read only by U801 as built (and the "
+      "fallback's U_SCHMITT B, DNP Q_CHG and R_CHG_PD)")
+check(pin_net("U_EXP3", "16") == "EXP3_P13" and res("EXP3_P13", "GND") == [BYROLE["R_P13_PD"]["ref"]]
+      and pin_net("U_EXP3", "15") == "CHARGER_PRESENT" and jpin(22) == "M_CHG",
+      "charger bits: U504 P12 CHARGER_PRESENT, P13 spare with its pull-down (CHG_WIRE_OK gone), J1501 22")
+# ChargerSoftware (Owner, 2026-12-30): the charger lockout is software-only as built. U801 (-> R803 -> CHARGER_PRESENT,
+# firmware only) is the one reader of the detect that acts (ChargerOpto: the opto's collector, net CHG_OK); nothing
+# fitted in K1's coil chain or the Start logic may sit on any charger net.
 CHG_NETS = {"CHG_INH_RAW", "CHG_INH_N", "CHG_NOT_IN", "CHG_WIRE_OK", "CHG_OK", "CHG_OK_BUF", "CHG_INV", "CHARGER_PRESENT",
-            "CHG_E", "CHG_B", "M_CHG", "CHG_OVR_N", "CHG3_A", "CHG_VHI", "CHG_VLO"}
+            "CHG_E", "CHG_B", "M_CHG", "CHG_OVR_N", "CHG3_A", "CHG_VHI", "CHG_VLO", "CHG_LED_A", "CHG_LED_K"}
 HW_ARM = [("Q_WDT", "1"), ("Q_STR", "1"), ("Q_K1_ALLOW", "1"), ("Q_K1_ALLOW", "3"), ("Q_STR", "2"), ("Q_STR", "3"),
           ("Q_WDT", "2"), ("Q_WDT", "3"), ("U_AND", "1"), ("U_AND", "3"), ("U_AND", "6"), ("U_AND", "4"),
           ("U_SCHMITT", "1"), ("U_SCHMITT", "6"), ("U_START", "2"),
@@ -586,10 +614,8 @@ for n_ in ("K1_COIL_LO", "K1_Q2", "K1_Q3", "K1_ALLOW", "START_GATE", "START_PULS
                and any(got.get((r_, k_)) in CHG_NETS for k_ in ("1", "2", "3", "4", "5", "6"))
                and BYREF[r_]["lib"].split(":")[0] in ("Device", "Transistor_FET", "74xGxx", "74xx", "Jumper")],
           "%s shares a part with a charger net (a charger path into the arming hardware)" % n_)
-check({(r_, k_) for r_, k_ in members.get("CHG_OK", ())} == {(BYROLE["U_CHG_OK"]["ref"], "4"), (BYROLE["U_CHG_INV"]["ref"], "2"),
-      (BYROLE["U_SCHMITT"]["ref"], "3"), (BYROLE["Q_CHG"]["ref"], "1"), (BYROLE["R_CHG_PD"]["ref"], "1")},
-      "CHG_OK may hold only U_CHG_OK's output, U801's input and the fallback's U_SCHMITT B, Q_CHG and R_CHG_PD "
-      "(firmware's CHARGER_PRESENT is its only reader as built)")
+check("U_CHG_OK" not in BYROLE and "CHG_VHI" not in members and "CHG_WIRE_OK" not in members,
+      "the H7Main window is back (ChargerOpto replaced it with the opto)")
 check({(r_, k_) for r_, k_ in members.get("CHG_OK_BUF", ())} == {(BYROLE["U_SCHMITT"]["ref"], "4"), (BYROLE["JP_CHG_AND"]["ref"], "3")}
       and pin_net("U_AND", "6") == "3V3",
       "as built CHG_OK_BUF may reach only JP_CHG_AND's bridged-away pad, and U_AND's third input must be on 3V3 "
@@ -614,14 +640,15 @@ OLD_CHAIN = {
     "R_CHG_PD": {"1": "CHG_OK", "2": "GND"},
     "U_AND": {"1": "START_PULSE", "2": "GND", "3": "WDT_OK", "4": "START_GATE", "5": "3V3", "6": "CHG_OK_BUF"},
     "U_SCHMITT": {"1": "K1_SENSE", "2": "GND", "3": "CHG_OK", "4": "CHG_OK_BUF", "5": "3V3", "6": "K_SCH"},
-    "U_CHG_OK": {"1": "CHG_NOT_IN", "2": "GND", "3": "CHG_WIRE_OK", "4": "CHG_OK", "5": "3V3", "6": "3V3"},
+    # ChargerOpto: U_CHG_OK (U804) is gone; CHG_OK's source is now the opto's collector (OLD_MEMBERS below)
     "U_CHG_INV": {"2": "CHG_OK", "3": "GND", "4": "CHG_INV", "5": "3V3"},
 }
 OLD_MEMBERS = {
     "K1_Q2": {("Q_WDT", "2"), ("Q_STR", "3")},
     "K1_Q3": {("Q_STR", "2"), ("Q_CHG", "3")},
     "K1_Q4": {("Q_CHG", "2"), ("Q_K1_ALLOW", "3")},
-    "CHG_OK": {("Q_CHG", "1"), ("R_CHG_PD", "1"), ("U_SCHMITT", "3"), ("U_CHG_INV", "2"), ("U_CHG_OK", "4")},
+    "CHG_OK": {("Q_CHG", "1"), ("R_CHG_PD", "1"), ("U_SCHMITT", "3"), ("U_CHG_INV", "2"),
+               ("U_CHG_OPTO", "4"), ("R_CHG_OPTO_PU", "2")},   # ChargerOpto: was ("U_CHG_OK", "4")
     "CHG_OK_BUF": {("U_AND", "6"), ("U_SCHMITT", "4")},
 }
 FB_TIES = [(r_, a_, b_) for r_, a_, b_ in BRIDGES if r_ not in (JQ_, JA_)] + [(JA_, "2", "3")]
@@ -666,20 +693,9 @@ check(pin_net("JP_CHG_OVR", "3") == "CHG_OVR_N" and pin_net("U_EXP3", "17") == "
       and res("CHG_OVR_N", "3V3") == [BYROLE["R_CHG_OVR_PU"]["ref"]]
       and {r_ for r_, _ in members.get("CHG_OVR_N", ())} == {BYROLE[x]["ref"] for x in ("JP_CHG_OVR", "U_EXP3", "R_CHG_OVR_PU")},
       "the override-sense pin floats or moved: CHG_OVR_N must be U504 P14 + JP_CHG_OVR pad 3 with one pull-up to 3V3")
-# H7Main (checker nit 18): a whitelist, so any future reader on the raw node is caught. R801/R802/C801 have no role:
-# R801 is the series R from J_CHG_INH, R802 the pull-up from 3V3, C801 the filter cap
-check({r_ for r_, _ in members.get("CHG_INH_N", ())} ==
-      {"R801", "R802", "C801", BYROLE["DZ_CHG"]["ref"], BYROLE["U_CHG_WLO"]["ref"], BYROLE["U_CHG_WHI"]["ref"]}
-      and res("CHG_INH_RAW", "CHG_INH_N") == ["R801"] and res("3V3", "CHG_INH_N") == ["R802"],
-      "CHG_INH_N may hold only R801, R802, C801, D802, U802, U803 (a reader on the raw node would read an open wire "
-      "as 'no charger')")
-check(pin_net("U_EXP3", "16") == "CHG_WIRE_OK" and pin_net("U_EXP3", "15") == "CHARGER_PRESENT"
-      and jpin(22) == "M_CHG", "charger bits: U504 P12 CHARGER_PRESENT, P13 CHG_WIRE_OK, J1501 22")
+# H7Main (checker nit 18) whitelists on the raw node: ChargerOpto keeps them, as the opto rules above
 # H7Main (checker fix 1): every 0.1 % part keeps its designator, value and nets, so a layout update can't re-link a
 # placed precision part to another part (symbol UUIDs follow the designator)
-comp_value = {}
-for c_ in findall(find(root, "components"), "comp"):
-    comp_value[find(c_, "ref")[1]] = find(c_, "value")[1]
 PRECISION = {
     "R413": ("140k 0.1%", {"MOTOR_BUS", "MOTOR_POWER_SENSE"}), "R414": ("10k 0.1%", {"MOTOR_POWER_SENSE", "GND"}),
     "R417": ("140k 0.1%", {"PS_TOP", "PACK_SENSE"}), "R418": ("10k 0.1%", {"PACK_SENSE", "GND"}),
@@ -695,7 +711,6 @@ PRECISION = {
     "R1620": ("100k 0.1%", {"PF_REF_SENSE", "REFS_F_A"}), "R1621": ("100k 0.1%", {"REFS_F_A", "GND"}),
     "R1622": ("100k 0.1%", {"PR_REGEN_I", "REGEN_R_A"}), "R1623": ("100k 0.1%", {"REGEN_R_A", "GND"}),
     "R1624": ("100k 0.1%", {"PR_REF_SENSE", "REFS_R_A"}), "R1625": ("100k 0.1%", {"REFS_R_A", "GND"}),
-    "R805": ("1.5M 0.1%", {"CHG_VHI", "CHG_VLO"}),
 }
 for ref_, (val_, nets_) in PRECISION.items():
     check(comp_value.get(ref_) == val_ and {got.get((ref_, "1")), got.get((ref_, "2"))} == nets_,
