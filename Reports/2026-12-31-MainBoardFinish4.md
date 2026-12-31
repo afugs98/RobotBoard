@@ -80,6 +80,10 @@ The checks missed it for two reasons, and both are fixed (section 3):
      - U0RXD, 2 islands to 0: the one real gain;
      - BRAKE3_SNS, BRAKE4_SNS and DISP_MOSI at 1 to 1 (see section 3);
      - 12 ripped nets re-routed no worse.
+   - **[Corrected, check of 8e4ecd2] 9 nets changed, not 16:** AUX_FB, BRAKE_G12, BRAKE_GATE, CANL, DISP_MISO,
+     EXP_I2C4_SDA, PRE_WIN, SHORT_TRIP and U0RXD. DISP_MOSI, DISP_CS, DISP_RST, REFS_R_A and SW_EN were "kept" but
+     redrawn exactly as on cff772c, and BRAKE3_SNS and BRAKE4_SNS went back to cff772c's copper (section 1). Diff
+     these 9 against cff772c.
    - **Undone 146:**
      - 92 by cascade (their new copper met copper put back);
      - 34 open nets no better;
@@ -101,7 +105,8 @@ The checks missed it for two reasons, and both are fixed (section 3):
   Logs: `Exports/…-check_ripold_firstboard.txt` and `…-check_ripold.txt`.
 - **The verdict:** an open net is now kept only if it gets better, even when another island's plan also ripped it.
   The run had kept BRAKE3_SNS, BRAKE4_SNS and DISP_MOSI at 1 to 1 because each was both open and ripped. **Case 11 is
-  new** and covers this. DISP_MOSI's new copper stays on the board: it's no worse, and it passes every check.
+  new** and covers this. DISP_MOSI's new copper stays on the board: it's no worse, and it passes every check. **[Corrected, check of
+  8e4ecd2] DISP_MOSI's copper is identical to cff772c's: the run redrew it the same way. Nothing of it changed.**
 - The run's summary line said "4 open nets better". The right reading is "4 open nets kept", and the label now says
   that.
 

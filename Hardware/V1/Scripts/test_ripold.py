@@ -125,5 +125,13 @@ case(9, "check names read: 3V3 and 3V3_PERIPH on JOINED, GND on WIDTH, FANOUT 4"
      fk == {"FANOUT": 4, "JOINED": {"3V3", "BRAKE4_SNS", "3V3_PERIPH"}, "WIDTH": {"GND"}}, str(fk))
 f0, f1 = RB._fail_keys(["JOINED: BRAKE4_SNS"]), RB._fail_keys(["JOINED: BRAKE4_SNS, 3V3"])
 case(10, "a plane net new on JOINED is a new failure", True, f1["JOINED"] - f0["JOINED"] == {"3V3"})
+# [Added, MainBoardMerge5] check of Finish4, should fix 1: a crashed check_routing must not read as a pass
+f12 = RB._check_fails_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), "no_such_board.kicad_pcb"))
+case(12, "check_routing on a missing board: no FAILS line, a new failure", True,
+     f12 is None and RB._new_failures(["FANOUT: 4"], f12) == [("CHECK_ROUTING", None)], str(f12))
+case(13, "no FAILS line on the board before: a new failure too", True,
+     RB._new_failures(None, ["FANOUT: 4"]) == [("CHECK_ROUTING", None)])
+case(14, "the same FAILS on both boards: no new failure", False, RB._new_failures(["FANOUT: 4", "JOINED: 3V3"],
+                                                                                  ["FANOUT: 4", "JOINED: 3V3"]))
 print("%d of %d as expected" % (sum(res), len(res)))
 sys.exit(0 if all(res) else 1)

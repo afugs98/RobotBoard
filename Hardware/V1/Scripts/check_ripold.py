@@ -11,7 +11,9 @@ it must fail.
 [Added, MainBoardFinish4 after the run] The plane nets (3V3, GND, 3V3_PERIPH) aren't in that count, so it also runs
 check_routing.py on both boards and fails on any check failure the board before didn't have: a net new on the
 JOINED list (the first run's 3V3 at U1601.21 was one), a net new under WIDTH / R4I / ONE ..., or a count check
-higher. --nocheck skips that step.
+higher. --nocheck skips that step. [Added, MainBoardMerge5] No FAILS line from check_routing on either board (a crash)
+is a FAIL too. The per-net count still leaves the plane nets out: JOINED covers 3V3, GND and 3V3_PERIPH only because
+all three are in Scripts/joined_base.txt (check of Finish4, nit).
 """
 import os
 import re
@@ -64,16 +66,11 @@ print("nets worse than before: %d%s" % (len(worse), (": " + ", ".join(
     "%s %d -> %d%s" % (n, c0.get(n, 0), c1[n], " (ripped)" if n in ripped else "") for n in worse)) if worse else ""))
 ok = not worse and not unstable
 if not NOCHECK:
-    f0, f1 = RB._fail_keys(RB._check_fails(b0, "chk_before")), RB._fail_keys(RB._check_fails(b1, "chk_after"))
-    newf = []
-    for k, v in sorted(f1.items()):
-        w = f0.get(k)
-        if isinstance(v, int):
-            if v > (w if isinstance(w, int) else 0):
-                newf.append("%s %s -> %d" % (k, w if isinstance(w, int) else 0, v))
-        else:
-            newf += ["%s: %s" % (k, n) for n in sorted(v - (w if isinstance(w, set) else set()))]
-    print("check_routing, before: %s" % sorted(f0))
+    r0, r1 = RB._check_fails(b0, "chk_before"), RB._check_fails(b1, "chk_after")
+    # a crashed check_routing (no FAILS line) on either board is a FAIL, never a pass (check of Finish4)
+    newf = ["%s%s" % (k, (": " + n) if n else " (no FAILS line: check_routing crashed?)" if k == "CHECK_ROUTING"
+                      else " count up") for k, n in RB._new_failures(r0, r1)]
+    print("check_routing, before: %s" % ("no FAILS line" if r0 is None else sorted(RB._fail_keys(r0))))
     print("check_routing, new failures after: %d%s" % (len(newf), (": " + "; ".join(newf)) if newf else ""))
     ok = ok and not newf
 if unstable:

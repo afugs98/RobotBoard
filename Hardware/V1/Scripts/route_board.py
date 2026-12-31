@@ -2203,20 +2203,48 @@ def ripold_verdict(n, is_open, is_ripped, cnt0, cnt, names):
 
 
 def _check_fails(board, tag):
-    """check_routing.py's FAILS list on a saved copy of the board (next to it, so the .kicad_pro is the same)."""
-    import ast
-    import subprocess
+    """check_routing.py's FAILS list on a saved copy of the board (next to it, so the .kicad_pro is the same).
+    None if check_routing gave no FAILS line (it crashed, or the board didn't load): see _new_failures."""
     tmp = os.path.join(os.path.dirname(os.path.abspath(BOARD)), "ripold_%s.kicad_pcb" % tag)
     p.SaveBoard(tmp, board)
-    r = subprocess.run([sys.executable, os.path.join(HERE, "check_routing.py"), tmp], capture_output=True, text=True)
-    m = re.findall(r"^FAILS: (.*)$", r.stdout, re.M)
     try:
-        os.remove(tmp)
-    except OSError:
-        pass
+        return _check_fails_file(tmp)
+    finally:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+
+
+def _check_fails_file(path):
+    """check_routing.py's FAILS list for a board file; None when there's no FAILS line."""
+    import ast
+    import subprocess
+    r = subprocess.run([sys.executable, os.path.join(HERE, "check_routing.py"), path], capture_output=True, text=True)
+    m = re.findall(r"^FAILS: (.*)$", r.stdout, re.M)
     if not m:
         return None
     return [] if m[-1].strip() == "none" else ast.literal_eval(m[-1])
+
+
+def _new_failures(fails0, fails1, skip=()):
+    """[(check, net or None)]: what check_routing fails on the board after and didn't before (a count check, if
+    its number went up). MainBoardMerge5 (check of Finish4, should fix 1): no FAILS line (None) on either board is a
+    failure itself, ("CHECK_ROUTING", None): a crashed check must never read as a pass."""
+    if fails0 is None or fails1 is None:
+        return [("CHECK_ROUTING", None)]
+    f0, f1 = _fail_keys(fails0), _fail_keys(fails1)
+    out = []
+    for k, v in sorted(f1.items()):
+        if k in skip:
+            continue
+        w = f0.get(k)
+        if isinstance(v, int):
+            if v > (w if isinstance(w, int) else 0):
+                out.append((k, None))
+        else:
+            out += [(k, nn) for nn in sorted(v - (w if isinstance(w, set) else set()))]
+    return out
 
 
 def _fail_keys(fails):
@@ -2261,8 +2289,12 @@ def ripold(board, filler, rip, log):
         return
     every = [c for c in M.nets if M.nets[c] not in PLANE_NETS and not M.nets[c].startswith("unconnected")]
     all0 = {n: len(open_islands(M, n)) for n in every}
-    fails0 = _fail_keys(_check_fails(board, "before"))
-    print("ripold: checks before: %s" % sorted(fails0), flush=True)
+    fails0 = _check_fails(board, "before")
+    if fails0 is None:
+        print("RIPOLD NOT RUN: check_routing gave no FAILS line on the board before (it crashed?): nothing to judge "
+              "against", flush=True)
+        return
+    print("ripold: checks before: %s" % sorted(_fail_keys(fails0)), flush=True)
     nrip = 0
     for u in units:
         for c, items in u["ripped"].items():
@@ -2352,19 +2384,10 @@ def ripold(board, filler, rip, log):
         if bad:
             cascade(bad)
             continue
-        fails1 = _fail_keys(_check_fails(board, "after%d" % rd))
-        newf = []
-        for k, v in fails1.items():
-            if k == "ISLANDS":
-                continue                            # by net, above: open islands per net
-            # JOINED stays in: the plane nets (3V3, GND, 3V3_PERIPH) aren't in the per-net count above, and the
-            # first run left 3V3 at U1601.21 cut off from its In2 pour (MainBoardFinish4, kept BRAKE3/4_SNS vias)
-            if isinstance(v, int):
-                if v > (fails0.get(k) if isinstance(fails0.get(k), int) else 0):
-                    newf.append((k, None))
-            else:
-                for nn in v - (fails0.get(k) if isinstance(fails0.get(k), set) else set()):
-                    newf.append((k, nn))
+        # ISLANDS is judged by net, above. JOINED stays in: the plane nets (3V3, GND, 3V3_PERIPH) aren't in the
+        # per-net count above, and the first run left 3V3 at U1601.21 cut off from its In2 pour (MainBoardFinish4,
+        # kept BRAKE3/4_SNS vias). A crashed check (no FAILS line) is a new failure that undoes every kept net.
+        newf = _new_failures(fails0, _check_fails(board, "after%d" % rd), skip=("ISLANDS",))
         if not newf:
             stable = True
             break
