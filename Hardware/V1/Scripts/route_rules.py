@@ -301,7 +301,7 @@ def _unit_width2(J, adj, unit, sect=None):
         t = J[k][1]
         if any(m != k and _inside(J[m][1], t) and not _inside(t, J[m][1]) for m in unit):
             continue
-        if len(unit) > 1 and _redundant(J, adj, k):
+        if len(unit) > 1 and sect is None and _redundant(J, adj, k):
             continue
         ws.append((sect[k] if sect and k in sect else p.ToMM(t.GetWidth()), k))
     if not ws:
@@ -370,7 +370,9 @@ REDUNDANT_MM2 = 0.002   # a segment with less copper than this outside the rest 
 def _redundant(J, adj, k):
     """MainBoardRouteSmall 23: the segment's copper lies (but for REDUNDANT_MM2) inside its same-net neighbours'
     copper on its layer (a short stair-step piece at a corner of wider track). Taking it out changes no copper, so
-    as a 'loop' it carries nothing of its own. Used only for loop members: a real cut never has this."""
+    as a 'loop' it carries nothing of its own. Used only for loop members: a real cut never has this. Never for a
+    unit under a same-net pour: the pour is cut with the unit there, and counting it as the copper round the tracks
+    let a narrow pour in a loop escape its loop floor (checker's re-check of cff772c)."""
     L = J[k][1].GetLayer()
     rest = p.SHAPE_POLY_SET()
     for m in adj[k]:
@@ -429,18 +431,24 @@ def _pour_section(J, k, zs):
 
 
 POUR_NECK_OK = {
-    # Until the next layout change near U202: (net, box x0, y0, x1, y1 in board mm): why. Listed, not failed.
-    ("3V3", 47.8, 18.9, 48.4, 19.2): "U202 pin 7's exit (0.5 mm pitch): the 3V3 pour is 0.33 mm wide for the "
+    # Until 2027-01-31: the accepted pour necks, listed and not failed. (net, box x0, y0, x1, y1 in board mm):
+    # (the narrowest section accepted, mm; why). Every segment of the unit must lie in the box, and a section under
+    # the minimum fails as usual (checker's re-check of cff772c).
+    ("3V3", 47.8, 18.9, 48.4, 19.2): (0.30, "U202 pin 7's exit (0.5 mm pitch): the 3V3 pour is 0.33 mm wide for the "
     "0.36 mm from the pad's end to x 48.28, between pin 8's and pin 6's clearances (it was 0.26-0.38 mm for about "
     "1 mm before USB_3V3's via moved to (48.43, 19.85)); a trunk neck, accepted for now (checker on 377dc68, "
-    "finding 3)",
+    "finding 3)"),
 }
 
 
-def _pour_ok(name, t):
-    s_, e_ = t.GetStart(), t.GetEnd()
-    for (n_, x0, y0, x1, y1), why in POUR_NECK_OK.items():
-        if n_ == name and all(x0 <= p.ToMM(q.x) - RB.OX <= x1 and y0 <= p.ToMM(q.y) - RB.OY <= y1 for q in (s_, e_)):
+def _pour_ok(name, J, unit, wmm):
+    """The POUR_NECK_OK reason for a pour unit at wmm mm, or None: same net, every member's ends in the box, and
+    wmm at least the entry's minimum."""
+    for (n_, x0, y0, x1, y1), (wmin, why) in POUR_NECK_OK.items():
+        if n_ != name or wmm < wmin - 1e-6:
+            continue
+        if all(x0 <= p.ToMM(q.x) - RB.OX <= x1 and y0 <= p.ToMM(q.y) - RB.OY <= y1
+               for k in unit for q in (J[k][1].GetStart(), J[k][1].GetEnd())):
             return why
     return None
 
@@ -632,7 +640,7 @@ def width_rule(b, only=None):
             need, cur, loop = _cut_need(name, J, comps)
             neck, why = (False, "")
             short_ = wmm < need - 1e-6 - (SECT_TOL if sect is not None else 0.0)
-            if short_ and loop and all(_redundant(J, adj, k) for k in unit):
+            if short_ and loop and sect is None and all(_redundant(J, adj, k) for k in unit):
                 continue                                 # stair-step pieces wholly inside the copper round them
             if short_:
                 neck, why = is_neck(J, thin, need, comps, adj, wmm)
@@ -641,7 +649,7 @@ def width_rule(b, only=None):
             elif narrow is None or wmm < narrow[0] - 1e-9 or (abs(wmm - narrow[0]) < 1e-9 and need > narrow[1]):
                 narrow = (wmm, need)
             if short_ and not neck and sect is not None:
-                why_ok = _pour_ok(name, J[unit[0]][1])
+                why_ok = _pour_ok(name, J, unit, wmm)
                 if why_ok:
                     t = J[unit[0]][1]
                     POUR_EXCEPTED.append("%s pour %.2f mm < %.2f mm at (%.1f, %.1f): %s" % (

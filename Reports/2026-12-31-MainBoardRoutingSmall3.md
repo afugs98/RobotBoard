@@ -6,14 +6,14 @@
 
 - **Every check hole the checker found is closed.** Each has a test case that fails on 81924ee's real copper, as it must (section 2). **[Corrected in section 10: not so. The new unit cut lent a 1.0 mm joint the width of 2.0 mm copper it touched, so A2 wasn't closed, and cases 29–32 are plants in memory, not copper that was on 81924ee.]**
 - **Widths:** WIDTH finds 0 tracks and 0 via groups below their current on the 77 nets with a floor, under the stricter rules.
-- **Joins:** 169 stuck islands on 113 nets, against 210 on 131 at 81924ee. DRC lists 230 unconnected, against 271.
+- **Joins:** 169 stuck islands on 113 nets, against 210 on 131 at 81924ee. DRC lists 230 unconnected, against 271. **[Section 10: the unrouted length fell only 6 % (9,152 → 8,569 mm); see its length table before reading progress from the island count.]**
 - **Joined now:** WS1–4_FB, BRAKE2_G, BRAKE3_G, GATE_12V, USB_VBUS (both islands), 3V3_PERIPH, PERIPH_EN, TRK_VCC, WS2_LDO, CHG_INH_N, K1_Q4, CON_AUX_RAW, ONB_OK, PS_G, SW_ON_K and PF_DIR_R. **[Section 10: TRK_VCC, WS2_LDO and PF_DIR_R weren't open on 81924ee. This round's own moves opened TRK_VCC and WS2_LDO, and PF_DIR_R's opening came from the RouteAB branch.]**
 - **Still open on the power and safety list:** NUC_VIN's socket anchor, PUMP_ON, and 21 safety-path nets (section 6). 14 of them were open on 03c9070 too. **[Corrected in section 10: 32 nets in all. 9 were joined on 03c9070 and 23 were already open there.]**
 - **One DRC error is left:** R1001 and R1002 sit 0.105 mm (courtyard to courtyard) from Q1001, a TDSON, and the DRU's SON rule wants 0.50 mm. There's no room to fix it in place (section 4). **[Corrected in section 10: DRC gives 0.205 mm. Fixed in MainBoardRouteSmall 23 by moving U1001 and D1001.]**
 
-- **Routed board:** `Hardware/V1/RobotBoardV1.kicad_pcb`, as of MainBoardRouteSmall 22.
+- **Routed board:** `Hardware/V1/RobotBoardV1.kicad_pcb`, as of MainBoardRouteSmall 22. **[Since MainBoardRouteSmall 23 it's cff772c's board.]**
 - **Copper drawing:** `2026-12-31-MainBoardRoutingSmall3.svg`, next to this report: F.Cu, B.Cu and the outline, top view.
-- **Exports:** `Hardware/V1/Exports/RobotBoardV1-MainBoardRouteSmall3-2026-12-31-{check_routing.txt, drc.rpt, erc.rpt, stuck.txt, stuck.tsv, stats.txt}` and `.net` (the schematic as of 5970907).
+- **Exports:** `Hardware/V1/Exports/RobotBoardV1-MainBoardRouteSmall3-2026-12-31-{check_routing.txt, drc.rpt, erc.rpt, stuck.txt, stuck.tsv, stats.txt}` and `.net` (the schematic as of 5970907). **[For MainBoardRouteSmall 23: `RobotBoardV1-MainBoardRouteSmall4-2026-12-31-*`, with every test log.]**
 
 ## 1. Commits
 
@@ -99,7 +99,7 @@ Checked stage by stage: none of the six is joined on any board from the raw full
 ### The switch nodes
 
 - **On one layer:** TRK_SW, BUCK_SW, NVB_SW and AUX_SW are on F.Cu only, with no vias (router NOVIA).
-- **Pours:** each pin-to-inductor link is a small F.Cu pour (`hand/sw_pour.py`, 0.70 mm wide, priority 20). WIDTH counts the tracks inside it as the pour's.
+- **Pours:** each pin-to-inductor link is a small F.Cu pour (`hand/sw_pour.py`, 0.70 mm wide, priority 20). WIDTH counts the tracks inside it as the pour's. **[Corrected in section 10: WIDTH now cuts the pour with its tracks and judges the pour's narrowest section. These fills measure 0.70 mm.]**
 - **Moves:** L1101 moved under U1101, so TRK_SW is short.
 
 ### Steps
@@ -190,7 +190,7 @@ All the steps are in `Scripts/hand/run_fixes2.sh`, in order, from 81924ee's boar
 - **Power and safety:** BRAKE4_SNS, HOLD_IN, NF_OK, NUC_VIN, PUMP_ON, SW_DRV2 and TRIP_CLR_N.
 - **Signals:** CHG_OK_BUF, DISP_SCK, ESP33, EXP3_P15, EXP3_P17, EXP_ENC2_A, EXP_PWM1, GPS_TX_O, H7_PWM_L, ISF_L_A, ISR_R_A, MB_DIV, N_SPI3_MISO, N_UARTA_RX, PR_DIR_L, PR_DIR_R, RBR_E, TFT_SCK, TFT_SCK_E, WS4_B and WS4_E.
 
-**What I'd do next:** a full re-route from 89ce85-style placement with this router, or Freerouting on this copper. The local tools here have reached their limit: each island costs 4–5 minutes, and most of what's left is long runs through the power strip and over In2's splits.
+**What I'd do next:** a full re-route from 89ce85-style placement with this router, or Freerouting on this copper. **[Corrected in section 10: weigh this against the six-layer trial's result. On Wags's word, a full four-layer re-route followed, on branch MainBoardReroute4.]** The local tools here have reached their limit: each island costs 4–5 minutes, and most of what's left is long runs through the power strip and over In2's splits.
 
 ## 7. Checks (on this commit's board, zones refilled, run in Hardware/V1)
 
@@ -331,6 +331,8 @@ All the steps are in `Scripts/hand/run_fixes2.sh`, in order, from 81924ee's boar
   - R1001's courtyard is 0.025 mm from R1003's.
   - R1002's is 0.06 mm from U1001's.
   - No DRU rule covers those pairs. Both are tight for assembly (EST).
+  - **[Corrected (checker's re-check of cff772c): those two figures came from bounding boxes.** The courtyard polygons are 0.165 mm apart (R1001 to R1003) and 0.150 mm (R1002 to U1001). That's about 0.6–0.7 mm pad to pad (EST): normal 0603 packing, not tight. Also 0.110 mm R1001 to R1002, 0.120 mm U1001 to C1002, and 0.160 mm C1001 to D1001. Q1001 to R1001/R1002 is 0.615 mm, against the SON rule's 0.50.]
+  - **The pump block's new edge:** U1001, C1001, C1002 and D1001 now sit wholly or mostly in the unassigned strip at x 40–47, outside p10 (x ≤ 40). So the pump group's block now runs to x 47.
 - **The gate loop** (PUMPG passes; all three 0.40 mm on F.Cu, no vias):
   - PUMP_G is 10.5 mm (was 6.3 mm), joining R1001.2 and R1002.2 under the row.
   - PUMP_GH is 7.8 mm, running over the row.
