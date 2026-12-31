@@ -207,9 +207,21 @@ As built, layer by layer:
 - **U504 P14 (CHG_OVR_N) must stay an input** (the TCA9535's power-up default). A bridged jumper ties it to GND: driven high as an output, it would short. LOW = override on: show it on the display and log it. The M4 can't read P14 (U504 is on the ESP32's I²C); the ESP32 passes it on over SPI.
 - **Half-bridged jumper:** P14 LOW with CHARGER_PRESENT HIGH = pads 2–3 only. CH6 or CHG_WIRE_OK saying "charger in" while CHARGER_PRESENT reads "no charger" and P14 is HIGH = pads 1–2 only, or a fault. Log both.
 
+### Jumper states, by build
+
+Three different jumpers. They ship as in the first column; only the fallback changes them.
+
+| Jumper | Where, and what it does | **As built (option (a), software only): the first boards** | **Fallback build (fit Q704)** |
+|---|---|---|---|
+| **JP701** (JP_CHG_Q), 2-pad | Across Q704 (K1_Q3–K1_Q4), in K1's coil chain | **Bridged** in copper (Q704, R708 DNP) | **Cut, and checked open**, then Q704 and R708 fitted |
+| **JP702** (JP_CHG_AND), 3-pad | The Start AND's charger input (U702 pin 6): pad 1 3V3, pad 2 U702.6, pad 3 CHG_OK_BUF | **1–2 bridged** in copper (to 3V3), **2–3 open** | **1–2 cut**, **2–3 bridged** (each checked) |
+| **JP801** (JP_CHG_OVR), 3-pad | The override: pad 1 CHARGER_PRESENT, pad 2 GND, pad 3 CHG_OVR_N | **Open** (all pads). Bridging all three is the override, done by hand when needed | **Open**. On its own it can't override this build (see "The fallback's override") |
+
+The "JP801 open" check below is the override jumper only. JP701 and JP702 1–2 ship bridged, as the Owner's build needs.
+
 ### Bring-up and the documented fallback
 
-- **Bring-up, bare board, before the first power-up (checker fix 3):** check continuity across **JP701** (K1_Q3 to K1_Q4) and across **JP702 pads 1–2** (3V3 to U702 pin 6), and that JP702 pads 2–3 are open, and that **JP801's three pads are open** (1–2 and 2–3; a fab-bridged JP801 means the override is always on and a real charger is invisible). If JP702 1–2 is open, U702 pin 6 floats (an undefined CMOS input). If JP701 is open, K1 can't arm: safe, but puzzling at bring-up.
+- **Bring-up, bare board, before the first power-up (checker fix 3):** check continuity across **JP701** (K1_Q3 to K1_Q4) and across **JP702 pads 1–2** (3V3 to U702 pin 6), and that JP702 pads 2–3 are open, and that **JP801 (the override; not JP702) has its three pads open** (1–2 and 2–3; a fab-bridged JP801 means the override is always on and a real charger is invisible). If JP702 1–2 is open, U702 pin 6 floats (an undefined CMOS input). If JP701 is open, K1 can't arm: safe, but puzzling at bring-up.
 - **Bring-up checklist item (before the robot drives):** Firmware's software charger lockout is bench-tested, override included: with a charger plugged in (and with the inhibit wire open) the robot refuses to arm and drops K1 if it was armed; with JP801 bridged it arms, and P14 reads "override on".
 - **All jumper and part rework here (JP701, JP702, JP801, Q704, R708): pack disconnected.** Always-on 3V3 is live whenever the pack is in. Mid-rework U702 pin 6 floats, and a stray blob would short a live rail. **Measure with the meter's resistance range:** a bridge reads near 0 Ω. On an assembled board an open pair can read a diode path (for example JP702 through U703's output protection to 3V3); that isn't a bridge.
 - **If that bench test fails, the fallback:** cut the two bridged jumpers, fit Q704 and R708, and bridge the Start AND jumper to CHG_OK_BUF. In order, pack disconnected:
