@@ -2,7 +2,7 @@
 """Self-test for route_rules.py and route_repair.py's protected nets (MainBoardRouteSmall, checker on d18acdb).
 KiCad's bundled Python, run from Hardware/V1:
 
-    test_route_rules.py <d18acdb board> <scratch dir> [<03c9070 board> [<new routed board>]]
+    test_route_rules.py <d18acdb board> <scratch dir> [<03c9070 board> [<new routed board, or -> [<81924ee board>]]]
 
 The board must be the routed board of d18acdb (git show d18acdb:Hardware/V1/RobotBoardV1.kicad_pcb), where the
 checker found each problem by hand. Nothing is saved to it; route_repair runs on a copy in <scratch dir>.
@@ -41,6 +41,16 @@ The Freerouting check's via findings (ac14571), cases that must FAIL:
  24 BRAKE_PWR: the 7 single 0.8/0.4 vias in d18acdb's copper, each carrying 5 A against its 2.0 A (EST)
  25 3V3 and 3V3_BUCK: d18acdb's 0.6/0.3 vias at 2 A against 1.5 A, and their tracks under 0.51 mm
  26 (03c9070 board, in memory) a 5 A BRAKE_PWR segment moved to B.Cu through one 0.8/0.4 via at each end
+MainBoardRouteSmall fixes 2 (checker on 81924ee, fixes 1-4, 10, 16). With 81924ee's board (zones filled), cases that
+must FAIL, on its own copper or planted in memory:
+ 27 TRK_SW's two series 0.6/0.3 vias at (190.38, 102.78) and (191.38, 106.78): the SW pin carries the net's 2.5 A
+ 28 BRAKE_PWR's 0.55 mm trunk segment (30.17, 36.97)-(30.22, 35.92): not a neck (a 1.80 mm pad isn't fine pitch
+    against 1.82 mm, and it's a trunk)
+ 29 the checker's P7b: a 5 A BRAKE_PWR trunk segment at 0.20 mm plus an identical 0.20 mm copy on top
+ 30 a PACK_PROT layer change made two 0.45/0.2 vias more than 3 mm apart (2.0 A < 4.3 A)
+ 31 FLOOR with any one of CHAIN_K, STOP_RET, CON2_HI, MOD_3V3, BUCK_VCC, TRK_VCC, PERIPH_EN, GND's floors removed
+ 32 VIP: a via touching a pad only through a diagonal hash cell, and one centred in a thermal pad that also
+    touches a non-thermal pad
 Exit 1 if any case goes the wrong way.
 """
 import json
@@ -52,7 +62,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOARD, SCR = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 B03 = os.path.abspath(sys.argv[3]) if len(sys.argv) > 3 else None    # 03c9070's board (cases 13-19)
-BNEW = os.path.abspath(sys.argv[4]) if len(sys.argv) > 4 else None   # the new routed board (case 23)
+BNEW = os.path.abspath(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[4] != "-" else None   # the new routed board (23)
+B81 = os.path.abspath(sys.argv[5]) if len(sys.argv) > 5 else None    # 81924ee's board (cases 27-32)
 sys.argv = [sys.argv[0], "--board=" + BOARD]           # route_board reads its options at import
 sys.path.insert(0, HERE)
 import pcbnew as p  # noqa: E402
@@ -314,19 +325,140 @@ case(22, "CLASS and FLOOR as the code stands", False, bool(f22c or f22f), ", ".j
 # 24, 25: the Freerouting check's via findings, on d18acdb's own copper (the first board)
 b.BuildConnectivity()
 f24, l24, _ = RR.width_rule(b, {"BRAKE_PWR", "3V3", "3V3_BUCK"})
-v24 = [x for x in bad_lines(l24, "BRAKE_PWR") if "via 0.80" in x and "rated 2.0 A < 5.00 A" in x]
-case(24, "BRAKE_PWR: d18acdb's 7 single 0.8/0.4 vias at 5 A", True, len(v24) == 7, "%d vias" % len(v24))
+# MainBoardRouteSmall fixes 2: the via rule now rates every via-only cut (two single vias in series round a loop
+# are one cut of 4.0 A), so the 7 single vias show up in one-via or two-via cuts: count the distinct vias
+v24 = {(round(p.ToMM(v.GetPosition().x), 2), round(p.ToMM(v.GetPosition().y), 2))
+       for n_, vs, want, rated in RR.LAST_VIAS if n_ == "BRAKE_PWR" for v in vs
+       if abs(p.ToMM(v.GetBoundingBox().GetWidth()) - 0.80) < 0.01}
+OLD7 = {(31.72, 24.42), (25.58, 21.28), (31.72, 33.03), (29.58, 20.17), (41.62, 61.67), (29.58, 15.33), (32.67, 47.67)}
+v24 = {(round(x - 50, 2), round(y - 50, 2)) for x, y in v24}
+case(24, "BRAKE_PWR: d18acdb's 7 single 0.8/0.4 vias at 5 A", True, OLD7 <= v24,
+     "%d of the 7 caught; %d 0.8/0.4 vias in failing cuts in all (the pair at (17.42, 15.72) is new: two vias "
+     "%.1f A < 5 A)" % (len(OLD7 & v24), len(v24), 4.0))
 v25 = [x for n_ in ("3V3", "3V3_BUCK") for x in bad_lines(l24, n_) if "via 0.60" in x and "rated 1.5 A < 2.00 A" in x]
 t25 = [x for n_ in ("3V3", "3V3_BUCK") for x in bad_lines(l24, n_) if "< 0.51 mm (2.00 A)" in x]
-case(25, "3V3, 3V3_BUCK: 0.6/0.3 vias and tracks under 0.51 mm at 2 A (d18acdb)", True, len(v25) == 8 and bool(t25),
+# fixes 2: U401 (ESP32) is rated 0.5 A and R781 is light, so the vias to U401.2 and R781.1 no longer fail: 6 of 8
+case(25, "3V3, 3V3_BUCK: 0.6/0.3 vias and tracks under 0.51 mm at 2 A (d18acdb)", True, len(v25) == 6 and bool(t25),
      "%d vias, %d tracks" % (len(v25), len(t25)))
 
 if BNEW:
     bn = p.LoadBoard(BNEW)
     bn.BuildConnectivity()
-    fn, ln, _ = RR.width_rule(bn, {"TRK_SW", "TRK_5V", "TRK_VIN", "PACK_PROT", "BRAKE_PWR", "3V3", "3V3_BUCK"})
-    case(23, "WIDTH on the new board: TRK_SW, TRK_5V, TRK_VIN, PACK_PROT, BRAKE_PWR, 3V3, 3V3_BUCK", False, bool(fn),
-         ", ".join(fn))
+    fn, ln, _ = RR.width_rule(bn)
+    case(23, "WIDTH on the new board: every floored net, tracks and vias", False, bool(fn), ", ".join(fn))
+
+if B81:
+    b8 = p.LoadBoard(B81)
+    b8.BuildConnectivity()
+
+    def at(net, x, y, tol=0.03):
+        for t in b8.GetTracks():
+            if t.Type() == p.PCB_VIA_T and RB.short(t.GetNetname()) == net and \
+                    abs(p.ToMM(t.GetPosition().x) - 50 - x) < tol and abs(p.ToMM(t.GetPosition().y) - 50 - y) < tol:
+                return t
+        return None
+    f27, l27, _ = RR.width_rule(b8, {"TRK_SW"})
+    v27 = [x for x in bad_lines(l27, "TRK_SW") if "rated" in x and ("(190.38, 102.78)" in x or "(191.38, 106.78)" in x)]
+    case(27, "TRK_SW: two series 0.6/0.3 vias carry the SW pin's 2.5 A (81924ee)", True, len(v27) == 2, "; ".join(v27))
+    f28, l28, _ = RR.width_rule(b8, {"BRAKE_PWR"})
+    t28 = [x for x in bad_lines(l28, "BRAKE_PWR") if "0.55 mm < 1.82 mm" in x and "(30.2, 37.0)-(30.2, 35.9)" in x]
+    case(28, "BRAKE_PWR: the 0.55 mm trunk 'neck' (30.17, 36.97)-(30.22, 35.92) (81924ee)", True, bool(t28),
+         t28[0] if t28 else "")
+    # 29: the checker's P7b, in memory
+    nb8 = [k for k, v in b8.GetNetsByNetcode().items() if RB.short(v.GetNetname()) == "BRAKE_PWR"][0]
+    J8, adj8 = RR.net_graph(b8, nb8)
+    pick = None
+    for k in sorted(range(len(J8)), key=lambda k: -(J8[k][1].GetLength() if J8[k][0] == "trk" else 0)):
+        if J8[k][0] != "trk":
+            continue
+        need_, cur_, loop_ = RR._cut_need("BRAKE_PWR", J8, RR._cut(adj8, {k}, len(J8)))
+        if not loop_ and cur_ >= 4.9:
+            pick = J8[k][1]
+            break
+    w0 = pick.GetWidth()
+    pick.SetWidth(p.FromMM(0.20))
+    dup = p.PCB_TRACK(b8)
+    dup.SetStart(pick.GetStart())
+    dup.SetEnd(pick.GetEnd())
+    dup.SetWidth(p.FromMM(0.20))
+    dup.SetLayer(pick.GetLayer())
+    dup.SetNetCode(nb8)
+    b8.Add(dup)
+    f29, l29, _ = RR.width_rule(b8, {"BRAKE_PWR"})
+    b8.Remove(dup)
+    pick.SetWidth(w0)
+    t29 = [x for x in bad_lines(l29, "BRAKE_PWR") if "0.20 mm < 1.82 mm" in x]
+    case(29, "P7b: a 0.20 mm BRAKE_PWR trunk segment and its identical copy (%.1f mm)" % p.ToMM(pick.GetLength()), True,
+         bool(t29), t29[0] if t29 else "")
+    # 30: a PACK_PROT layer change as two 0.45/0.2 vias, the second moved 3.5 mm out on F.Cu and B.Cu stubs
+    v1, v2 = at("PACK_PROT", 149.675, 88.825, 0.05), at("PACK_PROT", 150.875, 88.125, 0.05)
+    keep = [(v.GetPosition(), v.GetWidth(p.F_Cu), v.GetDrillValue()) for v in (v1, v2)]
+    for v in (v1, v2):
+        v.SetWidth(p.FromMM(0.45))
+        v.SetDrill(p.FromMM(0.2))
+    q2 = v2.GetPosition()
+    dx, dy = q2.x - v1.GetPosition().x, q2.y - v1.GetPosition().y
+    L_ = (dx * dx + dy * dy) ** 0.5
+    q3 = p.VECTOR2I(int(q2.x + dx / L_ * p.FromMM(3.5)), int(q2.y + dy / L_ * p.FromMM(3.5)))
+    npp = v1.GetNetCode()
+    stubs = []
+    for lay in (p.F_Cu, p.B_Cu):
+        t_ = p.PCB_TRACK(b8)
+        t_.SetStart(q2)
+        t_.SetEnd(q3)
+        t_.SetWidth(p.FromMM(0.4))
+        t_.SetLayer(lay)
+        t_.SetNetCode(npp)
+        b8.Add(t_)
+        stubs.append(t_)
+    v2.SetPosition(q3)
+    dist = ((q3.x - v1.GetPosition().x) ** 2 + (q3.y - v1.GetPosition().y) ** 2) ** 0.5
+    f30, l30, _ = RR.width_rule(b8, {"PACK_PROT"})
+    v2.SetPosition(keep[1][0])
+    for t_ in stubs:
+        b8.Remove(t_)
+    for v, (q, w_, d_) in zip((v1, v2), keep):
+        v.SetWidth(w_)
+        v.SetDrill(d_)
+    v30 = [x for x in bad_lines(l30, "PACK_PROT") if "0.45+0.45" in x and "rated 2.0 A < 4.30 A" in x]
+    case(30, "PACK_PROT: two 0.45/0.2 vias %.1f mm apart at one layer change" % p.ToMM(dist), True, bool(v30),
+         v30[0] if v30 else "")
+    # 31: FLOOR, each of the nets the checker's P6 found unguarded, its floor taken out alone
+    got31 = []
+    for n_ in ("CHAIN_K", "STOP_RET", "CON2_HI", "MOD_3V3", "BUCK_VCC", "TRK_VCC", "PERIPH_EN", "GND"):
+        keep_ = W.NET_AMPS.pop(n_)
+        f31, l31 = RR.floor_rule()
+        W.NET_AMPS[n_] = keep_
+        got31.append((n_, bool(f31) and any(x.strip().startswith(n_ + ":") for x in l31)))
+    case(31, "FLOOR: one of CHAIN_K .. GND's floors taken out (each alone)", True, all(g for _, g in got31),
+         ", ".join("%s %s" % (n_, "caught" if g else "MISSED") for n_, g in got31))
+    # 32: VIP, in memory: (a) a via touching a pad's corner from the diagonal hash cell (a 0.2 mm hash); (b) a via
+    # centred in a pad taken as thermal that also touches a neighbouring pad
+    pads32 = [pd for fp in b8.GetFootprints() if fp.GetReference() == "U202" for pd in fp.Pads()]
+    pa = sorted(pads32, key=lambda pd: pd.GetNumber())[0]
+    bb = pa.GetBoundingBox()
+    via = p.PCB_VIA(b8)
+    via.SetWidth(p.FromMM(0.45))
+    via.SetDrill(p.FromMM(0.2))
+    via.SetLayerPair(p.F_Cu, p.B_Cu)
+    via.SetViaType(p.VIATYPE_THROUGH)
+    r = p.FromMM(0.225)
+    via.SetPosition(p.VECTOR2I(bb.GetRight() + int(r * 0.55), bb.GetBottom() + int(r * 0.55)))
+    b8.Add(via)
+    f32a, l32a, c32a = RR.vip_rule(b8, G=200000)
+    b8.Remove(via)
+    nb = sorted(pads32, key=lambda pd: (pd.GetPosition() - pa.GetPosition()).EuclideanNorm())[1]
+    qa, qb = pa.GetPosition(), nb.GetPosition()
+    mid = p.VECTOR2I(int(qa.x + 0.28 * (qb.x - qa.x)), int(qa.y + 0.28 * (qb.y - qa.y)))
+    via.SetPosition(mid)
+    b8.Add(via)
+    old_th = RR.thermal_pads
+    RR.thermal_pads = lambda bd: old_th(bd) | {("U202", pa.GetNumber())}
+    f32b, l32b, c32b = RR.vip_rule(b8)
+    RR.thermal_pads = old_th
+    b8.Remove(via)
+    case(32, "VIP: a diagonal-cell touch, and a thermal-pad via touching a non-thermal pad", True,
+         c32a[1] >= 1 and c32b[1] >= 1, "touching: %d (diagonal), %d (thermal + neighbour)" % (c32a[1], c32b[1]))
 
 print("%d of %d as expected" % (sum(res), len(res)))
 sys.exit(0 if all(res) else 1)

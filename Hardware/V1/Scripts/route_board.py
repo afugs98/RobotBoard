@@ -1346,14 +1346,23 @@ def neck_for(M, net, cls0, pads, w_req):
     failed at 0.5-1.0 mm in the first test route). None if no pad needs it."""
     if not W.has_floor(M.nets[net]) or w_req <= W.LIGHT_FLOOR + 1e-6:
         return None
-    fine = [pd for (_, _, _, pd) in pads if min(p.ToMM(pd.GetSize().x), p.ToMM(pd.GetSize().y)) < w_req - 1e-6]
+    # MainBoardRouteSmall fixes 2 (checker on 81924ee, finding 2): a pad is fine pitch only if clearly narrower than
+    # the need (route_width.is_fine), and pads a trunk neck failed at (NO_NECK, from fix_widths) get none. The neck
+    # is as wide as the pads it serves allow (route_width.neck_floor, as route_rules.is_neck checks): the mask holds
+    # only the fine pads of the narrowest neck class, so a neck never ends at a pad that allows a wider one.
+    def nar(pd):
+        return min(p.ToMM(pd.GetSize().x), p.ToMM(pd.GetSize().y))
+    fine = [pd for (_, _, _, pd) in pads if W.is_fine(nar(pd), w_req)
+            and (pd.GetParentFootprint().GetReference(), pd.GetNumber()) not in NO_NECK]
     if not fine:
         return None
-    # MainBoardRouteSmall fixes: the neck is as wide as the net's narrowest fine pad allows (route_width.neck_floor,
-    # the same rule route_rules.is_neck checks), not always LIGHT_FLOOR
-    nf = W.neck_floor(min(min(p.ToMM(pd.GetSize().x), p.ToMM(pd.GetSize().y)) for pd in fine), w_req)
-    fam = ("p02", "p04", "p06") if cls0 in FAMILY["power"] else ("s2", "s4", "s6")
-    ncls = [c for c in fam if CLASSES[c][0] <= nf + 1e-6][-1]
+    fam = ("p02", "p04", "p06", "p10") if cls0 in FAMILY["power"] else ("s2", "s4", "s6", "w10")
+
+    def ncls_of(pd):
+        nf = W.neck_floor(nar(pd), w_req)
+        return [c for c in fam if CLASSES[c][0] <= nf + 1e-6][-1]
+    ncls = min((ncls_of(pd) for pd in fine), key=lambda c: CLASSES[c][0])
+    fine = [pd for pd in fine if ncls_of(pd) == ncls]
     mask = None
     for pd in fine:
         if mask is None:
@@ -1738,7 +1747,7 @@ def _cell_ok(M, net, cls, li, j, i):
 def double_vias(M, net, log):
     """MainBoardRouteSmall fixes (PACK_PROT, Wags 2026-12-30): every layer change of a net in
     route_width.VIA_GROUP_AMPS needs vias rated together for that current. For each group route_rules.width_rule
-    finds short, add 1.2/0.6 vias beside it (1.4-2.8 mm off, within route_rules.VIA_CLUSTER), each joined to the
+    finds short, add 1.2/0.6 vias beside it (1.4-2.8 mm off), each joined to the
     group's biggest via by a straight 1.0 mm track on F.Cu and on B.Cu, where every cell is free under the router's
     own rules. Returns (vias added, groups still short)."""
     import route_rules as RR
@@ -1806,6 +1815,7 @@ def fix_widths(M, net, log, rounds=2):
         RR.width_rule(M.b, {name})
         bad = [(t, need) for n_, t, need in RR.LAST_BAD]
         vbad = [(vs, want, rated) for _, vs, want, rated in RR.LAST_VIAS]
+        NO_NECK.update(RR.LAST_NECKPADS)
         left = ["%s %.2f mm < %.2f mm" % (name, p.ToMM(t.GetWidth()), need) for t, need in bad] + \
                ["%s vias %.1f A < %.1f A" % (name, rated, want) for _, want, rated in vbad]
         if not left or rnd == rounds:
@@ -1850,6 +1860,7 @@ def fix_widths(M, net, log, rounds=2):
 
 NECKED = []
 DEFERRED = set()
+NO_NECK = set()                   # (ref, pad) where a neck made a trunk too thin (fix_widths); no neck there again
 
 
 def open_islands(M, net):

@@ -21,6 +21,13 @@ check_routing.py runs them; test_route_rules.py tests them. KiCad's bundled Pyth
 - FLOOR, CLASS (findings 1-3, 6; Wags's case c): every current-carrying net has a floor and a class that isn't the
   signal one; R5's guarded nets keep 0.2 mm and 0.6/0.3 mm vias.
 - VIP (finding 9): vias in or touching an SMD pad, thermal pads aside.
+MainBoardRouteSmall fixes 2 (checker on 81924ee, findings 1-5, 10, 16), replacing the matching parts above:
+- WIDTH cuts whole units (a segment and the same-layer segments lying along it), so an overlapping copy no longer
+  makes a "loop"; loop copper is held to route_width.loop_floor (a 1 A+ net's IPC width); a neck is judged by the
+  fine pad it touches (route_width.is_fine: clearly narrower than the need), and never on a trunk; vias are rated
+  by every via-only cut of the net (via_cuts), however far apart; a buck's SW pin carries the net's current.
+- FLOOR also covers the Power netclass, relay contacts, power connector pins, LMR36520 VCC, TPS22917 ON, GND.
+- JOINED: no net joined on the base board (joined_base.txt) left with a stuck island. PUMPG: the pump gates short.
 """
 import collections
 
@@ -231,11 +238,12 @@ def _cut(adj, gone, n):
 
 
 def _cut_need(name, J, comps):
-    """(need mm, amps, loop?) for copper whose removal leaves comps: the worst side of the cut."""
+    """(need mm, amps, loop?) for copper whose removal leaves comps: the worst side of the cut. A loop is held to
+    route_width.loop_floor (MainBoardRouteSmall fixes 2: at least the IPC width of a 1 A+ net's current)."""
     pads = [x for x in range(len(J)) if J[x][0] == "pad"]
     if len(comps) < 2:                                   # a loop: the copper shares the current
         side = [J[x][4] for x in pads]
-        need = W.LIGHT_FLOOR if all(lt for _, lt in side) else W.FIXED_W.get(name, W.BASE.get(name, W.LIGHT_FLOOR))
+        need = W.LIGHT_FLOOR if all(lt for _, lt in side) else W.loop_floor(name)
         return need, 0.0, True
     need, cur = 0.0, 0.0
     for comp in comps:
@@ -247,116 +255,275 @@ def _cut_need(name, J, comps):
     return need, cur, False
 
 
-def is_neck(t, need, pads):
-    """A track segment narrower than need is a neck, and passes, if it lies within NECK_LEN of the outline of a pad
-    of its net that is itself narrower than need, and is at least route_width.neck_floor of the narrowest such pad of
-    the net (MainBoardRouteSmall fixes: was LIGHT_FLOOR for any pad; route_board.neck_for draws the same)."""
-    fine = [pd for pd in pads if min(p.ToMM(pd.GetSize().x), p.ToMM(pd.GetSize().y)) < need - 1e-6]
-    if not fine:
-        return False
-    nf = W.neck_floor(min(min(p.ToMM(pd.GetSize().x), p.ToMM(pd.GetSize().y)) for pd in fine), need)
-    if p.ToMM(t.GetWidth()) < nf - 1e-6:
-        return False
-    L = t.GetLayer()
-    lim = p.FromMM(W.NECK_LEN + 0.05)
-    for pd in fine:
-        if not (pd.IsOnLayer(L) and pd.FlashLayer(L)):
+def _pad_narrow(pd):
+    return min(p.ToMM(pd.GetSize().x), p.ToMM(pd.GetSize().y))
+
+
+def _seg_dist(a, b, q):
+    """Distance (nm) from point q to segment a-b."""
+    ax, ay, bx, by, qx, qy = a.x, a.y, b.x, b.y, q.x, q.y
+    dx, dy = bx - ax, by - ay
+    L2 = dx * dx + dy * dy
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((qx - ax) * dx + (qy - ay) * dy) / L2))
+    return ((qx - ax - t * dx) ** 2 + (qy - ay - t * dy) ** 2) ** 0.5
+
+
+def _inside(t, u):
+    """Track u lies within track t's copper (both its ends within t's half width of t's centre line)."""
+    r = t.GetWidth() / 2 + 1000
+    return _seg_dist(t.GetStart(), t.GetEnd(), u.GetStart()) <= r and _seg_dist(t.GetStart(), t.GetEnd(), u.GetEnd()) <= r
+
+
+def _units(J, adj):
+    """MainBoardRouteSmall fixes 2 (checker on 81924ee, finding 3): the track segments cut together. A segment and
+    every same-layer segment that lies within it, or that it lies within (an overlapping copy, a stair-step corner
+    piece), are one unit: cutting one of them alone leaves the other and calls it a loop. The unit's width is its
+    widest member's (overlapping copper is the union, not the sum)."""
+    out, seen = [], set()
+    for k in range(len(J)):
+        if J[k][0] != "trk" or k in seen:
             continue
-        sh = pd.GetEffectiveShape(L)
-        if sh.Collide(t.GetStart(), lim) and sh.Collide(t.GetEnd(), lim):
-            return True
+        t = J[k][1]
+        u = {k}
+        st = [k]
+        while st:
+            x = st.pop()
+            tx = J[x][1]
+            for m in adj[x]:
+                if m in u or J[m][0] != "trk" or J[m][1].GetLayer() != tx.GetLayer():
+                    continue
+                if _inside(tx, J[m][1]) or _inside(J[m][1], tx):
+                    u.add(m)
+                    st.append(m)
+        seen |= u
+        out.append(sorted(u))
+    return out
+
+
+def _in_zone(J, adj, k):
+    """The track segment lies inside a same-net fill on its layer (start, end and middle): the pour carries it."""
+    t = J[k][1]
+    L = t.GetLayer()
+    a, c = t.GetStart(), t.GetEnd()
+    mid = p.VECTOR2I((a.x + c.x) // 2, (a.y + c.y) // 2)
+    for m in adj[k]:
+        if J[m][0] == "zone" and L in J[m][2]:
+            u = J[m][2][L]
+            if u.Contains(a) and u.Contains(c) and u.Contains(mid):
+                return True
     return False
+
+
+def is_neck(J, unit, need, comps):
+    """A unit narrower than need is a neck, and passes, only if (MainBoardRouteSmall fixes 2, checker on 81924ee,
+    finding 2):
+    - it lies within NECK_LEN of a same-net pad that is clearly narrower than the need (route_width.is_fine);
+    - it is at least route_width.neck_floor of the pad it touches (the nearest such pad), not of the net's narrowest;
+    - it is a leg, not a trunk: where the cut splits the net, the side holding that pad holds no pad of another part.
+    Returns (neck?, why not)."""
+    w = max(p.ToMM(J[k][1].GetWidth()) for k in unit)
+    lim = p.FromMM(W.NECK_LEN + 0.05)
+    best = None
+    for x in range(len(J)):
+        if J[x][0] != "pad":
+            continue
+        pd = J[x][1]
+        if not W.is_fine(_pad_narrow(pd), need):
+            continue
+        ok = True
+        dmin = None
+        for k in unit:
+            t = J[k][1]
+            L = t.GetLayer()
+            if not (pd.IsOnLayer(L) and pd.FlashLayer(L)):
+                ok = False
+                break
+            sh = pd.GetEffectiveShape(L)
+            if not (sh.Collide(t.GetStart(), lim) and sh.Collide(t.GetEnd(), lim)):
+                ok = False
+                break
+            d = _seg_dist(t.GetStart(), t.GetEnd(), pd.GetPosition())
+            dmin = d if dmin is None else min(dmin, d)
+        if ok and (best is None or dmin < best[0]):
+            best = (dmin, x)
+    if best is None:
+        return False, "no fine-pitch pad"
+    pd = J[best[1]][1]
+    if w < W.neck_floor(_pad_narrow(pd), need) - 1e-6:
+        return False, "under the neck floor of %s.%s" % (pd.GetParentFootprint().GetReference(), pd.GetNumber())
+    if len(comps) >= 2:
+        ref = pd.GetParentFootprint().GetReference()
+        for comp in comps:
+            if best[1] in comp:
+                others = {J[x][1].GetParentFootprint().GetReference() for x in comp if J[x][0] == "pad"} - {ref}
+                if others:
+                    return False, "a trunk (%s side also feeds %s)" % (ref, ",".join(sorted(others)[:3]))
+    return True, ""
 
 
 LAST_BAD = []      # (net name, track, width it needs) of the last width_rule run (route_widen.py)
 LAST_VIAS = []     # (net name, [vias], amps needed, amps rated) of the last width_rule run (route_vias.py)
-VIA_CLUSTER = 3.0  # mm: parallel vias of one net this close (centre to centre, chained) share a layer change and
-                   # are rated together (via_clusters)
+LAST_NECKPADS = set()   # (ref, pad) of fine pads that a failing trunk neck touched (route_board: no neck there)
+VIA_ENUM_MAX = 12  # layer islands: up to this many, every bipartition is tried; more, the pairwise cuts only
 
 
-def via_clusters(J, adj):
-    """The layer changes of a net: a via whose removal splits the net stands alone; vias that don't (each in parallel
-    with copper round it) and lie within VIA_CLUSTER of each other (chained) are one group, cut together."""
-    vs, out1 = [], []
-    for k in range(len(J)):
-        if J[k][0] != "via":
+def via_cuts(J, adj):
+    """MainBoardRouteSmall fixes 2 (checker on 81924ee, finding 4: no 3 mm VIA_CLUSTER limit): the via-only cuts
+    of a net. The copper without its vias falls into layer islands (a TH pad or a fill joins its layers); each via
+    joins the islands it touches. For a side S (a connected set of islands), the vias leaving S are a cut that
+    carries S's current. With up to VIA_ENUM_MAX islands every connected side is tried; with more (the plane
+    nets), the sides left by every single via and by every set of vias joining one island to one other.
+    Returns [([via indices], [copper index sets of the sides])]."""
+    vias = [k for k in range(len(J)) if J[k][0] == "via"]
+    if not vias:
+        return []
+    isl, comp_of = [], {}
+    for s0 in range(len(J)):
+        if J[s0][0] == "via" or s0 in comp_of:
             continue
-        if len(_cut(adj, {k}, len(J))) >= 2:
-            out1.append([k])
-        else:
-            vs.append(k)
-    par = {k: k for k in vs}
+        c = {s0}
+        st = [s0]
+        while st:
+            x = st.pop()
+            for y in adj[x]:
+                if J[y][0] != "via" and y not in c:
+                    c.add(y)
+                    st.append(y)
+        for x in c:
+            comp_of[x] = len(isl)
+        isl.append(c)
+    vt = {v: {comp_of[y] for y in adj[v] if J[y][0] != "via"} for v in vias}
+    vt = {v: s_ for v, s_ in vt.items() if len(s_) >= 2}
+    n = len(isl)
+    vadj = collections.defaultdict(list)
+    for v, s_ in vt.items():
+        for a in s_:
+            vadj[a].append(v)
 
-    def f(x):
-        while par[x] != x:
-            par[x] = par[par[x]]
-            x = par[x]
-        return x
-    lim = p.FromMM(VIA_CLUSTER)
-    for i in range(len(vs)):
-        pi = J[vs[i]][1].GetPosition()
-        for k in range(i + 1, len(vs)):
-            pk = J[vs[k]][1].GetPosition()
-            if abs(pi.x - pk.x) <= lim and abs(pi.y - pk.y) <= lim and (pi - pk).EuclideanNorm() <= lim:
-                par[f(vs[i])] = f(vs[k])
+    def connected(S, cut):
+        S = set(S)
+        if not S:
+            return False
+        s0 = next(iter(S))
+        seen = {s0}
+        st = [s0]
+        while st:
+            a = st.pop()
+            for v in vadj[a]:
+                if v in cut:
+                    continue
+                for c in vt[v]:
+                    if c in S and c not in seen:
+                        seen.add(c)
+                        st.append(c)
+        return seen == S
+
+    # A side S (a connected set of islands, not all of them): the vias leaving it carry S's current. The far side
+    # may fall apart (a via joining three islands); its current is still the one crossing S's edge.
+    sides = set()
+    if n <= VIA_ENUM_MAX:
+        for mask in range(1, (1 << n) - 1):
+            S = frozenset(i for i in range(n) if mask >> i & 1)
+            cut = {v for v, s_ in vt.items() if s_ & S and s_ - S}
+            if cut and connected(S, cut):
+                sides.add(S)
+    else:
+        cand = set(frozenset([v]) for v in vt)
+        pairs = collections.defaultdict(set)
+        for v, s_ in vt.items():
+            for a in s_:
+                for c in s_:
+                    if a < c:
+                        pairs[(a, c)].add(v)
+        cand |= {frozenset(vs) for vs in pairs.values()}
+        for cut in cand:
+            for a0 in set().union(*[vt[v] for v in cut]):
+                seen = {a0}
+                st = [a0]
+                while st:
+                    a = st.pop()
+                    for v in vadj[a]:
+                        if v in cut:
+                            continue
+                        for c in vt[v]:
+                            if c not in seen:
+                                seen.add(c)
+                                st.append(c)
+                if len(seen) < n:
+                    sides.add(frozenset(seen))
     out = collections.defaultdict(list)
-    for k in vs:
-        out[f(k)].append(k)
-    return out1 + [g for g in out.values() if len(g) > 1]
+    for S in sides:
+        cut = frozenset(v for v, s_ in vt.items() if s_ & S and s_ - S)
+        if cut:
+            out[cut].append(set().union(*[isl[i] for i in S]))
+    return sorted(((sorted(c), As) for c, As in out.items()), key=lambda ca: (len(ca[0]), ca[0]))
 
 
 def width_rule(b, only=None):
     """WIDTH over every net with a floor: tracks and vias. Returns (fails, lines, table); the failing segments go to
     LAST_BAD, the vias rated below their current to LAST_VIAS.
-    - A track segment: cut it out of the net's copper graph (net_graph); the current is route_width.need_width over
-      the sides it leaves (the worst one at a T); copper that still joins round it (a loop) is held to the net's base
-      floor. A neck at a fine pad passes (is_neck).
-    - Vias: each cluster of one net's vias within VIA_CLUSTER of each other is cut together; their EST ratings
-      (route_width.via_amps) summed must carry the cut's current, and for PACK_PROT at least
-      route_width.VIA_GROUP_AMPS (4.3 A) wherever the current is real."""
+    - Tracks (MainBoardRouteSmall fixes 2): each unit (_units: a segment with the same-layer segments overlapping
+      it lengthwise) is cut out of the net's copper graph; the current is route_width.need_width over the sides it
+      leaves (the worst one at a T). Copper that still joins round it (a loop) is held to route_width.loop_floor.
+      A segment inside a same-net fill is the pour's. A neck at a fine pad passes (is_neck: by the pad it touches,
+      on a leg only).
+    - Vias: every via-only cut (via_cuts, any distance apart); their EST ratings (route_width.via_amps) summed must
+      carry the cut's current, and for PACK_PROT at least route_width.VIA_GROUP_AMPS (4.3 A) wherever the current
+      is real."""
     fails, lines, table = [], [], []
     del LAST_BAD[:]
     del LAST_VIAS[:]
+    LAST_NECKPADS.clear()
     for nc, ni in sorted(b.GetNetsByNetcode().items(), key=lambda kv: RB.short(kv[1].GetNetname())):
         name = RB.short(ni.GetNetname())
         if nc <= 0 or not W.has_floor(name) or (only and name not in only):
             continue
         J, adj = net_graph(b, nc)
         segs = [k for k in range(len(J)) if J[k][0] == "trk"]
-        pads = [J[k][1] for k in range(len(J)) if J[k][0] == "pad"]
+        pads_ = [x for x in range(len(J)) if J[x][0] == "pad"]
         bad, vbad = [], []
         narrow = None
         necks = 0
-        for k in segs:
-            t = J[k][1]
-            wmm = p.ToMM(t.GetWidth())
-            need, cur, loop = _cut_need(name, J, _cut(adj, {k}, len(J)))
-            neck = wmm < need - 1e-6 and is_neck(t, need, pads)
+        for unit in _units(J, adj):
+            if all(_in_zone(J, adj, k) for k in unit):
+                continue
+            wmm = max(p.ToMM(J[k][1].GetWidth()) for k in unit)
+            comps = _cut(adj, set(unit), len(J))
+            need, cur, loop = _cut_need(name, J, comps)
+            neck, why = (False, "")
+            if wmm < need - 1e-6:
+                neck, why = is_neck(J, unit, need, comps)
             if neck:
                 necks += 1
             elif narrow is None or wmm < narrow[0] - 1e-9 or (abs(wmm - narrow[0]) < 1e-9 and need > narrow[1]):
                 narrow = (wmm, need)
             if wmm < need - 1e-6 and not neck:
-                LAST_BAD.append((name, t, need))
+                for k in unit:
+                    LAST_BAD.append((name, J[k][1], need))
+                if why.startswith("a trunk") or why.startswith("under"):
+                    for x in pads_:
+                        pd = J[x][1]
+                        if W.is_fine(_pad_narrow(pd), need):
+                            t0 = J[unit[0]][1]
+                            if pd.GetEffectiveShape(t0.GetLayer()).Collide(t0.GetStart(), p.FromMM(W.NECK_LEN)) \
+                                    if pd.IsOnLayer(t0.GetLayer()) else False:
+                                LAST_NECKPADS.add((pd.GetParentFootprint().GetReference(), pd.GetNumber()))
+                t = J[unit[0]][1]
                 s_, e_ = t.GetStart(), t.GetEnd()
-                bad.append("%s %.2f mm < %.2f mm (%s) %s (%.1f, %.1f)-(%.1f, %.1f)" % (
-                    name, wmm, need, "in a loop" if loop else "%.2f A" % cur, t.GetLayerName(),
-                    p.ToMM(s_.x) - RB.OX, p.ToMM(s_.y) - RB.OY, p.ToMM(e_.x) - RB.OX, p.ToMM(e_.y) - RB.OY))
-        for cl in via_clusters(J, adj):
-            comps = _cut(adj, set(cl), len(J))
-            if len(comps) < 2:
-                continue
-            pads_ = [x for x in range(len(J)) if J[x][0] == "pad"]
-            cur, light = 0.0, True
-            for comp in comps:
-                A = [J[x][4] for x in pads_ if x in comp]
-                B = [J[x][4] for x in pads_ if x not in comp]
-                _, c_ = W.need_width(name, A, B)
-                small = A if sum(a for a, _ in A) <= sum(a for a, _ in B) else B
-                if small and not all(lt for _, lt in small):
-                    light = False
-                cur = max(cur, c_)
-            want = max(cur, W.VIA_GROUP_AMPS.get(name, 0.0)) if not light else cur
+                bad.append("%s %.2f mm < %.2f mm (%s)%s %s (%.1f, %.1f)-(%.1f, %.1f)%s" % (
+                    name, wmm, need, "in a loop" if loop else "%.2f A" % cur,
+                    " x%d" % len(unit) if len(unit) > 1 else "", t.GetLayerName(),
+                    p.ToMM(s_.x) - RB.OX, p.ToMM(s_.y) - RB.OY, p.ToMM(e_.x) - RB.OX, p.ToMM(e_.y) - RB.OY,
+                    "; not a neck: " + why if why and why != "no fine-pitch pad" else ""))
+        for cl, As in via_cuts(J, adj):
+            want = 0.0
+            for A in As:
+                Ap = [J[x][4] for x in pads_ if x in A]
+                Bp = [J[x][4] for x in pads_ if x not in A]
+                _, cur = W.need_width(name, Ap, Bp)
+                small = Ap if sum(a for a, _ in Ap) <= sum(a for a, _ in Bp) else Bp
+                light = not small or all(lt for _, lt in small)
+                want = max(want, max(cur, W.VIA_GROUP_AMPS.get(name, 0.0)) if not light else cur)
             rated = sum(W.via_amps(p.ToMM(J[x][1].GetBoundingBox().GetWidth())) for x in cl)
             if rated < want - 1e-6:
                 LAST_VIAS.append((name, [J[x][1] for x in cl], want, rated))
@@ -381,14 +548,15 @@ def width_rule(b, only=None):
            "below their current: %d" % (len(table), len([r for r in table if r[3]]), len([r for r in table if r[5]]))]
     for name, nw, need, nbad, nnk, nvb in table:
         base = W.FIXED_W.get(name, W.BASE.get(name, W.LIGHT_FLOOR))
-        extra = ("; %d necks at fine-pitch pads" % nnk if nnk else "") + ("; %d tracks below" % nbad if nbad else "") \
+        lf = W.loop_floor(name)
+        extra = ("; %d necks at fine-pitch pads (legs)" % nnk if nnk else "") + ("; %d tracks below" % nbad if nbad else "") \
             + ("; %d via groups under-rated" % nvb if nvb else "")
         if nw is None:
             hdr.append("   %-14s no tracks (pours and pads only); %s A (%s)%s" % (
                 name, W.NET_AMPS[name][0], W.NET_AMPS[name][1], extra))
         else:
-            hdr.append("   %-14s narrowest %.2f mm (needs %.2f there); base floor %.2f; %s A (%s)%s" % (
-                name, nw, need, base, W.NET_AMPS[name][0], W.NET_AMPS[name][1], extra))
+            hdr.append("   %-14s narrowest %.2f mm (needs %.2f there); base floor %.2f; loop floor %.2f; %s A (%s)%s" % (
+                name, nw, need, base, lf, W.NET_AMPS[name][0], W.NET_AMPS[name][1], extra))
     return fails, hdr + lines, table
 
 
@@ -401,7 +569,19 @@ def width_rule(b, only=None):
 import os as _os
 import re as _re
 
-POWER_PINS = {"VIN", "VIN1", "VIN2", "VOUT", "VI", "VO", "OUT", "IN", "SW", "V_{DD}"}
+POWER_PINS = {"VIN", "VIN1", "VIN2", "VOUT", "VI", "VO", "OUT", "IN", "SW", "V_{DD}", "VCC"}
+# MainBoardRouteSmall fixes 2 (checker on 81924ee, finding 10): FLOOR also covers the Power netclass, the relay
+# contacts, the power connector pins, a load switch's ON line and the plane nets. VCC above is a regulator's own
+# bias pin (LMR36520 VCC: BUCK_VCC, TRK_VCC, NVB_VCC, AUX_VCC).
+POWER_PINS_BY_IC = {"TPS22917": {"ON"}}       # the load switch's ON line also drives Q402 / Q2002 (PERIPH_EN)
+RELAY_COIL_PINS = {"G5V-2": {"1", "16"}}      # every other pin of these relays is a contact
+CONN_PIN_NAMES = {"VBUS", "VIN", "VCC", "5V", "3V3", "+5V", "+3V3", "+24V", "V+"}
+POWER_CONN_PINS = {                           # connector pins that carry a supply or load current (Pin_N names)
+    "J101": {"1"}, "J102": {"1"}, "J701": {"1", "3"}, "J702": {"1", "2"}, "J703": {"1", "2", "3", "4"},
+    "J901": {"1", "2"}, "J902": {"1", "2"}, "J903": {"1", "2"}, "J904": {"1", "2"}, "J1001": {"1", "2"},
+    "J1101": {"1"}, "J1503": {"7", "15"}, "J1901": {"1"}, "J2001": {"1"}, "J2002": {"1"}, "J2003": {"1"},
+    "J2004": {"1"}, "J2104": {"1", "2"}, "J2105": {"1"}, "J2106": {"1", "2"}, "J502": {"1"},
+}
 POWER_ICS = _re.compile(r"^(LMR36520|AP2112|LM2936|TPS7A4|TPS22917|TPS2116|UCC27511)")
 RATED_FET = _re.compile(r"(?<![A-Za-z0-9.])(\d+(\.\d+)?)\s*A\b|^(BUK9M|HYG|DMN10H)")   # not "AO3401A"
 RATED_DIODE = _re.compile(r"\(\s*\d+(\.\d+)?\s*A\b")
@@ -426,7 +606,7 @@ def floor_needed():
         k = _re.match(r"^[A-Z]+", ref).group(0)
         names = None
         for pin, n in q["pins"].items():
-            if n in ("GND", "NC"):
+            if n == "NC":
                 continue
             why = None
             if k in ("L", "F"):
@@ -441,17 +621,45 @@ def floor_needed():
                     why = "%s.%s %s (rated FET)" % (ref, pin, names.get(pin))
             elif k == "D" and RATED_DIODE.search(v):
                 why = "%s.%s (rated diode %s)" % (ref, pin, v[:8])
+            elif k == "K" and any(v.startswith(x) for x in RELAY_COIL_PINS) and \
+                    pin not in [c for x, cs in RELAY_COIL_PINS.items() if v.startswith(x) for c in cs]:
+                why = "%s.%s (relay contact)" % (ref, pin)
+            elif k == "J" and (pin in POWER_CONN_PINS.get(ref, ()) or
+                               _pin_names_safe(q).get(pin) in CONN_PIN_NAMES):
+                why = "%s.%s (power connector pin)" % (ref, pin)
+            if k == "U" and not why:
+                for ic, pins in POWER_PINS_BY_IC.items():
+                    if v.startswith(ic):
+                        names = names if names is not None else _pin_names(q)
+                        if names.get(pin) in pins:
+                            why = "%s.%s %s (%s)" % (ref, pin, names.get(pin), ic)
             if why:
                 out.setdefault(n, []).append(why)
+    for full in RB.POWER_FULL:
+        out.setdefault(RB.short(full), []).append("Power netclass")
+    for n in RB.PLANE_NETS:
+        out.setdefault(n, []).append("plane net")
     return out
+
+
+_PN_CACHE = {}
+
+
+def _pin_names_safe(q):
+    if q["ref"] not in _PN_CACHE:
+        try:
+            _PN_CACHE[q["ref"]] = _pin_names(q)
+        except Exception:
+            _PN_CACHE[q["ref"]] = {}
+    return _PN_CACHE[q["ref"]]
 
 
 def floor_rule():
     """(fails, lines): FLOOR."""
     need = floor_needed()
     miss = sorted(n for n in need if not W.has_floor(n))
-    lines = ["FLOOR: %d nets on an inductor, fuse, regulator power pin, rated FET channel or rated diode; %d with no "
-             "floor" % (len(need), len(miss))]
+    lines = ["FLOOR: %d nets on an inductor, fuse, regulator power pin, rated FET channel, rated diode, relay contact, "
+             "power connector pin, the Power netclass or a plane; %d with no floor" % (len(need), len(miss))]
     lines += ["   %s: %s" % (n, "; ".join(need[n][:4])) for n in miss]
     return (["FLOOR: %d" % len(miss)] if miss else []), lines
 
@@ -512,14 +720,13 @@ def thermal_pads(b):
     return out
 
 
-def vip_rule(b):
+def vip_rule(b, G=1000000):
     """(fails, lines, counts): vias with their centre in an SMD pad, or whose barrel touches one, not counting
     thermal pads (thermal_pads). Via-in-pad needs paid via covering on 4 layers (the Owner's money), so the router
     keeps vias beside pads; this counts what's left."""
     therm = thermal_pads(b)
     smd = [(fp, pd) for fp in b.GetFootprints() for pd in fp.Pads() if pd.GetAttribute() == p.PAD_ATTRIB_SMD]
-    cells = _hash([pd.GetBoundingBox() for _, pd in smd])
-    G = 1000000
+    cells = _hash([pd.GetBoundingBox() for _, pd in smd], G)
     cen, edge, th, ex = 0, 0, 0, []
     for v in b.GetTracks():
         if v.Type() != p.PCB_VIA_T:
@@ -527,17 +734,23 @@ def vip_rule(b):
         c = v.GetPosition()
         r = p.FromMM(p.ToMM(v.GetBoundingBox().GetWidth()) / 2)
         kind = None
-        for k in cells.get((c.x // G, c.y // G), []) + cells.get(((c.x + r) // G, c.y // G), []) + \
-                cells.get(((c.x - r) // G, c.y // G), []) + cells.get((c.x // G, (c.y + r) // G), []) + \
-                cells.get((c.x // G, (c.y - r) // G), []):
+        # MainBoardRouteSmall fixes 2 (checker on 81924ee, finding 16): every hash cell the via's disc covers
+        # (diagonals too), and a non-thermal pad's hit (centre, then edge) wins over a thermal pad's
+        ks = sorted({k for gx in range((c.x - r) // G, (c.x + r) // G + 1)
+                     for gy in range((c.y - r) // G, (c.y + r) // G + 1) for k in cells.get((gx, gy), [])})
+        rank = {"c": 3, "e": 2, "t": 1}
+        for k in ks:
             fp, pd = smd[k]
             L = p.F_Cu if pd.IsOnLayer(p.F_Cu) else p.B_Cu
             sh = pd.GetEffectiveShape(L)
-            if sh.Collide(c, 0):
-                kind = ("t" if (fp.GetReference(), pd.GetNumber()) in therm else "c", fp, pd)
-                break
+            hit = None
             if sh.Collide(c, r):
-                kind = kind or ("t" if (fp.GetReference(), pd.GetNumber()) in therm else "e", fp, pd)
+                if (fp.GetReference(), pd.GetNumber()) in therm:
+                    hit = "t"
+                else:
+                    hit = "c" if sh.Collide(c, 0) else "e"
+            if hit and (kind is None or rank[hit] > rank[kind[0]]):
+                kind = (hit, fp, pd)
         if not kind:
             continue
         if kind[0] == "t":
@@ -555,3 +768,62 @@ def vip_rule(b):
     lines = ["VIP: vias in an SMD pad %d, touching one %d (thermal-pad vias, allowed: %d)" % (cen, edge, th)]
     lines += ["   " + s for s in ex]
     return (["VIP: %d" % (cen + edge)] if cen + edge else []), lines, (cen, edge, th)
+
+
+# MainBoardRouteSmall fixes 2 (checker on 81924ee, finding 5: WS1-4_FB and BRAKE2/3_G were joined on 03c9070 and
+# lost on 81924ee, with nothing to say so). JOINED: every net listed in joined_base.txt (the nets with no stuck
+# island on the base board, 03c9070) must still have none, unless JOINED_EXCEPT lists it with a reason.
+JOINED_FILE = "joined_base.txt"
+JOINED_EXCEPT = {
+}
+
+
+def joined_base():
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), JOINED_FILE)
+    out = []
+    for ln in open(path):
+        ln = ln.split("#")[0].strip()
+        if ln:
+            out.append(ln)
+    return out
+
+
+def joined_rule(M, isl):
+    base = set(joined_base())
+    lost = []
+    for net, groups in isl.items():
+        name = M.nets[net]
+        if name in base and name not in JOINED_EXCEPT and stuck_of(M, net, groups)[0]:
+            lost.append(name)
+    lines = ["JOINED: nets joined on the base board (03c9070, %s: %d) now with a stuck island: %d%s" % (
+        JOINED_FILE, len(base), len(lost), (" (excepted: %s)" % ", ".join(
+            "%s: %s" % kv for kv in sorted(JOINED_EXCEPT.items()))) if JOINED_EXCEPT else "")]
+    lines += ["   " + n for n in sorted(lost)]
+    return (["JOINED: %s" % ", ".join(sorted(lost))] if lost else []), lines
+
+
+# MainBoardRouteSmall fixes 2 (the lead, on the checker's finding 9): the pump gate nets stay short and on one layer
+# change at most (hygiene: the UCC27511's ~1 A gate peaks and Q1001's Miller current; the driver sits by Q1001).
+PUMPG_NETS = ("PUMP_G", "PUMP_GH", "PUMP_GL")
+PUMPG_MAX_MM = 15.0
+PUMPG_MAX_VIAS = 1
+
+
+def pumpg_rule(b):
+    fails, lines = [], ["PUMPG: %s each <= %.0f mm of track, <= %d via" % ("/".join(PUMPG_NETS), PUMPG_MAX_MM,
+                                                                              PUMPG_MAX_VIAS)]
+    for name in PUMPG_NETS:
+        L, nv = 0.0, 0
+        for t in b.GetTracks():
+            if RB.short(t.GetNetname()) != name:
+                continue
+            if t.Type() == p.PCB_VIA_T:
+                nv += 1
+            else:
+                L += p.ToMM(t.GetLength())
+        bad = L > PUMPG_MAX_MM + 1e-6 or nv > PUMPG_MAX_VIAS
+        lines.append("   %-8s %.1f mm, %d vias%s" % (name, L, nv, "  FAIL" if bad else ""))
+        if bad:
+            fails.append("PUMPG: %s %.1f mm %d vias" % (name, L, nv))
+    return fails, lines

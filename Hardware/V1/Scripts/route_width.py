@@ -29,7 +29,11 @@ NECK_LEN = 1.0                   # mm from a pad's outline: a track may neck to 
 # MainBoardRouteSmall fixes (checker on 03c9070, finding 1: 1.15 mm necks at 0.15 mm on the buck switch nodes): a
 # neck is no narrower than the pad allows. Its floor is the widest of these steps that fits the net's narrowest
 # fine pad (narrower than the need) and the need: a 0.6 mm SOIC pin's neck is 0.55 mm, a 0.3 mm QFN pin's 0.2 mm. The router's neck classes are the same widths (s2 / s4 / s6, p02 / p04 / p06).
-NECK_STEPS = (0.20, 0.40, 0.55)
+NECK_STEPS = (0.20, 0.40, 0.55, 1.00)
+# MainBoardRouteSmall fixes 2 (checker on 81924ee, finding 2): a pad counts as fine pitch only if it is clearly
+# narrower than the need (a 1.80 mm diode pad against BRAKE_PWR's 1.82 mm is not), and a neck's floor is taken from
+# the pad it touches. 1.00 mm (w10 / p10) joins the steps, so a 1.5 mm connector pad's neck is 1.0 mm, not 0.55 mm.
+NECK_FINE = 0.85                 # a pad is fine pitch if its narrow side is under NECK_FINE x the need
 
 # Design current per net (A) and its source. The default current of a pad on the net; fuses and the parts listed
 # in PART_AMPS carry their own.
@@ -52,6 +56,9 @@ NET_AMPS = {
     "SENS_VIN": (1.1, "F2001 PTC 1.1 A"), "3V3_MOTOR": (0.05, "LM2936 50 mA"),
     "BUCK_VCC": (0.05, "LMR36520 VCC pin"), "TRK_VCC": (0.05, "LMR36520 VCC pin"),
     "PERIPH_EN": (0.05, "enable and gate line"),
+    # MainBoardRouteSmall fixes 2: the nets FLOOR's wider audit found with no floor (checker on 81924ee, finding 10)
+    "NVB_VCC": (0.05, "LMR36520 VCC pin"), "AUX_VCC": (0.05, "LMR36520 VCC pin"),
+    "K1_HOLD": (0.03, "K1 hold contact: the coil current, ~21 mA"),
     "GND": (1.0, "per pad, ASSUMED 1 A (plane via stubs)"),
     # MainBoardRouteSmall fixes (checker on 03c9070, findings 1-3): the switch nodes, the fused feeds and the rails
     # that had no floor and went to 0.15 mm
@@ -70,6 +77,12 @@ NET_AMPS = {
     "CON2_LO": (2.0, "F102 2 A, as CON_LO (second contactor, DNP: sized as if fitted)"),
     "CON_CL": (2.0, "contactor coil flyback through D704, as CON_LO"),
     "CON2_CL": (2.0, "contactor coil flyback through D706, as CON_LO (DNP: sized as if fitted)"),
+    # MainBoardRouteSmall fixes 2 (lead, on the checker's finding 9): the pump gate drive, 0.4 mm as hygiene only;
+    # the peak is about 1 A through 10R (12 V / ~11 R), the RMS about 0.07 A (EST). route_rules.pumpg_rule: each net
+    # at most PUMPG_MAX_MM long, with at most one via.
+    "PUMP_G": (1.0, "UCC27511 gate drive through 10R, peak ~1 A EST (hygiene class, lead 2026-12-30)"),
+    "PUMP_GH": (1.0, "UCC27511 gate drive through 10R, peak ~1 A EST (hygiene class, lead 2026-12-30)"),
+    "PUMP_GL": (1.0, "UCC27511 gate drive through 10R, peak ~1 A EST (hygiene class, lead 2026-12-30)"),
 }
 # PACK_PROT (lead with the checker, on Wags's word, 2026-12-30): its rule basis is the real load plus one fault,
 # about 4.3 A (EST; tracker 0.71 + F_MOD 0.70 + sensors 0.15 + safety loop, plus F1101 faulted just under 3 A), in
@@ -90,13 +103,13 @@ BASE = {n: 0.40 for n in ("USB_VBUS", "USB_3V3", "3V3_BUCK", "3V3", "3V3_PERIPH"
                          "TRK_5V", "SENS_VIN", "GND", "WS1_LDO", "WS2_LDO", "WS3_LDO", "WS4_LDO",
                          # MainBoardRouteSmall fixes: the fused feeds and rails above
                          "TRK_FUSED", "MOD_FUSED", "SENS_FUSED", "5V_AUX", "NUC_VIN", "5V_DISP", "5V_EXP", "5V_RLY",
-                         "EXP_3V3", "TRK_3V3", "GATE_12V")}
+                         "EXP_3V3", "TRK_3V3", "GATE_12V", "PUMP_G", "PUMP_GH", "PUMP_GL")}
 BASE.update({n: 0.55 for n in ("BUCK_SW", "TRK_SW", "NVB_SW", "AUX_SW")})
 
 # Parts whose pads carry less than their net (A), by value prefix or by role; everything else not light carries the
 # net's design current. Reason with each.
 VALUE_AMPS = [
-    (r"^LMR36520", 1.0, "buck input or switch pins at <= 2 A out"),
+    (r"^LMR36520", 1.0, "buck input pins at <= 2 A out (the SW pin carries the net's current: SW_PIN_NETS)"),
     (r"^AP2112", 0.6, "600 mA LDO"),
     (r"^TPS22917", 1.0, "load switch"),
     (r"^LM2936", 0.05, "50 mA LDO"),
@@ -105,6 +118,11 @@ VALUE_AMPS = [
     (r"^(SN74|TCA95|CH340|MCP2562|USBLC6|ADS78|DAC75|TLV70|TPS38)", 0.01, "logic and interface ICs"),
 ]
 REF_AMPS = {
+    # MainBoardRouteSmall fixes 2 (lead, on the checker's findings 8 and 12)
+    "R1004": (0.01, "680R GATE_12V feed: <= 25 mA (4.4 mA at 16 V, 0.40 W at 29.4 V; design.py R1004 note)"),
+    "Q906": (0.01, "BSS84 brake high-side switch: its drain feeds the 4.7k R_BRK_CLAMP, <= ~2.6 mA (design.py)"),
+    "U401": (0.5, "ESP32-WROOM-32E: a supply of >= 0.5 A (Espressif datasheet)"),
+    "R781": (0.01, "0R strap 3V3 -> K1_ALLOW, a logic net (mA)"),
     "Q401": (0.01, "Q_PS, the divider's top switch"),
     "Q702": (0.05, "Q_START, start logic"),
     "Q303": (0.01, "Q_USB_OE gate on USB_3V3"),
@@ -114,6 +132,23 @@ LIGHT_DIODES = re.compile(r"^(BZT52|BAS|BAT)")
 # current from IN to OUT; their GND pin carries the quiescent current only (uA to mA; AP2112 55 uA typ, TPS2116 and
 # TPS22917 uA class, LM2936 and TPS7A4001 well under 1 mA: datasheet front pages, EST). Bucks (LMR36520) are not here.
 GND_LIGHT = re.compile(r"^(TPS2116|AP2112|TPS22917|LM2936|TPS7A4|LM74700)")
+
+
+SW_PIN_NETS = {"BUCK_SW", "TRK_SW", "NVB_SW", "AUX_SW"}
+# Copper in a loop (a segment whose removal splits nothing) is held to loop_floor: the net's BASE, and for a net of
+# 1 A or more at least the IPC width of its design current (checker on 81924ee, finding 3: overlapping copies of a
+# thin trunk segment each sit "in a loop"). The planes' nets share current through the plane and keep BASE.
+LOOP_PLANE_NETS = {"GND", "3V3", "3V3_PERIPH"}
+
+
+def loop_floor(net):
+    if net in FIXED_W:
+        return FIXED_W[net]
+    b = BASE.get(net, LIGHT_FLOOR)
+    a = NET_AMPS.get(net, (0.0,))[0]
+    if a >= 1.0 and net not in LOOP_PLANE_NETS:
+        b = max(b, ipc_w(a))
+    return b
 
 
 def ipc_w(amps):
@@ -169,6 +204,8 @@ def pad_amps(ref, value, net, dnp=False):
         return LIGHT_AMPS, True
     if k == "D" and fuse_amps(v):                   # a rated diode (ES2D 2 A, V10P10 10 A): its rating
         return min(fuse_amps(v), na) if na else fuse_amps(v), False
+    if k == "U" and net in SW_PIN_NETS:
+        return na, False                            # a buck's SW pin carries the inductor current (checker, finding 1)
     if k == "U" and net == "GND" and GND_LIGHT.match(v):
         return LIGHT_AMPS, True                     # its GND pin carries only the quiescent current
     if k == "U":
@@ -189,6 +226,11 @@ def need_width(net, side_a, side_b):
     if net in FIXED_W:
         return FIXED_W[net], i
     return max(ipc_w(i), BASE.get(net, LIGHT_FLOOR)), i
+
+
+def is_fine(pad_narrow, need):
+    """A pad is fine pitch for a connection that needs need mm: clearly narrower (NECK_FINE)."""
+    return pad_narrow < NECK_FINE * need - 1e-6
 
 
 def neck_floor(pad_narrow, need):

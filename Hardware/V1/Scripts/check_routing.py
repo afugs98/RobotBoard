@@ -17,6 +17,8 @@ them with the JLC rules file, which the canary keeps byte-identical.
   stubs), PADLESS (no island without a pad), ONE (each guarded and WSn_PWR net one island), R4I (each wheel LDO's
   OUT and its PTC on one island: R4 only tested that the PTC pad sat in the fill), FANOUT end points on the net's
   main island, and WIDTH (every floored net's tracks as wide as their current needs, route_width.py).
+- MainBoardRouteSmall fixes 2 (checker on 81924ee): JOINED (no net joined on the base board 03c9070, joined_base.txt,
+  left with a stuck island, unless route_rules.JOINED_EXCEPT lists it) and PUMPG (the pump gate nets short).
 
 Run with KiCad's bundled Python on a board whose zones are filled:  check_routing.py [board]
 Exit code 1 if any rule fails.
@@ -308,6 +310,10 @@ for rule in (RR.floor_rule, lambda: RR.class_rule({short(n.GetNetname()): n.GetN
 f_, l_, _ = RR.vip_rule(b)                             # finding 9: via-in-pad
 print("\n".join(l_))
 fails += f_
+# MainBoardRouteSmall fixes 2 (checker on 81924ee): no net joined on the base board left unjoined; the pump gates short
+for f_, l_ in (RR.joined_rule(M, ISL), RR.pumpg_rule(b)):
+    print("\n".join(l_))
+    fails += f_
 
 print("FAILS: %s" % (fails or "none"))
 sys.exit(1 if fails else 0)
