@@ -1,0 +1,7 @@
+ripped nets in the log: 0 ()
+open islands, ripped nets: before 0, after 0
+open islands, all nets: before 169, after 169
+nets worse than before: 0
+selftest after against itself passes                                  ok
+selftest one track of 3V3M_ESR taken out fails                        ok
+check_ripold: PASS

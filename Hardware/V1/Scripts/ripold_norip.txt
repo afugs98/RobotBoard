@@ -1,0 +1,17 @@
+# MainBoardFinish4 (check of e9b5283): nets route_board.py --ripold never rips, because cff772c has copper on them
+# drawn by hand (Scripts/hand/run_fixes2.sh, run_fixes3.sh: draw.py, setw.py, mvvia.py). Most also have a width floor.
+3V3          # U202's output pins and the box pour (run_fixes2 finish, run_fixes3 step 2)
+3V3_BUCK     # U202.3's 0.2 mm leg (run_fixes2 finish)
+GATE_12V     # R912.1's B.Cu drop (r2), the pump driver's local copper (run_fixes3 step 3)
+GND          # the pump driver's local vias (run_fixes3 step 3)
+MDD_N        # the local joins at (105-108, 125-128) (r3)
+ONB_SNS      # the local join at (170.6-172.5, 95.5) (r3)
+PS_G         # the local joins at (128-130, 7-10) (r3, finish)
+PUMP_G       # the gate loop (run_fixes3 step 3)
+PUMP_GH      # the gate loop (run_fixes3 step 3)
+PUMP_GL      # the gate loop (run_fixes3 step 3)
+PUMP_ON      # the way out of U1001.6 (r3; taken out again in finish, listed to be safe)
+TRK_VCC      # the B.Cu way under TRK_SW at U1101 (r2)
+WS1_FB       # the 0.15 mm stub out of U2001.2 (r1)
+BRAKE_PWR    # the joints set to 2.0 / 1.9 mm (run_fixes3 step 1)
+USB_3V3      # the via moved at U202 (run_fixes3 step 2)

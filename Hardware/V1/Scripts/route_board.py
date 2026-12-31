@@ -31,6 +31,9 @@ joining and the line-of-sight smoothing are theirs. What changed for this board 
 Run with KiCad's bundled Python, after build_layout.py:
     route_board.py [--board=RobotBoardV1.kicad_pcb] [--passes=3] [--png=DIR] [--only=NET,NET] [--verbose]
                    [--fixw]   (with --only: fix_widths on each listed net with a floor, joined or not)
+                   [--ripold=MM] (with --only: rip up other nets' copper already on the board within MM of an
+                   open island and route again; see ripold(). --passes=0 skips the ordinary pass;
+                   [--ripmax=3] chains per island, [--norip=A,B] beside Scripts/ripold_norip.txt)
 It routes every unconnected pad with tracks and vias, refills the zones and saves the board in place. Nothing is
 installed: pcbnew for the geometry, numpy (bundled with KiCad) for the grid. DRC (kicad-cli) is the final check.
 """
@@ -1978,6 +1981,417 @@ def ripup(board, filler, rounds, rip, log):
 
 
 
+# ------------------------------------------------------------------ MainBoardFinish4: rip up copper already on the board
+RIPOLD_LOG = []                   # (net, open / ripped, kept?, why) of the last ripold run, for the report
+RIPOLD_RIPPED = set()             # short names of the ripped nets whose new copper was kept
+RIPOLD_CLR = 0.30                 # mm: re-added copper this close (edge to edge) to a kept unit's new copper undoes it
+RIPOLD_MAX = 3                    # chains ripped per open island at most (--ripmax), the nearest first
+RIPOLD_NEAR = 2.0                 # mm: a check failure this close to a unit's new copper undoes the unit
+RIPOLD_SIG_W = 0.20               # mm: only signal copper is ripped: tracks up to this wide ...
+RIPOLD_SIG_VIA = 0.50             # ... and vias up to this diameter
+NORIP_FILE = os.path.join(HERE, "ripold_norip.txt")   # nets never ripped (copper drawn by hand), one per line
+
+
+def _pt(v):
+    return (int(round(p.ToMM(v.x) * 1000)), int(round(p.ToMM(v.y) * 1000)))
+
+
+def old_chains(board, code, pads):
+    """The net's copper on the board as chains: runs of tracks (and the vias inside them) between two nodes that are
+    a pad, a via joining more or fewer than two tracks, a branch point or an open end. [(items, (x0, y0, x1, y1))]."""
+    tr = [t for t in board.GetTracks() if t.GetNetCode() == code]
+    vias = {_pt(v.GetPosition()): v for v in tr if v.Type() == p.PCB_VIA_T}
+    adj = {}
+    edges = []
+    for t in tr:
+        if t.Type() != p.PCB_TRACE_T:
+            continue
+        a, b = _pt(t.GetStart()), _pt(t.GetEnd())
+        ka = a if a in vias else (a, t.GetLayer())
+        kb = b if b in vias else (b, t.GetLayer())
+        k = len(edges)
+        edges.append((t, ka, kb))
+        adj.setdefault(ka, []).append(k)
+        adj.setdefault(kb, []).append(k)
+
+    def terminal(node):
+        if len(adj.get(node, [])) != 2:
+            return True
+        xy = node if node in vias else node[0]
+        v = p.VECTOR2I(xy[0] * 1000, xy[1] * 1000)                 # um -> nm
+        lays = [p.F_Cu, p.B_Cu] if node in vias else [node[1]]
+        return any(pd.HitTest(v) and any(pd.IsOnLayer(L) for L in lays) for pd in pads)
+
+    seen = set()
+    chains = []
+    for k0 in range(len(edges)):
+        if k0 in seen:
+            continue
+        items, stack = [], [k0]
+        seen.add(k0)
+        while stack:
+            k = stack.pop()
+            t, ka, kb = edges[k]
+            items.append(t)
+            for nd in (ka, kb):
+                if terminal(nd):
+                    continue
+                if nd in vias and vias[nd] not in items:
+                    items.append(vias[nd])
+                for k2 in adj[nd]:
+                    if k2 not in seen:
+                        seen.add(k2)
+                        stack.append(k2)
+        chains.append((items, bbox_items(items)))
+    return chains
+
+
+def _boxes_hit(a, b, m):
+    return a[0] - m <= b[2] and b[0] - m <= a[2] and a[1] - m <= b[3] and b[1] - m <= a[3]
+
+
+def _seg(it):
+    """(x0, y0, x1, y1, half width, layers) in mm: a track, or a via as a zero-length segment on both layers."""
+    if it.Type() == p.PCB_VIA_T:
+        q = it.GetPosition()
+        x, y = p.ToMM(q.x), p.ToMM(q.y)
+        return x, y, x, y, p.ToMM(it.GetWidth()) / 2, (p.F_Cu, p.B_Cu)
+    a, b = it.GetStart(), it.GetEnd()
+    return p.ToMM(a.x), p.ToMM(a.y), p.ToMM(b.x), p.ToMM(b.y), p.ToMM(it.GetWidth()) / 2, (it.GetLayer(),)
+
+
+def _pt_seg(px, py, x0, y0, x1, y1):
+    dx, dy = x1 - x0, y1 - y0
+    L2 = dx * dx + dy * dy
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((px - x0) * dx + (py - y0) * dy) / L2))
+    return math.hypot(px - x0 - t * dx, py - y0 - t * dy)
+
+
+def copper_gap(a, b):
+    """Edge-to-edge distance in mm between two tracks or vias (inf when they share no layer)."""
+    sa, sb = _seg(a), _seg(b)
+    if not set(sa[5]) & set(sb[5]):
+        return float("inf")
+    x0, y0, x1, y1 = sa[:4]
+    u0, v0, u1, v1 = sb[:4]
+    d = min(_pt_seg(x0, y0, u0, v0, u1, v1), _pt_seg(x1, y1, u0, v0, u1, v1),
+            _pt_seg(u0, v0, x0, y0, x1, y1), _pt_seg(u1, v1, x0, y0, x1, y1))
+    def side(ax, ay, bx, by, cx, cy):
+        return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+    if side(x0, y0, x1, y1, u0, v0) * side(x0, y0, x1, y1, u1, v1) < 0 and \
+            side(u0, v0, u1, v1, x0, y0) * side(u0, v0, u1, v1, x1, y1) < 0:
+        d = 0.0                                     # they cross
+    return d - sa[4] - sb[4]
+
+
+def norip_nets():
+    """The hand-drawn nets (ripold_norip.txt, '#' comments) and --norip=A,B."""
+    out = set(OPT["norip"].split(",")) if "norip" in OPT else set()
+    if os.path.exists(NORIP_FILE):
+        out |= {l.split("#")[0].strip() for l in open(NORIP_FILE) if l.split("#")[0].strip()}
+    return out
+
+
+def ripold_keep_out(M):
+    """Net codes ripold never rips: R5's guarded nets, the one-layer nets, Power-class nets, the plane nets, the
+    switch nodes, every net with a width floor (route_width.has_floor) and the hand-drawn nets (norip_nets)."""
+    hand = norip_nets()
+    return M.guarded | M.onelayer | M.powercls | {M.code[s] for s in PLANE_NETS if s in M.code} | \
+        {M.code[s] for s in SW_NETS if s in M.code} | \
+        {c for c, s in M.nets.items() if W.has_floor(s) or s in hand}
+
+
+def ripable(items, fz):
+    """A chain ripold may take out: signal copper only (tracks up to RIPOLD_SIG_W, vias up to RIPOLD_SIG_VIA), and
+    nothing by the fan-out zones (the socket stubs and anchors)."""
+    for it in items:
+        if it.Type() == p.PCB_VIA_T:
+            if p.ToMM(it.GetWidth()) > RIPOLD_SIG_VIA + 1e-6:
+                return False
+        elif p.ToMM(it.GetWidth()) > RIPOLD_SIG_W + 1e-6:
+            return False
+        for q in ((it.GetStart(), it.GetEnd()) if it.Type() == p.PCB_TRACE_T else (it.GetPosition(),)):
+            if zone_dist(p.ToMM(q.x) - OX, p.ToMM(q.y) - OY, fz) <= ANCHOR_REACH + 0.5:
+                return False
+    return True
+
+
+def ripold_plan(board, M, rip):
+    """(todo, units): the open islands of the --only nets (floored nets left out: ripold never routes or rips
+    them) as (net, box), and the units: {"open": nets, "ripped": {net: [items]}}, where an island and the chains it
+    rips, and islands that rip the same net, make one unit."""
+    keep_out = ripold_keep_out(M)
+    todo = []
+    for net in sorted(M.nets, key=lambda n: order_key(M.full[n])):
+        if ONLY and M.nets[net] not in ONLY:
+            continue
+        if W.has_floor(M.nets[net]) or M.nets[net] in PLANE_NETS:
+            continue
+        for g in open_islands(M, net):
+            todo.append((net, bbox_items(g)))
+    cand = set()
+    for t in board.GetTracks():
+        c = t.GetNetCode()
+        if c <= 0 or c in keep_out or c in cand:
+            continue
+        bb = bbox_items([t])
+        if any(c != n and _boxes_hit(bb, bx, rip) for n, bx in todo):
+            cand.add(c)
+    pads_of = {}
+    for fp in board.GetFootprints():
+        for pd in fp.Pads():
+            if pd.GetNetCode() in cand:
+                pads_of.setdefault(pd.GetNetCode(), []).append(pd)
+    parent = {}
+
+    def find(a):
+        while parent.setdefault(a, a) != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    cap = int(OPT.get("ripmax", RIPOLD_MAX))
+    chains = []                                     # (net, items, box) of the ripable chains near any island
+    for c in sorted(cand, key=lambda c: M.nets[c]):
+        for items, bb in old_chains(board, c, pads_of.get(c, [])):
+            if any(n != c and _boxes_hit(bb, bx, rip) for n, bx in todo) and ripable(items, M.fz):
+                chains.append((c, items, bb))
+
+    def gap_box(bb, bx):
+        return math.hypot(max(bx[0] - bb[2], bb[0] - bx[2], 0.0), max(bx[1] - bb[3], bb[1] - bx[3], 0.0))
+
+    pick = {}                                       # chain index -> the islands it serves
+    for ti, (n, bx) in enumerate(todo):
+        near = []
+        for k, ch in enumerate(chains):
+            if ch[0] == n or not _boxes_hit(ch[2], bx, rip):
+                continue
+            d = min(gap_box(bbox_items([it]), bx) for it in ch[1])   # the chain's nearest piece, not its box
+            if d <= rip:
+                near.append((d, k))
+        near.sort()
+        for _, k in near[:cap]:
+            pick.setdefault(k, []).append(n)
+    rips = []
+    for k in sorted(pick):
+        c, items, _ = chains[k]
+        rips.append((c, items))
+        for n in pick[k]:
+            parent[find(n)] = find(c)
+    units = {}
+    for c, items in rips:
+        units.setdefault(find(c), {"open": set(), "ripped": {}, "new": []})["ripped"].setdefault(c, []).extend(items)
+    for n, _ in todo:
+        units.setdefault(find(n), {"open": set(), "ripped": {}, "new": []})["open"].add(n)
+    units = [u for u in units.values() if u["ripped"] and u["open"]]
+    for u in units:
+        u["nets"] = u["open"] | set(u["ripped"])
+    return todo, units
+
+
+def ripold_verdict(n, is_open, is_ripped, cnt0, cnt, names):
+    """(keep?, why) for one net of a ripold run: a ripped net may not end with more open islands than before (one
+    that was joined and is left open fails here); an open net that wasn't ripped is kept only if it ends with
+    fewer (its new copper is no use otherwise)."""
+    if cnt[n] > cnt0[n]:
+        return False, "worse: %d -> %d open islands" % (cnt0[n], cnt[n])
+    if is_open and not is_ripped and cnt[n] >= cnt0[n]:
+        return False, "no better: %d -> %d open islands" % (cnt0[n], cnt[n])
+    return True, "%d -> %d open islands" % (cnt0[n], cnt[n])
+
+
+def _check_fails(board, tag):
+    """check_routing.py's FAILS list on a saved copy of the board (next to it, so the .kicad_pro is the same)."""
+    import ast
+    import subprocess
+    tmp = os.path.join(os.path.dirname(os.path.abspath(BOARD)), "ripold_%s.kicad_pcb" % tag)
+    p.SaveBoard(tmp, board)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "check_routing.py"), tmp], capture_output=True, text=True)
+    m = re.findall(r"^FAILS: (.*)$", r.stdout, re.M)
+    try:
+        os.remove(tmp)
+    except OSError:
+        pass
+    if not m:
+        return None
+    return [] if m[-1].strip() == "none" else ast.literal_eval(m[-1])
+
+
+def _fail_keys(fails):
+    """{check: set of names or a count}: WIDTH / R4I / PUMPG / ONE ... by net; the count checks by their number."""
+    out = {}
+    for f in fails or []:
+        k, _, rest = f.partition(":")
+        rest = rest.strip()
+        if re.match(r"^\d+$", rest):
+            out[k] = int(rest)
+        else:
+            out[k] = {x for x in re.split(r"[ ,]+", rest) if re.match(r"^[A-Z][A-Z0-9_]+$", x)}
+    return out
+
+
+def ripold(board, filler, rip, log):
+    """MainBoardFinish4 (coordinator, cff772c; check of e9b5283): rip up copper that was on the board before this
+    run. For every open island of the --only nets (not floored ones), take out the chains (old_chains) of other nets
+    that pass within `rip` mm of it: signal copper only (ripable), never of the nets in ripold_keep_out (guarded,
+    one-layer, Power-class, plane, switch-node, floored or hand-drawn nets), at most --ripmax chains an island, the
+    nearest first. One model is built after the rip; the open nets route first (in --first order), then the
+    ripped nets. Judged net by net, kept only if nothing gets worse:
+    - ripold_verdict: a ripped net may not end with more open islands (one joined before and left open is undone);
+      an open net is kept only if it ends with fewer;
+    - every other net on the board: none ends with more open islands than before (a pour cut apart, say);
+    - every check of check_routing.py: no failure that the board before didn't have (WIDTH, R4I, ONE, PUMPG, R2,
+      R3, R5 ...), and no count check (FANOUT, PADLESS) higher; the nets whose new copper is near the net named
+      are undone;
+    - then the unconnected count must fall, or the whole run is undone.
+    An undone net's new copper comes out and its old copper goes back; any kept net whose new copper that old
+    copper would now touch (edge to edge, RIPOLD_CLR) is undone too. Repeated until nothing changes (8 rounds)."""
+    filler.Fill(board.Zones())
+    board.BuildConnectivity()
+    u0 = unconnected(board)
+    M = Model(board)
+    names = dict(M.nets)
+    todo, units = ripold_plan(board, M, rip)
+    if not units:
+        print("ripold: nothing to take out within %.1f mm of %d open islands" % (rip, len(todo)), flush=True)
+        return
+    every = [c for c in M.nets if M.nets[c] not in PLANE_NETS and not M.nets[c].startswith("unconnected")]
+    all0 = {n: len(open_islands(M, n)) for n in every}
+    fails0 = _fail_keys(_check_fails(board, "before"))
+    print("ripold: checks before: %s" % sorted(fails0), flush=True)
+    nrip = 0
+    for u in units:
+        for c, items in u["ripped"].items():
+            for it in items:
+                board.Remove(it)
+                nrip += 1
+    print("ripold: %d open islands on %d nets; %d units; took out %d items of %d other nets (within %.1f mm)" % (
+        len(todo), len({n for n, _ in todo}), len(units), nrip, len({c for u in units for c in u["ripped"]}), rip),
+        flush=True)
+    filler.Fill(board.Zones())
+    board.BuildConnectivity()
+    M = Model(board)
+    mark = len(COMMITTED)
+    t0 = time.time()
+    opens = {n for u in units for n in u["open"]}
+    order = sorted(opens, key=lambda n: order_key(M.full[n])) + \
+        sorted({c for u in units for c in u["ripped"]} - opens, key=lambda n: order_key(M.full[n]))
+    for n in order:
+        tn = time.time()
+        ok, fail = route_net(M, n, log)
+        if ok or fail:
+            board.BuildConnectivity()
+        if time.time() - tn > 5:
+            print("    %-18s %d joined, %d failed, %.0f s (ripold)" % (M.nets[n], ok, fail, time.time() - tn), flush=True)
+    print("ripold: routed %d nets, %.0f s" % (len(order), time.time() - t0), flush=True)
+    # MainBoardFinish4: judged and undone net by net (a unit is too coarse: one net left worse would undo the rest)
+    ripped_nets = {c for u in units for c in u["ripped"]}
+    old = {c: items for u in units for c, items in u["ripped"].items()}
+    new = {}
+    for net, items, on in COMMITTED[mark:]:
+        new.setdefault(net, []).extend(items)
+    kept = {n: True for n in order}
+    why = {}
+
+    def undo(n, reason, bad):
+        """Take n's new copper out and put its old copper back; any kept net whose new copper the old copper now
+        touches goes on the bad list too."""
+        if not kept.get(n):
+            return
+        for it in new.get(n, []):
+            board.Remove(it)
+        new[n] = []
+        for it in old.get(n, []):
+            board.Add(it)
+        kept[n] = False
+        why[n] = reason
+        back = [(it, bbox_items([it])) for it in old.get(n, [])]
+        if not back:
+            return
+        for m in order:
+            if kept.get(m) and m != n and any(_boxes_hit(bbox_items([it]), bb, RIPOLD_CLR) and
+                                              copper_gap(it, ob) < RIPOLD_CLR
+                                              for it in new.get(m, []) for ob, bb in back):
+                bad.append((m, "undone: its new copper meets %s's copper put back" % names[n]))
+
+    def cascade(bad):
+        while bad:
+            n, r = bad.pop()
+            undo(n, r, bad)
+
+    def near_net(n, code):
+        boxes = [bbox_items([it]) for it in M.b.GetTracks() if it.GetNetCode() == code]
+        boxes += [bbox_items([pd]) for fp in M.b.GetFootprints() for pd in fp.Pads() if pd.GetNetCode() == code]
+        for z in M.b.Zones():
+            if z.GetNetCode() == code:
+                bb = z.GetBoundingBox()
+                boxes.append((p.ToMM(bb.GetX()) - OX, p.ToMM(bb.GetY()) - OY, p.ToMM(bb.GetRight()) - OX,
+                              p.ToMM(bb.GetBottom()) - OY))
+        return any(_boxes_hit(bbox_items([it]), bb, RIPOLD_NEAR) for it in new.get(n, []) for bb in boxes)
+
+    stable = False
+    for rd in range(8):
+        filler.Fill(board.Zones())
+        board.BuildConnectivity()
+        cnt = {n: len(open_islands(M, n)) for n in every}
+        bad = []
+        for n in order:
+            if kept[n]:
+                ok, r = ripold_verdict(n, n in opens, n in ripped_nets, all0, cnt, names)
+                why[n] = r
+                if not ok:
+                    bad.append((n, r))
+        for c in every:                             # nets the run didn't touch: a pour cut apart, say
+            if c not in kept and cnt[c] > all0[c]:
+                hit = [n for n in order if kept[n] and near_net(n, c)] or [n for n in order if kept[n]]
+                bad += [(n, "undone: %s ended worse nearby" % names[c]) for n in hit]
+        if bad:
+            cascade(bad)
+            continue
+        fails1 = _fail_keys(_check_fails(board, "after%d" % rd))
+        newf = []
+        for k, v in fails1.items():
+            if k in ("ISLANDS", "JOINED"):
+                continue                            # by net, above: open islands per net
+            if isinstance(v, int):
+                if v > (fails0.get(k) if isinstance(fails0.get(k), int) else 0):
+                    newf.append((k, None))
+            else:
+                for nn in v - (fails0.get(k) if isinstance(fails0.get(k), set) else set()):
+                    newf.append((k, nn))
+        if not newf:
+            stable = True
+            break
+        print("ripold: new check failures: %s" % newf, flush=True)
+        for k, nn in newf:
+            code = M.code.get(nn) if nn else None
+            hit = ([n for n in order if kept[n] and (n == code or near_net(n, code))] if code is not None else []) or \
+                [n for n in order if kept[n]]
+            bad += [(n, "undone: new %s failure%s" % (k, (" on " + nn) if nn else "")) for n in hit]
+        cascade(bad)
+    filler.Fill(board.Zones())
+    board.BuildConnectivity()
+    u1 = unconnected(board)
+    if not stable or u1 >= u0:
+        cascade([(n, "undone: the run as a whole (%s)" % ("not stable" if not stable else
+                                                           "unconnected %d -> %d" % (u0, u1)))
+                 for n in order if kept[n]])
+        filler.Fill(board.Zones())
+        board.BuildConnectivity()
+        print("RIPOLD UNDONE: %s; unconnected now %d" % ("not stable after 8 rounds" if not stable else
+                                                         "unconnected didn't fall", unconnected(board)), flush=True)
+    for n in order:
+        RIPOLD_LOG.append((names[n], "open" if n in opens else "ripped", kept[n], why.get(n, "")))
+        if kept[n] and n in ripped_nets:
+            RIPOLD_RIPPED.add(names[n])
+    nk = sum(1 for n in order if kept[n])
+    print("ripold: %d of %d nets kept (%d open nets better), unconnected %d -> %d, %.0f s" % (
+        nk, len(order), sum(1 for n in opens if kept[n]), u0, unconnected(board), time.time() - t0), flush=True)
+    for name, kind, k, r in RIPOLD_LOG:
+        print("  ripold %-6s %-7s %-18s %s" % (kind, "kept" if k else "undone", name, r), flush=True)
+    print("ripold ripped nets (kept units): %s" % ",".join(sorted(RIPOLD_RIPPED)), flush=True)
+
+
 def place_anchors(M):
     """An anchor via just outside the fan-out zone for each socket net whose own pads are all farther than
     FANOUT_END from it. Placed once, before routing; skipped where the net already has a via that close."""
@@ -2146,6 +2560,8 @@ def main():
             M = Model(board)
     if "ripup" in OPT:
         ripup(board, filler, int(OPT["ripup"]), float(OPT.get("rip", "2.0")), log)
+    if "ripold" in OPT and ONLY:
+        ripold(board, filler, float(OPT["ripold"]), log)
     if "fixw" in OPT and ONLY:
         # MainBoardRouteSmall fixes 2: fix_widths on each --only net with a floor even when it had nothing to join
         # (copper routed before the width rules changed: the trunk, VCC-pin and loop floors of 3b6b0f9)

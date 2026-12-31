@@ -62,8 +62,11 @@ FAIL:
  35 AUX_SW's tracks at 0.20 mm under a pour cut to a 0.25 mm band (a narrow pour over a narrow trunk)
  36 the same with a 0.20 mm path beside it, so the pour is in a loop: it must fail its loop floor (re-check of
     cff772c: the "redundant piece" skip let a pour count as the copper round its own tracks)
- 37 the U202 neck with its POUR_NECK_OK minimum raised to 0.40 mm (above the neck's 0.33 mm)
-Cases 33-37 plant faults on cff772c's copper: pass that board as a 6th argument when the new board is another route.
+ 37 the U202 neck with its POUR_NECK_OK minimum raised to 0.40 mm (above the neck's 0.33 mm), at its own place
+ 38 the U202 neck with a copy over its east half, the entry's box cut back between them (every member in it)
+PASS (check of e9b5283):
+ 39 the U202 neck as it is (0.33 mm, its entry's minimum 0.30 mm): passes, and is listed as excepted
+Cases 33-39 plant faults on cff772c's copper: pass that board as a 6th argument when the new board is another route.
 Exit 1 if any case goes the wrong way.
 """
 import json
@@ -451,9 +454,65 @@ if BC:
     f37, l37, _ = RR.width_rule(bn, {"3V3"})
     RR.POUR_NECK_OK.clear()
     RR.POUR_NECK_OK.update(keep37)
-    h37 = [x for x in bad_lines(l37, "3V3") if x.startswith("3V3 pour ")]
+    U202N = "(47.9, 19.1)"             # the U202 pin 7 neck's place in WIDTH's lines (check of e9b5283: match it)
+    h37 = [x for x in bad_lines(l37, "3V3") if x.startswith("3V3 pour ") and U202N in x]
     case(37, "3V3: the U202 pour neck under its POUR_NECK_OK minimum (raised to 0.40 mm)", True, bool(h37),
          h37[0] if h37 else "")
+    # 38 (check of e9b5283): every segment of the unit must lie in the box. A unit is the copies of one piece of
+    # track lying over each other (_near: a copy's ends inside the piece's copper), so on this geometry no member can
+    # reach past the real box. In memory: a copy of the neck's segment laid over its east half, ending 0.09 mm past
+    # the segment's end (inside its copper, so one unit), and the entry's box cut back to x1 = segment end + 0.04 mm.
+    # The segment then lies inside the box and the copy reaches out: the neck must fail (the old check looked at the
+    # unit's first member only)
+    nc3 = [k for k, v in bn.GetNetsByNetcode().items() if RB.short(v.GetNetname()) == "3V3"][0]
+    neck = [t for t in bn.GetTracks() if t.Type() == p.PCB_TRACE_T and t.GetNetCode() == nc3 and t.GetLayer() == p.F_Cu
+            and all(47.8 <= p.ToMM(q.x) - 50 <= 48.4 and 18.9 <= p.ToMM(q.y) - 50 <= 19.2
+                    for q in (t.GetStart(), t.GetEnd()))]
+    h38, n38 = [], 0
+    if neck:
+        t0_ = max(neck, key=lambda t: t.GetLength())
+        a_, b_ = t0_.GetStart(), t0_.GetEnd()
+        if a_.x > b_.x:
+            a_, b_ = b_, a_
+        ax, ay, bx, by = p.ToMM(a_.x), p.ToMM(a_.y), p.ToMM(b_.x), p.ToMM(b_.y)
+        L_ = ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5
+        ux, uy = (bx - ax) / L_, (by - ay) / L_
+        tp = p.PCB_TRACK(bn)
+        tp.SetStart(p.VECTOR2I(p.FromMM((ax + bx) / 2), p.FromMM((ay + by) / 2)))
+        tp.SetEnd(p.VECTOR2I(p.FromMM(bx + 0.09 * ux), p.FromMM(by + 0.09 * uy)))
+        tp.SetWidth(t0_.GetWidth())
+        tp.SetLayer(p.F_Cu)
+        tp.SetNetCode(nc3)
+        bn.Add(tp)
+        keep38 = dict(RR.POUR_NECK_OK)
+        RR.POUR_NECK_OK.clear()
+        for (n_, x0, y0, x1, y1), v_ in keep38.items():
+            RR.POUR_NECK_OK[(n_, x0, y0, (bx - 50 + 0.04) if n_ == "3V3" else x1, y1)] = v_
+        seen38 = []
+        orig38 = RR._pour_ok
+
+        def spy38(name, J, unit, wmm):
+            if name == "3V3":
+                seen38.append(len(unit))
+            return orig38(name, J, unit, wmm)
+        RR._pour_ok = spy38
+        f38, l38, _ = RR.width_rule(bn, {"3V3"})
+        RR._pour_ok = orig38
+        RR.POUR_NECK_OK.clear()
+        RR.POUR_NECK_OK.update(keep38)
+        bn.Remove(tp)
+        n38 = max(seen38 or [0])
+        h38 = [x for x in bad_lines(l38, "3V3") if x.startswith("3V3 pour ")]
+    case(38, "3V3: the U202 neck with a copy over its east half, box cut back past one member", True,
+         bool(h38) and n38 >= 2, (h38[0] if h38 else "no neck segment found in the box" if not neck else "") +
+         "; largest unit judged: %d members" % n38)
+    # 39 (check of e9b5283): the U202 neck at 0.33 mm still passes under the tightened code (0.30 mm minimum, every
+    # segment in the box), and is listed as excepted, at its own place
+    f39, l39, _ = RR.width_rule(bn, {"3V3"})
+    h39 = [x for x in bad_lines(l39, "3V3")]
+    e39 = [x.strip() for x in l39 if "excepted (POUR_NECK_OK): 3V3 pour" in x and "(47.9, 19.1)" in x]
+    case(39, "3V3: the U202 neck at 0.33 mm, its entry as written (0.30 mm minimum)", False, bool(h39) or not e39,
+         (h39[0] if h39 else "") or (e39[0][:90] if e39 else "not listed as excepted"))
 
 if B81:
     b8 = p.LoadBoard(B81)
