@@ -200,7 +200,9 @@ As built, layer by layer:
 | **Chain watchdog** (U601, Q703) | A hung, crashed or unpowered M4: the heartbeat stops and K1 drops in ~0.15–0.5 s, charger or not. | Firmware that runs but decides wrongly, about the charger or anything else. |
 | **JP_CHG_OVR** (field override) | A firmware that wrongly reads "charger in": bridged, CHARGER_PRESENT and M_CHG read "no charger", so the robot can arm again. **Only if firmware's arm decision uses CHARGER_PRESENT alone.** | A firmware fault elsewhere, or one that also uses CH6, CHG_WIRE_OK or P14 to refuse arming. Once bridged, **a real charger is invisible**: the robot can arm and drive with a charger plugged in. |
 
-### Firmware (rule 20 replaced; TO AGREE with Firmware)
+### Firmware (rule 20 replaced; agreed with Firmware, 2026-12-31)
+
+- **Agreed** (firmware: `ChargerLockout`, BoardV1Mdds30 686b940, checked by Firmware at 45c7ff1): the arm decision refuses only on CHARGER_PRESENT high **or unreadable**. Unreadable means no confirmed read of U504 P12 yet, or a stale or failed U504 read: the robot then won't arm, which fails closed. With JP801 bridged, P12 reads "no charger" within about 50 ms of a good read, so the override works. P13, P14 and CH6 aren't read by any arm decision. The ESP32 build has it now. The M4 (M_CHG, PD1) uses the same shared rule, but its pin-read code isn't written yet.
 
 - **The arm decision uses CHARGER_PRESENT alone:** M_CHG (PD1) on the M4, U504 P12 on the ESP32. HIGH = charger in **or** broken inhibit wire → hold K1_ALLOW low (mode A: withhold the heartbeat). If it goes high while armed, drop K1_ALLOW.
 - **CHG_WIRE_OK (U504 P13), CH6 (ADS7828, 1/11) and CHG_OVR_N (U504 P14) are for display and log only.** Never use them to refuse arming, or the jumper won't override.
