@@ -1,0 +1,161 @@
+good netlist: exit 0 (checked 1014 parts, 582 nets: 0 problems)
+ok   1. D1002 Draft10 pin map: exit 1
+        STRUCTURE: PAD: D1002 pad 3 (TO-277A) has no net and isn't in the NC list
+        STRUCTURE: AUDIT: D1002 pad 1 is symbol pin 'K', datasheet says A
+ok   2. pad with no net (U202 GND node dropped): exit 1
+        STRUCTURE: PAD: U202 pad 1 (SOT-583-8) has no net and isn't in the NC list
+ok   3. no-connect not on the NC list (U303 TXD left open): exit 1
+        STRUCTURE: PAD: U303 pad 2 (SOIC-16_3.9x9.9mm_P1.27mm) has no net and isn't in the NC list
+ok   4. stale NC-list entry: exit 1
+        STRUCTURE: PAD: NC list entry Power_Management:TPS2116DRL pad 8 matches no unconnected pad (stale)
+ok   5. wrong FET symbol on Q101: exit 1
+        STRUCTURE: AUDIT: Q101 pad 2 is symbol pin 'S', datasheet says D
+ok   6. gate symbol pin type (U304 Y as an input): exit 1
+        STRUCTURE: AUDIT: U304 pad 4 is a input pin '', table says Y:tri_state
+ok   7. relay hold on the NC contact (K1 6/8 swapped): exit 1
+        STRUCTURE: AUDIT: K1 pad 8 is on unconnected-(K1-Pad8), datasheet table says K1_HOLD
+ok   8. D1002 on a 2-pad footprint: exit 1
+        STRUCTURE: PAD: D1002 pin 3 has no pad on Diode_SMD:D_SMC
+        STRUCTURE: AUDIT: D1002 footprint D_SMC, the TO-277A package needs TO-277A
+ok   9. D709 (ES2D, was S2M) back on SMA: exit 1
+        STRUCTURE: AUDIT: D709 footprint D_SMA, the SMB package needs D_SMB
+ok   10. wheel sensor 1 swapped onto GPIO15 (a strapping pin): exit 1
+        STRUCTURE: WS1 is not on GPIO27
+        STRUCTURE: a wheel sensor on a strapping pin (module pin 23)
+ok   11. AT_LIMIT_N front pulled up to always-on 3V3: exit 1
+        STRUCTURE: PF_AT_LIM_N must pull up to 3V3_MOTOR only
+ok   12. MDDS buffer enabled with a rear power board present (interlock FET gate to 3V3_PERIPH): exit 1
+        STRUCTURE: MDDS_OE_N is not pulled low through Q_MDDS_OE1 (MDDS_EN) and Q_MDDS_OE2 (PR_BOARD_PRESENT_N) in series
+ok   13. wheel sensor 2 pulled up to 3V3_PERIPH: exit 1
+        STRUCTURE: WS2: R2016 ties the sensor line to a logic rail
+ok   14. Draft12: wheel LDO 1 Schottky reversed: exit 1
+        STRUCTURE: D_WS1_RV: anode WS1_LDO, cathode SENS_VIN (OUT never above IN)
+ok   15. Draft12: wheel port 3 fed straight from its LDO (PTC bypassed): exit 1
+        STRUCTURE: WS3_LDO: only the LDO, its caps, divider, Schottky and PTC (the port is after the PTC)
+        STRUCTURE: J_WS3 pinout
+ok   16. H7Main: front MDDS30 buffer fed from the ESP32 (LNK_PWML_B moved to GPIO25): exit 1
+        STRUCTURE: front MDDS30 buffer is not fed from J1501 pin 13 through LNK_PWML_B
+ok   17. H7Main: safety-bus SDA pull-up to always-on 3V3 in mode B: exit 1
+        STRUCTURE: safety-bus pull-ups must be to MOD_3V3 only in mode B
+ok   18. H7Main: PERIPH_OK buffer channel left disabled (OE high): exit 1
+        STRUCTURE: M_PERIPH_OK: PERIPH_OK -> U_MODBUF4 ch4 (OE low) -> 330R -> J1501 38
+ok   19. H7Main: K1_ALLOW pulled to 'allow' (pull-down moved to 3V3): exit 1
+        STRUCTURE: K1_ALLOW: J1501 39 -> 330R -> K1_ALLOW with a pull-down
+ok   20. H7Main: Q_K1_ALLOW bypassed (Q_CHG source on GND): exit 1
+        STRUCTURE: Q_CHG is not K1_Q3 -> K1_Q4
+ok   21. H7Main: Q_CHG gate back on the raw inhibit line (open wire = 'no charger'): exit 1
+        STRUCTURE: Q_CHG, U_SCHMITT B and U801 must all take CHG_OK (pulled down)
+        STRUCTURE: CHG_INH_N may hold only R801, R802, C801, D802, U802, U803 (a reader on the raw node would read an open wire as 'no charger')
+ok   22. H7Main fix 1: R778 renumbered (the 150k 0.1 % tap's designator given to another part): exit 1
+        STRUCTURE: precision part R778 must stay 150k 0.1% on GND/PW_TAP_M (designators keep their part)
+ok   23. H7Main fix 2: MODE_E pull-down back to 100k: exit 1
+        STRUCTURE: MODE_E pull-down must be one 1M (100k gives a high under VIH)
+ok   24. H7Main fix 5: LM2936 output cap straight on 3V3_MOTOR: exit 1
+        STRUCTURE: U1201 LM2936 output: two 22 uF behind R_3V3M_ESR 1R (TI SNOSC48O 8.2.2.2)
+ok   25. MainBoardNucleo: the Nucleo's 5V pin (CN8-9) tied to 5V_AUX: exit 1
+        STRUCTURE: Nucleo power: MOD_3V3 on CN8-7 and NUC_VIN on CN8-15 only; CN8-9 (5V) unconnected; no other rail on a socket
+ok   26. MainBoardNucleo: NUC_VIN moved to a signal contact (CN8-15 -> CN8-16): exit 1
+        STRUCTURE: Nucleo power: MOD_3V3 on CN8-7 and NUC_VIN on CN8-15 only; CN8-9 (5V) unconnected; no other rail on a socket
+ok   27. MainBoardNucleo: K1_ALLOW 3-pad's A pad moved onto K1_Q4 (a bypass path): exit 1
+        STRUCTURE: K1_Q4 has extra members (nothing may bypass Q_K1_ALLOW)
+        STRUCTURE: K1_ALLOW links: A (3V3 -> gate) fitted only in mode A, B (K1A_H7 -> gate) only in mode B
+ok   28. MainBoardNucleo: encoder 1 A buffer bypassed (header straight to the 330R): exit 1
+        STRUCTURE: N_ENC1_A is not driven by an Ioff buffer on MOD_3V3
+ok   29. MainBoardNucleo: PWM 2 pull-down removed: exit 1
+        STRUCTURE: expansion PWM 2 has no pull-down (must rest low through a reset)
+ok   30. MainBoardNucleo: bumper 1 pull-up to always-on 3V3: exit 1
+        STRUCTURE: bumper 1: pull-up to MOD_3V3 only, on the opto's collector N_BUMP1; switch to GND
+ok   31. MainBoardNucleo: CAN transceiver VIO on 5V_AUX (RXD at 5 V into the Nucleo): exit 1
+        STRUCTURE: CAN: MCP2562FD VIO on MOD_3V3 (RXD can't exceed it), STBY low, TXD pulled up to MOD_3V3
+ok   32. Fix pass: K1_ALLOW link back to a plain 0603 (both modes could be fitted): exit 1
+        STRUCTURE: R781 (KALLOW): an A/B mode-link pair must be one 3-pad footprint, the mode-B variant (RobotBoardV1:ModeLink_3Pad_0603_FitB)
+ok   33. Fix pass: EXP_3V3 fed from the Nucleo's 3V3 again: exit 1
+        STRUCTURE: EXP_3V3: AP2112K on 5V_AUX straight to EXP_3V3, and no part between EXP_3V3 and MOD_3V3
+ok   34. Fix 2: a 3-pad link on the other mode's footprint variant (paste on the wrong pads): exit 1
+        STRUCTURE: R602 (HB): an A/B mode-link pair must be one 3-pad footprint, the mode-B variant (RobotBoardV1:ModeLink_3Pad_0603_FitB)
+ok   35. Fix 2: a fitted 3-pad link loses its LCSC code: exit 1
+        STRUCTURE: R1541 4.7k: fitted with an unknown LCSC code, and not on the known still-to-find list (design.LCSC_TO_FIND)
+ok   36. Fix pass: PWM 3 buffer bypassed (Nucleo pin straight to the 330R): exit 1
+        STRUCTURE: EXP_PWM3 is not driven by an Ioff buffer on MOD_3V3
+ok   37. Fix pass: an ESD part's ground pin on MOD_3V3 (a rail clamp: back-feed path): exit 1
+        STRUCTURE: D2109: an ESD part must sit line-to-GND, no rail pin
+        STRUCTURE: J_EXP pin 14 (EXP_I2C4_SDA) has no ESD footprint
+ok   38. 2026-12-30: PC11 (CN8-8) off SPI3 MISO (back to unconnected, as before the display change): exit 1
+        STRUCTURE: PC11 (CN8-8) must be N_SPI3_MISO: U_EXPBUF1 ch3 DISP_MISO -> MISO_B -> 330R, DISP_MISO pulled up to EXP_3V3, J_DISP pin 9 through the 0R link, J_SD pin 3
+ok   39. 2026-12-30: PG6 (CN10-13) off the SD card CS (as before: the touch RST): exit 1
+        STRUCTURE: PG6 (CN10-13) must be N_SD_CS, 100R to SD_CS on J_SD pin 1
+ok   40. 2026-12-30: display MISO link bypassed (J2105 pin 9 straight on the shared MISO): exit 1
+        STRUCTURE: PC11 (CN8-8) must be N_SPI3_MISO: U_EXPBUF1 ch3 DISP_MISO -> MISO_B -> 330R, DISP_MISO pulled up to EXP_3V3, J_DISP pin 9 through the 0R link, J_SD pin 3
+        STRUCTURE: J_DISP must be the 1x9 generic SPI display order: 5V_DISP, GND, CS, RST, DC, MOSI, SCK, BL, MISO_L
+ok   41. 2026-12-30: PF11 (CN9-11) off the display DC: exit 1
+        STRUCTURE: PF11 (CN9-11) must be N_DISP_DC, 100R to DISP_DC on J_DISP pin 5
+ok   42. 2026-12-30: PC7 (CN7-11) off the display RST: exit 1
+        STRUCTURE: PC7 (CN7-11) must be N_DISP_RST, 100R to DISP_RST on J_DISP pin 4
+ok   43. 2026-12-30: display RST back on PE3 (CN9-22) as well: exit 1
+        STRUCTURE: PE4 (CN9-16) and PE3 (CN9-22) must be NC (port E is reserved for the M4 and the safety lines)
+        STRUCTURE: CN9-22 (PE3) carries N_DISP_RST: no display or SD line on port E
+ok   44. 2026-12-30: display DC back on PE4 (CN9-16) as well: exit 1
+        STRUCTURE: PE4 (CN9-16) and PE3 (CN9-22) must be NC (port E is reserved for the M4 and the safety lines)
+        STRUCTURE: CN9-16 (PE4) carries N_DISP_DC: no display or SD line on port E
+ok   45. 2026-12-30: SD card CS on a free port-E pin (PE15, CN10-30) as well: exit 1
+        STRUCTURE: CN10-30 (PE15) carries N_SD_CS: no display or SD line on port E
+ok   46. 2026-12-30: display DC 100R (R2143) bypassed: J2105 pin 5 straight on PF11: exit 1
+        STRUCTURE: PF11 (CN9-11) must be N_DISP_DC, 100R to DISP_DC on J_DISP pin 5
+ok   47. 2026-12-30: display RST 100R (R2144) bypassed: J2105 pin 4 straight on PC7: exit 1
+        STRUCTURE: PC7 (CN7-11) must be N_DISP_RST, 100R to DISP_RST on J_DISP pin 4
+ok   48. 2026-12-30 (checker item 6): SD header MOSI and SCK swapped: exit 1
+        STRUCTURE: J_SD must be the 1x5 SD order: SD_CS, MOSI, MISO, SCK, NC
+ok   49. Opto: ESTOP_SENSE pull-up flipped to GND (a dead opto would read released): exit 1
+        STRUCTURE: ESTOP_SENSE: with no LED current (dead LED, worn CTR, open wire) ESTOP_SENSE reads LOW; it must read HIGH (pressed)
+ok   50. Opto: Start pull-down flipped to 3V3 (a dead opto would read Start): exit 1
+        STRUCTURE: Start: with no LED current (dead LED, worn CTR, open wire) START_RAW reads HIGH; it must read LOW (no Start)
+ok   51. Opto: Start sense pull-down flipped to 3V3 (a dead opto would read Start): exit 1
+        STRUCTURE: Start sense: with no LED current (dead LED, worn CTR, open wire) START_RAW2 reads HIGH; it must read LOW (no Start)
+ok   52. Opto: bumper 1 pull-up flipped to GND (a dead opto would read not hit): exit 1
+        STRUCTURE: bumper 1: with no LED current (dead LED, worn CTR, open wire) N_BUMP1 reads LOW; it must read HIGH (hit)
+ok   53. Opto: bumper 2 pull-up flipped to GND (a dead opto would read not hit): exit 1
+        STRUCTURE: bumper 2: with no LED current (dead LED, worn CTR, open wire) N_BUMP2 reads LOW; it must read HIGH (hit)
+ok   54. Opto: ESTOP_SENSE LED fed from always-on 3V3 (draws parked): exit 1
+        STRUCTURE: ESTOP_SENSE: the LED must be fed 3V3_PERIPH -> 330R -> BAS416 (reverse guard) -> LED anode, nothing else on those nodes
+ok   55. Opto: Start reverse guard (BAS416) bypassed (24 V on J701-8 would reverse the LED): exit 1
+        STRUCTURE: Start: the LED must be fed 3V3 -> 330R -> BAS416 (reverse guard) -> LED anode, nothing else on those nodes
+ok   56. Opto: Start sense pull-down back to 100k (hot dark current could lift START_RAW2): exit 1
+        STRUCTURE: Start sense: the output needs one 10k pull resistor (to 3V3 or GND; the opto's dark-current margin), got [('R411', '100k')]
+ok   57. Opto: bumper 1 cable pin's 100 nF removed (no ESD part at J2102-1): exit 1
+        STRUCTURE: bumper 1: the cable pin BUMP1_IN must carry only the LED, the connector and a 100 nF / ESD part to GND (got [])
+ok   58. Opto: bumper 2 pull-up moved onto the cable pin (bypasses the opto): exit 1
+        STRUCTURE: bumper 2: the cable pin BUMP2_IN must carry only the LED, the connector and a 100 nF / ESD part to GND (got ['C2126', 'R2152'])
+        STRUCTURE: bumper 2: with no LED current (dead LED, worn CTR, open wire) N_BUMP2 reads undefined; it must read HIGH (hit)
+ok   59. Opto check: R_RS (R769) at 4.7k (REMOTE_START worst case below U_START's VIH): exit 1
+        STRUCTURE: REMOTE_START worst case: START_RAW 1.53 V is below 2.10 V (U_START's VIH 2.0 V + margin; R_RS 4.7k, R_ST_PD 10k)
+ok   60. Opto re-check: R_RS (R769) back at the old 1k (2.06 V, ~93 ms: under the 2.10 V / 80 ms margin): exit 1
+        STRUCTURE: REMOTE_START worst case: START_RAW 2.06 V is below 2.10 V (U_START's VIH 2.0 V + margin; R_RS 1k, R_ST_PD 10k)
+        STRUCTURE: REMOTE_START worst case: START_DB crosses VIH after 93 ms, past 80 ms (Firmware holds 100 ms; RC 10k / 2.2uF X7R 10V)
+ok   61. Opto re-check: C701 (START_DB) at 4.7 uF (timing branch: VIH after ~129 ms): exit 1
+        STRUCTURE: REMOTE_START worst case: START_DB crosses VIH after 129 ms, past 80 ms (Firmware holds 100 ms; RC 10k / 4.7uF X7R 10V)
+ok   62. Re-check: F_SAFETY (F102) back on the 30 V PTC C960026: exit 1
+        STRUCTURE: F_SAFETY F102 (C960026): rated 30 V, must be >= 60 V (pack 29.4 V + TVS clamp; BHFUSE BSMD1812-200-30V, LCSC listing)
+ok   63. Re-check: F_SAFETY (F102) on a PTC with no rating on file: exit 1
+        STRUCTURE: F_SAFETY F102 (C123456): rated None V, must be >= 60 V (pack 29.4 V + TVS clamp; no datasheet rating on file)
+ok   64. Follow-up: F_PRE (F701) back on the 30 V PTC C960026: exit 1
+        STRUCTURE: F_PRE F701 (C960026): rated 30 V, must be >= 60 V (pack 29.4 V + TVS clamp; BHFUSE BSMD1812-200-30V, LCSC listing)
+ok   65. Lead: F_SAFETY (F102) back on the 10 A-fault 1812 part C56705121: exit 1
+        STRUCTURE: F_SAFETY F102 (C56705121): max fault current 10 A, must be >= 40 A (a hard J_STOP short from the pack; LUTE 1812L100/60GRW, Datasheets/LUTE-1812L-viaLCSC.pdf)
+ok   66. Lead: F_MBUS (F103) back on the 30 V PTC C960026: exit 1
+        STRUCTURE: F_MBUS F103 (C960026): rated 30 V, must be >= 60 V (pack 29.4 V + TVS clamp; BHFUSE BSMD1812-200-30V, LCSC listing)
+ok   67. Lead: PTC_DIS (F702) back to no code (the old 0.1 A 35 V TO SIZE): exit 1
+        STRUCTURE: PTC_DIS F702 (unknown): rated None V, must be >= 60 V (pack 29.4 V + TVS clamp; no datasheet rating on file)
+ok   68. Lead: BUS_RDY tap (R_RDY_MB_TOP) back on the board-side MOTOR_BUS: exit 1
+        STRUCTURE: BUS_RDY tap: R_RDY_MB_TOP must run from MOTOR_BUS_IN (J102 side of F_MBUS) to RDY_MB, and nothing from the board-side MOTOR_BUS (precharge-fed) may reach RDY_MB: a tripped F103 would let BUS_RDY rise
+ok   69. Re-check: F_TRK (F1101) back on the 30 V PTC C48985875: exit 1
+        STRUCTURE: F_TRK F1101 (C48985875): rated 30 V, must be >= 60 V (pack 29.4 V + TVS clamp; LUTE 1812L300/30GR, LCSC listing)
+ok   70. Re-check: F_SENS (F2001) on a 30 V PTC, under its 41 V floor: exit 1
+        STRUCTURE: F_SENS F2001 (C960026): rated 30 V, must be >= 41 V (above the SMCJ33A's 40.6 V VBR max; not on the safety chain; BHFUSE BSMD1812-200-30V, LCSC listing)
+ok   71. Re-check: a fuse not on any list (F_WS1) moved onto PACK_PROT is found by net: exit 1
+        STRUCTURE: F_WS1 F2002 (C3762327): rated None V, must be >= 60 V (pack 29.4 V + TVS clamp; no datasheet rating on file)
+ok   72. Re-check: MOTOR_BUS_IN back to a sheet-local name the Power pattern doesn't match: exit 1
+        STRUCTURE: NETCLASS: MOTOR_BUS_IN (netlist name '/1. Pack input and protection/MOTOR_BUS_IN') matches no Power pattern in RobotBoardV1.kicad_pro: the router would give it default-class width and clearance
+ok   73. Re-check: MOTOR_BUS_IN exported in the Default class (7732b9b's state): exit 1
+        STRUCTURE: NETCLASS: MOTOR_BUS_IN exports as class 'Default', not Power (KiCad's own match)
+rule tests: 74 of 74 as expected
+exit 0

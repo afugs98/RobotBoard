@@ -454,7 +454,7 @@
       },
       {
         "netclass": "Power",
-        "pattern": "/1. Pack input and protection/MOTOR_BUS_IN"
+        "pattern": "MOTOR_BUS_IN"
       },
       {
         "netclass": "Power",

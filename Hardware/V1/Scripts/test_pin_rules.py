@@ -317,6 +317,22 @@ CASES = [
     ("Lead: BUS_RDY tap (R_RDY_MB_TOP) back on the board-side MOTOR_BUS",
      lambda r: move(r, ROLE["R_RDY_MB_TOP"], "1", "MOTOR_BUS"),
      ["BUS_RDY tap: R_RDY_MB_TOP must run from MOTOR_BUS_IN"]),
+    # MainBoardOptoInputs 6 (re-check of 7732b9b): the PTC rule finds its fuses by net; the Power netclass check
+    ("Re-check: F_TRK (F1101) back on the 30 V PTC C48985875",
+     lambda r: set_comp_field(r, ROLE["F_TRK"], "LCSC", "C48985875 (LUTE 1812L300/30GR)"),
+     ["F_TRK F1101 (C48985875): rated 30 V, must be >= 60 V"]),
+    ("Re-check: F_SENS (F2001) on a 30 V PTC, under its 41 V floor",
+     lambda r: set_comp_field(r, ROLE["F_SENS"], "LCSC", "C960026 (BHFUSE BSMD1812-200-30V)"),
+     ["F_SENS F2001 (C960026): rated 30 V, must be >= 41 V"]),
+    ("Re-check: a fuse not on any list (F_WS1) moved onto PACK_PROT is found by net",
+     lambda r: move(r, ROLE["F_WS1"], "1", "PACK_PROT"),
+     ["F_WS1 %s (C3762327): rated None V, must be >= 60 V" % ROLE["F_WS1"]]),
+    ("Re-check: MOTOR_BUS_IN back to a sheet-local name the Power pattern doesn't match",
+     lambda r: find(net_named(r, "MOTOR_BUS_IN"), "name").__setitem__(1, "/1. Pack input and protection/MOTOR_BUS_IN"),
+     ["NETCLASS: MOTOR_BUS_IN (netlist name '/1. Pack input and protection/MOTOR_BUS_IN') matches no Power pattern"]),
+    ("Re-check: MOTOR_BUS_IN exported in the Default class (7732b9b's state)",
+     lambda r: find(net_named(r, "MOTOR_BUS_IN"), "class").__setitem__(1, "Default"),
+     ["NETCLASS: MOTOR_BUS_IN exports as class 'Default', not Power"]),
 ]
 
 

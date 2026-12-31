@@ -277,7 +277,9 @@ FUSE(s, "1A", "PACK_PROT", "SAFETY_24V", fp=F2512, role="F_SAFETY",
           "<= 0.5 s at 8 A; R 0.070-0.400 R. Hold derates to 0.54 A at 70 C, 0.50 A at 85 C. Load: contactor coil 0.25 A "
           "(TO VERIFY, ~0.34 A cold at 29.4 V) + K1 ~28 mA cold + ~11 mA of senses = ~0.38 A worst: 1.42x at 70 C, 1.32x at "
           "85 C. Was C56705121 (1812, 10 A fault) after the re-check, and the 30 V C960026 before. check_netlist pins it at "
-          ">= 60 V and >= 40 A. BRING-UP: short J701-1 to GND from a charged pack (see README item 69)")
+          ">= 60 V and >= 40 A. BRING-UP (README item 69): step up to the J701-1 short: a current-limited supply first, "
+          "then the pack through ~0.5 R (~50 A); a bare pack short could reach ~250 A (loop ~0.11 R, EST), past "
+          "the 50 A rating")
 CONN(s, 2, ["MOTOR_BUS_IN", "GND"], MF2, role="J_MOTOR_BUS",
      note="Motor supply after the frame contactor: precharge target, sense and bleed only")
 FUSE(s, "2A", "MOTOR_BUS_IN", "MOTOR_BUS", fp=F2920, role="F_MBUS",
@@ -1196,7 +1198,12 @@ D(s, "1N4148W", "SW_24V", "G12_IN", lib="Diode:1N4148W", role="D_G12_BLK",
 
 # ===================================================================== 11. tracker
 s = "p11"
-FUSE(s, "3A", "PACK_PROT", "TRK_FUSED", role="F_TRK")
+FUSE(s, "2A", "PACK_PROT", "TRK_FUSED", fp=F2920, role="F_TRK",
+     note="MainBoardOptoInputs 6 (re-check of 7732b9b): C49326266 LUTE 2920L200/60GR in a 2920 (was the 30 V C48985875 "
+          "1812L300/30GR on PACK_PROT). Datasheet (LUTE-2920L-viaLCSC.pdf): 2.00 A hold, 4.00 A trip, 60 V, 40 A max "
+          "fault, <= 4.5 s at 8 A; 1.16 A at 70 C, 0.90 A at 85 C. Load: U_TRK_BUCK at its 2 A output limit, 5 V, "
+          "85 % (EST): 0.74 A in at a 16 V pack, 0.40 A at 29.4 V (GSM bursts ~2 A peak average far lower): 1.58x at "
+          "70 C, 1.22x at 85 C. No 60 V 1812 on file holds it: the best, 1812L100/60GRW (C56705121), holds 0.58 A at 70 C")
 LMR36520(s, "TRK_VIN", "TRK_VIN", "TRK_FB", "TRK_VCC", "TRK_BOOT", "TRK_SW", role="U_TRK_BUCK")
 C(s, "4.7uF 100V", "TRK_VIN", "GND", fp=C1210)
 C(s, "220nF 100V X7R", "TRK_VIN", "GND", fp=C1206, note="MainBoardNucleo fix pass (nit N2): TI SNVSBF0C §8.2.1.2.5 asks 220 nF 100 V X7R at VIN")

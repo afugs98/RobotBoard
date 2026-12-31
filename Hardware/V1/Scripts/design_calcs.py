@@ -1043,8 +1043,54 @@ def f102_hold():
     print("  R_DIS or Q_DIS shorted: the bus across it, it trips (0.40 A trip)")
 
 
+def bus_taps():
+    """MainBoardOptoInputs 6 (re-check of 7732b9b): F1101's hold on the 60 V 2920, and the numbers behind the
+    R740 / R413 analysis (which side of F103 the contactor-closed test and weld detection read). Analysis only."""
+    print("\n== F1101 and the bus taps (MainBoardOptoInputs 6) ==")
+    print(" F1101 (F_TRK): C49326266 LUTE 2920L200/60GR: 2.00 A hold; 1.16 A at 70 C, 0.90 A at 85 C")
+    for vp in (16.0, 24.0, 29.4):
+        iin = 2.0 * 5.0 / 0.85 / vp
+        print("  U_TRK_BUCK at its 2 A limit, 5 V, 85 %% (EST), %.1f V pack: %.2f A in: x%.2f at 70 C, x%.2f at 85 C"
+              % (vp, iin, 1.16 / iin, 0.90 / iin))
+    vp = 29.4
+    # board-side MOTOR_BUS with F103 open: C1201 (100 nF) + the TVS, x1.5 for margin; resistive loads only (the
+    # LM2936 and its load only make it faster)
+    c_b = 0.1e-6 * 1.5
+    loads = {"R413+R414": 150e3, "R740+R741": 1.0649e6, "R1707+R1708": 1.075e6, "R1710+R1711": 1.22e6}
+    r_b = 1 / sum(1 / r for r in loads.values())
+    tau_b = r_b * c_b
+    v0 = vp - 0.8
+    print(" Board side, F103 open, after precharge stops (PRE_WIN's end): %.0f nF (with margin) on %.0f k of dividers: "
+          "tau %.1f ms" % (c_b * 1e9, r_b / 1e3, tau_b * 1e3))
+    for lbl, vth in (("below U707's lowest ON threshold (CHAIN_K - 1.02 V)", vp - 0.02 - 1.02),
+                     ("below U711's 60.5 % hold", 0.605 * (vp - 0.02))):
+        print("  from %.1f V %s: %.2f ms" % (v0, lbl, tau_b * log(v0 / vth) * 1e3))
+    print("  at the SW delay's 40 ms minimum the board side is at %.2f V: SW_EN can't rise (it needs CMP_ON then)"
+          % (v0 * exp(-0.040 / tau_b)))
+    print(" Motor side (the drivers' 7.04 mF, +20 % = 8.45 mF), contactor open:")
+    print("  F103 intact: the bleed reaches it through F103 (0.02-0.12 R): tau %.2f / %.2f s (470 R, +5 %%), as today"
+          % (470 * 7.04e-3, 470 * 1.05 * 8.45e-3))
+    r772 = 1.0649e6
+    r_mv = 1 / (1 / r772 + 1 / 1.0649e6 + 1 / 150e3)
+    print("  F103 open, bleed on the board side: only the taps on MOTOR_BUS_IN (and the drivers' own standby, not "
+          "documented) discharge it:")
+    print("    R772/R773 alone (today): tau %.0f s (%.1f h); with R740 and R413 moved there too: tau %.0f s (%.0f min)"
+          % (r772 * 7.04e-3, r772 * 7.04e-3 / 3600, r_mv * 7.04e-3, r_mv * 7.04e-3 / 60))
+    print(" Precharge end vs U707's ON window at %.1f V (two diodes at ~1 mA: 0.40-0.50 V each hot-cold, EST): bus "
+          "%.2f-%.2f V below the pack; ON fires above CHAIN_K - 0.18..1.02 V: they overlap, so with the whole bus "
+          "precharged and the contactor NOT closed, CMP_ON can read 'closed' (whichever side R740 taps)"
+          % (vp, 0.80, 1.00))
+    tau_min = 27 * 0.95 * 7.04e-3 * 0.8
+    for t in (0.05, 0.06, 0.10):
+        print("  healthy precharge, fastest (27 R -5 %%, 7.04 mF -20 %% EST, tau %.3f s): %.0f %% of its end value at "
+              "%.0f ms" % (tau_min, (1 - exp(-t / tau_min)) * 100, t * 1e3))
+    print("  J102 unplugged or F103 open: the board side alone (~0.15 uF) charges in ~%.0f us, so it reads ~97 %% "
+          "at the first poll" % (27 * 0.15e-6 * 5 * 1e6))
+
+
 if __name__ == "__main__":
     f102_hold()
+    bus_taps()
     opto_inputs()
     nucleo()
     h7main()

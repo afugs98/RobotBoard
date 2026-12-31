@@ -825,6 +825,9 @@ if _rrs and _rpd and _rdb and _cdb and _cdb == _cdb:
 # 29.4 V, and the SMCJ33A / SMBJ33A let more through (clamp ~53 V); a tripped PTC carries the whole of it. Ratings come
 # only from a datasheet on file, by the LCSC code bought; a code not in this table fails, so a swap has to bring its
 # rating here. F_SAFETY must also take a hard J_STOP short from the pack: max fault current >= 40 A.
+# MainBoardOptoInputs 6 (re-check of 7732b9b): the fuses are found from the NETLIST, not a list: every F-part with a
+# pin on PACK_PROT, MOTOR_BUS or MOTOR_BUS_IN. The floor is 60 V, except where PTC_V_FLOOR names a lower one, with
+# its reason. Max fault current is pinned only for F_SAFETY (the others are listed in the report: F1501 is 10 A).
 #   code: (Vmax, Imax fault, source)
 PTC_RATING = {"C56705121": (60, 10, "LUTE 1812L100/60GRW, Datasheets/LUTE-1812L-viaLCSC.pdf"),
               "C960026": (30, 40, "BHFUSE BSMD1812-200-30V, LCSC listing"),
@@ -833,25 +836,62 @@ PTC_RATING = {"C56705121": (60, 10, "LUTE 1812L100/60GRW, Datasheets/LUTE-1812L-
               "C18198350": (60, 40, "LUTE 2920L100/60GRL, Datasheets/LUTE-2920L-viaLCSC.pdf"),
               "C49326266": (60, 40, "LUTE 2920L200/60GR, Datasheets/LUTE-2920L-viaLCSC.pdf"),
               "C41414038": (60, 50, "LUTE 2512L100/60QR, Datasheets/LUTE-2512L-viaLCSC.pdf p.1"),
-              "C20608683": (60, 40, "LUTE 1812L020/60GR, Datasheets/LUTE-1812L020-viaLCSC.pdf p.2")}
-PTC_60V_ROLES = ["F_SAFETY", "F_PRE", "F_MBUS", "PTC_DIS"]
-PTC_V_MIN, F_SAFETY_IMAX_MIN = 60, 40
+              "C20608683": (60, 40, "LUTE 1812L020/60GR, Datasheets/LUTE-1812L020-viaLCSC.pdf p.2"),
+              "C19723490": (48, 40, "LUTE 1812L110/48QR, Datasheets/LUTE-1812L020-viaLCSC.pdf p.3 (the family table)")}
+PTC_NETS = {"PACK_PROT", "MOTOR_BUS", "MOTOR_BUS_IN"}
+PTC_V_DEFAULT, F_SAFETY_IMAX_MIN = 60, 40
+# role: (floor V, why). F_SENS (the sensor feed, not the safety chain): above the SMCJ33A's 40.6 V VBR max, so it
+# only sees more than its 48 V during a clamped surge (the checker's call on 7732b9b)
+PTC_V_FLOOR = {"F_SENS": (41, "above the SMCJ33A's 40.6 V VBR max; not on the safety chain")}
+PTC_MUST_FIND = ["F_SAFETY", "F_PRE", "F_MBUS", "PTC_DIS", "F_TRK", "F_MOD", "F_SENS"]
 _lcsc_field = {}
 for c_ in findall(find(root, "components"), "comp"):
     for f_ in findall(find(c_, "fields"), "field"):
         if find(f_, "name")[1] == "LCSC" and len(f_) > 2:
             _lcsc_field[find(c_, "ref")[1]] = str(f_[2])
-for role_ in PTC_60V_ROLES:
-    _f = BYROLE[role_]["ref"]
+_ptc_refs = sorted({ref for (ref, pn), n in got.items() if ref.startswith("F") and n in PTC_NETS},
+                   key=lambda r_: (len(r_), r_))
+_role_of = {p_["ref"]: p_["role"] for p_ in design.PARTS}
+for role_ in PTC_MUST_FIND:     # a renamed net would otherwise empty the rule quietly
+    check(BYROLE[role_]["ref"] in _ptc_refs, "PTC rule: %s (%s) not found on %s; the rule finds fuses by net"
+          % (role_, BYROLE[role_]["ref"], "/".join(sorted(PTC_NETS))))
+for _f in _ptc_refs:
+    role_ = _role_of.get(_f) or "fuse"
     _code = (_lcsc_field.get(_f, "").split() or [""])[0]
     _fv = PTC_RATING.get(_code, (None, None, "no datasheet rating on file"))
-    check(_fv[0] is not None and _fv[0] >= PTC_V_MIN,
-          "%s %s (%s): rated %s V, must be >= %d V (pack 29.4 V + TVS clamp; %s)"
-          % (role_, _f, _code or "no LCSC code", _fv[0], PTC_V_MIN, _fv[2]))
+    _vmin, _why = PTC_V_FLOOR.get(role_, (PTC_V_DEFAULT, "pack 29.4 V + TVS clamp"))
+    check(_fv[0] is not None and _fv[0] >= _vmin,
+          "%s %s (%s): rated %s V, must be >= %d V (%s; %s)"
+          % (role_, _f, _code or "no LCSC code", _fv[0], _vmin, _why, _fv[2]))
     if role_ == "F_SAFETY":
         check(_fv[1] is not None and _fv[1] >= F_SAFETY_IMAX_MIN,
               "%s %s (%s): max fault current %s A, must be >= %d A (a hard J_STOP short from the pack; %s)"
               % (role_, _f, _code or "no LCSC code", _fv[1], F_SAFETY_IMAX_MIN, _fv[2]))
+print("PTC rule: %d fuses on %s: %s" % (len(_ptc_refs), "/".join(sorted(PTC_NETS)), " ".join(_ptc_refs)))
+
+# MainBoardOptoInputs 6 (re-check of 7732b9b, must-fix 1): every Power net must match a Power netclass pattern in the
+# .kicad_pro, by its FULL netlist name (KiCad matches the whole name; a global net has no sheet path). Otherwise the
+# router gives that copper default-class width and clearance. The list is layout_placement.POWER_NETS, read with ast
+# (that file runs board code on import).
+import ast  # noqa: E402
+import fnmatch  # noqa: E402
+import json  # noqa: E402
+POWER_NETS = next(ast.literal_eval(n_.value) for n_ in ast.parse(open(os.path.join(HERE, "layout_placement.py")).read()).body
+                  if isinstance(n_, ast.Assign) and getattr(n_.targets[0], "id", "") == "POWER_NETS")
+_pro = json.load(open(os.path.join(os.path.dirname(HERE), "RobotBoardV1.kicad_pro")))
+_pow_pat = [d_["pattern"] for d_ in _pro["net_settings"].get("netclass_patterns", []) if d_["netclass"] == "Power"]
+_full = {}
+for net_ in findall(find(root, "nets"), "net"):
+    _nm = find(net_, "name")[1]
+    _cl = find(net_, "class")
+    _full.setdefault(_nm.split("/")[-1], []).append((_nm, _cl[1] if _cl else None))
+for n_ in POWER_NETS:
+    for fn_, cl_ in _full.get(n_, [(None, None)]):
+        check(fn_ is not None and any(fnmatch.fnmatchcase(fn_, pt_) for pt_ in _pow_pat),
+              "NETCLASS: %s (netlist name %r) matches no Power pattern in RobotBoardV1.kicad_pro: the router would "
+              "give it default-class width and clearance" % (n_, fn_))
+        # the export also names the class KiCad itself matched (the netlist must be exported with this .kicad_pro)
+        check(cl_ in (None, "Power"), "NETCLASS: %s exports as class %r, not Power (KiCad's own match)" % (n_, cl_))
 print("structure: %d checks" % nstruct)
 
 # ---------------------------------------------------------------- Draft11: every pad on a net; pin-map audit

@@ -2704,7 +2704,7 @@
 				)
 			)
 		)
-		(property "Notes" "Feeds the stop loop, K1 and (through CHAIN_K) the contactor coil. A RESETTABLE PTC, 1 A, 60 V. MainBoardOptoInputs 5 (the lead's call on item 69): C41414038 LUTE 2512L100/60QR in a 2512, placed in F102's spot. Datasheet (LUTE-2512L-viaLCSC.pdf p.1, p.3): 1.00 A hold, 1.80 A trip at 25 C; 60 V max; 50 A max fault current; trips in <= 0.5 s at 8 A; R 0.070-0.400 R. Hold derates to 0.54 A at 70 C, 0.50 A at 85 C. Load: contactor coil 0.25 A (TO VERIFY, ~0.34 A cold at 29.4 V) + K1 ~28 mA cold + ~11 mA of senses = ~0.38 A worst: 1.42x at 70 C, 1.32x at 85 C. Was C56705121 (1812, 10 A fault) after the re-check, and the 30 V C960026 before. check_netlist pins it at >= 60 V and >= 40 A. BRING-UP: short J701-1 to GND from a charged pack (see README item 69)"
+		(property "Notes" "Feeds the stop loop, K1 and (through CHAIN_K) the contactor coil. A RESETTABLE PTC, 1 A, 60 V. MainBoardOptoInputs 5 (the lead's call on item 69): C41414038 LUTE 2512L100/60QR in a 2512, placed in F102's spot. Datasheet (LUTE-2512L-viaLCSC.pdf p.1, p.3): 1.00 A hold, 1.80 A trip at 25 C; 60 V max; 50 A max fault current; trips in <= 0.5 s at 8 A; R 0.070-0.400 R. Hold derates to 0.54 A at 70 C, 0.50 A at 85 C. Load: contactor coil 0.25 A (TO VERIFY, ~0.34 A cold at 29.4 V) + K1 ~28 mA cold + ~11 mA of senses = ~0.38 A worst: 1.42x at 70 C, 1.32x at 85 C. Was C56705121 (1812, 10 A fault) after the re-check, and the 30 V C960026 before. check_netlist pins it at >= 60 V and >= 40 A. BRING-UP (README item 69): step up to the J701-1 short: a current-limited supply first, then the pack through ~0.5 R (~50 A); a bare pack short could reach ~250 A (loop ~0.11 R, EST), past the 50 A rating"
 			(at 96.52 91.888 0)
 			(hide yes)
 			(effects

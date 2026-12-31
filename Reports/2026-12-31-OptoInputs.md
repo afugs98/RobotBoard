@@ -26,7 +26,13 @@
   - **F103 fails safe:** the BUS_RDY tap (R772) now reads MOTOR_BUS_IN, the J102 side, so a tripped F103 keeps the contactor open. F103 → LUTE 2920L200/60GR (2 A, 60 V, 2920, ×1.14 at 70 °C).
   - **F702 sized:** LUTE 1812L020/60GR, 0.2 A, 60 V (×1.9 over the bleed at 70 °C).
   - The ≥ 60 V rule covers all four pack PTCs, plus ≥ 40 A on F102 and a rule on the BUS_RDY tap.
-- **Checks:** check_netlist 0 problems; test_pin_rules 69 of 69; ERC only the known U302/U303 tie.
+- **The re-check's fixes on that (section 12):**
+  - **MOTOR_BUS_IN is in the Power netclass again:** the `.kicad_pro` pattern is now `MOTOR_BUS_IN` (R772 made it a global net), and a new rule checks every Power net by its full name and its exported class.
+  - **R772 goes at the MOTOR_BUS_IN copper,** by J102-1 or F103-1; the long trace is the divided RDY_MB node.
+  - **F1101 (tracker feed) → the 60 V 2920 C49326266**, ×1.58 at 70 °C. The PTC rule now finds every fuse on PACK_PROT / MOTOR_BUS* from the netlist (7 today).
+  - **F102's bring-up short is stepped up to:** a bare pack short could reach ~250 A, five times its rating.
+  - **R740 / R413: analysis only, not netted.** Recommended: leave both, plus one Firmware check. My earlier "U_CMP can't be reached" was wrong at worst case: corrected.
+- **Checks:** check_netlist 0 problems; test_pin_rules 74 of 74; ERC only the known U302/U303 tie.
 - **Start pins:** J701-7 is GND and J701-8 is the LED, swapped against the note. Pin 6 is GND, so with the LED on pin 7 a 6–7 short would read Start; with the swap, only a 7–8 short reads Start, as today. The check agreed.
 - **Placement:** there's room beside J402, J2102 and J2103. Near J701 there's room for **one** opto once R701, R702, R713, D725 and R715 (DNP) move. The second needs more moved. See the placement brief.
 
@@ -102,7 +108,7 @@ Every channel uses the same recipe: rail → 330R → BAS416 (reverse guard) →
   - **Start sense:** a collector-emitter short in U402, or a shorted C406, is a stuck wake. Start itself still needs U724.
   - **Bumpers:** a cable short from pin 1 to pin 2 (GND), a shorted C2125 / C2126, or a collector-emitter short in the opto reads "not hit", as before for the cable short.
 
-## 5. Checks (logs in `Hardware/V1/Exports/RobotBoardV1-MainBoardOptoInputs5-2026-12-31-*`; 631ff5a's are `…-MainBoardOptoInputs4-…`, 05ffdb9's `…-MainBoardOptoInputs3-…`, a0b9da1's `…-MainBoardOptoInputs2-…`, the first pass's `…-MainBoardOptoInputs-2026-12-31-*`)
+## 5. Checks (logs in `Hardware/V1/Exports/RobotBoardV1-MainBoardOptoInputs6-2026-12-31-*`; 7732b9b's are `…-MainBoardOptoInputs5-…`, 631ff5a's are `…-MainBoardOptoInputs4-…`, 05ffdb9's `…-MainBoardOptoInputs3-…`, a0b9da1's `…-MainBoardOptoInputs2-…`, the first pass's `…-MainBoardOptoInputs-2026-12-31-*`)
 
 - **check_netlist: 0 problems** (1,014 parts, 582 nets).
   - **`OPTO_IN` rules, per channel:**
@@ -116,8 +122,9 @@ Every channel uses the same recipe: rail → 330R → BAS416 (reverse guard) →
   - **New after the check, tightened after the re-check:** the REMOTE_START worst case, computed from R769, R702, R703 and C701 in the netlist, must reach 2.10 V and cross VIH within 80 ms.
   - **New after the re-check, extended in the follow-ups:** F_SAFETY (F102), F_PRE (F701), F_MBUS (F103) and PTC_DIS (F702) must be rated ≥ 60 V, and F102 ≥ 40 A fault current. The ratings come from a table of LCSC codes with a datasheet on file (`PTC_RATING`); an unknown code fails.
   - **New in MainBoardOptoInputs 5:** the BUS_RDY tap must come from MOTOR_BUS_IN (J102 side of F103), with nothing from the board-side MOTOR_BUS reaching RDY_MB.
+  - **New in MainBoardOptoInputs 6:** the PTC rule finds every fuse on PACK_PROT / MOTOR_BUS / MOTOR_BUS_IN from the netlist (≥ 60 V; F2001 ≥ 41 V); every Power net must match a Power netclass pattern by its full name and export as Power.
   - The Start-path and bumper rules follow the new topology.
-- **test_pin_rules: 69 of 69 as expected** (49 before this branch; 20 new):
+- **test_pin_rules: 74 of 74 as expected** (49 before this branch; 25 new):
   - each channel's output pull flipped, so a dead opto would read the unsafe state;
   - the ESTOP LED fed from always-on 3V3;
   - the Start BAS416 bypassed;
@@ -129,7 +136,8 @@ Every channel uses the same recipe: rail → 330R → BAS416 (reverse guard) →
   - **C701 at 4.7 µF** (the timing branch: VIH after ~129 ms);
   - **F102 back on the 30 V C960026,** and F102 on a code with no rating on file;
   - **F701 back on the 30 V C960026** (follow-up);
-  - F102 back on the 10 A 1812 part, F103 back on the 30 V part, F702 with no code, and the BUS_RDY tap back on the board-side MOTOR_BUS (MainBoardOptoInputs 5).
+  - F102 back on the 10 A 1812 part, F103 back on the 30 V part, F702 with no code, and the BUS_RDY tap back on the board-side MOTOR_BUS (MainBoardOptoInputs 5);
+  - F1101 back on the 30 V part, F2001 on a 30 V part, F2002 moved onto PACK_PROT (found by net), MOTOR_BUS_IN with a sheet-local name, and MOTOR_BUS_IN exported as Default (MainBoardOptoInputs 6).
 - **ERC: 1**, the known U302/U303 tie.
 - Also run: `design_calcs.py` (`f102_hold()` now covers F102, F701, F103, F702 and the moved BUS_RDY tap), `safety_diagram.py` (0 problems) and the placement brief. Everything ran at nice 20, one check at a time. The `.kicad_pcb` and `.kicad_pro` are unchanged.
 
@@ -241,7 +249,7 @@ These come from `python3 Scripts/opto_placement_brief.py RobotBoardV1.kicad_pcb`
      - **What it does:** with F103 tripped, precharge can charge only the board side. The real bus stays low, RDY_MB stays low, BUS_RDY never rises, and the contactor stays open. Before, the board side alone could close it.
      - **What it doesn't do:** with the J102 wire open and F103 intact, MOTOR_BUS_IN still follows the board side through F103, as before.
      - **Timing and threshold:** the divider ratio (R772 / R773, 1M / 64.9k, 0.1 %), the hysteresis (R776 4.7M) and the pull-down (R777) are unchanged. At the 85.4 % crossing, 35–107 mA flows (16–29.4 V pack). Across F103's ≤ 0.12 Ω that's ≤ 13 mV, so BUS_RDY rises ~1 ms later, against ~0.5–0.6 s to the crossing (`design_calcs.py`). The contactor waits for BUS_RDY anyway.
-     - **What else uses MOTOR_BUS** (unchanged, still board side): D_PRE2 (the precharge feed), TVS_MBUS D103, PTC_DIS F702 and the bleed, U1201 (3V3_MOTOR) and C1201, R413 (MOTOR_POWER_SENSE to GPIO35), R740 (U_CMP and U_CMP_HOLD, the contactor-closed test for SW_24V), and R1707 / R1710 (sheet 17 senses). None of them can close the contactor. U_CMP needs MOTOR_BUS within ~0.5 V of CHAIN_K, which precharge through two diodes can't reach, so a tripped F103 can't fake "contactor closed" for SW_24V either. MOTOR_BUS_IN now carries only J102-1, F103-1 and R772.
+     - **What else uses MOTOR_BUS** (unchanged, still board side): D_PRE2 (the precharge feed), TVS_MBUS D103, PTC_DIS F702 and the bleed, U1201 (3V3_MOTOR) and C1201, R413 (MOTOR_POWER_SENSE to GPIO35), R740 (U_CMP and U_CMP_HOLD, the contactor-closed test for SW_24V), and R1707 / R1710 (sheet 17 senses). None of them can close the contactor. ~~U_CMP needs MOTOR_BUS within ~0.5 V of CHAIN_K, which precharge through two diodes can't reach, so a tripped F103 can't fake "contactor closed" for SW_24V either.~~ **Wrong at worst case; corrected in section 12.** MOTOR_BUS_IN now carries only J102-1, F103-1 and R772.
      - **New rule:** the tap must come from MOTOR_BUS_IN, and nothing from MOTOR_BUS may reach RDY_MB. Must-fail case: the tap moved back. R772's precision entry follows the new net.
      - **Layout:** R772 is at (157.0, 184.8), ~58 mm from J102-1. It needs a thin MOTOR_BUS_IN sense trace (brief). That's a net change for the finishing branch and the router run.
    - **(b) The part: F103 → C49326266 LUTE 2920L200/60GR** (`LUTE-2920L-viaLCSC.pdf`).
@@ -254,4 +262,111 @@ These come from `python3 Scripts/opto_placement_brief.py RobotBoardV1.kicad_pcb`
    - Same 1812 footprint. It came off `LCSC_TO_FIND`.
    - **The ≥ 60 V rule now covers F102, F701, F103 and F702.** Must-fail cases: F103 back on C960026; F702 with no code.
 4. **Datasheet logged:** `LUTE-1812L020-viaLCSC.pdf`, 1,225,979 bytes, from LCSC's datasheet link for C20608683.
-5. **Also seen, not changed:** F2001 (F_SENS, C19723490 LUTE 1812L110/48QR, 48 V) sits on PACK_PROT. 48 V clears the pack but not the SMCJ33A clamp (~53 V). It may be worth the same 60 V rule.
+5. **Also seen, not changed:** F2001 (F_SENS, C19723490 LUTE 1812L110/48QR, 48 V) sits on PACK_PROT. 48 V clears the pack but not the SMCJ33A clamp (~53 V). It may be worth the same 60 V rule. *(Section 12: the rule now covers it, with a 41 V floor.)*
+
+## 12. The re-check of 7732b9b: fixes and the R740 / R413 analysis (MainBoardOptoInputs 6, 2026-12-31)
+
+*The check (`Jobs/2026-12-RobotBoard/Reports/2026-12-31-CheckOptoInputs.md`, "Re-check (7732b9b)") said OK with fixes. Logs: `Hardware/V1/Exports/RobotBoardV1-MainBoardOptoInputs6-2026-12-31-*`. Numbers: `design_calcs.py`, `bus_taps()`.*
+
+### Fixes made
+
+1. **Must-fix: MOTOR_BUS_IN is in the Power netclass again.**
+   - R772 reaches MOTOR_BUS_IN from sheet 7, so KiCad made it a global net, named `MOTOR_BUS_IN` with no sheet path. The `.kicad_pro` pattern `/1. Pack input and protection/MOTOR_BUS_IN` stopped matching, and 7732b9b's export put the net in the Default class.
+   - The pattern is now `MOTOR_BUS_IN`; `MOTOR_BUS` is kept. The new export shows `(class "Power")` for both. That one line is the only `.kicad_pro` change.
+   - `build_layout.py` writes these patterns from the netlist's full names, so a future run there gets it right on its own.
+   - **New rule:** every net in `layout_placement.POWER_NETS` must match a Power pattern by its full netlist name, and must export as class Power (KiCad's own match). Must-fail cases: MOTOR_BUS_IN given a sheet-local name, and MOTOR_BUS_IN exported as Default (7732b9b's state). The rule fails on 7732b9b's netlist, as it should.
+2. **R772's placement (brief):** put R772 at the MOTOR_BUS_IN copper, by J102-1 or F103-1, with a short stub. The brief prints the nearest free 0603 spot at each, and how far RDY_MB then runs to U720. Route the divided RDY_MB node (61 kΩ source; ~30 µA into a short). C738 and R773 stay at U720. There's no long MOTOR_BUS_IN trace.
+3. **F1101 (F_TRK) → C49326266 LUTE 2920L200/60GR** (was the 30 V C48985875).
+   - Load: U_TRK_BUCK at its 2 A output limit, 5 V, 85 % (EST): **0.74 A in at 16 V**, 0.40 A at 29.4 V. Hold 1.16 A at 70 °C and 0.90 A at 85 °C: **×1.58 / ×1.22**.
+   - No 60 V 1812 on file holds it: the best, 1812L100/60GRW, holds 0.58 A at 70 °C.
+   - Footprint 1812 → 2920, in F1101's own spot (brief). Same BOM line as F103.
+4. **The ≥ 60 V rule now finds its fuses from the netlist:** every F-part with a pin on PACK_PROT, MOTOR_BUS or MOTOR_BUS_IN. Today that's F102, F103, F701, F702, F1101, F1501 and F2001.
+   - **Floors:** 60 V everywhere except **F2001 (F_SENS) at 41 V**, above the SMCJ33A's 40.6 V VBR max (the checker's call). F2001 is a 48 V part, and it isn't on the safety chain.
+   - C19723490's rating (48 V, 40 A) now comes from the 1812L family table in `LUTE-1812L020-viaLCSC.pdf`.
+   - A guard fails if any of the seven named roles drops off those nets, so a renamed net can't empty the rule.
+   - Fault current is pinned only for F_SAFETY. **F1501 (F_MOD) has only 10 A**, ahead of a buck's input MLCCs; noted, not changed.
+   - Must-fail cases: F1101 back on the 30 V part; F2001 on a 30 V part; F2002 (on no list) moved onto PACK_PROT, which shows the rule finds fuses by net.
+5. **Stale notes:** item 68 and the brief now give F102's 2512, F103's and F1101's 2920, R772's re-net and placement, and MOTOR_BUS_IN's rename and netclass. The brief's J701-7 note now gives F102's real figures (1.8 A trip, ≤ 0.5 s at 8 A, 50 A rating) and the ~250 A prospective short.
+6. **F102's bring-up short is stepped up to** (item 69, F102's note):
+   1. a current-limited bench supply;
+   2. then the pack through ~0.5 Ω (~50 A, the rating), recording the peak;
+   3. then measure the real loop and work out the bare-short peak before trying one. A bare pack short could reach ~250 A (loop ~0.11 Ω, EST). If the real figure is over 50 A, stop and bring it to the lead.
+   - J701-7's GND path carries the same pulse. F101 (15 A ATO) is the backstop.
+
+### Corrections
+
+- **"Nothing on the board side can fake 'contactor closed'" was wrong at worst case.**
+  - At the end of a precharge the two diodes carry ~1 mA and drop only ~0.8–1.0 V (EST). U707's ON threshold at 29.4 V can be as low as CHAIN_K − 1.02 V. So CMP_ON can read "closed" with the contactor open.
+  - **What it can and can't start:** see the analysis below.
+- **The checker's "an unplugged J102 now keeps BUS_RDY low" holds only with F103 open.**
+  - With F103 intact, R772 sees the board side through F103 (0.02–0.12 Ω). So with J102 unplugged, precharge charges MOTOR_BUS_IN with the board side, BUS_RDY rises as usual, and the contactor closes onto the unprecharged motor bus.
+  - That's pre-existing, the same as before the tap move, and the move doesn't change it. My earlier wording stands. The Firmware check below catches it.
+
+### Analysis, not netted: R740 and R413 on MOTOR_BUS_IN? (the lead's call)
+
+**(a) What each one feeds (design.py):**
+- **R740** (R_MB_TOP, 1M / R741 64.9k → MB_DIV) feeds:
+  - **U707** CMP_ON: MOTOR_BUS > CHAIN_K − ~0.6 V at 29.4 V;
+  - **U711** CMP_HOLD: > 60.5 % CHAIN_K;
+  - then U712: MB_CMP = CMP_ON OR (CMP_HOLD AND SW_EN), through R_SEL_CMP to MB_SEL;
+  - then SW_EN = SW_DLY AND MB_SEL, which turns on SW_24V (the brakes and the pump).
+- **R413** (140k / R414 10k → MOTOR_POWER_SENSE, ÷15) feeds:
+  - **ESP32 GPIO35**: rule 9's bus check and the weld check;
+  - through LNK_MB_B and R1521, **M_MB** on CN9-3 (the M4's PC0): Firmware's `WeldedContactorCheck` rules 1 and 4.
+- **R1707** (LB_DIV → U1704) makes **BUS_GOOD_FAST**: DRV_RUN, the DIR and DSE gates, and weld rule 2. **R1710** (MB5_DIV → U1705) makes **MB_GT5**, the trip-latch clear.
+- **SW_24V itself is fed from PACK_PROT** (Q_SW24), not from the motor bus.
+
+**(b) Motor-side decay with the contactor open:**
+- **With F103 intact (the normal case), the bleed reaches the drivers' caps through F103.** F103 is 0.02–0.12 Ω against R_DIS's 470 Ω, so τ = 3.3 s nominal, 4.2 s worst (7.04 mF +20 %, 470 Ω +5 %), as Firmware assumes.
+  - Board side and motor side read within ~10 mV (62 mA × 0.12 Ω), whichever net a tap is on.
+  - **So Firmware's 250 ms / 2 s timings hold in every option below.**
+- **With F103 open, the bleed (on the board side) can't reach them.** Only the taps on MOTOR_BUS_IN and the drivers' own standby draw discharge them:
+  - R772/R773 alone (today): τ ≈ 2.1 h;
+  - with R740 and R413 moved there too: τ ≈ 14 min.
+- **The MDDS30's input capacitance and idle current aren't documented.** Cytron's user's manual Rev 1.11 (already in `Datasheets/`) gives only 7–35 V and the current ratings. The power boards' standby draw is open item 52 (to measure).
+- **The bleed could move to the motor side** (F702 pin 1 → MOTOR_BUS_IN), and then it would work with F103 open. The cost:
+  - F702's 40 A fault rating becomes the only fuse between the contactor-fed bus and a shorted Q_DIS or R_DIS, with no F103 ahead of it;
+  - F702 would have to be placed at the MOTOR_BUS_IN copper.
+  - With F103 intact, it behaves the same as today.
+
+**(c) The options, with F103 open** (they're all the same with F103 intact):
+
+| Option | False "closed" (SW_24V with the contactor open) | Weld detection | Firmware changes |
+|---|---|---|---|
+| **1. Leave both** (today) | **At arm:** CMP_ON may read "closed" during precharge. But SW_24V's delay starts only when PRE_WIN ends, which also stops precharge, and the board side (~0.15 µF on ~107 kΩ) then falls below 60.5 % in ~8 ms and is at ~2.4 V by the delay's 40 ms minimum. **So SW_24V can't come on.** **Mid-run F103 open:** the board side collapses, so SW_24V drops (brakes on) and BUS_GOOD_FAST drops (drivers stop). That's a fail-safe stop. | No false weld: the board side bleeds at once. A weld plus F103 open (a double fault) goes unreported; SW_24V can't come on then either. | None needed. **Add rule 9's upper bound** (below), which catches F103 open and J102 unplugged at arm. |
+| **2. Move both, and the bleed to the motor side** | At arm: none. **Mid-run F103 open:** SW_24V stays on (the contactor really is closed) while BUS_GOOD_FAST (R1707, board side) drops and the drivers stop. Firmware must apply the brakes on BUS_GOOD_FAST low. | No false weld: the bleed reaches the motor side. A real weld is seen. | Rule 9 now fails at 0.3 s for F103 open (better diagnosis). New: BUS_GOOD_FAST low with M_MB ≥ 13 V means F103 open. Timings unchanged. Layout: R740, R413 and F702 move to the MOTOR_BUS_IN copper. |
+| **3. Move both, bleed stays** | As option 2. | **After a run in which F103 opened: a false weld.** The motor side holds (τ ~14 min), so rule 1 latches at 2 s. That fails closed (no re-arm), but it's mislabeled, and Firmware's timings no longer hold in that case. | Tell "F103 open" from a weld (BUS_GOOD_FAST low with M_MB high). The 250 ms / 2 s timings don't apply with F103 open. |
+| **4a. Move R740 only** | At arm: gains nothing (SW_24V already can't start). Mid-run: as option 2, so SW_24V stays on with the drivers stopped. | As option 1. | As option 2's brake rule. |
+| **4b. Move R413 only** | As option 1. | As option 3: a false weld after a mid-run F103 open. Rule 9 fails for F103 open at arm. | As option 3. |
+
+**Recommendation: option 1, leave both on MOTOR_BUS, and don't net anything.**
+- With F103 intact (the normal case), every option reads the same.
+- With F103 open, option 1 gives the fail-safe mid-run stop (SW_24V and the drivers both drop) and no false weld, and it needs no layout change.
+- **Add one Firmware check to rule 9:** GPIO35 ≥ 70 % of PACK_SENSE 50 ms after K_BUF's edge (as Firmware sees it) means the bus caps aren't there (J102 unplugged or F103 open): drop the heartbeat, a failed arm.
+  - A healthy precharge is ≤ ~40 % then (27 Ω −5 %, 7.04 mF −20 %, τ ≥ 0.144 s, allowing a 10 ms poll; EST). With J102 or F103 open, the board side alone charges in ~20 µs.
+  - The contactor's 0.63 s minimum leaves room to drop K1 first.
+- **Second choice: option 2,** if the lead wants weld detection to see the real bus even with F103 open.
+
+**Separate, and independent of which side R740 taps: a contactor that fails to close.**
+- If the coil, its wiring or the contacts are open while precharge fills the whole bus (F103 intact), the bus sits 0.8–1.0 V below the pack on 7 mF.
+- It decays only slowly after PRE_WIN ends, so CMP_ON can read "closed" when SW_DLY rises at worst case (29.4 V, hot, tolerances stacked; EST). SW_24V then comes on, and CMP_HOLD keeps it on until the bus falls below 60.5 %.
+- **Options for the lead:**
+  - fit the contactor aux contact (R_SEL_AUX / CON_AUX, DNP today);
+  - or a Firmware ratio check before any brake release: M_MB / M_PACK ≥ ~0.985 (precharged ≤ ~0.97 at 29.4 V). That needs the M4's ADC path to be good to ~±0.5 %, which isn't checked yet.
+  - A third precharge diode doesn't work: at a 16 V pack it would leave the precharge under BUS_RDY's 85 %.
+- Item 71.
+
+### Also found, not changed
+
+- **F103's 40 A fault rating** against a board-side short (D103, C1201, U1201) with the contactor closed. That short is fed by the pack through the contactor, possibly at F102's ~250 A class (EST, not measured). The breaker is the backstop. Measure the motor-bus loop at bring-up (item 72).
+
+### Checks
+
+- check_netlist **0 problems** (1,014 parts, 582 nets).
+- test_pin_rules **74 of 74** (5 new).
+- ERC **1**, the known U302/U303 tie.
+- safety_diagram **0 problems**.
+- design_calcs and the placement brief ran.
+- Netlist diff against MainBoardOptoInputs5: F1101's value, footprint and LCSC only, no pin moves (`…-netlist_diff.txt`).
+- The `.kicad_pcb` is unchanged. The `.kicad_pro` changes one pattern, on purpose.
+- Everything ran at nice 20, one check at a time.

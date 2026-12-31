@@ -28,6 +28,7 @@ REACH = 35.0         # mm search radius from the connector's cable pin
 
 # channel: (connector role, cable pin, today's parts by role or ref that stay with it, new parts)
 ROLE = {p["role"]: p["ref"] for p in design.PARTS if p["role"]}
+BYREF = {p["ref"]: p for p in design.PARTS}
 CHANNELS = [
     ("ESTOP_SENSE", "J_STOP", "5", ["R_ES_LED", "R_ES_PU"], ["U_ES_OPTO", "D_ES_RV", "C_ES_ESD"]),
     ("Start", "J_STOP", "8", ["R_ST_LED", "R_ST_PD"], ["U_ST_OPTO", "D_ST_RV", "C_ST_ESD"]),
@@ -328,12 +329,17 @@ print("- %s (F_PRE) and %s (PTC_DIS) keep their F1812 footprint (the 60 V parts 
       % (ROLE["F_PRE"], ROLE["PTC_DIS"]))
 # MainBoardOptoInputs 5 (the lead's calls): F102 becomes a 2512 and F103 a 2920, each in its own spot. Courtyards from
 # KiCad's Fuse_2512_6332Metric / Fuse_2920_7451Metric pads + 0.25 mm (the grid already keeps GAP around the others).
+# MainBoardOptoInputs 6 (re-check of 7732b9b): F1101 (F_TRK) moves to the same 60 V 2920 as F103. The new fuse spots
+# are kept out of R772's search below.
+_new_fuse_boxes = []
 for role_, fpn, size in (("F_SAFETY", "2512 (C41414038 LUTE 2512L100/60QR)", (7.7, 3.9)),
-                         ("F_MBUS", "2920 (C49326266 LUTE 2920L200/60GR)", (9.2, 6.0))):
+                         ("F_MBUS", "2920 (C49326266 LUTE 2920L200/60GR)", (9.2, 6.0)),
+                         ("F_TRK", "2920 (C49326266 LUTE 2920L200/60GR)", (9.2, 6.0))):
     ref_ = ROLE[role_]
     f_ = fps[ref_]
     b_ = best_spot(f_["at"][0], f_["at"][1], size, reach=20, S=grid(exclude=[ref_]))
     if b_:
+        _new_fuse_boxes.append(b_[1])
         print("- FOOTPRINT CHANGE: %s (%s) is now a %s, courtyard ~%.1f x %.1f mm: free %s, %.1f mm from today's centre "
               "(%.2f, %.2f; 0 = it covers today's spot). Re-place it there; the 1812 footprint goes"
               % (ref_, role_, fpn, size[0], size[1], fmt_box(b_[1]), b_[0], f_["at"][0], f_["at"][1]))
@@ -342,14 +348,37 @@ for role_, fpn, size in (("F_SAFETY", "2512 (C41414038 LUTE 2512L100/60QR)", (7.
               % (ref_, role_, fpn, size[0], size[1]))
 _r = ROLE["R_RDY_MB_TOP"]
 if _r in fps:
+    # MainBoardOptoInputs 6 (re-check of 7732b9b, should-fix 2): R772 goes AT the MOTOR_BUS_IN copper, so the only
+    # unfused-bus copper it adds is a pad-length stub; the long run is RDY_MB, behind the 1M (a short there draws
+    # ~30 uA). C738 stays at U720.
     _j = fps[ROLE["J_MOTOR_BUS"]]["pads"]["1"]
     _fp1 = fps[ROLE["F_MBUS"]]["pads"]["1"]
-    print("- NET CHANGE: %s (R_RDY_MB_TOP, 1M) pin 1 moves from MOTOR_BUS to MOTOR_BUS_IN (J102 side of F103). %s sits at "
-          "(%.2f, %.2f); J102-1 is at (%.2f, %.2f) and F103-1 at (%.2f, %.2f) on today's board, ~%.0f mm away. Run a thin "
-          "MOTOR_BUS_IN sense trace (uA) to its pin 1 with 24 V-class clearance, from the J102-1 / F103-1 copper, never "
-          "from the board-side MOTOR_BUS; keep RDY_MB (60k node) short at the comparator"
-          % (_r, _r, fps[_r]["at"][0], fps[_r]["at"][1], _j[0], _j[1], _fp1[0], _fp1[1],
-             math.hypot(fps[_r]["at"][0] - _fp1[0], fps[_r]["at"][1] - _fp1[1])))
+    _u = ROLE["U_BUS_RDY"]
+    _upin = [k for k, v in BYREF[_u]["pins"].items() if v == "RDY_MB"][0]
+    _up = fps[_u]["pads"][_upin]
+    print("- NET CHANGE: %s (R_RDY_MB_TOP, 1M) pin 1 moves from MOTOR_BUS to MOTOR_BUS_IN (J102 side of F103). Today it "
+          "sits at (%.2f, %.2f), by U720; J102-1 is at (%.2f, %.2f) and F103-1 at (%.2f, %.2f), ~%.0f / ~%.0f mm away. "
+          "Don't run MOTOR_BUS_IN (no fuse on this board) out to it. Move %s to the MOTOR_BUS_IN copper instead:"
+          % (_r, fps[_r]["at"][0], fps[_r]["at"][1], _j[0], _j[1], _fp1[0], _fp1[1],
+             math.hypot(fps[_r]["at"][0] - _j[0], fps[_r]["at"][1] - _j[1]),
+             math.hypot(fps[_r]["at"][0] - _fp1[0], fps[_r]["at"][1] - _fp1[1]), _r))
+    _n_ko = len(keepouts)
+    keepouts.extend(_new_fuse_boxes)
+    _S = grid(exclude=[_r])
+    del keepouts[_n_ko:]
+    for _lbl, _pt in (("J102-1", _j), ("F103-1", _fp1)):
+        _b = best_spot(_pt[0], _pt[1], (3.0, 1.5), reach=8, S=_S)
+        if _b:
+            print("    near %s: free 0603 spot %s (centre %.1f, %.1f), %.1f mm from the pad; RDY_MB from there to "
+                  "U720-%s at (%.2f, %.2f) is ~%.0f mm straight-line"
+                  % (_lbl, fmt_box(_b[1]), _b[2][0], _b[2][1], _b[0], _upin, _up[0], _up[1],
+                     math.hypot(_b[2][0] - _up[0], _b[2][1] - _up[1])))
+        else:
+            print("    near %s: no free 0603 spot within 8 mm" % _lbl)
+    print("    Pick the one nearer U720 (or wherever the MOTOR_BUS_IN copper runs once it's routed): pin 1 on that "
+          "copper with a short stub, 24 V-class clearance. Route RDY_MB (the divided node, 61k source, ~30 uA into a "
+          "short) to U720 away from switch nodes; C738 (10 nF) and R773 stay at U720, so the long trace is filtered "
+          "at the comparator.")
 print()
 print("Layout notes (the check of 01c8447):")
 print("- Keep each opto by its connector. The cable nets (ESTOP_SNS_RAW, START_SUP, START_SUP2, BUMP1_IN, BUMP2_IN) can")
@@ -357,7 +386,9 @@ print("  carry 24 V on a miswire: keep them short, with 24 V-class clearance. Th
 print("- Put each cable-pin 100 nF at its pin, but out of the connector's flex zone, long axis parallel to the board edge")
 print("  (mating forces crack MLCCs, and a shorted cap reads released / not hit, or a stuck Start / wake).")
 print("- Tie J701-7 (now GND, the Start return) into the GND pour as solidly as pins 2, 4 and 6: a 24 V fault on it")
-print("  carries F102's fault current (1.8 A trip, up to its 10 A rating for <= 0.3 s) or another harness's fuse current.")
+print("  carries F102's fault current or another harness's fuse current. F102 (2512L100/60QR) trips at 1.8 A, in <= 0.5 s")
+print("  at 8 A, rated for 50 A of fault current; a hard short from the pack can be ~250 A prospective (loop ~0.11 R,")
+print("  EST; F101, the 15 A ATO, is the backstop). J701-7's pad, its vias and the GND pour must carry that pulse.")
 print("- A smaller opto package (SO-4, ~half the area) would help at J701: a new BOM line, not checked.\n")
 for r in REMOVED:
     g = fps.get(r)
