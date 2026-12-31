@@ -1,0 +1,557 @@
+unconnected before: 2215
+model: 64.5 s; In2 antipads 479; thermal-spoke keep-outs 94
+fan-out zones (margin 1.2 mm): J1502 x 232.40-239.88 y 79.25-107.05; J1503 x 278.12-285.60 y 75.19-97.91; J1504 x 278.12-285.60 y 34.55-75.05; J1505 x 232.40-239.88 y 34.55-80.13
+fan-out anchors: 19 placed: MOD_3V3 (285.98, 87.43), NUC_VIN (285.93, 77.83), N_BUMP1 (277.82, 58.03), N_BUMP2 (240.18, 97.58), N_CAN_RX (232.08, 103.93), N_CAN_TX (232.08, 101.38), N_ENC1_A (240.18, 81.08), N_ENC1_B (240.18, 88.68), N_ENC2_A (240.18, 51.88), N_ENC2_B (240.18, 54.18), N_I2C2_SCL (232.08, 40.28), N_I2C2_SDA (232.08, 36.33), N_PWM1 (277.82, 42.83), N_PWM4 (277.82, 92.23), N_SPI3_MISO (277.82, 87.28), N_UARTA_RX (277.82, 69.58), N_UARTA_TX (277.82, 67.03), N_UARTB_RX (277.82, 82.23), N_UARTB_TX (277.82, 85.98)
+  group -0.7 (0 s)
+  group -0.65 (8 s)
+  group -0.6 (11 s)
+    K1A_H7             1 joined, 0 failed, 264 s
+  group -0.5 (274 s)
+    H7_HB              1 joined, 0 failed, 14 s
+    H7_NRST            2 joined, 0 failed, 34 s
+    FAILED K_BUF: island at (249.8, 86.6)-(251.2, 87.0) U1505.9
+    K_BUF              17 joined, 1 failed, 412 s
+model: 109.5 s; In2 antipads 506; thermal-spoke keep-outs 94
+  guarded retry on a fresh model: K_BUF
+    K_BUF              1 joined, 0 failed (retry)
+  group 0 (894 s)
+    BRAKE_PWR          10 joined, 0 failed, 96 s
+    CHAIN_K            13 joined, 0 failed, 40 s
+    MOTOR_BUS          10 joined, 0 failed, 118 s
+    MOTOR_BUS_IN       1 joined, 0 failed, 85 s
+    PACK_PROT          14 joined, 0 failed, 64 s
+    PRE_SW             1 joined, 0 failed, 153 s
+    STOP_RET           6 joined, 0 failed, 13 s
+    SW_24V             3 joined, 0 failed, 814 s
+  group 0.85 (2312 s)
+    GND                646 joined, 0 failed, 30 s
+  group 0.9 (2341 s)
+  group 1 (2343 s)
+    3V3                130 joined, 0 failed, 18 s
+    3V3_MOTOR          8 joined, 0 failed, 5 s
+    3V3_PERIPH         119 joined, 0 failed, 38 s
+    MOD_3V3            38 joined, 0 failed, 91 s
+    FAILED MOD_VIN: island at (200.8, 96.9)-(203.0, 97.4) U2101.2
+    FAILED MOD_VIN: island at (200.8, 98.2)-(203.0, 98.7) U2101.3
+    MOD_VIN            7 joined, 2 failed, 107 s
+    FAILED PERIPH_EN: island at (128.8, 105.5)-(130.3, 105.9) U501.4
+    PERIPH_EN          3 joined, 1 failed, 133 s
+  group 2 (2743 s)
+    FAILED BRAKE1_SNS: island at (15.3, 6.5)-(16.2, 7.4) R916.2
+    BRAKE1_SNS         3 joined, 1 failed, 41 s
+    FAILED BRAKE2_SNS: island at (15.3, 18.3)-(16.2, 19.1) R918.2
+    BRAKE2_SNS         3 joined, 1 failed, 49 s
+    FAILED BRAKE3_SNS: island at (15.3, 29.8)-(16.2, 30.6) R920.2
+    BRAKE3_SNS         3 joined, 1 failed, 57 s
+    BRAKE4_SNS         4 joined, 0 failed, 40 s
+    FAILED BRAKE_RELEASE: island at (136.1, 131.8)-(136.5, 133.2) U1601.7
+    BRAKE_RELEASE      1 joined, 1 failed, 50 s
+    BRK_PG             2 joined, 0 failed, 13 s
+    BUS_GOOD_BRK       2 joined, 0 failed, 6 s
+    CHG_OK_BUF         1 joined, 0 failed, 8 s
+    FAILED CK_DIV: island at (94.8, 124.8)-(95.8, 125.7) C715.1
+    FAILED CK_DIV: island at (92.6, 122.9)-(93.9, 123.5) U707.4
+    FAILED CK_DIV: island at (92.8, 124.8)-(93.8, 125.6) R742.1
+    CK_DIV             0 joined, 3 failed, 21 s
+    FAILED CMP_HOLD: island at (97.8, 109.7)-(99.1, 110.3) U711.1
+    CMP_HOLD           0 joined, 1 failed, 45 s
+    FAILED CON2_LO: island at (29.7, 149.1)-(31.2, 151.1) J703.4
+    CON2_LO            1 joined, 1 failed, 51 s
+    CON_AUX_RAW        1 joined, 0 failed, 12 s
+    FAILED CON_PG: island at (63.1, 124.9)-(64.0, 125.8) R756.1
+    CON_PG             2 joined, 1 failed, 59 s
+    FAILED DRIVE_EN: island at (132.1, 85.8)-(132.7, 87.1) U1710.3
+    DRIVE_EN           1 joined, 1 failed, 42 s
+    DRV_RUN            5 joined, 0 failed, 6 s
+    FAILED DSE_INT: island at (124.8, 142.2)-(126.1, 142.8) U1806.1
+    DSE_INT            4 joined, 1 failed, 32 s
+    FAILED DSE_RC: island at (128.8, 99.8)-(129.6, 100.8) R1715.2
+    DSE_RC             2 joined, 1 failed, 45 s
+    ESP_EN             8 joined, 0 failed, 7 s
+    FAILED ESTOP_SENSE: island at (86.3, 145.3)-(87.2, 146.1) R715.2
+    FAILED ESTOP_SENSE: island at (80.3, 145.3)-(81.2, 146.1) R713.2
+    ESTOP_SENSE        5 joined, 2 failed, 113 s
+    FAILED GATE_12V: island at (41.5, 27.0)-(42.2, 28.0) R912.1
+    FAILED GATE_12V: island at (141.5, 77.0)-(144.2, 78.2) C1001.1
+    FAILED GATE_12V: island at (140.9, 73.5)-(142.7, 76.0) D1001.1
+    FAILED GATE_12V: island at (144.7, 74.1)-(145.3, 75.4) U1001.1
+    FAILED GATE_12V: island at (147.6, 76.5)-(148.4, 77.5) C1002.1
+    GATE_12V           1 joined, 5 failed, 261 s
+    FAILED K1_SENSE: island at (94.7, 85.6)-(95.3, 86.9) U703.1
+    FAILED K1_SENSE: island at (94.6, 88.1)-(95.5, 88.8) R712.1
+    FAILED K1_SENSE: island at (96.6, 88.1)-(97.4, 89.0) C729.1
+    FAILED K1_SENSE: island at (112.7, 95.8)-(113.3, 97.3) D703.3
+    FAILED K1_SENSE: island at (128.8, 106.8)-(130.3, 107.2) U501.6
+    K1_SENSE           0 joined, 5 failed, 75 s
+    FAILED MB_SEL: island at (150.5, 92.1)-(151.9, 92.7) U1702.3
+    MB_SEL             3 joined, 1 failed, 44 s
+    FAILED MDD: island at (162.9, 59.3)-(163.5, 60.6) U1722.4
+    MDD                0 joined, 1 failed, 50 s
+    FAILED MDDS_OE_N: island at (90.3, 37.0)-(91.2, 37.8) R1211.1
+    FAILED MDDS_OE_N: island at (90.5, 34.6)-(91.1, 35.9) U1203.1
+    FAILED MDDS_OE_N: island at (79.0, 35.0)-(80.4, 35.6) U1202.1
+    MDDS_OE_N          0 joined, 3 failed, 130 s
+    FAILED MDD_N: island at (137.4, 131.8)-(137.8, 133.2) U1601.9
+    FAILED MDD_N: island at (106.8, 125.4)-(108.1, 126.0) U1708.3
+    MDD_N              3 joined, 2 failed, 96 s
+    FAILED ONB: island at (169.6, 90.3)-(170.2, 91.6) U1707.4
+    ONB                0 joined, 1 failed, 40 s
+    ONB_N              6 joined, 0 failed, 7 s
+    FAILED POR_OK: island at (139.1, 77.5)-(140.0, 78.3) R1716.2
+    FAILED POR_OK: island at (137.2, 77.4)-(137.8, 78.7) U1720.3
+    POR_OK             0 joined, 2 failed, 79 s
+    FAILED PRE_G: island at (59.2, 60.0)-(60.0, 61.0) R720.1
+    PRE_G              2 joined, 1 failed, 45 s
+    FAILED PR_NFAULT_N: island at (120.3, 96.2)-(121.6, 96.8) U1714.1
+    PR_NFAULT_N        3 joined, 1 failed, 46 s
+    FAILED PR_SHORT_N: island at (120.3, 98.1)-(121.6, 98.7) U1714.3
+    PR_SHORT_N         2 joined, 1 failed, 25 s
+    FAILED QST_G: island at (79.7, 117.7)-(80.3, 119.2) Q702.1
+    FAILED QST_G: island at (85.2, 118.1)-(86.0, 119.0) R707.1
+    FAILED QST_G: island at (81.3, 123.6)-(82.5, 124.5) D701.2
+    QST_G              0 joined, 3 failed, 49 s
+    FAILED RS_D: island at (138.7, 107.8)-(139.5, 108.8) R769.2
+    RS_D               0 joined, 1 failed, 41 s
+    FAILED SHF_S: island at (149.6, 125.3)-(150.2, 126.6) U1713.4
+    SHF_S              0 joined, 1 failed, 43 s
+    FAILED SHORT_OK: island at (29.3, 27.0)-(30.6, 27.6) U904.1
+    SHORT_OK           2 joined, 1 failed, 47 s
+    FAILED SHR_S: island at (122.6, 98.1)-(123.9, 98.7) U1714.4
+    SHR_S              0 joined, 1 failed, 20 s
+    FAILED START_RAW: island at (82.1, 61.5)-(82.8, 62.5) R703.1
+    START_RAW          2 joined, 1 failed, 34 s
+    FAILED SW24_BUF: island at (36.9, 22.3)-(37.5, 23.6) U903.3
+    FAILED SW24_BUF: island at (36.7, 9.5)-(38.4, 11.2) J905.1
+    SW24_BUF           0 joined, 2 failed, 88 s
+    SW_DRV2            1 joined, 0 failed, 10 s
+    SW_G               3 joined, 0 failed, 9 s
+    FAILED TMR_HI: island at (90.6, 69.8)-(91.2, 71.1) U714.4
+    FAILED TMR_HI: island at (92.6, 70.0)-(93.3, 71.0) R760.2
+    FAILED TMR_RC: island at (118.4, 71.3)-(119.0, 72.6) U713.3
+    TMR_RC             5 joined, 1 failed, 42 s
+    FAILED TRIP_A: island at (34.3, 146.1)-(35.4, 147.8) R733.2
+    TRIP_A             0 joined, 1 failed, 43 s
+    TRIP_CLR_N         1 joined, 0 failed, 8 s
+  group 3 (4885 s)
+    FAILED ISF_R_A: island at (113.7, 135.1)-(114.5, 136.0) R1609.1
+    FAILED ISR_L_A: island at (113.8, 133.1)-(114.8, 134.0) C1608.1
+    FAILED ISR_L_A: island at (119.8, 137.3)-(120.8, 138.1) R1611.1
+    FAILED ISR_L_A: island at (126.8, 134.8)-(127.6, 135.8) R1610.2
+    ISR_L_A            0 joined, 3 failed, 11 s
+    ISR_R_A            3 joined, 0 failed, 16 s
+    FAILED PF_ISENSE_L: island at (112.1, 137.1)-(112.8, 138.0) R1606.1
+    FAILED PF_REGEN_I: island at (166.4, 124.2)-(167.2, 125.1) R1618.1
+    PF_REGEN_I         0 joined, 1 failed, 58 s
+    FAILED PF_REGEN_N: island at (138.0, 126.0)-(138.4, 127.5) U1601.15
+    FAILED PF_VREF_L: island at (165.1, 138.1)-(165.8, 139.0) R1630.2
+    FAILED PF_VREF_L: island at (111.4, 149.4)-(112.9, 150.9) J1802.9
+    PF_VREF_L          1 joined, 2 failed, 11 s
+    FAILED PF_VREF_R: island at (169.3, 141.9)-(170.2, 142.8) R1632.2
+    FAILED PF_VREF_R: island at (108.4, 149.4)-(109.9, 150.9) J1802.10
+    PF_VREF_R          1 joined, 2 failed, 26 s
+    FAILED PR_ISENSE_L: island at (128.4, 134.8)-(129.2, 135.8) R1610.1
+    FAILED PR_REF_SENSE: island at (166.4, 129.9)-(167.2, 130.8) R1624.1
+    PR_REF_SENSE       0 joined, 1 failed, 9 s
+    FAILED PR_REGEN_N: island at (137.4, 126.0)-(137.8, 127.5) U1601.16
+    FAILED PR_VREF_R: island at (174.4, 140.1)-(175.2, 141.0) R1636.2
+    PR_VREF_R          2 joined, 1 failed, 16 s
+    FAILED REFS_R_A: island at (168.1, 129.9)-(168.9, 130.8) R1624.2
+    FAILED REGEN_F_A: island at (174.5, 124.2)-(175.4, 125.1) C1612.1
+    FAILED REGEN_F_A: island at (171.3, 124.2)-(172.2, 125.1) R1619.1
+    FAILED REGEN_R_A: island at (171.3, 128.0)-(172.2, 128.9) R1623.1
+    FAILED REGEN_R_A: island at (174.5, 128.0)-(175.4, 128.9) C1614.1
+    FAILED REGEN_R_A: island at (176.3, 127.6)-(177.8, 128.0) U1603.3
+    REGEN_R_A          0 joined, 3 failed, 22 s
+    FAILED TEMP_F_A: island at (123.3, 135.1)-(124.1, 136.0) R1615.1
+    FAILED TEMP_F_A: island at (122.1, 133.1)-(122.9, 134.0) C1610.1
+    FAILED TEMP_F_A: island at (118.7, 132.8)-(119.1, 134.2) U1602.5
+    FAILED TEMP_R_A: island at (123.8, 137.1)-(124.6, 138.0) R1617.1
+    FAILED TEMP_R_A: island at (117.8, 135.3)-(118.8, 136.2) C1611.1
+    FAILED TEMP_R_A: island at (119.3, 132.8)-(119.7, 134.2) U1602.6
+    TEMP_R_A           0 joined, 3 failed, 6 s
+    FAILED VREF09: island at (131.3, 57.0)-(132.2, 57.8) R1702.1
+    FAILED WS1_F: island at (95.8, 52.0)-(96.6, 53.0) R2009.1
+    FAILED WS1_F: island at (92.9, 51.8)-(93.5, 53.1) U2002.2
+    WS1_F              2 joined, 2 failed, 44 s
+  group 4 (5146 s)
+    5V_EXP             1 joined, 0 failed, 7 s
+    FAILED CHG_E: island at (270.4, 53.3)-(270.8, 54.8) U1502.9
+    FAILED CHG_E: island at (270.1, 51.2)-(271.0, 52.0) R1528.1
+    CHG_E              0 joined, 2 failed, 91 s
+    FAILED CS_B: island at (229.6, 72.0)-(230.4, 73.0) R1515.1
+    CS_B               0 joined, 1 failed, 6 s
+    FAILED CS_E: island at (150.8, 27.0)-(151.7, 27.7) R1548.3
+    CS_E               1 joined, 1 failed, 50 s
+    FAILED DISP_BL: island at (211.3, 76.4)-(211.9, 77.1) D2124.1
+    FAILED DISP_BL: island at (201.5, 81.0)-(203.2, 82.7) J2105.8
+    DISP_BL            0 joined, 2 failed, 70 s
+    DISP_CS            2 joined, 0 failed, 19 s
+    FAILED DISP_DC: island at (211.3, 73.9)-(211.9, 74.6) D2122.1
+    FAILED DISP_DC: island at (201.5, 73.4)-(203.2, 75.1) J2105.5
+    DISP_DC            0 joined, 2 failed, 65 s
+    FAILED DISP_MOSI: island at (241.7, 59.3)-(242.5, 60.2) R2141.2
+    DISP_MOSI          2 joined, 1 failed, 8 s
+    FAILED DISP_RST: island at (198.9, 76.5)-(199.6, 77.1) D2123.1
+    FAILED DISP_RST: island at (201.5, 70.9)-(203.2, 72.6) J2105.4
+    DISP_RST           0 joined, 2 failed, 80 s
+    DISP_SCK           3 joined, 0 failed, 33 s
+    FAILED ESP_IO0: island at (196.9, 86.0)-(198.6, 87.7) J1902.6
+    ESP_IO0            5 joined, 1 failed, 42 s
+    FAILED EXP_3V3: island at (216.0, 105.8)-(216.6, 107.1) U2107.5
+    FAILED EXP_3V3: island at (213.6, 106.1)-(214.5, 107.0) C2122.1
+    FAILED EXP_3V3: island at (215.5, 149.1)-(217.0, 151.1) J2106.2
+    EXP_3V3            12 joined, 3 failed, 129 s
+    EXP_ENC1_A         3 joined, 0 failed, 18 s
+    EXP_ENC1_B         3 joined, 0 failed, 22 s
+    EXP_ENC2_A         3 joined, 0 failed, 22 s
+    FAILED EXP_ENC2_B: island at (205.9, 49.7)-(207.6, 51.4) J2104.24
+    EXP_ENC2_B         2 joined, 1 failed, 35 s
+    FAILED EXP_I2C4_SCL: island at (287.4, 51.3)-(288.2, 52.2) R2161.2
+    EXP_I2C4_SCL       1 joined, 1 failed, 22 s
+    EXP_I2C4_SDA       2 joined, 0 failed, 13 s
+    EXP_PWM1           3 joined, 0 failed, 30 s
+    FAILED EXP_PWM2: island at (273.1, 86.9)-(274.0, 87.8) R2124.2
+    EXP_PWM2           2 joined, 1 failed, 37 s
+    FAILED EXP_PWM3: island at (275.8, 75.8)-(276.8, 76.6) R2125.2
+    EXP_PWM3           2 joined, 1 failed, 41 s
+    FAILED EXP_PWM4: island at (271.8, 73.3)-(272.8, 74.1) R2126.2
+    EXP_PWM4           2 joined, 1 failed, 40 s
+    FAILED EXP_UARTB_TX: island at (280.8, 144.7)-(281.8, 145.5) R2122.2
+    EXP_UARTB_TX       2 joined, 1 failed, 40 s
+    FAILED GPS_TX: island at (161.4, 77.2)-(162.4, 77.6) U1104.2
+    GPS_TX             0 joined, 1 failed, 37 s
+    FAILED H7_MISO: island at (229.6, 67.0)-(230.4, 68.0) R1507.2
+    H7_MISO            0 joined, 1 failed, 22 s
+    FAILED H7_PWM_R: island at (241.7, 104.1)-(242.5, 105.0) R1505.2
+    H7_PWM_R           0 joined, 1 failed, 17 s
+    FAILED H7_SCL: island at (229.6, 62.0)-(230.4, 63.0) R1509.2
+    H7_SCL             0 joined, 1 failed, 36 s
+    H7_SDA             1 joined, 0 failed, 6 s
+    KBUF_B             1 joined, 0 failed, 18 s
+    FAILED MB_M: island at (287.4, 69.5)-(288.2, 70.5) R1521.1
+    FAILED MB_M: island at (289.3, 69.5)-(290.1, 70.5) R1530.1
+    MB_M               0 joined, 2 failed, 75 s
+    FAILED MODEM_RX: island at (168.0, 21.0)-(169.5, 21.9) U401.27
+    MODEM_RX           0 joined, 1 failed, 47 s
+    MODEM_TX           1 joined, 0 failed, 31 s
+    MOD_PG             3 joined, 0 failed, 16 s
+    FAILED MOSI_B: island at (229.6, 69.5)-(230.4, 70.5) R1514.1
+    MOSI_B             0 joined, 1 failed, 6 s
+    FAILED MOSI_E: island at (240.3, 78.3)-(241.2, 79.1) R1524.1
+    FAILED MOSI_E: island at (242.5, 77.0)-(244.0, 77.4) U1501.5
+    MOSI_E             0 joined, 2 failed, 49 s
+    FAILED M_KBUF: island at (276.9, 49.3)-(277.8, 50.2) R1570.1
+    M_KBUF             0 joined, 1 failed, 54 s
+    FAILED NUC_VIN: island at (285.7, 77.6)-(286.2, 78.1) 
+    NUC_VIN            3 joined, 1 failed, 66 s
+    FAILED N_I2C2_SDA: island at (231.9, 36.1)-(232.3, 36.6) 
+    FAILED N_I2C2_SDA: island at (231.1, 33.4)-(231.8, 34.0) D2130.1
+    N_I2C2_SDA         1 joined, 2 failed, 96 s
+    N_UARTA_RX         1 joined, 0 failed, 41 s
+    FAILED N_UARTB_RX: island at (277.6, 82.0)-(278.1, 82.5) 
+    N_UARTB_RX         0 joined, 1 failed, 55 s
+    FAILED OLED_SCL: island at (76.0, 1.4)-(77.7, 3.1) J502.3
+    OLED_SCL           1 joined, 1 failed, 47 s
+    FAILED OLED_SDA: island at (78.6, 1.4)-(80.3, 3.1) J502.4
+    OLED_SDA           1 joined, 1 failed, 59 s
+    FAILED ONB_SNS: island at (172.1, 95.1)-(172.9, 96.0) C1801.1
+    FAILED ONB_SNS: island at (170.2, 95.1)-(171.0, 96.0) R1803.2
+    ONB_SNS            0 joined, 2 failed, 111 s
+    PACK_M             2 joined, 0 failed, 17 s
+    FAILED PERIPH_OK: island at (179.1, 77.8)-(180.0, 78.6) R516.1
+    FAILED PERIPH_OK: island at (179.3, 73.5)-(180.1, 74.5) R513.2
+    FAILED PERIPH_OK: island at (175.9, 73.3)-(176.3, 74.7) U504.9
+    PERIPH_OK          0 joined, 3 failed, 132 s
+    FAILED PF_ATL: island at (244.0, 84.0)-(245.5, 84.4) U1505.2
+    FAILED PF_ATL: island at (109.8, 137.8)-(110.8, 138.8) C1816.1
+    PF_ATL             2 joined, 2 failed, 78 s
+    FAILED PF_AT_LIM_N: island at (108.6, 141.7)-(109.5, 142.5) R1828.1
+    FAILED PF_AT_LIM_N: island at (110.6, 141.7)-(111.5, 142.5) R1829.1
+    FAILED PF_AT_LIM_N: island at (108.4, 146.4)-(109.9, 147.9) J1802.22
+    PF_AT_LIM_N        0 joined, 3 failed, 136 s
+    FAILED PF_PWMR_G: island at (116.1, 83.3)-(116.5, 84.6) U1801.3
+    FAILED PF_PWM_L: island at (112.6, 74.8)-(113.5, 75.6) R1806.2
+    PF_PWM_L           0 joined, 1 failed, 45 s
+    FAILED PF_PWM_R: island at (129.4, 149.4)-(130.9, 150.9) J1802.3
+    PF_PWM_R           0 joined, 1 failed, 21 s
+    FAILED PR_ATL: island at (244.0, 86.0)-(245.5, 86.4) U1505.5
+    FAILED PR_ATL: island at (153.6, 140.1)-(154.5, 140.8) R1831.2
+    FAILED PR_ATL: island at (149.3, 140.1)-(150.2, 141.0) C1817.1
+    PR_ATL             1 joined, 3 failed, 87 s
+    FAILED PR_AT_LIM_N: island at (95.9, 32.5)-(96.8, 33.5) R1210.2
+    PR_AT_LIM_N        2 joined, 1 failed, 42 s
+    FAILED PR_DIRR_G: island at (134.6, 139.1)-(135.3, 140.0) R1819.1
+    PR_DIRR_G          0 joined, 1 failed, 7 s
+    FAILED PR_PWM_L: island at (178.4, 149.4)-(179.9, 150.9) J1803.1
+    PR_PWM_L           0 joined, 1 failed, 39 s
+    FAILED PR_PWM_R: island at (72.0, 124.1)-(72.8, 125.0) R1817.2
+    PR_PWM_R           0 joined, 1 failed, 45 s
+    FAILED PUMP_G: island at (30.8, 63.3)-(31.6, 64.2) R1003.1
+    FAILED PUMP_G: island at (30.8, 61.0)-(31.7, 61.5) Q1001.4
+    PUMP_G             1 joined, 2 failed, 98 s
+    FAILED PWM_L: island at (75.8, 123.4)-(77.0, 123.7) U1804.1
+    PWM_L              4 joined, 1 failed, 36 s
+    FAILED PWM_R: island at (116.6, 80.5)-(117.0, 81.8) U1801.5
+    FAILED PWM_R: island at (78.6, 124.9)-(79.8, 125.2) U1804.5
+    PWM_R              3 joined, 2 failed, 48 s
+    RBL_B              1 joined, 0 failed, 16 s
+    FAILED RBL_E: island at (75.3, 37.8)-(76.1, 38.8) R1555.2
+    RBL_E              1 joined, 1 failed, 51 s
+    FAILED RBR_B: island at (268.4, 59.0)-(268.8, 60.5) U1502.3
+    RBR_B              0 joined, 1 failed, 30 s
+    RBR_E              2 joined, 0 failed, 31 s
+    FAILED SAFE_SCL: island at (133.5, 126.0)-(133.9, 127.5) U1601.22
+    FAILED SAFE_SCL: island at (182.0, 127.6)-(183.5, 128.0) U1603.14
+    FAILED SAFE_SCL: island at (117.4, 127.0)-(117.8, 128.5) U1602.14
+    FAILED SAFE_SCL: island at (117.3, 124.8)-(118.0, 125.7) R1543.2
+    FAILED SAFE_SCL: island at (138.6, 103.3)-(139.2, 104.2) R1539.2
+    FAILED SAFE_SCL: island at (134.5, 104.9)-(136.0, 105.3) U501.14
+    SAFE_SCL           0 joined, 6 failed, 62 s
+    FAILED SAFE_SDA: island at (145.5, 134.8)-(146.5, 135.5) R1541.2
+    SAFE_SDA           5 joined, 1 failed, 6 s
+    FAILED SCK_B: island at (229.6, 46.8)-(230.4, 47.8) R1513.1
+    SCK_B              0 joined, 1 failed, 22 s
+    FAILED SCK_E: island at (146.8, 21.3)-(147.6, 22.2) R1544.2
+    SCK_E              1 joined, 1 failed, 29 s
+    FAILED SCL: island at (172.0, 67.5)-(172.4, 69.0) U504.22
+    FAILED SCL: island at (169.4, 61.3)-(171.0, 61.6) U502.5
+    FAILED SCL: island at (168.0, 9.6)-(169.5, 10.5) U401.36
+    FAILED SCL: island at (170.6, 9.5)-(171.3, 10.5) R404.1
+    SCL                0 joined, 4 failed, 160 s
+    FAILED SDA: island at (171.3, 67.5)-(171.7, 69.0) U504.23
+    FAILED SDA: island at (187.3, 126.8)-(188.0, 127.8) R1537.1
+    SDA                2 joined, 2 failed, 68 s
+    FAILED SD_CS: island at (241.7, 62.0)-(242.5, 63.0) R2146.2
+    SD_CS              1 joined, 1 failed, 6 s
+    START_B            1 joined, 0 failed, 10 s
+    FAILED START_E: island at (269.7, 59.0)-(270.1, 60.5) U1502.5
+    FAILED START_E: island at (269.6, 61.5)-(270.5, 62.3) R1527.1
+    START_E            0 joined, 2 failed, 114 s
+    FAILED START_RAW2: island at (189.1, 146.1)-(191.1, 147.6) J402.2
+    START_RAW2         1 joined, 1 failed, 47 s
+    FAILED START_SUP2: island at (189.1, 143.1)-(191.1, 144.6) J402.1
+    START_SUP2         0 joined, 1 failed, 50 s
+    FAILED SV_G: island at (105.7, 53.0)-(106.5, 54.0) R2002.1
+    SV_G               2 joined, 1 failed, 40 s
+    FAILED TCA_INT: island at (134.5, 105.5)-(136.0, 105.9) U501.13
+    TCA_INT            0 joined, 1 failed, 44 s
+    TFT_CS_E           1 joined, 0 failed, 19 s
+    FAILED TFT_MOSI_E: island at (168.0, 8.3)-(169.5, 9.2) U401.37
+    TFT_MOSI_E         1 joined, 1 failed, 56 s
+    TFT_SCK_E          2 joined, 0 failed, 20 s
+    TRK_PWR_EN         2 joined, 0 failed, 6 s
+    FAILED U0RXD: island at (194.4, 83.5)-(196.1, 85.2) J1902.3
+    U0RXD              3 joined, 1 failed, 64 s
+    FAILED U0TXD: island at (194.4, 86.0)-(196.1, 87.7) J1902.5
+    U0TXD              2 joined, 1 failed, 66 s
+    FAILED UARTB_RX_B: island at (209.9, 10.5)-(210.7, 11.5) R2108.1
+    UARTB_RX_B         0 joined, 1 failed, 7 s
+    FAILED USB_DP: island at (101.5, 7.9)-(101.8, 9.4) J301.B6
+    FAILED USB_DP: island at (96.2, 11.3)-(96.8, 12.6) U301.6
+    FAILED USB_DP: island at (96.2, 13.6)-(96.8, 14.9) U301.1
+    FAILED USB_DP: island at (99.8, 23.2)-(100.4, 25.2) U303.5
+    USB_DP             0 joined, 4 failed, 31 s
+    FAILED WS1: island at (266.0, 43.0)-(267.5, 43.4) U1504.2
+    WS1                1 joined, 1 failed, 36 s
+    FAILED WS1_B: island at (266.0, 43.7)-(267.5, 44.1) U1504.3
+    WS1_B              0 joined, 1 failed, 32 s
+    FAILED WS2: island at (266.0, 45.0)-(267.5, 45.4) U1504.5
+    WS2                1 joined, 1 failed, 30 s
+    FAILED WS3: island at (271.8, 45.6)-(273.2, 46.0) U1504.9
+    WS3                1 joined, 1 failed, 42 s
+    FAILED WS4: island at (175.1, 36.0)-(176.0, 36.8) R2037.1
+    FAILED WS4: island at (174.8, 34.1)-(176.1, 34.7) U2008.4
+    WS4                0 joined, 2 failed, 78 s
+pass 1: 1989 joined, 186 failed, 9251 s; unconnected now 249
+vias added 2198
+deferred socket stubs (fan-out waits): 61: M_PWM_R J1502.1, M_ATL_R J1502.10, N_DISP_RST J1502.11, N_ENC1_B J1502.13, M_RB_L J1502.16, N_DISP_CS J1502.17, M_RB_R J1502.18, N_ENC1_A J1502.19, N_CAN_RX J1502.2, N_PB15 J1502.3, N_CAN_TX J1502.4, N_BUMP2 J1502.7, N_PA15 J1502.9, N_UARTB_TX J1503.10, N_UARTB_RX J1503.12, NUC_VIN J1503.15, N_PWM3 J1503.2, N_PWM4 J1503.4, M_NRST J1503.5, N_DISP_SCK J1503.6, MOD_3V3 J1503.7, N_SPI3_MISO J1503.8, N_PWM2 J1504.1, M_MODE J1504.10, N_DISP_DC J1504.11, N_BUMP1 J1504.14, M_WS4 J1504.18, N_I2C4_SCL J1504.19, M_PERIPH_OK J1504.2, M_KBUF J1504.20, N_I2C4_SDA J1504.21, M_WS2 J1504.24, M_START J1504.25, N_PWM1 J1504.26, M_CHG J1504.27, M_WS3 J1504.28, M_MB J1504.3, N_UARTA_RX J1504.4, N_UARTA_TX J1504.6, M_PACK J1504.7, M_STRAP J1504.8, M_MISO J1505.10, N_RELAY_EN J1505.12, N_SD_CS J1505.13, M_SCL J1505.14, N_DISP_MOSI J1505.15, M_SDA J1505.16, M_PWM_L J1505.18, N_ENC2_B J1505.19, N_ENC2_A J1505.21, M_HB J1505.23, M_SCK J1505.26, M_WS1 J1505.29, N_I2C2_SCL J1505.32, M_K1_ALLOW J1505.33, N_I2C2_SDA J1505.34, M_KBUF J1505.4, M_CS J1505.6, N_DISP_BL J1505.7, M_MOSI J1505.8, M_ATL_F J1505.9
+unconnected after: 249
+FAILED K_BUF: island at (249.8, 86.6)-(251.2, 87.0) U1505.9
+FAILED MOD_VIN: island at (200.8, 96.9)-(203.0, 97.4) U2101.2
+FAILED MOD_VIN: island at (200.8, 98.2)-(203.0, 98.7) U2101.3
+FAILED PERIPH_EN: island at (128.8, 105.5)-(130.3, 105.9) U501.4
+FAILED BRAKE1_SNS: island at (15.3, 6.5)-(16.2, 7.4) R916.2
+FAILED BRAKE2_SNS: island at (15.3, 18.3)-(16.2, 19.1) R918.2
+FAILED BRAKE3_SNS: island at (15.3, 29.8)-(16.2, 30.6) R920.2
+FAILED BRAKE_RELEASE: island at (136.1, 131.8)-(136.5, 133.2) U1601.7
+FAILED CK_DIV: island at (94.8, 124.8)-(95.8, 125.7) C715.1
+FAILED CK_DIV: island at (92.6, 122.9)-(93.9, 123.5) U707.4
+FAILED CK_DIV: island at (92.8, 124.8)-(93.8, 125.6) R742.1
+FAILED CMP_HOLD: island at (97.8, 109.7)-(99.1, 110.3) U711.1
+FAILED CON2_LO: island at (29.7, 149.1)-(31.2, 151.1) J703.4
+FAILED CON_PG: island at (63.1, 124.9)-(64.0, 125.8) R756.1
+FAILED DRIVE_EN: island at (132.1, 85.8)-(132.7, 87.1) U1710.3
+FAILED DSE_INT: island at (124.8, 142.2)-(126.1, 142.8) U1806.1
+FAILED DSE_RC: island at (128.8, 99.8)-(129.6, 100.8) R1715.2
+FAILED ESTOP_SENSE: island at (86.3, 145.3)-(87.2, 146.1) R715.2
+FAILED ESTOP_SENSE: island at (80.3, 145.3)-(81.2, 146.1) R713.2
+FAILED GATE_12V: island at (41.5, 27.0)-(42.2, 28.0) R912.1
+FAILED GATE_12V: island at (141.5, 77.0)-(144.2, 78.2) C1001.1
+FAILED GATE_12V: island at (140.9, 73.5)-(142.7, 76.0) D1001.1
+FAILED GATE_12V: island at (144.7, 74.1)-(145.3, 75.4) U1001.1
+FAILED GATE_12V: island at (147.6, 76.5)-(148.4, 77.5) C1002.1
+FAILED K1_SENSE: island at (94.7, 85.6)-(95.3, 86.9) U703.1
+FAILED K1_SENSE: island at (94.6, 88.1)-(95.5, 88.8) R712.1
+FAILED K1_SENSE: island at (96.6, 88.1)-(97.4, 89.0) C729.1
+FAILED K1_SENSE: island at (112.7, 95.8)-(113.3, 97.3) D703.3
+FAILED K1_SENSE: island at (128.8, 106.8)-(130.3, 107.2) U501.6
+FAILED MB_SEL: island at (150.5, 92.1)-(151.9, 92.7) U1702.3
+FAILED MDD: island at (162.9, 59.3)-(163.5, 60.6) U1722.4
+FAILED MDDS_OE_N: island at (90.3, 37.0)-(91.2, 37.8) R1211.1
+FAILED MDDS_OE_N: island at (90.5, 34.6)-(91.1, 35.9) U1203.1
+FAILED MDDS_OE_N: island at (79.0, 35.0)-(80.4, 35.6) U1202.1
+FAILED MDD_N: island at (137.4, 131.8)-(137.8, 133.2) U1601.9
+FAILED MDD_N: island at (106.8, 125.4)-(108.1, 126.0) U1708.3
+FAILED ONB: island at (169.6, 90.3)-(170.2, 91.6) U1707.4
+FAILED POR_OK: island at (139.1, 77.5)-(140.0, 78.3) R1716.2
+FAILED POR_OK: island at (137.2, 77.4)-(137.8, 78.7) U1720.3
+FAILED PRE_G: island at (59.2, 60.0)-(60.0, 61.0) R720.1
+FAILED PR_NFAULT_N: island at (120.3, 96.2)-(121.6, 96.8) U1714.1
+FAILED PR_SHORT_N: island at (120.3, 98.1)-(121.6, 98.7) U1714.3
+FAILED QST_G: island at (79.7, 117.7)-(80.3, 119.2) Q702.1
+FAILED QST_G: island at (85.2, 118.1)-(86.0, 119.0) R707.1
+FAILED QST_G: island at (81.3, 123.6)-(82.5, 124.5) D701.2
+FAILED RS_D: island at (138.7, 107.8)-(139.5, 108.8) R769.2
+FAILED SHF_S: island at (149.6, 125.3)-(150.2, 126.6) U1713.4
+FAILED SHORT_OK: island at (29.3, 27.0)-(30.6, 27.6) U904.1
+FAILED SHR_S: island at (122.6, 98.1)-(123.9, 98.7) U1714.4
+FAILED START_RAW: island at (82.1, 61.5)-(82.8, 62.5) R703.1
+FAILED SW24_BUF: island at (36.9, 22.3)-(37.5, 23.6) U903.3
+FAILED SW24_BUF: island at (36.7, 9.5)-(38.4, 11.2) J905.1
+FAILED TMR_HI: island at (90.6, 69.8)-(91.2, 71.1) U714.4
+FAILED TMR_HI: island at (92.6, 70.0)-(93.3, 71.0) R760.2
+FAILED TMR_RC: island at (118.4, 71.3)-(119.0, 72.6) U713.3
+FAILED TRIP_A: island at (34.3, 146.1)-(35.4, 147.8) R733.2
+FAILED ISF_R_A: island at (113.7, 135.1)-(114.5, 136.0) R1609.1
+FAILED ISR_L_A: island at (113.8, 133.1)-(114.8, 134.0) C1608.1
+FAILED ISR_L_A: island at (119.8, 137.3)-(120.8, 138.1) R1611.1
+FAILED ISR_L_A: island at (126.8, 134.8)-(127.6, 135.8) R1610.2
+FAILED PF_ISENSE_L: island at (112.1, 137.1)-(112.8, 138.0) R1606.1
+FAILED PF_REGEN_I: island at (166.4, 124.2)-(167.2, 125.1) R1618.1
+FAILED PF_REGEN_N: island at (138.0, 126.0)-(138.4, 127.5) U1601.15
+FAILED PF_VREF_L: island at (165.1, 138.1)-(165.8, 139.0) R1630.2
+FAILED PF_VREF_L: island at (111.4, 149.4)-(112.9, 150.9) J1802.9
+FAILED PF_VREF_R: island at (169.3, 141.9)-(170.2, 142.8) R1632.2
+FAILED PF_VREF_R: island at (108.4, 149.4)-(109.9, 150.9) J1802.10
+FAILED PR_ISENSE_L: island at (128.4, 134.8)-(129.2, 135.8) R1610.1
+FAILED PR_REF_SENSE: island at (166.4, 129.9)-(167.2, 130.8) R1624.1
+FAILED PR_REGEN_N: island at (137.4, 126.0)-(137.8, 127.5) U1601.16
+FAILED PR_VREF_R: island at (174.4, 140.1)-(175.2, 141.0) R1636.2
+FAILED REFS_R_A: island at (168.1, 129.9)-(168.9, 130.8) R1624.2
+FAILED REGEN_F_A: island at (174.5, 124.2)-(175.4, 125.1) C1612.1
+FAILED REGEN_F_A: island at (171.3, 124.2)-(172.2, 125.1) R1619.1
+FAILED REGEN_R_A: island at (171.3, 128.0)-(172.2, 128.9) R1623.1
+FAILED REGEN_R_A: island at (174.5, 128.0)-(175.4, 128.9) C1614.1
+FAILED REGEN_R_A: island at (176.3, 127.6)-(177.8, 128.0) U1603.3
+FAILED TEMP_F_A: island at (123.3, 135.1)-(124.1, 136.0) R1615.1
+FAILED TEMP_F_A: island at (122.1, 133.1)-(122.9, 134.0) C1610.1
+FAILED TEMP_F_A: island at (118.7, 132.8)-(119.1, 134.2) U1602.5
+FAILED TEMP_R_A: island at (123.8, 137.1)-(124.6, 138.0) R1617.1
+FAILED TEMP_R_A: island at (117.8, 135.3)-(118.8, 136.2) C1611.1
+FAILED TEMP_R_A: island at (119.3, 132.8)-(119.7, 134.2) U1602.6
+FAILED VREF09: island at (131.3, 57.0)-(132.2, 57.8) R1702.1
+FAILED WS1_F: island at (95.8, 52.0)-(96.6, 53.0) R2009.1
+FAILED WS1_F: island at (92.9, 51.8)-(93.5, 53.1) U2002.2
+FAILED CHG_E: island at (270.4, 53.3)-(270.8, 54.8) U1502.9
+FAILED CHG_E: island at (270.1, 51.2)-(271.0, 52.0) R1528.1
+FAILED CS_B: island at (229.6, 72.0)-(230.4, 73.0) R1515.1
+FAILED CS_E: island at (150.8, 27.0)-(151.7, 27.7) R1548.3
+FAILED DISP_BL: island at (211.3, 76.4)-(211.9, 77.1) D2124.1
+FAILED DISP_BL: island at (201.5, 81.0)-(203.2, 82.7) J2105.8
+FAILED DISP_DC: island at (211.3, 73.9)-(211.9, 74.6) D2122.1
+FAILED DISP_DC: island at (201.5, 73.4)-(203.2, 75.1) J2105.5
+FAILED DISP_MOSI: island at (241.7, 59.3)-(242.5, 60.2) R2141.2
+FAILED DISP_RST: island at (198.9, 76.5)-(199.6, 77.1) D2123.1
+FAILED DISP_RST: island at (201.5, 70.9)-(203.2, 72.6) J2105.4
+FAILED ESP_IO0: island at (196.9, 86.0)-(198.6, 87.7) J1902.6
+FAILED EXP_3V3: island at (216.0, 105.8)-(216.6, 107.1) U2107.5
+FAILED EXP_3V3: island at (213.6, 106.1)-(214.5, 107.0) C2122.1
+FAILED EXP_3V3: island at (215.5, 149.1)-(217.0, 151.1) J2106.2
+FAILED EXP_ENC2_B: island at (205.9, 49.7)-(207.6, 51.4) J2104.24
+FAILED EXP_I2C4_SCL: island at (287.4, 51.3)-(288.2, 52.2) R2161.2
+FAILED EXP_PWM2: island at (273.1, 86.9)-(274.0, 87.8) R2124.2
+FAILED EXP_PWM3: island at (275.8, 75.8)-(276.8, 76.6) R2125.2
+FAILED EXP_PWM4: island at (271.8, 73.3)-(272.8, 74.1) R2126.2
+FAILED EXP_UARTB_TX: island at (280.8, 144.7)-(281.8, 145.5) R2122.2
+FAILED GPS_TX: island at (161.4, 77.2)-(162.4, 77.6) U1104.2
+FAILED H7_MISO: island at (229.6, 67.0)-(230.4, 68.0) R1507.2
+FAILED H7_PWM_R: island at (241.7, 104.1)-(242.5, 105.0) R1505.2
+FAILED H7_SCL: island at (229.6, 62.0)-(230.4, 63.0) R1509.2
+FAILED MB_M: island at (287.4, 69.5)-(288.2, 70.5) R1521.1
+FAILED MB_M: island at (289.3, 69.5)-(290.1, 70.5) R1530.1
+FAILED MODEM_RX: island at (168.0, 21.0)-(169.5, 21.9) U401.27
+FAILED MOSI_B: island at (229.6, 69.5)-(230.4, 70.5) R1514.1
+FAILED MOSI_E: island at (240.3, 78.3)-(241.2, 79.1) R1524.1
+FAILED MOSI_E: island at (242.5, 77.0)-(244.0, 77.4) U1501.5
+FAILED M_KBUF: island at (276.9, 49.3)-(277.8, 50.2) R1570.1
+FAILED NUC_VIN: island at (285.7, 77.6)-(286.2, 78.1) 
+FAILED N_I2C2_SDA: island at (231.9, 36.1)-(232.3, 36.6) 
+FAILED N_I2C2_SDA: island at (231.1, 33.4)-(231.8, 34.0) D2130.1
+FAILED N_UARTB_RX: island at (277.6, 82.0)-(278.1, 82.5) 
+FAILED OLED_SCL: island at (76.0, 1.4)-(77.7, 3.1) J502.3
+FAILED OLED_SDA: island at (78.6, 1.4)-(80.3, 3.1) J502.4
+FAILED ONB_SNS: island at (172.1, 95.1)-(172.9, 96.0) C1801.1
+FAILED ONB_SNS: island at (170.2, 95.1)-(171.0, 96.0) R1803.2
+FAILED PERIPH_OK: island at (179.1, 77.8)-(180.0, 78.6) R516.1
+FAILED PERIPH_OK: island at (179.3, 73.5)-(180.1, 74.5) R513.2
+FAILED PERIPH_OK: island at (175.9, 73.3)-(176.3, 74.7) U504.9
+FAILED PF_ATL: island at (244.0, 84.0)-(245.5, 84.4) U1505.2
+FAILED PF_ATL: island at (109.8, 137.8)-(110.8, 138.8) C1816.1
+FAILED PF_AT_LIM_N: island at (108.6, 141.7)-(109.5, 142.5) R1828.1
+FAILED PF_AT_LIM_N: island at (110.6, 141.7)-(111.5, 142.5) R1829.1
+FAILED PF_AT_LIM_N: island at (108.4, 146.4)-(109.9, 147.9) J1802.22
+FAILED PF_PWMR_G: island at (116.1, 83.3)-(116.5, 84.6) U1801.3
+FAILED PF_PWM_L: island at (112.6, 74.8)-(113.5, 75.6) R1806.2
+FAILED PF_PWM_R: island at (129.4, 149.4)-(130.9, 150.9) J1802.3
+FAILED PR_ATL: island at (244.0, 86.0)-(245.5, 86.4) U1505.5
+FAILED PR_ATL: island at (153.6, 140.1)-(154.5, 140.8) R1831.2
+FAILED PR_ATL: island at (149.3, 140.1)-(150.2, 141.0) C1817.1
+FAILED PR_AT_LIM_N: island at (95.9, 32.5)-(96.8, 33.5) R1210.2
+FAILED PR_DIRR_G: island at (134.6, 139.1)-(135.3, 140.0) R1819.1
+FAILED PR_PWM_L: island at (178.4, 149.4)-(179.9, 150.9) J1803.1
+FAILED PR_PWM_R: island at (72.0, 124.1)-(72.8, 125.0) R1817.2
+FAILED PUMP_G: island at (30.8, 63.3)-(31.6, 64.2) R1003.1
+FAILED PUMP_G: island at (30.8, 61.0)-(31.7, 61.5) Q1001.4
+FAILED PWM_L: island at (75.8, 123.4)-(77.0, 123.7) U1804.1
+FAILED PWM_R: island at (116.6, 80.5)-(117.0, 81.8) U1801.5
+FAILED PWM_R: island at (78.6, 124.9)-(79.8, 125.2) U1804.5
+FAILED RBL_E: island at (75.3, 37.8)-(76.1, 38.8) R1555.2
+FAILED RBR_B: island at (268.4, 59.0)-(268.8, 60.5) U1502.3
+FAILED SAFE_SCL: island at (133.5, 126.0)-(133.9, 127.5) U1601.22
+FAILED SAFE_SCL: island at (182.0, 127.6)-(183.5, 128.0) U1603.14
+FAILED SAFE_SCL: island at (117.4, 127.0)-(117.8, 128.5) U1602.14
+FAILED SAFE_SCL: island at (117.3, 124.8)-(118.0, 125.7) R1543.2
+FAILED SAFE_SCL: island at (138.6, 103.3)-(139.2, 104.2) R1539.2
+FAILED SAFE_SCL: island at (134.5, 104.9)-(136.0, 105.3) U501.14
+FAILED SAFE_SDA: island at (145.5, 134.8)-(146.5, 135.5) R1541.2
+FAILED SCK_B: island at (229.6, 46.8)-(230.4, 47.8) R1513.1
+FAILED SCK_E: island at (146.8, 21.3)-(147.6, 22.2) R1544.2
+FAILED SCL: island at (172.0, 67.5)-(172.4, 69.0) U504.22
+FAILED SCL: island at (169.4, 61.3)-(171.0, 61.6) U502.5
+FAILED SCL: island at (168.0, 9.6)-(169.5, 10.5) U401.36
+FAILED SCL: island at (170.6, 9.5)-(171.3, 10.5) R404.1
+FAILED SDA: island at (171.3, 67.5)-(171.7, 69.0) U504.23
+FAILED SDA: island at (187.3, 126.8)-(188.0, 127.8) R1537.1
+FAILED SD_CS: island at (241.7, 62.0)-(242.5, 63.0) R2146.2
+FAILED START_E: island at (269.7, 59.0)-(270.1, 60.5) U1502.5
+FAILED START_E: island at (269.6, 61.5)-(270.5, 62.3) R1527.1
+FAILED START_RAW2: island at (189.1, 146.1)-(191.1, 147.6) J402.2
+FAILED START_SUP2: island at (189.1, 143.1)-(191.1, 144.6) J402.1
+FAILED SV_G: island at (105.7, 53.0)-(106.5, 54.0) R2002.1
+FAILED TCA_INT: island at (134.5, 105.5)-(136.0, 105.9) U501.13
+FAILED TFT_MOSI_E: island at (168.0, 8.3)-(169.5, 9.2) U401.37
+FAILED U0RXD: island at (194.4, 83.5)-(196.1, 85.2) J1902.3
+FAILED U0TXD: island at (194.4, 86.0)-(196.1, 87.7) J1902.5
+FAILED UARTB_RX_B: island at (209.9, 10.5)-(210.7, 11.5) R2108.1
+FAILED USB_DP: island at (101.5, 7.9)-(101.8, 9.4) J301.B6
+FAILED USB_DP: island at (96.2, 11.3)-(96.8, 12.6) U301.6
+FAILED USB_DP: island at (96.2, 13.6)-(96.8, 14.9) U301.1
+FAILED USB_DP: island at (99.8, 23.2)-(100.4, 25.2) U303.5
+FAILED WS1: island at (266.0, 43.0)-(267.5, 43.4) U1504.2
+FAILED WS1_B: island at (266.0, 43.7)-(267.5, 44.1) U1504.3
+FAILED WS2: island at (266.0, 45.0)-(267.5, 45.4) U1504.5
+FAILED WS3: island at (271.8, 45.6)-(273.2, 46.0) U1504.9
+FAILED WS4: island at (175.1, 36.0)-(176.0, 36.8) R2037.1
+FAILED WS4: island at (174.8, 34.1)-(176.1, 34.7) U2008.4
+necked down (net, width class used, wanted): [('3V3', 's6', 's4'), ('3V3_BUCK', 's6', 's4'), ('PRE_SW', 'p06', 'p10'), ('SW_24V', 'p02', 'p10'), ('TRK_5V', 's6', 's4'), ('TRK_VCC', 's2', 's4'), ('WS1_LDO', 's6', 'w10'), ('WS2_LDO', 's6', 'w10')]
+saved /private/tmp/claude-501/s/859286711241/scratchpad/ab/runs/A/RobotBoardV1.kicad_pcb; tracks 16324; 9353 s

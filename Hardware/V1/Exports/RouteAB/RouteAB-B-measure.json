@@ -1,0 +1,1578 @@
+{
+ "board": "/private/tmp/claude-501/s/859286711241/scratchpad/ab/runs/B/RobotBoardV1.kicad_pcb",
+ "islands": 210,
+ "nets": 135,
+ "deferred": 61,
+ "by_group": {
+  "2": 52,
+  "3": 27,
+  "4": 125,
+  "0.85": 2,
+  "1": 4
+ },
+ "track_mm": {
+  "F.Cu": 10226.313172559492,
+  "B.Cu": 7436.553871374842
+ },
+ "wide_mm": {
+  "F.Cu": 2786.573580150722,
+  "B.Cu": 1748.4956046510922
+ },
+ "wide_total_mm": 4535.069184801814,
+ "wide_area_mm2": 3412.45834706472,
+ "track_total_mm": 17662.867043934333,
+ "vias": 2246,
+ "vias_by_size": {
+  "0.45/0.20": 1803,
+  "0.63/0.20": 24,
+  "0.60/0.30": 254,
+  "0.50/0.20": 24,
+  "0.60/0.20": 12,
+  "0.80/0.40": 107,
+  "1.20/0.60": 22
+ },
+ "wide_by_net": {
+  "GND": 211.74528263361427,
+  "3V3_PERIPH": 533.875501250263,
+  "USB_3V3": 77.96183884727832,
+  "CHAIN_K": 212.24976809874994,
+  "CON_LO": 56.797305770783886,
+  "CON2_CL": 43.27225560435012,
+  "CON2_LO": 58.14412842867116,
+  "SENS_VIN": 67.06803169957122,
+  "WS4_LDO": 10.338684828656996,
+  "EXP_3V3": 152.95587542825382,
+  "WS1_LDO": 11.942803801691625,
+  "PACK_PROT": 434.1398510868904,
+  "5V_AUX": 71.97597025332085,
+  "3V3": 197.0484540065043,
+  "MOD_3V3": 524.4258676539771,
+  "WS2_PWR": 44.95978822492779,
+  "WS4_PWR": 55.58732129027197,
+  "WS1_PWR": 55.72185872563691,
+  "5V_RLY": 1.2509996003196804,
+  "MOD_VIN": 100.70146923815162,
+  "BRAKE_PWR": 177.03064480487478,
+  "GATE_12V": 2.4042885257627686,
+  "BUCK_SW": 1.1500000000000001,
+  "3V3_BUCK": 37.26826718179216,
+  "SENS_FUSED": 1.4500000000000002,
+  "WS3_LDO": 7.109100550981299,
+  "WS3_PWR": 18.18604552497005,
+  "NUC_VIN": 10.601214632048315,
+  "TRK_FUSED": 1.2093386622447826,
+  "MOTOR_BUS": 354.37893960887965,
+  "DIS_PTC": 23.959827633019305,
+  "BRAKE1_LO": 7.609118213086337,
+  "MOD_FUSED": 1.6909377355530208,
+  "CON_CL": 4.10178514522438,
+  "3V3_MOTOR": 178.97965046409865,
+  "TRK_VIN": 16.848314064181938,
+  "SAFETY_24V": 54.95818263561754,
+  "STOP_RET": 57.95689750797672,
+  "PRE_TCO": 17.680680267896683,
+  "PRE_R": 21.00495888559517,
+  "SW_24V": 117.88726779654404,
+  "USB_VBUS": 20.572494390632187,
+  "BRAKE3_LO": 7.565030269829027,
+  "MOTOR_BUS_IN": 88.7329801286792,
+  "CON2_HI": 8.231600600065155,
+  "SW_PRE": 7.470038330075133,
+  "TRK_SW": 10.791815836298586,
+  "TRK_3V3": 0.32882456112707376,
+  "PERIPH_EN": 52.60818671963432,
+  "BUCK_VCC": 1.15,
+  "TRK_5V": 36.51450725032257,
+  "AUX_SW": 1.1500000000000001,
+  "BRAKE4_LO": 8.036788833740857,
+  "NVB_SW": 1.1500000000000001,
+  "PRE_IN": 9.40681511937838,
+  "DIS_D": 75.67422588630781,
+  "BRAKE2_LO": 7.506737329844573,
+  "PRE_SW": 38.99599518230653,
+  "5V_EXP": 55.41857847950911,
+  "PRE_R2": 3.722778158774566,
+  "WS2_LDO": 10.90561457188855,
+  "5V_DISP": 53.507656841137475
+ },
+ "stuck": [
+  {
+   "net": "BRAKE1_SNS",
+   "group": 2,
+   "pads": [
+    "R916.2"
+   ]
+  },
+  {
+   "net": "BRAKE2_G",
+   "group": 2,
+   "pads": [
+    "Q902.4"
+   ]
+  },
+  {
+   "net": "BRAKE2_SNS",
+   "group": 2,
+   "pads": [
+    "R918.2"
+   ]
+  },
+  {
+   "net": "BRAKE3_G",
+   "group": 2,
+   "pads": [
+    "Q903.4"
+   ]
+  },
+  {
+   "net": "BRAKE3_SNS",
+   "group": 2,
+   "pads": [
+    "R920.2"
+   ]
+  },
+  {
+   "net": "BRAKE4_SNS",
+   "group": 2,
+   "pads": [
+    "R922.2"
+   ]
+  },
+  {
+   "net": "BRAKE_RELEASE",
+   "group": 2,
+   "pads": [
+    "U1601.7"
+   ]
+  },
+  {
+   "net": "CHG3_A",
+   "group": 3,
+   "pads": [
+    "U1602.7"
+   ]
+  },
+  {
+   "net": "CHG_E",
+   "group": 4,
+   "pads": [
+    "R1528.1"
+   ]
+  },
+  {
+   "net": "CHG_E",
+   "group": 4,
+   "pads": [
+    "U1502.9"
+   ]
+  },
+  {
+   "net": "CK_DIV",
+   "group": 2,
+   "pads": [
+    "C715.1"
+   ]
+  },
+  {
+   "net": "CK_DIV",
+   "group": 2,
+   "pads": [
+    "U707.4"
+   ]
+  },
+  {
+   "net": "CK_DIV",
+   "group": 2,
+   "pads": [
+    "R742.1"
+   ]
+  },
+  {
+   "net": "CON_AUX_RAW",
+   "group": 2,
+   "pads": [
+    "R749.1"
+   ]
+  },
+  {
+   "net": "CON_PG",
+   "group": 2,
+   "pads": [
+    "R756.1"
+   ]
+  },
+  {
+   "net": "CS_B",
+   "group": 4,
+   "pads": [
+    "R1515.1"
+   ]
+  },
+  {
+   "net": "CS_E",
+   "group": 4,
+   "pads": [
+    "R1548.3"
+   ]
+  },
+  {
+   "net": "DAC_SDA",
+   "group": 4,
+   "pads": [
+    "U1604.7"
+   ]
+  },
+  {
+   "net": "DISP_BL",
+   "group": 4,
+   "pads": [
+    "D2124.1"
+   ]
+  },
+  {
+   "net": "DISP_BL",
+   "group": 4,
+   "pads": [
+    "J2105.8"
+   ]
+  },
+  {
+   "net": "DISP_DC",
+   "group": 4,
+   "pads": [
+    "J2105.5"
+   ]
+  },
+  {
+   "net": "DISP_DC",
+   "group": 4,
+   "pads": [
+    "D2122.1"
+   ]
+  },
+  {
+   "net": "DISP_MOSI",
+   "group": 4,
+   "pads": [
+    "R2141.2"
+   ]
+  },
+  {
+   "net": "DISP_RST",
+   "group": 4,
+   "pads": [
+    "D2123.1"
+   ]
+  },
+  {
+   "net": "DISP_RST",
+   "group": 4,
+   "pads": [
+    "J2105.4"
+   ]
+  },
+  {
+   "net": "DISP_SCK",
+   "group": 4,
+   "pads": [
+    "J2107.4"
+   ]
+  },
+  {
+   "net": "DISP_SCK",
+   "group": 4,
+   "pads": [
+    "D2119.1"
+   ]
+  },
+  {
+   "net": "DISP_SCK",
+   "group": 4,
+   "pads": [
+    "J2105.7"
+   ]
+  },
+  {
+   "net": "DSE_INT",
+   "group": 2,
+   "pads": [
+    "U1806.1"
+   ]
+  },
+  {
+   "net": "DSE_INT",
+   "group": 2,
+   "pads": [
+    "R1714.1"
+   ]
+  },
+  {
+   "net": "DSE_INT",
+   "group": 2,
+   "pads": [
+    "R1715.1"
+   ]
+  },
+  {
+   "net": "DSE_INT",
+   "group": 2,
+   "pads": [
+    "U1711.4"
+   ]
+  },
+  {
+   "net": "DSE_INT",
+   "group": 2,
+   "pads": [
+    "U1803.1"
+   ]
+  },
+  {
+   "net": "ESP33",
+   "group": 4,
+   "pads": [
+    "R1535.1"
+   ]
+  },
+  {
+   "net": "ESP_IO0",
+   "group": 4,
+   "pads": [
+    "J1902.6"
+   ]
+  },
+  {
+   "net": "ESP_IO0",
+   "group": 4,
+   "pads": [
+    "R402.2"
+   ]
+  },
+  {
+   "net": "ESP_IO0",
+   "group": 4,
+   "pads": [
+    "U401.25"
+   ]
+  },
+  {
+   "net": "EXP3_P15",
+   "group": 4,
+   "pads": [
+    "R519.1"
+   ]
+  },
+  {
+   "net": "EXP3_P17",
+   "group": 4,
+   "pads": [
+    "R521.1"
+   ]
+  },
+  {
+   "net": "EXP_ENC2_A",
+   "group": 4,
+   "pads": [
+    "J2104.23"
+   ]
+  },
+  {
+   "net": "EXP_ENC2_B",
+   "group": 4,
+   "pads": [
+    "J2104.24"
+   ]
+  },
+  {
+   "net": "EXP_I2C4_SCL",
+   "group": 4,
+   "pads": [
+    "R2161.2"
+   ]
+  },
+  {
+   "net": "EXP_PWM1",
+   "group": 4,
+   "pads": [
+    "D2110.1"
+   ]
+  },
+  {
+   "net": "EXP_PWM1",
+   "group": 4,
+   "pads": [
+    "J2104.16"
+   ]
+  },
+  {
+   "net": "EXP_PWM1",
+   "group": 4,
+   "pads": [
+    "R2157.1"
+   ]
+  },
+  {
+   "net": "EXP_PWM2",
+   "group": 4,
+   "pads": [
+    "R2124.2"
+   ]
+  },
+  {
+   "net": "EXP_PWM3",
+   "group": 4,
+   "pads": [
+    "R2125.2"
+   ]
+  },
+  {
+   "net": "EXP_PWM4",
+   "group": 4,
+   "pads": [
+    "R2126.2"
+   ]
+  },
+  {
+   "net": "EXP_UARTB_TX",
+   "group": 4,
+   "pads": [
+    "R2122.2"
+   ]
+  },
+  {
+   "net": "GATE_12V",
+   "group": 2,
+   "pads": [
+    "R912.1"
+   ]
+  },
+  {
+   "net": "GATE_12V",
+   "group": 2,
+   "pads": [
+    "C1002.1"
+   ]
+  },
+  {
+   "net": "GATE_12V",
+   "group": 2,
+   "pads": [
+    "C1001.1"
+   ]
+  },
+  {
+   "net": "GATE_12V",
+   "group": 2,
+   "pads": [
+    "D1001.1"
+   ]
+  },
+  {
+   "net": "GATE_12V",
+   "group": 2,
+   "pads": [
+    "U1001.1"
+   ]
+  },
+  {
+   "net": "GND",
+   "group": 0.85,
+   "pads": [
+    "C1902.2"
+   ]
+  },
+  {
+   "net": "GND",
+   "group": 0.85,
+   "pads": [
+    "U1103.1"
+   ]
+  },
+  {
+   "net": "H7_MISO",
+   "group": 4,
+   "pads": [
+    "R1507.2"
+   ]
+  },
+  {
+   "net": "H7_PWM_L",
+   "group": 4,
+   "pads": [
+    "R1533.3"
+   ]
+  },
+  {
+   "net": "H7_SCL",
+   "group": 4,
+   "pads": [
+    "R1509.2"
+   ]
+  },
+  {
+   "net": "HOLD_IN",
+   "group": 2,
+   "pads": [
+    "R1704.1"
+   ]
+  },
+  {
+   "net": "ISR_L_A",
+   "group": 3,
+   "pads": [
+    "R1610.2"
+   ]
+  },
+  {
+   "net": "ISR_L_A",
+   "group": 3,
+   "pads": [
+    "C1608.1"
+   ]
+  },
+  {
+   "net": "ISR_L_A",
+   "group": 3,
+   "pads": [
+    "R1611.1"
+   ]
+  },
+  {
+   "net": "ISR_R_A",
+   "group": 3,
+   "pads": [
+    "R1612.2"
+   ]
+  },
+  {
+   "net": "ISR_R_A",
+   "group": 3,
+   "pads": [
+    "C1609.1"
+   ]
+  },
+  {
+   "net": "MB_DIV",
+   "group": 2,
+   "pads": [
+    "R741.1"
+   ]
+  },
+  {
+   "net": "MB_DIV",
+   "group": 2,
+   "pads": [
+    "R740.2"
+   ]
+  },
+  {
+   "net": "MB_DIV",
+   "group": 2,
+   "pads": [
+    "C714.1"
+   ]
+  },
+  {
+   "net": "MB_DIV",
+   "group": 2,
+   "pads": [
+    "U711.3"
+   ]
+  },
+  {
+   "net": "MB_M",
+   "group": 4,
+   "pads": [
+    "R1521.1"
+   ]
+  },
+  {
+   "net": "MB_M",
+   "group": 4,
+   "pads": [
+    "R1530.1"
+   ]
+  },
+  {
+   "net": "MB_SEL",
+   "group": 2,
+   "pads": [
+    "U1702.3"
+   ]
+  },
+  {
+   "net": "MDD",
+   "group": 2,
+   "pads": [
+    "U1722.4"
+   ]
+  },
+  {
+   "net": "MDD_N",
+   "group": 2,
+   "pads": [
+    "U1601.9"
+   ]
+  },
+  {
+   "net": "MDD_N",
+   "group": 2,
+   "pads": [
+    "U1708.3"
+   ]
+  },
+  {
+   "net": "MDD_N",
+   "group": 2,
+   "pads": [
+    "R1802.1"
+   ]
+  },
+  {
+   "net": "MDD_N",
+   "group": 2,
+   "pads": [
+    "J1801.3"
+   ]
+  },
+  {
+   "net": "MDD_N",
+   "group": 2,
+   "pads": [
+    "R1827.1"
+   ]
+  },
+  {
+   "net": "MODEM_RX",
+   "group": 4,
+   "pads": [
+    "U401.27"
+   ]
+  },
+  {
+   "net": "MOD_3V3",
+   "group": 1,
+   "pads": [
+    "R613.3"
+   ]
+  },
+  {
+   "net": "MOSI_B",
+   "group": 4,
+   "pads": [
+    "R1514.1"
+   ]
+  },
+  {
+   "net": "MOSI_E",
+   "group": 4,
+   "pads": [
+    "U1501.5"
+   ]
+  },
+  {
+   "net": "MOSI_E",
+   "group": 4,
+   "pads": [
+    "R1524.1"
+   ]
+  },
+  {
+   "net": "M_KBUF",
+   "group": 4,
+   "pads": [
+    "R1570.1"
+   ]
+  },
+  {
+   "net": "NF_OK",
+   "group": 2,
+   "pads": [
+    "U1715.4"
+   ]
+  },
+  {
+   "net": "NUC_VIN",
+   "group": 4,
+   "pads": [
+    "(no pad)"
+   ]
+  },
+  {
+   "net": "N_PWM3",
+   "group": 4,
+   "pads": [
+    "R2130.1"
+   ]
+  },
+  {
+   "net": "N_SPI3_MISO",
+   "group": 4,
+   "pads": [
+    "(no pad)"
+   ]
+  },
+  {
+   "net": "N_UARTA_RX",
+   "group": 4,
+   "pads": [
+    "(no pad)"
+   ]
+  },
+  {
+   "net": "N_UARTB_RX",
+   "group": 4,
+   "pads": [
+    "(no pad)"
+   ]
+  },
+  {
+   "net": "ONB",
+   "group": 2,
+   "pads": [
+    "U1707.4"
+   ]
+  },
+  {
+   "net": "PD_OK",
+   "group": 2,
+   "pads": [
+    "U714.1"
+   ]
+  },
+  {
+   "net": "PERIPH_EN",
+   "group": 1,
+   "pads": [
+    "U501.4"
+   ]
+  },
+  {
+   "net": "PERIPH_OK",
+   "group": 4,
+   "pads": [
+    "U504.9"
+   ]
+  },
+  {
+   "net": "PERIPH_OK",
+   "group": 4,
+   "pads": [
+    "R516.1"
+   ]
+  },
+  {
+   "net": "PERIPH_OK",
+   "group": 4,
+   "pads": [
+    "R513.2"
+   ]
+  },
+  {
+   "net": "PF_ATL",
+   "group": 4,
+   "pads": [
+    "U1505.2"
+   ]
+  },
+  {
+   "net": "PF_AT_LIM_N",
+   "group": 4,
+   "pads": [
+    "R1828.1"
+   ]
+  },
+  {
+   "net": "PF_AT_LIM_N",
+   "group": 4,
+   "pads": [
+    "R1829.1"
+   ]
+  },
+  {
+   "net": "PF_AT_LIM_N",
+   "group": 4,
+   "pads": [
+    "J1802.22"
+   ]
+  },
+  {
+   "net": "PF_DIR_L",
+   "group": 4,
+   "pads": [
+    "R1808.2"
+   ]
+  },
+  {
+   "net": "PF_DRV_SLEEP_EN",
+   "group": 4,
+   "pads": [
+    "R1811.1"
+   ]
+  },
+  {
+   "net": "PF_PWM_R",
+   "group": 4,
+   "pads": [
+    "J1802.3"
+   ]
+  },
+  {
+   "net": "PF_REGEN_I",
+   "group": 3,
+   "pads": [
+    "R1618.1"
+   ]
+  },
+  {
+   "net": "PF_VREF_L",
+   "group": 3,
+   "pads": [
+    "J1802.9"
+   ]
+  },
+  {
+   "net": "PF_VREF_R",
+   "group": 3,
+   "pads": [
+    "J1802.10"
+   ]
+  },
+  {
+   "net": "PF_VREF_R",
+   "group": 3,
+   "pads": [
+    "R1632.2"
+   ]
+  },
+  {
+   "net": "PRE_G",
+   "group": 2,
+   "pads": [
+    "R720.1"
+   ]
+  },
+  {
+   "net": "PR_ATL",
+   "group": 4,
+   "pads": [
+    "U1505.5"
+   ]
+  },
+  {
+   "net": "PR_AT_LIM_N",
+   "group": 4,
+   "pads": [
+    "R1210.2"
+   ]
+  },
+  {
+   "net": "PR_DIRR_G",
+   "group": 4,
+   "pads": [
+    "R1819.1"
+   ]
+  },
+  {
+   "net": "PR_DSE_G",
+   "group": 4,
+   "pads": [
+    "R1820.1"
+   ]
+  },
+  {
+   "net": "PR_ISENSE_L",
+   "group": 3,
+   "pads": [
+    "R1610.1"
+   ]
+  },
+  {
+   "net": "PR_NFAULT_N",
+   "group": 2,
+   "pads": [
+    "U1714.1"
+   ]
+  },
+  {
+   "net": "PR_PWM_L",
+   "group": 4,
+   "pads": [
+    "J1803.1"
+   ]
+  },
+  {
+   "net": "PR_PWM_R",
+   "group": 4,
+   "pads": [
+    "R1817.2"
+   ]
+  },
+  {
+   "net": "PR_REGEN_N",
+   "group": 3,
+   "pads": [
+    "U1601.16"
+   ]
+  },
+  {
+   "net": "PR_REGEN_N",
+   "group": 3,
+   "pads": [
+    "C1814.1"
+   ]
+  },
+  {
+   "net": "PR_SHORT_N",
+   "group": 2,
+   "pads": [
+    "U1714.3"
+   ]
+  },
+  {
+   "net": "PR_VREF_R",
+   "group": 3,
+   "pads": [
+    "J1803.10"
+   ]
+  },
+  {
+   "net": "PR_VREF_R",
+   "group": 3,
+   "pads": [
+    "R1636.2"
+   ]
+  },
+  {
+   "net": "PS_G",
+   "group": 4,
+   "pads": [
+    "D402.2"
+   ]
+  },
+  {
+   "net": "PS_G",
+   "group": 4,
+   "pads": [
+    "Q401.1"
+   ]
+  },
+  {
+   "net": "PS_G",
+   "group": 4,
+   "pads": [
+    "R415.1"
+   ]
+  },
+  {
+   "net": "PUMP_G",
+   "group": 4,
+   "pads": [
+    "Q1001.4"
+   ]
+  },
+  {
+   "net": "PUMP_G",
+   "group": 4,
+   "pads": [
+    "R1003.1"
+   ]
+  },
+  {
+   "net": "PUMP_ON",
+   "group": 4,
+   "pads": [
+    "U1001.6"
+   ]
+  },
+  {
+   "net": "PWM_L",
+   "group": 4,
+   "pads": [
+    "U1804.1"
+   ]
+  },
+  {
+   "net": "PWM_L",
+   "group": 4,
+   "pads": [
+    "R1555.1"
+   ]
+  },
+  {
+   "net": "PWM_L",
+   "group": 4,
+   "pads": [
+    "U1202.2"
+   ]
+  },
+  {
+   "net": "PWM_L",
+   "group": 4,
+   "pads": [
+    "R1533.2"
+   ]
+  },
+  {
+   "net": "PW_VCC",
+   "group": 2,
+   "pads": [
+    "U706.5"
+   ]
+  },
+  {
+   "net": "QST_G",
+   "group": 2,
+   "pads": [
+    "Q702.1"
+   ]
+  },
+  {
+   "net": "RBL_E",
+   "group": 4,
+   "pads": [
+    "R1555.2"
+   ]
+  },
+  {
+   "net": "RBR_B",
+   "group": 4,
+   "pads": [
+    "U1502.3"
+   ]
+  },
+  {
+   "net": "RBR_E",
+   "group": 4,
+   "pads": [
+    "R1526.1"
+   ]
+  },
+  {
+   "net": "RBR_E",
+   "group": 4,
+   "pads": [
+    "U1502.2"
+   ]
+  },
+  {
+   "net": "REGEN_F_A",
+   "group": 3,
+   "pads": [
+    "R1619.1"
+   ]
+  },
+  {
+   "net": "REGEN_F_A",
+   "group": 3,
+   "pads": [
+    "R1618.2"
+   ]
+  },
+  {
+   "net": "REGEN_R_A",
+   "group": 3,
+   "pads": [
+    "U1603.3"
+   ]
+  },
+  {
+   "net": "REGEN_R_A",
+   "group": 3,
+   "pads": [
+    "R1623.1"
+   ]
+  },
+  {
+   "net": "REGEN_R_A",
+   "group": 3,
+   "pads": [
+    "C1614.1"
+   ]
+  },
+  {
+   "net": "RS_D",
+   "group": 2,
+   "pads": [
+    "R769.2"
+   ]
+  },
+  {
+   "net": "SAFE_SCL",
+   "group": 4,
+   "pads": [
+    "R1539.2"
+   ]
+  },
+  {
+   "net": "SAFE_SCL",
+   "group": 4,
+   "pads": [
+    "U1603.14"
+   ]
+  },
+  {
+   "net": "SAFE_SCL",
+   "group": 4,
+   "pads": [
+    "U1602.14"
+   ]
+  },
+  {
+   "net": "SAFE_SCL",
+   "group": 4,
+   "pads": [
+    "R1543.2"
+   ]
+  },
+  {
+   "net": "SAFE_SCL",
+   "group": 4,
+   "pads": [
+    "U1601.22"
+   ]
+  },
+  {
+   "net": "SAFE_SCL",
+   "group": 4,
+   "pads": [
+    "U501.14"
+   ]
+  },
+  {
+   "net": "SAFE_SDA",
+   "group": 4,
+   "pads": [
+    "U1601.23"
+   ]
+  },
+  {
+   "net": "SCK_B",
+   "group": 4,
+   "pads": [
+    "R1513.1"
+   ]
+  },
+  {
+   "net": "SCK_E",
+   "group": 4,
+   "pads": [
+    "R1544.2"
+   ]
+  },
+  {
+   "net": "SCL",
+   "group": 4,
+   "pads": [
+    "R404.1"
+   ]
+  },
+  {
+   "net": "SCL",
+   "group": 4,
+   "pads": [
+    "U504.22"
+   ]
+  },
+  {
+   "net": "SCL",
+   "group": 4,
+   "pads": [
+    "U502.5"
+   ]
+  },
+  {
+   "net": "SCL",
+   "group": 4,
+   "pads": [
+    "U401.36"
+   ]
+  },
+  {
+   "net": "SDA",
+   "group": 4,
+   "pads": [
+    "R1537.1"
+   ]
+  },
+  {
+   "net": "SDA",
+   "group": 4,
+   "pads": [
+    "U502.1"
+   ]
+  },
+  {
+   "net": "SD_CS",
+   "group": 4,
+   "pads": [
+    "R2146.2"
+   ]
+  },
+  {
+   "net": "SHF_S",
+   "group": 2,
+   "pads": [
+    "U1713.4"
+   ]
+  },
+  {
+   "net": "SHORT_OK",
+   "group": 2,
+   "pads": [
+    "U904.1"
+   ]
+  },
+  {
+   "net": "START_E",
+   "group": 4,
+   "pads": [
+    "U1502.5"
+   ]
+  },
+  {
+   "net": "START_E",
+   "group": 4,
+   "pads": [
+    "R1527.1"
+   ]
+  },
+  {
+   "net": "START_RAW2",
+   "group": 4,
+   "pads": [
+    "J402.2"
+   ]
+  },
+  {
+   "net": "START_SUP2",
+   "group": 4,
+   "pads": [
+    "J402.1"
+   ]
+  },
+  {
+   "net": "SW24_BUF",
+   "group": 2,
+   "pads": [
+    "U903.3"
+   ]
+  },
+  {
+   "net": "SW24_BUF",
+   "group": 2,
+   "pads": [
+    "J905.1"
+   ]
+  },
+  {
+   "net": "SW_G",
+   "group": 2,
+   "pads": [
+    "R725.1"
+   ]
+  },
+  {
+   "net": "SW_ON_K",
+   "group": 2,
+   "pads": [
+    "Q716.1"
+   ]
+  },
+  {
+   "net": "TCA_INT",
+   "group": 4,
+   "pads": [
+    "U501.13"
+   ]
+  },
+  {
+   "net": "TEMP_F_A",
+   "group": 3,
+   "pads": [
+    "U1602.5"
+   ]
+  },
+  {
+   "net": "TEMP_R_A",
+   "group": 3,
+   "pads": [
+    "C1611.1"
+   ]
+  },
+  {
+   "net": "TEMP_R_A",
+   "group": 3,
+   "pads": [
+    "U1602.6"
+   ]
+  },
+  {
+   "net": "TEMP_R_A",
+   "group": 3,
+   "pads": [
+    "R1617.1"
+   ]
+  },
+  {
+   "net": "TFT_CS",
+   "group": 4,
+   "pads": [
+    "J1901.3"
+   ]
+  },
+  {
+   "net": "TFT_MOSI",
+   "group": 4,
+   "pads": [
+    "J1901.6"
+   ]
+  },
+  {
+   "net": "TFT_MOSI_E",
+   "group": 4,
+   "pads": [
+    "R1902.1"
+   ]
+  },
+  {
+   "net": "TFT_MOSI_E",
+   "group": 4,
+   "pads": [
+    "U401.37"
+   ]
+  },
+  {
+   "net": "TFT_SCK",
+   "group": 4,
+   "pads": [
+    "J1901.7"
+   ]
+  },
+  {
+   "net": "TFT_SCK_E",
+   "group": 4,
+   "pads": [
+    "R1901.1"
+   ]
+  },
+  {
+   "net": "TFT_SCK_E",
+   "group": 4,
+   "pads": [
+    "U401.24"
+   ]
+  },
+  {
+   "net": "TMR_RC",
+   "group": 2,
+   "pads": [
+    "U713.3"
+   ]
+  },
+  {
+   "net": "TRIP_A",
+   "group": 2,
+   "pads": [
+    "R733.2"
+   ]
+  },
+  {
+   "net": "TRIP_CLR_N",
+   "group": 2,
+   "pads": [
+    "U1721.4"
+   ]
+  },
+  {
+   "net": "TRK_VCC",
+   "group": 1,
+   "pads": [
+    "U1101.6"
+   ]
+  },
+  {
+   "net": "U0RXD",
+   "group": 4,
+   "pads": [
+    "U305.4"
+   ]
+  },
+  {
+   "net": "U0RXD",
+   "group": 4,
+   "pads": [
+    "R310.2"
+   ]
+  },
+  {
+   "net": "U0TXD",
+   "group": 4,
+   "pads": [
+    "U401.35"
+   ]
+  },
+  {
+   "net": "USB_DP",
+   "group": 4,
+   "pads": [
+    "J301.B6"
+   ]
+  },
+  {
+   "net": "USB_DP",
+   "group": 4,
+   "pads": [
+    "U301.1"
+   ]
+  },
+  {
+   "net": "USB_DP",
+   "group": 4,
+   "pads": [
+    "U301.6"
+   ]
+  },
+  {
+   "net": "USB_DP",
+   "group": 4,
+   "pads": [
+    "U303.5"
+   ]
+  },
+  {
+   "net": "WS1",
+   "group": 4,
+   "pads": [
+    "U1504.2"
+   ]
+  },
+  {
+   "net": "WS1_F",
+   "group": 3,
+   "pads": [
+    "U2002.2"
+   ]
+  },
+  {
+   "net": "WS1_F",
+   "group": 3,
+   "pads": [
+    "R2009.1"
+   ]
+  },
+  {
+   "net": "WS1_FB",
+   "group": 4,
+   "pads": [
+    "U2001.2"
+   ]
+  },
+  {
+   "net": "WS1_FB",
+   "group": 4,
+   "pads": [
+    "R2005.2"
+   ]
+  },
+  {
+   "net": "WS2",
+   "group": 4,
+   "pads": [
+    "U1504.5"
+   ]
+  },
+  {
+   "net": "WS2",
+   "group": 4,
+   "pads": [
+    "R2019.1"
+   ]
+  },
+  {
+   "net": "WS2_FB",
+   "group": 4,
+   "pads": [
+    "U2003.2"
+   ]
+  },
+  {
+   "net": "WS2_LDO",
+   "group": 1,
+   "pads": [
+    "F2003.1"
+   ]
+  },
+  {
+   "net": "WS3",
+   "group": 4,
+   "pads": [
+    "U1504.9"
+   ]
+  },
+  {
+   "net": "WS3_FB",
+   "group": 4,
+   "pads": [
+    "R2024.1"
+   ]
+  },
+  {
+   "net": "WS3_FB",
+   "group": 4,
+   "pads": [
+    "R2023.2"
+   ]
+  },
+  {
+   "net": "WS4",
+   "group": 4,
+   "pads": [
+    "U2008.4"
+   ]
+  },
+  {
+   "net": "WS4",
+   "group": 4,
+   "pads": [
+    "R2037.1"
+   ]
+  },
+  {
+   "net": "WS4_E",
+   "group": 4,
+   "pads": [
+    "R1548.1"
+   ]
+  },
+  {
+   "net": "WS4_F",
+   "group": 3,
+   "pads": [
+    "R2036.1"
+   ]
+  },
+  {
+   "net": "WS4_FB",
+   "group": 4,
+   "pads": [
+    "R2033.1"
+   ]
+  },
+  {
+   "net": "WS4_FB",
+   "group": 4,
+   "pads": [
+    "R2032.2"
+   ]
+  }
+ ],
+ "drc_unconnected": 271,
+ "drc_violations": {
+  "clearance": 1,
+  "via_dangling": 20,
+  "track_dangling": 1,
+  "lib_footprint_mismatch": 19,
+  "lib_footprint_issues": 16
+ }
+}

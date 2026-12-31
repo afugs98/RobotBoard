@@ -3,7 +3,7 @@
 AB=${0:A:h:h}
 until [ $(date +%s) -ge $(date -j -f "%Y-%m-%d %H:%M" "2026-12-31 01:30" +%s) ]; do sleep 300; done
 for d in ref/full4 ref/full5rf ref/03c9070 ref/81924ee; do $AB/tools/measure_dir.sh $AB/$d; done
-left=(A B Bshuf Bvip Bfloors)
+left=(${=AB_RUNS:-A B})
 while [ ${#left} -gt 0 ]; do
   for r in $left; do
     if grep -q "router exit" $AB/runs/$r/run.meta 2>/dev/null; then
