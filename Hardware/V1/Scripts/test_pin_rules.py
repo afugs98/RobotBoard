@@ -3,8 +3,12 @@
 they are for: break a good netlist on purpose, one fault
 per copy, and expect check_netlist.py to fail with the right message.  The good netlist must pass.
 
-Usage: python3 Scripts/test_pin_rules.py <good netlist.net> <scratch dir>
-Exit 0 when the good netlist passes and every broken copy fails with its expected message.
+Usage: python3 Scripts/test_pin_rules.py <good netlist.net> <scratch dir> [case numbers, comma-separated: a partial run]
+Full run (no case list), the gate: exit 0 when the good netlist passes and every broken copy fails with its expected
+message, else 1; the last line is "rule tests: N of N as expected".
+Partial run (a case list): never the gate. It prints "PARTIAL RUN, NOT THE GATE" before its count line, and exits 3
+when the good netlist and every selected case pass, else 1. An unknown or malformed case number: error, exit 2,
+nothing run.
 """
 import os
 import subprocess
@@ -79,10 +83,45 @@ def new_unconnected(root, ref, pin, name):
     find(root, "nets").append([Sym("net"), [Sym("code"), "9999"], [Sym("name"), name], nd])
 
 
+def new_net(root, name, pins):
+    """ChargerSoftware: move (ref, pin) nodes onto a new net of their own."""
+    net = [Sym("net"), [Sym("code"), "9998"], [Sym("name"), name]]
+    for ref, pin in pins:
+        n, nd = node(root, ref, pin)
+        n.remove(nd)
+        net.append(nd)
+    find(root, "nets").append(net)
+
+
+def set_fitted(root, ref):
+    """ChargerFallback: fit a DNP part (drop the netlist's dnp property)."""
+    for c in findall(find(root, "components"), "comp"):
+        if find(c, "ref")[1] == ref:
+            for pr in findall(c, "property"):
+                if find(pr, "name")[1] == "dnp":
+                    c.remove(pr)
+            v = find(c, "value")
+            v[1] = v[1].replace(" (DNP)", "")
+            return
+    raise KeyError(ref)
+
+
 def set_footprint(root, ref, fp):
     for c in findall(find(root, "components"), "comp"):
         if find(c, "ref")[1] == ref:
             find(c, "footprint")[1] = fp
+            return
+    raise KeyError(ref)
+
+
+def set_dnp(root, ref):
+    """Checker re-check fix 6: show a fitted part as DNP, as KiCad exports one (dnp flag + ' (DNP)' value suffix)."""
+    for c in findall(find(root, "components"), "comp"):
+        if find(c, "ref")[1] == ref:
+            c.append([Sym("property"), [Sym("name"), "dnp"]])
+            find(c, "value")[1] += " (DNP)"
+            return
+    raise KeyError(ref)
 
 
 def set_comp_field(root, ref, key, value):
@@ -178,11 +217,100 @@ CASES = [
      ["M_PERIPH_OK: PERIPH_OK -> U_MODBUF4 ch4"]),
     ("H7Main: K1_ALLOW pulled to 'allow' (pull-down moved to 3V3)", lambda r: move(r, ROLE["R_K1_ALLOW_PD"], "2", "3V3"),
      ["K1_ALLOW: J1501 39 -> 330R -> K1_ALLOW with a pull-down"]),
-    ("H7Main: Q_K1_ALLOW bypassed (Q_CHG source on GND)", lambda r: move(r, ROLE["Q_CHG"], "2", "GND"),
-     ["Q_CHG is not K1_Q3 -> K1_Q4"]),
-    ("H7Main: Q_CHG gate back on the raw inhibit line (open wire = 'no charger')",
-     lambda r: move(r, ROLE["Q_CHG"], "1", "CHG_INH_N"),
-     ["Q_CHG, U_SCHMITT B and U801 must all take CHG_OK", "CHG_INH_N may hold only R801"]),
+    ("H7Main: Q_K1_ALLOW bypassed (Q_STR source on GND)", lambda r: move(r, ROLE["Q_STR"], "2", "GND"),
+     ["Q_STR is not in series K1_Q2 -> K1_Q3"]),
+    # ChargerSoftware (Owner, 2026-12-30): the charger lockout is firmware-only
+    ("ChargerSoftware: CHG_OK back on the Start AND's third input",
+     lambda r: move(r, ROLE["U_AND"], "6", "CHG_OK"),
+     ["a charger signal reaches K1's coil chain or the Start logic", "CHG_OK may hold only U_CHG_OK's output",
+      "Start path: START_RAW"]),
+    ("ChargerFallback: JP_CHG_AND's outer pads swapped (the bridge ties U_AND to CHG_OK_BUF as built)",
+     lambda r: (move(r, ROLE["JP_CHG_AND"], "1", "CHG_OK_BUF"), move(r, ROLE["JP_CHG_AND"], "3", "3V3")),
+     ["a charger signal reaches K1's coil chain or the Start logic", "as built CHG_OK_BUF may reach only",
+      "JP_CHG_AND: a 3-pad solder jumper BRIDGED 1-2"]),
+    ("ChargerSoftware: CHG_OK on Q_WDT's gate (a hardware charger lockout in K1's coil chain again)",
+     lambda r: move(r, ROLE["Q_WDT"], "1", "CHG_OK"),
+     ["a charger signal reaches K1's coil chain or the Start logic", "CHG_OK may hold only U_CHG_OK's output"]),
+    ("ChargerSoftware: CHARGER_PRESENT on Q_K1_ALLOW's gate",
+     lambda r: move(r, ROLE["Q_K1_ALLOW"], "1", "CHARGER_PRESENT"),
+     ["a charger signal reaches K1's coil chain or the Start logic", "Q_K1_ALLOW is not K1_Q3 -> GND",
+      "a firmware-facing charger input is not downstream of JP_CHG_OVR"]),
+    ("ChargerFallback: Q704 fitted as built (the hardware charger gate back, bridged or not)",
+     lambda r: set_fitted(r, ROLE["Q_CHG"]),
+     ["Q_CHG / K1_Q4 are back in K1's coil chain as built", "K1_Q3 shares a part with a charger net"]),
+    ("ChargerFallback: JP_CHG_Q an OPEN jumper with Q704 and R708 fitted (the old hardware gate as built)",
+     lambda r: (set_footprint(r, ROLE["JP_CHG_Q"], "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm"),
+                set_fitted(r, ROLE["Q_CHG"]), set_fitted(r, ROLE["R_CHG_PD"])),
+     ["Q_CHG / K1_Q4 are back in K1's coil chain as built", "JP_CHG_Q: a normally BRIDGED 2-pad solder jumper",
+      "Q_K1_ALLOW is not K1_Q3 -> GND"]),
+    ("ChargerSoftware: U504 P12 read upstream of the jumper (on U801's output, CHG_INV)",
+     lambda r: move(r, ROLE["U_EXP3"], "15", "CHG_INV"),
+     ["a firmware-facing charger input is not downstream of JP_CHG_OVR: CHARGER_PRESENT may hold only",
+      "U504 pin 15 is not CHARGER_PRESENT"]),
+    ("ChargerSoftware: the M4's copy taken upstream of the jumper (LNK_CHG_B from CHG_INV)",
+     lambda r: move(r, ROLE["LNK_CHG_B"], "1", "CHG_INV"),
+     ["a firmware-facing charger input is not downstream of JP_CHG_OVR: the M4's copy",
+      "a firmware-facing charger input is not downstream of JP_CHG_OVR: CHARGER_PRESENT may hold only"]),
+    ("ChargerSoftware: the M4's buffer fed from CHG_OK, not CHARGER_PRESENT",
+     lambda r: move(r, ROLE["U_MODBUF2"], "9", "CHG_OK"),
+     ["a firmware-facing charger input is not downstream of JP_CHG_OVR: the M4's copy",
+      "CHG_OK may hold only U_CHG_OK's output"]),
+    ("ChargerSoftware: R803 bypassed (U801 straight onto CHARGER_PRESENT: the jumper would short a push-pull output)",
+     lambda r: bypass(r, "R803", "CHARGER_PRESENT", "CHG_INV"),
+     ["a firmware-facing charger input is not downstream of JP_CHG_OVR: CHARGER_PRESENT may hold only"]),
+    ("ChargerSoftware: JP_CHG_OVR's pad 1 on CHG_INV (U801's output) instead of CHARGER_PRESENT",
+     lambda r: move(r, ROLE["JP_CHG_OVR"], "1", "CHG_INV"),
+     ["JP_CHG_OVR: an open 3-pad solder jumper", "a firmware-facing charger input is not downstream of JP_CHG_OVR"]),
+    ("ChargerSoftware (a): override-sense pull-up removed (U504 P14 floats with the jumper open)",
+     lambda r: new_net(r, "unconnected-(R518-Pad1)", [(ROLE["R_CHG_OVR_PU"], "1")]),
+     ["the override-sense pin floats or moved"]),
+    ("ChargerSoftware (a): override-sense pull-up turned back into a pull-down (always reads 'override on')",
+     lambda r: move(r, ROLE["R_CHG_OVR_PU"], "2", "GND"), ["the override-sense pin floats or moved"]),
+    ("ChargerSoftware (a): jumper pad 3 left off U504 P14 (firmware can't see the override)",
+     lambda r: new_net(r, "unconnected-(JP801-B-Pad3)", [(ROLE["JP_CHG_OVR"], "3")]),
+     ["the override-sense pin floats or moved"]),
+    # ChargerFallback (Owner via Wags, 2026-12-30): the bridged jumpers are shorts as built; the fallback build must be the
+    # old design's chain exactly
+    ("ChargerFallback: JP_CHG_Q left open (Q704 DNP: K1's coil chain broken as built)",
+     lambda r: set_footprint(r, ROLE["JP_CHG_Q"], "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm"),
+     ["JP_CHG_Q: a normally BRIDGED 2-pad solder jumper", "Q_CHG / K1_Q4 are back in K1's coil chain as built"]),
+    ("ChargerFallback: JP_CHG_AND an open jumper (U_AND's third input floats as built)",
+     lambda r: set_footprint(r, ROLE["JP_CHG_AND"], "Jumper:SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm"),
+     ["JP_CHG_AND: a 3-pad solder jumper BRIDGED 1-2", "U_AND's third input must be on 3V3",
+      "Start path: START_RAW"]),
+    ("ChargerFallback: JP_CHG_AND a Bridged123 (3V3 shorted onto U_SCHMITT B's output as built)",
+     lambda r: set_footprint(r, ROLE["JP_CHG_AND"], "Jumper:SolderJumper-3_P1.3mm_Bridged123_Pad1.0x1.5mm"),
+     ["JP_CHG_AND: a 3-pad solder jumper BRIDGED 1-2", "as built CHG_OK_BUF may reach only"]),
+    ("ChargerFallback: Q704's gate on CHARGER_PRESENT (the fallback would not be the old gate)",
+     lambda r: move(r, ROLE["Q_CHG"], "1", "CHARGER_PRESENT"),
+     ["the fallback build (JP_CHG_Q cut, Q704 + R708 fitted, JP_CHG_AND bridged 2-3) is not the old design's chain"]),
+    ("ChargerFallback: R708 a pull-UP (fitted, Q704 would hold the coil on with CHG_OK floating)",
+     lambda r: move(r, ROLE["R_CHG_PD"], "2", "3V3"),
+     ["the fallback build (JP_CHG_Q cut, Q704 + R708 fitted, JP_CHG_AND bridged 2-3) is not the old design's chain"]),
+    ("ChargerFallback: JP_CHG_AND pad 3 on CHG_OK (U_SCHMITT B skipped)",
+     lambda r: move(r, ROLE["JP_CHG_AND"], "3", "CHG_OK"),
+     ["the fallback build (JP_CHG_Q cut, Q704 + R708 fitted, JP_CHG_AND bridged 2-3) is not the old design's chain",
+      "JP_CHG_AND: a 3-pad solder jumper BRIDGED 1-2"]),
+    ("ChargerFallback: U_SCHMITT B's input tied low (CHG_OK_BUF dead: the fallback's Start AND never allows)",
+     lambda r: move(r, ROLE["U_SCHMITT"], "3", "GND"),
+     ["the fallback build (JP_CHG_Q cut, Q704 + R708 fitted, JP_CHG_AND bridged 2-3) is not the old design's chain",
+      "CHG_OK may hold only U_CHG_OK's output"]),
+    ("ChargerFallback: Q704 and Q729 swapped in the stack (Q729 drain on K1_Q3, Q704 source on GND)",
+     lambda r: (move(r, ROLE["Q_K1_ALLOW"], "3", "K1_Q3"), move(r, ROLE["Q_CHG"], "2", "GND")),
+     ["the fallback build (JP_CHG_Q cut, Q704 + R708 fitted, JP_CHG_AND bridged 2-3) is not the old design's chain"]),
+    # Checker fix 12 (2026-12-31): part values and footprints must be design.py's. The checker planted F801 -> 0R and
+    # D804 -> 1N4148W on the opto build; in this (software-only) build the equivalents are the inhibit input's series
+    # R801 and its zener D802
+    ("Checker fix 12: R801 (the inhibit input's 10k series R) changed to 0R",
+     lambda r: set_value(r, "R801", "0R"), ["VALUE R801: design '10k', netlist '0R'"]),
+    ("Checker fix 12: D802 (the inhibit input's zener) changed to a 1N4148W",
+     lambda r: set_value(r, "D802", "1N4148W"), ["VALUE D802: design 'BZT52C6V2', netlist '1N4148W'"]),
+    ("Checker fix 12: Q703 (Q_WDT) on a smaller SOT-323 footprint",
+     lambda r: set_footprint(r, ROLE["Q_WDT"], "Package_TO_SOT_SMD:SOT-323_SC-70"),
+     ["FOOTPRINT %s: design Package_TO_SOT_SMD:SOT-23, netlist Package_TO_SOT_SMD:SOT-323_SC-70" % ROLE["Q_WDT"]]),
+    ("Checker fix 12: DNP Q704 (Q_CHG, the fallback gate) changed to a 2N7002",
+     lambda r: set_value(r, ROLE["Q_CHG"], "2N7002 (DNP)"),
+     ["VALUE %s: design " % ROLE["Q_CHG"]]),
     ("H7Main fix 1: R778 renumbered (the 150k 0.1 % tap's designator given to another part)",
      lambda r: set_value(r, "R778", "100k"), ["precision part R778 must stay 150k 0.1%"]),
     ("H7Main fix 2: MODE_E pull-down back to 100k", lambda r: set_value(r, ROLE["R_MODE_E_PD"], "100k"),
@@ -194,9 +322,9 @@ CASES = [
     ("MainBoardNucleo: NUC_VIN moved to a signal contact (CN8-15 -> CN8-16)",
      lambda r: (move(r, ROLE["J_CN8"], "15", "unconnected-(J1503-Pin_16-Pad16)"), move(r, ROLE["J_CN8"], "16", "NUC_VIN")),
      ["Nucleo power: MOD_3V3 on CN8-7 and NUC_VIN on CN8-15 only"]),
-    ("MainBoardNucleo: K1_ALLOW 3-pad's A pad moved onto K1_Q4 (a bypass path)",
-     lambda r: move(r, ROLE["LNK3_KALLOW"], "1", "K1_Q4"),
-     ["K1_Q4 has extra members", "K1_ALLOW links: A (3V3 -> gate)"]),
+    ("MainBoardNucleo: K1_ALLOW 3-pad's A pad moved onto K1_Q3 (a bypass path; K1_Q3 holds K1_Q4 as built, through JP_CHG_Q)",
+     lambda r: move(r, ROLE["LNK3_KALLOW"], "1", "K1_Q3"),
+     ["K1_Q3 has extra members", "K1_ALLOW links: A (3V3 -> gate)"]),
     ("MainBoardNucleo: encoder 1 A buffer bypassed (header straight to the 330R)",
      lambda r: move(r, _enc_bypass(r), "1", "EXP_ENC1_A"),
      ["N_ENC1_A is not driven by an Ioff buffer on MOD_3V3"]),
@@ -250,6 +378,20 @@ CASES = [
     ("2026-12-30 (checker item 6): SD header MOSI and SCK swapped",
      lambda r: (move(r, ROLE["J_SD"], "2", "DISP_SCK"), move(r, ROLE["J_SD"], "4", "DISP_MOSI")),
      ["J_SD must be the 1x5 SD order"]),
+    # Checker re-check fix 6 (2026-12-31): a part's DNP state must be design.py's, both ways
+    ("Checker re-check fix 6: DNP Q704 (Q_CHG) shown fitted (dnp flag and ' (DNP)' suffix dropped)",
+     lambda r: set_fitted(r, ROLE["Q_CHG"]),
+     ["DNP %s: design DNP, netlist fitted (dnp flag)" % ROLE["Q_CHG"],
+      "DNP %s: design DNP, netlist value has no ' (DNP)'" % ROLE["Q_CHG"]]),
+    ("Checker re-check fix 6: fitted R803 (CHARGER_PRESENT's 10k) shown DNP",
+     lambda r: set_dnp(r, "R803"),
+     ["DNP R803: design fitted, netlist DNP (dnp flag)", "DNP R803: design fitted, netlist value ends ' (DNP)'"]),
+    ("MainBoardChargerSW 2: charger clamp D802 back to BZT52C5V6 (no IR limit at the node's 3.4 V)",
+     lambda r: set_value(r, "D802", "BZT52C5V6"), ["CHG CLAMP D802 BZT52C5V6: IR is specified only up to 2.0 V"]),
+    ("MainBoardChargerSW 2: charger clamp D802 as BZT52C8V2 (on the BOM, low IR, but clamps above 7 V)",
+     lambda r: set_value(r, "D802", "BZT52C8V2"), ["CHG CLAMP D802 BZT52C8V2: VZ up to 8.98 V at 70 C"]),
+    ("MainBoardChargerSW 2: charger clamp D802 as a part with no datasheet limits on file",
+     lambda r: set_value(r, "D802", "MMSZ5V6"), ["CHG CLAMP D802: 'MMSZ5V6' has no datasheet limits"]),
 ]
 
 
@@ -259,11 +401,27 @@ def run(path):
     return p.returncode, p.stdout
 
 
+# Checker re-check fix 5 (2026-12-31): a partial run must never pass for the gate. Unknown case numbers are refused
+# before anything runs (exit 2); a partial run prints PARTIAL RUN before its count line and exits 3 even when every
+# selected case passed. The full run's output and exit code are unchanged.
+ONLY = None   # quick check of some cases only
+if len(sys.argv) > 3:
+    try:
+        ONLY = {int(x) for x in sys.argv[3].split(",")}
+    except ValueError:
+        print("ERROR: case list %r is not comma-separated case numbers 1-%d; nothing run" % (sys.argv[3], len(CASES)))
+        sys.exit(2)
+    unknown = sorted(i for i in ONLY if not 1 <= i <= len(CASES))
+    if unknown:
+        print("ERROR: no such case %s (cases are 1-%d); nothing run" % (unknown, len(CASES)))
+        sys.exit(2)
 bad = 0
 code, out = run(GOOD)
 print("good netlist: exit %d (%s)" % (code, out.strip().splitlines()[-1]))
 bad += code != 0
 for i, (name, mutate, expect) in enumerate(CASES, 1):
+    if ONLY is not None and i not in ONLY:
+        continue
     r = load()
     mutate(r)
     path = os.path.join(OUT, "broken%d.net" % i)
@@ -277,5 +435,10 @@ for i, (name, mutate, expect) in enumerate(CASES, 1):
     for line in out.splitlines():
         if any(m in line for m in expect):
             print("        " + line)
-print("rule tests: %d of %d as expected" % (len(CASES) + 1 - bad, len(CASES) + 1))
-sys.exit(1 if bad else 0)
+if ONLY is None:
+    print("rule tests: %d of %d as expected" % (len(CASES) + 1 - bad, len(CASES) + 1))
+    sys.exit(1 if bad else 0)
+print("PARTIAL RUN, NOT THE GATE: cases %s only (of %d); run with no case list for the gate" % (sorted(ONLY), len(CASES)))
+print("partial rule tests: %d of %d selected (the good netlist + %d cases) passed" % (len(ONLY) + 1 - bad, len(ONLY) + 1,
+                                                                                   len(ONLY)))
+sys.exit(1 if bad else 3)

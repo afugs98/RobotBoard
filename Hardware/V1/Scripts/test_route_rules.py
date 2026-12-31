@@ -67,6 +67,9 @@ FAIL:
 PASS (check of e9b5283):
  39 the U202 neck as it is (0.33 mm, its entry's minimum 0.30 mm): passes, and is listed as excepted
 Cases 33-39 plant faults on cff772c's copper: pass that board as a 6th argument when the new board is another route.
+MainBoardChargerSW (checker on ef46df6), always run, on a stand-in board model (36 and 37 there, 40 and 41 here):
+ 40 JOINED with every listed net present and none stuck must PASS
+ 41 JOINED with CHG_OVR_N missing (the net still named EXP3_P14) must FAIL, naming CHG_OVR_N
 Exit 1 if any case goes the wrong way.
 """
 import json
@@ -639,6 +642,24 @@ if B81:
     b8.Remove(via)
     case(32, "VIP: a diagonal-cell touch, and a thermal-pad via touching a non-thermal pad", True,
          c32a[1] >= 1 and c32b[1] >= 1, "touching: %d (diagonal), %d (thermal + neighbour)" % (c32a[1], c32b[1]))
+
+# MainBoardChargerSW (checker on ef46df6): JOINED's missing-net branch, on a stand-in board model (no board needed).
+# 40 (36 on MainBoardChargerSW): every net in joined_base.txt present, nothing stuck: passes. 41 (37 there):
+# CHG_OVR_N still named EXP3_P14 (a board without the charger update): must fail, naming CHG_OVR_N.
+class _StandIn:
+    pass
+
+
+_m = _StandIn()
+_base = RR.joined_base()
+_m.nets = {i + 1: n for i, n in enumerate(_base)}
+f40, l40 = RR.joined_rule(_m, {})
+case(40, "JOINED: every listed net on the board, none stuck (stand-in model)", False, bool(f40), ", ".join(f40))
+_m.nets = {i + 1: ("EXP3_P14" if n == "CHG_OVR_N" else n) for i, n in enumerate(_base)}
+f41, l41 = RR.joined_rule(_m, {})
+case(41, "JOINED: CHG_OVR_N missing (still EXP3_P14): fails by name", True,
+     f41 == ["JOINED missing nets: CHG_OVR_N"] and any("not on this board" in x and "CHG_OVR_N" in x for x in l41),
+     ", ".join(f41))
 
 print("%d of %d as expected" % (sum(res), len(res)))
 sys.exit(0 if all(res) else 1)

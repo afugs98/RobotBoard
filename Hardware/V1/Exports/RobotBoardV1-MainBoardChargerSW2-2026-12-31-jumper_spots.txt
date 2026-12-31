@@ -1,0 +1,46 @@
+# $PY Scripts/hand/charger_jumper_spots.py RobotBoardV1.kicad_pcb  (board = cff772c, read only; KiCad stock footprints)
+Q704 at (140.975, 127.995) rot 0 top | 1:CHG_OK@(140.037,127.045), 2:K1_Q4@(140.037,128.945), 3:K1_Q3@(141.912,127.995)
+R708 at (149.775, 136.275) rot 0 top | 1:CHG_OK@(148.950,136.275), 2:GND@(150.600,136.275)
+U702 at (125.245, 114.345) rot 90 top | 1:START_PULSE@(124.295,115.483), 2:GND@(125.245,115.483), 3:WDT_OK@(126.195,115.483), 4:START_GATE@(126.195,113.207), 5:3V3@(125.245,113.207), 6:CHG_OK_BUF@(124.295,113.207)
+U703 at (145.995, 135.095) rot 90 top | 1:K1_SENSE@(145.045,136.232), 2:GND@(145.995,136.232), 3:CHG_OK@(146.945,136.232), 4:CHG_OK_BUF@(146.945,133.958), 5:3V3@(145.995,133.958), 6:K_SCH@(145.045,133.958)
+U504 at (224.445, 121.145) rot 90 top | 1:unconnected-(U504-~{INT}-Pad1)@(220.870,124.007), 2:3V3@(221.520,124.007), 3:GND@(222.170,124.007), 4:MODULE_PWR_EN@(222.820,124.007), 5:NRST_PULL@(223.470,124.007), 6:U504_P02_SPARE@(224.120,124.007), 7:TFT_RST_E@(224.770,124.007), 8:TFT_BL@(225.420,124.007), 9:PERIPH_OK@(226.070,124.007), 10:PF_ATL@(226.720,124.007), 11:PR_ATL@(227.370,124.007), 12:GND@(228.020,124.007), 13:TRK_PWR_EN@(228.020,118.282), 14:MODEM_PWRKEY@(227.370,118.282), 15:CHARGER_PRESENT@(226.720,118.282), 16:CHG_WIRE_OK@(226.070,118.282), 17:EXP3_P14@(225.420,118.282), 18:EXP3_P15@(224.770,118.282), 19:EXP3_P16@(224.120,118.282), 20:EXP3_P17@(223.470,118.282), 21:GND@(222.820,118.282), 22:SCL@(222.170,118.282), 23:SDA@(221.520,118.282), 24:3V3@(220.870,118.282)
+R518 at (223.775, 115.025) rot 90 top | 1:EXP3_P14@(223.775,115.850), 2:GND@(223.775,114.200)
+
+JP701: SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm, stock courtyard 3.39 x 2.59 mm; near Q704 at (140.975, 127.995) rot 0 top. Rules: courtyard gap >= 0.25 mm to other courtyards, pad edge >= 0.5 mm from any other pad and >= 0.5 mm from a fine-pitch part's pad (pitch <= 0.8 mm)
+  (149.97, 131.00) rot 90, 9.5 mm from Q704: courtyard gap 0.25 mm, nearest pad 1.10 mm, nearest fine-pitch pad > 3 mm, top copper/vias in the courtyard: none
+  (149.97, 131.50) rot 90, 9.7 mm from Q704: courtyard gap 0.75 mm, nearest pad 1.60 mm, nearest fine-pitch pad > 3 mm, top copper/vias in the courtyard: none
+  (150.47, 131.00) rot 0, 10.0 mm from Q704: courtyard gap 0.66 mm, nearest pad 1.50 mm, nearest fine-pitch pad > 3 mm, top copper/vias in the courtyard: none
+  (150.47, 131.00) rot 90, 10.0 mm from Q704: courtyard gap 0.25 mm, nearest pad 1.10 mm, nearest fine-pitch pad > 3 mm, top copper/vias in the courtyard: none
+
+JP702: SolderJumper-3_P1.3mm_Bridged12_Pad1.0x1.5mm, stock courtyard 4.69 x 2.59 mm; near U702 at (125.245, 114.345) rot 90 top. Rules: courtyard gap >= 0.25 mm to other courtyards, pad edge >= 0.5 mm from any other pad and >= 0.5 mm from a fine-pitch part's pad (pitch <= 0.8 mm); pads >= 1.0 mm from TMR_RC/TMR_HI copper and pads (guarded high-Z, rule R3)
+  (116.75, 121.34) rot 0, 11.0 mm from U702: courtyard gap 0.66 mm, nearest pad 1.84 mm, nearest fine-pitch pad > 3 mm, TMR_RC/TMR_HI 9.00 mm, top copper/vias in the courtyard: none
+  (124.75, 105.84) rot 90, 8.5 mm from U702: courtyard gap 0.31 mm, nearest pad 1.16 mm, nearest fine-pitch pad 4.07 mm, TMR_RC/TMR_HI 1.44 mm, top copper/vias in the courtyard: {'STR_Q': 1, 'H7_NRST': 1}
+  (124.75, 105.34) rot 90, 9.0 mm from U702: courtyard gap 0.70 mm, nearest pad 1.54 mm, nearest fine-pitch pad 3.57 mm, TMR_RC/TMR_HI 1.47 mm, top copper/vias in the courtyard: {'STR_Q': 1, 'H7_NRST': 1}
+  (117.75, 121.84) rot 90, 10.6 mm from U702: courtyard gap 0.26 mm, nearest pad 1.30 mm, nearest fine-pitch pad > 3 mm, TMR_RC/TMR_HI 9.00 mm, top copper/vias in the courtyard: {'SW_RST': 6}
+
+JP801: SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm, stock courtyard 4.69 x 2.59 mm; near U504 at (224.445, 121.145) rot 90 top. Rules: courtyard gap >= 0.50 mm to other courtyards, pad edge >= 1.0 mm from any other pad and >= 2.5 mm from a fine-pitch part's pad (pitch <= 0.8 mm)
+  (216.44, 105.64) rot 0, 17.4 mm from U504: courtyard gap 0.72 mm, nearest pad 1.56 mm, nearest fine-pitch pad 2.93 mm, top copper/vias in the courtyard: none
+  (215.94, 105.64) rot 0, 17.7 mm from U504: courtyard gap 1.22 mm, nearest pad 2.06 mm, nearest fine-pitch pad 2.93 mm, top copper/vias in the courtyard: none
+  (216.44, 105.14) rot 0, 17.9 mm from U504: courtyard gap 0.72 mm, nearest pad 1.56 mm, nearest fine-pitch pad 3.43 mm, top copper/vias in the courtyard: none
+  (215.44, 105.64) rot 0, 17.9 mm from U504: courtyard gap 1.04 mm, nearest pad 1.89 mm, nearest fine-pitch pad 2.93 mm, top copper/vias in the courtyard: none
+
+JP801: SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm, stock courtyard 4.69 x 2.59 mm; near R518 at (223.775, 115.025) rot 90 top. Rules: courtyard gap >= 0.50 mm to other courtyards, pad edge >= 1.0 mm from any other pad and >= 2.5 mm from a fine-pitch part's pad (pitch <= 0.8 mm)
+  (216.28, 106.03) rot 0, 11.7 mm from R518: courtyard gap 0.88 mm, nearest pad 1.72 mm, nearest fine-pitch pad 2.54 mm, top copper/vias in the courtyard: none
+  (216.28, 105.53) rot 0, 12.1 mm from R518: courtyard gap 0.88 mm, nearest pad 1.72 mm, nearest fine-pitch pad 3.04 mm, top copper/vias in the courtyard: none
+  (215.78, 105.53) rot 0, 12.4 mm from R518: courtyard gap 1.38 mm, nearest pad 2.22 mm, nearest fine-pitch pad 3.04 mm, top copper/vias in the courtyard: none
+  (216.28, 105.03) rot 0, 12.5 mm from R518: courtyard gap 0.88 mm, nearest pad 1.72 mm, nearest fine-pitch pad 3.54 mm, top copper/vias in the courtyard: none
+
+R518 pad 2 (GND today, 3V3 after the change) and what's on it:
+  GND track F.Cu (223.425, 113.825)-(223.225, 113.625) w 0.40
+  GND via at (223.225, 113.625), 0.45 mm, drill 0.20
+  R518 pad 2 is inside the GND zone outline on In1.Cu
+  the via is inside the GND zone outline on In1.Cu
+  R518 pad 2 is inside the 3V3 zone outline on In2.Cu
+  the via is inside the 3V3 zone outline on In2.Cu
+
+copper on nets the change touches (track, arc and via items, all layers):
+  K1_Q3            12
+  K1_Q4            49
+  CHG_OK_BUF       0
+  EXP3_P14         7
+  CHARGER_PRESENT  52

@@ -1,0 +1,8 @@
+pin-by-pin: checked 1005 parts, 573 nets: 0 problems
+values, footprints and DNP state: checked 1005 parts against design.py: 0 problems
+  (U_POR pin 4 CT is on net 'unconnected-(U1719-CT-Pad4)': open = 20 ms)
+structure: 1466 checks
+pads: 2969 footprint pads, 95 on the explicit NC list
+lcsc: 71 fitted parts with a code still to find (known still-to-find list: 31 lines)
+pin-map audit: 52 rows, 261 parts, 1017 pads compared
+checked 1005 parts, 573 nets: 0 problems

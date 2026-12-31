@@ -1,0 +1,30 @@
+# python3 Scripts/hand/net_diff.py <cff772c netlist, exported from cff772c's committed schematic> Exports/RobotBoardV1-MainBoardChargerSW-2026-12-31.net
+parts: 1002 -> 1005, nets: 667 -> 668
+PART JP701  None
+       -> ('CHG Q BYPASS', 'Jumper:SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm', 'fit', 'noBOM')
+PART JP702  None
+       -> ('CHG START SEL', 'Jumper:SolderJumper-3_P1.3mm_Bridged12_Pad1.0x1.5mm', 'fit', 'noBOM')
+PART JP801  None
+       -> ('CHG OVR', 'Jumper:SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm', 'fit', 'noBOM')
+PART Q704   ("N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)", 'Package_TO_SOT_SMD:SOT-23', 'fit', 'BOM')
+       -> ("N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD) (DNP)", 'Package_TO_SOT_SMD:SOT-23', 'DNP', 'BOM')
+PART R708   ('10M', 'Resistor_SMD:R_0603_1608Metric', 'fit', 'BOM')
+       -> ('10M (DNP)', 'Resistor_SMD:R_0603_1608Metric', 'DNP', 'BOM')
+PIN  JP701.1: None -> K1_Q3
+PIN  JP701.2: None -> K1_Q4
+PIN  JP702.1: None -> 3V3
+PIN  JP702.2: None -> START_CHG_SEL
+PIN  JP702.3: None -> CHG_OK_BUF
+PIN  JP801.1: None -> CHARGER_PRESENT
+PIN  JP801.2: None -> GND
+PIN  JP801.3: None -> CHG_OVR_N
+PIN  R518.1: EXP3_P14 -> CHG_OVR_N
+PIN  R518.2: GND -> 3V3
+PIN  U504.17: EXP3_P14 -> CHG_OVR_N
+PIN  U702.6: CHG_OK_BUF -> START_CHG_SEL
+NET+ CHG_OVR_N [('JP801', '3'), ('R518', '1'), ('U504', '17')]
+NET- EXP3_P14 [('R518', '1'), ('U504', '17')]
+NET+ START_CHG_SEL [('JP702', '2'), ('U702', '6')]
+
+# against 4c3a7bf's netlist (exported from 4c3a7bf's committed schematic): no differences expected
+parts: 1005 -> 1005, nets: 668 -> 668

@@ -301,12 +301,10 @@ def leak_inputs():
     print("  ESTOP_SENSE: 100k to 3V3 (Draft4 fallback); reads high while leakage <= %.1f uA (VCC 3.2 V); TCA II 1 uA, "
           "Draft7 U_ESOK (AUP) 0.5 uA through R_ESOK -> zener IR(3.3 V, hot) must be <= %.1f uA"
           % (allow * 1e6, allow * 1e6 - 1.5))
-    # CHG_INH_N -> U703B, U801 (LVC Schmitt inputs), Q_CHG gate, R708 10M
-    rpu = 68e3
-    for case, lvc, z in (("real", 0.1e-6, 1e-6), ("dsmax", 5e-6, 3e-6)):
-        ileak = 2 * lvc + z + 0.1e-6 + V33[0] / 10e6
-        print("  CHG_INH_N (%s): 68k, leakage %.1f uA -> %.2f V high (LVC VIH 2.0 V); charger in: %.2f V low (VIL 0.8 V)"
-              % (case, ileak * 1e6, V33[0] - ileak * rpu, V33[2] * 10e3 / (10e3 + rpu)))
+    # CHG_INH_N: MainBoardChargerSW 2 (checker on 4be9720). The old Draft4 line here summed two LVC inputs at 5 uA
+    # max, a zener at 3 uA and R708's 10M to 13.4 uA: none of those LVC readers or R708 is on the node any more (since
+    # H7Main the readers are the TLV7031 window inputs; R708 is DNP). It was the stale figure the checker found. The
+    # node's leakage now: see h7main() (the open-wire reading and the blind band).
 
 
 # ------------------------------------------------------------------ Draft7
@@ -507,32 +505,37 @@ def draft7():
           "(spec ~5 ms); reset at once through D_BLANK" % tuple(x * 1e3 for x in bl))
     # K1
     # K1 pull-in (MainBoardNucleo fix 2, re-check section 2 / N1): pack needed = must-operate at the coil's temperature
-    # + ~0.3 V of STOP_RET path + the four coil-chain FETs. All four (Q703 Q_WDT, Q727 Q_STR, Q704 Q_CHG, Q729
-    # Q_K1_ALLOW) are now on the 60 V logic-level line (LL_NFET). Its part is TBD: assumed <= 3 ohm max at VGS 2.5 V
-    # at 25 C (EST, the re-check's assumption), x1.5 hot; gates at ~3.3 V; coil + opto branch ~20 mA.
+    # + ~0.3 V of STOP_RET path + the coil-chain FETs, all on the 60 V logic-level line (LL_NFET). Its part is TBD:
+    # assumed <= 3 ohm max at VGS 2.5 V at 25 C (EST, the re-check's assumption), x1.5 hot; gates at ~3.3 V; coil +
+    # opto branch ~20 mA. ChargerFallback (Owner via Wags, 2026-12-30): two builds. AS BUILT, Q704 (Q_CHG) is DNP and
+    # JP_CHG_Q's copper bridge (a few milliohm, EST) shorts it: THREE FETs (Q703, Q727, Q729). FALLBACK, the bridge is
+    # cut and Q704 fitted: FOUR FETs, exactly the old design.
     i_k1 = 0.020
-    fet = (4 * 1.0 * i_k1, 4 * 3.0 * i_k1, 4 * 4.5 * i_k1)          # typ (EST ~1 ohm), worst 25 C, worst hot
     path = 0.3                                                         # STOP_RET path (re-check, EST)
     alpha = 0.0039                                                     # copper, /K
     mean_pct = {23: 0.62, 60: 0.72, 70: 0.74}                          # Omron-G5V-2.pdf p.2 plot, mean of 10 (read off)
     print("  K1 G5V-2 DC24 coil %.0f-%.0f R, must operate 75 %% = %.0f V at a 23 C coil, max %.1f V (Omron-G5V-2.pdf "
-          "p.2). Pack needed to pull in = must-operate + %.1f V STOP_RET path (EST) + four FETs (fix 2: Q704 and Q729 "
-          "moved from BSS138 to the 60 V LL line) %.2f V typ (EST ~1 ohm each), %.2f V worst, %.2f V hot worst (EST "
-          "at <= 3 ohm); ~0.05 V if the pick meets <= 0.5 ohm:"
-          % (K1_COIL[0], K1_COIL[2], K1_MUST_OP, K1_VMAX, path, fet[0], fet[1], fet[2]))
-    print("    %-10s %-34s %-16s %s" % ("coil", "spec-limit relay (75 % scaled)", "typical relay", "re-check (BSS138s)"))
-    old = {23: ("18.5 (19.0)", "~15.4"), 60: ("21.6", "~17.7"), 70: ("22.3", "~18.4")}
-    worst = 0
-    for t_ in (23, 60, 70):
-        mo = K1_MUST_OP * (1 + alpha * (t_ - 23))
-        spec = mo + path + (fet[1] if t_ == 23 else fet[2])
-        typ = 24 * mean_pct[t_] + path + fet[0]
-        extra = " (%.1f with hot-worst FETs)" % (mo + path + fet[2]) if t_ == 23 else ""
-        print("    %-10s %-34s %-16s %s / %s V" % ("%d C" % t_, "%.1f V%s" % (spec, extra), "~%.1f V" % typ,
-                                                    old[t_][0], old[t_][1]))
-        worst = max(worst, spec)
-    print("    vs the lead-acid RESTING pack (Start is pressed with the motors off; EST): ~23.0 V nearly empty -> %.1f V "
-          "margin at worst; ~24.4 V at 50 %% -> %.1f V. Fails safe: no arm, never a false arm" % (23.0 - worst, 24.4 - worst))
+          "p.2). Pack needed to pull in = must-operate + %.1f V STOP_RET path (EST) + the coil-chain FETs (EST ~1 ohm "
+          "each typ, <= 3 ohm worst, x1.5 hot):" % (K1_COIL[0], K1_COIL[2], K1_MUST_OP, K1_VMAX, path))
+    for build, n_fet in (("AS BUILT (JP_CHG_Q bridged, Q704 DNP): three FETs", 3),
+                         ("FALLBACK (JP_CHG_Q cut, Q704 fitted): four FETs, as the old design", 4)):
+        fet = (n_fet * 1.0 * i_k1, n_fet * 3.0 * i_k1, n_fet * 4.5 * i_k1)  # typ, worst 25 C, worst hot
+        print("   %s: %.2f V typ, %.2f V worst, %.2f V hot worst; ~%.2f V if the pick meets <= 0.5 ohm"
+              % (build, fet[0], fet[1], fet[2], n_fet * 0.5 * i_k1))
+        print("    %-10s %-34s %-16s %s" % ("coil", "spec-limit relay (75 % scaled)", "typical relay", "re-check (BSS138s)"))
+        old = {23: ("18.5 (19.0)", "~15.4"), 60: ("21.6", "~17.7"), 70: ("22.3", "~18.4")}
+        worst = 0
+        for t_ in (23, 60, 70):
+            mo = K1_MUST_OP * (1 + alpha * (t_ - 23))
+            spec = mo + path + (fet[1] if t_ == 23 else fet[2])
+            typ = 24 * mean_pct[t_] + path + fet[0]
+            extra = " (%.1f with hot-worst FETs)" % (mo + path + fet[2]) if t_ == 23 else ""
+            print("    %-10s %-34s %-16s %s / %s V" % ("%d C" % t_, "%.1f V%s" % (spec, extra), "~%.1f V" % typ,
+                                                        old[t_][0], old[t_][1]))
+            worst = max(worst, spec)
+        print("    vs the lead-acid RESTING pack (Start is pressed with the motors off; EST): ~23.0 V nearly empty -> %.1f V "
+              "margin at worst; ~24.4 V at 50 %% -> %.1f V. Fails safe: no arm, never a false arm"
+              % (23.0 - worst, 24.4 - worst))
     print("    coil max %.1f V vs a full pack of 29.4 V (+%.1f V over: FLAG)" % (K1_VMAX, 29.4 - 0.1 - K1_VMAX))
     print("    coil current %.1f mA typ at 24 V; Q_STR adds one LL FET (< 0.1 V) to the coil path" % (24 / 1152 * 1e3))
     # DAC / ADC
@@ -589,7 +592,8 @@ def draft7():
 
 R_K1_HOLD = 330.0
 K1_COIL_HOT = 1152 * 1.1 * 1.15                # +10 % tolerance, +15 % copper at ~+38 C self-heat + sun (est)
-DROP_K1 = 0.3                                  # STOP_RET path + Q_WDT/Q_STR/Q_CHG (est, as draft7)
+DROP_K1 = 0.3                                  # STOP_RET path + the coil-chain FETs (est, as draft7; ChargerFallback:
+#                                                three FETs as built, four in the fallback build, as before)
 
 
 def k1_hold(vloop, rc):
@@ -659,7 +663,8 @@ def idle():
         ("R203/R204 TPS2116 PR1 divider (Ohm)", 1.65, 1.65, 1.65, 1.65),
         ("H7Main: R802 68k + R801 10k + the 68k end-of-line resistor at the XLR socket, unplugged (Ohm: 3.3 V / 146k)",
          22.6, 22.6, 22.6, 22.6),
-        ("R708 10M on CHG_OK, high while unplugged (Ohm)", 0.33, 0.33, 0.33, 0.33),
+        ("R708 10M on CHG_OK: DNP as built (ChargerFallback, 2026-12-30; 0.33 uA if fitted for the fallback)", 0, 0, 0, 0),
+        ("ChargerSoftware: R518 100k CHG_OVR_N pull-up, jumper OPEN (as built; 33 uA if bridged)", 0, 0, 0, 0),
         ("H7Main: charger window divider R804/R805/R806 1M + 1.5M + 1M (Ohm)", 0.94, 0.94, 0.94, 0.94),
         ("R714 ESTOP pull-up: Draft8 on 3V3_PERIPH (BUILDER CHANGE; was 33 uA with the contact closed)", 0, 0, 0, 0),
         ("D802, D720 zeners at <= 3.3 V (est)", 0.1, 0.5, 0.5, 1),
@@ -841,7 +846,7 @@ def draft11():
 def h7main():
     """H7Main (2026-12-26): the fail-safe charger detect (checker 2026-12-26: keep). Ratios of the 3V3 rail, so
     the rail tolerance cancels except through leakage. EST: R801/R802/EOL 1 % (UniRoyal 0603WAF class), the EOL
-    resistor 68k 1 % off-board, the charger's inhibit contact <= 0.1 V (EST), zener IR hot <= 7.4 uA (as Draft7)."""
+    resistor 68k 1 % off-board, the charger's inhibit contact <= 0.1 V (EST). D802's leakage: see the open-wire lines (MainBoardChargerSW 2)."""
     print("H7Main: charger detect window (CHG_INH_N as a fraction of 3V3)")
     tol, rs, rp, re = 0.01, 10e3, 68e3, 68e3
     thi_t, tmid_t = 1e6, 1.5e6
@@ -863,14 +868,35 @@ def h7main():
           % (min(un), max(un), vlo[1], vhi[0], min(un) - vlo[1], vhi[0] - max(un)))
     cin = max((rs * (1 + tol)) / (rp * (1 - tol) + rs * (1 + tol)) + 0.1 / 3.2 * rp / (rp + rs) for _ in (0,))
     print("  charger in: <= %.3f (low threshold min %.3f): margin %.3f" % (cin, vlo[0], vlo[0] - cin))
+    # MainBoardChargerSW 2 (checker on 4be9720): the open-wire reading, with the leakage that's really on the node.
+    # D802 BZT52C6V2 (was BZT52C5V6): Diodes DS18004 p.2, TA 25 C, IR <= 3.0 uA at VR 4 V (the 5V6: <= 1.0 uA at
+    # 2 V only, no limit at the node's 3.4 V). No hot IR in the datasheet: EST, it doubles every 10 C (TI says so
+    # for the TLV7031's inputs, SLVSE13J 6.4.1; for the zener it's the usual junction rule, not a datasheet figure).
+    # Fixed: R801 -> CHG_INH_RAW -> the CH6 divider 10M + 1M to GND with the wire open, <= 3.4 V / 11.01M = 0.31 uA.
+    # TLV7031 IB 2 pA typ x 2 and C801's insulation (EST <= 1 nA): negligible.
+    ir_dz, vr_dz, fixed = 3.0e-6, 4.0, 3.4 / 11.01e6
     for vcc in (3.2, 3.4):
-        op = (vcc - 7.4e-6 * rp * (1 + tol)) / vcc
-        print("  open wire at %.1f V: >= %.3f with 7.4 uA zener leakage (high threshold max %.3f): margin %.3f"
-              % (vcc, op, vhi[1], op - vhi[1]))
+        op = (vcc - (ir_dz + fixed) * rp * (1 + tol)) / vcc
+        print("  open wire at %.1f V: >= %.3f with D802 at its 25 C limit (%.1f uA at %.0f V) + %.2f uA fixed (high "
+              "threshold max %.3f): margin %.3f" % (vcc, op, ir_dz * 1e6, vr_dz, fixed * 1e6, vhi[1], op - vhi[1]))
+    edge = (V33[0] * (1 - vhi[1]) - 0.008 - CMP_HYS) / (rp * (1 + tol))
+    print("  blind-band edge: an open wire reads 'unplugged' above %.1f uA on the node (3V3 3.2 V, high threshold max "
+          "%.3f, 8 mV offset, %.1f mV half-hysteresis, R802 +1 %%)" % (edge * 1e6, vhi[1], CMP_HYS * 1e3))
+    top = (V33[2] * (1 - vlo[0]) + 0.008 + CMP_HYS) / (rp * (1 - tol))
+    print("  blind band: from %.1f uA to %.1f uA an open wire can read 'unplugged'; above that it reads 'charger in' "
+          "again (3V3 3.4 V, low threshold min %.3f, R802 -1 %%)" % (edge * 1e6, top * 1e6, vlo[0]))
+    t_edge = 25 + 10 * log((edge - fixed) / ir_dz) / log(2)
+    print("  D802 at its 25 C limit reaches the edge at ~%.0f C if it doubles every 10 C (EST). A typical part leaks "
+          "far less (EST), but the datasheet bounds only 25 C: bench-check the open-wire reading hot (README)" % t_edge)
+    print("  the old part, BZT52C5V6: no IR limit at 3.4 V in DS18004 (1 uA at 2 V only), so no bound at all")
+    vz_hot = 6.6 + 3.7e-3 * (70 - 25)
+    print("  D802 clamp with 29.4 V on the pin: <= (29.4 - 5.8) / 9.9k = %.1f mA; VZ <= 6.6 V at 5 mA, <= %.2f V at "
+          "70 C (+3.7 mV/C max): under the TLV7031 inputs' 7 V (SLVSE13J 5.1). Back into 3V3 through R802: <= %.0f uA"
+          % ((29.4 - 5.8) / 9.9e3 * 1e3, vz_hot, (vz_hot - 3.2) / (68e3 * 0.99) * 1e6))
     print("  idle (always-on 3V3): EOL path 3.3 V / 146k = %.1f uA unplugged (%.0f uA with a charger in), window divider "
           "%.2f uA, 2 x TLV7031 0.67 uA typ (1.8 max), 1G11 ~0.1 uA typ" % (3.3 / 146e3 * 1e6, 3.3 / 78e3 * 1e6, 3.3 / 3.5e6 * 1e6))
     print("  blind band (checker nit 7): a broken wire whose loose end leaks to pack negative through ~17.5k-157k, or "
-          "> ~12.5 uA of leakage on CHG_INH_N, reads 'unplugged, wire intact'")
+          "12.9-36 uA of leakage on CHG_INH_N (the band above), reads 'unplugged, wire intact'")
     # checker fix 2: MODE_E high. 3V3_PERIPH -> R1801 10k -> ONB_N (R1826 1M down) -> R1803 47k -> ONB_SNS -> R1550 0R
     # -> MODE_E, pull-down R1529. LVC125A input current +-5 uA (TI SCAS290). EST rail 3.2 V min
     for rpd in (100e3, 1e6):
