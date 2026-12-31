@@ -265,3 +265,18 @@ I threw away every board from that point and redid the NUC_VIN, USB and TRK_VCC 
 - **EST:** the SW-node 2.5 A, GATE_12V 0.5 A and PACK_PROT's 4.3 A basis.
 - **ASSUMED** (unchanged): 3V3_PERIPH 1 A, MOD_3V3 0.3 A, GND 1 A per pad.
 - **Not checked yet:** this whole report. The checker hasn't seen MainBoardRouteSmall 14–17.
+
+## 11. Corrections, later on 2026-12-30 (after the checker's review of 81924ee, `Jobs/2026-12-RobotBoard/Reports/2026-12-30-CheckRouteSmall2.md`)
+
+The text above stays as written. These lines correct it:
+
+- **Section 8, the NVB_FB via:** after the 0.035 mm move it is **0.160 mm** edge to edge from NUC_VIN's track (the checker's measurement), not 0.125 mm.
+- **Section 7, via counts:** **1,741 × 0.45/0.2 and 24 × 0.50/0.2** (not 1,765 × 0.45/0.2). The "36 × 0.6/0.2" are **12 × 0.60/0.2 and 24 × 0.63/0.2**, all thermal vias.
+- **Sections 3 and 6, BRAKE_PWR:** drop "fine-pitch". Its 0.55 mm "necks" were not at fine-pitch pads. A 1.80 mm diode pad isn't fine pitch against a 1.82 mm need, and several of the 0.55 mm pieces were trunk segments carrying the full 5 A. The width check let them through (checker's finding 2), and it now fails them: test_route_rules case 28.
+- **Section 5, more unjoined nets with a floor or on the safety path:**
+  - **WS1_FB, WS2_FB, WS3_FB and WS4_FB** (TPS7A4001 feedback) and **BRAKE2_G (Q902.4) and BRAKE3_G (Q903.4)**. All six were joined on 03c9070 and lost here.
+  - Cause, checked stage by stage: none of the six is joined on any board from the raw full route (`routed_raw`) to the final one. So route_repair's stub removal (bb23313) didn't take them out, and neither did the WS1_LDO 1.0 mm track as such.
+  - For the FB nets: WSn_LDO, now sized by the whole net, put vias and B.Cu track at U200x's pins, where 03c9070's WSn_FB had escaped by a via north of pin 2.
+  - For the brake gates: GND now has a floor at Q902/Q903's source pins, and its vias sit beside the pads rather than in them. A 0.4 mm GND track ran from pins 1–3 round pin 4 to three vias south of it, closing the gate pin in.
+- **Section 5, NUC_VIN:** its load end, J1503.15, isn't connected. Its "0 WIDTH failures" covers the buck side only and says nothing about the load path.
+- **Section 5, USB_VBUS:** U301.5 is part of USB_VBUS's open island, together with J301.A9/B4.

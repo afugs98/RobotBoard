@@ -2430,8 +2430,9 @@ NOTES = {
         "GPIO13: LNK_ID_B (fitted, H7Main) reads high = mode B; LNK_ID_A (DNP, mode-A fallback) reads low = mode A.",
         "J_UART0 has NO POWER PIN on purpose (a USB-serial adapter can't back-feed 5 V).",
         "GPIO35/36: matched /15 dividers, 0.1 %. PACK_SENSE divider is switched on its top (P-FET) from PERIPH_EN.",
-        "GPIO35 = motor supply after the contactor: still present ~3 s after the bleed starts (drivers' capacitance; measure) = welded contactor.",
-        "  Draft8: the bleed starts up to 1.34 s after a trip (the brake-then-coast hold), so allow ~4.4 s in all.",
+        "GPIO35 = motor supply after the contactor: still present ~3.9 s after the bleed starts (to 11.6 V, EST; measure) = welded contactor.",
+        "  2026-12-30: allow ~5.2 s worst case (EST): the 1.34 s hold + 470R +5% x 8.45 mF x ln(29.4/11.6) = 3.88 s.",
+        "  Coasting wheels can hold the bus up longer (back-EMF through the drivers' body diodes).",
         "P1 (ESTOP_SENSE) is valid only with 3V3_PERIPH on (Draft8: its pull-up moved to PERIPH to save idle current).",
     ],
     "p7": [
