@@ -35,7 +35,9 @@ CHANNELS = [
     ("bumper 1", "J_BUMP1", "1", ["R_BUMP1_LED", "R_BUMP1_PU"], ["U_BUMP1_OPTO", "D_BUMP1_RV", "C_BUMP1_ESD"]),
     ("bumper 2", "J_BUMP2", "1", ["R_BUMP2_LED", "R_BUMP2_PU"], ["U_BUMP2_OPTO", "D_BUMP2_RV", "C_BUMP2_ESD"]),
 ]
-REMOVED = ["D720", "D2102", "D2103"]   # gone from the schematic; their footprints are still on the board
+REMOVED = ["D720", "D2102", "D2103"]
+# parts near a channel's connector that aren't on its cable net and may move to make room (beyond its own resistors)
+EXTRA_MOVABLE = {"ESTOP_SENSE": ["R715", "D725", "R701", "R702"], "Start": ["R715", "D725", "R713"]}   # gone from the schematic; their footprints are still on the board
 OUTPUT_NETS = {"ESTOP_SENSE": ["C705 (ESTOP_SENSE 100 nF, stays)", "R1703 (to U1701)", "U501 pin 5"],
                "Start": ["R703 (START_RAW -> START_DB)", "D725 (D_RS)"],
                "Start sense": ["R412 (START_RAW2 -> START_SENSE)"],
@@ -133,48 +135,56 @@ for kind, blk in blocks(text):
 
 bx0, by0 = min(p[0] for p in edge_pts), min(p[1] for p in edge_pts)
 bx1, by1 = max(p[0] for p in edge_pts), max(p[1] for p in edge_pts)
-nx, ny = int((bx1 - bx0) / GRID) + 1, int((by1 - by0) / GRID) + 1
-busy = [[False] * nx for _ in range(ny)]
-
-
-def mark(b, gap):
-    i0, i1 = max(0, int((b[0] - gap - bx0) / GRID)), min(nx - 1, int(math.ceil((b[2] + gap - bx0) / GRID)))
-    j0, j1 = max(0, int((b[1] - gap - by0) / GRID)), min(ny - 1, int(math.ceil((b[3] + gap - by0) / GRID)))
-    for j in range(j0, j1 + 1):
-        row = busy[j]
-        for i in range(i0, i1 + 1):
-            row[i] = True
-
-
+# cell i covers x bx0 + i*GRID .. + GRID; exactly the board, so the EDGE cells at either end are a full EDGE wide
+# (the check of 01c8447 found the old "+ 1" left only 0.5 mm at the far edges)
+nx, ny = int(round((bx1 - bx0) / GRID)), int(round((by1 - by0) / GRID))
 removed_refs = set(REMOVED)
-for ref, f in fps.items():
-    if ref in removed_refs:
-        continue          # their footprints go when the board is updated from the schematic
-    if f["layer"] == "F.Cu" or f["tht"]:
-        mark(f["box"], GAP)
-for b in keepouts:
-    mark(b, 0)
-e = int(EDGE / GRID)
-for j in range(ny):
-    for i in range(nx):
-        if i < e or j < e or i >= nx - e or j >= ny - e:
-            busy[j][i] = True
-# summed-area table for O(1) emptiness tests
-S = [[0] * (nx + 1) for _ in range(ny + 1)]
-for j in range(ny):
-    acc = 0
-    for i in range(nx):
-        acc += busy[j][i]
-        S[j + 1][i + 1] = S[j][i + 1] + acc
 
 
-def empty(i, j, w, h):
+def grid(exclude=()):
+    """Summed-area table of the busy cells; parts in `exclude` (and the removed ones) count as free."""
+    busy = [[False] * nx for _ in range(ny)]
+
+    def mark(b, gap):
+        i0, i1 = max(0, int((b[0] - gap - bx0) / GRID)), min(nx - 1, int(math.ceil((b[2] + gap - bx0) / GRID)))
+        j0, j1 = max(0, int((b[1] - gap - by0) / GRID)), min(ny - 1, int(math.ceil((b[3] + gap - by0) / GRID)))
+        for j in range(j0, j1 + 1):
+            row = busy[j]
+            for i in range(i0, i1 + 1):
+                row[i] = True
+
+    for ref, f in fps.items():
+        if ref in removed_refs or ref in exclude:
+            continue          # removed: their footprints go when the board is updated from the schematic
+        if f["layer"] == "F.Cu" or f["tht"]:
+            mark(f["box"], GAP)
+    for b in keepouts:
+        mark(b, 0)
+    e = int(round(EDGE / GRID))
+    for j in range(ny):
+        for i in range(nx):
+            if i < e or j < e or i >= nx - e or j >= ny - e:
+                busy[j][i] = True
+    S = [[0] * (nx + 1) for _ in range(ny + 1)]
+    for j in range(ny):
+        acc = 0
+        for i in range(nx):
+            acc += busy[j][i]
+            S[j + 1][i + 1] = S[j][i + 1] + acc
+    return S
+
+
+S0 = grid()
+
+
+def empty(S, i, j, w, h):
     if i < 0 or j < 0 or i + w > nx or j + h > ny:
         return False
     return S[j + h][i + w] - S[j][i + w] - S[j + h][i] + S[j][i] == 0
 
 
-def best_spot(px, py, size, reach=REACH):
+def best_spot(px, py, size, reach=REACH, S=None):
+    S = S or S0
     best = None
     for (wmm, hmm) in (size, size[::-1]):
         w, h = int(math.ceil(wmm / GRID)), int(math.ceil(hmm / GRID))
@@ -182,7 +192,7 @@ def best_spot(px, py, size, reach=REACH):
         ci, cj = int((px - bx0) / GRID), int((py - by0) / GRID)
         for j in range(cj - r, cj + r):
             for i in range(ci - r, ci + r):
-                if empty(i, j, w, h):
+                if empty(S, i, j, w, h):
                     cx, cy = bx0 + (i + w / 2) * GRID, by0 + (j + h / 2) * GRID
                     # distance from the cable pin to the nearest point of the rectangle
                     dx = max(bx0 + i * GRID - px, 0, px - (bx0 + (i + w) * GRID))
@@ -211,12 +221,19 @@ for name, jrole, pin, keep, new in CHANNELS:
     px, py = f["pads"][pin]
     print("== %s: %s pin %s at (%.2f, %.2f); %s at (%.2f, %.2f) rot %.0f, %s, courtyard %s"
           % (name, jref, pin, px, py, jref, f["at"][0], f["at"][1], f["at"][2], f["layer"], fmt_box(f["box"])))
+    cable = design.PARTS[[p["ref"] for p in design.PARTS].index(ROLE[new[0]])]["pins"]["2"]   # the LED cathode net
+    movable = []
     for role in keep:
         r = ROLE[role]
         g = fps.get(r)
-        print("   keeps %-6s (%s) at (%.2f, %.2f) rot %.0f %s, %.1f mm from the pin" % (
-            r, role, g["at"][0], g["at"][1], g["at"][2], g["layer"], math.hypot(g["at"][0] - px, g["at"][1] - py))
-              if g else "   keeps %s (%s): NOT ON THE BOARD" % (r, role))
+        nets = set(design.PARTS[[p["ref"] for p in design.PARTS].index(r)]["pins"].values())
+        tag = "ON THE CABLE NET %s" % cable if cable in nets else "not on a cable net: free to move"
+        if cable not in nets:
+            movable.append(r)
+        print("   today %-6s (%s, %s) at (%.2f, %.2f) rot %.0f %s, %.1f mm from the pin" % (
+            r, role, tag, g["at"][0], g["at"][1], g["at"][2], g["layer"], math.hypot(g["at"][0] - px, g["at"][1] - py))
+              if g else "   today %s (%s): NOT ON THE BOARD" % (r, role))
+    movable += EXTRA_MOVABLE.get(name, [])
     for o in OUTPUT_NETS[name]:
         r = o.split()[0]
         g = fps.get(r)
@@ -242,7 +259,22 @@ for name, jrole, pin, keep, new in CHANNELS:
                   % (label, b[3][0], b[3][1], fmt_box(b[1]), b[2][0], b[2][1], b[0]))
         else:
             print("     %s: no free %.1f x %.1f mm area within %.0f mm" % (label, size[0], size[1], REACH))
+        if b and b[0] > 15 and movable:
+            bm = best_spot(px, py, size, REACH, grid(set(movable)))
+            if bm:
+                print("     %s, if %s move away: free %.1f x %.1f mm area %s (centre %.1f, %.1f), %.1f mm from the pin"
+                      % (label, ", ".join(movable), bm[3][0], bm[3][1], fmt_box(bm[1]), bm[2][0], bm[2][1], bm[0]))
+            else:
+                print("     %s, if %s move away: still none within %.0f mm" % (label, ", ".join(movable), REACH))
     print()
+print("Layout notes (the check of 01c8447):")
+print("- Keep each opto by its connector. The cable nets (ESTOP_SNS_RAW, START_SUP, START_SUP2, BUMP1_IN, BUMP2_IN) can")
+print("  carry 24 V on a miswire: keep them short, with 24 V-class clearance. The output nets are 3.3 V logic on a 10k.")
+print("- Put each cable-pin 100 nF at its pin, but out of the connector's flex zone, long axis parallel to the board edge")
+print("  (mating forces crack MLCCs, and a shorted cap reads released / not hit, or a stuck Start / wake).")
+print("- Tie J701-7 (now GND, the Start return) into the GND pour as solidly as pins 2, 4 and 6: a 24 V fault on it")
+print("  carries F102's trip current (>= 4 A, more for ms) or another harness's fuse current.")
+print("- A smaller opto package (SO-4, ~half the area) would help at J701: a new BOM line, not checked.\n")
 for r in REMOVED:
     g = fps.get(r)
     if g:

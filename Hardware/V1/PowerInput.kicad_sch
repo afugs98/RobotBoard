@@ -2704,7 +2704,7 @@
 				)
 			)
 		)
-		(property "Notes" "Feeds the stop loop and K1. SMD: NOT field-replaceable (a J_STOP short blows it). Consider a PTC (~0.5-1 A hold)"
+		(property "Notes" "Feeds the stop loop and K1. A RESETTABLE PTC: C960026 BHFUSE BSMD1812-200-30V, 2 A hold, 4 A trip, 30 V max, 40 A max fault current (LCSC listing, read by the checker 2026-12-31; was wrongly noted as a one-shot fuse). A J_STOP short trips it; it resets once the short is gone. TO VERIFY with its datasheet: 30 V leaves 0.6 V over a 29.4 V pack, and a transient clamped by the TVS can exceed it"
 			(at 96.52 91.888 0)
 			(hide yes)
 			(effects

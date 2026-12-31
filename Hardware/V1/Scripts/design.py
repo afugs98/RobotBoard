@@ -269,7 +269,10 @@ DZ(s, "SMCJ33A (TVS)", "GND", "PACK_PROT", fp=SMC, lcsc="C332239 (check)", role=
 CP(s, "100uF 63V", "PACK_PROT", "GND", note="Leakage counts in the idle audit")
 C(s, "100nF 100V", "PACK_PROT", "GND", fp=C0805)
 FUSE(s, "2A", "PACK_PROT", "SAFETY_24V", role="F_SAFETY",
-     note="Feeds the stop loop and K1. SMD: NOT field-replaceable (a J_STOP short blows it). Consider a PTC (~0.5-1 A hold)")
+     note="Feeds the stop loop and K1. A RESETTABLE PTC: C960026 BHFUSE BSMD1812-200-30V, 2 A hold, 4 A trip, 30 V max, "
+          "40 A max fault current (LCSC listing, read by the checker 2026-12-31; was wrongly noted as a one-shot fuse). A "
+          "J_STOP short trips it; it resets once the short is gone. TO VERIFY with its datasheet: 30 V leaves 0.6 V over "
+          "a 29.4 V pack, and a transient clamped by the TVS can exceed it")
 CONN(s, 2, ["MOTOR_BUS_IN", "GND"], MF2, role="J_MOTOR_BUS",
      note="Motor supply after the frame contactor: precharge target, sense and bleed only")
 FUSE(s, "2A", "MOTOR_BUS_IN", "MOTOR_BUS", role="F_MBUS")
@@ -579,8 +582,10 @@ s = "p7"
 CONN(s, 8, ["SAFETY_24V", "GND", "STOP_RET", "GND", "ESTOP_SNS_RAW", "GND", "GND", "START_SUP"], MF8,
      role="J_STOP", note="1 STOP_OUT, 2 GND, 3 STOP_RET (loop: motor-line e-stop's AUX NC -> radio-stop NC), 4 GND, "
                          "5-6 ESTOP_SENSE pair (5 = U_ES_OPTO's LED cathode), 7-8 START pair (MainBoardOptoInputs: 7 = "
-                         "GND, 8 = U_ST_OPTO's LED cathode; was 7 START_SUP, 8 START_RAW). A 1-2 or 3-4 short blows "
-                         "F102 (safe); so does 24 V on pin 7, or on pin 8 with Start pressed (F102 is SMD). "
+                         "GND, 8 = U_ST_OPTO's LED cathode; was 7 START_SUP, 8 START_RAW). A 1-2 or 3-4 short trips "
+                         "F102 (a resettable PTC; safe); so does the loop's own 24 V on pin 7, or on pin 8 with Start "
+                         "pressed. 24 V from any other harness on pin 7 is a short to GND like pins 2, 4 and 6, cleared "
+                         "by that source's fuse: tie pin 7 into the GND pour as solidly as 2, 4 and 6. "
                          "Shorting plug = NO EXTERNAL STOP: BENCH ONLY")
 # Start -> debounce -> one-shot -> AND(WDT_OK, CHG_OK) -> Q_START
 R(s, "330R", "3V3", "ST_LED_D", role="R_ST_LED",
@@ -588,8 +593,8 @@ R(s, "330R", "3V3", "ST_LED_D", role="R_ST_LED",
        "START_SUP). ~4.5 mA (3.8-5.5 mA, EST) only while Start is pressed; 0 parked")
 R(s, "10k", "START_RAW", "GND", role="R_ST_PD",
   note="MainBoardOptoInputs: 10k (was 100k): the opto's hot dark current (<= ~20 uA EST) lifts START_RAW <= 0.2 V, "
-       "under U_START's VIL 0.8 V. Dark (no LED current) = LOW = no Start: fails safe. REMOTE_START through R_RS + D_RS "
-       "now gives ~2.45 V (2.27 V worst, EST), above VIH 2.0 V")
+       "under U_START's VIL 0.8 V. Dark (no LED current) = LOW = no Start: fails safe. REMOTE_START through R_RS 330R + "
+       "D_RS gives ~2.6 V typ, >= 2.20 V worst (design_calcs.py), above VIH 2.0 V")
 R(s, "10k", "START_RAW", "START_DB", note="RC debounce ~22 ms")
 C(s, "2.2uF", "START_DB", "GND")
 part(s, "U", "74xGxx:74LVC1G123", "SN74LVC1G123DCUR", VSSOP8,
@@ -958,10 +963,14 @@ LLFET(s, "STR_OK", "K1_Q2", "K1_Q3", role="Q_STR",
            "unpowered or open driver means K1 can't energise (fail-safe). ~20 mA coil current")
 # 18: REMOTE_START (TCA9534 P4) into START_RAW, so it uses the button's debounce, edge-only one-shot and U_AND.
 #     A stuck-high line holds START_RAW high like a stuck button: the one-shot fires once only.
-R(s, "1k", "REMOTE_START", "RS_D", role="R_RS")
+R(s, "330R", "REMOTE_START", "RS_D", role="R_RS",
+  note="MainBoardOptoInputs check (Should fix 1): 330R (was 1k), so REMOTE_START into R_ST_PD 10k is >= 2.20 V worst "
+       "(BAS416 VF 0.9 V max at 1 mA, Nexperia p.3) against U_START's VIH 2.0 V. START_RAW no longer reaches a cable "
+       "(it sits behind U_ST_OPTO); a START_RAW short to GND draws ~9.7 mA from P4")
 D(s, LOWLEAK, "RS_D", "START_RAW", fp=SOD323, lib="Device:D", role="D_RS",
-  note="Draft7 (18): OR into START_RAW (~2.6 V with P4 high: crosses U_START's B threshold ~32 ms after the "
-       "debounce RC starts; Firmware holds >= 100 ms). Blocks 24 V on the Start cable from P4 (75 V)")
+  note="Draft7 (18): OR into START_RAW. MainBoardOptoInputs: with R_RS 330R and R_ST_PD 10k, P4 high gives ~2.6 V "
+       "typ, >= 2.20 V worst; U_START's B threshold is crossed <= ~61 ms after P4 rises (Firmware holds >= 100 ms; "
+       "design_calcs.py opto_inputs(), enforced by check_netlist). START_RAW no longer reaches the cable (U_ST_OPTO)")
 # 9: the bus bleed waits out the brake-then-coast hold (DRV_HELD, sheet 17)
 LLFET(s, "DRV_HELD", "DIS_G", "GND", role="Q_DIS_HOLD",
       note="Draft7 (9): holds the bleed off while DRV_HELD is high (~1 s after a trip). PERIPH off -> DRV_HELD low "

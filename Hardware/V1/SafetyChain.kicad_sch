@@ -8285,7 +8285,7 @@
 				)
 			)
 		)
-		(property "Notes" "1 STOP_OUT, 2 GND, 3 STOP_RET (loop: motor-line e-stop's AUX NC -> radio-stop NC), 4 GND, 5-6 ESTOP_SENSE pair (5 = U_ES_OPTO's LED cathode), 7-8 START pair (MainBoardOptoInputs: 7 = GND, 8 = U_ST_OPTO's LED cathode; was 7 START_SUP, 8 START_RAW). A 1-2 or 3-4 short blows F102 (safe); so does 24 V on pin 7, or on pin 8 with Start pressed (F102 is SMD). Shorting plug = NO EXTERNAL STOP: BENCH ONLY"
+		(property "Notes" "1 STOP_OUT, 2 GND, 3 STOP_RET (loop: motor-line e-stop's AUX NC -> radio-stop NC), 4 GND, 5-6 ESTOP_SENSE pair (5 = U_ES_OPTO's LED cathode), 7-8 START pair (MainBoardOptoInputs: 7 = GND, 8 = U_ST_OPTO's LED cathode; was 7 START_SUP, 8 START_RAW). A 1-2 or 3-4 short trips F102 (a resettable PTC; safe); so does the loop's own 24 V on pin 7, or on pin 8 with Start pressed. 24 V from any other harness on pin 7 is a short to GND like pins 2, 4 and 6, cleared by that source's fuse: tie pin 7 into the GND pour as solidly as 2, 4 and 6. Shorting plug = NO EXTERNAL STOP: BENCH ONLY"
 			(at 19.05 198.06 0)
 			(hide yes)
 			(effects
@@ -8783,7 +8783,7 @@
 				)
 			)
 		)
-		(property "Notes" "MainBoardOptoInputs: 10k (was 100k): the opto's hot dark current (<= ~20 uA EST) lifts START_RAW <= 0.2 V, under U_START's VIL 0.8 V. Dark (no LED current) = LOW = no Start: fails safe. REMOTE_START through R_RS + D_RS now gives ~2.45 V (2.27 V worst, EST), above VIH 2.0 V"
+		(property "Notes" "MainBoardOptoInputs: 10k (was 100k): the opto's hot dark current (<= ~20 uA EST) lifts START_RAW <= 0.2 V, under U_START's VIL 0.8 V. Dark (no LED current) = LOW = no Start: fails safe. REMOTE_START through R_RS 330R + D_RS gives ~2.6 V typ, >= 2.20 V worst (design_calcs.py), above VIH 2.0 V"
 			(at 83.82 198.314 0)
 			(hide yes)
 			(effects
@@ -37134,7 +37134,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "330R"
 			(at 554.99 518.694 90)
 			(effects
 				(font
@@ -37180,7 +37180,16 @@
 				(justify right)
 			)
 		)
-		(property "LCSC" "C21190 (UNI-ROYAL 0603WAF1001T5E, 1 %; LCSC 5713700, 2026-12-23)"
+		(property "LCSC" "C23138 (UNI-ROYAL 0603WAF3300T5E, 1 %; LCSC 1398100, 2026-12-23)"
+			(at 554.99 520.894 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "MainBoardOptoInputs check (Should fix 1): 330R (was 1k), so REMOTE_START into R_ST_PD 10k is >= 2.20 V worst (BAS416 VF 0.9 V max at 1 mA, Nexperia p.3) against U_START's VIH 2.0 V. START_RAW no longer reaches a cable (it sits behind U_ST_OPTO); a START_RAW short to GND draws ~9.7 mA from P4"
 			(at 554.99 520.894 0)
 			(hide yes)
 			(effects
@@ -37332,7 +37341,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft7 (18): OR into START_RAW (~2.6 V with P4 high: crosses U_START's B threshold ~32 ms after the debounce RC starts; Firmware holds >= 100 ms). Blocks 24 V on the Start cable from P4 (75 V)"
+		(property "Notes" "Draft7 (18): OR into START_RAW. MainBoardOptoInputs: with R_RS 330R and R_ST_PD 10k, P4 high gives ~2.6 V typ, >= 2.20 V worst; U_START's B threshold is crossed <= ~61 ms after P4 rises (Firmware holds >= 100 ms; design_calcs.py opto_inputs(), enforced by check_netlist). START_RAW no longer reaches the cable (U_ST_OPTO)"
 			(at 594.36 521.91 0)
 			(hide yes)
 			(effects

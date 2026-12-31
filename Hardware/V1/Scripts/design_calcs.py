@@ -666,7 +666,8 @@ def idle():
         ("D802 zener at <= 3.3 V (est; MainBoardOptoInputs removed D720, which sat at 0 V parked: kept as margin)",
          0.1, 0.5, 0.5, 1),
         ("MainBoardOptoInputs: U_ST_OPTO + U_SS_OPTO dark current, 3V3 to the 10k pull-downs, buttons open (LTV-817S "
-         "p.8 100 nA max at 25 C only; hot from Fig. 9 x the 25 C max ratio, EST, ~3 uA each)", 0.0, 2, 6, 0.2),
+         "p.8 100 nA max at 25 C only, NO hot maximum; hot from Fig. 9 x the 25 C max ratio, EST, ~3 uA each; the "
+         "max column uses the hot EST)", 0.0, 2, 6, 6),
         ("ESP32 deep sleep (est)", 10, 15, 15, 20),
         ("TPS2116 + TPS22917 off (est)", 2, 3, 3, 5),
         ("TCA9534 x2 U501/U504 standby (TI: 4 max with inputs at the rails)", 2, 3, 3, 8),
@@ -937,38 +938,54 @@ def nucleo():
 
 def opto_inputs():
     """MainBoardOptoInputs (2026-12-31): the five opto inputs (ESTOP_SENSE, Start x2, bumpers x2). LTV-817S-TA1-C
-    (rank C): Research/2026-12-30-OptoInputReview.md with the checker's fixes. VF and the BAS416 drop are ESTIMATES."""
-    R_LED = 330.0 * RES[1]
-    VF = (1.2, 1.1, 1.0)            # LED VF at 3-5 mA: cold / typ / hot (Fig. 4, p.10; EST)
-    VD = (0.75, 0.7, 0.6)           # BAS416 at ~4 mA (EST)
+    (rank C): Research/2026-12-30-OptoInputReview.md with the checker's fixes, and the check of 01c8447
+    (Reports/2026-12-31-CheckOptoInputs.md). BAS416: Datasheets/Nexperia-BAS416-viaLCSC.pdf p.2, VF max 0.9 V at
+    1 mA, 1.0 V at 10 mA (25 C; no cold maximum given)."""
     rail = (3.2, 3.3, 3.4)
-    i_min = (rail[0] - VF[0] - VD[0]) / (330 * 1.01)
-    i_typ = (rail[1] - VF[1] - VD[1]) / 330
-    i_max = (rail[2] - VF[2] - VD[2]) / (330 * 0.99)
-    print("\n== MainBoardOptoInputs: LED current %.1f / %.1f / %.1f mA (min / typ / max, EST), 330R 1 %% from a 3.3 V rail"
-          % (i_min * 1e3, i_typ * 1e3, i_max * 1e3))
-    i_out = rail[1] / 10e3
-    for name, ctr in (("rank-C floor (200 % x 0.93 at 3.8 mA x 0.70 at 85 C x 0.5 aging = 65 %, used as 50 %)", 0.50),
-                      ("the board's 10 % worst-case rule (U709/U715)", 0.10)):
-        print("  %s: sinks %.2f mA at the minimum LED current vs %.2f mA a 10k to 3.3 V needs (x%.2f)"
-              % (name, ctr * i_min * 1e3, i_out * 1e3, ctr * i_min / i_out))
+    i_out = rail[1] / 10e3          # what a 10k to 3.3 V needs the opto to sink (or source)
+    print("\n== MainBoardOptoInputs: LED current, 330R 1 % from a 3.3 V rail")
+    cases = (("optimistic (BAS416 0.75 V EST, LED 1.2 V)", rail[0], 1.2, 0.75, 1.01),
+             ("typical (BAS416 0.7 V, LED 1.1 V; EST)", rail[1], 1.1, 0.7, 1.0),
+             ("datasheet worst (BAS416 0.95 V at ~4 mA, between p.2's 0.9 V @ 1 mA and 1.0 V @ 10 mA; LED 1.25 V EST)",
+              rail[0], 1.25, 0.95, 1.01),
+             ("maximum (3.4 V, hot: LED 1.0 V, BAS416 0.6 V; EST)", rail[2], 1.0, 0.6, 0.99))
+    led = {}
+    for name, v, vf, vd, rt in cases:
+        led[name.split()[0]] = (v - vf - vd) / (330 * rt)
+        print("  %-110s %.2f mA" % (name, led[name.split()[0]] * 1e3))
+    i_w = led["datasheet"]
+    rank_c = 2.0 * 0.85 * 0.70 * 0.5     # rank C 200 % x ~0.85 at 3 mA (Fig. 5) x 0.70 at 85 C (Fig. 7) x 0.5 aging
+    print("  rank-C floor at the datasheet-worst LED current: 200 %% x 0.85 x 0.70 x 0.5 = %.0f %% -> sinks %.2f mA vs "
+          "%.2f mA needed (x%.1f): THIS governs" % (rank_c * 100, rank_c * i_w * 1e3, i_out * 1e3, rank_c * i_w / i_out))
+    print("  the board's 10 %% rule: %.2f mA at the datasheet-worst current (x%.2f: NOT met), %.2f mA at the optimistic "
+          "minimum (x%.2f). Meets 10 %% only at typical VF; a shortfall reads the safe state"
+          % (0.1 * i_w * 1e3, 0.1 * i_w / i_out, 0.1 * led["optimistic"] * 1e3, 0.1 * led["optimistic"] / i_out))
     for leak in (0.1e-6, 20e-6):
         print("  dark current %.1f uA (%s) into 10k: %.3f V -> a HIGH stays >= %.2f V (TCA VIH %.2f V), a LOW <= %.3f V "
               "('123 VIL 0.8 V)" % (leak * 1e6, "25 C max, p.8" if leak < 1e-6 else "hot worst, EST", leak * 10e3,
                                     rail[0] - leak * 10e3, TCA_VIH * rail[2], leak * 10e3))
-    # REMOTE_START into START_RAW: P4 -> R_RS 1k -> D_RS -> START_RAW, R_ST_PD 10k
-    for case, vp4, vd in (("typ", 3.3, 0.6), ("worst", 3.2, 0.7)):
-        v = (vp4 - vd) * 10e3 / 11e3
-        tau = (10e3 + 1e3 * 10e3 / 11e3) * 2.2e-6
+    # REMOTE_START into START_RAW: U501 P4 -> R_RS 330R -> D_RS (BAS416) -> START_RAW, R_ST_PD 10k; START_RAW -> R703
+    # 10k -> START_DB (C701 2.2 uF) -> U701 B. check_netlist.py enforces the worst case from the netlist values.
+    for case, v33, vdrop, vd, rrs, rpd, leak, cx in (
+            ("typ", 3.3, 0.0, 0.6, 330, 10e3, 0, 1.0),
+            ("worst", 3.2, 0.013, 0.9, 330 * 1.015, 10e3 * 0.985, 1e-6, 1.1)):
+        v = (v33 - vdrop - vd) * rpd / (rpd + rrs) - leak * 10e3
+        tau = (10e3 * RES[2] + rrs * rpd / (rrs + rpd)) * 2.2e-6 * cx
         t = -tau * log(1 - LVC_VIH / v) if v > LVC_VIH else float("inf")
-        print("  REMOTE_START %s: START_RAW %.2f V (VIH %.1f V), START_DB crosses ~%.0f ms after P4 rises (tau %.0f ms; "
-              "C701 nominal)" % (case, v, LVC_VIH, t * 1e3, tau * 1e3))
+        print("  REMOTE_START %s (R_RS 330R): START_RAW %.2f V (VIH %.1f V), START_DB crosses ~%.0f ms after P4 rises "
+              "(tau %.0f ms); Firmware holds >= 100 ms" % (case, v, LVC_VIH, t * 1e3, tau * 1e3))
+    print("    worst = 3V3 3.2 V, TCA9534 VOH drop 13 mV (<= 50 ohm, TI p.6), BAS416 0.9 V max (p.2, 1 mA; its current here "
+          "is ~0.22 mA, which offsets cold), R_ST_PD -1.5 %, R_RS +1.5 %, U701 1 uA through R703, C701 +10 %. "
+          "With the old 1k: ~2.06 V and ~95 ms")
     print("  running loads: ESTOP_SENSE ~%.1f mA on 3V3_PERIPH while released; each bumper ~%.1f mA LED + %.2f mA pull-up "
           "on MOD_3V3 while not hit (both ~%.1f mA); Start x2 ~%.1f mA + %.2f mA on 3V3 only while pressed"
-          % (i_typ * 1e3, i_typ * 1e3, i_out * 1e3, 2 * (i_typ + i_out) * 1e3, i_typ * 1e3, i_out * 1e3))
+          % (led["typical"] * 1e3, led["typical"] * 1e3, i_out * 1e3, 2 * (led["typical"] + i_out) * 1e3,
+             led["typical"] * 1e3, i_out * 1e3))
     print("  parked: ESTOP and bumpers 0 (3V3_PERIPH, MOD_3V3 off); Start x2 0 unless pressed, plus dark current "
           "(idle(): ~0 typ, ~6 uA hot worst on 3V3 = ~1.1 uA from the pack, EST)")
-
+    print("  parked FAULT (accepted): a held or stuck Start contact, a J701 7-8 short or a shorted C743 / C406 draws "
+          "~%.1f mA per contact on 3V3 (~%.1f mA from the pack); before, ~33 uA" % ((led["typical"] + i_out) * 1e3,
+                                                                                (led["typical"] + i_out) * 1e3 * 0.19))
 
 if __name__ == "__main__":
     opto_inputs()

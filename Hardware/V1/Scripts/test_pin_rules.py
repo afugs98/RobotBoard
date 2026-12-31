@@ -282,6 +282,10 @@ CASES = [
     ("Opto: bumper 2 pull-up moved onto the cable pin (bypasses the opto)",
      lambda r: move(r, ROLE["R_BUMP2_PU"], "1", "BUMP2_IN"),
      ["bumper 2: the cable pin BUMP2_IN must carry only the LED", "bumper 2: with no LED current"]),
+    # the check of 01c8447 (Should fix 1): REMOTE_START must reach U_START's VIH at worst case
+    ("Opto check: R_RS (R769) at 4.7k (REMOTE_START worst case below U_START's VIH)",
+     lambda r: set_value(r, ROLE["R_RS"], "4.7k"),
+     ["REMOTE_START worst case: START_RAW 1.53 V is below U_START's VIH 2.0 V"]),
 ]
 
 

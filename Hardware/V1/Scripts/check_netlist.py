@@ -752,6 +752,44 @@ for (nm_, u_, d_, rail_, cab_, cpin_, rpin_, out_, safe_, mean_) in OPTO_IN:
           and (not ups_ or res(out_, rail_) == ups_),
           "%s: the output needs one 10k pull resistor (to %s or GND; the opto's dark-current margin), got %s"
           % (nm_, rail_, [(r_, comp_value.get(r_)) for r_ in pull_]))
+# MainBoardOptoInputs check (Should fix 1): REMOTE_START (U501 P4 -> R_RS -> D_RS -> START_RAW, R_ST_PD to GND) must
+# reach U_START's VIH at worst case, read from the netlist's values. Worst case: 3V3 3.2 V; TCA9534 VOH drop 13 mV
+# (<= 50 ohm, TI-TCA9534 p.6); BAS416 VF 0.9 V max at 1 mA (Datasheets/Nexperia-BAS416-viaLCSC.pdf p.2); R_ST_PD
+# -1.5 %, R_RS +1.5 %; U701 input leakage 1 uA through R703 10k (SCES586E); C701 +10 %. VIH 2.0 V (SCES586E p.4).
+import math  # noqa: E402
+
+
+def _ohms(v_):
+    v_ = (v_ or "").split()[0] if v_ else ""
+    mult = {"R": 1, "k": 1e3, "M": 1e6}
+    for k_, m_ in mult.items():
+        if k_ in v_:
+            a_, _, b_ = v_.partition(k_)
+            try:
+                return float(a_ if "." in a_ or not b_ else a_ + "." + b_) * m_   # 4.7k, 10k, 4k7
+            except ValueError:
+                return None
+    try:
+        return float(v_)
+    except ValueError:
+        return None
+
+
+_rs, _pd = BYROLE["R_RS"]["ref"], BYROLE["R_ST_PD"]["ref"]
+_rrs, _rpd = _ohms(comp_value.get(_rs)), _ohms(comp_value.get(_pd))
+check(pin_net("R_RS", "1") == "REMOTE_START" and pin_net("R_RS", "2") == "RS_D" and pin_net("D_RS", "2") == "RS_D"
+      and pin_net("D_RS", "1") == "START_RAW" and {pin_net("R_ST_PD", "1"), pin_net("R_ST_PD", "2")} == {"START_RAW", "GND"}
+      and _rrs and _rpd, "REMOTE_START path: U501 P4 -> R_RS -> D_RS -> START_RAW, R_ST_PD to GND")
+if _rrs and _rpd:
+    _rs_w, _pd_w = _rrs * 1.015, _rpd * 0.985
+    _v_rs = (3.2 - 0.013 - 0.9) * _pd_w / (_pd_w + _rs_w) - 1e-6 * 10e3
+    check(_v_rs >= 2.0, "REMOTE_START worst case: START_RAW %.2f V is below U_START's VIH 2.0 V (R_RS %s, R_ST_PD %s)"
+          % (_v_rs, comp_value.get(_rs), comp_value.get(_pd)))
+    if _v_rs > 2.0:
+        _tau = (10e3 * 1.015 + _rs_w * _pd_w / (_rs_w + _pd_w)) * 2.2e-6 * 1.1
+        _t_rs = -_tau * math.log(1 - 2.0 / _v_rs)
+        check(_t_rs < 0.100, "REMOTE_START worst case: START_DB crosses VIH after %.0f ms, not inside Firmware's 100 ms "
+                             "hold" % (_t_rs * 1e3))
 print("structure: %d checks" % nstruct)
 
 # ---------------------------------------------------------------- Draft11: every pad on a net; pin-map audit
