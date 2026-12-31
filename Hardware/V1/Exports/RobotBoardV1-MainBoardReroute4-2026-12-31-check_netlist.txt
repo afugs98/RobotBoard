@@ -1,0 +1,7 @@
+pin-by-pin: checked 1002 parts, 572 nets: 0 problems
+  (U_POR pin 4 CT is on net 'unconnected-(U1719-CT-Pad4)': open = 20 ms)
+structure: 1450 checks
+pads: 2961 footprint pads, 95 on the explicit NC list
+lcsc: 72 fitted parts with a code still to find (known still-to-find list: 31 lines)
+pin-map audit: 52 rows, 261 parts, 1017 pads compared
+checked 1002 parts, 572 nets: 0 problems
