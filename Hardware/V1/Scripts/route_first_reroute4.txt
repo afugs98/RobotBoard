@@ -1,0 +1,57 @@
+# MainBoardReroute4 (2026-12-31): the --first list for the full four-layer re-route from cff772c's placement.
+# Each goes first within its group (signals in groups 2-4 move up to 1.9). Two sources:
+# 1. JOINED's 28 (joined on 03c9070, stuck on cff772c). Most are also "stuck only in B" in the RouteAB report
+#    (2026-12-31-RouteAB.md, section 3): B's rules are this router's, so these are the nets its order starves.
+BRAKE4_SNS
+CHG_OK_BUF
+DISP_SCK
+ESP33
+EXP3_P15
+EXP3_P17
+EXP_ENC2_A
+EXP_PWM1
+GPS_TX_O
+H7_PWM_L
+HOLD_IN
+ISF_L_A
+ISR_R_A
+MB_DIV
+NF_OK
+NUC_VIN
+N_SPI3_MISO
+N_UARTA_RX
+PR_DIR_L
+PR_DIR_R
+PUMP_ON
+RBR_E
+SW_DRV2
+TFT_SCK
+TFT_SCK_E
+TRIP_CLR_N
+WS4_B
+WS4_E
+# 2. The power and safety list still open on cff772c (report 2026-12-31-MainBoardRoutingSmall3.md, section 10),
+#    the ones not above
+BRAKE1_SNS
+BRAKE2_SNS
+BRAKE3_SNS
+SAFE_SCL
+SAFE_SDA
+PRE_G
+QST_G
+BRAKE_RELEASE
+START_RAW
+START_RAW2
+START_SUP2
+SW24_BUF
+TRIP_A
+SHORT_OK
+ONB_SNS
+MDD
+MDD_N
+PR_NFAULT_N
+SHF_S
+MB_SEL
+DSE_INT
+CK_DIV
+RS_D

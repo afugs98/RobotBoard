@@ -2,7 +2,8 @@
 """Self-test for route_rules.py and route_repair.py's protected nets (MainBoardRouteSmall, checker on d18acdb).
 KiCad's bundled Python, run from Hardware/V1:
 
-    test_route_rules.py <d18acdb board> <scratch dir> [<03c9070 board> [<new routed board, or -> [<81924ee board>]]]
+    test_route_rules.py <d18acdb board> <scratch dir> [<03c9070 board> [<new routed board, or -> [<81924ee board>
+                        [<cff772c board>]]]]
 
 The board must be the routed board of d18acdb (git show d18acdb:Hardware/V1/RobotBoardV1.kicad_pcb), where the
 checker found each problem by hand. Nothing is saved to it; route_repair runs on a copy in <scratch dir>.
@@ -59,6 +60,10 @@ FAIL:
     beside 2.00 mm stair-step copper that the old unit merge lent its width)
  34 the 3V3 pour neck at U202 pin 7 once its POUR_NECK_OK exception is taken out
  35 AUX_SW's tracks at 0.20 mm under a pour cut to a 0.25 mm band (a narrow pour over a narrow trunk)
+ 36 the same with a 0.20 mm path beside it, so the pour is in a loop: it must fail its loop floor (re-check of
+    cff772c: the "redundant piece" skip let a pour count as the copper round its own tracks)
+ 37 the U202 neck with its POUR_NECK_OK minimum raised to 0.40 mm (above the neck's 0.33 mm)
+Cases 33-37 plant faults on cff772c's copper: pass that board as a 6th argument when the new board is another route.
 Exit 1 if any case goes the wrong way.
 """
 import json
@@ -72,6 +77,7 @@ BOARD, SCR = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 B03 = os.path.abspath(sys.argv[3]) if len(sys.argv) > 3 else None    # 03c9070's board (cases 13-19)
 BNEW = os.path.abspath(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[4] != "-" else None   # the new routed board (23)
 B81 = os.path.abspath(sys.argv[5]) if len(sys.argv) > 5 else None    # 81924ee's board (cases 27-32)
+BCFF = os.path.abspath(sys.argv[6]) if len(sys.argv) > 6 else None   # cff772c's board (cases 33-37)
 sys.argv = [sys.argv[0], "--board=" + BOARD]           # route_board reads its options at import
 sys.path.insert(0, HERE)
 import pcbnew as p  # noqa: E402
@@ -354,6 +360,13 @@ if BNEW:
     bn.BuildConnectivity()
     fn, ln, _ = RR.width_rule(bn)
     case(23, "WIDTH on the new board: every floored net, tracks and vias", False, bool(fn), ", ".join(fn))
+# Cases 33-37 plant faults on cff772c's copper (the BRAKE_PWR joints, U202's pour, AUX_SW's pour): give that board as
+# the 6th argument when the new board is another route (MainBoardReroute4); without it they use the new board.
+BC = BCFF or BNEW         # (read with the other arguments: sys.argv is reset for route_board at import)
+if BC:
+    if BC != BNEW:
+        bn = p.LoadBoard(BC)
+        bn.BuildConnectivity()
     # MainBoardRouteSmall 23 (checker on 377dc68). 33: BRAKE_PWR's three B.Cu joints out of J902.1-J904.1 as 377dc68
     # had them (1.00 mm, 1.03 mm long, beside 2.00 mm stair-step copper), put back in memory: each must fail
     J33 = [(10.775, 26.275), (10.775, 37.875), (10.775, 49.475)]
@@ -402,11 +415,45 @@ if BNEW:
                 n35 += 1
         za[0].SetFilledPolysList(p.F_Cu, band)
         f35, l35, _ = RR.width_rule(bn, {"AUX_SW"})
+        # 36 (checker's re-check of cff772c): the same narrow pour in a loop. A 0.20 mm path 1 mm off the link joins
+        # its two ends, so the pour is a loop member; it must fail its loop floor, not be skipped as "redundant"
+        # copper inside the pour round it
+        ends = sorted((p.ToMM(q.x), p.ToMM(q.y)) for t, _ in kept for q in (t.GetStart(), t.GetEnd()))
+        (xa, ya), (xb, yb) = ends[0], ends[-1]
+        par = []
+        for (x0, y0), (x1, y1) in (((xa, ya), (xa, ya - 1.0)), ((xa, ya - 1.0), (xb, ya - 1.0)),
+                                   ((xb, ya - 1.0), (xb, yb))):
+            tp = p.PCB_TRACK(bn)
+            tp.SetStart(p.VECTOR2I(p.FromMM(x0), p.FromMM(y0)))
+            tp.SetEnd(p.VECTOR2I(p.FromMM(x1), p.FromMM(y1)))
+            tp.SetWidth(p.FromMM(0.20))
+            tp.SetLayer(p.F_Cu)
+            tp.SetNetCode(na)
+            bn.Add(tp)
+            par.append(tp)
+        f36, l36, _ = RR.width_rule(bn, {"AUX_SW"})
+        for tp in par:
+            bn.Remove(tp)
         za[0].SetFilledPolysList(p.F_Cu, keepf)
         for t, w0 in kept:
             t.SetWidth(w0)
         h35 = [x for x in bad_lines(l35, "AUX_SW") if x.startswith("AUX_SW pour 0.2")]
+        h36 = [x for x in bad_lines(l36, "AUX_SW") if x.startswith("AUX_SW pour 0.2") and "in a loop" in x]
+    else:
+        h36 = []
     case(35, "AUX_SW: a 0.25 mm pour over 0.20 mm tracks (%d segments)" % n35, True, bool(h35), h35[0] if h35 else "")
+    case(36, "AUX_SW: the same 0.25 mm pour in a loop (a 0.20 mm path beside it)", True, bool(h36),
+         h36[0] if h36 else "")
+    # 37: POUR_NECK_OK's minimum: with the U202 entry's minimum raised above the neck's 0.33 mm, the neck must fail
+    keep37 = dict(RR.POUR_NECK_OK)
+    for k_ in list(RR.POUR_NECK_OK):
+        RR.POUR_NECK_OK[k_] = (0.40, RR.POUR_NECK_OK[k_][1])
+    f37, l37, _ = RR.width_rule(bn, {"3V3"})
+    RR.POUR_NECK_OK.clear()
+    RR.POUR_NECK_OK.update(keep37)
+    h37 = [x for x in bad_lines(l37, "3V3") if x.startswith("3V3 pour ")]
+    case(37, "3V3: the U202 pour neck under its POUR_NECK_OK minimum (raised to 0.40 mm)", True, bool(h37),
+         h37[0] if h37 else "")
 
 if B81:
     b8 = p.LoadBoard(B81)
