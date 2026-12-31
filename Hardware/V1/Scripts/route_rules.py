@@ -137,12 +137,36 @@ def fanout_end_ok(isl, net, item):
 
 # ------------------------------------------------------------------ WIDTH
 LAYERS4 = (p.F_Cu, p.B_Cu, p.In1_Cu, p.In2_Cu)
+LAYERS6 = (p.F_Cu, p.B_Cu, p.In1_Cu, p.In2_Cu, p.In3_Cu, p.In4_Cu)
+INNER_SIG6 = (p.In2_Cu, p.In3_Cu)   # MainBoardSixLayerTrial: the six-layer board's 0.5 oz inner signal layers
+
+
+def cu_layers(b):
+    """MainBoardSixLayerTrial: every copper layer of the board (4 or 6)."""
+    return LAYERS6 if b.GetCopperLayerCount() == 6 else LAYERS4
+
+
+def inner_sig(b):
+    return INNER_SIG6 if b.GetCopperLayerCount() == 6 else ()
+
+
+def sig_layers(b):
+    """The routing layers: F.Cu, (In2.Cu, In3.Cu,) B.Cu."""
+    return (p.F_Cu, p.In2_Cu, p.In3_Cu, p.B_Cu) if b.GetCopperLayerCount() == 6 else (p.F_Cu, p.B_Cu)
+
+
+def split_plane(b):
+    """The split 3V3 / 3V3_PERIPH plane layer (R2's reference) and the signal layers that return through it."""
+    if b.GetCopperLayerCount() == 6:
+        return p.In4_Cu, (p.In3_Cu, p.B_Cu)
+    return p.In2_Cu, (p.B_Cu,)
 
 
 def _items(b, net):
     """Every copper item of a net: [kind, item, {layer: shape}, bbox, (amps, light) or None]. kind is pad, via, trk
     or zone (one per fill island and layer)."""
     out = []
+    LAYERS4 = cu_layers(b)                               # MainBoardSixLayerTrial: all of the board's copper
     for fp in b.GetFootprints():
         for pd in fp.Pads():
             if pd.GetNetCode() != net:
@@ -327,11 +351,16 @@ def width_rule(b, only=None):
         bad, vbad = [], []
         narrow = None
         necks = 0
+        isig = inner_sig(b)
         for k in segs:
             t = J[k][1]
             wmm = p.ToMM(t.GetWidth())
             need, cur, loop = _cut_need(name, J, _cut(adj, {k}, len(J)))
-            neck = wmm < need - 1e-6 and is_neck(t, need, pads)
+            inner = t.GetLayer() in isig
+            if inner and not loop and need > W.LIGHT_FLOOR + 1e-6:
+                # MainBoardSixLayerTrial: 0.5 oz inner copper, IPC-2221's internal formula; no necks there
+                need = max(need, W.ipc_w_inner(cur))
+            neck = wmm < need - 1e-6 and not inner and is_neck(t, need, pads)
             if neck:
                 necks += 1
             elif narrow is None or wmm < narrow[0] - 1e-9 or (abs(wmm - narrow[0]) < 1e-9 and need > narrow[1]):

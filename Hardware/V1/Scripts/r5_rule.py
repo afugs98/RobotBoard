@@ -78,12 +78,15 @@ def r5_check(board):
     tracks = list(board.GetTracks())
     for t in tracks:
         if (t.GetNetCode() in gnets and nets[t.GetNetCode()] not in RB.GUARDED_2L
-                and (t.Type() == p.PCB_VIA_T or t.GetLayer() != p.F_Cu)):
+                and (t.Type() == p.PCB_VIA_T or t.GetLayer() != p.F_Cu)) or \
+                (t.GetNetCode() in gnets and t.Type() != p.PCB_VIA_T and t.GetLayer() not in (p.F_Cu, p.B_Cu)):
             c = t.GetPosition()
             probs.append("%s %s at (%.2f, %.2f)" % (nets[t.GetNetCode()], "via" if t.Type() == p.PCB_VIA_T else
-                                                    "track on B.Cu", p.ToMM(c.x) - RB.OX, p.ToMM(c.y) - RB.OY))
+                                                    "track on " + t.GetLayerName(), p.ToMM(c.x) - RB.OX,
+                                                    p.ToMM(c.y) - RB.OY))
     gap = p.FromMM(0.15 + RB.GUARD_GAP - TOL)
-    for layer in (p.F_Cu, p.B_Cu):
+    import route_rules as RR
+    for layer in RR.sig_layers(board):   # MainBoardSixLayerTrial: inner signal layers too
         aggr = []                                             # (net, shape, item, kind)
         for fp in board.GetFootprints():
             for pd in fp.Pads():
@@ -131,7 +134,7 @@ def r5_check(board):
                 if hit:
                     probs.append("%s track within %.2f mm of %s %s at (%.2f, %.2f) (%s.Cu)" % (
                         nets[t.GetNetCode()], 0.15 + RB.GUARD_GAP, nets[nc2], kind, p.ToMM(int(hit[0])) - RB.OX,
-                        p.ToMM(int(hit[1])) - RB.OY, "F" if layer == p.F_Cu else "B"))
+                        p.ToMM(int(hit[1])) - RB.OY, board.GetLayerName(layer)[:-3]))
         # fix pass 3 (checker should-fix 3): each guarded pad's own outline against aggressor tracks, vias and pours.
         # An aggressor track is waived only at points near one of its own net's pads; vias and pours get no waiver.
         # Aggressor pads next to guarded pads are the parts' placement (pin pitch), not checked here.
@@ -169,5 +172,5 @@ def r5_check(board):
                         probs.append("%s pad %s.%s within %.2f mm of %s %s at (%.2f, %.2f) (%s.Cu)" % (
                             nets[pd.GetNetCode()], fp.GetReference(), pd.GetNumber(), 0.15 + RB.GUARD_GAP, nets[nc2],
                             kind, p.ToMM(int(hit[0])) - RB.OX, p.ToMM(int(hit[1])) - RB.OY,
-                            "F" if layer == p.F_Cu else "B"))
+                            board.GetLayerName(layer)[:-3]))
     return probs, waived, len(gnets), len(anets)

@@ -61,7 +61,7 @@ def shapes(layer, nets):
 
 # R3: does any Power-class copper on the same layer come within 1.0 mm (and 0.5 mm) of a high-Z net's copper?
 r3 = {}
-for layer in (p.F_Cu, p.B_Cu):
+for layer in RR.sig_layers(b):    # MainBoardSixLayerTrial: every signal layer
     hv = shapes(layer, power)
     for z in b.Zones():
         if not z.GetIsRuleArea() and z.GetNetCode() in power and z.IsOnLayer(layer):
@@ -84,7 +84,7 @@ for layer in (p.F_Cu, p.B_Cu):
                     where = it.GetParentFootprint().GetReference() if it.Type() == p.PCB_PAD_T else "track"
                     cur = r3.get(name)
                     if cur is None or lim < cur[0]:
-                        r3[name] = (lim, "F" if layer == p.F_Cu else "B", where, short(it2.GetNetname()))
+                        r3[name] = (lim, b.GetLayerName(layer)[:-3], where, short(it2.GetNetname()))
                     break
 print("R3: %d high-Z nets; Power-class copper within 1.0 mm of %d" % (len(highz), len(r3)))
 for k, (lim, L, where, other) in sorted(r3.items(), key=lambda kv: kv[1][0]):
@@ -94,14 +94,14 @@ if r3:
     fails.append("R3: %s" % ", ".join(sorted(r3)))
 
 # R2: sample along each B.Cu track of a split net; at each point the In2 fill must be one net across the track width
-in2 = [z for z in b.Zones() if not z.GetIsRuleArea() and z.IsOnLayer(p.In2_Cu)]
+in2 = [z for z in b.Zones() if not z.GetIsRuleArea() and z.IsOnLayer(RR.split_plane(b)[0])]   # six layers: the In4 plane
 
 
 def in2_net_at(x, y):
     v = p.VECTOR2I(int(x), int(y))
     nets = set()
     for z in in2:
-        fp_ = z.GetFilledPolysList(p.In2_Cu)
+        fp_ = z.GetFilledPolysList(RR.split_plane(b)[0])
         if fp_.Contains(v):
             nets.add(z.GetNetCode())
     return nets
@@ -125,7 +125,7 @@ def in_own_antipad(x, y, net):
 
 
 for t in b.GetTracks():
-    if t.Type() != p.PCB_TRACE_T or t.GetLayer() != p.B_Cu or t.GetNetCode() not in split:
+    if t.Type() != p.PCB_TRACE_T or t.GetLayer() not in RR.split_plane(b)[1] or t.GetNetCode() not in split:
         continue
     s, e = t.GetStart(), t.GetEnd()
     L = max(1, int(((e.x - s.x) ** 2 + (e.y - s.y) ** 2) ** 0.5 / p.FromMM(0.2)))
@@ -161,6 +161,16 @@ for t in b.GetTracks():
     if re.match(r"^WS[1-4]_PWR$", n) and (t.Type() == p.PCB_VIA_T or t.GetLayer() != p.F_Cu):
         bad.append(n)
 print("WSn_PWR off F.Cu or on a via: %d" % len(bad))
+# MainBoardSixLayerTrial: R5's K_BUF keeps to the outer layers; Power-class nets too
+inner_bad = []
+for t in b.GetTracks():
+    n = short(t.GetNetname())
+    if t.Type() == p.PCB_TRACE_T and t.GetLayer() in RR.inner_sig(b) and (
+            n in RB.GUARDED or t.GetNetCode() in power):
+        inner_bad.append(n)
+print("INNER (guarded or Power-class tracks on In2/In3): %d" % len(inner_bad))
+if inner_bad:
+    fails.append("INNER: %s" % sorted(set(inner_bad)))
 if bad:
     fails.append("WSn_PWR layer: %s" % sorted(set(bad)))
 
@@ -218,7 +228,7 @@ def zrect(x0, y0, x1, y1):
 zr = [(r, zrect(x0, y0, x1, y1)) for r, x0, y0, x1, y1 in fz]
 inside = []
 for t in b.GetTracks():
-    for L in (p.F_Cu, p.B_Cu):
+    for L in RR.sig_layers(b):       # MainBoardSixLayerTrial: inner signal layers too
         if t.IsOnLayer(L):
             sh = t.GetEffectiveShape(L)
             for r, ps in zr:
@@ -228,7 +238,7 @@ for t in b.GetTracks():
 for z in b.Zones():
     if z.GetIsRuleArea():
         continue
-    for L in (p.F_Cu, p.B_Cu):
+    for L in RR.sig_layers(b):
         if z.IsOnLayer(L):
             fp_ = z.GetFilledPolysList(L)
             for r, ps in zr:
@@ -240,8 +250,7 @@ for z in b.Zones():
                     c = zrect(a0, b0, a1, b1)
                     c.BooleanIntersection(fp_)
                     if c.OutlineCount() and c.Area() > 0:
-                        inside.append("%s pour (%s.Cu) in %s's zone" % (short(z.GetNetname()), "F" if L == p.F_Cu
-                                                                        else "B", r))
+                        inside.append("%s pour (%s) in %s's zone" % (short(z.GetNetname()), b.GetLayerName(L), r))
 conn = b.GetConnectivity()
 deferred, ends = [], []
 far_end = []

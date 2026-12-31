@@ -83,10 +83,40 @@ def order_key(full):
 VERBOSE = "verbose" in OPT
 MARGINS = tuple(float(m) for m in OPT.get("margins", "3,8,25").split(","))
 
-LAYS = [p.F_Cu, p.B_Cu]
-LNAME = ["F", "B"]
-LCOST = [1.0, 1.3]                # per mm: top preferred
-LCOST_ANALOG = [1.0, 4.0]         # analog lines stay over In1 (GND) on F.Cu where they can
+def _copper_count(path):
+    """MainBoardSixLayerTrial: 6 if the board file lists In3.Cu in its layer table, else 4 (read without pcbnew)."""
+    try:
+        with open(path) as f_:
+            head = f_.read(4000)
+    except OSError:
+        return 4
+    return 6 if '"In3.Cu" signal' in head else 4
+
+
+SIX = _copper_count(BOARD) == 6
+if SIX:
+    # MainBoardSixLayerTrial (exploratory): JLC06161H-7628. F.Cu / In1 GND plane / In2 signal / In3 signal / In4
+    # plane (the old In2: 3V3, 3V3_PERIPH, GND) / B.Cu. In2 sits 0.4 mm over In1 GND (core); In3 0.4 mm over In4
+    # (core), so In3, like B.Cu, takes R2's split rule against the In4 fill.
+    LAYS = [p.F_Cu, p.In2_Cu, p.In3_Cu, p.B_Cu]
+    LNAME = ["F", "In2", "In3", "B"]
+    LCOST = [1.0, 1.1, 1.15, 1.3]
+    LCOST_ANALOG = [1.0, 1.5, 4.0, 4.0]
+    PL2 = p.In4_Cu                    # the 3V3 / 3V3_PERIPH plane layer
+    SPLIT_LAYERS = (p.In3_Cu, p.B_Cu)  # layers whose return path is the split plane
+    INNER_SIG = (p.In2_Cu, p.In3_Cu)  # 0.5 oz inner signal layers (route_width.ipc_w_inner)
+else:
+    LAYS = [p.F_Cu, p.B_Cu]
+    LNAME = ["F", "B"]
+    LCOST = [1.0, 1.3]                # per mm: top preferred
+    LCOST_ANALOG = [1.0, 4.0]         # analog lines stay over In1 (GND) on F.Cu where they can
+    PL2 = p.In2_Cu
+    SPLIT_LAYERS = (p.B_Cu,)
+    INNER_SIG = ()
+PL1 = p.In1_Cu
+PLANE_LAYERS = (PL1, PL2)
+ALL_CU = tuple(LAYS) + PLANE_LAYERS
+OUTER = (p.F_Cu, p.B_Cu)
 EDGE = 0.30                       # JLC board-edge clearance
 M_ = 0.03                         # modelled margin for the 0.05 mm raster (routing stage: was 0.02; DRC found
                                   # tracks 0.011-0.018 mm inside clearance at pads in the first full route)
@@ -439,7 +469,7 @@ class Model:
         self.kt = [np.zeros((NY, NX), bool) for _ in LAYS]        # track keep-out (rule areas, edge)
         self.kv = np.zeros((NY, NX), bool)                         # via keep-out
         self.hole = np.zeros((NY, NX), bool)                       # via centres too near a drill
-        self.eff = [np.zeros((NY, NX), np.int16) for _ in range(4)]   # pour net per cell: F, B, In1, In2
+        self.eff = [np.zeros((NY, NX), np.int16) for _ in range(NL + 2)]   # pour net per cell: LAYS, then In1, PL2
         self.mine = [np.zeros((NY, NX), np.int16) for _ in LAYS]   # tracks this script drew (net), for pairs
         self.ana = [np.zeros((NY, NX), bool) for _ in LAYS]        # near analog tracks
         self.swk = [np.zeros((NY, NX), bool) for _ in LAYS]        # switching-node keep-out (per SW net below)
@@ -555,7 +585,7 @@ class Model:
           the plane web round the pad (In1 GND at J2104.12 and .15 went to a cut-off island)."""
         n = 0
         zl = [(z, L) for z in self.b.Zones() if not z.GetIsRuleArea() and z.GetNetCode() > 0
-              for L in (p.F_Cu, p.B_Cu, p.In1_Cu, p.In2_Cu) if z.IsOnLayer(L)]
+              for L in ALL_CU if z.IsOnLayer(L)]
         for fp in self.b.GetFootprints():
             for pad in fp.Pads():
                 net = pad.GetNetCode()
@@ -565,7 +595,7 @@ class Model:
                 for z, L in zl:
                     if z.GetNetCode() != net or not z.Outline().Contains(c) or not pad.IsOnLayer(L):
                         continue
-                    inner = L in (p.In1_Cu, p.In2_Cu)
+                    inner = L in PLANE_LAYERS
                     if inner and pad.GetDrillSize().x == 0:
                         continue
                     if not inner and (self.nets[net] in PLANE_NETS
@@ -631,7 +661,7 @@ class Model:
 
     def _pours(self):
         """Pour net per cell from the zone OUTLINES in priority order, less the no-fill rule areas."""
-        for li, L in enumerate([p.F_Cu, p.B_Cu, p.In1_Cu, p.In2_Cu]):
+        for li, L in enumerate(ALL_CU):
             tgt = self.eff[li]
             zs = sorted([z for z in self.b.Zones() if not z.GetIsRuleArea() and z.IsOnLayer(L)],
                         key=lambda z: z.GetAssignedPriority())
@@ -678,7 +708,7 @@ class Model:
         for li in range(len(LAYS)):
             m = np.isin(self.eff[li], pw)
             self.hv.append(_dilate(m, int(math.ceil((HV_CLR + 0.10 + M_) / RES))))
-        e2 = self.eff[3].copy()
+        e2 = self.eff[NL + 1].copy()
         # fix pass 2 (checker should-fix 7): In2's antipads are voids too (check_routing reads the fill): round every
         # through-hole pad and NPTH hole, the pad (or hole) radius + In2's 0.5 mm zone clearance (and its 0.3 mm
         # thermal gap for its own net)
@@ -709,7 +739,7 @@ class Model:
                     j0, i0, m = lm
                     e2[j0:j0 + m.shape[0], i0:i0 + m.shape[1]][m] = 0
                     n_ap += 1
-            elif t.Type() == p.PCB_TRACE_T and t.GetLayer() == p.B_Cu and t.GetNetCode() in self.split:
+            elif t.Type() == p.PCB_TRACE_T and t.GetLayer() in SPLIT_LAYERS and t.GetNetCode() in self.split:
                 self.split_track_add(t, t.GetNetCode())
             if t.Type() == p.PCB_VIA_T and t.GetNetCode() in self.split:
                 self.split_via_ring(t, p.ToMM(t.GetWidth(p.F_Cu)), t.GetNetCode())
@@ -728,7 +758,7 @@ class Model:
         clearance round the via) would come within SPLIT_GUARD of it. -2: two split nets' zones overlap. Routing
         stage: sized for the biggest via, the 0.8 mm power via (was the 0.6 mm one: a MOTOR_BUS via's antipad
         reached K_BUF's B.Cu track in the first full route)."""
-        lm = local_mask(item_rings(t, p.B_Cu, round(0.40 + IN2_CLR + SPLIT_GUARD + M_, 3)))
+        lm = local_mask(item_rings(t, t.GetLayer(), round(0.40 + IN2_CLR + SPLIT_GUARD + M_, 3)))
         if lm:
             j0, i0, m = lm
             sub = self.svia[j0:j0 + m.shape[0], i0:i0 + m.shape[1]]
@@ -868,7 +898,7 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
         o = M.occ[cls][li][sl]
         f = ((o == -1) | (o == net)) & ~M.kt[li][sl]
         fw = None
-        if NECK[0] is not None:                           # MainBoardRouteSmall: the narrow neck at fine-pitch pads
+        if NECK[0] is not None and LAYS[li] not in INNER_SIG:   # the narrow neck at fine-pitch pads (outer only)
             ncls, nm = NECK[0]
             on = M.occ[ncls][li][sl]
             fw = f.copy()
@@ -889,10 +919,14 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
                 hzv |= blk
         if net in M.highz:                                # R3, hard: 1 mm from Power-class pours
             f &= ~M.hv[li][sl] | esc
-        if net in M.split and LAYS[li] == p.B_Cu:         # R2, hard: no B.Cu over an In2 split or void
+        if net in M.split and LAYS[li] in SPLIT_LAYERS:  # R2, hard: no B.Cu (six layers: or In3) over a PL2 split or void
             f &= M.in2ok[sl]
-        if net in M.onelayer and LAYS[li] == p.B_Cu:      # WSn_PWR and R5's guarded nets: F.Cu only, no vias
+        if net in M.onelayer and LAYS[li] != p.F_Cu:     # WSn_PWR and R5's guarded nets: F.Cu only, no vias
             f[...] = False
+        if LAYS[li] in INNER_SIG and (net in M.guarded or net in M.powercls or not INNER_OK[0]):
+            f[...] = False                                # MainBoardSixLayerTrial: R5's nets (K_BUF: outer layers),
+                                                          # Power class, and any join the 0.5 oz inner copper of
+                                                          # its track class can't carry (route_width.ipc_amps_inner)
         if net in M.guarded:                              # R5, hard: GUARD_GAP from aggressor copper
             f &= ~M.aband[li][sl] | escb
         elif net in M.aggr:                               # R5, hard, the other way round
@@ -1065,6 +1099,13 @@ LAST_EXP = [0]
 VBLOCK = [None]
 VIA_COST_GROUP = 12.0             # MainBoardRouteSmall fixes: mm-equivalent cost of a PACK_PROT via
 NOVIA = [False]                   # MainBoardRouteSmall: this connection carries more than a via (VIA_AMPS)
+INNER_OK = [True]                 # MainBoardSixLayerTrial: this connection may use In2.Cu / In3.Cu (set per class)
+CUR = [0.0]                       # MainBoardSixLayerTrial: the current of the connection being routed (A)
+
+
+def inner_ok(cls, amps):
+    """A track of class cls carries amps on 0.5 oz inner copper (IPC-2221 internal, 20 C)."""
+    return amps <= 1e-9 or W.ipc_amps_inner(CLASSES[cls][0]) >= amps - 1e-9
 NECK = [None]                     # MainBoardRouteSmall: (narrow class, mask) round fine-pitch own pads
 LAST_NARROW = [set()]             # indices k of astar's last path whose segment k -> k + 1 is drawn narrow
 COSTF = (1.0, SW_COST, ANA_COST, PIN_COST)
@@ -1225,7 +1266,7 @@ def split_zones(items):
     for z in [it for it in items if it.Type() == p.PCB_ZONE_T]:
         polys, main = {}, {}
         for L in z.GetLayerSet().Seq():
-            if not z.IsOnLayer(L) or L not in (p.F_Cu, p.B_Cu, p.In1_Cu, p.In2_Cu):
+            if not z.IsOnLayer(L) or L not in ALL_CU:
                 continue
             fp_ = z.GetFilledPolysList(L)
             n = fp_.OutlineCount()
@@ -1468,7 +1509,7 @@ def commit(M, net, cls, vcls, path, narrow=None, ncls=None):
         if lm:
             j0, i0, m = lm
             M.mine[li][j0:j0 + m.shape[0], i0:i0 + m.shape[1]][m] = net
-        if net in M.split and LAYS[li] == p.B_Cu:         # R2: keep other nets' vias off it
+        if net in M.split and LAYS[li] in SPLIT_LAYERS:  # R2: keep other nets' vias off it
             M.split_track_add(it, net)
         if net in M.analog:
             or_mask(M.ana[li], local_mask(item_rings(it, LAYS[li], ANA_NEAR)))
@@ -1498,7 +1539,7 @@ def fmt_bbox(g):
 def on_plane(M, net, g):
     """True if the island already reaches its plane: the main (largest) fill island of that net's zone on the plane
     layer (MainBoardRouteSmall: a cut-off plane island, In1 GND at J2104, isn't the plane)."""
-    lay = {"In1": p.In1_Cu, "In2": p.In2_Cu}[PLANE_NETS[M.nets[net]][0]]
+    lay = {"In1": PL1, "In2": PL2}[PLANE_NETS[M.nets[net]][0]]
     return any(it.Type() == p.PCB_ZONE_T and it.IsOnLayer(lay) and it.GetNetCode() == net
                and getattr(it, "main", {}).get(lay, True) for it in g)
 
@@ -1507,7 +1548,7 @@ def route_to_plane(M, net, g, log):
     """Join an island to its plane through one via beside it, where the plane is this net."""
     name = M.nets[net]
     lay = PLANE_NETS[name][0]
-    eff = M.eff[2] if lay == "In1" else M.eff[3]
+    eff = M.eff[NL] if lay == "In1" else M.eff[NL + 1]
     x0, y0, x1, y1 = bbox_items(g)
     pads = own_pads(M, net)
     for margin in (1.5, 3.0, 6.0):
@@ -1527,7 +1568,9 @@ def route_to_plane(M, net, g, log):
             pv = "sv"                                     # a light pad (U202's GND pin): the small via fits
         for cls in width_classes(M, net, "s4", w_req):
             NECK[0] = neck_for(M, net, "s4", pads, w_req)
+            INNER_OK[0] = inner_ok(cls, i_ if w_req > W.LIGHT_FLOOR + 1e-6 else 0.0)
             path = astar(M, net, cls, pv, win, src, tgt, pads, None, via_target=vt)
+            INNER_OK[0] = True
             nk = (LAST_NARROW[0], NECK[0][0]) if (path and NECK[0] is not None) else (None, None)
             NECK[0] = None
             if path:
@@ -1669,6 +1712,7 @@ def route_net(M, net, log):
             tgt = cells_of(tmain, win)
             for use in cands:
                 t0 = time.time()
+                INNER_OK[0] = inner_ok(use, i_cut)
                 path = astar(M, net, use, uv, win, src, tgt, pads, partner)
                 tries = 0
                 while path and net in M.split and tries < 4:
@@ -1702,6 +1746,7 @@ def route_net(M, net, log):
             if path:
                 break
         NOVIA[0] = False
+        INNER_OK[0] = True
         nk = (LAST_NARROW[0], NECK[0][0]) if (path and NECK[0] is not None) else (None, None)
         NECK[0] = None
         if path is None:
@@ -1778,7 +1823,7 @@ def double_vias(M, net, log):
                 ok = ok and all(_cell_ok(M, net, "p10", li, jj, ii) for li in range(NL) for jj, ii in zip(js, is_))
                 if not ok:
                     continue
-                commit(M, net, "p10", "hvia", [(0, ja, ia), (0, j, i), (1, j, i), (1, ja, ia)])
+                commit(M, net, "p10", "hvia", [(0, ja, ia), (0, j, i), (NL - 1, j, i), (NL - 1, ja, ia)])
                 placed.append((x, y))
                 added += 1
         if len(placed) < r_need:

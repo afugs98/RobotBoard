@@ -124,6 +124,30 @@ def ipc_w(amps):
     return area / OZ_MIL * 0.0254
 
 
+# MainBoardSixLayerTrial (2026-12-31): the inner signal layers of JLC06161H-7628 are 0.5 oz, 0.0152 mm finished
+# (JLCPCB stackup page), and IPC-2221's internal-layer formula has half the external constant:
+# I = 0.024 * dT^0.44 * A^0.725. A track on In2.Cu or In3.Cu is sized by this, not by ipc_w.
+INNER_MIL = 0.0152 / 0.0254      # 0.598 mil
+
+
+def ipc_w_inner(amps):
+    """mm of 0.5 oz inner track for amps at IPC_DT rise (IPC-2221 internal formula)."""
+    if amps <= 0:
+        return 0.0
+    area = (amps / (0.024 * IPC_DT ** 0.44)) ** (1 / 0.725)
+    return area / INNER_MIL * 0.0254
+
+
+def ipc_amps_inner(width_mm):
+    """A that a 0.5 oz inner track of width_mm carries at IPC_DT rise."""
+    return 0.024 * IPC_DT ** 0.44 * (width_mm / 0.0254 * INNER_MIL) ** 0.725
+
+
+def ipc_amps(width_mm):
+    """A that a 1 oz outer track of width_mm carries at IPC_DT rise."""
+    return 0.048 * IPC_DT ** 0.44 * (width_mm / 0.0254 * OZ_MIL) ** 0.725
+
+
 def _value_num(v, unit):
     m = re.match(r"^\s*([0-9.]+)\s*([pnumkKM]?)" + unit, v or "")
     if not m:
