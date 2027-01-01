@@ -1,0 +1,28 @@
+stuck joins: 144 on 96 nets before, 115 on 89 nets after
+old tracks and vias missing on the after board: 0
+better: 23 nets (29 joins)
+   CHG_E            2 -> 1   new   3 tracks    2.5 mm,  0 vias, F.Cu
+   CK_DIV           3 -> 2   new   1 tracks    2.9 mm,  0 vias, F.Cu
+   DSE_INT          5 -> 1   new  34 tracks  107.7 mm, 12 vias, B.Cu+F.Cu
+   EXP_ENC2_B       1 -> 0   new  27 tracks   73.7 mm,  6 vias, B.Cu+F.Cu
+   EXP_PWM1         3 -> 1   new   4 tracks    9.7 mm,  0 vias, F.Cu
+   MB_DIV           4 -> 3   new   1 tracks    1.8 mm,  0 vias, F.Cu
+   MB_M             2 -> 1   new   1 tracks    1.9 mm,  0 vias, F.Cu
+   OLED_SDA         1 -> 0   new  11 tracks   48.3 mm,  1 vias, B.Cu+F.Cu
+   ONB_SNS          1 -> 0   new  35 tracks  211.7 mm,  8 vias, B.Cu+F.Cu
+   PF_ATL           3 -> 2   new  31 tracks  181.9 mm, 10 vias, B.Cu+F.Cu
+   PF_AT_LIM_N      3 -> 0   new  36 tracks  292.8 mm,  7 vias, B.Cu+F.Cu
+   PR_ATL           2 -> 1   new  15 tracks   24.5 mm,  3 vias, B.Cu+F.Cu
+   PR_DIR_R         1 -> 0   new  14 tracks   37.7 mm,  5 vias, B.Cu+F.Cu
+   PR_VREF_R        2 -> 1   new   4 tracks   31.2 mm,  0 vias, F.Cu
+   QST_G            3 -> 2   new   5 tracks    7.8 mm,  2 vias, B.Cu+F.Cu
+   RBR_E            2 -> 1   new   1 tracks    2.2 mm,  0 vias, F.Cu
+   REGEN_R_A        3 -> 2   new   2 tracks    2.3 mm,  0 vias, F.Cu
+   SCL              4 -> 3   new   1 tracks    2.2 mm,  0 vias, F.Cu
+   START_E          2 -> 1   new   1 tracks    2.1 mm,  0 vias, F.Cu
+   SW24_BUF         2 -> 1   new   6 tracks   14.0 mm,  1 vias, B.Cu+F.Cu
+   SW_DRV2          1 -> 0   new  27 tracks   83.4 mm, 10 vias, B.Cu+F.Cu
+   WS1_F            2 -> 1   new   4 tracks    4.6 mm,  0 vias, F.Cu
+   WS4_E            1 -> 0   new  12 tracks   37.8 mm,  4 vias, B.Cu+F.Cu
+worse: 0 nets
+new copper on nets not better: 0 

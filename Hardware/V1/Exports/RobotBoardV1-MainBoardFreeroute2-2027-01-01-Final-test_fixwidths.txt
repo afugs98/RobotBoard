@@ -1,0 +1,14 @@
+route_board from /private/tmp/claude-501/s/859286711241/scratchpad/RobotBoardFreeroute2/Hardware/V1/Scripts
+SENS_VIN: narrowed its longest track, B.Cu (220.03,89.47)-(216.07,82.78), 7.8 mm, to 0.15 mm
+model: 142.8 s; In2 antipads 2702; thermal-spoke keep-outs 98
+    SENS_VIN: width check round 1: 0 tracks widened in place, 1 tracks and vias taken out
+    SENS_VIN: width check round 1: the failed re-route's 1 new items taken out
+    SENS_VIN: width check round 1: re-route left 1 islands open; the 1 items put back
+ 1 ok   the narrowed track was taken out and the (stub) re-route ran                         (1 call(s))
+ 2 ok   after the failed re-route, the net's copper is exactly what it was                   (101 items before, 101 after: 0 extra, 0 missing)
+ 3 ok   the narrowed track is still reported as a WIDTH failure left                         (SENS_VIN 0.15 mm < 0.20 mm)
+   log: SENS_VIN: width check round 1: 0 tracks widened in place, 1 tracks and vias taken out
+   log: SENS_VIN: width check round 1: the failed re-route's 1 new items taken out
+   log: SENS_VIN: width check round 1: re-route left 1 islands open; the 1 items put back
+   log: WIDTH LEFT SENS_VIN 0.15 mm < 0.20 mm
+3 of 3 cases ok

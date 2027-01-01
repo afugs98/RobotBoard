@@ -1,0 +1,4 @@
+import: 32 scaffold links deleted; new copper: 3321 tracks, 52 vias
+prepped copper missing after the import: 0 tracks, 0 vias
+new copper on nets already joined: 485 ['/1. Pack input and protection/RP_GATE', '/10. Sprayer pump switch/G12_IN', '/10. Sprayer pump switch/PUMP_G', '/10. Sprayer pump switch/PUMP_GH', '/10. Sprayer
+wrote out/RobotBoardV1.kicad_pcb

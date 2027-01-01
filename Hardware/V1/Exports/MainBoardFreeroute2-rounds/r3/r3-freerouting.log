@@ -1,0 +1,38 @@
+2027-01-01 13:19:01.558 INFO   Freerouting CLI v2.6.0 (build-date: 2026-11-25)
+2027-01-01 13:19:01.564 INFO   Hardware: 8 CPU cores, 19660 MB RAM
+2027-01-01 13:19:01.937 INFO   [A4384B\120E90] Loading board file 'r3.dsn'...
+2027-01-01 13:19:34.629 WARN   DSN file 'r3.dsn' was loaded with 2 warning(s).
+  Layer 0: bendCost: null -> 0.0; preferredDirectionHorizontal: null -> true; undesiredDirectionTraceCost: 1.0 -> 2.9000000000000004;
+  Layer 1: routable: true -> false; bendCost: null -> 0.0; preferredDirectionHorizontal: null -> true; undesiredDirectionTraceCost: 1.0 -> 2.9000000000000004;
+  Layer 2: routable: true -> false; bendCost: null -> 0.0; preferredDirectionHorizontal: null -> true; undesiredDirectionTraceCost: 1.0 -> 2.9000000000000004;
+  Layer 3: bendCost: null -> 0.0; preferredDirectionHorizontal: null -> false; undesiredDirectionTraceCost: 1.0 -> 1.5;
+2027-01-01 13:19:34.962 INFO   4 multi-pin net-tie cluster(s) identified and indexed.
+2027-01-01 13:19:34.967 INFO   Auto-detected differential pair: /3. USB-C programming and bench power/USB (/3. USB-C programming and bench power/USB_DP, /3. USB-C programming and bench power/USB_DM)
+2027-01-01 13:19:34.967 INFO   [A4384B\120E90] Job 'A4384B\120E90' started at 2027-01-01T20:19:34.967503Z.
+2027-01-01 13:19:38.057 WARN   Design Warning: Board has 1093 pre-existing clearance violation(s) in the loaded design (before routing):
+  - 1093 unfixable violation(s) (cannot be resolved by Freerouting):
+      * 6 pin-to-pin clearance violations (first 5 shown):
+          - R922.2 [net BRAKE4_SNS] <-> R922.1 [net /9. Brake coil switches/BRAKE4_LO]
+          - R920.2 [net BRAKE3_SNS] <-> R920.1 [net /9. Brake coil switches/BRAKE3_LO]
+          - R918.2 [net BRAKE2_SNS] <-> R918.1 [net /9. Brake coil switches/BRAKE2_LO]
+          - R916.2 [net BRAKE1_SNS] <-> R916.1 [net /9. Brake coil switches/BRAKE1_LO]
+          - R743.2 [net /7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CK_DIV] <-> R743.1 [net /7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CHAIN_K]
+          ... and 1 more
+      * 1087 fixed trace/via clearance violations (first 5 shown):
+          - FixedVia#34156 [net N_ENC1_B] <-> ObstacleArea#38
+          - FixedVia#34156 [net N_ENC1_B] <-> ObstacleArea#39
+          - FixedVia#34152 [net /20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS4_F] <-> ObstacleArea#3172
+          - FixedVia#34152 [net /20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS4_F] <-> ObstacleArea#3170
+          - FixedVia#34152 [net /20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS4_F] <-> ObstacleArea#3168
+          ... and 1082 more
+  - 0 potentially fixable violations
+Notice: Freerouting does not modify component placement, board outlines, or fixed items.
+Resolving these 1093 unfixable violation(s) is the responsibility of the board author in their EDA tool (e.g. KiCad).
+2027-01-01 13:19:38.666 INFO   [A4384B\120E90] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=2.
+2027-01-01 13:19:43.318 INFO   [A4384B\120E90] Auto-routing stage started on board '0607cb46ca4b9c2cab0f9d8cb5e0d5d8' with baseline score 725.28 for 491 unrouted items.
+2027-01-01 13:47:56.766 INFO   [A4384B\120E90] Auto-routing pass #1 on board '0607cb46ca4b9c2cab0f9d8cb5e0d5d8' was completed in 1691.30 seconds with score 726.95 (488 unrouted and 1093 violations).
+2027-01-01 13:48:10.144 INFO   [A4384B\120E90] Routing fallback skipped: the pass loop stopped at its pass limit with 488 unrouted, 0 new violations (1093 total), score 726.95.
+2027-01-01 13:48:13.129 INFO   [A4384B\120E90] Auto-routing stage completed: started with 491 unrouted nets, completed in 1711.48 seconds, final score: 726.95 (488 unrouted and 1093 violations), using 0.00 total CPU seconds, 0.00 GB total allocated, and 983.1 MB peak heap usage.
+2027-01-01 13:48:13.833 INFO   [A4384B\120E90] Job 'A4384B\120E90' finished with state: COMPLETED (elapsed: 28 minutes 38.86 seconds, finished at UTC: 2027-01-01T20:48:13.832229Z).
+2027-01-01 13:48:13.855 INFO   Saving output file '/private/tmp/claude-501/s/859286711241/scratchpad/fr2/r3/r3.ses' (SES)...
+2027-01-01 13:48:13.870 INFO   Successfully saved output file '/private/tmp/claude-501/s/859286711241/scratchpad/fr2/r3/r3.ses' (3531389 bytes).

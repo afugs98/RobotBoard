@@ -1,0 +1,17 @@
+# fill areas, d37f9de -> result board (scratch fillarea.py)
+3V3        In2 3V3                      In2.Cu   24252.7 ->   24153.8 mm2 (-98.8), islands 1 -> 1
+3V3        SWPOUR_3V3                   F.Cu         3.5 ->       3.5 mm2 (+0.0), islands 1 -> 1
+3V3_PERIPH In2 3V3_PERIPH (drive side)  In2.Cu    7511.8 ->    7467.4 mm2 (-44.3), islands 1 -> 1
+GND        In1 GND plane                In1.Cu   42344.2 ->   42185.4 mm2 (-158.8), islands 31 -> 31
+GND        In2 GND (power strip)        In2.Cu    9230.3 ->    9217.9 mm2 (-12.4), islands 1 -> 1
+PUMP_LO    PUMP_LO pour                 B.Cu       148.9 ->     109.9 mm2 (-39.1), islands 1 -> 1
+PUMP_LO    PUMP_LO pour                 F.Cu       156.8 ->     154.1 mm2 (-2.7), islands 1 -> 1
+PUMP_PWR   PUMP_PWR pour                B.Cu       187.8 ->     184.3 mm2 (-3.5), islands 2 -> 2
+PUMP_PWR   PUMP_PWR pour                F.Cu       186.9 ->     186.9 mm2 (+0.0), islands 2 -> 2
+SW_24V     SW_24V pour                  B.Cu       237.0 ->     227.4 mm2 (-9.6), islands 1 -> 2
+SW_24V     SW_24V pour                  F.Cu       224.1 ->     224.1 mm2 (+0.0), islands 1 -> 1
+# new copper inside the PUMP_LO, PUMP_PWR, SW_24V pour outlines (scratch pourhit.py)
+PF_AT_LIM_N  crosses PUMP_LO   pour outline on B.Cu : 3 items, 15.3 mm
+PF_AT_LIM_N  crosses PUMP_LO   pour outline on F.Cu : 2 items, 4.7 mm
+PF_AT_LIM_N  crosses PUMP_PWR  pour outline on B.Cu : 2 items, 24.8 mm
+PF_AT_LIM_N  crosses SW_24V    pour outline on B.Cu : 2 items, 28.7 mm

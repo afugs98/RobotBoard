@@ -1,0 +1,37 @@
+2027-01-01 12:33:43.906 INFO   Freerouting CLI v2.6.0 (build-date: 2026-11-25)
+2027-01-01 12:33:43.917 INFO   Hardware: 8 CPU cores, 19660 MB RAM
+2027-01-01 12:33:44.547 INFO   [15B062\A96A1C] Loading board file 'r2.dsn'...
+  Layer 0: bendCost: null -> 0.0; preferredDirectionHorizontal: null -> true; undesiredDirectionTraceCost: 1.0 -> 2.9000000000000004;
+  Layer 1: routable: true -> false; bendCost: null -> 0.0; preferredDirectionHorizontal: null -> true; undesiredDirectionTraceCost: 1.0 -> 2.9000000000000004;
+  Layer 2: routable: true -> false; bendCost: null -> 0.0; preferredDirectionHorizontal: null -> true; undesiredDirectionTraceCost: 1.0 -> 2.9000000000000004;
+  Layer 3: bendCost: null -> 0.0; preferredDirectionHorizontal: null -> false; undesiredDirectionTraceCost: 1.0 -> 1.5;
+2027-01-01 12:34:54.341 INFO   4 multi-pin net-tie cluster(s) identified and indexed.
+2027-01-01 12:34:54.351 INFO   Auto-detected differential pair: /3. USB-C programming and bench power/USB (/3. USB-C programming and bench power/USB_DP, /3. USB-C programming and bench power/USB_DM)
+2027-01-01 12:34:54.352 INFO   [15B062\A96A1C] Job '15B062\A96A1C' started at 2027-01-01T19:34:54.352139Z.
+2027-01-01 12:34:59.638 WARN   Design Warning: Board has 1095 pre-existing clearance violation(s) in the loaded design (before routing):
+  - 1095 unfixable violation(s) (cannot be resolved by Freerouting):
+      * 6 pin-to-pin clearance violations (first 5 shown):
+          - R922.2 [net BRAKE4_SNS] <-> R922.1 [net /9. Brake coil switches/BRAKE4_LO]
+          - R920.2 [net BRAKE3_SNS] <-> R920.1 [net /9. Brake coil switches/BRAKE3_LO]
+          - R918.2 [net BRAKE2_SNS] <-> R918.1 [net /9. Brake coil switches/BRAKE2_LO]
+          - R916.2 [net BRAKE1_SNS] <-> R916.1 [net /9. Brake coil switches/BRAKE1_LO]
+          - R743.2 [net /7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CK_DIV] <-> R743.1 [net /7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CHAIN_K]
+          ... and 1 more
+      * 1089 fixed trace/via clearance violations (first 5 shown):
+          - FixedVia#33923 [net N_ENC1_B] <-> ObstacleArea#38
+          - FixedVia#33923 [net N_ENC1_B] <-> ObstacleArea#39
+          - FixedVia#33919 [net /20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS4_F] <-> ObstacleArea#3208
+          - FixedVia#33919 [net /20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS4_F] <-> ObstacleArea#3206
+          - FixedVia#33919 [net /20. Wheel-speed inputs: four sensor ports, per-channel 5 V {slash} 11 V supply, conditioning/WS4_F] <-> ObstacleArea#3204
+          ... and 1084 more
+  - 0 potentially fixable violations
+Notice: Freerouting does not modify component placement, board outlines, or fixed items.
+Resolving these 1095 unfixable violation(s) is the responsibility of the board author in their EDA tool (e.g. KiCad).
+2027-01-01 12:35:00.664 INFO   [15B062\A96A1C] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=2.
+2027-01-01 12:35:06.420 INFO   [15B062\A96A1C] Auto-routing stage started on board 'efc63e35eda55761d4a89c8d6f7a05ae' with baseline score 717.88 for 504 unrouted items.
+2027-01-01 13:06:32.626 INFO   [15B062\A96A1C] Auto-routing pass #1 on board 'efc63e35eda55761d4a89c8d6f7a05ae' was completed in 1883.72 seconds with score 726.84 (488 unrouted and 1095 violations).
+2027-01-01 13:06:42.442 INFO   [15B062\A96A1C] Routing fallback skipped: the pass loop stopped at its pass limit with 488 unrouted, 0 new violations (1095 total), score 726.84.
+2027-01-01 13:06:44.224 INFO   [15B062\A96A1C] Auto-routing stage completed: started with 504 unrouted nets, completed in 1901.78 seconds, final score: 726.84 (488 unrouted and 1095 violations), using 0.00 total CPU seconds, 0.00 GB total allocated, and 970.9 MB peak heap usage.
+2027-01-01 13:06:44.697 INFO   [15B062\A96A1C] Job '15B062\A96A1C' finished with state: COMPLETED (elapsed: 31 minutes 50.35 seconds, finished at UTC: 2027-01-01T20:06:44.697633Z).
+2027-01-01 13:06:44.721 INFO   Saving output file '/private/tmp/claude-501/s/859286711241/scratchpad/fr2/r2/r2.ses' (SES)...
+2027-01-01 13:06:44.731 INFO   Successfully saved output file '/private/tmp/claude-501/s/859286711241/scratchpad/fr2/r2/r2.ses' (3500630 bytes).

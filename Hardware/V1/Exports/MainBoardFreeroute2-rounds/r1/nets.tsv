@@ -1,0 +1,16 @@
+net	stuck_before	stuck_after	new_tracks	new_mm	new_vias	layers
+CK_DIV	3	2	1	2.89	0	F.Cu
+DSE_INT	5	3	12	16.54	4	B.Cu+F.Cu
+EXP_PWM1	3	1	4	9.69	0	F.Cu
+MB_DIV	4	3	1	1.80	0	F.Cu
+MB_M	2	1	1	1.85	0	F.Cu
+PF_ATL	3	2	31	181.95	10	B.Cu+F.Cu
+PR_ATL	2	1	15	24.61	3	B.Cu+F.Cu
+PR_DIR_R	1	0	14	37.74	5	B.Cu+F.Cu
+PR_VREF_R	2	1	4	31.24	0	F.Cu
+RBR_E	2	1	1	2.16	0	F.Cu
+REGEN_R_A	3	2	2	2.34	0	F.Cu
+SCL	4	3	1	2.19	0	F.Cu
+START_E	2	1	1	2.11	0	F.Cu
+WS1_F	2	1	4	4.63	0	F.Cu
+WS4_E	1	0	12	37.92	4	B.Cu+F.Cu

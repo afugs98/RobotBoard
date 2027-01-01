@@ -1,0 +1,1 @@
+DRC: {'via_dangling': 3, 'lib_footprint_mismatch': 19, 'lib_footprint_issues': 17} unconnected 141

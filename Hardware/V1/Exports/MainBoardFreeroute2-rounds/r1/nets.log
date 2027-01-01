@@ -1,0 +1,20 @@
+stuck joins: 144 on 96 nets before, 127 on 94 nets after
+old tracks and vias missing on the after board: 0
+better: 15 nets (17 joins)
+   CK_DIV           3 -> 2   new   1 tracks    2.9 mm,  0 vias, F.Cu
+   DSE_INT          5 -> 3   new  12 tracks   16.5 mm,  4 vias, B.Cu+F.Cu
+   EXP_PWM1         3 -> 1   new   4 tracks    9.7 mm,  0 vias, F.Cu
+   MB_DIV           4 -> 3   new   1 tracks    1.8 mm,  0 vias, F.Cu
+   MB_M             2 -> 1   new   1 tracks    1.9 mm,  0 vias, F.Cu
+   PF_ATL           3 -> 2   new  31 tracks  181.9 mm, 10 vias, B.Cu+F.Cu
+   PR_ATL           2 -> 1   new  15 tracks   24.6 mm,  3 vias, B.Cu+F.Cu
+   PR_DIR_R         1 -> 0   new  14 tracks   37.7 mm,  5 vias, B.Cu+F.Cu
+   PR_VREF_R        2 -> 1   new   4 tracks   31.2 mm,  0 vias, F.Cu
+   RBR_E            2 -> 1   new   1 tracks    2.2 mm,  0 vias, F.Cu
+   REGEN_R_A        3 -> 2   new   2 tracks    2.3 mm,  0 vias, F.Cu
+   SCL              4 -> 3   new   1 tracks    2.2 mm,  0 vias, F.Cu
+   START_E          2 -> 1   new   1 tracks    2.1 mm,  0 vias, F.Cu
+   WS1_F            2 -> 1   new   4 tracks    4.6 mm,  0 vias, F.Cu
+   WS4_E            1 -> 0   new  12 tracks   37.9 mm,  4 vias, B.Cu+F.Cu
+worse: 0 nets
+new copper on nets not better: 0 

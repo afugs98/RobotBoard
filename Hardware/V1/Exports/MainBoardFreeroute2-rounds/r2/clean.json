@@ -1,0 +1,1515 @@
+{
+ "cuts": [],
+ "dead_ends": [],
+ "duplicates": 0,
+ "nets": {
+  "CHG_E": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 2.46,
+   "tracks": 3,
+   "vias": 0
+  },
+  "CK_DIV": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 2.89,
+   "tracks": 1,
+   "vias": 0
+  },
+  "DISP_DC": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 214.09,
+   "tracks": 21,
+   "vias": 2
+  },
+  "DSE_INT": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 107.65,
+   "tracks": 34,
+   "vias": 12
+  },
+  "EXP_ENC2_B": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 73.74,
+   "tracks": 27,
+   "vias": 6
+  },
+  "EXP_PWM1": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 9.68,
+   "tracks": 4,
+   "vias": 0
+  },
+  "MB_DIV": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 1.8,
+   "tracks": 1,
+   "vias": 0
+  },
+  "MB_M": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 1.85,
+   "tracks": 1,
+   "vias": 0
+  },
+  "OLED_SDA": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 48.34,
+   "tracks": 11,
+   "vias": 1
+  },
+  "ONB_SNS": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 211.73,
+   "tracks": 35,
+   "vias": 8
+  },
+  "PF_ATL": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 181.92,
+   "tracks": 31,
+   "vias": 10
+  },
+  "PF_AT_LIM_N": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 292.8,
+   "tracks": 36,
+   "vias": 7
+  },
+  "PR_ATL": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 24.53,
+   "tracks": 15,
+   "vias": 3
+  },
+  "PR_DIR_R": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 37.72,
+   "tracks": 14,
+   "vias": 5
+  },
+  "PR_VREF_R": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 31.24,
+   "tracks": 4,
+   "vias": 0
+  },
+  "QST_G": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 7.8,
+   "tracks": 5,
+   "vias": 2
+  },
+  "RBR_E": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 2.16,
+   "tracks": 1,
+   "vias": 0
+  },
+  "REGEN_R_A": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 2.34,
+   "tracks": 2,
+   "vias": 0
+  },
+  "SCL": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 2.19,
+   "tracks": 1,
+   "vias": 0
+  },
+  "START_E": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 2.11,
+   "tracks": 1,
+   "vias": 0
+  },
+  "SW24_BUF": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 14.01,
+   "tracks": 6,
+   "vias": 1
+  },
+  "SW_DRV2": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 83.38,
+   "tracks": 27,
+   "vias": 10
+  },
+  "WS1_F": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 4.63,
+   "tracks": 4,
+   "vias": 0
+  },
+  "WS4_E": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 37.83,
+   "tracks": 12,
+   "vias": 4
+  }
+ },
+ "pruned": 52,
+ "useless": [
+  [
+   "joins nothing",
+   "PR_VREF_R",
+   1,
+   0.45,
+   [
+    158.82,
+    112.28
+   ]
+  ],
+  [
+   "joins nothing",
+   "PR_VREF_R",
+   1,
+   0.75,
+   [
+    157.62,
+    112.28
+   ]
+  ],
+  [
+   "joins nothing",
+   "WS3",
+   1,
+   0.48,
+   [
+    184.72,
+    39.72
+   ]
+  ],
+  [
+   "joins nothing",
+   "WS3",
+   1,
+   0.67,
+   [
+    184.72,
+    41.08
+   ]
+  ],
+  [
+   "joins nothing",
+   "SHORT_OK",
+   1,
+   0.6,
+   [
+    161.53,
+    92.32
+   ]
+  ],
+  [
+   "joins nothing",
+   "SHORT_OK",
+   1,
+   0.64,
+   [
+    134.88,
+    95.53
+   ]
+  ],
+  [
+   "joins nothing",
+   "SHORT_OK",
+   2,
+   0.93,
+   [
+    161.32,
+    94.38
+   ]
+  ],
+  [
+   "joins nothing",
+   "ESP33",
+   1,
+   0.38,
+   [
+    146.97,
+    18.28
+   ]
+  ],
+  [
+   "joins nothing",
+   "ESP33",
+   1,
+   0.84,
+   [
+    150.53,
+    18.08
+   ]
+  ],
+  [
+   "joins nothing",
+   "ISF_L_A",
+   1,
+   0.53,
+   [
+    116.72,
+    138.82
+   ]
+  ],
+  [
+   "joins nothing",
+   "ISF_L_A",
+   1,
+   0.55,
+   [
+    114.62,
+    130.88
+   ]
+  ],
+  [
+   "joins nothing",
+   "ISF_L_A",
+   1,
+   0.73,
+   [
+    116.43,
+    134.22
+   ]
+  ],
+  [
+   "joins nothing",
+   "PF_VREF_L",
+   1,
+   0.48,
+   [
+    139.82,
+    142.47
+   ]
+  ],
+  [
+   "joins nothing",
+   "PF_VREF_L",
+   1,
+   0.75,
+   [
+    138.62,
+    142.53
+   ]
+  ],
+  [
+   "joins nothing",
+   "PF_ATL",
+   1,
+   0.73,
+   [
+    176.88,
+    74.72
+   ]
+  ],
+  [
+   "joins nothing",
+   "PF_VREF_R",
+   1,
+   0.22,
+   [
+    138.72,
+    148.38
+   ]
+  ],
+  [
+   "joins nothing",
+   "PF_VREF_R",
+   1,
+   0.32,
+   [
+    135.57,
+    114.97
+   ]
+  ],
+  [
+   "joins nothing",
+   "PF_VREF_R",
+   1,
+   0.52,
+   [
+    169.38,
+    142.68
+   ]
+  ],
+  [
+   "joins nothing",
+   "PF_VREF_R",
+   1,
+   0.75,
+   [
+    109.82,
+    149.88
+   ]
+  ],
+  [
+   "joins nothing",
+   "EXP_PWM3",
+   1,
+   0.39,
+   [
+    211.38,
+    46.67
+   ]
+  ],
+  [
+   "joins nothing",
+   "EXP_PWM3",
+   1,
+   0.84,
+   [
+    207.57,
+    42.72
+   ]
+  ],
+  [
+   "joins nothing",
+   "EXP_PWM3",
+   2,
+   0.98,
+   [
+    211.73,
+    42.58
+   ]
+  ],
+  [
+   "joins nothing",
+   "PR_ATL",
+   1,
+   0.22,
+   [
+    179.43,
+    75.12
+   ]
+  ],
+  [
+   "joins nothing",
+   "PR_ATL",
+   1,
+   0.5,
+   [
+    180.72,
+    75.58
+   ]
+  ],
+  [
+   "joins nothing",
+   "PR_ATL",
+   1,
+   0.53,
+   [
+    154.47,
+    140.18
+   ]
+  ],
+  [
+   "joins nothing",
+   "PR_ATL",
+   1,
+   0.73,
+   [
+    177.53,
+    74.72
+   ]
+  ],
+  [
+   "joins nothing",
+   "TFT_SCK_E",
+   1,
+   0.42,
+   [
+    187.57,
+    91.57
+   ]
+  ],
+  [
+   "joins nothing",
+   "TFT_SCK_E",
+   1,
+   0.73,
+   [
+    187.62,
+    90.47
+   ]
+  ],
+  [
+   "joins nothing",
+   "TFT_MOSI_E",
+   1,
+   0.45,
+   [
+    189.53,
+    91.57
+   ]
+  ],
+  [
+   "joins nothing",
+   "TFT_MOSI_E",
+   1,
+   0.73,
+   [
+    189.57,
+    90.47
+   ]
+  ],
+  [
+   "joins nothing",
+   "PR_AT_LIM_N",
+   1,
+   0.53,
+   [
+    153.57,
+    141.82
+   ]
+  ],
+  [
+   "joins nothing",
+   "PR_AT_LIM_N",
+   1,
+   0.71,
+   [
+    152.07,
+    146.43
+   ]
+  ],
+  [
+   "joins nothing",
+   "PR_AT_LIM_N",
+   2,
+   1.05,
+   [
+    152.47,
+    141.82
+   ]
+  ],
+  [
+   "joins nothing",
+   "U0TXD",
+   1,
+   0.5,
+   [
+    110.43,
+    25.03
+   ]
+  ],
+  [
+   "joins nothing",
+   "U0TXD",
+   1,
+   1.15,
+   [
+    84.62,
+    3.02
+   ]
+  ],
+  [
+   "joins nothing",
+   "ESP_IO0",
+   1,
+   0.22,
+   [
+    107.62,
+    23.08
+   ]
+  ],
+  [
+   "joins nothing",
+   "ESP_IO0",
+   1,
+   0.22,
+   [
+    96.03,
+    11.62
+   ]
+  ],
+  [
+   "joins nothing",
+   "ESP_IO0",
+   1,
+   0.72,
+   [
+    121.97,
+    31.38
+   ]
+  ],
+  [
+   "joins nothing",
+   "ESP_IO0",
+   1,
+   0.8,
+   [
+    169.43,
+    24.42
+   ]
+  ],
+  [
+   "joins nothing",
+   "ESP_IO0",
+   1,
+   0.84,
+   [
+    91.68,
+    3.02
+   ]
+  ],
+  [
+   "joins nothing",
+   "ESP_IO0",
+   2,
+   1.01,
+   [
+    170.78,
+    24.47
+   ]
+  ],
+  [
+   "joins nothing",
+   "ESP_IO0",
+   1,
+   1.38,
+   [
+    189.32,
+    9.58
+   ]
+  ],
+  [
+   "joins nothing",
+   "SCK_E",
+   1,
+   0.47,
+   [
+    241.23,
+    75.08
+   ]
+  ],
+  [
+   "joins nothing",
+   "SCK_E",
+   1,
+   0.73,
+   [
+    242.57,
+    75.08
+   ]
+  ],
+  [
+   "joins nothing",
+   "CS_E",
+   1,
+   0.46,
+   [
+    251.27,
+    78.97
+   ]
+  ],
+  [
+   "joins nothing",
+   "CS_E",
+   1,
+   0.74,
+   [
+    248.27,
+    77.97
+   ]
+  ],
+  [
+   "joins nothing",
+   "RBL_E",
+   1,
+   0.45,
+   [
+    251.23,
+    76.08
+   ]
+  ],
+  [
+   "joins nothing",
+   "RBL_E",
+   1,
+   0.73,
+   [
+    249.73,
+    75.78
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE4_SNS",
+   1,
+   0.22,
+   [
+    130.43,
+    127.97
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE4_SNS",
+   1,
+   0.22,
+   [
+    135.03,
+    125.57
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE4_SNS",
+   1,
+   0.32,
+   [
+    130.07,
+    130.82
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE4_SNS",
+   1,
+   0.53,
+   [
+    135.47,
+    120.88
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE4_SNS",
+   1,
+   0.56,
+   [
+    129.12,
+    124.97
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE4_SNS",
+   1,
+   0.71,
+   [
+    134.93,
+    126.07
+   ]
+  ],
+  [
+   "joins nothing",
+   "PR_NFAULT_N",
+   1,
+   0.56,
+   [
+    165.57,
+    143.97
+   ]
+  ],
+  [
+   "joins nothing",
+   "PR_NFAULT_N",
+   1,
+   0.73,
+   [
+    139.03,
+    133.22
+   ]
+  ],
+  [
+   "joins nothing",
+   "PR_NFAULT_N",
+   1,
+   0.75,
+   [
+    163.78,
+    146.47
+   ]
+  ],
+  [
+   "joins nothing",
+   "PR_NFAULT_N",
+   3,
+   1.56,
+   [
+    163.68,
+    144.72
+   ]
+  ],
+  [
+   "joins nothing",
+   "PR_REGEN_N",
+   1,
+   0.53,
+   [
+    156.07,
+    141.82
+   ]
+  ],
+  [
+   "joins nothing",
+   "PR_REGEN_N",
+   1,
+   0.55,
+   [
+    153.22,
+    144.62
+   ]
+  ],
+  [
+   "joins nothing",
+   "PR_REGEN_N",
+   1,
+   0.74,
+   [
+    157.43,
+    147.38
+   ]
+  ],
+  [
+   "joins nothing",
+   "SAFE_SDA",
+   1,
+   0.48,
+   [
+    145.68,
+    135.47
+   ]
+  ],
+  [
+   "joins nothing",
+   "SAFE_SDA",
+   1,
+   0.48,
+   [
+    186.07,
+    127.62
+   ]
+  ],
+  [
+   "joins nothing",
+   "SAFE_SDA",
+   1,
+   0.71,
+   [
+    116.78,
+    128.47
+   ]
+  ],
+  [
+   "joins nothing",
+   "SAFE_SDA",
+   1,
+   0.73,
+   [
+    183.47,
+    127.32
+   ]
+  ],
+  [
+   "joins nothing",
+   "SAFE_SDA",
+   1,
+   0.74,
+   [
+    134.53,
+    104.53
+   ]
+  ],
+  [
+   "joins nothing",
+   "SAFE_SDA",
+   1,
+   0.79,
+   [
+    148.07,
+    136.03
+   ]
+  ],
+  [
+   "joins nothing",
+   "PF_REGEN_N",
+   1,
+   0.53,
+   [
+    113.07,
+    142.38
+   ]
+  ],
+  [
+   "joins nothing",
+   "PF_REGEN_N",
+   1,
+   0.55,
+   [
+    110.22,
+    143.93
+   ]
+  ],
+  [
+   "joins nothing",
+   "PF_REGEN_N",
+   1,
+   0.75,
+   [
+    114.78,
+    146.47
+   ]
+  ],
+  [
+   "joins nothing",
+   "PWM_R",
+   1,
+   0.5,
+   [
+    95.93,
+    35.72
+   ]
+  ],
+  [
+   "joins nothing",
+   "PWM_R",
+   1,
+   0.52,
+   [
+    88.12,
+    35.53
+   ]
+  ],
+  [
+   "joins nothing",
+   "PWM_R",
+   2,
+   1.04,
+   [
+    94.32,
+    36.92
+   ]
+  ],
+  [
+   "joins nothing",
+   "PWM_R",
+   2,
+   1.29,
+   [
+    91.53,
+    35.88
+   ]
+  ],
+  [
+   "joins nothing",
+   "WS1_F",
+   1,
+   0.53,
+   [
+    112.07,
+    14.38
+   ]
+  ],
+  [
+   "joins nothing",
+   "WS1_F",
+   1,
+   0.56,
+   [
+    118.43,
+    12.98
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE1_SNS",
+   1,
+   0.32,
+   [
+    138.57,
+    124.07
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE1_SNS",
+   1,
+   0.56,
+   [
+    135.22,
+    123.97
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE1_SNS",
+   1,
+   0.72,
+   [
+    136.78,
+    126.07
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE1_SNS",
+   3,
+   1.51,
+   [
+    136.57,
+    124.07
+   ]
+  ],
+  [
+   "joins nothing",
+   "START_RAW",
+   1,
+   0.33,
+   [
+    67.97,
+    140.68
+   ]
+  ],
+  [
+   "joins nothing",
+   "START_RAW",
+   1,
+   0.52,
+   [
+    8.48,
+    141.18
+   ]
+  ],
+  [
+   "joins nothing",
+   "START_RAW",
+   2,
+   2.19,
+   [
+    11.88,
+    145.18
+   ]
+  ],
+  [
+   "joins nothing",
+   "EXP_ENC2_B",
+   1,
+   0.4,
+   [
+    245.52,
+    44.83
+   ]
+  ],
+  [
+   "joins nothing",
+   "EXP_ENC2_B",
+   1,
+   0.51,
+   [
+    247.88,
+    40.47
+   ]
+  ],
+  [
+   "joins nothing",
+   "EXP_ENC2_B",
+   2,
+   1.43,
+   [
+    249.02,
+    43.22
+   ]
+  ],
+  [
+   "joins nothing",
+   "ISR_R_A",
+   1,
+   0.48,
+   [
+    122.07,
+    131.57
+   ]
+  ],
+  [
+   "joins nothing",
+   "ISR_R_A",
+   1,
+   0.55,
+   [
+    115.93,
+    135.32
+   ]
+  ],
+  [
+   "joins nothing",
+   "EXP_I2C4_SCL",
+   1,
+   0.33,
+   [
+    199.57,
+    37.83
+   ]
+  ],
+  [
+   "joins nothing",
+   "ONB_SNS",
+   1,
+   0.01,
+   [
+    170.6,
+    95.53
+   ]
+  ],
+  [
+   "joins nothing",
+   "WS1",
+   1,
+   0.4,
+   [
+    94.47,
+    49.92
+   ]
+  ],
+  [
+   "joins nothing",
+   "WS1",
+   1,
+   0.51,
+   [
+    95.82,
+    49.92
+   ]
+  ],
+  [
+   "joins nothing",
+   "OLED_SDA",
+   1,
+   0.8,
+   [
+    100.07,
+    37.83
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE_RELEASE",
+   1,
+   0.45,
+   [
+    26.47,
+    16.53
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE_RELEASE",
+   1,
+   0.67,
+   [
+    27.83,
+    16.58
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE2_SNS",
+   1,
+   0.32,
+   [
+    140.82,
+    126.93
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE2_SNS",
+   1,
+   0.53,
+   [
+    132.88,
+    124.72
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE2_SNS",
+   1,
+   0.56,
+   [
+    140.93,
+    128.57
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE2_SNS",
+   1,
+   0.72,
+   [
+    136.12,
+    126.07
+   ]
+  ],
+  [
+   "joins nothing",
+   "EXP_UARTB_TX",
+   1,
+   0.53,
+   [
+    211.43,
+    33.22
+   ]
+  ],
+  [
+   "joins nothing",
+   "EXP_PWM2",
+   1,
+   0.4,
+   [
+    199.03,
+    41.33
+   ]
+  ],
+  [
+   "joins nothing",
+   "EXP_PWM2",
+   2,
+   0.84,
+   [
+    199.03,
+    42.58
+   ]
+  ],
+  [
+   "joins nothing",
+   "ISR_L_A",
+   1,
+   0.51,
+   [
+    120.62,
+    138.07
+   ]
+  ],
+  [
+   "joins nothing",
+   "ISR_L_A",
+   1,
+   0.51,
+   [
+    126.82,
+    134.93
+   ]
+  ],
+  [
+   "joins nothing",
+   "ISR_L_A",
+   1,
+   0.74,
+   [
+    117.68,
+    132.78
+   ]
+  ],
+  [
+   "joins nothing",
+   "SDA",
+   1,
+   0.71,
+   [
+    171.38,
+    68.97
+   ]
+  ],
+  [
+   "joins nothing",
+   "SDA",
+   1,
+   0.79,
+   [
+    167.62,
+    59.58
+   ]
+  ],
+  [
+   "joins nothing",
+   "SDA",
+   1,
+   0.84,
+   [
+    169.47,
+    13.42
+   ]
+  ],
+  [
+   "joins nothing",
+   "SDA",
+   2,
+   1.04,
+   [
+    171.22,
+    14.22
+   ]
+  ],
+  [
+   "joins nothing",
+   "MDD_N",
+   1,
+   0.01,
+   [
+    105.1,
+    125.78
+   ]
+  ],
+  [
+   "joins nothing",
+   "MDD_N",
+   1,
+   0.01,
+   [
+    107.46,
+    125.69
+   ]
+  ],
+  [
+   "joins nothing",
+   "MDD_N",
+   2,
+   0.68,
+   [
+    108.28,
+    127.4
+   ]
+  ],
+  [
+   "joins nothing",
+   "MDD_N",
+   1,
+   0.85,
+   [
+    96.72,
+    139.72
+   ]
+  ],
+  [
+   "joins nothing",
+   "MB_SEL",
+   1,
+   0.21,
+   [
+    59.67,
+    88.18
+   ]
+  ],
+  [
+   "joins nothing",
+   "MB_SEL",
+   1,
+   0.51,
+   [
+    60.67,
+    87.22
+   ]
+  ],
+  [
+   "joins nothing",
+   "MB_SEL",
+   1,
+   0.53,
+   [
+    60.58,
+    88.97
+   ]
+  ],
+  [
+   "joins nothing",
+   "MB_SEL",
+   1,
+   0.6,
+   [
+    58.38,
+    86.82
+   ]
+  ],
+  [
+   "joins nothing",
+   "MB_SEL",
+   2,
+   1.03,
+   [
+    58.67,
+    88.57
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE3_SNS",
+   1,
+   0.33,
+   [
+    130.72,
+    128.82
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE3_SNS",
+   1,
+   0.56,
+   [
+    138.57,
+    121.47
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE3_SNS",
+   1,
+   0.71,
+   [
+    135.47,
+    127.47
+   ]
+  ],
+  [
+   "joins nothing",
+   "BRAKE3_SNS",
+   2,
+   0.92,
+   [
+    132.43,
+    122.47
+   ]
+  ],
+  [
+   "joins nothing",
+   "EXP_PWM4",
+   1,
+   0.38,
+   [
+    198.97,
+    47.08
+   ]
+  ],
+  [
+   "joins nothing",
+   "EXP_PWM4",
+   1,
+   0.85,
+   [
+    203.43,
+    45.22
+   ]
+  ],
+  [
+   "joins nothing",
+   "EXP_PWM4",
+   2,
+   0.98,
+   [
+    199.47,
+    45.17
+   ]
+  ],
+  [
+   "joins nothing",
+   "START_RAW2",
+   1,
+   0.51,
+   [
+    144.57,
+    12.88
+   ]
+  ],
+  [
+   "joins nothing",
+   "START_RAW2",
+   1,
+   0.51,
+   [
+    141.72,
+    13.92
+   ]
+  ],
+  [
+   "joins nothing",
+   "WS4_E",
+   1,
+   0.45,
+   [
+    177.07,
+    37.78
+   ]
+  ],
+  [
+   "joins nothing",
+   "PUMP_ON",
+   1,
+   0.45,
+   [
+    148.82,
+    16.72
+   ]
+  ],
+  [
+   "joins nothing",
+   "PUMP_ON",
+   1,
+   0.85,
+   [
+    150.53,
+    16.83
+   ]
+  ]
+ ]
+}

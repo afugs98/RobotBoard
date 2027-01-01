@@ -1,0 +1,14 @@
+DRC: {'via_dangling': 3, 'lib_footprint_mismatch': 19, 'lib_footprint_issues': 17} unconnected 112
+R3: 65 high-Z nets; Power-class copper within 1.0 mm of 0
+R2: B.Cu tracks of split-sensitive nets over an In2 split or void: 0 (sample points waived at own vias: 437)
+R5: 12 guarded nets, 98 aggressor nets; problems 0 (sample points waived near own pads: 16)
+ISLANDS: stuck connections 112 on 87 nets (deferred socket stubs 0)
+PADLESS: islands with no pad 0
+WIDTH: nets with a floor 77; nets with a track below the width its current needs: 0; with vias rated below their current: 0
+VIP: vias in an SMD pad 0, touching one 0 (thermal-pad vias, allowed: 60)
+JOINED: nets joined on the base board (03c9070, joined_base.txt: 456) now with a stuck island: 17
+RAILGAP: 120 spots (stuck high 108, stuck low 12) under 0.30 mm and 3 waived spots (pin pitch); 123 in all, baseline 123; new or worse 0
+PROTECTED: MOTOR_BUS     215 items, bee328e5e84b
+PROTECTED: MOTOR_BUS_IN   37 items, 0f279f87ad76
+PROTECTED: TRK_FUSED      40 items, c9a0790e8cda
+FAILS: ['ISLANDS: 112', 'JOINED: BRAKE4_SNS, CHG_OK_BUF, ESP33, EXP3_P15, EXP3_P17, EXP_PWM1, GPS_TX_O, ISF_L_A, ISR_R_A, MB_DIV, NF_OK, PR_DIR_L, PUMP_ON, RBR_E, TFT_SCK, TFT_SCK_E, TRIP_CLR_N']

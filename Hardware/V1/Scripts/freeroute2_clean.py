@@ -18,7 +18,8 @@ touch the way KiCad joins them: a track end, via centre or pad centre inside the
      near the spot);
    - its own checks find it: R3 (new copper of a high-Z net within 1.0 mm of Power-class copper on the same layer),
      VIP (a new via in or touching an SMD pad), a new via's hole under 0.45 mm from a pad's drill or under 0.2 mm
-     from another via's (JLC hole to hole);
+     from another via's (JLC hole to hole), or under 0.30 mm from another net's plated-pad copper (inner-layer PTH
+     hole to copper);
    - --cut names its net and it has an item within r mm of (x, y) (board mm).
    With --prev=<board>, items on that board (an earlier round's cleaned and checked copper) are never cut; a clash
    with one cuts the other side.
@@ -482,6 +483,9 @@ for t in NEW:
             if dr.x > 0:
                 if (pd.GetPosition() - c).EuclideanNorm() - max(dr.x, dr.y) / 2 - rh < p.FromMM(0.45):
                     mark[u] = "hole to hole %s.%s" % (fp.GetReference(), pd.GetNumber())
+                elif pd.GetAttribute() != p.PAD_ATTRIB_NPTH and pd.GetNetCode() != t.GetNetCode() and \
+                        pd.GetEffectiveShape(p.In1_Cu).Collide(c, int(rh + p.FromMM(0.30))):
+                    mark[u] = "via hole to PTH copper %s.%s" % (fp.GetReference(), pd.GetNumber())
         for o in all_vias:
             if o.m_Uuid.AsString() != u and abs(o.GetPosition().x - c.x) < p.FromMM(2) and \
                     abs(o.GetPosition().y - c.y) < p.FromMM(2):

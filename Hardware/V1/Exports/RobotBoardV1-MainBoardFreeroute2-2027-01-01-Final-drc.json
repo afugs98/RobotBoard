@@ -1,0 +1,2945 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2027-01-01T14:06:06",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.6",
+    "schematic_parity": [],
+    "source": "RobotBoardV1.kicad_pcb",
+    "unconnected_items": [
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [PR_VREF_R] on F.Cu, length 6.3160 mm",
+                    "pos": {
+                        "x": 224.85,
+                        "y": 190.525
+                    },
+                    "uuid": "b0445db3-0cec-4545-87d2-f72b792d3660"
+                },
+                {
+                    "description": "Pad 1 [PR_VREF_R] of R1637 on F.Cu",
+                    "pos": {
+                        "x": 209.2,
+                        "y": 162.525
+                    },
+                    "uuid": "9eb1b624-06d8-4390-8c5a-ed70afd7a642"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_PWM_L] of R1816 on F.Cu",
+                    "pos": {
+                        "x": 134.275,
+                        "y": 172.2
+                    },
+                    "uuid": "12207ac2-197c-429d-a326-b286e75f167a"
+                },
+                {
+                    "description": "PTH pad 1 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_PWM_L] of J1803",
+                    "pos": {
+                        "x": 229.125,
+                        "y": 200.135
+                    },
+                    "uuid": "1a7d3f49-8da2-4aed-a97f-e548d96b64ad"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CHG_E] of R1552 on F.Cu",
+                    "pos": {
+                        "x": 231.6,
+                        "y": 111.275
+                    },
+                    "uuid": "6fb74a5c-58a1-49e0-9228-4ed929eb4b90"
+                },
+                {
+                    "description": "Track [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CHG_E] on F.Cu, length 1.5684 mm",
+                    "pos": {
+                        "x": 320.595,
+                        "y": 104.0325
+                    },
+                    "uuid": "10b15be9-1bf5-4e5f-beb8-8bceb16b2d7e"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 4 [WS3] of U2006 on F.Cu",
+                    "pos": {
+                        "x": 234.945,
+                        "y": 91.7075
+                    },
+                    "uuid": "fd2c7267-2d5f-4aac-8c8a-862514e15398"
+                },
+                {
+                    "description": "Pad 9 [WS3] of U1504 on F.Cu",
+                    "pos": {
+                        "x": 322.5075,
+                        "y": 95.845
+                    },
+                    "uuid": "762c1196-8253-41dc-b793-4784c8fe49b2"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [SHORT_OK] of U904 on F.Cu",
+                    "pos": {
+                        "x": 79.9575,
+                        "y": 77.295
+                    },
+                    "uuid": "4c58cbaa-6deb-44b0-a653-9a6cf0694680"
+                },
+                {
+                    "description": "Pad 6 [SHORT_OK] of U1711 on F.Cu",
+                    "pos": {
+                        "x": 184.2325,
+                        "y": 145.545
+                    },
+                    "uuid": "1dc399b1-028e-42d2-8f7c-2f6b30dd969f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 4 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/TRIP_CLR_N] of U1721 on F.Cu",
+                    "pos": {
+                        "x": 206.945,
+                        "y": 127.2075
+                    },
+                    "uuid": "0978fcea-1be5-41f1-8175-c14387199c3e"
+                },
+                {
+                    "description": "Pad 6 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/TRIP_CLR_N] of U1718 on F.Cu",
+                    "pos": {
+                        "x": 213.725,
+                        "y": 142.295
+                    },
+                    "uuid": "9d2a1c16-927d-4f9d-8eba-2683a9cf5409"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [ESP33] of R1545 on F.Cu",
+                    "pos": {
+                        "x": 196.6,
+                        "y": 68.275
+                    },
+                    "uuid": "b3cc92e9-a815-4b8d-86e3-1a52681c629c"
+                },
+                {
+                    "description": "Pad 1 [ESP33] of R1535 on F.Cu",
+                    "pos": {
+                        "x": 147.4,
+                        "y": 85.275
+                    },
+                    "uuid": "70f089d7-a85f-4d1f-aa24-de2671874ade"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MOSI_E] of R1545 on F.Cu",
+                    "pos": {
+                        "x": 194.95,
+                        "y": 68.275
+                    },
+                    "uuid": "50dc80ba-f6fc-4648-914f-e2f12215ca78"
+                },
+                {
+                    "description": "Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MOSI_E] of R1524 on F.Cu",
+                    "pos": {
+                        "x": 290.775,
+                        "y": 128.7
+                    },
+                    "uuid": "780b3dba-e47b-4e05-b565-0bb678c3e7ce"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MOSI_E] of R1524 on F.Cu",
+                    "pos": {
+                        "x": 290.775,
+                        "y": 128.7
+                    },
+                    "uuid": "780b3dba-e47b-4e05-b565-0bb678c3e7ce"
+                },
+                {
+                    "description": "Pad 5 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MOSI_E] of U1501 on F.Cu",
+                    "pos": {
+                        "x": 293.2825,
+                        "y": 127.195
+                    },
+                    "uuid": "66606faf-5554-423b-a820-2d4b0d9168c2"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISF_L_A] on F.Cu, length 0.0500 mm",
+                    "pos": {
+                        "x": 166.975,
+                        "y": 187.725
+                    },
+                    "uuid": "1b90256a-4978-4231-a09c-64b2b465b662"
+                },
+                {
+                    "description": "Pad 2 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISF_L_A] of R1606 on F.Cu",
+                    "pos": {
+                        "x": 164.1,
+                        "y": 187.525
+                    },
+                    "uuid": "882db67c-6667-4799-bff4-3a6f7e3aff1e"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 9 [PF_VREF_L] of J1802",
+                    "pos": {
+                        "x": 162.125,
+                        "y": 200.135
+                    },
+                    "uuid": "5f14916e-2f9b-403a-a797-3218207d25a4"
+                },
+                {
+                    "description": "Pad 3 [PF_VREF_L] of Q1601 on F.Cu",
+                    "pos": {
+                        "x": 187.9125,
+                        "y": 192.745
+                    },
+                    "uuid": "88a3e64e-1eda-4f87-99db-66510145daec"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [PF_VREF_L] of R1630 on F.Cu",
+                    "pos": {
+                        "x": 215.45,
+                        "y": 188.525
+                    },
+                    "uuid": "0ba8269c-54ad-44c1-a39a-034317db0fc5"
+                },
+                {
+                    "description": "Pad 1 [PF_VREF_L] of R1631 on F.Cu",
+                    "pos": {
+                        "x": 190.2,
+                        "y": 192.775
+                    },
+                    "uuid": "41a4143c-2001-4783-9590-df15238d44ec"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [PF_ATL] on F.Cu, length 3.0018 mm",
+                    "pos": {
+                        "x": 160.1528,
+                        "y": 188.4222
+                    },
+                    "uuid": "b96f9da5-f7d1-4186-8ca1-e4869a04d772"
+                },
+                {
+                    "description": "Pad 2 [PF_ATL] of R1829 on F.Cu",
+                    "pos": {
+                        "x": 161.025,
+                        "y": 190.45
+                    },
+                    "uuid": "77284a8a-bd02-4b27-8997-1bf62711ff78"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/REGEN_R_A] of R1622 on F.Cu",
+                    "pos": {
+                        "x": 218.5,
+                        "y": 178.445
+                    },
+                    "uuid": "d5f420a3-9bf1-43b3-916f-c82799496c59"
+                },
+                {
+                    "description": "Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/REGEN_R_A] of R1623 on F.Cu",
+                    "pos": {
+                        "x": 221.75,
+                        "y": 178.445
+                    },
+                    "uuid": "d6e8b25d-984e-422f-a1f8-61c8a3bdae02"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/REGEN_R_A] of R1623 on F.Cu",
+                    "pos": {
+                        "x": 221.75,
+                        "y": 178.445
+                    },
+                    "uuid": "d6e8b25d-984e-422f-a1f8-61c8a3bdae02"
+                },
+                {
+                    "description": "Track [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/REGEN_R_A] on F.Cu, length 0.8839 mm",
+                    "pos": {
+                        "x": 225.575,
+                        "y": 177.82
+                    },
+                    "uuid": "071e1d4d-8141-4c8e-963a-f9bc1bb9c38b"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM1] on F.Cu, length 2.9325 mm",
+                    "pos": {
+                        "x": 262.3268,
+                        "y": 91.1518
+                    },
+                    "uuid": "3e8ad072-78a5-4a09-98b9-038f5df295ef"
+                },
+                {
+                    "description": "Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM1] of R2123 on F.Cu",
+                    "pos": {
+                        "x": 321.525,
+                        "y": 137.35
+                    },
+                    "uuid": "9049e53a-aa84-4d75-9e93-e50b4a1bb3d6"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [PF_VREF_R] of R1633 on F.Cu",
+                    "pos": {
+                        "x": 187.7,
+                        "y": 167.525
+                    },
+                    "uuid": "172a64de-93de-431c-8310-0d4ce40f2b60"
+                },
+                {
+                    "description": "Pad 3 [PF_VREF_R] of Q1602 on F.Cu",
+                    "pos": {
+                        "x": 185.4125,
+                        "y": 165.245
+                    },
+                    "uuid": "3bad31d9-8687-4d68-a697-233dbb342665"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM3] of D2112 on F.Cu",
+                    "pos": {
+                        "x": 261.595,
+                        "y": 96.995
+                    },
+                    "uuid": "17d206dc-cdaa-4922-a794-a0d013daec8a"
+                },
+                {
+                    "description": "Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM3] of R2125 on F.Cu",
+                    "pos": {
+                        "x": 326.275,
+                        "y": 126.2
+                    },
+                    "uuid": "234f8178-96ab-489f-8fed-b3e33bf05bb1"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CK_DIV] on F.Cu, length 2.8885 mm",
+                    "pos": {
+                        "x": 143.2325,
+                        "y": 173.195
+                    },
+                    "uuid": "e47d688c-437f-48e6-9e88-c684e3ca4e76"
+                },
+                {
+                    "description": "Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CK_DIV] of R742 on F.Cu",
+                    "pos": {
+                        "x": 143.275,
+                        "y": 175.2
+                    },
+                    "uuid": "9a872a47-72d6-4f76-a239-f5f0125f33da"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CK_DIV] of R743 on F.Cu",
+                    "pos": {
+                        "x": 145.45,
+                        "y": 173.275
+                    },
+                    "uuid": "fcf0b0c7-7a4d-4206-8039-c758a8fdf045"
+                },
+                {
+                    "description": "Track [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CK_DIV] on F.Cu, length 2.8885 mm",
+                    "pos": {
+                        "x": 143.2325,
+                        "y": 173.195
+                    },
+                    "uuid": "e47d688c-437f-48e6-9e88-c684e3ca4e76"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/11. Tracker supply and header/GPS_TX_O] of R1107 on F.Cu",
+                    "pos": {
+                        "x": 213.525,
+                        "y": 131.35
+                    },
+                    "uuid": "fe0b1141-3845-4e04-b2b1-707d5a5f53d0"
+                },
+                {
+                    "description": "PTH pad 6 [/11. Tracker supply and header/GPS_TX_O] of J1101",
+                    "pos": {
+                        "x": 247.785,
+                        "y": 176.515
+                    },
+                    "uuid": "c1da155b-f748-45ca-98ae-1bfe2295c552"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [PR_ATL] of R515 on F.Cu",
+                    "pos": {
+                        "x": 230.95,
+                        "y": 126.025
+                    },
+                    "uuid": "fee6c5fd-0b59-47ac-baa1-16b071915010"
+                },
+                {
+                    "description": "Pad 5 [PR_ATL] of U1505 on F.Cu",
+                    "pos": {
+                        "x": 294.7825,
+                        "y": 136.195
+                    },
+                    "uuid": "83ebb3dc-2fb9-47ec-afa0-1d465b1bde45"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [TFT_SCK_E] of U1901 on F.Cu",
+                    "pos": {
+                        "x": 237.745,
+                        "y": 139.757498
+                    },
+                    "uuid": "83eb86b4-0db9-46f3-affe-3eaab2e86739"
+                },
+                {
+                    "description": "Pad 24 [TFT_SCK_E] of U401 on F.Cu",
+                    "pos": {
+                        "x": 215.715,
+                        "y": 75.25
+                    },
+                    "uuid": "4a961cdc-91dc-409a-a5fe-4ff5546a236f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 3 [/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_SCK] of U1901 on F.Cu",
+                    "pos": {
+                        "x": 238.395,
+                        "y": 139.757498
+                    },
+                    "uuid": "5ccc2eac-f022-4347-9449-365d4d39fb93"
+                },
+                {
+                    "description": "PTH pad 7 [/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_SCK] of J1901",
+                    "pos": {
+                        "x": 247.785,
+                        "y": 156.055
+                    },
+                    "uuid": "55297b01-cd3e-4bf7-a51b-3fa3bbd11687"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 5 [TFT_MOSI_E] of U1901 on F.Cu",
+                    "pos": {
+                        "x": 239.695,
+                        "y": 139.757498
+                    },
+                    "uuid": "8329868a-e919-4b14-9353-fe179aa29829"
+                },
+                {
+                    "description": "Pad 37 [TFT_MOSI_E] of U401 on F.Cu",
+                    "pos": {
+                        "x": 218.75,
+                        "y": 58.76
+                    },
+                    "uuid": "b4854210-be4e-431e-ad83-b09642453525"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [PR_AT_LIM_N] on F.Cu, length 1.1000 mm",
+                    "pos": {
+                        "x": 202.475,
+                        "y": 191.825
+                    },
+                    "uuid": "224955f5-40bb-4fdf-ba8e-74cbb4e31680"
+                },
+                {
+                    "description": "Pad 2 [PR_AT_LIM_N] of R1210 on F.Cu",
+                    "pos": {
+                        "x": 146.35,
+                        "y": 83.025
+                    },
+                    "uuid": "7f291da0-af25-4053-8592-69d29df01f11"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [U0TXD] of U304 on F.Cu",
+                    "pos": {
+                        "x": 160.9075,
+                        "y": 75.145
+                    },
+                    "uuid": "d56fc9ec-f87a-41e7-bf1c-98edace1ce21"
+                },
+                {
+                    "description": "Pad 35 [U0TXD] of U401 on F.Cu",
+                    "pos": {
+                        "x": 218.75,
+                        "y": 61.3
+                    },
+                    "uuid": "e32af5e4-a47e-4583-b8a9-c77616d580d3"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 5 [U0TXD] of J1902",
+                    "pos": {
+                        "x": 245.235,
+                        "y": 136.895
+                    },
+                    "uuid": "d3db9647-499a-4e4b-9d56-37ebe652364f"
+                },
+                {
+                    "description": "Pad 35 [U0TXD] of U401 on F.Cu",
+                    "pos": {
+                        "x": 218.75,
+                        "y": 61.3
+                    },
+                    "uuid": "e32af5e4-a47e-4583-b8a9-c77616d580d3"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [ESP_IO0] on B.Cu, length 1.7500 mm",
+                    "pos": {
+                        "x": 220.775,
+                        "y": 76.525
+                    },
+                    "uuid": "a29430bc-3d06-4aa5-8dba-736a226426fd"
+                },
+                {
+                    "description": "PTH pad 6 [ESP_IO0] of J1902",
+                    "pos": {
+                        "x": 247.775,
+                        "y": 136.895
+                    },
+                    "uuid": "edaaf8a9-43bd-4e39-8608-3bb498a555f8"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/SCK_E] of R1544 on F.Cu",
+                    "pos": {
+                        "x": 197.2,
+                        "y": 71.775
+                    },
+                    "uuid": "bc7a79ea-1918-4025-8bb4-cc94dd7f8035"
+                },
+                {
+                    "description": "Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/SCK_E] of R1523 on F.Cu",
+                    "pos": {
+                        "x": 290.775,
+                        "y": 125.2
+                    },
+                    "uuid": "f5f2005d-1b61-4506-ae6e-d32514b5fffd"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/SCK_B] of R1513 on F.Cu",
+                    "pos": {
+                        "x": 279.95,
+                        "y": 97.275
+                    },
+                    "uuid": "260af17a-3e77-4c48-b214-b2886f843f10"
+                },
+                {
+                    "description": "Pad 3 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/SCK_B] of U1501 on F.Cu",
+                    "pos": {
+                        "x": 293.2825,
+                        "y": 125.895
+                    },
+                    "uuid": "0bbbc897-5698-420e-aff6-1ddd8386bab6"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CS_B] of R1515 on F.Cu",
+                    "pos": {
+                        "x": 279.95,
+                        "y": 122.525
+                    },
+                    "uuid": "a5d011bd-ca30-421a-bc3b-c2eafffb9f2a"
+                },
+                {
+                    "description": "Pad 8 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CS_B] of U1501 on F.Cu",
+                    "pos": {
+                        "x": 299.0075,
+                        "y": 128.495
+                    },
+                    "uuid": "6ba329d2-0efd-49d1-b9c7-24ec82d23977"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CS_E] on F.Cu, length 0.2121 mm",
+                    "pos": {
+                        "x": 298.025,
+                        "y": 128.225
+                    },
+                    "uuid": "6d23ddf0-bbdc-4bf1-9e87-5329cd5cab3f"
+                },
+                {
+                    "description": "Pad 3 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CS_E] of R1548 on F.Cu",
+                    "pos": {
+                        "x": 201.27,
+                        "y": 77.395
+                    },
+                    "uuid": "a19bdc74-1589-41dd-8a74-21c9466b1020"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBL_E] of R1555 on F.Cu",
+                    "pos": {
+                        "x": 125.7,
+                        "y": 88.275
+                    },
+                    "uuid": "11567630-7f2d-4d15-9231-f54caab84288"
+                },
+                {
+                    "description": "Pad 12 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBL_E] of U1501 on F.Cu",
+                    "pos": {
+                        "x": 299.0075,
+                        "y": 125.895
+                    },
+                    "uuid": "58c28612-2f4d-40ff-a743-f71ad071d48f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/MDD] of U1709 on F.Cu",
+                    "pos": {
+                        "x": 178.795,
+                        "y": 167.7325
+                    },
+                    "uuid": "1c12d966-bff3-4c25-a5e6-88e95226ede1"
+                },
+                {
+                    "description": "Pad 4 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/MDD] of U1722 on F.Cu",
+                    "pos": {
+                        "x": 213.195,
+                        "y": 109.9575
+                    },
+                    "uuid": "0b742c40-1e66-498f-9594-9e966d97b043"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [BRAKE4_SNS] of R922 on F.Cu",
+                    "pos": {
+                        "x": 65.775,
+                        "y": 91.7
+                    },
+                    "uuid": "97ce8b29-58cf-4e5c-8276-a8065629cd2f"
+                },
+                {
+                    "description": "Pad 1 [BRAKE4_SNS] of C907 on F.Cu",
+                    "pos": {
+                        "x": 178.8,
+                        "y": 174.525
+                    },
+                    "uuid": "06d4e905-8241-4fff-b914-439316e10f4a"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIR_L] of R1818 on F.Cu",
+                    "pos": {
+                        "x": 182.025,
+                        "y": 187.2
+                    },
+                    "uuid": "b56d44ff-5a2c-4cc0-821c-941acdd38885"
+                },
+                {
+                    "description": "PTH pad 5 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIR_L] of J1803",
+                    "pos": {
+                        "x": 217.125,
+                        "y": 200.135
+                    },
+                    "uuid": "67f0baa9-fab0-4dc3-8d7a-dbfe8c5ecfef"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [PR_ISENSE_L] of R1610 on F.Cu",
+                    "pos": {
+                        "x": 178.85,
+                        "y": 185.275
+                    },
+                    "uuid": "d93a2ce4-e57c-404d-9779-cb5c2b1b4c3a"
+                },
+                {
+                    "description": "PTH pad 12 [PR_ISENSE_L] of J1803",
+                    "pos": {
+                        "x": 196.125,
+                        "y": 200.135
+                    },
+                    "uuid": "ec62fd09-d84a-4ef2-89f7-276fae0f0d99"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 11 [PR_NFAULT_N] of U1601 on F.Cu",
+                    "pos": {
+                        "x": 188.87,
+                        "y": 182.5075
+                    },
+                    "uuid": "93b4374b-688a-47c7-9d99-e6283e50536d"
+                },
+                {
+                    "description": "Pad 1 [PR_NFAULT_N] of U1714 on F.Cu",
+                    "pos": {
+                        "x": 170.9575,
+                        "y": 146.545
+                    },
+                    "uuid": "96f05fcb-5f4d-4939-bf15-3783a33e7f88"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [PR_REGEN_N] on B.Cu, length 1.4422 mm",
+                    "pos": {
+                        "x": 200.325,
+                        "y": 191.775
+                    },
+                    "uuid": "edae872a-ce54-42d9-8e62-9a811617773f"
+                },
+                {
+                    "description": "Pad 16 [PR_REGEN_N] of U1601 on F.Cu",
+                    "pos": {
+                        "x": 187.57,
+                        "y": 176.7825
+                    },
+                    "uuid": "a030f911-57b2-46cb-b480-6f8eb45fd8fe"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 24 [PR_REF_SENSE] of J1803",
+                    "pos": {
+                        "x": 196.125,
+                        "y": 197.135
+                    },
+                    "uuid": "6af5d5e1-edbb-4c97-8252-030fcf0b1f67"
+                },
+                {
+                    "description": "Pad 1 [PR_REF_SENSE] of R1624 on F.Cu",
+                    "pos": {
+                        "x": 216.85,
+                        "y": 180.345
+                    },
+                    "uuid": "f21a7c19-4e4e-46a1-a2c6-cc47f952ef04"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [SAFE_SDA] on B.Cu, length 8.2006 mm",
+                    "pos": {
+                        "x": 176.725,
+                        "y": 163.325
+                    },
+                    "uuid": "f49cceff-a89a-4399-a364-76754a35ee7c"
+                },
+                {
+                    "description": "Pad 23 [SAFE_SDA] of U1601 on F.Cu",
+                    "pos": {
+                        "x": 183.02,
+                        "y": 176.7825
+                    },
+                    "uuid": "c10a7061-3ab5-49b2-a09c-2d1e46dd325d"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [SAFE_SCL] of R1543 on F.Cu",
+                    "pos": {
+                        "x": 167.645,
+                        "y": 175.27
+                    },
+                    "uuid": "368aa674-97c0-4226-afee-82f2628dbd3c"
+                },
+                {
+                    "description": "Pad 14 [SAFE_SCL] of U1602 on F.Cu",
+                    "pos": {
+                        "x": 167.57,
+                        "y": 177.7825
+                    },
+                    "uuid": "f5a9efda-a65a-4c03-9590-c371eb46f21f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [SAFE_SCL] of R1543 on F.Cu",
+                    "pos": {
+                        "x": 167.645,
+                        "y": 175.27
+                    },
+                    "uuid": "368aa674-97c0-4226-afee-82f2628dbd3c"
+                },
+                {
+                    "description": "Pad 22 [SAFE_SCL] of U1601 on F.Cu",
+                    "pos": {
+                        "x": 183.67,
+                        "y": 176.7825
+                    },
+                    "uuid": "0f9d56d5-1ad0-4be7-a49f-0ce31afcee1b"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 22 [SAFE_SCL] of U1601 on F.Cu",
+                    "pos": {
+                        "x": 183.67,
+                        "y": 176.7825
+                    },
+                    "uuid": "0f9d56d5-1ad0-4be7-a49f-0ce31afcee1b"
+                },
+                {
+                    "description": "Pad 5 [SAFE_SCL] of U1605 on F.Cu",
+                    "pos": {
+                        "x": 200.17,
+                        "y": 181.845
+                    },
+                    "uuid": "87bfcc9a-4c43-47cb-a748-fe452c3e3c17"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 14 [SAFE_SCL] of U501 on F.Cu",
+                    "pos": {
+                        "x": 185.2575,
+                        "y": 155.07
+                    },
+                    "uuid": "99a20ba9-8248-4287-89fc-7f81de5a1049"
+                },
+                {
+                    "description": "Pad 22 [SAFE_SCL] of U1601 on F.Cu",
+                    "pos": {
+                        "x": 183.67,
+                        "y": 176.7825
+                    },
+                    "uuid": "0f9d56d5-1ad0-4be7-a49f-0ce31afcee1b"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [SAFE_SCL] of R1539 on F.Cu",
+                    "pos": {
+                        "x": 188.9,
+                        "y": 153.775
+                    },
+                    "uuid": "3ea75d4e-4de5-4fc9-a249-df9bd82617d4"
+                },
+                {
+                    "description": "Pad 14 [SAFE_SCL] of U501 on F.Cu",
+                    "pos": {
+                        "x": 185.2575,
+                        "y": 155.07
+                    },
+                    "uuid": "99a20ba9-8248-4287-89fc-7f81de5a1049"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 5 [SAFE_SCL] of U1605 on F.Cu",
+                    "pos": {
+                        "x": 200.17,
+                        "y": 181.845
+                    },
+                    "uuid": "87bfcc9a-4c43-47cb-a748-fe452c3e3c17"
+                },
+                {
+                    "description": "Pad 14 [SAFE_SCL] of U1603 on F.Cu",
+                    "pos": {
+                        "x": 232.7575,
+                        "y": 177.82
+                    },
+                    "uuid": "b8e67032-0dfd-4791-b9fe-cccb5fa0859d"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [PF_REGEN_N] of R1814 on F.Cu",
+                    "pos": {
+                        "x": 163.525,
+                        "y": 192.1
+                    },
+                    "uuid": "203d83f0-91af-4ae0-9001-59757094cbe2"
+                },
+                {
+                    "description": "Pad 15 [PF_REGEN_N] of U1601 on F.Cu",
+                    "pos": {
+                        "x": 188.22,
+                        "y": 176.7825
+                    },
+                    "uuid": "381ae1d3-442c-4681-ae76-786db7d398d3"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 5 [PWM_R] of U1804 on F.Cu",
+                    "pos": {
+                        "x": 129.225,
+                        "y": 175.045
+                    },
+                    "uuid": "4a2fdc58-451b-4f78-91b3-abe801d9bb4b"
+                },
+                {
+                    "description": "Pad 5 [PWM_R] of U1801 on F.Cu",
+                    "pos": {
+                        "x": 166.795,
+                        "y": 131.174998
+                    },
+                    "uuid": "a097fee2-6cf6-41db-87e1-3eff8fe04445"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [PWM_R] of R1805 on F.Cu",
+                    "pos": {
+                        "x": 144.7,
+                        "y": 87.275
+                    },
+                    "uuid": "73a77985-be5f-4688-a012-971260dd7603"
+                },
+                {
+                    "description": "Pad 5 [PWM_R] of U1801 on F.Cu",
+                    "pos": {
+                        "x": 166.795,
+                        "y": 131.174998
+                    },
+                    "uuid": "a097fee2-6cf6-41db-87e1-3eff8fe04445"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 3 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_PWM_R] of R1535 on F.Cu",
+                    "pos": {
+                        "x": 144.9,
+                        "y": 85.275
+                    },
+                    "uuid": "d8b30e7d-e423-400e-957c-610a7c4f4528"
+                },
+                {
+                    "description": "Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_PWM_R] of R1505 on F.Cu",
+                    "pos": {
+                        "x": 292.1,
+                        "y": 154.525
+                    },
+                    "uuid": "c2f2b8a6-f48a-4bae-9ef4-aa5cc34deb90"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_F_A] of C1610 on F.Cu",
+                    "pos": {
+                        "x": 172.5,
+                        "y": 183.525
+                    },
+                    "uuid": "ee71cada-19e2-4325-88bd-cb2b606fa09a"
+                },
+                {
+                    "description": "Pad 5 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_F_A] of U1602 on F.Cu",
+                    "pos": {
+                        "x": 168.87,
+                        "y": 183.5075
+                    },
+                    "uuid": "bf4b8688-c022-4b9f-9ed0-fc3b22db666c"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_F_A] of R1615 on F.Cu",
+                    "pos": {
+                        "x": 173.7,
+                        "y": 185.525
+                    },
+                    "uuid": "4e36bcfc-58c5-4ee1-8655-d9b1bc9dd04a"
+                },
+                {
+                    "description": "Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_F_A] of C1610 on F.Cu",
+                    "pos": {
+                        "x": 172.5,
+                        "y": 183.525
+                    },
+                    "uuid": "ee71cada-19e2-4325-88bd-cb2b606fa09a"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_F_A] of R1614 on F.Cu",
+                    "pos": {
+                        "x": 180.025,
+                        "y": 192.7
+                    },
+                    "uuid": "45bc0b6d-8e5f-4068-8ea3-83bf002af233"
+                },
+                {
+                    "description": "Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_F_A] of R1615 on F.Cu",
+                    "pos": {
+                        "x": 173.7,
+                        "y": 185.525
+                    },
+                    "uuid": "4e36bcfc-58c5-4ee1-8655-d9b1bc9dd04a"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/20. Wheel-speed inputs: four sensor ports, per-channel 5 V / 11 V supply, conditioning/WS1_F] on F.Cu, length 1.8000 mm",
+                    "pos": {
+                        "x": 159.425,
+                        "y": 65.974999
+                    },
+                    "uuid": "bbebc931-03a7-4278-b8b7-873e60047d89"
+                },
+                {
+                    "description": "Track [/20. Wheel-speed inputs: four sensor ports, per-channel 5 V / 11 V supply, conditioning/WS1_F] on F.Cu, length 1.0641 mm",
+                    "pos": {
+                        "x": 144.785,
+                        "y": 101.11
+                    },
+                    "uuid": "a31ab5ac-ecdb-49cc-9de2-4a96d05b4434"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 27 [MODEM_RX] of U401 on F.Cu",
+                    "pos": {
+                        "x": 218.75,
+                        "y": 71.46
+                    },
+                    "uuid": "d719430b-7433-4c3e-810b-428a1e931ec0"
+                },
+                {
+                    "description": "Pad 2 [MODEM_RX] of R1106 on F.Cu",
+                    "pos": {
+                        "x": 242.95,
+                        "y": 171.525
+                    },
+                    "uuid": "3eec9819-e852-4c32-a08d-ca4a39ee2774"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [DSE_INT] on F.Cu, length 1.1479 mm",
+                    "pos": {
+                        "x": 180.85,
+                        "y": 150.275
+                    },
+                    "uuid": "71f2ebea-8f8a-4e63-a2bb-773c029bdbd5"
+                },
+                {
+                    "description": "Pad 1 [DSE_INT] of U1806 on F.Cu",
+                    "pos": {
+                        "x": 175.4575,
+                        "y": 192.545
+                    },
+                    "uuid": "36d8e40b-50c2-4c65-aede-741f34f346f5"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/START_E] on F.Cu, length 2.1125 mm",
+                    "pos": {
+                        "x": 319.945,
+                        "y": 109.7575
+                    },
+                    "uuid": "e6f8abe2-2ea7-4616-bd76-12ff04ecb74f"
+                },
+                {
+                    "description": "Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/START_E] of R1551 on F.Cu",
+                    "pos": {
+                        "x": 191.2,
+                        "y": 66.525
+                    },
+                    "uuid": "99dcd3bb-3fa0-47c3-9a88-dd94ccd24675"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [BRAKE1_SNS] of R916 on F.Cu",
+                    "pos": {
+                        "x": 65.775,
+                        "y": 56.95
+                    },
+                    "uuid": "042cd534-9582-41ad-873d-334e14d5ffdd"
+                },
+                {
+                    "description": "Pad 1 [BRAKE1_SNS] of C904 on F.Cu",
+                    "pos": {
+                        "x": 184.775,
+                        "y": 174.3
+                    },
+                    "uuid": "8a203615-88fd-4e10-bfd7-d9574885f067"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/START_RAW] of R703 on F.Cu",
+                    "pos": {
+                        "x": 132.45,
+                        "y": 112.025
+                    },
+                    "uuid": "a0584006-ad36-459a-af59-cbe6c5c4fbd1"
+                },
+                {
+                    "description": "Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/START_RAW] of D725 on F.Cu",
+                    "pos": {
+                        "x": 117.7,
+                        "y": 190.5
+                    },
+                    "uuid": "e33d9f06-76a2-4e15-80c0-d79ac4f29e16"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [SCL] of R1539 on F.Cu",
+                    "pos": {
+                        "x": 190.15,
+                        "y": 153.775
+                    },
+                    "uuid": "8df3a8ea-0a34-4e1d-979c-e01e93e66268"
+                },
+                {
+                    "description": "Pad 22 [SCL] of U504 on F.Cu",
+                    "pos": {
+                        "x": 222.17,
+                        "y": 118.2825
+                    },
+                    "uuid": "1333d9e8-b751-402b-9aef-ef85a368e5d9"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 5 [SCL] of U502 on F.Cu",
+                    "pos": {
+                        "x": 220.245,
+                        "y": 111.42
+                    },
+                    "uuid": "2cb630c6-6ee7-4979-9411-22019c4f72c4"
+                },
+                {
+                    "description": "Pad 22 [SCL] of U504 on F.Cu",
+                    "pos": {
+                        "x": 222.17,
+                        "y": 118.2825
+                    },
+                    "uuid": "1333d9e8-b751-402b-9aef-ef85a368e5d9"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [SCL] on F.Cu, length 2.1950 mm",
+                    "pos": {
+                        "x": 218.75,
+                        "y": 60.03
+                    },
+                    "uuid": "c3fb9722-626a-48ad-8aa0-ab7fc57ec130"
+                },
+                {
+                    "description": "Pad 5 [SCL] of U502 on F.Cu",
+                    "pos": {
+                        "x": 220.245,
+                        "y": 111.42
+                    },
+                    "uuid": "2cb630c6-6ee7-4979-9411-22019c4f72c4"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 3 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_SCL] of R1539 on F.Cu",
+                    "pos": {
+                        "x": 187.65,
+                        "y": 153.775
+                    },
+                    "uuid": "a6cee253-4d8c-4e11-a793-fdaad03f8952"
+                },
+                {
+                    "description": "Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_SCL] of R1509 on F.Cu",
+                    "pos": {
+                        "x": 279.95,
+                        "y": 112.525
+                    },
+                    "uuid": "525215b1-4061-465f-8800-b64c785a7e1b"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 4 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISR_R_A] of U1602 on F.Cu",
+                    "pos": {
+                        "x": 168.22,
+                        "y": 183.5075
+                    },
+                    "uuid": "9ea8cc7b-e171-41dd-afe6-ca862b5dd249"
+                },
+                {
+                    "description": "Track [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISR_R_A] on F.Cu, length 0.1581 mm",
+                    "pos": {
+                        "x": 168.975,
+                        "y": 181.675
+                    },
+                    "uuid": "1c367a5b-49fb-4f2c-977b-8490568256f1"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISR_R_A] of R1612 on F.Cu",
+                    "pos": {
+                        "x": 229.025,
+                        "y": 192.7
+                    },
+                    "uuid": "e5aa9e06-c587-484a-8cbf-d8c7dc9626fb"
+                },
+                {
+                    "description": "Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISR_R_A] of R1613 on F.Cu",
+                    "pos": {
+                        "x": 172.45,
+                        "y": 181.275
+                    },
+                    "uuid": "57a10d11-25ad-4216-a821-26e8e93761c1"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_I2C4_SCL] of R2161 on F.Cu",
+                    "pos": {
+                        "x": 337.85,
+                        "y": 101.775
+                    },
+                    "uuid": "44e876c6-8ffc-4f49-bf93-1849578011c3"
+                },
+                {
+                    "description": "PTH pad 13 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_I2C4_SCL] of J2104",
+                    "pos": {
+                        "x": 254.225,
+                        "y": 87.885
+                    },
+                    "uuid": "094d689c-4feb-4342-a3b2-608d6dddaa61"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 4 [WS2] of U2004 on F.Cu",
+                    "pos": {
+                        "x": 231.4825,
+                        "y": 106.195
+                    },
+                    "uuid": "2d385f82-d25d-4ae8-a801-793a93065da6"
+                },
+                {
+                    "description": "Pad 1 [WS2] of R2019 on F.Cu",
+                    "pos": {
+                        "x": 231.45,
+                        "y": 108.275
+                    },
+                    "uuid": "ad07c1dd-728d-4b11-a478-dc40a4dc7ef8"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 5 [WS2] of U1504 on F.Cu",
+                    "pos": {
+                        "x": 316.7825,
+                        "y": 95.195
+                    },
+                    "uuid": "67fa3b96-11ec-4491-9a2f-6f220877a6d1"
+                },
+                {
+                    "description": "Pad 4 [WS2] of U2004 on F.Cu",
+                    "pos": {
+                        "x": 231.4825,
+                        "y": 106.195
+                    },
+                    "uuid": "2d385f82-d25d-4ae8-a801-793a93065da6"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/SHF_S] of U1716 on F.Cu",
+                    "pos": {
+                        "x": 197.295,
+                        "y": 135.7325
+                    },
+                    "uuid": "fa83d50f-128b-4b11-bc90-9e488825b2de"
+                },
+                {
+                    "description": "Pad 4 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/SHF_S] of U1713 on F.Cu",
+                    "pos": {
+                        "x": 199.945,
+                        "y": 175.9575
+                    },
+                    "uuid": "edcca9b3-6ad1-4d67-82f3-9c6ad3cc975f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 6 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/NF_OK] of U1716 on F.Cu",
+                    "pos": {
+                        "x": 197.295,
+                        "y": 133.4575
+                    },
+                    "uuid": "e17a3ce0-b997-44a1-9444-477482e6008f"
+                },
+                {
+                    "description": "Pad 4 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/NF_OK] of U1715 on F.Cu",
+                    "pos": {
+                        "x": 212.195,
+                        "y": 154.2075
+                    },
+                    "uuid": "2f1b6021-2235-4d40-b9d2-b31cca0c5512"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [WS1] of R2010 on F.Cu",
+                    "pos": {
+                        "x": 146.2,
+                        "y": 100.275
+                    },
+                    "uuid": "3a92e493-37cc-46bb-a63a-ff3d55ee1b0d"
+                },
+                {
+                    "description": "Pad 2 [WS1] of U1504 on F.Cu",
+                    "pos": {
+                        "x": 316.7825,
+                        "y": 93.245
+                    },
+                    "uuid": "921bfbdb-eebd-4b4e-a1d3-0dd58f66dd22"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MB_M] of R1553 on F.Cu",
+                    "pos": {
+                        "x": 194.275,
+                        "y": 80.35
+                    },
+                    "uuid": "949c5656-6671-4a70-8064-9e28ae00a7f9"
+                },
+                {
+                    "description": "Track [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MB_M] on F.Cu, length 1.8500 mm",
+                    "pos": {
+                        "x": 339.7,
+                        "y": 120.025
+                    },
+                    "uuid": "35221955-c893-4fb0-a0c7-189e737ca981"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 7 [BRAKE_RELEASE] of U1601 on F.Cu",
+                    "pos": {
+                        "x": 186.27,
+                        "y": 182.5075
+                    },
+                    "uuid": "8bf870bd-da88-45e9-8742-bf261898ec87"
+                },
+                {
+                    "description": "Pad 1 [BRAKE_RELEASE] of U901 on F.Cu",
+                    "pos": {
+                        "x": 78.4575,
+                        "y": 66.795
+                    },
+                    "uuid": "ae530fe8-0a4d-444e-adeb-156c4a325c67"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 6 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_R_A] of U1602 on F.Cu",
+                    "pos": {
+                        "x": 169.52,
+                        "y": 183.5075
+                    },
+                    "uuid": "b5d0b0d5-e978-45b1-bdda-1e8a618c329e"
+                },
+                {
+                    "description": "Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_R_A] of C1611 on F.Cu",
+                    "pos": {
+                        "x": 168.275,
+                        "y": 185.75
+                    },
+                    "uuid": "37a48375-bbbc-46c9-a7d4-9d21f6082664"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_R_A] of R1617 on F.Cu",
+                    "pos": {
+                        "x": 174.2,
+                        "y": 187.525
+                    },
+                    "uuid": "21b636a7-21dd-4a4f-9aea-9a606399b5d6"
+                },
+                {
+                    "description": "Pad 6 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_R_A] of U1602 on F.Cu",
+                    "pos": {
+                        "x": 169.52,
+                        "y": 183.5075
+                    },
+                    "uuid": "b5d0b0d5-e978-45b1-bdda-1e8a618c329e"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_R_A] of R1617 on F.Cu",
+                    "pos": {
+                        "x": 174.2,
+                        "y": 187.525
+                    },
+                    "uuid": "21b636a7-21dd-4a4f-9aea-9a606399b5d6"
+                },
+                {
+                    "description": "Pad 2 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_R_A] of R1616 on F.Cu",
+                    "pos": {
+                        "x": 223.025,
+                        "y": 192.7
+                    },
+                    "uuid": "33484719-2bd3-4ea5-b0ec-143c67b50596"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_PWM_L] of R1806 on F.Cu",
+                    "pos": {
+                        "x": 163.025,
+                        "y": 125.2
+                    },
+                    "uuid": "0ff29c96-ebcd-4ba9-b218-75c96d8ec46e"
+                },
+                {
+                    "description": "PTH pad 1 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_PWM_L] of J1802",
+                    "pos": {
+                        "x": 186.125,
+                        "y": 200.135
+                    },
+                    "uuid": "6732a13d-bfd1-4ae4-9e81-cffe7a4320c9"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 12 [PF_ISENSE_L] of J1802",
+                    "pos": {
+                        "x": 153.125,
+                        "y": 200.135
+                    },
+                    "uuid": "1aed5a51-cac5-4511-925e-55afd5ebabfd"
+                },
+                {
+                    "description": "Pad 1 [PF_ISENSE_L] of R1606 on F.Cu",
+                    "pos": {
+                        "x": 162.45,
+                        "y": 187.525
+                    },
+                    "uuid": "50d5a308-684d-4422-8f85-e30da4a0e40f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 16 [PF_REGEN_I] of J1802",
+                    "pos": {
+                        "x": 177.125,
+                        "y": 197.135
+                    },
+                    "uuid": "d938da08-a17e-4f7d-a0e2-0ef246715bd5"
+                },
+                {
+                    "description": "Pad 1 [PF_REGEN_I] of R1618 on F.Cu",
+                    "pos": {
+                        "x": 216.85,
+                        "y": 174.645
+                    },
+                    "uuid": "49647f80-1289-4283-8447-78edd0902667"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [BRAKE2_SNS] of R918 on F.Cu",
+                    "pos": {
+                        "x": 65.775,
+                        "y": 68.7
+                    },
+                    "uuid": "d40526ca-6a68-496a-841e-4ff1f5b9ed6a"
+                },
+                {
+                    "description": "Pad 2 [BRAKE2_SNS] of R919 on F.Cu",
+                    "pos": {
+                        "x": 182.6,
+                        "y": 174.275
+                    },
+                    "uuid": "9f28dc0f-6ea6-4f81-8c9f-70aeebae4e19"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBR_E] on F.Cu, length 2.1625 mm",
+                    "pos": {
+                        "x": 317.995,
+                        "y": 109.7575
+                    },
+                    "uuid": "08c50ab5-c8cb-4316-9484-30e2db0eeee0"
+                },
+                {
+                    "description": "Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBR_E] of R1556 on F.Cu",
+                    "pos": {
+                        "x": 138.525,
+                        "y": 86.85
+                    },
+                    "uuid": "08620b5b-05ae-4cb3-aad1-98ab3e79e02a"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_UARTB_TX] on B.Cu, length 4.4407 mm",
+                    "pos": {
+                        "x": 259.075,
+                        "y": 89.325
+                    },
+                    "uuid": "4c890c64-c356-4a8f-b48e-26671bfc4c4a"
+                },
+                {
+                    "description": "Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_UARTB_TX] of R2122 on F.Cu",
+                    "pos": {
+                        "x": 331.275,
+                        "y": 195.1
+                    },
+                    "uuid": "e6da091a-0426-41f7-ad7a-443e901871f0"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM2] of R2124 on F.Cu",
+                    "pos": {
+                        "x": 323.525,
+                        "y": 137.35
+                    },
+                    "uuid": "27914dad-5a62-498b-b167-47d2af63ba19"
+                },
+                {
+                    "description": "PTH pad 17 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM2] of J2104",
+                    "pos": {
+                        "x": 254.225,
+                        "y": 92.965
+                    },
+                    "uuid": "0acf8b50-4b7f-40d8-a1e2-3ec827c15d5e"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 4 [WS4] of U2008 on F.Cu",
+                    "pos": {
+                        "x": 225.4825,
+                        "y": 84.445
+                    },
+                    "uuid": "d7617261-8c89-4daf-b908-c86ee9512d1e"
+                },
+                {
+                    "description": "Pad 1 [WS4] of R2037 on F.Cu",
+                    "pos": {
+                        "x": 225.525,
+                        "y": 86.45
+                    },
+                    "uuid": "5462b9cf-5292-423b-8648-9d9e684ce154"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [WS4] of R2037 on F.Cu",
+                    "pos": {
+                        "x": 225.525,
+                        "y": 86.45
+                    },
+                    "uuid": "5462b9cf-5292-423b-8648-9d9e684ce154"
+                },
+                {
+                    "description": "Pad 12 [WS4] of U1504 on F.Cu",
+                    "pos": {
+                        "x": 322.5075,
+                        "y": 93.895
+                    },
+                    "uuid": "b771c9b6-2287-4c1a-8c9b-715c269d4704"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_DIV] of C714 on F.Cu",
+                    "pos": {
+                        "x": 138.8,
+                        "y": 175.275
+                    },
+                    "uuid": "f9478a06-13c4-44fe-9446-fefdcf56431b"
+                },
+                {
+                    "description": "Pad 2 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_DIV] of R740 on F.Cu",
+                    "pos": {
+                        "x": 141.025,
+                        "y": 175.2
+                    },
+                    "uuid": "2d4de3ab-9f2e-4f14-92e5-1d8374def90f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 3 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_DIV] of U707 on F.Cu",
+                    "pos": {
+                        "x": 140.9575,
+                        "y": 173.195
+                    },
+                    "uuid": "15d53f9a-8ace-4ffb-b300-5110a18d5f6b"
+                },
+                {
+                    "description": "Pad 3 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_DIV] of U711 on F.Cu",
+                    "pos": {
+                        "x": 148.4575,
+                        "y": 161.945
+                    },
+                    "uuid": "80ccfebe-03c9-42b0-a2f0-7d9955735603"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_DIV] of R740 on F.Cu",
+                    "pos": {
+                        "x": 141.025,
+                        "y": 175.2
+                    },
+                    "uuid": "2d4de3ab-9f2e-4f14-92e5-1d8374def90f"
+                },
+                {
+                    "description": "Pad 3 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_DIV] of U707 on F.Cu",
+                    "pos": {
+                        "x": 140.9575,
+                        "y": 173.195
+                    },
+                    "uuid": "15d53f9a-8ace-4ffb-b300-5110a18d5f6b"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISR_L_A] of C1608 on F.Cu",
+                    "pos": {
+                        "x": 164.3,
+                        "y": 183.525
+                    },
+                    "uuid": "cf1539ea-10ac-4187-8745-fd498e2ab6ea"
+                },
+                {
+                    "description": "Pad 3 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISR_L_A] of U1602 on F.Cu",
+                    "pos": {
+                        "x": 167.57,
+                        "y": 183.5075
+                    },
+                    "uuid": "6f844d02-796e-4e3e-961e-13d852f67741"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [SDA] on F.Cu, length 0.4000 mm",
+                    "pos": {
+                        "x": 221.125,
+                        "y": 119.275
+                    },
+                    "uuid": "126b9fee-a575-42f2-8615-db758f5fd2ea"
+                },
+                {
+                    "description": "Pad 1 [SDA] of R1537 on F.Cu",
+                    "pos": {
+                        "x": 237.65,
+                        "y": 177.275
+                    },
+                    "uuid": "4635569d-3c2d-4763-8869-dc77f3bd1a81"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [MDD_N] on F.Cu, length 0.1500 mm",
+                    "pos": {
+                        "x": 161.475,
+                        "y": 182.525
+                    },
+                    "uuid": "ce259d88-cd40-44ef-ae7a-d28de9312271"
+                },
+                {
+                    "description": "Pad 9 [MDD_N] of U1601 on F.Cu",
+                    "pos": {
+                        "x": 187.57,
+                        "y": 182.5075
+                    },
+                    "uuid": "1199deab-21c6-409d-a808-213ee27df50f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 9 [MDD_N] of U1601 on F.Cu",
+                    "pos": {
+                        "x": 187.57,
+                        "y": 182.5075
+                    },
+                    "uuid": "1199deab-21c6-409d-a808-213ee27df50f"
+                },
+                {
+                    "description": "Pad 2 [MDD_N] of U1722 on F.Cu",
+                    "pos": {
+                        "x": 212.245,
+                        "y": 112.2325
+                    },
+                    "uuid": "23163d08-5150-4903-b4b9-54384ee6e649"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [MB_SEL] of R747 on F.Cu",
+                    "pos": {
+                        "x": 111.025,
+                        "y": 138.7
+                    },
+                    "uuid": "138ac0f9-d2e1-4092-9e16-c47e780b5515"
+                },
+                {
+                    "description": "Pad 3 [MB_SEL] of U1702 on F.Cu",
+                    "pos": {
+                        "x": 201.2075,
+                        "y": 142.445
+                    },
+                    "uuid": "d70fb703-6334-4976-b58b-f83d4b5aaa29"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 3 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIRR_G] of U1805 on F.Cu",
+                    "pos": {
+                        "x": 182.795,
+                        "y": 193.975
+                    },
+                    "uuid": "55410b89-8f66-4c1f-910f-aaae7c508af1"
+                },
+                {
+                    "description": "Pad 1 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIRR_G] of R1819 on F.Cu",
+                    "pos": {
+                        "x": 184.95,
+                        "y": 189.525
+                    },
+                    "uuid": "00bae8f9-7ffa-4504-8c02-3f148d47f87f"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PRE_G] of R720 on F.Cu",
+                    "pos": {
+                        "x": 109.6,
+                        "y": 110.525
+                    },
+                    "uuid": "58b204ac-9552-4733-a06c-3c43ee9e6ab4"
+                },
+                {
+                    "description": "Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PRE_G] of R719 on F.Cu",
+                    "pos": {
+                        "x": 98.275,
+                        "y": 184.1
+                    },
+                    "uuid": "c919eecb-fc7d-4536-b1d0-30d674f09eb6"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [/9. Brake coil switches/SW24_BUF] on F.Cu, length 0.8858 mm",
+                    "pos": {
+                        "x": 87.3607,
+                        "y": 72.8168
+                    },
+                    "uuid": "8ee08a0c-e4d8-4b7c-a7e1-14a7c7315210"
+                },
+                {
+                    "description": "Pad 6 [/9. Brake coil switches/SW24_BUF] of U902 on F.Cu",
+                    "pos": {
+                        "x": 178.295,
+                        "y": 123.7075
+                    },
+                    "uuid": "cd6e00f3-dde6-4fb9-98bd-9b23a02d7ea4"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [BRAKE3_SNS] of R921 on F.Cu",
+                    "pos": {
+                        "x": 182.525,
+                        "y": 172.1
+                    },
+                    "uuid": "a28b1a05-0fc1-4c76-a97e-d7033beca3fc"
+                },
+                {
+                    "description": "Pad 2 [BRAKE3_SNS] of R920 on F.Cu",
+                    "pos": {
+                        "x": 65.775,
+                        "y": 80.2
+                    },
+                    "uuid": "eea6ffbc-72dc-42f6-80bf-b7a507fd7a9e"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/QST_G] of Q702 on F.Cu",
+                    "pos": {
+                        "x": 130.045,
+                        "y": 168.4125
+                    },
+                    "uuid": "30bb9b5d-8725-4016-855f-d5fdb72b86de"
+                },
+                {
+                    "description": "Track [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/QST_G] on F.Cu, length 0.7241 mm",
+                    "pos": {
+                        "x": 135.4725,
+                        "y": 168.6525
+                    },
+                    "uuid": "7ac37f1a-73d4-4147-a29c-ebfb47f9d7c1"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/QST_G] of R706 on F.Cu",
+                    "pos": {
+                        "x": 131.1,
+                        "y": 121.025
+                    },
+                    "uuid": "d7abb40f-4ae8-4ee3-a1c4-faf0512dc27d"
+                },
+                {
+                    "description": "Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/QST_G] of Q702 on F.Cu",
+                    "pos": {
+                        "x": 130.045,
+                        "y": 168.4125
+                    },
+                    "uuid": "30bb9b5d-8725-4016-855f-d5fdb72b86de"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_MISO] of R1546 on F.Cu",
+                    "pos": {
+                        "x": 221.025,
+                        "y": 67.95
+                    },
+                    "uuid": "20925942-31e1-4b22-90e2-05653cc595b2"
+                },
+                {
+                    "description": "Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_MISO] of R1507 on F.Cu",
+                    "pos": {
+                        "x": 279.95,
+                        "y": 117.525
+                    },
+                    "uuid": "42216a4c-dd8c-47b0-99de-2ca15be1dee8"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM4] of R2126 on F.Cu",
+                    "pos": {
+                        "x": 322.275,
+                        "y": 123.7
+                    },
+                    "uuid": "2a6b6212-5b21-4d0f-9899-4497bd690e7b"
+                },
+                {
+                    "description": "PTH pad 19 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM4] of J2104",
+                    "pos": {
+                        "x": 254.225,
+                        "y": 95.505
+                    },
+                    "uuid": "30aae4b4-9c21-4aa8-a382-2b18fce6db72"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 3 [/4. ESP32-WROOM-32E and its pins/START_RAW2] of U402 on F.Cu",
+                    "pos": {
+                        "x": 254.515,
+                        "y": 191.52
+                    },
+                    "uuid": "c78e3b19-a887-4743-b419-f8bfc91f4728"
+                },
+                {
+                    "description": "Track [/4. ESP32-WROOM-32E and its pins/START_RAW2] on F.Cu, length 1.4866 mm",
+                    "pos": {
+                        "x": 194.575,
+                        "y": 62.875
+                    },
+                    "uuid": "fec34a13-001b-40b4-ba14-77ea94a06d40"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 3 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CHG_OK_BUF] of JP702 on F.Cu",
+                    "pos": {
+                        "x": 118.05,
+                        "y": 121.25
+                    },
+                    "uuid": "d6bf3d92-ec9b-415b-843f-1a30434ba8f8"
+                },
+                {
+                    "description": "Pad 4 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CHG_OK_BUF] of U703 on F.Cu",
+                    "pos": {
+                        "x": 146.945,
+                        "y": 133.9575
+                    },
+                    "uuid": "b81fa92d-1121-4839-b54f-78a7110328c7"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBR_B] of R1517 on F.Cu",
+                    "pos": {
+                        "x": 279.95,
+                        "y": 134.275
+                    },
+                    "uuid": "9703cc3e-9d5c-4966-ba80-7781f5bbe155"
+                },
+                {
+                    "description": "Pad 3 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBR_B] of U1502 on F.Cu",
+                    "pos": {
+                        "x": 318.645,
+                        "y": 109.7575
+                    },
+                    "uuid": "e921e361-1cb1-43c0-9981-f9c68dfa61d0"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 2 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/TRIP_A] of R733 on F.Cu",
+                    "pos": {
+                        "x": 84.8625,
+                        "y": 196.925
+                    },
+                    "uuid": "bb7af18c-4573-41b2-a633-71ae9e1f9a7c"
+                },
+                {
+                    "description": "Pad 2 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/TRIP_A] of D714 on F.Cu",
+                    "pos": {
+                        "x": 177.775,
+                        "y": 111.7375
+                    },
+                    "uuid": "160e0452-e87e-4eaa-9922-d03097d24c51"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/5. I/O expanders: TCA9534 0x20 (safety bus), TCA9535 0x22 (ESP32 segment); OLED isolator/EXP3_P15] of R519 on F.Cu",
+                    "pos": {
+                        "x": 221.6,
+                        "y": 115.775
+                    },
+                    "uuid": "a09bfeed-18de-43ef-994a-6ed570c7ff53"
+                },
+                {
+                    "description": "Pad 18 [/5. I/O expanders: TCA9534 0x20 (safety bus), TCA9535 0x22 (ESP32 segment); OLED isolator/EXP3_P15] of U504 on F.Cu",
+                    "pos": {
+                        "x": 224.77,
+                        "y": 118.2825
+                    },
+                    "uuid": "c7afcf31-6fd8-4141-b8c1-09d25523f72c"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/5. I/O expanders: TCA9534 0x20 (safety bus), TCA9535 0x22 (ESP32 segment); OLED isolator/EXP3_P17] of R521 on F.Cu",
+                    "pos": {
+                        "x": 218.85,
+                        "y": 118.275
+                    },
+                    "uuid": "78072fb9-3795-4aaf-9a09-b247a18c89a3"
+                },
+                {
+                    "description": "Pad 20 [/5. I/O expanders: TCA9534 0x20 (safety bus), TCA9535 0x22 (ESP32 segment); OLED isolator/EXP3_P17] of U504 on F.Cu",
+                    "pos": {
+                        "x": 223.47,
+                        "y": 118.2825
+                    },
+                    "uuid": "0c9df6cc-6cbf-4f5b-bb0e-d2b5bdff79d8"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 5 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_DC] of J2105",
+                    "pos": {
+                        "x": 252.32,
+                        "y": 124.265
+                    },
+                    "uuid": "13cc0144-066b-45f5-ae95-51a9f4e60ad8"
+                },
+                {
+                    "description": "Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_DC] of D2122 on F.Cu",
+                    "pos": {
+                        "x": 261.595,
+                        "y": 124.245
+                    },
+                    "uuid": "34448237-09cd-4ba3-85a2-8887907999c0"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_DC] of D2122 on F.Cu",
+                    "pos": {
+                        "x": 261.595,
+                        "y": 124.245
+                    },
+                    "uuid": "34448237-09cd-4ba3-85a2-8887907999c0"
+                },
+                {
+                    "description": "Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_DC] of R2143 on F.Cu",
+                    "pos": {
+                        "x": 337.85,
+                        "y": 109.875
+                    },
+                    "uuid": "7de2fa33-0d1c-41d2-9b14-76b399de550b"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "Track [PUMP_ON] on B.Cu, length 1.1000 mm",
+                    "pos": {
+                        "x": 199.925,
+                        "y": 67.025
+                    },
+                    "uuid": "5b104ff6-c8d3-4fc7-8fb2-87496fb7f3dc"
+                },
+                {
+                    "description": "Pad 6 [PUMP_ON] of U1001 on F.Cu",
+                    "pos": {
+                        "x": 92.5,
+                        "y": 115.7275
+                    },
+                    "uuid": "484910ed-c4ec-4117-8f1d-d885ea67e971"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        }
+    ],
+    "violations": [
+        {
+            "description": "Via is not connected or connected on only one layer",
+            "items": [
+                {
+                    "description": "Via [N_PWM4] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 327.825,
+                        "y": 142.225
+                    },
+                    "uuid": "9700a473-6066-4b6f-adfd-9ac6cb391c41"
+                }
+            ],
+            "severity": "warning",
+            "type": "via_dangling"
+        },
+        {
+            "description": "Via is not connected or connected on only one layer",
+            "items": [
+                {
+                    "description": "Via [N_CAN_RX] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 282.075,
+                        "y": 153.925
+                    },
+                    "uuid": "f0e15c4e-a3c7-47e6-bdcb-cc0fdafcacd8"
+                }
+            ],
+            "severity": "warning",
+            "type": "via_dangling"
+        },
+        {
+            "description": "Via is not connected or connected on only one layer",
+            "items": [
+                {
+                    "description": "Via [N_ENC1_B] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 290.175,
+                        "y": 138.675
+                    },
+                    "uuid": "48643820-375d-4679-b6ba-d861918c8169"
+                }
+            ],
+            "severity": "warning",
+            "type": "via_dangling"
+        },
+        {
+            "description": "Footprint 'TestPoint_Pad_D1.5mm' does not match copy in library 'TestPoint'",
+            "items": [
+                {
+                    "description": "Footprint TP401",
+                    "pos": {
+                        "x": 244.047506,
+                        "y": 59.29625
+                    },
+                    "uuid": "01c8e591-e243-452a-bbe5-22b28c4031e5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'L_Bourns_SRN6045TA' does not match copy in library 'Inductor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint L201",
+                    "pos": {
+                        "x": 124.295,
+                        "y": 58.295
+                    },
+                    "uuid": "1588d5d0-322b-40bd-a4ca-2cc7adde3191"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'TestPoint_Pad_D1.5mm' does not match copy in library 'TestPoint'",
+            "items": [
+                {
+                    "description": "Footprint TP501",
+                    "pos": {
+                        "x": 137.297506,
+                        "y": 90.29625
+                    },
+                    "uuid": "22508bea-7b94-46ae-bc72-b4026e1b09fe"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias' does not match copy in library 'Package_SO'",
+            "items": [
+                {
+                    "description": "Footprint U2007",
+                    "pos": {
+                        "x": 197.475,
+                        "y": 98.545
+                    },
+                    "uuid": "2d0192e7-96e3-451f-bd9c-66d9709c080c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0402_1005Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R775",
+                    "pos": {
+                        "x": 154.275,
+                        "y": 179.275
+                    },
+                    "uuid": "473ec355-32d9-4694-922d-45c4bd1280f8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias' does not match copy in library 'Package_SO'",
+            "items": [
+                {
+                    "description": "Footprint U1101",
+                    "pos": {
+                        "x": 235.495,
+                        "y": 153.045
+                    },
+                    "uuid": "506ef313-b829-436e-9a01-58c6e2e9ab86"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'L_Bourns_SRN6045TA' does not match copy in library 'Inductor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint L2102",
+                    "pos": {
+                        "x": 263.045,
+                        "y": 172.295
+                    },
+                    "uuid": "5da99041-dc6a-409b-8d29-c2666abc82f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias' does not match copy in library 'Package_SO'",
+            "items": [
+                {
+                    "description": "Footprint U2101",
+                    "pos": {
+                        "x": 254.745,
+                        "y": 147.795
+                    },
+                    "uuid": "63b4285e-053a-48a1-8d9f-978630eae3c7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'L_Bourns_SRN6045TA' does not match copy in library 'Inductor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint L1101",
+                    "pos": {
+                        "x": 242.39,
+                        "y": 159.24
+                    },
+                    "uuid": "70f57c23-bd97-40ed-b100-d7ab1da9d3e0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias' does not match copy in library 'Package_SO'",
+            "items": [
+                {
+                    "description": "Footprint U2005",
+                    "pos": {
+                        "x": 224.045,
+                        "y": 94.475
+                    },
+                    "uuid": "8d4a1e21-b273-429c-9e90-bacc4998731f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias' does not match copy in library 'Package_SO'",
+            "items": [
+                {
+                    "description": "Footprint U2001",
+                    "pos": {
+                        "x": 196.045,
+                        "y": 85.475
+                    },
+                    "uuid": "95dbf2bc-f05b-44e6-b904-91630f90b033"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'AMASS_XT60PW-M_1x02_P7.20mm_Horizontal' does not match copy in library 'Connector_AMASS'",
+            "items": [
+                {
+                    "description": "Footprint J101",
+                    "pos": {
+                        "x": 67.295,
+                        "y": 184.895
+                    },
+                    "uuid": "98a861ad-964f-4390-af36-9206c67eda29"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'SW_SPST_EVQP0' does not match copy in library 'Button_Switch_SMD'",
+            "items": [
+                {
+                    "description": "Footprint SW401",
+                    "pos": {
+                        "x": 228.295,
+                        "y": 60.295
+                    },
+                    "uuid": "a9cf24fe-422d-4ca2-baa4-f52495939a92"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias' does not match copy in library 'Package_SO'",
+            "items": [
+                {
+                    "description": "Footprint U201",
+                    "pos": {
+                        "x": 115.995,
+                        "y": 62.295
+                    },
+                    "uuid": "bb776234-7e07-48d0-b8ad-e255e648e850"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'L_Bourns_SRN6045TA' does not match copy in library 'Inductor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint L2101",
+                    "pos": {
+                        "x": 263.045,
+                        "y": 145.295
+                    },
+                    "uuid": "bc07cd42-1c23-4721-8856-44e945f8e4e0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'SW_SPST_EVQP0' does not match copy in library 'Button_Switch_SMD'",
+            "items": [
+                {
+                    "description": "Footprint SW402",
+                    "pos": {
+                        "x": 237.795,
+                        "y": 61.295
+                    },
+                    "uuid": "c993d9a0-9677-4b91-9c70-82f8ca3cfcfe"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'ESP32-WROOM-32E' does not match copy in library 'RF_Module'",
+            "items": [
+                {
+                    "description": "Footprint U401",
+                    "pos": {
+                        "x": 210.0,
+                        "y": 62.75
+                    },
+                    "uuid": "d07d60e1-b6e2-4052-84b9-3f5bd9f9232a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias' does not match copy in library 'Package_SO'",
+            "items": [
+                {
+                    "description": "Footprint U2003",
+                    "pos": {
+                        "x": 211.725,
+                        "y": 96.295
+                    },
+                    "uuid": "e59339aa-3693-4f5b-a546-25637eac9887"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias' does not match copy in library 'Package_SO'",
+            "items": [
+                {
+                    "description": "Footprint U2102",
+                    "pos": {
+                        "x": 254.745,
+                        "y": 174.795
+                    },
+                    "uuid": "ed6e41bb-e593-459a-96e7-65ccb02e26d1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        }
+    ]
+}

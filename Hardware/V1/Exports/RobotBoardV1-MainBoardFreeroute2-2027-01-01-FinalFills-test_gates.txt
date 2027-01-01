@@ -1,0 +1,12 @@
+ok    1 gate_check on the passing log set: passes, expected pass (misses: none)
+ok    2 a missing log (canary): fails, expected fail (['canary'])
+ok    3 test_railgap with cases lost (30): fails, expected fail (['test_railgap'])
+ok    4 a gate-table row with no handler: fails, expected fail (['nosuchgate'])
+ok    5 JOINED with a new name: fails, expected fail (['joined'])
+ok    6 copper_diff: R613 moved 0.1 mm (its nets allowed, the move not): fails, expected fail (copper_diff: FAIL (nets not allowed: none; footprints not allowed: ['R613']))
+ok    7 gate_check with that copper diff: fails, expected fail (['copper_diff'])
+ok    8 copper_diff: a N_BUMP1 via moved 0.05 mm fails; with --allow=N_BUMP1 it passes: fails, expected fail (copper_diff: FAIL (nets not allowed: ['N_BUMP1']; footprints not allowed: none) / copper_diff: PASS)
+ok    9 a new K_BUF/3V3_PERIPH spot at (295.5, 111.8): check_routing names it, gate_check fails railgap: fails, expected fail (['joined', 'zero_lines', 'fails', 'railgap']; ['   NEW K_BUF         3V3_PERIPH  H F.Cu   0.200 mm at (295.09, 112.80); trk-trk [new]'])
+ok   10 DRV_RUN/CON_AUX_RAW at (142.9, 152.9), 0.282 mm: its rail track 0.03 mm wider is a worse spot; gate_check fails railgap: fails, expected fail (['fails', 'railgap']; ['   NEW DRV_RUN       CON_AUX_RAW H F.Cu   0.267 mm at (142.88, 152.88); trk-trk [worse: gap 0.267 < 0.282, hits 12 > 10]'])
+
+10 cases, 0 wrong: none

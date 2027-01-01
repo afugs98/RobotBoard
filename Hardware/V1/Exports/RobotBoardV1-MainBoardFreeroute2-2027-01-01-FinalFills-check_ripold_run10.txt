@@ -1,0 +1,7 @@
+ripped nets in the log: 6 (EN_PULSE,ESOK_IN,PW_END,SHORT_TRIP,STR_OK,SW_RST)
+open islands, ripped nets: before 0, after 0
+open islands, all nets: before 277, after 112
+nets worse than before: 0
+check_routing, before: ['FANOUT', 'ISLANDS', 'JOINED', 'PADLESS', 'PROTECTED', 'RAILGAP', 'WIDTH']
+check_routing, new failures after: 0
+check_ripold: PASS

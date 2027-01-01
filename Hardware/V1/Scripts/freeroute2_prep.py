@@ -27,7 +27,8 @@ Rules Freerouting is given (its classes):
 
 Keep-outs Freerouting can't work out itself (written into the DSN structure):
 - PTH and NPTH via spacing: a via keep-out round every drilled pad, for a via centre at drill radius + 0.45 mm
-  (JLC hole to hole, pads) + the 0.2 mm via drill's radius + 0.02 mm. Round every NPTH hole also a copper keep-out,
+  (JLC hole to hole, pads) + the 0.2 mm via drill's radius + 0.02 mm, or for a plated pad its copper's outer
+  radius + 0.30 mm (inner-layer PTH hole to copper) + 0.12 mm, whichever is bigger. Round every NPTH hole also a copper keep-out,
   for copper at hole radius + 0.22 mm (JLC hole to copper 0.2 mm).
 - In2 voids (R2): a via keep-out along every existing B.Cu track of a split-sensitive net, the track's half-width +
   SPLIT_GUARD + IN2_CLR + the via radius + 0.03 mm, so no new via's In2 antipad opens a void under it. (New
@@ -496,8 +497,14 @@ for fp in b.GetFootprints():
         c = pd.GetPosition()
         r_h = p.ToMM(max(dr.x, dr.y)) / 2
         tag = "%s_%s" % (fp.GetReference(), pd.GetNumber())
-        # JLC hole to hole 0.45 mm (pads), for the 0.2 mm via drill: centre at r_h + 0.45 + 0.10 + 0.02
-        prims.append(["via_keepout", "hole_" + tag, ("F.Cu", "B.Cu"), ("c", c.x, c.y, r_h + 0.57 - VR - CLR)])
+        # JLC hole to hole 0.45 mm (pads), for the 0.2 mm via drill: centre at r_h + 0.45 + 0.10 + 0.02. A plated
+        # pad's copper also needs the via's hole 0.30 mm off it (the inner-layer PTH hole-to-copper rule, which KiCad
+        # checks both ways): centre at the pad's outer radius + 0.30 + 0.10 + 0.02.
+        need = r_h + 0.57
+        if pd.GetAttribute() != p.PAD_ATTRIB_NPTH:
+            sz = pd.GetSize(p.F_Cu)
+            need = max(need, p.ToMM(max(sz.x, sz.y)) / 2 + 0.42)
+        prims.append(["via_keepout", "hole_" + tag, ("F.Cu", "B.Cu"), ("c", c.x, c.y, need - VR - CLR)])
         counts["hole"] += 1
         if pd.GetAttribute() == p.PAD_ATTRIB_NPTH:
             prims.append(["keepout", "npth_" + tag, ("F.Cu", "B.Cu"), ("c", c.x, c.y, r_h + 0.22 - CLR)])

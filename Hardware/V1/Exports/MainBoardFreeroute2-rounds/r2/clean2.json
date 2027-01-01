@@ -1,0 +1,216 @@
+{
+ "cuts": [
+  [
+   "cut: via hole to PTH copper J2107.5",
+   "DISP_DC",
+   23,
+   214.08,
+   [
+    287.06,
+    59.79
+   ]
+  ]
+ ],
+ "dead_ends": [],
+ "duplicates": 0,
+ "nets": {
+  "CHG_E": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 2.46,
+   "tracks": 3,
+   "vias": 0
+  },
+  "CK_DIV": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 2.89,
+   "tracks": 1,
+   "vias": 0
+  },
+  "DSE_INT": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 107.65,
+   "tracks": 34,
+   "vias": 12
+  },
+  "EXP_ENC2_B": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 73.74,
+   "tracks": 27,
+   "vias": 6
+  },
+  "EXP_PWM1": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 9.68,
+   "tracks": 4,
+   "vias": 0
+  },
+  "MB_DIV": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 1.8,
+   "tracks": 1,
+   "vias": 0
+  },
+  "MB_M": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 1.85,
+   "tracks": 1,
+   "vias": 0
+  },
+  "OLED_SDA": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 48.34,
+   "tracks": 11,
+   "vias": 1
+  },
+  "ONB_SNS": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 211.73,
+   "tracks": 35,
+   "vias": 8
+  },
+  "PF_ATL": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 181.92,
+   "tracks": 31,
+   "vias": 10
+  },
+  "PF_AT_LIM_N": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 292.8,
+   "tracks": 36,
+   "vias": 7
+  },
+  "PR_ATL": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 24.53,
+   "tracks": 15,
+   "vias": 3
+  },
+  "PR_DIR_R": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 37.72,
+   "tracks": 14,
+   "vias": 5
+  },
+  "PR_VREF_R": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 31.24,
+   "tracks": 4,
+   "vias": 0
+  },
+  "QST_G": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 7.8,
+   "tracks": 5,
+   "vias": 2
+  },
+  "RBR_E": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 2.16,
+   "tracks": 1,
+   "vias": 0
+  },
+  "REGEN_R_A": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 2.34,
+   "tracks": 2,
+   "vias": 0
+  },
+  "SCL": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 2.19,
+   "tracks": 1,
+   "vias": 0
+  },
+  "START_E": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 2.11,
+   "tracks": 1,
+   "vias": 0
+  },
+  "SW24_BUF": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 14.01,
+   "tracks": 6,
+   "vias": 1
+  },
+  "SW_DRV2": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 83.38,
+   "tracks": 27,
+   "vias": 10
+  },
+  "WS1_F": {
+   "layers": [
+    "F.Cu"
+   ],
+   "mm": 4.63,
+   "tracks": 4,
+   "vias": 0
+  },
+  "WS4_E": {
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "mm": 37.83,
+   "tracks": 12,
+   "vias": 4
+  }
+ },
+ "pruned": 0,
+ "useless": []
+}

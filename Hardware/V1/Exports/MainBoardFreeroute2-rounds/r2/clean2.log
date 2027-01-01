@@ -1,0 +1,6 @@
+cuts: 1 new components deleted
+   cut: via hole to PTH copper J2107.5      DISP_DC           23 items  214.1 mm at (287.06, 59.79)
+usefulness: 0 new components deleted (joined nothing, or only what another one joined); 0 items taken out of kept ones (detours, loops, stubs); dead ends left after: 0 items
+duplicate copper: 0 new tracks wholly on old copper of their net deleted; dead ends after: 0
+new copper kept: 23 nets, 276 tracks, 1184.8 mm, 69 vias
+wrote c2/RobotBoardV1.kicad_pcb

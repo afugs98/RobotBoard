@@ -1,0 +1,41 @@
+./src/common/stdpbase.cpp(59): assert ""traits"" failed in Get(): create wxApp before calling this
+KiCad: 96 nets incomplete, 144 joins; targets 94 nets, 142 joins; left out 2 nets, 2 joins
+   left out PRE_G            1 join(s): on rail_rule's rail list
+   left out TRIP_A           1 join(s): on rail_rule's rail list
+contacts for Freerouting: 14 tracks split, 32 links inside existing copper, 0 via-pad links
+scaffold links (deleted after the import): 32
+11:24:01 AM: Debug: Adding duplicate image handler for 'PNG file'
+11:24:01 AM: Debug: Adding duplicate image handler for 'JPEG file'
+11:24:01 AM: Debug: Adding duplicate image handler for 'TIFF file'
+11:24:01 AM: Debug: Adding duplicate image handler for 'GIF file'
+11:24:01 AM: Debug: Adding duplicate image handler for 'PNM file'
+11:24:01 AM: Debug: Adding duplicate image handler for 'PCX file'
+11:24:01 AM: Debug: Adding duplicate image handler for 'IFF file'
+11:24:01 AM: Debug: Adding duplicate image handler for 'Windows icon file'
+11:24:01 AM: Debug: Adding duplicate image handler for 'Windows cursor file'
+11:24:01 AM: Debug: Adding duplicate image handler for 'Windows animated cursor file'
+11:24:01 AM: Debug: Adding duplicate image handler for 'TGA file'
+11:24:01 AM: Debug: Adding duplicate image handler for 'XPM file'
+outer-layer pours: 24 zone outlines replaced by 29 fill islands
+In1/In2 keep-outs dropped: 9
+keep-outs: via keep-outs round 363 drilled pads (46 NPTH copper keep-outs), 159 split-net B.Cu tracks (in pieces), 78 thermal, 5 Nucleo standoff holes; 0 shrunk and 32 dropped for existing target-net copper
+class gnd_done        1 nets: width 150, clearance 150, vias "Via[0-3]_600:300_um"
+class guard_done     12 nets: width 150, clearance 150, vias "Via[0-3]_600:300_um"
+class hz              9 nets: width 150, clearance 150, vias "Via[0-3]_450:200_um"
+class hz_sh           1 nets: width 150, clearance 150, vias "Via[0-3]_450:200_um"
+class hzs             5 nets: width 150, clearance 150, vias "Via[0-3]_450:200_um", layers F.Cu
+class other_done    457 nets: width 150, clearance 150, vias "Via[0-3]_600:300_um"
+class pw25_done      25 nets: width 150, clearance 250, vias "Via[0-3]_600:300_um"
+class rail25_done    12 nets: width 150, clearance 250, vias "Via[0-3]_600:300_um"
+class rail_done      73 nets: width 150, clearance 150, vias "Via[0-3]_600:300_um"
+class sig            36 nets: width 150, clearance 150, vias "Via[0-3]_450:200_um"
+class sig_ag         19 nets: width 150, clearance 150, vias "Via[0-3]_450:200_um"
+class sig_sh          1 nets: width 150, clearance 150, vias "Via[0-3]_450:200_um"
+class sigs           15 nets: width 150, clearance 150, vias "Via[0-3]_450:200_um", layers F.Cu
+class sigs_ag         8 nets: width 150, clearance 150, vias "Via[0-3]_450:200_um", layers F.Cu
+class sw_done         4 nets: width 150, clearance 150, vias "Via[0-3]_600:300_um"
+class_class rules: 18
+ignored classes: gnd_done,guard_done,other_done,pw25_done,rail25_done,rail_done,sw_done
+wiring: 21197 items, all protected
+wrote r1/RobotBoardV1.kicad_pcb and r1/r1.dsn
+nice -n 20 $PY $D/freeroute2_prep.py base/RobotBoardV1.kicad_pcb  r1/r1.dsn  68.84s user 1.38s system 69% cpu 1:40.88 total
