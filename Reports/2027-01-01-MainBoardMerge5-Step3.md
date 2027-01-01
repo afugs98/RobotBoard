@@ -132,13 +132,17 @@ safety argument.]**
     PE6 is the **stuck-high check** (checker S-PT-3, mode B): with K1 off, PE6 must read low, or arming is blocked.
     So a stuck-high K_BUF is caught at the next arm, which is refused, not latched as a fault at disarm. This
     ASSUMES 3V3_PERIPH is on during that check; if PERIPH is off then, the short doesn't show.~~
-  - **What firmware catches (corrected 2027-01-01).** Source: `Jobs/2026-12-RobotBoard/Research/2026-12-31-FirmwareSafetyLoopAnswers.md`, short
-    answer 1 and answer 3. **DisarmPathCheck** latches a fault at every planned disarm if PE6 isn't LOW within 10 ms
-    of K1_ALLOW low (or the heartbeat window, 0.40 / 0.25 / 0.75 s, on that leg). **Check 5** latches PE6 HIGH with
-    P7 HIGH (coil off) at any time; **check 1** latches PE6 HIGH with P2 LOW, gated on M_PACK ≥ 15 V. **S-PT-3** is a
-    third catch: pre-arm, mode B only, and only for a rail that's on then (3V3, MOD_3V3; 3V3_PERIPH after PERIPH_OK;
-    never 3V3_MOTOR). **Still uncaught:** the hardware effect until firmware reacts, a welded pole B plus this short,
-    mode A (nothing reads K_BUF), and pack-voltage shorts.
+  - **What firmware catches (corrected 2027-01-01; updated the same day with Firmware's check of its code,
+    BoardV1Mdds30 fb32fe3).** Sources: `Jobs/2026-12-RobotBoard/Research/2026-12-31-FirmwareSafetyLoopAnswers.md` (short answer 1, answer 3) and fb32fe3.
+    **Today, in code:** DisarmPathCheck latches a fault at every planned disarm if PE6 isn't LOW within 10 ms of
+    K1_ALLOW low (or the 250 / 400 / 750 ms heartbeat window on that leg), so a stuck-high K_BUF is caught at the
+    next planned disarm. **Agreed, in Firmware's build, not yet in code:** checks 1 and 5 all the time, cutting at
+    once on a latch (check 5: PE6 HIGH with P7 HIGH; check 1: PE6 HIGH with P2 LOW, gated on M_PACK ≥ 15 V);
+    S-PT-3, the 2026-12-23 break proof (clear B2IF on TIM1 and TIM8 with K_BUF low; both must read set again), which
+    also catches K_BUF stuck high before arming; and PA-KBUF, a new pre-arm PE6 level check after PERIPH_OK plus
+    50 ms, two fresh reads, latched. Pre-arm checks never see a 3V3_MOTOR short. (My first correction called the
+    pre-arm level check "S-PT-3"; that name belongs to the break proof.) **Known gaps:** the hardware effect until
+    firmware reacts, a welded pole B plus this short, mode A (nothing reads K_BUF), and pack-voltage shorts.
 - **HOLD_IN is 0.155 mm from a MOD_VIN via** (pack voltage, 16–29.4 V, Default class) **and 0.163 mm from a
   3V3_PERIPH via.** A short to either forces HOLD_IN high. That sticks DRV_HELD high, so the bus bleed stays off
   (Q728) and the DRV_HELD input to EN_A stays true. A short to MOD_VIN would also kill U1702 and probably U1703 (a
