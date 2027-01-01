@@ -61,34 +61,61 @@ Coordinates are KiCad mm (board mm + 50) unless marked board mm. EST marks estim
   by the test); 3V3, 3V3_BUCK, 3V3_MOTOR, 3V3_PERIPH, 3V3M_ESR, 5V_AUX, 5V_DISP, 5V_EXP, 5V_RLY, EXP_3V3, MOD_VIN,
   MOD_3V3, MOD_FUSED, NUC_VIN, USB_VBUS, USB_3V3; TRK_FUSED, TRK_VIN, TRK_VCC, TRK_5V, TRK_3V3, SENS_VIN, SENS_FUSED,
   G12_IN, GATE_12V; WS1–4_PWR, WS1–4_LDO; AUX_VCC, BUCK_VCC, NVB_VCC, PW_VCC, RDY_VCC. Exempt: GND (the stuck-low
-  check covers it).
+  check covers it). **[Added 2027-01-01, job 0b (c0190a3), CheckStep4V2 MUST 2]** Plus the nodes as stiff as a rail
+  once shorted: the zener-clamped P-FET gates (MOD_PG, CON_PG, SW_G, PS_G, RP_GATE, PRE_G, TRK_PG, SV_G, BRK_PG) and
+  their drivers' drain nodes (MOD_DRV, CON_PGD, PRE_DRV, SW_DRV, TRK_DRV, 47k from the gates), the coil clamp nodes
+  (BRAKE1–4_CL, CON_CL), the buck SW and BOOT nodes, ARM_A and TRIP_A (10k from 24 V), PRE_ON, SW_ON_K, WS1–4_FBT and
+  WS1–4_SIG. K1_HOLD and K1_COIL_HI are held against every rail above a logic level.
 - **The list test (test_railgap case 22):** it exports the schematic's netlist and fails if any net with a power_in or
   power_out pin, any net on a fuse's pad (F parts), or any Power or Field24 net on the board is on neither list.
   Today: 50 supply nets in the netlist, 73 nets checked, none missing. Case 23 fails on a listed name that isn't a
-  board net, or a net on two sides.
+  board net, or a net on two sides. **[Added 2027-01-01, job 0b]** `rail_rule.netlist_check` also fails on any net on a
+  regulator's SW or BOOT pin, and any net joined to a listed rail through a zener or a resistor of 100k or less,
+  unless it's listed or exempt by name with a reason in the file. 141 nets flagged, none missing. 64 logic-rail
+  pull-ups are exempt by one written rule (LOGIC_PULL_EXEMPT), **a decision for you**. Cases 25 and 26 take names
+  off the lists and expect the test to name them.
 - **Copper:** pads, tracks, vias and zone fills on all four layers. On an inner layer only the rail's pours and
   tracks count: two vias near each other are the same gap on every layer, so they count once, on the outer layers.
   Inner layers give 0 spots today (the In1/In2 pours keep 0.5 mm).
 - **Waiver:** only where the point of closest approach lies within 0.4 mm of the safety net's own pad and of the
   rail's own pad, and those two pads are adjacent pins of one part (centers within 1.25 × the pad's nearest
   neighbor). 28 hits are waived today, on 11 pairs (listed in the README). A track running past a non-adjacent
-  rail pin isn't waived (test cases 9–11).
+  rail pin isn't waived (test cases 9–11). **[Corrected 2027-01-01, job 0b (32024e2), CheckStep4V2 MUST 3]** That
+  waived too much. Now a waiver needs the two pads' own edge gap under 0.3 mm, waives only down to that gap, and
+  judges each run along its length (0.05 mm steps), so only the part inside the zone is waived. Waived spots are
+  gated like spots. 3 are left (U601, U602, U719, at 0.150 mm); JP801, U717, U710, U703, U1702, U1706 and R613 are
+  spots now.
 - **Count gate:** a spot is one (safety net, rail, layer) cluster of hits within 2 mm. check_routing fails if a spot
   isn't in `Scripts/railgap_baseline.tsv` (same pair and layer, within 1 mm of the baseline spot's box) or if there
   are more spots than the baseline has. A job that clears spots writes a shorter baseline, reviewed in its diff.
+  **[Added 2027-01-01, job 0b (dc31f18), CheckStep4V2 MUST 4]** A matched spot also fails if its gap shrinks by more
+  than 0.005 mm, it gains hits, or its box grows by more than 1 mm on a side.
 - **Router:** route_board closes the band both ways, for tracks (grown by the net's own half-width, so a 1.0 mm
   Power track keeps the gap as well as a 0.2 mm one) and vias, with a 0.4 mm own-pad waiver for tracks only. So no
   run in step 4 can add a spot except inside that waiver, where the check's count gate still catches it.
+  **[Corrected 2027-01-01, job 0b, CheckStep4V2 MUST 3]** The count gate didn't catch it: the router's allowance
+  (any own pad) was wider than the check's. Now the router waives only the pads the check waives, and there only
+  down to the pads' own gap (test_railgap case 32), and waived spots are gated too.
   `--norailgap` turns it off; the replay scripts in `Scripts/hand/` now carry it, so they replay the copper they made.
 - **Spots today (0846f3d):** 99, 88 stuck high and 11 stuck low. The checker counted 84 stuck high without DRV_RUN
   (my 81 without its 7), and 17 stuck low (my 11): the clusters differ (mine are per layer, 2 mm) and JP801's
   CHARGER_PRESENT/GND pins are waived as adjacent pins (the designed override). Listing:
-  `Exports/RobotBoardV1-MainBoardMerge5-Step4-2027-01-01-railgap.tsv`.
+  `Exports/RobotBoardV1-MainBoardMerge5-Step4-2027-01-01-railgap.tsv`. **[Added 2027-01-01, job 0b]** The baseline is
+  now 120 spots (108 stuck high, 12 stuck low) plus 3 waived spots: 123 rows, same file. The 17 from the wider rail
+  list are MOD_PG 9 (all in job 2's area: DRV_RUN, ESTOP_OK, H7_NRST 3, HOLD_CH 2, K_BUF, NRST_PULL), ARM_A 2, SW_G 2,
+  WS2_FBT 2, TRIP_A 1 and CON_PG 1; the tighter waiver adds 4 (DRV_RUN/3V3_PERIPH at U1706, K_SCH/3V3 at U703,
+  STR_IN/MOD_3V3 at R613, CHARGER_PRESENT/GND at JP801).
 
 ## 4. The per-job gate table (MUST 5)
 
 Each job is one commit and runs `chk8.sh <job> <previous board>` (scratch; the same checks as step 3's chk6/chk7,
 plus RAILGAP and PROTECTED). A job keeps its result only if every gate holds; otherwise it stops and comes to you.
+**[Added 2027-01-01, job 0b, CheckStep4V2 MUST 5]** The table is now a file, `Scripts/gate_baseline.tsv`, and
+`Scripts/gate_check.py <log prefix> [--full]` checks every row against the job's logs and exits 1 on any miss (a
+failed gate, a missing log or an unknown row); chk8.sh ends with it. The copper diff is `Scripts/copper_diff.py`
+(tracks, arcs, vias, pads, footprint position/rotation/side/library id, zone outlines and stored fills), failing on
+any net outside `--allow` or any moved part. `Scripts/test_gates.py` shows a moved part, a new spot and a worse spot
+each fail. RAILGAP's row is now 123 (120 + 3 waived), test_railgap's 38.
 
 | Gate | 0846f3d baseline | Rule for every job |
 |---|---|---|
@@ -136,6 +163,7 @@ more than 1.5 mm, or no worse than at 0846f3d where it's already over (listed, n
 | DRV_RUN–CON_AUX_RAW (2), STR_OK–CHAIN_K | 0.281, 0.282, 0.281 | (142.9–146.3, 148.5–152.9); (132.58, 117.13) | 6 |
 
 SENS_VIN and SENS_FUSED at pack voltage: ASSUMED from "the 100 V-rated sensor feed" (checker); I haven't traced them.
+**[Corrected 2027-01-01, CheckStep4V2]** Not assumed: the checker traced both to pack voltage. They stay on the list.
 
 | Area (KiCad mm box) | Spots (low) | Job |
 |---|---|---|
@@ -176,11 +204,19 @@ scored on length, Power crossings, vias, and safety nets touched:
 |---|---|---|---|---|---|
 | Straight line | 157 mm | 9 | 4 (no slack) | the K1 cluster's north edge (10 nets) | — |
 | Bend via board (100, 70) | 161 mm | 7 | EST 4 | passes the watchdog nets (WDT_*, H7_HB area) | — |
-| Bend via board (50, 95) | 170 mm | not counted yet (40 nets in the band on F.Cu, 31 on B.Cu) | EST 4 | only K_BUF and K1_COIL_HI | the pump pours to cross |
+| Bend via board (50, 95) | 170 mm | not counted yet (40 nets in the band on F.Cu, 31 on B.Cu) **[Corrected, job 0b: 15 crossing events, PUMP_LO on both layers]** | EST 4 **[Corrected: ≥ 8 layer changes]** | only K_BUF and K1_COIL_HI | the pump pours to cross |
 
 My lean (EST, before the study): the (50, 95) bend. It's 13 mm longer but still under 180 mm, and it touches the
 fewest safety nets. The pump pours (PUMP_LO, PUMP_PWR) are Power copper, so each is a layer change, and the study
 has to show it fits 4 vias. If no corridor meets 180 mm and 4 vias, I stop and bring the numbers.
+
+**[Corrected 2027-01-01, job 0b, CheckStep4V2 MUST 6] The lean is the (100, 70) bend, not (50, 95).** The checker's
+count along each path (`corridor_seq2.py`, F.Cu ends, on cae9a4b): straight 156.6 mm, 9 Power crossings, 3 greedy
+layer changes plus the ends; (100, 70) 160.8 mm, 7 crossings, 3 plus the ends; (50, 95) 170.0 mm, 15 crossing
+events, **at least 8 layer changes**. The (50, 95) route crosses the PUMP_LO pour on **both** F.Cu and B.Cu (31–39 mm
+along the path), which no layer change gets past, and there are no inner tracks, so its "EST 4 vias" was wrong.
+(100, 70)'s cost is the watchdog nets (WDT_*, the H7_HB area), crossed on the other layer, not ripped. The study
+still runs before job 5 and decides; if (100, 70) doesn't meet 180 mm and 4 vias, I stop and bring the numbers.
 
 ## 7. The spread (jobs 2–4)
 
@@ -253,3 +289,34 @@ trimmed track: a guess, not traced).
 
 Total EST 20–25 h from here, about 6 h of it heavy runs (nice 20, one at a time). Each part move, each move of
 floored or guarded copper, and each `--only` run needs your go, as in V1. No wide router run.
+
+## 10. Job 0b: done [Added 2027-01-01, after CheckStep4V2]
+
+Code and text only; no part moved and no copper changed (copper_diff against job 1's board, c90d833: 0 nets,
+0 footprints). One commit per item:
+
+| Item | Commit | What |
+|---|---|---|
+| MUST 1, the PE6 text | 0331da7, 85e804d | README lines 876–930 and 1672, Step3's bullets; then Firmware's merge (bdf36b7) and the K1-drop cost corrected on the netlist |
+| MUST 2, the rail list | c0190a3 | The clamped gates, drain nodes, SW/BOOT, ARM_A/TRIP_A and more; the widened list test (cases 22, 25, 26) |
+| MUST 3, the waiver | 32024e2 | Pads' own gap only, the run judged along its length, the router's allowance matched, waived spots gated (cases 9–11, 27–32) |
+| MUST 4, the count gate | dc31f18 | A matched spot fails on gap −0.005 mm, more hits or a box 1 mm bigger (cases 33–37); a pad-cache fix (id() of SWIG proxies) |
+| MUST 5, gate enforcement | 595df00 | gate_baseline.tsv, gate_check.py, copper_diff.py, test_gates.py (10 cases) |
+| MUST 6, the lane | this commit | Section 6: the lean is the (100, 70) bend; sections 3–5 marked |
+
+**The new baseline:** 120 spots (108 stuck high, 12 stuck low) plus 3 waived spots (U601, U602, U719 at 0.150 mm),
+123 rows in `Scripts/railgap_baseline.tsv`. Against the old 99: +17 from the rail list (MOD_PG 9, all in job 2's
+area; ARM_A 2; SW_G 2; WS2_FBT 2; TRIP_A 1; CON_PG 1) and +4 from the tighter waiver (U1706, U703, R613, JP801).
+
+**The gates** (`Exports/RobotBoardV1-MainBoardMerge5-Step4-2027-01-01-Job0b-*`, `gate_check --full`): PASS on all 24
+rows. DRC 0 errors, 144 unconnected, 3 via_dangling; ISLANDS 144 on 96, JOINED 21, no new name; PADLESS, ONE, VIP,
+R3, R5, WIDTH 0; FANOUT 0 open; RAILGAP 123, new or worse 0; PROTECTED unchanged; check_placement, the 8
+check_ripold runs and the canary PASS; test_railgap 38/38, test_r5 12/12, test_route_rules 41/41, test_ripold
+14/14, test_fixwidths 3/3, ERC 1, check_netlist 0, test_pin_rules 107/107, test_gates 10/10.
+
+**Found by the new copper diff:** job 1's commit (c90d833) also changed the stored fills of the In1 GND plane and
+the In2 3V3 pour (each +3.3 mm², the same on both; consistent with the removed vias' antipads filling in, ASSUMED,
+not traced). The old diff (moved.py) didn't look at fills, so section 8's "N_UARTA_RX, N_UARTB_RX only" missed them.
+
+**Open for you:** LOGIC_PULL_EXEMPT in `rail_rule.py` (64 logic-rail pull-ups exempt from the list test by one
+written rule; ASSUMED acceptable), and the WSn_FB exemption rests on an ASSUMED 1.2 V TPS7A4001 reference.
