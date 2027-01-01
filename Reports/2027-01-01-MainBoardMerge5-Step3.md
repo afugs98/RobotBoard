@@ -180,7 +180,9 @@ safety argument.]**
     Mode B: firmware catches it at the first disarm or at idle and holds K1_ALLOW low. **Mode A: nothing catches it;
     the first re-arm after a disarm is a full inrush.** A short at the K_BUF–CON_G spot (0.214 mm at (147.80,
     181.61)) is a second way to the same close. The fix is option (c), a series FET in Q723's source gated by
-    K1_ON (job 0d); the README carries the full text.
+    K1_ON (job 0d); the README carries the full text. **[Updated 2027-01-01, job 0d: the fix is in.** Q730 and
+    R782 in the schematic at 2406cc7 and on the board at ead68d7, with U722.6 on K1_ON as well. The K_BUF–CON_G
+    spot is copper, not this latch: it stays on the rail-gap fix list.]
 - **HOLD_IN is 0.155 mm from a MOD_VIN via** (pack voltage, 16–29.4 V, Default class) **and 0.163 mm from a
   3V3_PERIPH via.** A short to either forces HOLD_IN high. That sticks DRV_HELD high, so the bus bleed stays off
   (Q728) and the DRV_HELD input to EN_A stays true. A short to MOD_VIN would also kill U1702 and probably U1703 (a
