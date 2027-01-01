@@ -170,6 +170,35 @@ $K pcb export svg --layers "F.Cu,B.Cu,Edge.Cuts" --mode-single --fit-page-to-boa
 
 The router has no random choices; a second run to prove the same output wasn't done (2 hours). The router reads the Power class patterns from the `.kicad_pro` beside the board: keep the repo's copy next to any board copy. A board loaded without it gets default netclasses. Self-tests: `$PY Scripts/test_route_rules.py <d18acdb board> <scratch> <03c9070 board, zones refilled> <routed board, or -> <81924ee board, zones filled> [<cff772c board>]` (expect "41 of 41 as expected" with a routed board; "31 of 31" with `-` was the count before case 36 and hasn't been re-run since; cases 40–41, always run, test JOINED's missing-net message (MainBoardChargerSW, numbered 36–37 there); cases 27–32 are the checker's holes from 81924ee, 33–35 the ones from 377dc68, 36–37 from the re-check of cff772c and 38–39 from the check of Reroute4 (a WIDTH unit with a member outside the U202 neck's box must fail; the neck at 0.30 mm must pass), each as it must; cases 33–39 plant faults on cff772c's copper, so give cff772c's board as the 6th argument when the routed board is another route), `$PY Scripts/test_r5.py <routed board>` (expect "12 of 12"), `$PY Scripts/test_ripold.py <cff772c board>` (the `--ripold` planner, keep rule, check-name reading and a crashed check reading as a failure, expect "14 of 14") and `$PY Scripts/check_ripold.py <board before> <board after> <router log> --selftest` (after any `--ripold` run; expect PASS and two selftest lines "ok"). The steps for the current board are in `Scripts/hand/run_fixes2.sh`, then `Scripts/hand/run_fixes3.sh`, and `Reports/2026-12-31-MainBoardRoutingSmall3.md`, sections 5 and 10 (the copper up to 81924ee: `Reports/2026-12-30-MainBoardRoutingSmall2.md`, section 8).
 
+## MainBoardMerge5 (2026-12-31, branch MainBoardMerge5) — the charger and opto changes on the board; NOT FINISHED, not checked yet
+
+MainBoardChargerSW (9266fed) and MainBoardOptoInputs (663ff86) merged onto Finish4 (8e4ecd2), the schematic and
+netlist regenerated (1,017 parts, 583 nets), and the board updated to match.
+- **The update:** `Scripts/board_merge5_update.py`, with the spots in
+  `Exports/RobotBoardV1-MainBoardMerge5-2026-12-31-spots.json` (from `Scripts/hand/merge5_spots.py`).
+- **The routing:** `Scripts/hand/plane_reach.py` for the 3V3 pads far from the In2 pour, then one `--only --ripold`
+  run on the 35 touched nets, then RDY_MB alone. Every step is in `Scripts/hand/run_merge5.sh`.
+- **Moved from the briefs:**
+  - U2110 to (308.75, 191.65) rot 0: the brief's spot was under the Nucleo, and U2110 is 3.7 mm tall against a
+    1.25 mm limit;
+  - JP701 to (135.25, 127.0) rot 90, west of Q704: from ChargerSW's spot, K1_Q3 couldn't cross BUS_GOOD_BRK;
+  - R772 2 mm up to (100, 193.75), for R3.
+- **Results against 8e4ecd2:**
+  - islands 166 on 111 nets (167 on 112);
+  - DRC 0 errors, 0 parity, 227 unconnected (228), the same 18 dangling anchor vias and 19 footprint overrides;
+  - JOINED 28, the same nets; CHG_OVR_N and the new START_CHG_SEL (added to `joined_base.txt`) pass;
+  - WIDTH 0;
+  - unrouted 8,395 mm (8,545).
+- **Still open on the new nets:** CHG_OK_BUF at JP702.3 and START_RAW2 at U402.3, the same connections that were
+  open on 8e4ecd2, plus START_RAW at R703.1 and the three socket stubs.
+- **Router fix:** a failed width-round re-route's copper is now taken out before the put-back (`route_board.py`
+  `fix_widths`).
+- **U724's 3V3** is a 65 mm track to the pour's corner, because the brief put U724 57 mm from J701.
+- **Checks:** check_netlist 0, pin rules 105 of 105, ERC 1 (the U302/U303 tie), safety_diagram 0, check_placement
+  PASS, test_route_rules 41 of 41, test_r5 12 of 12, test_ripold 14 of 14, check_ripold PASS, canary PASS.
+- **Logs:** `Exports/RobotBoardV1-MainBoardMerge5-2026-12-31-*`.
+- **Report:** `Reports/2026-12-31-MainBoardMerge5.md`.
+
 ## MainBoardFinish4 (2026-12-31, branch MainBoardFinish4) — NOT FINISHED, a little better than cff772c; checked OK, the line
 
 A finishing pass on cff772c's board: `route_board.py --ripold` (rip other nets' signal copper near each stuck pin,
