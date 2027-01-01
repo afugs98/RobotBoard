@@ -20785,16 +20785,27 @@
 		)
 		(uuid "5a260c62-55a9-5293-8613-05e7a807869e")
 	)
-	(label "M_PACK"
+	(global_label "N_DISP_DC"
+		(shape passive)
 		(at 342.9 361.95 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify right)
 		)
 		(uuid "fa586e93-b3ef-5a34-9b71-73e3eecdd616")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 342.9 361.95 180)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
 	)
 	(wire
 		(pts
@@ -20855,27 +20866,16 @@
 		)
 		(uuid "252a59c4-5a92-5a8a-816d-700e117009e7")
 	)
-	(global_label "N_DISP_DC"
-		(shape passive)
+	(label "M_PACK"
 		(at 342.9 367.03 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "1e6951c5-41aa-56f0-9e8f-2d887244e4c5")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 342.9 367.03 180)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
 	)
 	(wire
 		(pts
