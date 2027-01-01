@@ -5,8 +5,9 @@ PUMP_LO lost 26 % of its area, SW_24V split in two, and every gate passed, becau
 checks the pours themselves. Run with KiCad's bundled Python, at nice 20:
 
     $PY Scripts/check_pours.py <before board> <after board> [--allow=NET[@LAYER]:reason ...] [--allow-file=<tsv>]
-        [--miss-pct=5] [--miss-mm2=20] [--warn-pct=1] [--warn-mm2=5] [--power=NET,...] [--no-necks]
-        [--neck-area=2] [--scratch=<dir>] [--keep] [-v]
+        [--miss-pct=5] [--miss-mm2=20] [--warn-pct=1] [--warn-mm2=5] [--plane-miss-pct=2] [--plane-warn-pct=0.5]
+        [--neck-warn-pct=25] [--neck-warn-mm=2] [--power=NET,...] [--no-necks] [--neck-area=2] [--scratch=<dir>]
+        [--keep] [-v]
 
 - Both boards are copied (with their .kicad_pro and .kicad_dru) into a scratch folder and refilled there with
   pcbnew's ZONE_FILLER, the same KiCad for both. The inputs are never written; their sha256 is checked at the end.
@@ -14,16 +15,22 @@ checks the pours themselves. Run with KiCad's bundled Python, at nice 20:
 - Power nets (gated): rail_rule's RAILS and LOW_RAILS (GND), plus any zone net whose net class isn't Default
   (Power, Field24), plus --power. Every other zone net is a signal net: reported, never gated.
 - A power zone's layer MISSes if its island count rises or a before island now overlaps two or more after islands
-  (a split), or it loses more than --miss-pct of its before area, or more than --miss-mm2. It WARNs on a loss over
-  --warn-pct or --warn-mm2. A zone that's gone is a MISS. An allowed net (--allow, with a reason) is ALLOW: shown,
-  with its reason, and never fails.
+  (a split), or on a loss by its layer's rule:
+  - "outer" (F.Cu, B.Cu): a loss over --miss-pct of its before area or over --miss-mm2; WARN over --warn-pct or
+    --warn-mm2;
+  - "plane" (the inner layers, In1.Cu and In2.Cu; lead, 2027-01-01): percentage only, a loss over --plane-miss-pct;
+    WARN over --plane-warn-pct. Via antipads cost a plane about 1.5 mm2 each, so an mm2 line failed most jobs.
+  A zone that's gone is a MISS. Each row says which rule it used. An allowed net (--allow, with a reason) is
+  ALLOW: shown, with its reason, and never fails.
 - For each zone layer that lost area: the after board's new tracks and vias (not in the before board, matched as
   copper_diff matches them) that reach the before fill, by net: the lost area within its copper's reach (the copper
   grown by its clearance and the zone's minimum width), and the lost pieces it touches (so a piece the fill dropped
   because the track cut it off is counted too). Lost pieces no new track or via touches are listed apart.
-- Neck (reported, not gated; --no-necks skips it): the narrowest path width w at which eroding an island by w/2
-  cuts it into two or more pieces that each keep at least --neck-area mm2 after the erosion. It measures the
-  narrowest constriction between two big parts of a pour, not the path between two particular pads.
+- Neck (reported; it can WARN, never MISS; --no-necks skips it): the narrowest path width w at which eroding an
+  island by w/2 cuts it into two or more pieces that each keep at least --neck-area mm2 after the erosion. It
+  measures the narrowest constriction between two big parts of a pour, not the path between two particular pads.
+  A gated zone WARNs (never MISSes) when its neck narrows by more than --neck-warn-pct and the after neck is under
+  --neck-warn-mm; a before neck of "-" (none up to the ladder's top) counts as the top, 10 mm.
 
 One line per zone layer ("ok", "WARN", "MISS", "ALLOW" or "info" for a signal net), then "check_pours: PASS (...)" or
 "check_pours: FAIL (...)". Exit 1 on any MISS, 2 on a usage error.
@@ -43,7 +50,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import rail_rule as RG  # noqa: E402
 
-MISS_PCT, MISS_MM2, WARN_PCT, WARN_MM2 = 5.0, 20.0, 1.0, 5.0
+MISS_PCT, MISS_MM2, WARN_PCT, WARN_MM2 = 5.0, 20.0, 1.0, 5.0     # outer layers
+PLANE_MISS_PCT, PLANE_WARN_PCT = 2.0, 0.5                          # inner layers: percentage only (lead, 2027-01-01)
+NECK_WARN_PCT, NECK_WARN_MM = 25.0, 2.0   # WARN when a gated zone's neck narrows by more than this and ends under this
 SPLIT_MIN = 0.05      # mm2: an after island counts against a before island only if they share at least this
 NECK_AREA = 2.0       # mm2 each piece must keep after the erosion to count as a split (--neck-area)
 NECK_LADDER = [0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0]   # mm, then bisected to NECK_RES
@@ -318,6 +327,10 @@ def main(argv):
         miss_mm2 = float(opt.pop("miss-mm2", MISS_MM2))
         warn_pct = float(opt.pop("warn-pct", WARN_PCT))
         warn_mm2 = float(opt.pop("warn-mm2", WARN_MM2))
+        pmiss_pct = float(opt.pop("plane-miss-pct", PLANE_MISS_PCT))
+        pwarn_pct = float(opt.pop("plane-warn-pct", PLANE_WARN_PCT))
+        nwarn_pct = float(opt.pop("neck-warn-pct", NECK_WARN_PCT))
+        nwarn_mm = float(opt.pop("neck-warn-mm", NECK_WARN_MM))
         NECK_AREA = float(opt.pop("neck-area", NECK_AREA))
         scratch_opt = opt.pop("scratch", None)
         if opt:
@@ -329,18 +342,22 @@ def main(argv):
         print(__doc__)
         return 2
     verbose = "-v" in argv
-    necks = "--no-necks" not in argv
     before, after = args
     for f in (before, after):
         if not os.path.exists(f):
             print("check_pours: usage error: no such board %s" % f)
             return 2
+    necks = "--no-necks" not in argv
     h0 = (sha16(before), sha16(after))
     scratch = scratch_opt or tempfile.mkdtemp(prefix="check_pours_")
     os.makedirs(scratch, exist_ok=True)
     print("check_pours: KiCad %s, pcbnew ZONE_FILLER on scratch copies" % p.GetBuildVersion())
-    print("thresholds: MISS on a split, a loss over %g %% or over %g mm2; WARN on a loss over %g %% or %g mm2"
-          % (miss_pct, miss_mm2, warn_pct, warn_mm2))
+    print("rule outer (F.Cu, B.Cu): MISS on a split, a loss over %g %% or over %g mm2; WARN on a loss over %g %% or "
+          "%g mm2" % (miss_pct, miss_mm2, warn_pct, warn_mm2))
+    print("rule plane (inner layers): MISS on a split or a loss over %g %%; WARN on a loss over %g %% (no mm2 line)"
+          % (pmiss_pct, pwarn_pct))
+    print("neck: WARN (never MISS) when a gated zone's neck narrows by more than %g %% and ends under %g mm%s"
+          % (nwarn_pct, nwarn_mm, "" if necks else " (off: --no-necks)"))
     rails = RG.RAILS | RG.LOW_RAILS
     print("power nets: rail_rule RAILS + LOW_RAILS (%d names), any zone net whose net class isn't Default, and "
           "--power (%s); other zone nets are signal nets, reported, not gated"
@@ -367,17 +384,18 @@ def main(argv):
             return "class " + cls
         return None
 
-    print("%-5s %-14s %-7s %10s %10s %9s %8s %-9s %-15s %s" % ("", "net", "layer", "before", "after", "mm2",
-                                                               "%", "islands", "neck mm", "zone"))
+    print("%-5s %-14s %-7s %10s %10s %9s %8s %-9s %-15s %-5s %s" % ("", "net", "layer", "before", "after", "mm2",
+                                                                    "%", "islands", "neck mm", "rule", "zone"))
     misses, warns, allowed, gated, sig = [], [], [], 0, 0
     for k in sorted(set(zb) | set(za)):
         b0, a0 = zb.get(k), za.get(k)
         x = b0 or a0
         why_p = is_power(x.net, x.cls)
+        plane = x.layer not in ("F.Cu", "B.Cu")
         al = allow.get((x.net, x.layer), allow.get((x.net, "*")))
         if b0 is None:
-            print("info  %-14s %-7s %10s %10.2f %9s %8s %-9s %-15s %s   (new zone)" % (
-                x.net, x.layer, "-", a0.area, "", "", "- -> %d" % a0.islands, "", x.name))
+            print("info  %-14s %-7s %10s %10.2f %9s %8s %-9s %-15s %-5s %s   (new zone)" % (
+                x.net, x.layer, "-", a0.area, "", "", "- -> %d" % a0.islands, "", "-", x.name))
             continue
         aa = a0.area if a0 else 0.0
         loss = b0.area - aa
@@ -392,13 +410,31 @@ def main(argv):
                 why.append("split (islands %d -> %d%s)" % (b0.islands, a0.islands,
                                                           ", one before island now in %d" % split if split >= 2
                                                           else ""))
-            if loss > miss_mm2 + 1e-9 or pct > miss_pct + 1e-9:
-                why.append("lost %.2f mm2 (%.1f %%)" % (loss, pct))
-        warn = not why and (loss > warn_mm2 + 1e-9 or pct > warn_pct + 1e-9)
+            if plane:
+                big = pct > pmiss_pct + 1e-9
+            else:
+                big = loss > miss_mm2 + 1e-9 or pct > miss_pct + 1e-9
+            if big:
+                why.append("lost %.2f mm2 (%.2f %%)" % (loss, pct))
+        warns_here = []
+        if not why:
+            if plane:
+                w = pct > pwarn_pct + 1e-9
+            else:
+                w = loss > warn_mm2 + 1e-9 or pct > warn_pct + 1e-9
+            if w:
+                warns_here.append("lost %.2f mm2 (%.2f %%)" % (loss, pct))
         if necks:
             b0.neck = neck(b0.fill) if b0.neck is None else b0.neck
             if a0 is not None:
                 a0.neck = neck(a0.fill)
+                nb = b0.neck if b0.neck is not None else NECK_LADDER[-1]
+                if not why and a0.neck is not None and a0.neck < nwarn_mm - 1e-9 and \
+                        a0.neck < nb * (1 - nwarn_pct / 100.0) - 1e-9:
+                    warns_here.append("neck %s -> %.2f mm (%.0f %% narrower)" % (
+                        "%.2f" % b0.neck if b0.neck is not None else "none up to %g" % nb, a0.neck,
+                        100.0 * (1 - a0.neck / nb)))
+        warn = bool(warns_here)
         nk = ("%s -> %s" % ("%.2f" % b0.neck if b0.neck is not None else "-",
                              "%.2f" % a0.neck if a0 is not None and a0.neck is not None else "-")) if necks else ""
         if not why_p:
@@ -419,14 +455,17 @@ def main(argv):
             gated += 1
         note = ""
         if st == "info" and (why or warn):
-            note = "   (signal net, not gated: %s)" % ("; ".join(why) if why else "loss over the warning line")
+            note = "   (signal net, not gated: %s)" % "; ".join(why or warns_here)
         elif st == "ALLOW":
-            note = "   (allowed: %s; would be %s)" % (al, "; ".join(why) if why else "WARN")
+            note = "   (allowed: %s; would be %s)" % (al, "MISS: " + "; ".join(why) if why else
+                                                     "WARN: " + "; ".join(warns_here))
         elif st == "MISS":
             note = "   " + "; ".join(why)
-        print("%-5s %-14s %-7s %10.2f %10.2f %+9.2f %+7.1f%% %-9s %-15s %s%s" % (
+        elif st == "WARN":
+            note = "   " + "; ".join(warns_here)
+        print("%-5s %-14s %-7s %10.2f %10.2f %+9.2f %+7.2f%% %-9s %-15s %-5s %s%s" % (
             st, x.net, x.layer, b0.area, aa, -loss, -pct, "%d -> %s" % (b0.islands, a0.islands if a0 else "-"),
-            nk, x.name, note))
+            nk, "plane" if plane else "outer", x.name, note))
         if verbose:
             print("        power: %s" % (why_p or "no (signal net)"))
         if loss > 0.01 or split >= 2 or a0 is None:

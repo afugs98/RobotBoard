@@ -6,7 +6,8 @@
 
 Each board is 4 layers, 80 x 60 mm, with the project's own RobotBoardV1.kicad_pro beside it (its net classes and
 clearances), plus one test pattern: TEST_PP is a Power-class net that isn't on rail_rule's list. The zones keep
-every island (island removal "never"), so a cut-off piece stays an island. Cases:
+every island (island removal "never"), so a cut-off piece stays an island. The inner-layer zones keep 0.5 mm, as
+the real planes do (a 0.6 mm via costs one about 2 mm2). Cases:
   1 no change: PASS, every power zone "ok" (the signal pour "info"), no area change
   2 a signal track across the SW_24V B.Cu pour: MISS (split), and it names the track's net
   3 a wide signal track 15 mm into the pour, no split: MISS on the area loss, not a split
@@ -15,11 +16,18 @@ every island (island removal "never"), so a cut-off piece stays an island. Cases
   6 a signal net's pour (SIG_POUR, Default class) split by a track: reported ("info", not gated), PASS
   7 a split that keeps the island count (2 -> 2: a divider moved): MISS, one before island now in 2
   8 TEST_PP (Power class, not on the rail list) split: gated, MISS
-  9 the thresholds are options: case 4 with --warn-mm2=0.1 WARNs; with --miss-mm2=0.1 it MISSes
+  9 the thresholds are options: case 4 with --plane-warn-pct=0.1 WARNs, with --plane-miss-pct=0.1 MISSes, and
+    with --miss-mm2=0.1 stays ok (a plane has no mm2 line); case 12's outer pour with --miss-pct=1 MISSes
  10 a power zone gone from the after board: MISS
  11 --allow without a reason: usage error (exit 2), nothing run
- 12 the inputs are never written (their sha256 before and after every run above)
- 13 neck (reported only): a track notch leaving about 4 mm of a 10 mm pour: after-neck 3.5-4.3 mm, none before
+ 12 neck: a track notch leaving about 4 mm of a 10 mm pour: after-neck 3.5-4.3 mm, none before; no neck WARN
+ 13 14 signal vias through the In1 GND plane: over 20 mm2 but under 2 %: PASS, the row ok or WARN on rule "plane";
+    able to fail: the same boards with --plane-miss-pct=0.5 MISS
+ 14 a wide In1 track taking 2-5 % of the plane: MISS; able to pass: with --plane-miss-pct=10 it doesn't MISS
+ 15 a second notch narrowing case 12's 4.1 mm neck to about 1.5 mm (area loss under the WARN lines): WARN on the
+    neck, still PASS
+ 16 control for 15: narrowed to about 2.35 mm (over 2.0 mm): no WARN
+ 17 the inputs are never written (their sha256 before and after every run above)
 Ends "test_pours: N cases, M wrong".
 """
 import hashlib
@@ -98,7 +106,7 @@ def build(spec, path):
             ol.Append(mm(x), mm(y))
         z.SetIslandRemovalMode(p.ISLAND_REMOVAL_MODE_NEVER)
         z.SetMinThickness(mm(0.25))
-        z.SetLocalClearance(mm(0.3))
+        z.SetLocalClearance(mm(0.5 if L not in (p.F_Cu, p.B_Cu) else 0.3))
         z.SetPadConnection(p.ZONE_CONNECTION_FULL)
         b.Add(z)
     for net, L, x0, y0, x1, y1, w in spec.tracks:
@@ -161,7 +169,7 @@ def main():
     bf, af = pair("c1", Spec())
     rc, rows, last, txt = run(bf, af)
     same = len(rows) == 4 and all((st == "info") == (k[0] == "SIG_POUR") and (st in ("ok", "info")) and
-                                  re.search(r"\s[+-]0\.00\s+[+-]0\.0%", ln) for k, (st, ln) in rows.items())
+                                  re.search(r"\s[+-]0\.00\s+[+-]0\.00%", ln) for k, (st, ln) in rows.items())
     case(1, "no change: PASS, power zones ok, the signal pour info, no area change",
          rc == 0 and last.startswith("check_pours: PASS") and same,
          "%d rows, %s" % (len(rows), last[:60]))
@@ -231,13 +239,15 @@ def main():
     case(8, "Power-class TEST_PP split: gated, MISS", rc == 1 and st == "MISS" and "split" in ln,
          "%s, power: %s" % (st, cls.group(1) if cls else "?"))
 
-    # 9 thresholds as options
-    rc1, rows1, _, _ = run(bf4, af4, ["--warn-mm2=0.1"])
-    rc2, rows2, _, _ = run(bf4, af4, ["--miss-mm2=0.1"])
+    # 9 thresholds as options (the outer half runs after case 12 builds its boards)
+    rc1, rows1, _, _ = run(bf4, af4, ["--plane-warn-pct=0.1"])
+    rc2, rows2, _, _ = run(bf4, af4, ["--plane-miss-pct=0.1"])
+    rc3, rows3, _, _ = run(bf4, af4, ["--miss-mm2=0.1", "--warn-mm2=0.1"])
     s1 = rows1.get(("GND", "In1.Cu"), ("?",))[0]
     s2 = rows2.get(("GND", "In1.Cu"), ("?",))[0]
-    case(9, "case 4 with --warn-mm2=0.1 WARNs, with --miss-mm2=0.1 MISSes",
-         rc1 == 0 and s1 == "WARN" and rc2 == 1 and s2 == "MISS", "%s, %s" % (s1, s2))
+    s3 = rows3.get(("GND", "In1.Cu"), ("?",))[0]
+    nine = rc1 == 0 and s1 == "WARN" and rc2 == 1 and s2 == "MISS" and rc3 == 0 and s3 == "ok"
+    nine_got = "plane-warn %s, plane-miss %s, mm2 %s" % (s1, s2, s3)
 
     # 10 a power zone gone
     s = Spec()
@@ -252,23 +262,77 @@ def main():
     case(11, "--allow without a reason: exit 2, nothing run", rc == 2 and not rows and "needs a reason" in txt,
          "exit %d" % rc)
 
-    # 12 inputs untouched
-    changed = [f for f, h in HASHES.items() if sha(f) != h]
-    case(12, "no input board written (%d boards)" % len(HASHES), not changed, ", ".join(changed))
-
-    # 13 neck
+    # 12 neck
     s = Spec()
     s.tracks.append(("SIG_A", p.B_Cu, 25, 8, 25, 15.5, 0.25))
-    bf, af = pair("c13", s)
+    bf, af = pair("c12", s)
     rc, rows, last, txt = run(bf, af)
     st, ln = rows.get(("SW_24V", "B.Cu"), ("?", ""))
-    m = re.search(r"\s(\S+) -> (\S+)\s+SW_24V pour", ln)
+    m = re.search(r"\s(\S+) -> (\S+)\s+outer\s+SW_24V pour", ln)
     nb, na = (m.group(1), m.group(2)) if m else ("?", "?")
     try:
         okn = nb == "-" and 3.5 <= float(na) <= 4.3
     except ValueError:
         okn = False
-    case(13, "notch leaving ~4 mm: neck - before, 3.5-4.3 mm after", okn, "%s -> %s, %s" % (nb, na, st))
+    case(12, "notch leaving ~4 mm: neck - before, 3.5-4.3 mm after, no neck WARN",
+         okn and "neck" not in ln.split("SW_24V pour")[-1], "%s -> %s, %s" % (nb, na, st))
+    bf12, af12 = bf, af
+
+    # 9, the outer half: case 12's pour (1.7 %) with --miss-pct=1
+    rc4, rows4, _, _ = run(bf12, af12, ["--miss-pct=1", "--no-necks"])
+    s4o = rows4.get(("SW_24V", "B.Cu"), ("?",))[0]
+    case(9, "thresholds are options: planes by --plane-*-pct only, outer by --miss-pct",
+         nine and rc4 == 1 and s4o == "MISS", nine_got + ", outer --miss-pct=1 " + s4o)
+
+    # 13 fourteen vias through In1 GND
+    s13 = Spec()
+    s13.vias += [("SIG_A" if k % 2 else "SIG_B", 12 + 4 * k, 35 + 10 * (k % 2)) for k in range(14)]
+    bf13, af13 = pair("c13", s13)
+    rc, rows, last, txt = run(bf13, af13)
+    st, ln = rows.get(("GND", "In1.Cu"), ("?", ""))
+    m = re.search(r"\s[+-](\d+\.\d+)\s+[+-](\d+\.\d+)%", ln)
+    lossmm, losspct = (float(m.group(1)), float(m.group(2))) if m else (0, 0)
+    rcx, rowsx, _, _ = run(bf13, af13, ["--plane-miss-pct=0.5"])
+    sx = rowsx.get(("GND", "In1.Cu"), ("?",))[0]
+    case(13, "14 vias through In1 GND: over 20 mm2, under 2 %: PASS (ok or WARN, rule plane); MISS at 0.5 %",
+         rc == 0 and st in ("ok", "WARN") and " plane " in ln and lossmm > 20 and losspct < 2 and rcx == 1 and
+         sx == "MISS", "%s, %.2f mm2, %.2f %%; with --plane-miss-pct=0.5: %s" % (st, lossmm, losspct, sx))
+
+    # 14 a wide In1 track: 2-5 % of the plane
+    s14 = Spec()
+    s14.tracks.append(("SIG_A", p.In1_Cu, 10, 40, 30, 40, 2.0))
+    bf14, af14 = pair("c14", s14)
+    rc, rows, last, txt = run(bf14, af14)
+    st, ln = rows.get(("GND", "In1.Cu"), ("?", ""))
+    m = re.search(r"\s[+-](\d+\.\d+)\s+[+-](\d+\.\d+)%", ln)
+    losspct = float(m.group(2)) if m else 0
+    rcx, rowsx, _, _ = run(bf14, af14, ["--plane-miss-pct=10"])
+    sx = rowsx.get(("GND", "In1.Cu"), ("?",))[0]
+    case(14, "In1 loss of 2-5 %: MISS; with --plane-miss-pct=10 not a MISS",
+         rc == 1 and st == "MISS" and 2 < losspct < 5 and rcx == 0 and sx in ("ok", "WARN"),
+         "%s, %.2f %%; with --plane-miss-pct=10: %s" % (st, losspct, sx))
+
+    # 15, 16 a second notch from the other side narrows case 12's neck
+    for n, ye, want in ((15, 17.85, "WARN"), (16, 18.7, "ok")):
+        sa = s.copy()
+        sa.tracks.append(("SIG_B", p.B_Cu, 25, 22, 25, ye, 0.25))
+        bfn, afn = pair("c%d" % n, sa, s)
+        rc, rows, last, txt = run(bfn, afn)
+        st, ln = rows.get(("SW_24V", "B.Cu"), ("?", ""))
+        m = re.search(r"\s(\S+) -> (\S+)\s+outer\s+SW_24V pour", ln)
+        nb, na = (m.group(1), m.group(2)) if m else ("?", "?")
+        tail = ln.split("SW_24V pour")[-1]
+        if want == "WARN":
+            ok = rc == 0 and st == "WARN" and "neck" in tail and "lost" not in tail
+            text = "second notch, neck to ~1.5 mm, area under the WARN lines: WARN on the neck, PASS"
+        else:
+            ok = rc == 0 and st == "ok"
+            text = "control: neck to ~2.35 mm (over 2.0): no WARN"
+        case(n, text, ok, "%s, neck %s -> %s%s" % (st, nb, na, tail[:70]))
+
+    # 17 inputs untouched
+    changed = [f for f, h in HASHES.items() if sha(f) != h]
+    case(17, "no input board written (%d boards)" % len(HASHES), not changed, ", ".join(changed))
 
     print("test_pours: %d cases, %d wrong%s" % (len(ran), len(bad), (": " + ", ".join(map(str, bad))) if bad else ""))
     return 1 if bad else 0

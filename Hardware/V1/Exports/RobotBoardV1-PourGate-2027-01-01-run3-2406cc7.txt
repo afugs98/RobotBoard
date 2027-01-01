@@ -1,38 +1,40 @@
 check_pours: KiCad 10.0.6, pcbnew ZONE_FILLER on scratch copies
-thresholds: MISS on a split, a loss over 5 % or over 20 mm2; WARN on a loss over 1 % or 5 mm2
+rule outer (F.Cu, B.Cu): MISS on a split, a loss over 5 % or over 20 mm2; WARN on a loss over 1 % or 5 mm2
+rule plane (inner layers): MISS on a split or a loss over 2 %; WARN on a loss over 0.5 % (no mm2 line)
+neck: WARN (never MISS) when a gated zone's neck narrows by more than 25 % and ends under 2 mm
 power nets: rail_rule RAILS + LOW_RAILS (137 names), any zone net whose net class isn't Default, and --power (none); other zone nets are signal nets, reported, not gated
 before /private/tmp/claude-501/s/859286711241/scratchpad/PourRuns/d37f9de/RobotBoardV1.kicad_pcb (sha256 8bab041ba39a8283), refilled in /private/tmp/claude-501/s/859286711241/scratchpad/PourRuns/scr-run3-2406cc7/before
 after  /private/tmp/claude-501/s/859286711241/scratchpad/PourRuns/2406cc7/RobotBoardV1.kicad_pcb (sha256 8bab041ba39a8283), refilled in /private/tmp/claude-501/s/859286711241/scratchpad/PourRuns/scr-run3-2406cc7/after
 new tracks and vias in the after board: 0, on 0 nets: 
-      net            layer       before      after       mm2        % islands   neck mm         zone
-ok    3V3            In2.Cu    24252.67   24252.67     -0.00    -0.0% 1 -> 1    0.81 -> 0.81    In2 3V3
-ok    3V3            F.Cu          3.53       3.53     -0.00    -0.0% 1 -> 1    - -> -          SWPOUR_3V3
-ok    3V3_PERIPH     In2.Cu     7511.76    7511.76     -0.00    -0.0% 1 -> 1    0.94 -> 0.94    In2 3V3_PERIPH (drive side)
-ok    AUX_SW         F.Cu          1.18       1.18     -0.00    -0.0% 1 -> 1    - -> -          SWPOUR_AUX_SW
-ok    BUCK_SW        F.Cu          1.18       1.18     -0.00    -0.0% 1 -> 1    - -> -          SWPOUR_BUCK_SW
-ok    GND            In1.Cu    42344.24   42344.24     -0.00    -0.0% 31 -> 31  0.72 -> 0.72    In1 GND plane
-ok    GND            In2.Cu     9230.27    9230.27     -0.00    -0.0% 1 -> 1    2.31 -> 2.31    In2 GND (power strip)
-ok    MOTOR_BUS      F.Cu         26.57      26.57     -0.00    -0.0% 1 -> 1    - -> -          F103 MOTOR_BUS copper (Bel 0679L: 5 mm)
-ok    MOTOR_BUS_IN   F.Cu         29.19      29.19     -0.00    -0.0% 1 -> 1    - -> -          F103 MOTOR_BUS_IN copper (Bel 0679L: 5 mm)
-ok    NVB_SW         F.Cu          1.18       1.18     -0.00    -0.0% 1 -> 1    - -> -          SWPOUR_NVB_SW
-ok    PACK_FUSED     B.Cu        114.82     114.82     -0.00    -0.0% 1 -> 1    - -> -          PACK_FUSED pour
-ok    PACK_FUSED     F.Cu        114.56     114.56     -0.00    -0.0% 1 -> 1    - -> -          PACK_FUSED pour
-ok    PACK_IN        B.Cu         56.91      56.91     -0.00    -0.0% 1 -> 1    1.41 -> 1.41    PACK_IN pour
-ok    PACK_IN        F.Cu         54.07      54.07     -0.00    -0.0% 1 -> 1    1.41 -> 1.41    PACK_IN pour
-ok    PACK_PROT      B.Cu        295.13     295.13     -0.00    -0.0% 1 -> 1    - -> -          PACK_PROT pour
-ok    PACK_PROT      F.Cu        282.12     282.12     -0.00    -0.0% 1 -> 1    4.84 -> 4.84    PACK_PROT pour
-ok    PUMP_LO        B.Cu        148.95     148.95     -0.00    -0.0% 1 -> 1    3.59 -> 3.59    PUMP_LO pour
-ok    PUMP_LO        F.Cu        156.82     156.82     -0.00    -0.0% 1 -> 1    4.09 -> 4.09    PUMP_LO pour
-ok    PUMP_PWR       B.Cu        187.82     187.82     -0.00    -0.0% 2 -> 2    0.91 -> 0.91    PUMP_PWR pour
-ok    PUMP_PWR       F.Cu        186.89     186.89     -0.00    -0.0% 2 -> 2    0.91 -> 0.91    PUMP_PWR pour
-ok    SW_24V         B.Cu        237.05     237.05     -0.00    -0.0% 1 -> 1    2.66 -> 2.66    SW_24V pour
-ok    SW_24V         F.Cu        224.06     224.06     -0.00    -0.0% 1 -> 1    2.03 -> 2.03    SW_24V pour
-ok    SW_PRE         F.Cu         77.10      77.10     -0.00    -0.0% 1 -> 1    - -> -          SW_PRE pour
-ok    TRK_SW         F.Cu          6.63       6.63     -0.00    -0.0% 1 -> 1    - -> -          SWPOUR_TRK_SW
-ok    WS1_LDO        F.Cu          1.81       1.81     -0.00    -0.0% 2 -> 2    - -> -          WS1_LDO pour (LDO OUT to PTC)
-ok    WS2_LDO        F.Cu          1.42       1.42     -0.00    -0.0% 1 -> 1    - -> -          WS2_LDO pour (LDO OUT to PTC)
-ok    WS3_LDO        F.Cu          2.20       2.20     -0.00    -0.0% 2 -> 2    - -> -          WS3_LDO pour (LDO OUT to PTC)
-ok    WS4_LDO        F.Cu          3.30       3.30     -0.00    -0.0% 2 -> 2    - -> -          WS4_LDO pour (LDO OUT to PTC)
+      net            layer       before      after       mm2        % islands   neck mm         rule  zone
+ok    3V3            In2.Cu    24252.67   24252.67     -0.00   -0.00% 1 -> 1    0.81 -> 0.81    plane In2 3V3
+ok    3V3            F.Cu          3.53       3.53     -0.00   -0.00% 1 -> 1    - -> -          outer SWPOUR_3V3
+ok    3V3_PERIPH     In2.Cu     7511.76    7511.76     -0.00   -0.00% 1 -> 1    0.94 -> 0.94    plane In2 3V3_PERIPH (drive side)
+ok    AUX_SW         F.Cu          1.18       1.18     -0.00   -0.00% 1 -> 1    - -> -          outer SWPOUR_AUX_SW
+ok    BUCK_SW        F.Cu          1.18       1.18     -0.00   -0.00% 1 -> 1    - -> -          outer SWPOUR_BUCK_SW
+ok    GND            In1.Cu    42344.24   42344.24     -0.00   -0.00% 31 -> 31  0.72 -> 0.72    plane In1 GND plane
+ok    GND            In2.Cu     9230.27    9230.27     -0.00   -0.00% 1 -> 1    2.31 -> 2.31    plane In2 GND (power strip)
+ok    MOTOR_BUS      F.Cu         26.57      26.57     -0.00   -0.00% 1 -> 1    - -> -          outer F103 MOTOR_BUS copper (Bel 0679L: 5 mm)
+ok    MOTOR_BUS_IN   F.Cu         29.19      29.19     -0.00   -0.00% 1 -> 1    - -> -          outer F103 MOTOR_BUS_IN copper (Bel 0679L: 5 mm)
+ok    NVB_SW         F.Cu          1.18       1.18     -0.00   -0.00% 1 -> 1    - -> -          outer SWPOUR_NVB_SW
+ok    PACK_FUSED     B.Cu        114.82     114.82     -0.00   -0.00% 1 -> 1    - -> -          outer PACK_FUSED pour
+ok    PACK_FUSED     F.Cu        114.56     114.56     -0.00   -0.00% 1 -> 1    - -> -          outer PACK_FUSED pour
+ok    PACK_IN        B.Cu         56.91      56.91     -0.00   -0.00% 1 -> 1    1.41 -> 1.41    outer PACK_IN pour
+ok    PACK_IN        F.Cu         54.07      54.07     -0.00   -0.00% 1 -> 1    1.41 -> 1.41    outer PACK_IN pour
+ok    PACK_PROT      B.Cu        295.13     295.13     -0.00   -0.00% 1 -> 1    - -> -          outer PACK_PROT pour
+ok    PACK_PROT      F.Cu        282.12     282.12     -0.00   -0.00% 1 -> 1    4.84 -> 4.84    outer PACK_PROT pour
+ok    PUMP_LO        B.Cu        148.95     148.95     -0.00   -0.00% 1 -> 1    3.59 -> 3.59    outer PUMP_LO pour
+ok    PUMP_LO        F.Cu        156.82     156.82     -0.00   -0.00% 1 -> 1    4.09 -> 4.09    outer PUMP_LO pour
+ok    PUMP_PWR       B.Cu        187.82     187.82     -0.00   -0.00% 2 -> 2    0.91 -> 0.91    outer PUMP_PWR pour
+ok    PUMP_PWR       F.Cu        186.89     186.89     -0.00   -0.00% 2 -> 2    0.91 -> 0.91    outer PUMP_PWR pour
+ok    SW_24V         B.Cu        237.05     237.05     -0.00   -0.00% 1 -> 1    2.66 -> 2.66    outer SW_24V pour
+ok    SW_24V         F.Cu        224.06     224.06     -0.00   -0.00% 1 -> 1    2.03 -> 2.03    outer SW_24V pour
+ok    SW_PRE         F.Cu         77.10      77.10     -0.00   -0.00% 1 -> 1    - -> -          outer SW_PRE pour
+ok    TRK_SW         F.Cu          6.63       6.63     -0.00   -0.00% 1 -> 1    - -> -          outer SWPOUR_TRK_SW
+ok    WS1_LDO        F.Cu          1.81       1.81     -0.00   -0.00% 2 -> 2    - -> -          outer WS1_LDO pour (LDO OUT to PTC)
+ok    WS2_LDO        F.Cu          1.42       1.42     -0.00   -0.00% 1 -> 1    - -> -          outer WS2_LDO pour (LDO OUT to PTC)
+ok    WS3_LDO        F.Cu          2.20       2.20     -0.00   -0.00% 2 -> 2    - -> -          outer WS3_LDO pour (LDO OUT to PTC)
+ok    WS4_LDO        F.Cu          3.30       3.30     -0.00   -0.00% 2 -> 2    - -> -          outer WS4_LDO pour (LDO OUT to PTC)
 inputs unchanged: yes
 POURS: 28 zone layers, 28 gated (power), 0 signal; MISS 0, WARN 0, allowed 0
 check_pours: PASS (28 gated zone layers)
