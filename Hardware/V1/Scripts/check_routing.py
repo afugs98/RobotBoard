@@ -31,8 +31,10 @@ import pcbnew as p
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-BOARD = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "RobotBoardV1.kicad_pcb")
-sys.argv = [sys.argv[0], "--board=" + BOARD]   # route_board reads its options at import
+RELEASED = "--fanout" in sys.argv   # MainBoardMerge5 step 2: the fan-out is released (see FANOUT below)
+_args = [a for a in sys.argv[1:] if not a.startswith("--")]
+BOARD = _args[0] if _args else os.path.join(HERE, "..", "RobotBoardV1.kicad_pcb")
+sys.argv = [sys.argv[0], "--board=" + BOARD] + (["--fanout"] if RELEASED else [])   # route_board reads its options at import
 import route_board as RB    # noqa: E402  (net sets and classes only; importing doesn't route)
 import route_rules as RR    # noqa: E402
 
@@ -290,7 +292,27 @@ for s in (inside + far_end)[:30]:
 for pad_, n, best in deferred:
     print("   deferred %-9s %-14s -> %s" % (pad_, n, ("%s at (%.2f, %.2f), %.2f mm outside" % (
         best[1], best[2], best[3], best[0])) if best else "-"))
-if inside or far_end:
+if RELEASED:
+    # --fanout (MainBoardMerge5 step 2, the fan-out released): routed stubs and other nets' copper in a zone are
+    # allowed now (DRC covers clearance). What fails is a socket pad still open: not on an island of its net that
+    # holds a pad off the sockets. The deferred list above is then the open stubs; ISLANDS still leaves them out.
+    opened, total = [], 0
+    for fp in b.GetFootprints():
+        if fp.GetReference() not in RB.FANOUT_SOCKETS:
+            continue
+        for q in fp.Pads():
+            n = short(q.GetNetname())
+            if q.GetNetCode() <= 0 or n.startswith("unconnected") or n in RB.PLANE_NETS:
+                continue
+            total += 1
+            if not RR.fanout_end_ok(ISL, q.GetNetCode(), q):
+                opened.append("%s.%s (%s)" % (fp.GetReference(), q.GetNumber(), n))
+    print("FANOUT (released): socket signal and power pads %d: joined to their net %d; still open %d%s" % (
+        total, total - len(opened), len(opened),
+        (": " + ", ".join(opened)) if opened else ""))
+    if opened:
+        fails.append("FANOUT: %d" % len(opened))
+elif inside or far_end:
     fails.append("FANOUT: %d" % (len(inside) + len(far_end)))
 
 # MainBoardRouteSmall: islands and widths (route_rules.py)

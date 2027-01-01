@@ -23,7 +23,8 @@ BEFORE, AFTER, LOG = (os.path.abspath(a) for a in sys.argv[1:4])
 SELF = "--selftest" in sys.argv
 NOCHECK = "--nocheck" in sys.argv
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.argv = [sys.argv[0], "--board=" + AFTER]
+# --fanout (MainBoardMerge5 step 2): count the socket stubs as islands too, as the router did in a --fanout run
+sys.argv = [sys.argv[0], "--board=" + AFTER] + (["--fanout"] if "--fanout" in sys.argv else [])
 sys.path.insert(0, HERE)
 import pcbnew as p  # noqa: E402
 

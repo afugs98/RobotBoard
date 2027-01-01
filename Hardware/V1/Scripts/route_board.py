@@ -187,6 +187,11 @@ GUARD_ESC = 0.40                  # R5: mm round a net's own pads where the band
 # and put the series 330Rs' socket-side pads 1.34-1.6 mm from the bodies, so a wider zone would swallow them and the
 # interface block between the columns. 1.2 mm still covers a socket moving by up to 1 mm.
 FANOUT_SOCKETS = ("J1502", "J1503", "J1504", "J1505")
+# MainBoardMerge5 step 2: the fan-out is released (the Owner laid the real Nucleo on the 1:1 print and it lines up,
+# 2026-12-31, via Wags; the lead's go for the Zio --only run). --fanout: no fan-out keep-out zones, and a group of
+# socket pads alone is an island to route like any other, not a deferred stub. Without it, nothing changes. ripold
+# still keeps off chains by the old zones (ripable), so it can't take out the anchors or the stubs it has just drawn.
+FANOUT_RELEASED = "fanout" in OPT
 FANOUT_BODY = 1.27                # mm beyond the pad rows: the socket body (ASSUMED, placement report section 4)
 FANOUT_MARGIN = 1.2               # mm beyond the body
 FANOUT_END = 1.0                  # mm: a socket net's own pad this close to the zone is its end point
@@ -476,7 +481,8 @@ class Model:
         self.pin = [np.full((NY, NX), -1, np.int16) for _ in LAYS]  # PIN_NEAR band round pads (pad net, -2 = many)
         self._edges()
         self._keepouts()
-        self.fz = fanout_zones(board)
+        self.fz_real = fanout_zones(board)
+        self.fz = [] if FANOUT_RELEASED else self.fz_real
         self._fanout()
         self._pours()
         for fp in board.GetFootprints():
@@ -1580,7 +1586,7 @@ def route_net(M, net, log):
     cls0 = wclass(full)
     vcls = via_class(M, net)
     groups = islands_of(M, net)
-    if name not in PLANE_NETS:
+    if name not in PLANE_NETS and not FANOUT_RELEASED:
         # the socket fan-out waits: a group of socket pads alone is a deferred stub, not routed
         keep = []
         for g in groups:
@@ -1924,7 +1930,8 @@ NO_NECK = set()                   # (ref, pad) where a neck made a trunk too thi
 
 def open_islands(M, net):
     """The islands of a net still to join (deferred socket stubs and plane-connected ones left out)."""
-    gs = [g for g in islands_of(M, net) if not (n_pads(g) and all(is_socket_pad(it) for it in g))]
+    gs = [g for g in islands_of(M, net)
+          if FANOUT_RELEASED or not (n_pads(g) and all(is_socket_pad(it) for it in g))]
     if M.nets[net] in PLANE_NETS:
         gs = [g for g in gs if not on_plane(M, net, g)]
         return gs
@@ -2184,7 +2191,7 @@ def ripold_plan(board, M, rip):
     chains = []                                     # (net, items, box) of the ripable chains near any island
     for c in sorted(cand, key=lambda c: M.nets[c]):
         for items, bb in old_chains(board, c, pads_of.get(c, [])):
-            if any(n != c and _boxes_hit(bb, bx, rip) for n, bx in todo) and ripable(items, M.fz):
+            if any(n != c and _boxes_hit(bb, bx, rip) for n, bx in todo) and ripable(items, M.fz_real):
                 chains.append((c, items, bb))
 
     def gap_box(bb, bx):
@@ -2250,7 +2257,8 @@ def _check_fails_file(path):
     """check_routing.py's FAILS list for a board file; None when there's no FAILS line."""
     import ast
     import subprocess
-    r = subprocess.run([sys.executable, os.path.join(HERE, "check_routing.py"), path], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "check_routing.py"), path] +
+                       (["--fanout"] if FANOUT_RELEASED else []), capture_output=True, text=True)
     m = re.findall(r"^FAILS: (.*)$", r.stdout, re.M)
     if not m:
         return None
