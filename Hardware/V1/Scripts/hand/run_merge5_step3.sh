@@ -21,3 +21,14 @@ nice -n 20 $PY Scripts/route_board.py --board=$B --passes=1 --fanout --only=NUC_
 $PY $H/narrow.py $B NUC_VIN 1.0 0.55; pro
 $PY $H/prune_dangling.py $B NUC_VIN; pro
 [ "$LAST" = H1 ] && { cp $B RobotBoardV1.kicad_pcb; exit 0; }
+# H2. HOLD_IN (U1702.4 to R1704.1, 2 mm apart). U1702.4 sat in a pocket closed by 3V3_PERIPH's plane via and its
+#     0.40 mm F.Cu diagonal to C1710 (which feeds a 376-track 3V3_PERIPH tree: it can't just go), MOD_VIN's F.Cu
+#     run and via, and K_BUF. The diagonal is re-laid 0.1 mm off its via's centre, parallel to K_BUF (0.15 mm clear)
+#     and then straight down at x 205.55, which opens a lane: HOLD_IN is drawn by hand (0.15 mm) through the 0.47 mm
+#     gap between the two vias and round MOD_VIN's via at 0.155 mm. KiCad mm for rmseg, board mm for draw.
+$PY $H/rmseg.py $B 3V3_PERIPH 205.07,143.03,204.82,142.78 205.22,143.82,205.07,143.03 205.28,143.88,205.22,143.82 \
+    205.32,144.03,205.28,143.88 205.32,144.12,205.32,144.03 205.43,145.53,205.32,144.12 206.93,147.12,205.43,145.53; pro
+$PY $H/draw.py $B 3V3_PERIPH F.Cu 0.4 154.68,92.53 154.75,92.46 155.55,93.26 155.55,95.6 156.93,97.12; pro
+$PY $H/draw.py $B HOLD_IN F.Cu 0.15 153.9,92.6 154.2,92.95 154.555,93.05 154.777,93.156 154.956,93.378 154.99,93.667 \
+    154.87,93.935 154.35,94.3; pro
+[ "$LAST" = H2 ] && { cp $B RobotBoardV1.kicad_pcb; exit 0; }

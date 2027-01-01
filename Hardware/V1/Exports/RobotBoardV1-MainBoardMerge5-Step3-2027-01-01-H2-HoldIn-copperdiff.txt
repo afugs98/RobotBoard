@@ -1,0 +1,4 @@
+2 nets with changed copper
+  3V3_PERIPH         s4   floor=1 guard=0 only=0  -7 +4  PROTECTED-MOVED
+  HOLD_IN            sig  floor=0 guard=0 only=0  -0 +7  
+protected nets with copper taken out or moved: 1
