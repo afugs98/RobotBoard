@@ -403,6 +403,16 @@ The "JP801 open" check below is the override jumper only. JP701 and JP702 1–2 
   4. Bridge JP801 across all three pads; **check 1–2 and 2–3 both conduct** (a partial bridge: see JP801 above).
 
   Q704 and R708 can stay fitted: JP701 shorts Q704, and R708 only loads CHG_OK with 10M.
+- **Bring-up proof, first board only: the K_BUF-stuck latch fix (job 0d, CheckJob0b MUST B3).** It proves Q730,
+  R782 and U722.6 are fitted and work; check_netlist proves only the design.
+  1. On a current-limited bench supply in place of the pack (ASSUMED: ~29 V, a few hundred mA), lift U717 pin 4
+     (K_BUF's driver) and tie K_BUF to 3V3 through 1k. This is the fault: K_BUF stuck high.
+  2. **With K1 off** (no Start): TMR_RC = 0 V, PW_RC = 0 V, CON_EN low, and KB_N high (≈ 3V3). A Q730 that's
+     shorted or bypassed fails here: KB_N reads low and TMR_RC climbs toward K_BUF.
+  3. **Then a Start:** CON_EN rises only after ≥ 0.63 s and only with BUS_RDY high; SW_24V only after PW_END.
+  4. Disarm (e-stop), then check step 2 again: both timers back at 0 V within ~1 ms and CON_EN low.
+  5. Remove the 1k tie and re-solder U717 pin 4; check K_BUF follows the arm again.
+  CON_EN low with K1 off alone doesn't prove the timer path (U722.6 also holds it low); the 0 V timers do.
 
 ### Board update needed (for the routing builder; `RobotBoardV1.kicad_pcb` was not edited)
 
@@ -873,7 +883,8 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
   2027-01-01, CheckJob0b MUST B2: it also powers U706 (PW_VCC, through R763 10k) and U720 (RDY_VCC, through R771
   10k), and it's U710's ~CLR]**. It isn't in K1's coil
   path (K1_COIL_LO → Q703 WDT_OK → Q727 STR_OK → JP701 → Q729 K1_ALLOW → GND) or on U601's inputs, and the
-  contactor's coil is fed from CHAIN_K. U702's Start gate doesn't use K_BUF. **The hardware cost:** KB_N (Q723) stays
+  contactor's coil is fed from CHAIN_K. U702's Start gate doesn't use K_BUF. **[Added 2027-01-01, job 0d: this paragraph and the block below
+  describe the board before Q730. With it in, see "The fix" at the end of the block.]** **The hardware cost:** KB_N (Q723) stays
   low, so the CON_DLY and PRE_WIN timers aren't reset at disarm. ~~A re-arm could then close the contactor without the
   precharge delay~~ **[Corrected 2027-01-01, checked on the step 4 netlist: it depends on whether CON_EN has
   latched.]** CON_PRE = K_BUF AND CON_DLY (U705A), and CON_EN = CON_PRE AND (BUS_RDY OR CON_EN) (U722, U721), on
@@ -921,8 +932,29 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
       there puts K_BUF's 3.3 V on Q706's gate (VGS(th) 1–2.5 V), so the contactor closes whenever K_BUF is high,
       with no CON_EN at all. It's first on the rail-gap fix list (job 0c).
     - **The fix (the lead's decision, option (c)):** an N-FET in series with Q723's source, gated by K1_ON, so
-      KB_N = NOT(K_BUF AND K1_ON): at every coil-off both timers reset even with K_BUF stuck. It goes in with job 0d
-      (this note is updated when it lands). **[Corrected 2027-01-01,
+      KB_N = NOT(K_BUF AND K1_ON): at every coil-off both timers reset even with K_BUF stuck. ~~It goes in with job 0d
+      (this note is updated when it lands).~~ **[Updated 2027-01-01, job 0d: it's in.]** Q730 (Q_KB_ARM, Q723's
+      60 V SOT-23 line) sits between Q723's source (new net KB_S) and GND, gate K1_ON, with R782 (1M 0603) pulling
+      its gate to GND beside it. U722's spare third input (pin 6) moved from 3V3 to K1_ON too (option (a), the
+      checker's "free second clear"), so CON_EN = CON_PRE AND K1_ON AND (BUS_RDY OR CON_EN).
+      - **Why (a) as well:** with (c) in, it's safe. At an arm, K1_ON rises ≤ 7 ms before CHAIN_K, but CON_EN still
+        waits for CON_PRE, whose timer (c) has just reset, so it can't set before CON_DLY (≥ 0.63 s). At coil-off
+        it clears CON_EN directly, without waiting for Q724, U713 and U705A. On a healthy board K_BUF high means
+        K1_ON high, so nothing changes. Alone, (a) wasn't a fix (the checker's B.4); with (c) it's a second,
+        independent clear. **Its cost:** an open U722.6 trace floats an LVC input (like any open logic trace);
+        stuck low, the contactor can't close (safe); on 3V3, today's behavior.
+      - **What each new part does when it fails:** Q730 shorted, or KB_S shorted to GND: today's behavior (latent;
+        the bring-up proof below catches it on the first board). Q730 open, or its gate branch open (R782 holds the
+        gate low): KB_N always high, both timers held at 0, so the contactor never closes, PRE_WIN never ends and
+        SW_24V never comes on: it can't drive, safe and obvious. R782 open: the gate still follows U716's
+        push-pull output; only an open K1_ON branch then floats it (not detected).
+      - **Still on K_BUF after the fix:** U706's and U720's supplies, U710's clear, Q726 (the bleed's KOFF) and the
+        DriveEnable inputs. None closes the contactor or SW_24V on its own. The K_BUF–CON_G spot above is a
+        copper short, not this latch; the fix doesn't cover it.
+      - **Proof:** check_netlist pins the topology (Q723: gate K_BUF, drain KB_N, source KB_S; Q730: gate K1_ON,
+        drain KB_S, source GND; KB_S only those two pins; one 1M from K1_ON to GND; U722 = CON_PRE AND RDY_OR AND
+        K1_ON), and test_pin_rules breaks each on purpose (Q730 bypassed, Q723's source back on GND, Q730's gate on
+        K_BUF or K1_ON_N, R782 missing, U722.6 back on 3V3). On the board, the bring-up proof below. **[Corrected 2027-01-01,
   CheckStep4V2 MUST 1: S-PT-3 refuses the arm; it doesn't latch.]** The faults that latch are PA-KBUF, checks 1
   and 5, and DisarmPathCheck; each clears only by a Start, and only while PE6 reads low.
   **Firmware:** **[Corrected 2027-01-01, CheckStep4Plan MUST 1: the step 3 text said only a pre-arm check
@@ -950,8 +982,9 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
   - **Which rails a pre-arm check can see:** only those on then: 3V3 and MOD_3V3, and 3V3_PERIPH (PA-KBUF waits for
     PERIPH_OK), but **never 3V3_MOTOR**, which comes from MOTOR_BUS and is down before arming. EXP_3V3: not traced
     (OPEN).
-  - **Known gaps:** a re-arm after the disarm, until firmware latches the fault: the timers weren't reset (KB_N held
-    low), so the contactor could close without the precharge delay; the hardware effect until firmware reacts (at
+  - **Known gaps:** ~~a re-arm after the disarm, until firmware latches the fault: the timers weren't reset (KB_N held
+    low), so the contactor could close without the precharge delay;~~ **[Corrected 2027-01-01, job 0d: closed in
+    hardware. KB_N now goes high at every coil-off (Q730), so the timers reset even with K_BUF stuck.]** the hardware effect until firmware reacts (at
     an e-stop, DRV_RUN and the H7 break don't act; the contactor, fed from CHAIN_K, still drops it, and checks 1
     and 5 act in about 40 ms); **the residual race, accepted:** a remote re-arm in the same 10 ms tick as PE6 rising
     can leave REMOTE_START high for one tick before checks 1 and 5 cut; ~~until KBufStuckChecks is merged, only the
@@ -2033,7 +2066,7 @@ The spec row is now **"22 | AT_LIMIT_N (power board) / MDDS_TX (MDDS30 mode only
   | 10k 1% | 10k 0.25W | R751 | same part: the 10k line (C25804) is 1 % (0603); in 1206 the 10k 0.25W line |
   | 1.00M 0.1% | 1M 0.1% | R764 | same part, one spelling (C326730) |
   | SN74LVC1G32DBVR | SN74LVC1G0832DBVR | U721, U901, U1717 | 74LVC1G0832 with B tied high: Y = A OR C |
-  | SN74LVC1G08DBVR | SN74LVC1G11DBVR | U722, U904, U1706, U1708, U1720, U1721, U1803, U1806 | 74LVC1G11 with the third input tied to VCC |
+  | SN74LVC1G08DBVR | SN74LVC1G11DBVR | U722, U904, U1706, U1708, U1720, U1721, U1803, U1806 | 74LVC1G11 with the third input tied to VCC (**[job 0d]** U722's is K1_ON now) |
   | 1uF 16V X7R | 1uF X7R 25V | C910 | the 25 V X7R 0805 line (higher rating, same size) |
   | 4.7uF 25V | 4.7uF 100V | C1001 | the 4.7 uF 100 V 1210 line |
   | 100k 1% | 100k | R1606, R1607, R1608, R1609, R1610, R1611, R1612, R1613 | same part: the 100k line (C25803) is already 1 % |
@@ -2948,7 +2981,9 @@ All designators below are Draft5's. The spec items are "Draft 5 changes" 1–6, 
 | K_BUF, the timers, U706, R755, the tap dividers, Q723's pull-up | 0: all on K_BUF or 3V3, and K_BUF is low |
 | **Total** | **≈ 2.1 mA at 25 V** (~50 mAh a day), plus D715's leakage. Firmware should alarm on P2-high-with-P7-off rather than let it sit. |
 
-**6. Timer reset FETs (closes open item 28).** Q724 is across C706/C723 (the shared timer) and Q725 across C710/C719 (PRE_WIN). Their gates are KB_N: Q723 inverts K_BUF, with R767 100 k from always-on 3V3. While K_BUF is low, both timers sit at exactly 0 V. KB_N rises in ~20 µs on a drop, and Q724/Q725 then dump the 2 µF in µs. Every re-arm, at any time, gets the full delays: **contactor ≥ 0.63 s, CHAIN_K → SW_24V ≥ 1.76 s.**
+**6. Timer reset FETs (closes open item 28).** Q724 is across C706/C723 (the shared timer) and Q725 across C710/C719 (PRE_WIN). Their gates are KB_N: Q723 inverts K_BUF, with R767 100 k from always-on 3V3. **[Added 2027-01-01, job 0d:
+Q723's source now reaches GND through Q730 (gate K1_ON, R782 1M pull-down), so KB_N = NOT(K_BUF AND K1_ON): the
+timers also reset at coil-off with K_BUF stuck high. Healthy timing is unchanged.]** While K_BUF is low, both timers sit at exactly 0 V. KB_N rises in ~20 µs on a drop, and Q724/Q725 then dump the 2 µF in µs. Every re-arm, at any time, gets the full delays: **contactor ≥ 0.63 s, CHAIN_K → SW_24V ≥ 1.76 s.**
 - A FET shorted D-S means its timer never runs: no contactor (Q724), or PRE_WIN never ends and so no SW_24V (Q725; F703 then guards R723). Fail-safe.
 - A FET stuck off leaves the Draft4 diode reset (D716/D724), with its ~0.4 V residual.
 - **Cost:** their off-state leakage discharges the timers, which lengthens the maxima. At 0.1 µA hot (est), PRE_WIN max is 2.21 s and PD_OK max 1.59 s. At 1 µA (a datasheet-style maximum), PRE_WIN max would be 5.1 s and PD_OK 2.9 s. A good arm would then latch 0 (fail-safe, nuisance). Open item 31: pick parts with a low specified IDSS, or measure.
@@ -3460,7 +3495,8 @@ TI characterises K only up to 0.1 µF; these use K 1.0–1.1 at 3 µF, so **meas
 
 **Draft6 changes to this audit:** U718 and U719 on always-on 3V3, ≈ +0.2 µA typ on 3V3 (est), ≈ +0.04 µA from the pack. Parked, U719 sits cleared (K1_ON low) and U718's input is low: nothing else draws. R753/R766 and C727 draw nothing. The totals below are unchanged.
 
-**Draft5 changes to this audit:** none while parked. U715's LED is dark (no coil current), so R768 draws nothing. R767 (KB_N pull-up) draws nothing (Q723 off). U716 and U717 add ~0.2 µA typ on 3V3 (LVC, est). The reset FETs, tap filters and Q726 add nothing. Net: **≈ +0.04 µA from the pack**, so the totals below are unchanged. While armed: R767 and R768 add 33 µA each on 3V3.
+**Draft5 changes to this audit:** none while parked. U715's LED is dark (no coil current), so R768 draws nothing. R767 (KB_N pull-up) draws nothing (Q723 off). U716 and U717 add ~0.2 µA typ on 3V3 (LVC, est). The reset FETs, tap filters and Q726 add nothing. Net: **≈ +0.04 µA from the pack**, so the totals below are unchanged. While armed: R767 and R768 add 33 µA each on 3V3. **[Added 2027-01-01, job 0d]** R782 (K1_ON's 1M pull-down)
+draws nothing parked (K1_ON low) and 3.3 µA on 3V3 while armed; Q730 adds nothing.
 
 **Draft4 changes to this audit:** R714 100 k (+18 µA on 3V3 while the e-stop's 2nd contact sits closed, ≈ +3.4 µA from the pack); U713 and U714 on always-on 3V3 (+0.67 µA on 3V3); U706 now powered from K_BUF (0 parked). The new taps, timers, R755 and the brake clamp sit on K_BUF or GATE_12V: 0 parked. Net effect: about **+3.5 µA from the pack**.
 

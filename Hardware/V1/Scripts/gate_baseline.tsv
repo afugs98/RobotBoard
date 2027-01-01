@@ -25,5 +25,5 @@ test_ripold	14	full: N of N as expected, N at least this
 test_fixwidths	3	full: N of N cases ok, N at least this
 erc	1	full: ERC messages no more
 check_netlist	0	full: problems no more
-test_pin_rules	107	full: N of N as expected, N at least this
+test_pin_rules	113	full: N of N as expected, N at least this
 test_gates	17	full: test_gates.py, 0 wrong, at least this many cases

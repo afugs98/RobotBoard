@@ -34469,7 +34469,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft5: KB_N = NOT K_BUF. Draws nothing while parked"
+		(property "Notes" "Draft5: KB_N = NOT K_BUF. Job 0d (CheckJob0b MUST B1, option c): its source goes to GND through Q_KB_ARM, so KB_N = NOT (K_BUF AND K1_ON). Draws nothing while parked"
 			(at 821.69 495.32 0)
 			(hide yes)
 			(effects
@@ -34540,27 +34540,16 @@
 		)
 		(uuid "6c1c11b0-2e23-50cd-89e7-767ccad2f2cc")
 	)
-	(global_label "GND"
-		(shape passive)
+	(label "KB_S"
 		(at 840.74 518.16 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "0bcc2ff3-d221-5d4a-8cdb-b6ecbf5601f9")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 840.74 518.16 270)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
 	)
 	(wire
 		(pts
@@ -40636,7 +40625,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft9: CON_EN = CON_PRE AND RDY_OR. CON_PRE low (K_BUF or CON_DLY low) clears it"
+		(property "Notes" "Draft9: CON_EN = CON_PRE AND RDY_OR. CON_PRE low (K_BUF or CON_DLY low) clears it. Draft11: a 1G11 (was 1G08), third input on 3V3. Job 0d (CheckJob0b B.4, option a with c): the third input is K1_ON, so coil-off clears CON_EN directly as well, even with K_BUF stuck high"
 			(at 139.7 612.7 0)
 			(hide yes)
 			(effects
@@ -40815,27 +40804,16 @@
 		)
 		(uuid "be5a8d1f-6909-51c1-af04-bb1e7230d98d")
 	)
-	(global_label "3V3"
-		(shape passive)
+	(label "K1_ON"
 		(at 147.32 629.92 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify right bottom)
 		)
 		(uuid "a172acc4-8d9b-5a72-97cd-2787806a20bc")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 147.32 629.92 180)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -42980,42 +42958,44 @@
 		)
 	)
 	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 758.19 614.68 0)
+		(lib_id "Transistor_FET:Q_NMOS_GSD")
+		(at 770.89 628.65 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "72e8d7fc-0a97-5e06-adbd-c3a9ec014068")
-		(property "Reference" "#FLG008"
-			(at 758.19 608.68 0)
+		(uuid "07b98290-9287-59e0-9c76-cea2485f817c")
+		(property "Reference" "Q730"
+			(at 758.19 608.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "N-FET 60V SOT-23, Rds(on) spec'd at Vgs 2.5V (TBD)"
+			(at 758.19 611.23 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 758.19 613.43 0)
 			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 758.19 611.18 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 758.19 614.68 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(justify left)
 			)
 		)
 		(property "Datasheet" ""
-			(at 758.19 614.68 0)
+			(at 758.19 613.43 0)
 			(hide yes)
 			(effects
 				(font
@@ -43024,7 +43004,334 @@
 			)
 		)
 		(property "Description" ""
-			(at 758.19 614.68 0)
+			(at 758.19 613.43 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "Q_KB_ARM"
+			(at 758.19 613.43 0)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "unknown"
+			(at 758.19 613.43 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "Job 0d: in series with Q_KB_INV's source. KB_N = NOT (K_BUF AND K1_ON). Shorted: today's behavior (latent). Open, or its gate open (R_KB_ARM_PD holds it off): KB_N always high, both timers held at 0, so no contactor, no PRE_WIN end and no SW_24V: it can't drive, safe and obvious"
+			(at 758.19 613.43 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6db07aad-fcd9-5371-90d3-ff182f846cf5")
+		)
+		(pin "2"
+			(uuid "1447fe59-7555-5111-b9e2-08556c96c86f")
+		)
+		(pin "3"
+			(uuid "5dd2c696-298b-560b-9dba-a3442d70767e")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/a3e3384c-89dd-5ab1-8620-dee9febad98f"
+					(reference "Q730")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 765.81 628.65)
+			(xy 763.27 628.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "58b7160c-2abf-5c4f-a057-a0eb4b8483af")
+	)
+	(label "K1_ON"
+		(at 763.27 628.65 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b3692351-0b00-5bb4-991c-30bf978192b5")
+	)
+	(wire
+		(pts
+			(xy 773.43 633.73)
+			(xy 773.43 636.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "90a8d536-5d4e-5f08-b021-ff06e38f5368")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 773.43 636.27 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "95ff79da-9ac6-52ee-9b8d-5769967c0224")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 773.43 636.27 270)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 773.43 623.57)
+			(xy 773.43 621.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5ca960b1-4310-5ee8-8a16-36eaa189a1fa")
+	)
+	(label "KB_S"
+		(at 773.43 621.03 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f8b52f45-d02b-5631-a0df-6e99cad6d0b7")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 843.28 617.22 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9a835574-cf12-582f-846b-0c839823b1df")
+		(property "Reference" "R782"
+			(at 831.85 609.004 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "1M"
+			(at 831.85 611.404 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 831.85 613.604 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" ""
+			(at 831.85 613.604 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 831.85 613.604 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "R_KB_ARM_PD"
+			(at 831.85 613.604 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "C22935 (UNI-ROYAL 0603WAF1004T5E, 1 %; LCSC 1809200, 2026-12-23)"
+			(at 831.85 613.604 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Notes" "Job 0d: Q_KB_ARM's gate pull-down, beside its gate: an open K1_ON branch reads 'coil off'. 3.3 uA on U_K1ON_INV while K1 is energised"
+			(at 831.85 613.604 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "515a90c7-2442-5bcd-bbda-c0d0a2394d2d")
+		)
+		(pin "2"
+			(uuid "e43f5b1d-098f-5241-aa1c-e3624f82db23")
+		)
+		(instances
+			(project "RobotBoardV1"
+				(path "/7403e98a-8b95-539a-aa90-cbe6382544ae/a3e3384c-89dd-5ab1-8620-dee9febad98f"
+					(reference "R782")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 839.47 617.22)
+			(xy 836.93 617.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c957060f-156f-58b5-b3bf-f68405e2cc58")
+	)
+	(label "K1_ON"
+		(at 836.93 617.22 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "518d7dc0-af9c-5c88-87da-735c272d8526")
+	)
+	(wire
+		(pts
+			(xy 847.09 617.22)
+			(xy 849.63 617.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1b84dc69-2f48-509d-b449-3ea772d9c9a6")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 849.63 617.22 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "80adef99-1cdc-56e1-bb75-4c2b05586ed3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 849.63 617.22 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 863.6 614.68 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "72e8d7fc-0a97-5e06-adbd-c3a9ec014068")
+		(property "Reference" "#FLG008"
+			(at 863.6 608.68 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 863.6 611.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 863.6 614.68 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 863.6 614.68 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 863.6 614.68 0)
 			(hide yes)
 			(effects
 				(font
@@ -43046,8 +43353,8 @@
 	)
 	(wire
 		(pts
-			(xy 758.19 614.68)
-			(xy 758.19 617.22)
+			(xy 863.6 614.68)
+			(xy 863.6 617.22)
 		)
 		(stroke
 			(width 0)
@@ -43056,7 +43363,7 @@
 		(uuid "868d7159-f02b-54e3-a7c5-b77cbea81844")
 	)
 	(label "SW_PRE"
-		(at 758.19 617.22 0)
+		(at 863.6 617.22 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -43068,7 +43375,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 781.05 614.68 0)
+		(at 886.46 614.68 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -43076,7 +43383,7 @@
 		(dnp no)
 		(uuid "c669c6cc-2eaf-5dc8-ab08-bbfa6198cd00")
 		(property "Reference" "#FLG009"
-			(at 781.05 608.68 0)
+			(at 886.46 608.68 0)
 			(hide yes)
 			(effects
 				(font
@@ -43085,7 +43392,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 781.05 611.18 0)
+			(at 886.46 611.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -43093,7 +43400,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 781.05 614.68 0)
+			(at 886.46 614.68 0)
 			(hide yes)
 			(effects
 				(font
@@ -43102,7 +43409,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 781.05 614.68 0)
+			(at 886.46 614.68 0)
 			(hide yes)
 			(effects
 				(font
@@ -43111,7 +43418,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 781.05 614.68 0)
+			(at 886.46 614.68 0)
 			(hide yes)
 			(effects
 				(font
@@ -43133,8 +43440,8 @@
 	)
 	(wire
 		(pts
-			(xy 781.05 614.68)
-			(xy 781.05 617.22)
+			(xy 886.46 614.68)
+			(xy 886.46 617.22)
 		)
 		(stroke
 			(width 0)
@@ -43143,7 +43450,7 @@
 		(uuid "90fdd385-b6c7-5f3f-8141-6e4fd17eda94")
 	)
 	(label "PW_VCC"
-		(at 781.05 617.22 0)
+		(at 886.46 617.22 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -43155,7 +43462,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 802.64 614.68 0)
+		(at 908.05 614.68 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -43163,7 +43470,7 @@
 		(dnp no)
 		(uuid "9f0ddca4-a997-577a-850f-7a6a1b1bc555")
 		(property "Reference" "#FLG010"
-			(at 802.64 608.68 0)
+			(at 908.05 608.68 0)
 			(hide yes)
 			(effects
 				(font
@@ -43172,7 +43479,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 802.64 611.18 0)
+			(at 908.05 611.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -43180,7 +43487,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 802.64 614.68 0)
+			(at 908.05 614.68 0)
 			(hide yes)
 			(effects
 				(font
@@ -43189,7 +43496,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 802.64 614.68 0)
+			(at 908.05 614.68 0)
 			(hide yes)
 			(effects
 				(font
@@ -43198,7 +43505,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 802.64 614.68 0)
+			(at 908.05 614.68 0)
 			(hide yes)
 			(effects
 				(font
@@ -43220,8 +43527,8 @@
 	)
 	(wire
 		(pts
-			(xy 802.64 614.68)
-			(xy 802.64 617.22)
+			(xy 908.05 614.68)
+			(xy 908.05 617.22)
 		)
 		(stroke
 			(width 0)
@@ -43230,7 +43537,7 @@
 		(uuid "0b875042-cbde-51ca-a2fa-38cc7723393d")
 	)
 	(label "RDY_VCC"
-		(at 802.64 617.22 0)
+		(at 908.05 617.22 0)
 		(fields_autoplaced yes)
 		(effects
 			(font

@@ -486,6 +486,25 @@ CASES = [
     ("1c: R_CHG_E_PU (R1528) on MOD_3V3 (back-feeds an unpowered Nucleo with a charger in)",
      lambda r: move(r, ROLE["R_CHG_E_PU"], "2", "MOD_3V3"),
      ["CHG_E must have exactly one 100k pull-up to always-on 3V3"]),
+    # Job 0d (CheckJob0b MUST B1, option c): the series FET in Q_KB_INV's source, and U_CON_AND's K1_ON input
+    ("0d: Q_KB_ARM bypassed (drain-source shorted: KB_S on GND)",
+     lambda r: bypass(r, ROLE["Q_KB_ARM"], "GND", "KB_S"),
+     ["Q_KB_INV: gate K_BUF, drain KB_N, source KB_S", "KB_S must be only Q_KB_INV's source and Q_KB_ARM's drain"]),
+    ("0d: Q_KB_INV's source back on GND (Q_KB_ARM left on its own)",
+     lambda r: move(r, ROLE["Q_KB_INV"], "2", "GND"),
+     ["Q_KB_INV: gate K_BUF, drain KB_N, source KB_S"]),
+    ("0d: Q_KB_ARM's gate on K_BUF (the wrong net: a stuck K_BUF holds it on)",
+     lambda r: move(r, ROLE["Q_KB_ARM"], "1", "K_BUF"),
+     ["Q_KB_ARM: gate K1_ON, drain KB_S, source GND"]),
+    ("0d: Q_KB_ARM's gate on K1_ON_N (the opto side, inverted)",
+     lambda r: move(r, ROLE["Q_KB_ARM"], "1", "K1_ON_N"),
+     ["Q_KB_ARM: gate K1_ON, drain KB_S, source GND"]),
+    ("0d: R_KB_ARM_PD missing (its GND end open)",
+     lambda r: new_unconnected(r, ROLE["R_KB_ARM_PD"], "2", "unconnected-(%s-Pad2)" % ROLE["R_KB_ARM_PD"]),
+     ["K1_ON needs exactly one 1M pull-down to GND"]),
+    ("0d: U_CON_AND's third input back on 3V3",
+     lambda r: move(r, ROLE["U_CON_AND"], "6", "3V3"),
+     ["CON_EN is not CON_PRE AND RDY_OR AND K1_ON"]),
 ]
 
 

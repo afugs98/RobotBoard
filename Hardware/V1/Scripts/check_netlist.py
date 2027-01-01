@@ -487,12 +487,28 @@ for r_, _ in members.get("BUS_GOOD_BRK", ()):
     check(r_ in {BYROLE[x]["ref"] for x in ("U_BG_SCH", "U_BRK_SB", "R_BGB_PD")}, "BUS_GOOD_BRK reaches %s" % r_)
 # D8-S4 (LEAD CHANGE): the contactor closes only with the bus ready, then holds for the arm
 check(pin_net("U_LOGIC", "7") == "CON_PRE", "U_LOGIC A output is not CON_PRE")
-check(gate("U_CON_AND") == ({"CON_PRE", "RDY_OR"}, "CON_EN") and kind("U_CON_AND") == "AND",
-      "CON_EN is not CON_PRE AND RDY_OR")
+# Job 0d (CheckJob0b B.4, option a with option c): the third input is K1_ON, so coil-off clears CON_EN directly too
+check(gate("U_CON_AND") == ({"CON_PRE", "RDY_OR", "K1_ON"}, "CON_EN") and kind("U_CON_AND") == "AND",
+      "CON_EN is not CON_PRE AND RDY_OR AND K1_ON")
 check(gate("U_CON_OR") == ({"BUS_RDY", "CON_EN"}, "RDY_OR") and kind("U_CON_OR") == "OR",
       "RDY_OR is not BUS_RDY OR CON_EN")
 drv = [r_ for r_, pn in members.get("CON_EN", ()) if (r_, pn) in {(BYROLE["U_CON_AND"]["ref"], "4")}]
 check(len(drv) == 1, "CON_EN driver")
+# Job 0d (CheckJob0b MUST B1, option c): KB_N = NOT (K_BUF AND K1_ON). Q_KB_INV's source reaches GND only through
+# Q_KB_ARM (gate K1_ON, 1M pull-down), so at every coil-off KB_N goes high and Q_TMR_RST / Q_PW_RST reset both timers,
+# even with K_BUF stuck high. Pinned on the netlist's nets (gate, drain, source), independent of design.py's pin map.
+fet_ = lambda role: tuple(pin_net(role, k) for k in ("1", "3", "2"))
+check(fet_("Q_KB_INV") == ("K_BUF", "KB_N", "KB_S"), "Q_KB_INV: gate K_BUF, drain KB_N, source KB_S (to Q_KB_ARM)")
+check(fet_("Q_KB_ARM") == ("K1_ON", "KB_S", "GND"), "Q_KB_ARM: gate K1_ON, drain KB_S, source GND")
+check(members.get("KB_S", set()) == {(BYROLE["Q_KB_INV"]["ref"], "2"), (BYROLE["Q_KB_ARM"]["ref"], "3")},
+      "KB_S must be only Q_KB_INV's source and Q_KB_ARM's drain (nothing bypasses the series FET)")
+check(BYROLE["Q_KB_ARM"]["value"] == BYROLE["Q_KB_INV"]["value"] == design.LL_NFET,
+      "Q_KB_ARM must be Q_KB_INV's logic-level 60 V SOT-23 line")
+check([BYREF[r_]["value"] for r_ in res("K1_ON", "GND")] == ["1M"],
+      "K1_ON needs exactly one 1M pull-down to GND (R_KB_ARM_PD: an open gate branch reads 'coil off')")
+check([BYREF[r_]["value"] for r_ in res("3V3", "KB_N")] == ["100k"], "KB_N: one 100k pull-up to 3V3 (R_KB_PU)")
+check(fet_("Q_TMR_RST") == ("KB_N", "TMR_RC", "GND") and fet_("Q_PW_RST") == ("KB_N", "PW_RC", "GND"),
+      "the timer reset FETs: gate KB_N, drain TMR_RC / PW_RC, source GND")
 check(pin_net("U_BUS_RDY", "3") == "RDY_MB" and pin_net("U_BUS_RDY", "4") == "RDY_CK"
       and pin_net("U_BUS_RDY", "1") == "BUS_RDY" and pin_net("U_BUS_RDY", "5") == "RDY_VCC",
       "U_BUS_RDY: + RDY_MB, - RDY_CK, out BUS_RDY, supply RDY_VCC")

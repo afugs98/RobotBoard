@@ -977,7 +977,9 @@ C(s, "10nF", "K1_SENSE", "GND", role="C_K1S", note="Draft5 (3): with 100k/22k (1
 # 2 (builder): reset FETs hold both timers at exactly 0 V whenever K_BUF is low. Without them the reset diodes
 #   leave ~0.4 V, and with the tap filters the taps would then lag the timers for 1-12 ms at a fast re-arm
 #   (PD_OK and CON_DLY falsely high: the N1 race again). See README "Draft5 vs Draft4".
-LLFET(s, "K_BUF", "KB_N", "GND", role="Q_KB_INV", note="Draft5: KB_N = NOT K_BUF. Draws nothing while parked")
+LLFET(s, "K_BUF", "KB_N", "KB_S", role="Q_KB_INV",
+      note="Draft5: KB_N = NOT K_BUF. Job 0d (CheckJob0b MUST B1, option c): its source goes to GND through Q_KB_ARM, "
+           "so KB_N = NOT (K_BUF AND K1_ON). Draws nothing while parked")
 R(s, "100k", "3V3", "KB_N", role="R_KB_PU", note="Draft5: 33 uA only while armed (Q_KB_INV on)")
 LLFET(s, "KB_N", "TMR_RC", "GND", role="Q_TMR_RST", note="Draft5: holds the shared timer at 0 V while K_BUF is low")
 LLFET(s, "KB_N", "PW_RC", "GND", role="Q_PW_RST", note="Draft5: holds the PRE_WIN timer at 0 V while K_BUF is low")
@@ -1076,9 +1078,12 @@ part(s, "U", "74xGxx:74LVC1G32", "SN74LVC1G32DBVR", SOT23_5,
      {"1": "BUS_RDY", "2": "CON_EN", "3": "GND", "4": "RDY_OR", "5": "3V3"}, role="U_CON_OR",
      lcsc="C10096", note="Draft9: RDY_OR = BUS_RDY OR CON_EN (holds the contactor once closed)")
 C(s, "100nF", "3V3", "GND")
-part(s, "U", "74xGxx:74LVC1G08", "SN74LVC1G08DBVR", SOT23_5,
-     {"1": "CON_PRE", "2": "RDY_OR", "3": "GND", "4": "CON_EN", "5": "3V3"}, role="U_CON_AND",
-     lcsc="C7666", note="Draft9: CON_EN = CON_PRE AND RDY_OR. CON_PRE low (K_BUF or CON_DLY low) clears it")
+part(s, "U", "74xGxx:74LVC1G11", "SN74LVC1G11DBVR", SOT23_6,
+     {"1": "CON_PRE", "3": "RDY_OR", "6": "K1_ON", "2": "GND", "4": "CON_EN", "5": "3V3"}, role="U_CON_AND",
+     lcsc="C22046 (LCSC 31965 in stock, 2026-12-23)",
+     note="Draft9: CON_EN = CON_PRE AND RDY_OR. CON_PRE low (K_BUF or CON_DLY low) clears it. Draft11: a 1G11 (was "
+          "1G08), third input on 3V3. Job 0d (CheckJob0b B.4, option a with c): the third input is K1_ON, so coil-off "
+          "clears CON_EN directly as well, even with K_BUF stuck high")
 C(s, "100nF", "3V3", "GND")
 
 # ===================================================================== 8. charge inhibit
@@ -2341,6 +2346,16 @@ part(s, "U", "Isolator:LTV-817S", "LTV-817S", "Package_DIP:SMDIP-4_W9.53mm",
                       "10k); D_RS still joins START_RAW on the logic side. Pressed = LED on = HIGH, as before. Dark = "
                       "LOW = no Start. A C-E short here = a stuck Start: U_START's edge trigger allows one attempt")
 C(s, "100nF", "START_SUP", "GND", role="C_ST_ESD", note=ESD_NOTE)
+# Job 0d (CheckJob0b MUST B1, option c; the lead's decision, 2027-01-01): KB_N must also go high at coil-off, so a
+# K_BUF stuck high can't keep both timers charged and CON_EN latched. Added here, last on sheet 7, so every earlier
+# designator keeps its number. Q_KB_INV's own 60 V SOT-23 line and the 1M 0603 line: no new BOM line.
+LLFET("p7", "K1_ON", "KB_S", "GND", role="Q_KB_ARM",
+      note="Job 0d: in series with Q_KB_INV's source. KB_N = NOT (K_BUF AND K1_ON). Shorted: today's behavior "
+           "(latent). Open, or its gate open (R_KB_ARM_PD holds it off): KB_N always high, both timers held at 0, so "
+           "no contactor, no PRE_WIN end and no SW_24V: it can't drive, safe and obvious")
+R("p7", "1M", "K1_ON", "GND", role="R_KB_ARM_PD",
+  note="Job 0d: Q_KB_ARM's gate pull-down, beside its gate: an open K1_ON branch reads 'coil off'. 3.3 uA on U_K1ON_INV "
+       "while K1 is energised")
 # --- sheet 21: bumpers (J2102/J2103 pin 1), common emitter on MOD_3V3
 s = "p21"
 for k_, nz in ((1, "N_BUMP1"), (2, "N_BUMP2")):

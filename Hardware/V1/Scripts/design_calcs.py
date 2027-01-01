@@ -270,6 +270,19 @@ def thresholds():
         i_need = (V33[2] - 0.4) / (100e3 * 0.99)
         print("  pack %4.1f V: LED %.2f mA -> CE >= %.0f uA vs %.0f uA needed (x%.1f); R_OPT %.0f mW"
               % (pack, i_led * 1e3, i_led * 0.1e6, i_need * 1e6, i_led * 0.1 / i_need, (pack - 1.2) ** 2 / 10e3 * 1e3))
+    # Job 0d (CheckJob0b MUST B1 option c, and option a): K1_ON (U_K1ON_INV, a 1G14 Schmitt output) now also drives
+    # Q_KB_ARM's gate, its 1M pull-down R_KB_ARM_PD, and U_CON_AND's third input
+    i_lvc = 5e-6          # LVC input leakage, datasheet max over temperature (the LEAK "dsmax" figure)
+    i_igss = 0.1e-6       # logic-level 60 V SOT-23 N-FET gate leakage at 3.3 V (est)
+    c_gate = 60e-12       # its gate capacitance plus ~30 mm of track (est)
+    i_pd = V33[2] / (1e6 * 0.99)
+    i_tot = 3 * i_lvc + i_igss + i_pd    # U_KBUF_AND, U_ARM, U_CON_AND inputs; the gate; the 1M
+    print("  Job 0d: K1_ON's load: 3 LVC inputs (%.0f uA max each), Q_KB_ARM's gate (%.1f uA, est, ~%.0f pF), R_KB_ARM_PD "
+          "1M (%.1f uA, armed only): %.1f uA worst vs the 1G14's VOH >= VCC - 0.1 V rated at 100 uA (x%.1f). The gate "
+          "edge at the 1G14's drive is well under 1 us (est)"
+          % (i_lvc * 1e6, i_igss * 1e6, c_gate * 1e12, i_pd * 1e6, i_tot * 1e6, 100e-6 / i_tot))
+    print("  Job 0d: parked, K1_ON is low, so R_KB_ARM_PD draws nothing; armed, +%.1f uA on 3V3. KB_N's low, with two "
+          "FETs in series (a few ohms, est) under R_KB_PU's 33 uA, moves by well under 1 mV" % (i_pd * 1e6))
 
 
 def comparator():

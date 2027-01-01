@@ -171,17 +171,20 @@ box(20, 450, 190, 82, "K_BUF = " + r("U_KBUF_AND") + " AND", [r("U_SCHMITT") + "
                                                                   "AND K1_ON: K1 coil on",
                                                                   "AND ARMED_L (" + r("U_ARM") + ": Start-set)"],
     fill="#e8f0ff", bold=True)
-wire([(880, 140), (860, 140), (860, 415), (60, 415), (60, 450)], "K1_ON", ["U_K1ON_INV", "U_KBUF_AND", "U_ARM"], L,
+wire([(880, 140), (860, 140), (860, 415), (60, 415), (60, 450)], "K1_ON",
+     ["U_K1ON_INV", "U_KBUF_AND", "U_ARM", "Q_KB_ARM", "R_KB_ARM_PD", "U_CON_AND"], L,
      1.5, dash="4,3", arrow=True)
 label(250, 409, "K1_ON (" + r("U_K1_ON") + " -> " + r("U_K1ON_INV") + "); ARMED_L set by START_GATE, cleared by K1_ON low", 11, L)
 wire([(1450, 270), (1450, 300), (1600, 300), (1600, 430), (115, 430), (115, 450)], "K1_SENSE",
      ["R_K1S_TOP", "U_SCHMITT"], L, 2, arrow=True)
 label(1200, 425, "K1_SENSE", 12, L)
 box(240, 450, 200, 70, "Shared timer (tau 2 s)", [r("R_CON_T") + " 1M / " + r("C_CON_T") + "+" + r("C_TMR2") + " 2 uF C0G",
-                                                  "reset " + r("D_CON_RST") + ", held 0 by " + r("Q_TMR_RST")], fill="#e8f0ff")
+                                                  "reset " + r("D_CON_RST") + ", held 0 by " + r("Q_TMR_RST"),
+                                                  "KB_N = NOT(K_BUF AND K1_ON): " + r("Q_KB_INV") + "+" + r("Q_KB_ARM")],
+    fill="#e8f0ff")
 box(470, 450, 150, 70, r("U_CON_TMR") + " cmp", ["> 0.30 K_BUF", T_CON], fill="#e8f0ff")
 box(650, 450, 190, 70, r("U_LOGIC") + "A + bus-ready", ["CON_PRE = K_BUF AND CON_DLY;",
-    "CON_EN = CON_PRE AND (" + r("U_BUS_RDY") + " OR held)", r("U_CON_AND") + "/" + r("U_CON_OR") + " -> " + r("R_CON_EN")],
+    "CON_EN = CON_PRE AND K1_ON AND (" + r("U_BUS_RDY") + " OR held)", r("U_CON_AND") + "/" + r("U_CON_OR") + " -> " + r("R_CON_EN")],
     fill="#e8f0ff")
 label(650, 437, r("U_BUS_RDY") + ": MOTOR_BUS_IN (J102 side of " + r("F_MBUS") + ") >= 85 % CHAIN_K", 11, L)
 box(870, 440, 250, 90, "Q_CON 12 V gate drive", [r("Q_CON_LS") + " (3.3 V) -> " + r("Q_CON_HS") + " (P-FET from CHAIN_K)",
