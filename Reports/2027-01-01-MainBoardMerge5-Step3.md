@@ -69,6 +69,14 @@ N_UARTB_RX pads by other copper, so their anchors are now spare; `prune_dangling
 them out. I didn't, to keep the checked board as it is; it's a one-line follow-up. A pre-existing dangling MOD_3V3 stub (9 items, KiCad (292.4–299.8, 132.6), vias at
 (296.98, 132.57) and (299.77, 132.57)) is still there: prune_dangling would take it out, but it predates this step,
 so I left it and list it here.
+**[Corrected 2027-01-01, step 4 job 1]** Both claims were wrong, found in scratch before anything was applied:
+- `prune_dangling.py` on N_UARTA_RX would take the whole 35 mm branch, not just the via: the track from the anchor
+  runs through J1504.4's pad, and once the via is gone its end looks dangling. J1504.4 would open. Job 1 took the via
+  and trimmed the track to inside the pad instead (`Scripts/hand/merge5_step4_uarta.py`). N_UARTB_RX's via went with
+  prune_dangling as planned.
+- The MOD_3V3 "stub" isn't dangling. Its via at (299.775, 132.575) touches U1505.14's F.Cu track mid-segment, so it's a
+  real layer change: the only joint between 31 of MOD_3V3's 39 pads and the other 8. prune_dangling's via test only
+  looks at track ends, so it would split the net. It stays.
 
 **Protected copper.** The copper diff against f2429f9 (`...-Step3-2027-01-01-copperdiff.txt`):
 8 nets changed; MOTOR_BUS, MOTOR_BUS_IN and TRK_FUSED didn't.

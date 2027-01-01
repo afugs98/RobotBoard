@@ -1,0 +1,4 @@
+2 nets with changed copper
+  N_UARTA_RX         sig  floor=0 guard=0 only=0  -2 +1  
+  N_UARTB_RX         sig  floor=0 guard=0 only=0  -1 +2  
+protected nets with copper taken out or moved: 0

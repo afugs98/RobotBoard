@@ -8,6 +8,12 @@ that meets copper on one layer only (DRC's via_dangling: no pad or zone, and its
 that meet at a via's centre still meet without it; a track that ends off the centre but inside the via's pad gets a
 short link to the centre first, inside the via's old copper) go. Only the named nets. Used after restore_clear.py and the
 router joined CHG_INH_RAW and PR_PWM_R from their old pieces: the left-out pieces' neighbours stay as stubs.
+
+**Warning (MainBoardMerge5 step 4 job 1, 2027-01-01): it only looks at track ends.** A via that a track passes
+through mid-segment looks like it meets one layer, and a track whose end dangles goes whole even where it runs through
+a pad on the way. On 0846f3d it would have split MOD_3V3 (the via at (299.775, 132.575)) and opened J1504.4
+(N_UARTA_RX). Run it on a scratch copy first and check every named net's pads are still joined. (Left as it is, so
+the earlier replays give the same copper.)
 """
 import sys
 
