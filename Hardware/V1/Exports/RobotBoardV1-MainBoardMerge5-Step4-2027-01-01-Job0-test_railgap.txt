@@ -1,0 +1,27 @@
+ok    1 the board against railgap_baseline.tsv: passes (99 spots, baseline 99, new 0)
+ok    2 3V3_PERIPH track 0.20 mm beside K_BUF (F.Cu): fails (K_BUF         3V3_PERIPH  H F.Cu   0.200 mm at (295.09, 112.80); trk-trk)
+ok    3 3V3_PERIPH track 0.35 mm beside K_BUF (F.Cu): passes (0 new elsewhere)
+ok    4 MOD_VIN via 0.25 mm from K_BUF (B.Cu): fails (K_BUF         MOD_VIN     H B.Cu   0.250 mm at (222.58, 117.17); trk-via)
+ok    5 MOD_VIN via 0.40 mm from K_BUF (B.Cu): passes
+ok    6 GND track 0.20 mm beside K1_Q4 (B.Cu): fails (K1_Q4         GND         L B.Cu   0.200 mm at (148.94, 122.76); trk-trk)
+ok    7 GND track 0.35 mm beside K1_Q4 (B.Cu): passes
+ok    8 3V3_PERIPH track on In1.Cu 0.20 mm from K_BUF's via at (161.57, 114.22): fails (K_BUF         3V3_PERIPH  H In1.Cu 0.200 mm at (161.57, 114.22); via-trk)
+ok    9 U717.4 K_BUF against U717.5 3V3 (adjacent) waived: passes (U717)
+ok   10 U717.4 K_BUF against U717.1 set to 3V3 (not adjacent): fails (None)
+ok   11 a K_BUF point 0.6 mm past U717.4 against U717.5: fails (None)
+ok   12 count gate: one spot gone passes; one gone and one new fails: fails (gone: new 0; swapped: new 1)
+ok   13 K1_HOLD against 3V3 isn't held; against PACK_PROT it is: passes
+model: 71.7 s; In2 antipads 2601; thermal-spoke keep-outs 98
+ok   14 router: 3V3_PERIPH track closes K_BUF at 0.20 mm, open at 0.45 mm: passes (0.20: True, 0.45: False)
+ok   15 router: K_BUF track closes 3V3_PERIPH (0.2 mm) and MOTOR_BUS (1.0 mm) at 0.20 mm, open past: passes (3V3_PERIPH True/False, MOTOR_BUS True/False)
+ok   16 router: K1_Q4 track closes GND at 0.20 mm; N_SPI3_MISO not held: passes (GND True, SPI held False)
+ok   17 router with --norailgap: nothing closed: passes (closed False, nets held 0)
+ok   18 PROTECTED: the board: passes
+ok   19 PROTECTED: a MOTOR_BUS segment 0.01 mm wider: fails (PROTECTED: MOTOR_BUS changed)
+ok   20 PROTECTED: a TRK_FUSED via moved 0.05 mm: fails (PROTECTED: TRK_FUSED changed)
+ok   21 PROTECTED: another net's segment (K_BUF) wider: passes
+ok   22 every supply net (50 in the netlist) and Power/Field24 net is listed or exempt: passes (73 nets checked)
+ok   23 every listed name is a board net; none on two sides: passes (not on the board: []; on two sides: [])
+ok   24 POWER_CLASS and FIELD24 match the board's classes: passes
+
+24 cases, 0 wrong: none

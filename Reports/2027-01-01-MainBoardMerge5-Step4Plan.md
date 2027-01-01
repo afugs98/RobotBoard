@@ -1,5 +1,8 @@
 # MainBoardMerge5, step 4: the placement-spread plan (2027-01-01)
 
+**[Superseded 2027-01-01 by `2027-01-01-MainBoardMerge5-Step4PlanV2.md`, after CheckStep4Plan "OK with fixes". Kept
+as written; V2 lists what changed.]**
+
 *Board builder, for the ElectricalTeam lead. A plan only: no board change. Branch MainBoardMerge5 at 0846f3d.
 Coordinates are board mm unless marked KiCad mm (board mm + 50). Numbers come from today's board: the Step3 stuck
 list (`Exports/RobotBoardV1-MainBoardMerge5-Step3-2027-01-01-stuck.tsv`), courtyard gaps measured with pcbnew, and

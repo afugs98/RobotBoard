@@ -1,0 +1,2 @@
+0 nets with changed copper
+protected nets with copper taken out or moved: 0

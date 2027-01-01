@@ -1,0 +1,17 @@
+model: 94.4 s; In2 antipads 2449; thermal-spoke keep-outs 94
+plan: 168 open islands, 12 units, 5950 items of 124 nets
+ 1 ok   signal copper within 1.5 mm of an open island is planned                       yes
+ 2 ok   units share no net                                                             yes
+ 3 ok   nothing planned of a kept-out, floored or hand net, or wider than signal copper yes (kept-out [], wide 0, by the fan-out 0, floored [], hand [])
+ 4 ok   a net added to --norip (AUX_FB) is no longer planned                           yes
+ 5 ok   a ripped net joined before (0) and left open (1): kept?                        no (worse: 0 -> 1 open islands)
+ 6 ok   an open net no better (2 -> 2): kept?                                          no (no better: 2 -> 2 open islands)
+ 7 ok   an open net better (2 -> 1): kept?                                             yes (2 -> 1 open islands)
+11 ok   an open net also ripped, no better (1 -> 1): kept?                             no (no better: 1 -> 1 open islands)
+ 8 ok   AUX_FB's planned chain taken out and not routed again: kept?                   no (worse: 0 -> 1 open islands)
+ 9 ok   check names read: 3V3 and 3V3_PERIPH on JOINED, GND on WIDTH, FANOUT 4         yes ({'FANOUT': 4, 'JOINED': {'3V3', 'BRAKE4_SNS', '3V3_PERIPH'}, 'WIDTH': {'GND'}})
+10 ok   a plane net new on JOINED is a new failure                                     yes
+12 ok   check_routing on a missing board: no FAILS line, a new failure                 yes (None)
+13 ok   no FAILS line on the board before: a new failure too                           yes
+14 ok   the same FAILS on both boards: no new failure                                  no
+14 of 14 as expected
