@@ -17,7 +17,7 @@ pro
 #     every narrower class runs out of its budget on the 70 mm window. A 1.4 mm path is legal at any narrower width,
 #     so narrow.py draws it at 0.55 mm (NUC_VIN's floor is 0.40 mm). Then NUC_VIN's old anchor via, joined by a
 #     0.2 mm stub the router added, goes (prune_dangling: it met copper on one layer only).
-nice -n 20 $PY Scripts/route_board.py --board=$B --passes=1 --fanout --only=NUC_VIN,MOD_3V3; pro
+nice -n 20 $PY Scripts/route_board.py --norailgap --board=$B --passes=1 --fanout --only=NUC_VIN,MOD_3V3; pro
 $PY $H/narrow.py $B NUC_VIN 1.0 0.55; pro
 $PY $H/prune_dangling.py $B NUC_VIN; pro
 [ "$LAST" = H1 ] && { cp $B RobotBoardV1.kicad_pcb; exit 0; }
@@ -40,7 +40,7 @@ $PY $H/rmvia.py $B GND@303.825,99.975; pro
 [ "$LAST" = H4 ] && { cp $B RobotBoardV1.kicad_pcb; exit 0; }
 # H5. The three open Zio socket pads, J1503.8 (N_SPI3_MISO), J1503.12 (N_UARTB_RX), J1504.4 (N_UARTA_RX), and their
 #     far islands: route_board's maps and commit with an exact search (route_dial.py; route_board's A* had run out).
-nice -n 20 $PY $H/route_dial.py $B N_SPI3_MISO,N_UARTB_RX,N_UARTA_RX --small --fanout; pro
+nice -n 20 $PY $H/route_dial.py $B N_SPI3_MISO,N_UARTB_RX,N_UARTA_RX --norailgap --small --fanout; pro
 [ "$LAST" = H5 ] && { cp $B RobotBoardV1.kicad_pcb; exit 0; }
 # Nit 7 (PERIPH_OK beside K_BUF, PR_ATL beside H7_NRST): left as they were; see the Step3 report.
 echo "replayed through $LAST (H5 is the last job): $B"

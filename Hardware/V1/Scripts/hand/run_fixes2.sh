@@ -8,7 +8,7 @@ S=$1
 PY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3
 F="swig/python\|assert\|debug: adding\|wxapp"
 B=$PWD/RobotBoardV1.kicad_pcb
-route() { nice -n 20 $PY $S/route_board.py --board=$B --passes=2 --small --only=$1 2>&1 | grep -v -i "$F" > $2.log
+route() { nice -n 20 $PY $S/route_board.py --norailgap --board=$B --passes=2 --small --only=$1 2>&1 | grep -v -i "$F" > $2.log
           grep -E "^pass|FAILED|WIDTH LEFT|unconnected after" $2.log | sort -u; }
 draw() { nice -n 20 $PY $S/hand/draw.py $B "$@" 2>&1 | grep -v -i "$F"; }
 case $2 in
@@ -72,10 +72,10 @@ r3)     # safety-chain and power joins
   draw MDD_N F.Cu 0.2 107.46,125.69 107.46,126.60 108.28,127.40 108.28,127.70
   draw PUMP_ON F.Cu 0.2 40.70,65.73 40.70,66.85 --via=40.70,66.85,0.45,0.2
   draw PUMP_ON B.Cu 0.2 40.70,66.85 47.60,66.85 47.60,61.50 52.00,61.50 --via=52.00,61.50,0.45,0.2
-  nice -n 20 $PY $S/route_board.py --board=$B --passes=1 --small --ripup=2 --only=PUMP_ON,PS_G,ONB_SNS,MDD_N,SW_DRV2,SW_ON_K,TRIP_CLR_N,HOLD_IN,NF_OK,MDD,SAFE_SDA,SAFE_SCL,PRE_G,QST_G,START_RAW,START_RAW2,START_SUP2,SW24_BUF,TRIP_A,SHORT_OK,PR_NFAULT_N,BRAKE_RELEASE,NUC_VIN,BRAKE1_SNS,BRAKE2_SNS,BRAKE3_SNS,BRAKE4_SNS 2>&1 | grep -v -i "$F" > r3e.log ;;
+  nice -n 20 $PY $S/route_board.py --norailgap --board=$B --passes=1 --small --ripup=2 --only=PUMP_ON,PS_G,ONB_SNS,MDD_N,SW_DRV2,SW_ON_K,TRIP_CLR_N,HOLD_IN,NF_OK,MDD,SAFE_SDA,SAFE_SCL,PRE_G,QST_G,START_RAW,START_RAW2,START_SUP2,SW24_BUF,TRIP_A,SHORT_OK,PR_NFAULT_N,BRAKE_RELEASE,NUC_VIN,BRAKE1_SNS,BRAKE2_SNS,BRAKE3_SNS,BRAKE4_SNS 2>&1 | grep -v -i "$F" > r3e.log ;;
 r4)     # the other nets joined on 03c9070 (joined_base.txt) and open now
   # (r3e above: 237 -> 235, PS_G and one MDD_N leg joined; the rip-up round found none of this run's paths to take)
-  nice -n 20 $PY $S/route_board.py --board=$B --passes=1 --small --only=CHG_OK_BUF,DISP_RST,DISP_SCK,ESP33,EXP3_P15,EXP3_P17,EXP_ENC2_A,EXP_PWM1,GPS_TX_O,H7_PWM_L,ISF_L_A,ISR_R_A,MB_DIV,N_SPI3_MISO,N_UARTA_RX,PR_DIR_L,PR_DIR_R,RBR_E,TFT_SCK,TFT_SCK_E,WS4_B,WS4_E,WS4_F 2>&1 | grep -v -i "$F" > r4.log
+  nice -n 20 $PY $S/route_board.py --norailgap --board=$B --passes=1 --small --only=CHG_OK_BUF,DISP_RST,DISP_SCK,ESP33,EXP3_P15,EXP3_P17,EXP_ENC2_A,EXP_PWM1,GPS_TX_O,H7_PWM_L,ISF_L_A,ISR_R_A,MB_DIV,N_SPI3_MISO,N_UARTA_RX,PR_DIR_L,PR_DIR_R,RBR_E,TFT_SCK,TFT_SCK_E,WS4_B,WS4_E,WS4_F 2>&1 | grep -v -i "$F" > r4.log
   # (235 -> 231.) Then a wide local rip-up for the safety nets joined on 03c9070 and still open: r3f.log is r3e.log's
   # FAILED lines for SW_DRV2, SW_ON_K, TRIP_CLR_N, HOLD_IN and NF_OK (HOLD_IN is walled off by MOD_VIN's floored track)
   sh $S/hand/localrip.sh $S $B r3f.log 0.8 231 wide ;;
@@ -91,7 +91,7 @@ finish) # what was done, in order. DRC json and route_repair take out dangling s
   draw PS_G F.Cu 0.2 128.28,7.85 128.29,9.80
   draw PS_G F.Cu 0.2 128.28,8.60 129.90,8.60 130.25,8.25 130.25,7.60
   # WIDTH on copper from before 3b6b0f9's rules (trunk necks, VCC pins, loops): fix_widths on these nets
-  nice -n 20 $PY $S/route_board.py --board=$B --passes=1 --small --fixw --only=3V3,3V3_BUCK,AUX_VCC,K1_HOLD,NVB_VCC,TRK_VIN
+  nice -n 20 $PY $S/route_board.py --norailgap --board=$B --passes=1 --small --fixw --only=3V3,3V3_BUCK,AUX_VCC,K1_HOLD,NVB_VCC,TRK_VIN
   # that run's 3V3_BUCK re-route left U202.3 open (fix_widths now puts the copper back when that happens): a 0.2 mm
   # leg from the pin to the 0.55 mm trunk 0.9 mm west of it
   draw 3V3_BUCK F.Cu 0.2 45.05,19.595 46.125,19.595

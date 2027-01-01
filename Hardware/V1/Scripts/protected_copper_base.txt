@@ -1,0 +1,4 @@
+# protected_copper.py baseline: net, items, sha256. Written from 0846f3d's board (the step 3 copper; f2429f9 gives the same)
+MOTOR_BUS 215 bee328e5e84bb9c9cc270764fafa73177e2a5393a4d53d46e37bebca0ace4aed
+MOTOR_BUS_IN 37 0f279f87ad76e4e99041b4962318050519db58e702f8a4b21a370d0d021ef068
+TRK_FUSED 40 c9a0790e8cda1beffc0a34148589bf0af1ff18af76a122429782c3eefe369237

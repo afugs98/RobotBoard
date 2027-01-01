@@ -27,7 +27,7 @@ grep "^FAILED" $LOG | awk "!seen[\$0]++" | while read -r L; do
   done
   if [ "$RIP" = "removed: nothing" ]; then echo "skipped $NET at $A: no copper to take within $RR mm"; continue; fi
   NETS=$(echo "$RIP" | sed 's/removed: //;s/ [0-9]*//g;s/, /,/g' | tr ',' '\n' | grep -v "^$NET$" | grep -v nothing | tr '\n' ',')
-  nice -n 20 $PY $S/route_board.py --board=$B --passes=1 --small --only=$NET,${NETS%,} 2>&1 | grep -v -i "$F" > $D/lr.log
+  nice -n 20 $PY $S/route_board.py --norailgap --board=$B --passes=1 --small --only=$NET,${NETS%,} 2>&1 | grep -v -i "$F" > $D/lr.log
   U1=$(grep -o "unconnected now [0-9]*" $D/lr.log | tail -1 | grep -o "[0-9]*$")
   if [ -n "$U1" ] && [ "$U1" -lt "$U" ]; then
     echo "KEPT $NET at $A: $RIP; unconnected $U -> $U1"; U=$U1

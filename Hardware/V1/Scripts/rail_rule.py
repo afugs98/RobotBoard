@@ -1,0 +1,379 @@
+#!/usr/bin/env python3
+"""RAILGAP (MainBoardMerge5 step 4, job 0; CheckStep3 nit 1, CheckStep4Plan MUSTs 3-5): rail copper kept 0.3 mm
+from the safety nets, so a field short (moisture, dirt) can't hold one stuck. KiCad's bundled Python.
+
+- STUCK HIGH: no copper of a rail (RAILS) within GAP (edge to edge) of a SAFE_HIGH net's copper. K1_HOLD and
+  K1_COIL_HI (K1's high side) are checked against the Power-class and Field24 rails only (RAILS_PP): they sit at
+  24 V when K1 is on, so a short to a logic rail can't energize K1; a pack or 24 V net there feeds the coil round the
+  e-stop loop.
+- STUCK LOW: no GND copper within GAP of a SAFE_LOW net (K1's low-side chain, which a GND short bypasses; the charger
+  and e-stop readings, which a GND short makes read "safe").
+- Copper: pads, tracks, vias and zone fills, on every copper layer (the inner layers cost nothing: their pours keep
+  0.5 mm). On an inner layer the rail side is its pours and tracks only: two vias or through-hole pads near each
+  other are the same gap on every layer, so they count once, on the outer layers.
+- Waiver, pin pitch only: the meeting point lies within WAIVE_R of the safety net's own pad and of the rail's own pad,
+  and those two pads are neighbors on one part (adjacent pins). A part's pinout isn't a routing choice. Nothing else
+  is waived. The waived pairs are the likeliest solder bridges; `waived` lists them.
+- Count gate: each spot is a (safety net, rail net, layer) cluster of hits within 2 mm. check_routing fails if any
+  spot isn't in the committed baseline (railgap_baseline.tsv) or if there are more spots than the baseline has. A
+  job that clears spots writes a new, shorter baseline (reviewed in its diff).
+Lists: SAFE_HIGH, SAFE_LOW, RAILS, RAILS_PP and EXEMPT are reviewed by hand. test_railgap.py fails if a supply net in
+the netlist (a power_in or power_out pin, or a fuse's pad) or a Power-class or Field24 net is on neither RAILS nor
+EXEMPT, or if a listed name isn't on the board.
+"""
+import math
+import os
+
+import pcbnew as p
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BASELINE = os.path.join(HERE, "railgap_baseline.tsv")
+GAP = 0.30            # mm, edge to edge
+WAIVE_R = 0.40        # mm round each net's own pad where a pin-pitch meeting is waived (R5's GUARD_ESC)
+CLUSTER = 2.0         # mm: hits of one (safety, rail, layer) closer than this are one spot
+MATCH = 1.0           # mm: a spot matches a baseline spot of the same pair and layer within this of its hits
+
+# R5's 12 guarded nets, HOLD_IN and HOLD_CH (step 4 plan), the checker's CheckStep4Plan MUST 3 list, and DRV_RUN (lead)
+SAFE_HIGH = {
+    "M_HB", "H7_HB", "HEARTBEAT_SEL", "WDT_AC", "WDT_B", "M_NRST", "H7_NRST", "NRST_PULL", "M_K1_ALLOW", "K1A_H7",
+    "K1_ALLOW", "K_BUF",
+    "HOLD_IN", "HOLD_CH",
+    "DRV_HELD", "HOLD_RC", "MB_SEL", "ESTOP_OK",                    # the hold chain
+    "WDT_OK", "STR_OK", "STR_Q", "STR_IN",                          # the coil-chain FET gates
+    "K_SCH", "K1_ON", "K1_ON_N", "ARMED_L",                         # U717's inputs
+    "START_PULSE", "START_GATE", "START_GATE_N", "QST_G",           # Start
+    "K1_HOLD", "K1_COIL_HI",                                        # K1's high side (RAILS_PP only)
+    "M_KBUF", "KBUF_B",                                             # the PE6 line
+    "DRV_RUN",
+}
+SAFE_PP = {"K1_HOLD", "K1_COIL_HI"}
+SAFE_LOW = {"K1_COIL_LO", "K1_Q2", "K1_Q3", "K1_Q4", "CHARGER_PRESENT", "ESTOP_SENSE"}
+LOW_RAILS = {"GND"}
+
+POWER_CLASS = {
+    "BRAKE1_LO", "BRAKE2_LO", "BRAKE3_LO", "BRAKE4_LO", "BRAKE_PWR", "CHAIN_K", "CON_LO", "DIS_D", "DIS_PTC",
+    "MOTOR_BUS", "MOTOR_BUS_IN", "PACK_FUSED", "PACK_IN", "PACK_PROT", "PRE_IN", "PRE_R", "PRE_R2", "PRE_SW", "PRE_TCO",
+    "PUMP_LO", "PUMP_PWR", "SAFETY_24V", "STOP_RET", "SW_24V", "SW_PRE",
+}
+FIELD24 = {
+    "AUX_SUP", "BMP1_LED_A", "BMP2_LED_A", "BUMP1_IN", "BUMP2_IN", "CON_AUX_RAW", "ESTOP_SNS_RAW", "ES_LED_A",
+    "SS_LED_A", "START_SUP", "START_SUP2", "ST_LED_A",
+}
+RAILS_PP = POWER_CLASS | FIELD24
+RAILS = RAILS_PP | {
+    # logic and module supplies
+    "3V3", "3V3_BUCK", "3V3_MOTOR", "3V3_PERIPH", "3V3M_ESR", "5V_AUX", "5V_DISP", "5V_EXP", "5V_RLY", "EXP_3V3",
+    "MOD_VIN", "MOD_3V3", "MOD_FUSED", "NUC_VIN", "USB_VBUS", "USB_3V3",
+    # the traction/aux buck and the sensor feed (CheckStep4Plan MUST 4)
+    "TRK_FUSED", "TRK_VIN", "TRK_VCC", "TRK_5V", "TRK_3V3", "SENS_VIN", "SENS_FUSED",
+    "G12_IN", "GATE_12V",
+    # wheel-sensor supplies
+    "WS1_PWR", "WS2_PWR", "WS3_PWR", "WS4_PWR", "WS1_LDO", "WS2_LDO", "WS3_LDO", "WS4_LDO",
+    # regulator bias pins and RC-fed supply pins
+    "AUX_VCC", "BUCK_VCC", "NVB_VCC", "PW_VCC", "RDY_VCC",
+}
+EXEMPT = {"GND": "the ground: SAFE_LOW's stuck-low check covers it"}
+
+
+def short(n):
+    return n.split("/")[-1]
+
+
+def pair_kind(s, r):
+    """'H' if rail net r is checked against safety net s (stuck high), 'L' for stuck low, else None."""
+    if s in SAFE_HIGH:
+        if r in (RAILS_PP if s in SAFE_PP else RAILS):
+            return "H"
+    if s in SAFE_LOW and r in LOW_RAILS:
+        return "L"
+    return None
+
+
+# ---- geometry: items as lists of segments (x0, y0, x1, y1, radius), mm ----
+def _poly_segs(ps):
+    out = []
+    for i in range(ps.OutlineCount()):
+        chains = [ps.Outline(i)] + [ps.Hole(i, h) for h in range(ps.HoleCount(i))]
+        for ch in chains:
+            n = ch.PointCount()
+            for k in range(n):
+                a, c = ch.CPoint(k), ch.CPoint((k + 1) % n)
+                out.append((p.ToMM(a.x), p.ToMM(a.y), p.ToMM(c.x), p.ToMM(c.y), 0.0))
+    return out
+
+
+def _closest(a, c):
+    """Closest points of two segments a, c (each x0, y0, x1, y1, r): (edge gap, point on a, point on c)."""
+    ax, ay, bx, by = a[0], a[1], a[2], a[3]
+    cx, cy, dx, dy = c[0], c[1], c[2], c[3]
+
+    def proj(px, py, sx, sy, ex, ey):
+        vx, vy = ex - sx, ey - sy
+        L = vx * vx + vy * vy
+        t = 0.0 if L == 0 else max(0.0, min(1.0, ((px - sx) * vx + (py - sy) * vy) / L))
+        return sx + t * vx, sy + t * vy
+    best = None
+    for (px, py), (sx, sy, ex, ey), on_a in (((ax, ay), (cx, cy, dx, dy), True), ((bx, by), (cx, cy, dx, dy), True),
+                                             ((cx, cy), (ax, ay, bx, by), False), ((dx, dy), (ax, ay, bx, by), False)):
+        qx, qy = proj(px, py, sx, sy, ex, ey)
+        d = math.hypot(qx - px, qy - py)
+        if best is None or d < best[0]:
+            best = (d, (px, py), (qx, qy)) if on_a else (d, (qx, qy), (px, py))
+    # a proper crossing: distance 0 at the intersection
+    den = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx)
+    if den != 0:
+        t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / den
+        u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / den
+        if 0 <= t <= 1 and 0 <= u <= 1:
+            ix, iy = ax + t * (bx - ax), ay + t * (by - ay)
+            best = (0.0, (ix, iy), (ix, iy))
+    return best[0] - a[4] - c[4], best[1], best[2]
+
+
+def _inside(ps_segs, x, y):
+    """Even-odd point-in-polygon on a pad's outline segments."""
+    ins = False
+    for (x0, y0, x1, y1, _) in ps_segs:
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            ins = not ins
+    return ins
+
+
+class Item:
+    __slots__ = ("net", "kind", "ref", "segs", "bb", "fp", "pad")
+
+    def __init__(self, net, kind, ref, segs, fp=None, pad=None):
+        self.net, self.kind, self.ref, self.segs, self.fp, self.pad = net, kind, ref, segs, fp, pad
+        xs = [v for s in segs for v in (s[0], s[2])]
+        ys = [v for s in segs for v in (s[1], s[3])]
+        r = max(s[4] for s in segs)
+        self.bb = (min(xs) - r, min(ys) - r, max(xs) + r, max(ys) + r)
+
+
+def items(b, nets, layer, zones):
+    out = []
+    for t in b.GetTracks():
+        n = short(t.GetNetname())
+        if n not in nets:
+            continue
+        if t.Type() == p.PCB_VIA_T:
+            if t.IsOnLayer(layer) and t.FlashLayer(layer):
+                q = t.GetPosition()
+                x, y = p.ToMM(q.x), p.ToMM(q.y)
+                out.append(Item(n, "via", "via (%.3f, %.3f)" % (x, y), [(x, y, x, y, p.ToMM(t.GetWidth(layer)) / 2)]))
+        elif t.GetLayer() == layer:
+            s, e = t.GetStart(), t.GetEnd()
+            out.append(Item(n, "trk", "track", [(p.ToMM(s.x), p.ToMM(s.y), p.ToMM(e.x), p.ToMM(e.y),
+                                                 p.ToMM(t.GetWidth()) / 2)]))
+    for f in b.GetFootprints():
+        for pd in f.Pads():
+            n = short(pd.GetNetname())
+            if n in nets and pd.IsOnLayer(layer) and pd.FlashLayer(layer):
+                sg = _poly_segs(pd.GetEffectivePolygon(layer, p.ERROR_INSIDE))
+                if sg:
+                    out.append(Item(n, "pad", "%s.%s" % (f.GetReference(), pd.GetNumber()), sg, f, pd))
+    if zones:
+        for z in b.Zones():
+            n = short(z.GetNetname())
+            if n in nets and not z.GetIsRuleArea() and z.IsOnLayer(layer):
+                sg = _poly_segs(z.GetFilledPolysList(layer))
+                if sg:
+                    out.append(Item(n, "pour", "pour", sg))
+    return out
+
+
+class Grid:
+    def __init__(self, cell=1.0):
+        self.c, self.g = cell, {}
+
+    def add(self, seg, it):
+        c = self.c
+        r = seg[4]
+        for gx in range(int(math.floor((min(seg[0], seg[2]) - r) / c)), int(math.floor((max(seg[0], seg[2]) + r) / c)) + 1):
+            for gy in range(int(math.floor((min(seg[1], seg[3]) - r) / c)), int(math.floor((max(seg[1], seg[3]) + r) / c)) + 1):
+                self.g.setdefault((gx, gy), []).append((seg, it))
+
+    def near(self, seg, m):
+        c = self.c
+        r = seg[4] + m
+        seen = set()
+        for gx in range(int(math.floor((min(seg[0], seg[2]) - r) / c)), int(math.floor((max(seg[0], seg[2]) + r) / c)) + 1):
+            for gy in range(int(math.floor((min(seg[1], seg[3]) - r) / c)), int(math.floor((max(seg[1], seg[3]) + r) / c)) + 1):
+                for e in self.g.get((gx, gy), ()):
+                    k = id(e[0])
+                    if k not in seen:
+                        seen.add(k)
+                        yield e
+
+
+# ---- the waiver ----
+def _neighbors(fp):
+    """For each pad number of a part, the set of pad numbers next to it: centers within 1.25x the pad's nearest."""
+    pads = [(pd.GetNumber(), p.ToMM(pd.GetPosition().x), p.ToMM(pd.GetPosition().y)) for pd in fp.Pads()]
+    nb = {}
+    for n1, x1, y1 in pads:
+        ds = [(math.hypot(x2 - x1, y2 - y1), n2) for n2, x2, y2 in pads if (n2, x2, y2) != (n1, x1, y1)]
+        if not ds:
+            continue
+        dmin = min(d for d, _ in ds)
+        nb.setdefault(n1, set()).update(n2 for d, n2 in ds if d <= 1.25 * dmin + 0.01 and n2 != n1)
+    return nb
+
+
+def _near_own_pad(fp, net, layer, x, y, cache):
+    """The numbers of fp's pads on net whose copper is within WAIVE_R of (x, y)."""
+    got = set()
+    for pd in fp.Pads():
+        if short(pd.GetNetname()) != net or not pd.IsOnLayer(layer):
+            continue
+        k = (fp.GetReference(), pd.GetNumber(), layer)
+        if k not in cache:
+            cache[k] = _poly_segs(pd.GetEffectivePolygon(layer, p.ERROR_INSIDE))
+        sg = cache[k]
+        if _inside(sg, x, y) or min(_closest((x, y, x, y, 0.0), s)[0] for s in sg) <= WAIVE_R:
+            got.add(pd.GetNumber())
+    return got
+
+
+def _waived(b, h, fps, nbs, cache):
+    """h: a hit dict. Waived if the meeting point is within WAIVE_R of both nets' own pads on one part, and a safety
+    pad and a rail pad there are adjacent pins."""
+    for ref in {h["sfp"], h["rfp"]} - {None}:
+        fp = fps[ref]
+        if ref not in nbs:
+            nbs[ref] = _neighbors(fp)
+        sp = _near_own_pad(fp, h["safe"], h["layer_id"], h["sx"], h["sy"], cache)
+        rp = _near_own_pad(fp, h["rail"], h["layer_id"], h["rx"], h["ry"], cache)
+        if any(r in nbs[ref].get(s, ()) or s in nbs[ref].get(r, ()) for s in sp for r in rp):
+            return ref
+    return None
+
+
+def spots(b, gap=GAP, waive=True):
+    """Every hit (a safety item and a rail item closer than gap), waived or not, then the spots. Returns
+    (spots, waived hits). A spot is a dict: safe, rail, kind, layer, gap (min), x, y (closest point on the safety
+    copper, mm, KiCad coordinates), box (of the hits' safety points), n (hits), refs (pads involved)."""
+    fps = {f.GetReference(): f for f in b.GetFootprints()}
+    names = {short(ni.GetNetname()) for ni in b.GetNetsByNetcode().values()}
+    safe = (SAFE_HIGH | SAFE_LOW) & names
+    rails = (RAILS | LOW_RAILS) & names
+    hits = []
+    for layer in b.GetEnabledLayers().CuStack():
+        lname = b.GetLayerName(layer)
+        S = items(b, safe, layer, False)
+        if not S:
+            continue
+        G = Grid()
+        inner = layer not in (p.F_Cu, p.B_Cu)
+        for it in items(b, rails, layer, True):
+            if inner and it.kind in ("via", "pad"):
+                continue
+            for sg in it.segs:
+                G.add(sg, it)
+        for si in S:
+            best = {}
+            for sg in si.segs:
+                for rs, ri in G.near(sg, gap):
+                    kd = pair_kind(si.net, ri.net)
+                    if kd is None:
+                        continue
+                    d, ps, pr = _closest(sg, rs)
+                    if d < gap:
+                        k = id(ri)
+                        if k not in best or d < best[k][0]:
+                            best[k] = (d, ps, pr, ri, kd)
+            for d, ps, pr, ri, kd in best.values():
+                hits.append({"safe": si.net, "rail": ri.net, "kind": kd, "layer": lname, "layer_id": layer,
+                             "gap": max(d, 0.0), "sx": ps[0], "sy": ps[1], "rx": pr[0], "ry": pr[1],
+                             "sref": si.ref, "rref": ri.ref, "skind": si.kind, "rkind": ri.kind,
+                             "sfp": si.fp.GetReference() if si.fp else None,
+                             "rfp": ri.fp.GetReference() if ri.fp else None})
+    waived = []
+    if waive:
+        nbs, cache, keep = {}, {}, []
+        for h in hits:
+            w = _waived(b, h, fps, nbs, cache)
+            if w:
+                h["waived_at"] = w
+                waived.append(h)
+            else:
+                keep.append(h)
+        hits = keep
+    return cluster(hits), waived
+
+
+def cluster(hits):
+    cl = []
+    for h in sorted(hits, key=lambda h: h["gap"]):
+        for c in cl:
+            c0 = c[0]
+            if (c0["safe"], c0["rail"], c0["layer"]) == (h["safe"], h["rail"], h["layer"]) and \
+                    any(math.hypot(x["sx"] - h["sx"], x["sy"] - h["sy"]) < CLUSTER for x in c):
+                c.append(h)
+                break
+        else:
+            cl.append([h])
+    out = []
+    for c in cl:
+        h = c[0]
+        refs = sorted({x["sref"] for x in c if x["skind"] == "pad"} | {x["rref"] for x in c if x["rkind"] == "pad"})
+        out.append({"safe": h["safe"], "rail": h["rail"], "kind": h["kind"], "layer": h["layer"], "gap": h["gap"],
+                    "x": h["sx"], "y": h["sy"], "n": len(c), "refs": refs,
+                    "box": (min(x["sx"] for x in c), min(x["sy"] for x in c), max(x["sx"] for x in c),
+                            max(x["sy"] for x in c)),
+                    "what": sorted({"%s-%s" % (x["skind"], x["rkind"]) for x in c})})
+    out.sort(key=lambda s: (s["kind"], s["safe"], s["rail"], s["layer"], s["x"], s["y"]))
+    return out
+
+
+# ---- baseline and count gate ----
+HEAD = "safe\trail\tkind\tlayer\tgap_mm\tx\ty\tbox_x0\tbox_y0\tbox_x1\tbox_y1\thits\tpads\twhat"
+
+
+def write_tsv(path, sp):
+    with open(path, "w") as f:
+        f.write(HEAD + "\n")
+        for s in sp:
+            f.write("%s\t%s\t%s\t%s\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%d\t%s\t%s\n" % (
+                s["safe"], s["rail"], s["kind"], s["layer"], s["gap"], s["x"], s["y"], s["box"][0], s["box"][1],
+                s["box"][2], s["box"][3], s["n"], " ".join(s["refs"]) or "-", ",".join(s["what"])))
+
+
+def read_tsv(path):
+    out = []
+    if not os.path.exists(path):
+        return None
+    for ln in open(path).read().splitlines()[1:]:
+        c = ln.split("\t")
+        if len(c) < 12:
+            continue
+        out.append({"safe": c[0], "rail": c[1], "kind": c[2], "layer": c[3], "gap": float(c[4]),
+                    "x": float(c[5]), "y": float(c[6]), "box": tuple(float(v) for v in c[7:11])})
+    return out
+
+
+def matches(s, base):
+    """The baseline spot s matches (same pair and layer, within MATCH of its hits' box), or None."""
+    for bsp in base:
+        if (bsp["safe"], bsp["rail"], bsp["layer"]) != (s["safe"], s["rail"], s["layer"]):
+            continue
+        x0, y0, x1, y1 = bsp["box"]
+        sx0, sy0, sx1, sy1 = s["box"]
+        dx = max(0.0, x0 - sx1, sx0 - x1)
+        dy = max(0.0, y0 - sy1, sy0 - y1)
+        if math.hypot(dx, dy) <= MATCH:
+            return bsp
+    return None
+
+
+def gate(sp, base):
+    """(new spots, baseline count). Fails (in check_routing) if new is non-empty or len(sp) > len(base)."""
+    if base is None:
+        return list(sp), None
+    return [s for s in sp if matches(s, base) is None], len(base)
+
+
+def fmt(s):
+    return "%-13s %-11s %s %-6s %.3f mm at (%.2f, %.2f)%s; %s" % (
+        s["safe"], s["rail"], s["kind"], s["layer"], s["gap"], s["x"], s["y"],
+        (" " + " ".join(s["refs"])) if s["refs"] else "", ",".join(s["what"]))

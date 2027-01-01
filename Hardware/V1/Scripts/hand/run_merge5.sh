@@ -20,10 +20,10 @@ nice -n 20 $PY Scripts/hand/plane_reach.py $S/b/RobotBoardV1.kicad_pcb 3V3 U402.
 ONLY=BMP1_LED_A,BMP1_LED_D,BMP2_LED_A,BMP2_LED_D,BUMP1_IN,BUMP2_IN,CHARGER_PRESENT,CHG_OK_BUF,CHG_OVR_N,ESTOP_SENSE,\
 ESTOP_SNS_RAW,ES_LED_A,ES_LED_D,GND,K1_Q3,K1_Q4,MOD_3V3,MOTOR_BUS,MOTOR_BUS_IN,N_BUMP1,N_BUMP2,PACK_PROT,RDY_MB,\
 SAFETY_24V,SS_LED_A,SS_LED_D,START_CHG_SEL,START_RAW,START_RAW2,START_SUP,START_SUP2,ST_LED_A,ST_LED_D,TRK_FUSED,3V3_PERIPH
-nice -n 20 $PY Scripts/route_board.py --board=$S/b/RobotBoardV1.kicad_pcb --passes=1 --small --anchors --ripold=1.0 \
+nice -n 20 $PY Scripts/route_board.py --norailgap --board=$S/b/RobotBoardV1.kicad_pcb --passes=1 --small --anchors --ripold=1.0 \
   --ripmax=2 --only=$ONLY
 # 4. RDY_MB, left open by step 3's ripold (its new copper met START_RAW's), alone
-nice -n 20 $PY Scripts/route_board.py --board=$S/b/RobotBoardV1.kicad_pcb --passes=0 --small --only=RDY_MB \
+nice -n 20 $PY Scripts/route_board.py --norailgap --board=$S/b/RobotBoardV1.kicad_pcb --passes=0 --small --only=RDY_MB \
   --ripold=1.0 --ripmax=2
 # 5. the Nucleo JP2 note off U2110's silk and pad 1: text 'NUCLEO JP2 ON 3-4 (VIN)' from (302, 189.6) to (281, 189.6)
 #    (done with a three-line pcbnew edit: find the PCB_TEXT, SetPosition, SaveBoard)

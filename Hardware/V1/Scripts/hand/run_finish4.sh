@@ -9,7 +9,7 @@ cd $R
 L=$R/route.log; M=$R/mem.log
 echo "# MainBoardFinish4 --ripold run (rs/f4/run): --passes=0 --small --only=<cff772c's stuck nets> --first=route_first_finish4.txt --ripold=1.0 --ripmax=2" > $L
 date >> $L
-nice -n 20 $PY $W/Scripts/route_board.py --board=$R/RobotBoardV1.kicad_pcb --passes=0 --small --only=$(cat $W/Scripts/hand/finish4_only.txt) --first=$W/Scripts/route_first_finish4.txt --ripold=1.0 --ripmax=2 >> $L 2>&1 &
+nice -n 20 $PY $W/Scripts/route_board.py --norailgap --board=$R/RobotBoardV1.kicad_pcb --passes=0 --small --only=$(cat $W/Scripts/hand/finish4_only.txt) --first=$W/Scripts/route_first_finish4.txt --ripold=1.0 --ripmax=2 >> $L 2>&1 &
 RP=$!
 echo "router pid $RP" > $M
 while kill -0 $RP 2>/dev/null; do

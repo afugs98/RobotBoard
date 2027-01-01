@@ -900,7 +900,23 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
 - **HOLD_IN:** 0.155 mm from a MOD_VIN via (pack voltage) and 0.163 mm from a 3V3_PERIPH via. **A short to either
   sticks DRV_HELD high:** the bus bleed stays off (Q728) and the DRV_HELD input to EN_A stays true. MOD_VIN would also
   kill U1702 and probably U1703 (inputs rated to 7 V). Commissioning test 49 ("DRV_HELD stuck high") runs on the first
-  board only.
+  board only. **[Added 2027-01-01, CheckStep4Plan nit 5]** Test 49 is a design proof (it shows the circuit reacts),
+  not a per-board test: it won't find a short on a later board or one that grows in the field.
+- **[Added 2027-01-01, CheckStep4Plan nit 6] The pack-voltage spots (fixed first in step 4):** K_BUF–MOD_VIN
+  0.183 mm; HOLD_IN–MOD_VIN 0.155 mm; H7_NRST–MOD_VIN 0.200 mm (at Q1501.3); ESTOP_OK–MOD_VIN 0.190 mm; DRV_RUN–MOD_VIN
+  and –MOD_FUSED, 0.181–0.191 mm (four spots); K1_HOLD–PACK_PROT 0.292 mm (at K1.8, B.Cu). "Kills U1702 and probably
+  U1703" understates a MOD_VIN short: up to 29 V into an LVC input can back-feed its 3.3 V rail through the clamp
+  diodes, so the damage isn't local to the part.
+- **The full list, and the rule (step 4 job 0, 2027-01-01):** RAILGAP in check_routing (`Scripts/rail_rule.py`,
+  self-test `Scripts/test_railgap.py`). 35 safety nets held 0.3 mm from every rail, and 6 stuck-low nets held 0.3 mm
+  from GND, on all four copper layers. It's a count gate: the 99 spots at 0846f3d are listed in
+  `Scripts/railgap_baseline.tsv` (and `Exports/RobotBoardV1-MainBoardMerge5-Step4-2027-01-01-railgap.tsv`); a job may
+  clear spots, never add one. **Waived (pin pitch, adjacent pins on one part, not a routing choice):** K_BUF/3V3 at
+  U717.4/5 and U710; WDT_B/3V3 at U601; STR_IN/3V3 at U602; START_GATE_N/3V3 at U719; K_SCH/3V3 at U703;
+  ESTOP_OK and HOLD_IN/3V3_PERIPH at U1702; DRV_RUN/3V3_PERIPH at U1706; STR_IN/MOD_3V3 at R613; CHARGER_PRESENT/GND at
+  JP801 (the designed override). These are the likeliest solder bridges; an assembly inspection should look at them.
+  Not waived, counted as spots: K1_ALLOW/3V3 at R781.1 (0.231 mm: the K1_ALLOW track passes R781's 3V3 pad, more
+  than 0.4 mm from its own pad) and K1_HOLD/PACK_PROT at K1.8 (a PACK_PROT track past the relay pin).
 - **Caught by:** a bare-board short would be caught by the fab's electrical test (ASSUMED flying-probe; not confirmed
   for this order). Vias are tented both sides. A field short (moisture, dirt) isn't caught by anything on the board.
 

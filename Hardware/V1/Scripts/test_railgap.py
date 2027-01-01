@@ -1,0 +1,339 @@
+#!/usr/bin/env python3
+"""Self-test for RAILGAP (rail_rule.py, check_routing, route_board's band) and PROTECTED (protected_copper.py),
+MainBoardMerge5 step 4 job 0 (CheckStep4Plan MUSTs 2-5). KiCad's bundled Python, from Hardware/V1:
+
+    test_railgap.py <board with filled zones> <scratch dir> [--norouter]
+
+Nothing is saved to the board; test copies go in <scratch dir>. --norouter skips part B (a route_board model build,
+about 70 s and 1.5 GB). Exit 1 if any case goes the wrong way.
+
+A, the check (rail_rule.spots and the count gate), test copper added in memory:
+  1 the board as it is: every spot is in railgap_baseline.tsv and there are no more (the gate passes)
+  2 a 3V3_PERIPH track 0.20 mm (edge) beside K_BUF's F.Cu run: a new spot, the gate fails
+  3 control: the same at 0.35 mm: no new spot
+  4 a MOD_VIN via (pack voltage) 0.25 mm from K_BUF's B.Cu run: fails; 5 control at 0.40 mm: passes
+  6 stuck low: a GND track 0.20 mm beside K1_Q4's B.Cu run: a new spot; 7 control at 0.35 mm
+  8 inner layers: a 3V3_PERIPH track on In1.Cu 0.20 mm from a K_BUF via's In1 pad: a new In1.Cu spot
+  9 the waiver: U717.4 (K_BUF) against U717.5 (3V3), adjacent pins, is waived; 10 against U717.1 set to 3V3 (not
+    adjacent) it isn't; 11 a K_BUF point 0.6 mm off U717.4 (past WAIVE_R) isn't
+ 12 the count gate: one baseline spot gone passes; one gone and one new (same count) fails
+ 13 K1_HOLD (K1's high side) against a logic rail isn't a spot; against PACK_PROT it is (RAILS_PP)
+B, the router (route_board's model on the board, no routing): _rg_block round test tracks added with rail_add
+ 14 a 3V3_PERIPH track: closed to a K_BUF centre line at a 0.20 mm gap, open at 0.45 mm
+ 15 a K_BUF track: closed to a 3V3_PERIPH (0.2 mm) centre line at 0.20 mm, open at 0.45 mm; closed to a MOTOR_BUS
+    (Power, 1.0 mm) centre line at 0.20 mm, open at 0.50 mm
+ 16 a K1_Q4 track: closed to GND at 0.20 mm; a signal net (N_SPI3_MISO) isn't held at all
+ 17 --norailgap (RAILGAP off): the maps are empty, nothing is closed
+C, PROTECTED: 18 the board passes; 19 a MOTOR_BUS segment 0.01 mm wider fails; 20 a TRK_FUSED via moved fails;
+ 21 control: another net's segment changed passes
+D, the lists: 22 every supply net in the schematic's netlist (a power_in or power_out pin, or a pad of an F part) and
+ every Power-class and Field24 net on the board is in RAILS, LOW_RAILS or EXEMPT; 23 every listed name is a net on
+ the board, and no net is on two sides; 24 rail_rule's POWER_CLASS and FIELD24 match the board's net classes
+"""
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+import pcbnew as p
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import rail_rule as RG  # noqa: E402
+import protected_copper as PC  # noqa: E402
+
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+BOARD, SCR = os.path.abspath(args[0]), os.path.abspath(args[1])
+NOROUTER = "--norouter" in sys.argv
+os.makedirs(SCR, exist_ok=True)
+KCLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
+bad = []
+
+
+def case(n, text, want_fail, failed, got=""):
+    ok = failed == want_fail
+    print("%-4s %2d %s: %s%s" % ("ok" if ok else "BAD", n, text, "fails" if failed else "passes",
+                                 (" (" + got + ")") if got else ""))
+    if not ok:
+        bad.append(n)
+
+
+def sh(n):
+    return n.split("/")[-1]
+
+
+b = p.LoadBoard(BOARD)
+nets = {sh(ni.GetNetname()): ni for ni in b.GetNetsByNetcode().values()}
+fps = {f.GetReference(): f for f in b.GetFootprints()}
+base = RG.read_tsv(RG.BASELINE)
+
+
+def seg_of(net, layer):
+    ts = [t for t in b.GetTracks() if t.Type() == p.PCB_TRACE_T and sh(t.GetNetname()) == net and t.GetLayer() == layer]
+    return max(ts, key=lambda t: t.GetLength())
+
+
+def add_track(net, layer, x0, y0, x1, y1, w):
+    t = p.PCB_TRACK(b)
+    t.SetStart(p.VECTOR2I(p.FromMM(x0), p.FromMM(y0)))
+    t.SetEnd(p.VECTOR2I(p.FromMM(x1), p.FromMM(y1)))
+    t.SetWidth(p.FromMM(w))
+    t.SetLayer(layer)
+    t.SetNet(nets[net])
+    b.Add(t)
+    return t
+
+
+def add_via(net, x, y, d, drill):
+    v = p.PCB_VIA(b)
+    v.SetPosition(p.VECTOR2I(p.FromMM(x), p.FromMM(y)))
+    v.SetWidth(p.FromMM(d))
+    v.SetDrill(p.FromMM(drill))
+    v.SetLayerPair(p.F_Cu, p.B_Cu)
+    v.SetNet(nets[net])
+    b.Add(v)
+    return v
+
+
+def beside(t, gap, w_new, length=2.0):
+    """A segment parallel to track t at its middle, edge gap `gap`, for a new track of width w_new."""
+    s, e = t.GetStart(), t.GetEnd()
+    x0, y0, x1, y1 = p.ToMM(s.x), p.ToMM(s.y), p.ToMM(e.x), p.ToMM(e.y)
+    L = math.hypot(x1 - x0, y1 - y0)
+    ux, uy = (x1 - x0) / L, (y1 - y0) / L
+    nx, ny = -uy, ux
+    off = p.ToMM(t.GetWidth()) / 2 + gap + w_new / 2
+    mx, my = (x0 + x1) / 2 + nx * off, (y0 + y1) / 2 + ny * off
+    return (mx - ux * length / 2, my - uy * length / 2, mx + ux * length / 2, my + uy * length / 2), (mx, my), (nx, ny)
+
+
+def new_spots(pair, xy, r=3.0):
+    sp, _ = RG.spots(b)
+    new, _n = RG.gate(sp, base)
+    hit = [s for s in new if (s["safe"], s["rail"]) == pair[:2] and (len(pair) < 3 or s["layer"] == pair[2])
+           and math.hypot(s["x"] - xy[0], s["y"] - xy[1]) < r]
+    return hit, new, sp
+
+
+# ---------------- A
+sp0, w0 = RG.spots(b)
+new0, n0 = RG.gate(sp0, base)
+case(1, "the board against railgap_baseline.tsv", False, bool(new0) or n0 is None or len(sp0) > n0,
+     "%d spots, baseline %s, new %d" % (len(sp0), n0, len(new0)))
+
+kf = seg_of("K_BUF", p.F_Cu)
+for n, gap, want in ((2, 0.20, True), (3, 0.35, False)):
+    (ax, ay, bx, by), mid, _ = beside(kf, gap, 0.2)
+    t = add_track("3V3_PERIPH", p.F_Cu, ax, ay, bx, by, 0.2)
+    h, new, _ = new_spots(("K_BUF", "3V3_PERIPH", "F.Cu"), mid)
+    case(n, "3V3_PERIPH track %.2f mm beside K_BUF (F.Cu)" % gap, want, bool(h),
+         RG.fmt(h[0]) if h else "%d new elsewhere" % len(new))
+    b.Remove(t)
+
+kb = seg_of("K_BUF", p.B_Cu)
+for n, gap, want in ((4, 0.25, True), (5, 0.40, False)):
+    _, mid, (nx, ny) = beside(kb, gap, 0.6)
+    v = add_via("MOD_VIN", mid[0], mid[1], 0.6, 0.3)
+    h, new, _ = new_spots(("K_BUF", "MOD_VIN"), mid)
+    case(n, "MOD_VIN via %.2f mm from K_BUF (B.Cu)" % gap, want, bool(h), RG.fmt(h[0]) if h else "")
+    b.Remove(v)
+
+q4 = seg_of("K1_Q4", p.B_Cu)
+for n, gap, want in ((6, 0.20, True), (7, 0.35, False)):
+    (ax, ay, bx, by), mid, _ = beside(q4, gap, 0.2, 1.5)
+    t = add_track("GND", p.B_Cu, ax, ay, bx, by, 0.2)
+    h, new, _ = new_spots(("K1_Q4", "GND", "B.Cu"), mid)
+    case(n, "GND track %.2f mm beside K1_Q4 (B.Cu)" % gap, want, bool(h), RG.fmt(h[0]) if h else "")
+    b.Remove(t)
+
+kv = [t for t in b.GetTracks() if t.Type() == p.PCB_VIA_T and sh(t.GetNetname()) == "K_BUF"]
+kv = [v for v in kv if v.FlashLayer(p.In1_Cu)]
+if kv:
+    v = kv[0]
+    x, y, r_ = p.ToMM(v.GetPosition().x), p.ToMM(v.GetPosition().y), p.ToMM(v.GetWidth(p.In1_Cu)) / 2
+    t = add_track("3V3_PERIPH", p.In1_Cu, x - 1.0, y + r_ + 0.2 + 0.1, x + 1.0, y + r_ + 0.2 + 0.1, 0.2)
+    h, new, _ = new_spots(("K_BUF", "3V3_PERIPH", "In1.Cu"), (x, y))
+    case(8, "3V3_PERIPH track on In1.Cu 0.20 mm from K_BUF's via at (%.2f, %.2f)" % (x, y), True, bool(h),
+         RG.fmt(h[0]) if h else "")
+    b.Remove(t)
+else:
+    case(8, "a K_BUF via flashed on In1.Cu", True, False, "none found")
+
+u = fps["U717"]
+pads = {pd.GetNumber(): pd for pd in u.Pads()}
+
+
+def hit_at(sxy, rxy, rail="3V3"):
+    return {"safe": "K_BUF", "rail": rail, "layer_id": p.F_Cu, "sx": sxy[0], "sy": sxy[1], "rx": rxy[0],
+            "ry": rxy[1], "sfp": "U717", "rfp": "U717"}
+
+
+def c(pd):
+    return p.ToMM(pd.GetPosition().x), p.ToMM(pd.GetPosition().y)
+
+
+w9 = RG._waived(b, hit_at(c(pads["4"]), c(pads["5"])), fps, {}, {})
+case(9, "U717.4 K_BUF against U717.5 3V3 (adjacent) waived", False, not w9, str(w9))
+old1 = pads["1"].GetNet()
+pads["1"].SetNet(nets["3V3"])
+w10 = RG._waived(b, hit_at(c(pads["4"]), c(pads["1"])), fps, {}, {})
+case(10, "U717.4 K_BUF against U717.1 set to 3V3 (not adjacent)", True, not w10, str(w10))
+pads["1"].SetNet(old1)
+p4 = c(pads["4"])
+bb4 = pads["4"].GetBoundingBox()
+w11 = RG._waived(b, hit_at((p4[0], p.ToMM(bb4.GetTop()) - 0.6), c(pads["5"])), fps, {}, {})
+case(11, "a K_BUF point 0.6 mm past U717.4 against U717.5", True, not w11, str(w11))
+
+g_a, _ = RG.gate(sp0[1:], base)
+moved = dict(sp0[0])
+moved["box"] = (moved["box"][0] + 20, moved["box"][1] + 20, moved["box"][2] + 20, moved["box"][3] + 20)
+g_b, _ = RG.gate([moved] + sp0[1:], base)
+case(12, "count gate: one spot gone passes; one gone and one new fails", True, not g_a and len(g_b) == 1,
+     "gone: new %d; swapped: new %d" % (len(g_a), len(g_b)))
+
+case(13, "K1_HOLD against 3V3 isn't held; against PACK_PROT it is", False,
+     RG.pair_kind("K1_HOLD", "3V3") is not None or RG.pair_kind("K1_HOLD", "PACK_PROT") != "H"
+     or not any(s["safe"] == "K1_HOLD" and s["rail"] == "PACK_PROT" for s in sp0))
+
+# ---------------- B
+if not NOROUTER:
+    sys.argv = [sys.argv[0], "--board=" + BOARD]
+    import route_board as RB  # noqa: E402
+    bb = p.LoadBoard(BOARD)
+    M = RB.Model(bb)
+    nb = {sh(ni.GetNetname()): ni for ni in bb.GetNetsByNetcode().values()}
+    X0, Y0 = 60.0 + RB.OX, 150.0 + RB.OY     # a test spot on the board (300 x 160); only the test track counts
+
+    def mk(net, x0, y0, x1, y1, w, layer=p.F_Cu):
+        t = p.PCB_TRACK(bb)
+        t.SetStart(p.VECTOR2I(p.FromMM(x0), p.FromMM(y0)))
+        t.SetEnd(p.VECTOR2I(p.FromMM(x1), p.FromMM(y1)))
+        t.SetWidth(p.FromMM(w))
+        t.SetLayer(layer)
+        t.SetNet(nb[net])
+        return t
+
+    def closed(net, cls, x, y, li=0, bits=None, own=None):
+        """Is the cell at KiCad (x, y) closed by RAILGAP to a centre line of `net` of class cls (only the test
+        track's bit counts: own is its bit)?"""
+        j, i = int((y - RB.OY) / RB.RES), int((x - RB.OX) / RB.RES)
+        code = nb[net].GetNetCode()
+        av = M.rg_avoid.get(code, 0) if bits is None else bits
+        if own is not None:
+            av &= own
+        return bool(RB._rg_block(M, li, (j, j + 1, i, i + 1), av, RB.rg_k(RB.CLASSES[cls][0] / 2))[0, 0]) if av else False
+
+    saved = [m.copy() for m in M.rg]
+
+    def fresh():
+        for li in range(len(M.rg)):
+            M.rg[li][...] = saved[li]
+            # clear a 12 mm square round the test spot, so only the test track counts there
+            j, i = int((Y0 - RB.OY) / RB.RES), int((X0 - RB.OX) / RB.RES)
+            M.rg[li][j - 120:j + 120, i - 120:i + 120] = 0
+
+    def at(gap, w_t, half):
+        return X0 + 1.5, Y0 + w_t / 2 + gap + half
+
+    fresh()
+    t = mk("3V3_PERIPH", X0, Y0, X0 + 3, Y0, 0.2)
+    M.rail_add(t, t.GetNetCode())
+    a = closed("K_BUF", "sig", *at(0.20, 0.2, 0.1))
+    o = closed("K_BUF", "sig", *at(0.45, 0.2, 0.1))
+    case(14, "router: 3V3_PERIPH track closes K_BUF at 0.20 mm, open at 0.45 mm", False, not a or o,
+         "0.20: %s, 0.45: %s" % (a, o))
+    fresh()
+    t = mk("K_BUF", X0, Y0, X0 + 3, Y0, 0.2)
+    M.rail_add(t, t.GetNetCode())
+    r1 = closed("3V3_PERIPH", "sig", *at(0.20, 0.2, 0.1))
+    r2 = closed("3V3_PERIPH", "sig", *at(0.45, 0.2, 0.1))
+    r3 = closed("MOTOR_BUS", "p10", *at(0.20, 0.2, 0.5))
+    r4 = closed("MOTOR_BUS", "p10", *at(0.50, 0.2, 0.5))
+    case(15, "router: K_BUF track closes 3V3_PERIPH (0.2 mm) and MOTOR_BUS (1.0 mm) at 0.20 mm, open past", False,
+         not (r1 and r3) or r2 or r4, "3V3_PERIPH %s/%s, MOTOR_BUS %s/%s" % (r1, r2, r3, r4))
+    fresh()
+    t = mk("K1_Q4", X0, Y0, X0 + 3, Y0, 0.15)
+    M.rail_add(t, t.GetNetCode())
+    g1 = closed("GND", "sig", *at(0.20, 0.15, 0.1))
+    s1 = "N_SPI3_MISO" in nb and nb["N_SPI3_MISO"].GetNetCode() in M.rg_avoid
+    case(16, "router: K1_Q4 track closes GND at 0.20 mm; N_SPI3_MISO not held", False, not g1 or s1,
+         "GND %s, SPI held %s" % (g1, s1))
+    RB.RAILGAP = False
+    M._railgap()
+    off = closed("K_BUF", "sig", *at(0.20, 0.2, 0.1), bits=RB.RG_RL | RB.RG_RP)
+    case(17, "router with --norailgap: nothing closed", False, off or bool(M.rg_avoid) or any(m.any() for m in M.rg),
+         "closed %s, nets held %d" % (off, len(M.rg_avoid)))
+    RB.RAILGAP = True
+    del M
+
+# ---------------- C
+f, _ = PC.check(BOARD)
+case(18, "PROTECTED: the board", False, bool(f), "; ".join(f))
+txt = open(BOARD).read()
+
+
+def variant(n, what, want, fn):
+    path = os.path.join(SCR, "prot_%d.kicad_pcb" % n)
+    open(path, "w").write(fn(txt))
+    f, _ = PC.check(path)
+    case(n, "PROTECTED: " + what, want, bool(f), "; ".join(f))
+    os.remove(path)
+
+
+def edit_item(t, kind, net, sub_re, repl):
+    """Edit the first top-level `kind` block of `net` in the file text."""
+    pat = re.compile(r"\n\t\(%s\n(?:\t\t[^\n]*\n)*?\t\t\(net \"(?:[^\"]*/)?%s\"\)\n(?:\t\t[^\n]*\n)*?\t\)" % (kind, re.escape(net)))
+    m = pat.search(t)
+    blk = m.group(0)
+    blk2 = re.sub(sub_re, repl, blk, count=1)
+    assert blk2 != blk
+    return t[:m.start()] + blk2 + t[m.end():]
+
+
+variant(19, "a MOTOR_BUS segment 0.01 mm wider", True,
+        lambda t: edit_item(t, "segment", "MOTOR_BUS", r"\(width ([0-9.]+)\)",
+                            lambda m: "(width %s)" % round(float(m.group(1)) + 0.01, 3)))
+variant(20, "a TRK_FUSED via moved 0.05 mm", True,
+        lambda t: edit_item(t, "via", "TRK_FUSED", r"\(at ([0-9.]+) ",
+                            lambda m: "(at %s " % round(float(m.group(1)) + 0.05, 3)))
+variant(21, "another net's segment (K_BUF) wider", False,
+        lambda t: edit_item(t, "segment", "K_BUF", r"\(width ([0-9.]+)\)",
+                            lambda m: "(width %s)" % round(float(m.group(1)) + 0.01, 3)))
+
+# ---------------- D
+sch = os.path.join(os.path.dirname(BOARD), "RobotBoardV1.kicad_sch")
+if not os.path.exists(sch):
+    sch = os.path.join(HERE, "..", "RobotBoardV1.kicad_sch")
+netf = os.path.join(SCR, "railgap_test.net")
+subprocess.run([KCLI, "sch", "export", "netlist", "-o", netf, sch], check=True, capture_output=True)
+s = open(netf).read()
+supply = {}
+for blk in re.split(r"\(net\s*\n\s*\(code", s)[1:]:
+    name = sh(re.search(r'\(name "([^"]*)"', blk).group(1))
+    for ref, pt in re.findall(r'\(ref "([^"]+)"\)\s*\(pin "[^"]*"\)\s*(?:\(pinfunction "[^"]*"\)\s*)?\(pintype "([a-z_]+)"',
+                              blk):
+        if pt in ("power_in", "power_out"):
+            supply.setdefault(name, set()).add(pt)
+        if re.match(r"^F\d", ref):
+            supply.setdefault(name, set()).add("fuse")
+cls = {}
+for nm, ni in nets.items():
+    cls[nm] = ni.GetNetClassName() if hasattr(ni, "GetNetClassName") else ni.GetNetClass().GetName()
+pwr_b = {n for n, c_ in cls.items() if "Power" in c_}
+f24_b = {n for n, c_ in cls.items() if "Field24" in c_}
+known = RG.RAILS | RG.LOW_RAILS | set(RG.EXEMPT)
+miss = sorted((set(supply) | pwr_b | f24_b) - known)
+case(22, "every supply net (%d in the netlist) and Power/Field24 net is listed or exempt" % len(supply), False,
+     bool(miss), ", ".join(miss) or "%d nets checked" % len(set(supply) | pwr_b | f24_b))
+allnames = RG.SAFE_HIGH | RG.SAFE_LOW | RG.RAILS | RG.LOW_RAILS
+gone = sorted(allnames - set(nets))
+two = sorted(((RG.SAFE_HIGH | RG.SAFE_LOW) & (RG.RAILS | RG.LOW_RAILS)) | (RG.SAFE_HIGH & RG.SAFE_LOW))
+case(23, "every listed name is a board net; none on two sides", False, bool(gone or two),
+     "not on the board: %s; on two sides: %s" % (gone, two))
+d24 = sorted((RG.POWER_CLASS ^ pwr_b) | (RG.FIELD24 ^ f24_b))
+case(24, "POWER_CLASS and FIELD24 match the board's classes", False, bool(d24), ", ".join(d24))
+
+print("\n%d cases, %d wrong: %s" % (24 - (4 if NOROUTER else 0), len(bad), bad or "none"))
+sys.exit(1 if bad else 0)

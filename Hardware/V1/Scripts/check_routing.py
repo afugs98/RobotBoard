@@ -19,6 +19,10 @@ them with the JLC rules file, which the canary keeps byte-identical.
   main island, and WIDTH (every floored net's tracks as wide as their current needs, route_width.py).
 - MainBoardRouteSmall fixes 2 (checker on 81924ee): JOINED (no net joined on the base board 03c9070, joined_base.txt,
   left with a stuck island, unless route_rules.JOINED_EXCEPT lists it) and PUMPG (the pump gate nets short).
+- MainBoardMerge5 step 4 (CheckStep4Plan MUSTs 2-5): RAILGAP (rail copper 0.3 mm from the safety nets, GND 0.3 mm
+  from the stuck-low ones, all copper layers; a count gate against railgap_baseline.tsv: no new spot, no more spots;
+  see rail_rule.py) and PROTECTED (MOTOR_BUS, MOTOR_BUS_IN and TRK_FUSED byte-identical to
+  protected_copper_base.txt; see protected_copper.py). --railgap-base=<tsv> checks against another baseline.
 
 Run with KiCad's bundled Python on a board whose zones are filled:  check_routing.py [board]
 Exit code 1 if any rule fails.
@@ -32,6 +36,7 @@ import pcbnew as p
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 RELEASED = "--fanout" in sys.argv   # MainBoardMerge5 step 2: the fan-out is released (see FANOUT below)
+_ARGV = list(sys.argv)
 _args = [a for a in sys.argv[1:] if not a.startswith("--")]
 BOARD = _args[0] if _args else os.path.join(HERE, "..", "RobotBoardV1.kicad_pcb")
 sys.argv = [sys.argv[0], "--board=" + BOARD] + (["--fanout"] if RELEASED else [])   # route_board reads its options at import
@@ -338,6 +343,23 @@ fails += f_
 for f_, l_ in (RR.joined_rule(M, ISL), RR.pumpg_rule(b)):
     print("\n".join(l_))
     fails += f_
+
+# MainBoardMerge5 step 4: RAILGAP (count gate) and PROTECTED (byte-identical copper)
+import rail_rule as RG  # noqa: E402
+import protected_copper as PC  # noqa: E402
+_rg_sp, _rg_w = RG.spots(b)
+_rg_base_path = next((a[len("--railgap-base="):] for a in _ARGV if a.startswith("--railgap-base=")), RG.BASELINE)
+_rg_new, _rg_n = RG.gate(_rg_sp, RG.read_tsv(_rg_base_path))
+print("RAILGAP: %d spots (stuck high %d, stuck low %d) under %.2f mm, baseline %s; new %d; pin-pitch hits waived %d"
+      % (len(_rg_sp), sum(s_["kind"] == "H" for s_ in _rg_sp), sum(s_["kind"] == "L" for s_ in _rg_sp), RG.GAP,
+         _rg_n, len(_rg_new), len(_rg_w)))
+for s_ in _rg_new[:40]:
+    print("   NEW " + RG.fmt(s_))
+if _rg_new or _rg_n is None or len(_rg_sp) > _rg_n:
+    fails.append("RAILGAP: %d spots, baseline %s, new %d" % (len(_rg_sp), _rg_n, len(_rg_new)))
+_pc_f, _pc_l = PC.check(BOARD)
+print("\n".join(_pc_l))
+fails += _pc_f
 
 print("FAILS: %s" % (fails or "none"))
 sys.exit(1 if fails else 0)

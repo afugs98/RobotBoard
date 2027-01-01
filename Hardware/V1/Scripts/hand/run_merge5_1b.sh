@@ -42,8 +42,8 @@ nice -n 20 $PY $H/merge5_fix1b_trk.py $B
 nice -n 20 $PY $H/ripchains.py $B 211.0,160.0,219.5,175.0
 pro $S/b
 # 5. Jobs R1b-a (TRK_FUSED alone: 1.4 mm, doubled 1.2 mm vias) and R1b-b (the seven nets step 4 took out, ripold)
-nice -n 20 $PY Scripts/route_board.py --board=$B --passes=1 --small --anchors --only=TRK_FUSED
-nice -n 20 $PY Scripts/route_board.py --board=$B --passes=1 --small --anchors --ripold=1.0 --ripmax=2 \
+nice -n 20 $PY Scripts/route_board.py --norailgap --board=$B --passes=1 --small --anchors --only=TRK_FUSED
+nice -n 20 $PY Scripts/route_board.py --norailgap --board=$B --passes=1 --small --anchors --ripold=1.0 --ripmax=2 \
   --only=BUS_LOW,ESOK_IN,ESTOP_OK,ESTOP_SENSE,POR_OK,PR_VREF_L,REGEN_F_A
 pro $S/b
 # 6. R1b-b left ESTOP_OK and POR_OK open: POR_OK's old copper back from R1's board; ESTOP_OK by hand (probed)
@@ -62,21 +62,21 @@ nice -n 20 $PY $H/ripchains.py $B "--along=CON_AUX_RAW@$S/ref/p2.kicad_pcb:0.33"
 pro $S/b
 # 9. Job R2c: the Field24 nets and those chains, one run, ripold; CON_AUX_RAW, CHG_INH_RAW and PR_PWM_R first
 printf "CON_AUX_RAW\nCHG_INH_RAW\nPR_PWM_R\n" > $S/first.txt
-nice -n 20 $PY Scripts/route_board.py --board=$B --passes=1 --small --anchors --ripold=1.0 --ripmax=2 \
+nice -n 20 $PY Scripts/route_board.py --norailgap --board=$B --passes=1 --small --anchors --ripold=1.0 --ripmax=2 \
   --first=$S/first.txt --only=$F24,$(grep ^ONLY $S/ripchains.log | cut -d' ' -f2)
 pro $S/b
 # 10. R2c left CHG_INH_RAW (J801.1) and PR_PWM_R (R1817.2) open; the router can't draw them from nothing. Their old
 #     pieces that clear everything go back, job R2e joins the pieces (ripold), and the stubs come out
 nice -n 20 $PY $H/restore_clear.py $S/ref/p2.kicad_pcb $B $B CHG_INH_RAW,PR_PWM_R
 pro $S/b
-nice -n 20 $PY Scripts/route_board.py --board=$B --passes=1 --small --anchors --ripold=1.0 --ripmax=2 \
+nice -n 20 $PY Scripts/route_board.py --norailgap --board=$B --passes=1 --small --anchors --ripold=1.0 --ripmax=2 \
   --only=CHG_INH_RAW,PR_PWM_R
 nice -n 20 $PY $H/merge5_fix1b_3v3thin.py $B
 nice -n 20 $PY $H/prune_dangling.py $B CHG_INH_RAW,PR_PWM_R,TMR_RC
 pro $S/b
 # 11. Job R3: BMP2_LED_D again (its old track ran 0.20 mm from D2133.1, now a Field24 pad)
 nice -n 20 $PY $H/rip.py $B --nets=BMP2_LED_D
-nice -n 20 $PY Scripts/route_board.py --board=$B --passes=1 --small --anchors --ripold=1.0 --ripmax=2 --only=BMP2_LED_D
+nice -n 20 $PY Scripts/route_board.py --norailgap --board=$B --passes=1 --small --anchors --ripold=1.0 --ripmax=2 --only=BMP2_LED_D
 pro $S/b
 # 12. Fix 4: the silk (log: $E-silk.txt)
 nice -n 20 $PY $H/merge5_fix1b_silk.py $B --reach=22

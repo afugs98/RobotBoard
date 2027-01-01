@@ -16,7 +16,7 @@ pro $S/z
 # 1. One --only run with the fan-out released (--fanout): the 58 Zio socket signal nets and the stuck nets on the
 #    Nucleo sheets (p15, p21) behind them, 103 nets in $E-only.txt. MOD_3V3 and NUC_VIN (floored) and MOTOR_BUS,
 #    MOTOR_BUS_IN, TRK_FUSED are not on it. ripold undid all it tried (the log's last lines), so no other net moved.
-nice -n 20 $PY Scripts/route_board.py --board=$B --passes=1 --small --fanout --ripold=1.0 --ripmax=2 --only=$(cat $E-only.txt)
+nice -n 20 $PY Scripts/route_board.py --norailgap --board=$B --passes=1 --small --fanout --ripold=1.0 --ripmax=2 --only=$(cat $E-only.txt)
 pro $S/z
 # 2. D2115.2's GND: the run's new EXP_ENC2_A via choked the In1 fill round the pad's GND via. Adds a second GND via
 #    and stub (no copper moves).

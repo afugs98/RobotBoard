@@ -177,6 +177,14 @@ AGGRESSOR_RE = re.compile(r"^(.*PWM.*|M_RB_[LR]|RB[LR]_[BE]|.*SCK.*|.*SCL"
 GUARD_GAP = 0.50                  # R5: mm added to the clearance between a guarded net and an aggressor (edge to edge
                                   # 0.65 mm, over 3x the 0.2 mm track width)
 GUARD_ESC = 0.40                  # R5: mm round a net's own pads where the band is waived (the pin pitch sets the gap)
+# MainBoardMerge5 step 4, job 0 (CheckStep4Plan MUSTs 3-5): RAILGAP, rail_rule.py's rule as a hard band. No copper of
+# a rail within rail_rule.GAP (0.3 mm edge to edge) of a safety net's copper, and no GND copper within it of a
+# stuck-low net's, both ways, on the outer layers (the inner layers are pours only; check_routing counts them).
+# Waived within rail_rule.WAIVE_R of a net's own pads for tracks (the check waives less: adjacent pins on one part
+# only, so a router track there can still fail the count gate). Vias: no waiver. --norailgap turns it off, for the
+# replays of copper routed before it (Scripts/hand/*.sh).
+RAILGAP = "norailgap" not in OPT
+import rail_rule as RG  # noqa: E402
 
 
 # Routing stage (the lead, for Wags): the Zio socket fan-out waits until the real Nucleo is checked against the print.
@@ -708,6 +716,7 @@ class Model:
                         for tgt, half in ((self.aband, 0.10), (self.abandv, 0.30)):
                             k_ = int(math.ceil((0.15 + GUARD_GAP + half + M_) / RES))
                             _or_grown(tgt[li], local_mask(R.poly_rings(z.GetFilledPolysList(L))), k_)
+        self._railgap()
         self.highz = {nc for nc, f in self.full.items() if wclass(f) in ("hz", "hzg")}
         pw = np.array(sorted(self.powercls), dtype=np.int16)
         self.hv = []
@@ -798,10 +807,49 @@ class Model:
             j0, i0, m = lm
             self.in2vok[j0:j0 + m.shape[0], i0:i0 + m.shape[1]][m] = False
 
+    def _railgap(self):
+        """RAILGAP: per outer layer, a uint8 map of the copper of each side (bits, RG_OWN), and for each net the bits
+        it must keep rail_rule.GAP from (RG_AVOID). The band itself is grown per call, by the net's own half-width
+        (_rg_block), so it holds for a 1.0 mm Power track as well as a 0.2 mm one."""
+        self.rg = [np.zeros((NY, NX), np.uint8) for _ in LAYS]
+        self.rg_own, self.rg_avoid = {}, {}
+        if not RAILGAP:
+            return
+        for nc, s_ in self.nets.items():
+            o = rg_bits(s_)
+            if o:
+                self.rg_own[nc], self.rg_avoid[nc] = o
+        for fp in self.b.GetFootprints():
+            for pd in fp.Pads():
+                self.rail_add(pd, pd.GetNetCode())
+        for t in self.b.GetTracks():
+            self.rail_add(t, t.GetNetCode())
+        for z in self.b.Zones():
+            nc = z.GetNetCode()
+            if not z.GetIsRuleArea() and nc in self.rg_own:
+                for li, L in enumerate(LAYS):
+                    if z.IsOnLayer(L):
+                        lm = local_mask(R.poly_rings(z.GetFilledPolysList(L)))
+                        if lm:
+                            j0, i0, m = lm
+                            self.rg[li][j0:j0 + m.shape[0], i0:i0 + m.shape[1]][m] |= self.rg_own[nc]
+
+    def rail_add(self, it, net):
+        """RAILGAP: mark an item's copper (not grown) in its side's bit."""
+        if not RAILGAP or net not in getattr(self, "rg_own", ()):   # (R5's first pass runs before _railgap)
+            return
+        for li, L in enumerate(LAYS):
+            if it.IsOnLayer(L) and (it.Type() not in (p.PCB_PAD_T, p.PCB_VIA_T) or it.FlashLayer(L)):
+                lm = local_mask(item_rings(it, L, 0))
+                if lm:
+                    j0, i0, m = lm
+                    self.rg[li][j0:j0 + m.shape[0], i0:i0 + m.shape[1]][m] |= self.rg_own[net]
+
     def band_add(self, it, net):
         """R5: an item's band, the room a track of the other side may not use: clearance + GUARD_GAP + half a 0.2 mm
         track. Guarded nets are drawn with sig/hz (0.2 mm); aggressors may be wider, but their band is drawn from
-        their own copper, so it holds for any width."""
+        their own copper, so it holds for any width. (Step 4: also RAILGAP's copper map, rail_add.)"""
+        self.rail_add(it, net)
         if net in self.guarded:
             tgts = ((self.gband, 0.10), (self.gbandv, 0.30))
         elif net in self.aggr:
@@ -856,6 +904,53 @@ def _dilate(m, k):
     return out
 
 
+# RAILGAP bits: each side's copper, and what it keeps GAP from
+RG_SH, RG_PP, RG_RL, RG_RP, RG_LO, RG_GND = 1, 2, 4, 8, 16, 32
+
+
+def rg_bits(name):
+    """(own bit, bits to avoid) for a net name, or None."""
+    if name in RG.SAFE_PP:
+        return RG_PP, RG_RP
+    if name in RG.SAFE_HIGH:
+        return RG_SH, RG_RL | RG_RP
+    if name in RG.RAILS_PP:
+        return RG_RP, RG_SH | RG_PP
+    if name in RG.RAILS:
+        return RG_RL, RG_SH
+    if name in RG.SAFE_LOW:
+        return RG_LO, RG_GND
+    if name in RG.LOW_RAILS:
+        return RG_GND, RG_LO
+    return None
+
+
+def rg_k(half):
+    """Cells to grow the other side's copper for a centre line of this half-width: GAP + half + M_, plus one cell
+    for the raster (square growth: it closes a little more on diagonals, never less)."""
+    return int(math.ceil((RG.GAP + half + M_) / RES)) + 1
+
+
+def _box_any(m, k):
+    """Square dilation by k cells, in O(cells) (integral image)."""
+    h, w = m.shape
+    S = np.zeros((h + 2 * k + 1, w + 2 * k + 1), np.int32)
+    S[1:, 1:] = np.pad(m, k).astype(np.int32).cumsum(0).cumsum(1)
+    n = 2 * k + 1
+    return (S[n:n + h, n:n + w] - S[:h, n:n + w] - S[n:n + h, :w] + S[:h, :w]) > 0
+
+
+def _rg_block(M, li, win, bits, k):
+    """RAILGAP: the cells of window win (j0, j1, i0, i1) closed to a centre line that keeps k cells from copper
+    with any of bits on layer li."""
+    j0, j1, i0, i1 = win
+    a0, a1, b0, b1 = max(j0 - k, 0), min(j1 + k, NY), max(i0 - k, 0), min(i1 + k, NX)
+    core = (M.rg[li][a0:a1, b0:b1] & bits) != 0
+    if not core.any():
+        return np.zeros((j1 - j0, i1 - i0), bool)
+    return _box_any(core, k)[j0 - a0:j1 - a0, i0 - b0:i1 - b0]
+
+
 def _minmax(e, k):
     """Min and max of e over a (2k+1)-cell square round each cell (separable)."""
     lo, hi = e.copy(), e.copy()
@@ -885,6 +980,8 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
     sl = (slice(j0, j1), slice(i0, i1))
     esc = np.zeros((h, w), bool)
     escb = np.zeros((h, w), bool)                         # R5: the band's smaller waiver round own pads
+    escr = np.zeros((h, w), bool)                         # RAILGAP: its waiver round own pads (tracks only)
+    rgb = M.rg_avoid.get(net) if RAILGAP else None
     nvip = np.zeros((h, w), bool)                         # MainBoardRouteSmall fixes (checker on 03c9070, finding 9):
     vrad = CLASSES[vcls][0] / 2 + 0.02                    # no via centre where the via would touch an own SMD pad
     for (x, y, rr, pd_) in own_pads:
@@ -898,6 +995,9 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
                 # half the pad's bounding box + GUARD_ESC, which waived more at the pad's sides)
                 lay_ = p.F_Cu if pd_.IsOnLayer(p.F_Cu) else p.B_Cu
                 win_paste(escb, local_mask(item_rings(pd_, lay_, GUARD_ESC)), win)
+            if rgb:
+                lay_ = p.F_Cu if pd_.IsOnLayer(p.F_Cu) else p.B_Cu
+                win_paste(escr, local_mask(item_rings(pd_, lay_, RG.WAIVE_R)), win)
     free, cost = [], []
     free_w = []
     for li in range(NL):
@@ -933,6 +1033,8 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
             f &= ~M.aband[li][sl] | escb
         elif net in M.aggr:                               # R5, hard, the other way round
             f &= ~M.gband[li][sl] | escb
+        if rgb:                                           # RAILGAP, hard, both ways
+            f &= ~_rg_block(M, li, win, rgb, rg_k(CLASSES[cls][0] / 2)) | escr
         free.append(f)
         free_w.append(f & (fw if fw is not None else True))
         c = np.zeros((h, w), np.uint8)
@@ -956,6 +1058,8 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
             vf &= ~M.gbandv[li][sl]
         if net in M.guarded:                              # R5: a GUARDED_2L via keeps the band too
             vf &= ~M.abandv[li][sl]
+        if rgb:                                           # RAILGAP: vias too, no waiver
+            vf &= ~_rg_block(M, li, win, rgb, rg_k(CLASSES[vcls][0] / 2))
     if net in M.split:
         vf &= M.in2vok[sl]
     if net in M.powercls:
@@ -1778,6 +1882,10 @@ def _cell_ok(M, net, cls, li, j, i):
         hx = M.hzx[li][j, i]
         if hx != -1 and net not in M.hzx_sets[hx]:
             return False
+    if RAILGAP and net in M.rg_avoid:                      # RAILGAP (no own-pad waiver here)
+        k = rg_k(CLASSES[cls][0] / 2)
+        if (M.rg[li][max(j - k, 0):j + k + 1, max(i - k, 0):i + k + 1] & M.rg_avoid[net]).any():
+            return False
     return True
 
 
@@ -2504,6 +2612,8 @@ def place_anchors(M):
                 ok &= ~M.gbandv[li][sl]
             if net in M.guarded:
                 ok &= ~M.abandv[li][sl]
+            if RAILGAP and net in M.rg_avoid:
+                ok &= ~_rg_block(M, li, win, M.rg_avoid[net], rg_k(r))
             if net in M.highz:
                 ok &= ~M.hv[li][sl]
         sv = M.svia[sl]
