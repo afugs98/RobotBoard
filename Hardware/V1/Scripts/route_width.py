@@ -157,6 +157,14 @@ REF_AMPS = {
     "Q401": (0.01, "Q_PS, the divider's top switch"),
     "Q702": (0.05, "Q_START, start logic"),
     "Q303": (0.01, "Q_USB_OE gate on USB_3V3"),
+    # MainBoardMerge5 1b: the opto LED feeds, 330R from a 3.3 V rail: at most 3.3 V / 330R = 10 mA even with the LED
+    # shorted (design.py OPTO_NOTE: ~4.5 mA). Before this they counted as the rail's full current (3V3: 2 A), so
+    # U724's 3V3 (with R701.1 on the same island) needed 0.55 mm and the router ran it 166 mm round the trunk
+    "R701": (0.01, "330R LED feed (U_ST_OPTO) from 3V3: <= 10 mA"),
+    "R410": (0.01, "330R LED feed (U_SS_OPTO) from 3V3: <= 10 mA"),
+    "R713": (0.01, "330R LED feed (U_ES_OPTO) from 3V3_PERIPH: <= 10 mA"),
+    "R2149": (0.01, "330R LED feed (U_BUMP1_OPTO) from MOD_3V3: <= 10 mA"),
+    "R2151": (0.01, "330R LED feed (U_BUMP2_OPTO) from MOD_3V3: <= 10 mA"),
 }
 LIGHT_DIODES = re.compile(r"^(BZT52|BAS|BAT)")
 # MainBoardRouteSmall: linear regulators, load switches, the power mux and the ideal-diode controller pass their load

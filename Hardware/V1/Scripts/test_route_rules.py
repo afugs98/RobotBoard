@@ -28,7 +28,8 @@ that must FAIL on its copper, as the checker found it:
  13 (a) WIDTH: TRK_SW at 0.15 mm from U1101.8 to L1101.1 (a switch node with no floor before)
  14 (b) WIDTH: TRK_5V 0.40 mm < 0.45 mm and TRK_VIN 0.55 mm < 0.63 mm, joined by T-joins the old graph split off
  15 (b) WIDTH: the two TRK_5V 0.6/0.3 vias that carry 1.8 A against their 1.5 A rating
- 16 PACK_PROT: its 1.2/0.6 via at (163.47, 117.18) is below the 4.3 A layer-change rating
+ 16 PACK_PROT: its 1.2/0.6 via at (163.47, 117.18) is below the layer-change rating (route_width.VIA_GROUP_AMPS:
+    4.3 A until MainBoardMerge5 1b, 5.3 A since, with F1101's 4 A trip in the basis)
  17 PACK_PROT: one of its 1.0 mm segments narrowed to 0.9 mm (in memory) fails the 1.0 mm floor
 Synthetic, on the same board, in memory:
  18 (b) net_graph: a TRK_VIN corner pulled back 0.05 mm along its segment (an overlapping corner) stays one piece
@@ -50,7 +51,7 @@ must FAIL, on its own copper or planted in memory:
  29 a 3V3 trunk segment (>= 1.5 A) at 0.40 mm plus an identical 0.40 mm copy on top: it must fail as one unit
     ("x2", 0.51 mm needed) and pass with the units split, so the unit cut catches it (MainBoardRouteSmall 23; the
     old case, a 0.20 mm BRAKE_PWR pair, failed on the loop floor either way)
- 30 a PACK_PROT layer change made two 0.45/0.2 vias more than 3 mm apart (2.0 A < 4.3 A)
+ 30 a PACK_PROT layer change made two 0.45/0.2 vias more than 3 mm apart (2.0 A < the 5.3 A basis)
  31 FLOOR with any one of CHAIN_K, STOP_RET, CON2_HI, MOD_3V3, BUCK_VCC, TRK_VCC, PERIPH_EN, GND's floors removed
  32 VIP: a via touching a pad only through a diagonal hash cell, and one centred in a thermal pad that also
     touches a non-thermal pad
@@ -219,8 +220,10 @@ if B03:
          "%d and %d segments" % (len(t5), len(tv)))
     v5 = [x for x in bad_lines(l3, "TRK_5V") if "rated 1.5 A" in x]
     case(15, "(b) WIDTH: two TRK_5V 0.6 mm vias over their 1.5 A", True, len(v5) == 2, "; ".join(v5))
-    vp = [x for x in bad_lines(l3, "PACK_PROT") if "(163.47, 117.18)" in x and "< 4.30 A" in x]
-    case(16, "PACK_PROT: the 1.2/0.6 via at (163.47, 117.18) under 4.3 A", True, bool(vp), "; ".join(vp))
+    PPA = "< %.2f A" % W.VIA_GROUP_AMPS["PACK_PROT"]   # MainBoardMerge5 1b: the basis, not a fixed 4.30
+    vp = [x for x in bad_lines(l3, "PACK_PROT") if "(163.47, 117.18)" in x and PPA in x]
+    case(16, "PACK_PROT: the 1.2/0.6 via at (163.47, 117.18) under its %s basis" % PPA[2:], True, bool(vp),
+         "; ".join(vp))
     pp = sorted([t for t in b3.GetTracks() if t.Type() == p.PCB_TRACE_T and RB.short(t.GetNetname()) == "PACK_PROT"
                  and p.ToMM(t.GetWidth()) >= 0.99], key=lambda t: -t.GetLength())[0]
     w0 = pp.GetWidth()
@@ -603,7 +606,8 @@ if B81:
     for v, (q, w_, d_) in zip((v1, v2), keep):
         v.SetWidth(w_)
         v.SetDrill(d_)
-    v30 = [x for x in bad_lines(l30, "PACK_PROT") if "0.45+0.45" in x and "rated 2.0 A < 4.30 A" in x]
+    v30 = [x for x in bad_lines(l30, "PACK_PROT") if "0.45+0.45" in x and
+           "rated 2.0 A < %.2f A" % W.VIA_GROUP_AMPS["PACK_PROT"] in x]
     case(30, "PACK_PROT: two 0.45/0.2 vias %.1f mm apart at one layer change" % p.ToMM(dist), True, bool(v30),
          v30[0] if v30 else "")
     # 31: FLOOR, each of the nets the checker's P6 found unguarded, its floor taken out alone
