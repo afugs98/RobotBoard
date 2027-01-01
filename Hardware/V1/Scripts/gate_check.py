@@ -3,13 +3,18 @@
 row of the gate table (Scripts/gate_baseline.tsv) against its baseline. Exits 1 on any miss: a gate that fails, a log
 that's missing, or a row it doesn't know. Plain python3, no KiCad needed:
 
-    python3 Scripts/gate_check.py <log prefix> [--full] [--base=<gate table>]
+    python3 Scripts/gate_check.py <log prefix> --board=<board file> [--full] [--base=<gate table>]
 
 <log prefix> is the path up to the log's own name, e.g.
 Exports/RobotBoardV1-MainBoardMerge5-Step4-2027-01-01-Job2 (then -check_routing.txt, -drc.rpt, ...). Rows whose rule
 starts with "full:" are checked only with --full; without it they print "skip". One line per row, then
 "gate_check: PASS" or "gate_check: FAIL (<ids>)".
+
+Job 0c (CheckJob0b NIT 3): every log must carry the line "BOARD sha256=<first 16 hex of the board file's sha256>"
+(chk8 deletes the job's old logs first and stamps each log at the end). A log without the board's stamp is a miss,
+so a log left from an earlier run, or from another board, can't pass.
 """
+import hashlib
 import glob
 import os
 import re
@@ -18,10 +23,20 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+STAMP = None
+
+
+def board_stamp(path):
+    return "BOARD sha256=" + hashlib.sha256(open(path, "rb").read()).hexdigest()[:16]
+
+
 def read(path):
     if not os.path.exists(path):
         raise Miss("log missing: %s" % os.path.basename(path))
-    return open(path, errors="replace").read()
+    t = open(path, errors="replace").read()
+    if STAMP is None or STAMP not in t:
+        raise Miss("log not stamped with this board (%s): %s" % (STAMP, os.path.basename(path)))
+    return "\n".join(ln for ln in t.splitlines() if not ln.startswith("BOARD sha256=")) + "\n"
 
 
 class Miss(Exception):
@@ -78,9 +93,10 @@ def check(gid, base, P):
         if n > int(base):
             raise Miss("%d DRC errors besides unconnected (baseline %s)" % (n, base))
         return "%d" % n
-    if gid in ("drc_unconnected", "drc_via_dangling"):
+    if gid in ("drc_unconnected", "drc_via_dangling", "drc_lib_mismatch"):
         cats, _ = drc_counts(P)
-        n = cats.get({"drc_unconnected": "unconnected_items", "drc_via_dangling": "via_dangling"}[gid], 0)
+        n = cats.get({"drc_unconnected": "unconnected_items", "drc_via_dangling": "via_dangling",
+                      "drc_lib_mismatch": "lib_footprint_mismatch"}[gid], 0)
         if n > int(base):
             raise Miss("%d (baseline %s)" % (n, base))
         return "%d" % n
@@ -222,8 +238,15 @@ def check(gid, base, P):
 
 
 def main(argv):
+    global STAMP
     args = [a for a in argv[1:] if not a.startswith("--")]
     full = "--full" in argv
+    bf = next((a[len("--board="):] for a in argv if a.startswith("--board=")), None)
+    if not bf or not os.path.exists(bf):
+        print("gate_check: FAIL (--board=<board file> is required and must exist: %s)" % bf)
+        return 1
+    STAMP = board_stamp(bf)
+    print("board %s: %s" % (bf, STAMP))
     basef = next((a[len("--base="):] for a in argv if a.startswith("--base=")), os.path.join(HERE, "gate_baseline.tsv"))
     if len(args) != 1:
         print(__doc__)

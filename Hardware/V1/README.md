@@ -974,6 +974,19 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
   job's logs and exits 1 on any miss. `Scripts/copper_diff.py <before> <after> --allow=<nets>` compares tracks, arcs,
   vias, pads, footprints and zone fills, and fails on any other net or any moved part. `Scripts/test_gates.py` is
   their self-test (a moved part, a new spot and a worse spot each fail).
+  **[Added job 0c, CheckJob0b NITs 1–5]**
+  - copper_diff also hashes each pad's real copper shape on each copper layer (so a roundrect ratio counts), the
+    pad's and each via's unconnected-layer setting, footprint copper graphics (JP701's and JP702's bridges) and
+    board copper shapes.
+  - `--allow=<nets>` lets a net's tracks, vias and fills change. `--allow-fills=<nets>` lets only its fills change,
+    so a GND fill shifted by a job's new copper can't hide a changed GND track.
+  - Every log a gate reads must end with the board's stamp (`BOARD sha256=<first 16 hex> commit=<id>`), and
+    `gate_check --board=<file>` refuses a log whose stamp isn't that file's. A log from another board fails.
+  - DRC lib_footprint_mismatch is gated (19, no more).
+  - LOGIC_PULL_EXEMPT no longer exempts a net held only by a pull. K1_ALLOW, K1A_H7, M_K1_ALLOW, HOLD_RC, HOLD_CH
+    and MB_SEL are counted against every logic pull that can move them (the list test's 58). That added two spots:
+    K1A_H7–N_I2C2_SDA (0.196 mm) and K1_ALLOW–MDDS_OE_N (0.185 mm, Q729.1). **Known limit:** the router's band
+    doesn't model these pairs; the count gate catches any new one.
 - **Caught by:** a bare-board short would be caught by the fab's electrical test (ASSUMED flying-probe; not confirmed
   for this order). Vias are tented both sides. A field short (moisture, dirt) isn't caught by anything on the board.
 

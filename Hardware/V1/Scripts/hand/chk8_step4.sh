@@ -1,7 +1,8 @@
 #!/bin/sh
-# A copy of the scratch gate runner (rs/m5/chk8.sh) as job 0b ran it; its paths point at the scratch folder.
+# A copy of the scratch gate runner (rs/m5/chk8.sh) as job 0c ran it; its paths point at the scratch folder.
 # MainBoardMerge5 step 4: the per-job gate table, on the worktree's board, logs in Exports.
-#   sh chk8.sh <job label> <previous job's board> [full|-] [allowed nets, comma-separated]
+#   sh chk8.sh <job label> <previous job's board> [full|-] [allowed nets] [fill-only nets] [allowed moves]
+# job 0c: the job's old logs are deleted first, and every log is stamped with the board file's hash at the end.
 # job 0b: the copper diff is Scripts/copper_diff.py (pads, footprints, fills too), and the last step is
 # Scripts/gate_check.py over the gate table; this script exits with gate_check's status.
 cd /private/tmp/claude-501/s/859286711241/scratchpad/RobotBoardMerge5/Hardware/V1
@@ -12,6 +13,7 @@ F="swig/python\|assert\|debug: adding\|wxapp"
 E=Exports/RobotBoardV1-MainBoardMerge5-Step4-2027-01-01-$1
 E1=Exports/RobotBoardV1-MainBoardMerge5-1b-2026-12-31; EZ=Exports/RobotBoardV1-MainBoardMerge5-Zio-2027-01-01; O=Exports/RobotBoardV1-MainBoardMerge5-2026-12-31
 pro() { git checkout -- RobotBoardV1.kicad_pro; }
+rm -f $E-*
 echo "== check_routing"; nice -n 20 $PY Scripts/check_routing.py RobotBoardV1.kicad_pcb --fanout 2>&1 | grep -v -i "$F" > $E-check_routing.txt; grep "^FAILS\|^ISLANDS\|^WIDTH\|^JOINED\|^R3\|^R5\|^ONE\|^PADLESS\|^PUMPG\|^FANOUT (rel\|^VIP\|^RAILGAP\|^PROTECTED\|   NEW" $E-check_routing.txt | cut -c1-300; pro
 echo "== DRC"; nice -n 20 $K pcb drc --refill-zones --severity-all --schematic-parity --format report -o $E-drc.rpt RobotBoardV1.kicad_pcb 2>&1 | tail -2
 grep "^\[" $E-drc.rpt | sed 's/\].*/]/' | sort | uniq -c; grep -A3 "^\[via_dangling" $E-drc.rpt | grep -o "\[[^]]*\]" | sort -u | tr '\n' ' '; echo; $PY $R/m5/unr.py $E-drc.rpt; pro
@@ -35,13 +37,16 @@ for x in r1:r1/before r1b_b:r1b/before_b r2c:r2c/before r2e:r2e/before r3:r3/bef
   n=${x%%:*}; bf=${x#*:}
   nice -n 20 $PY Scripts/check_ripold.py $R/m5/$bf.kicad_pcb $PWD/RobotBoardV1.kicad_pcb $E1-route_$n.log --fanout 2>&1 | grep -v -i "$F" > $E-check_ripold_$n.txt; echo "$n: $(tail -1 $E-check_ripold_$n.txt)"
 done; pro
-echo "== copper diff against $2"; nice -n 20 $PY Scripts/copper_diff.py $2 $PWD/RobotBoardV1.kicad_pcb --allow=$4 2>&1 | grep -v -i "$F" > $E-copperdiff.txt; cut -c1-160 $E-copperdiff.txt | head -20; pro
+echo "== copper diff against $2"; nice -n 20 $PY Scripts/copper_diff.py $2 $PWD/RobotBoardV1.kicad_pcb --allow=$4 --allow-fills=$5 --allow-moves=$6 2>&1 | grep -v -i "$F" > $E-copperdiff.txt; cut -c1-160 $E-copperdiff.txt | head -20; pro
 nice -n 20 $PY Scripts/route_stats.py RobotBoardV1.kicad_pcb 2>&1 | grep -v -i "$F" > $E-stats.txt; head -3 $E-stats.txt; pro
 rm -f ripold_chk_after.kicad_pro ripold_chk_before.kicad_pro
 G=""
+H=$(shasum -a 256 RobotBoardV1.kicad_pcb | cut -c1-16); C=$(git rev-parse --short HEAD)
+for f in $E-*; do echo "BOARD sha256=$H commit=$C" >> $f; done
 if [ "$3" = full ]; then
 echo "== test_gates"; rm -rf $R/tg; nice -n 20 $PY Scripts/test_gates.py $PWD/RobotBoardV1.kicad_pcb $R/tg $E 2>&1 | grep -v -i "$F" > $E-test_gates.txt; tail -1 $E-test_gates.txt; pro; G=--full
+echo "BOARD sha256=$H commit=$C" >> $E-test_gates.txt
 fi
-echo "== gate_check"; python3 Scripts/gate_check.py $E $G > $E-gate_check.txt; rc=$?; grep -v "^ok\|^skip" $E-gate_check.txt
+echo "== gate_check"; python3 Scripts/gate_check.py $E --board=$PWD/RobotBoardV1.kicad_pcb $G > $E-gate_check.txt; rc=$?; grep -v "^ok\|^skip" $E-gate_check.txt
 git status --short | grep -v "^??"
 exit $rc

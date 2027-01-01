@@ -1,0 +1,15 @@
+fixture: 172 real tracks and vias of the test nets near the test pads taken out (in memory)
+ok   one 40 mm segment, aggressor at 0.2 mm gap 15-35 mm out        problems 1, waived points 0  e.g. H7_HB track within 0.65 mm of PUMP_GH track at (242.10, 35.47) (F.Cu)
+ok   split at 1 mm                                                  problems 1, waived points 0  e.g. H7_HB track within 0.65 mm of PUMP_GH track at (242.10, 35.47) (F.Cu)
+ok   split at 3 mm                                                  problems 1, waived points 0  e.g. H7_HB track within 0.65 mm of PUMP_GH track at (242.10, 35.47) (F.Cu)
+ok   aggressor via 0.2 mm off the track, 20 mm out                  problems 1, waived points 0  e.g. H7_HB track within 0.65 mm of PUMP_GH via at (242.10, 30.62) (F.Cu)
+ok   SCK_E track 0.3 mm beside R1506 pad 2, no SCK_E pad near       problems 1, waived points 0  e.g. H7_HB pad R1506.2 within 0.65 mm of SCK_E track at (242.90, 48.78) (F.Cu)
+ok   control: aggressor 1.0 mm away (edge to edge)                  problems 0, waived points 0
+ok   control: guarded track stops 5 mm short                        problems 0, waived points 0
+ok   control: R602, near ESP4's pad only inside the own-pad waiver  problems 0, waived points 12
+ok   GUARD_ESC: aggressor meets the track 0.6 mm past the pad outline problems 1, waived points 0  e.g. H7_HB track within 0.65 mm of PUMP_GH track at (242.10, 48.78) (F.Cu)
+ok   GUARD_ESC: aggressor meets the track 0.3 mm past the pad outline problems 0, waived points 4
+ok   aggressor own-pad waiver: ESP4 track ends 0.35 mm past its pad problems 0, waived points 27
+ok   aggressor own-pad waiver: ESP4 track ends 0.65 mm past its pad problems 1, waived points 0  e.g. HEARTBEAT_SEL track within 0.65 mm of ESP4 track at (58.32, 50.84) (F.Cu)
+R5 self-test: 12 of 12 as expected
+BOARD sha256=8bab041ba39a8283 commit=85ea071

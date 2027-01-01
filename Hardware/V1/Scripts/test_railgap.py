@@ -453,6 +453,13 @@ for n_ in ("OPT_B", "CON_G"):
     _, m_, _ = RG.netlist_check(netf, rails=RG.RAILS - {n_})
     got.append(n_ in m_)
 case(38, "list test with OPT_B, then CON_G, taken off RAILS names each", True, all(got), str(got))
+# job 0c (CheckJob0b NIT 5): the pull-held nets are held against the logic-rail pull-ups, named in rail_rule
+case(40, "rail_rule.LOGIC_PULLS is exactly the list test's logic-rail pull-ups (%d)" % len(logic_pull), False,
+     set(RG.LOGIC_PULLS) != set(logic_pull), "only in rail_rule %s; only in the netlist %s" % (
+         sorted(set(RG.LOGIC_PULLS) - set(logic_pull)), sorted(set(logic_pull) - set(RG.LOGIC_PULLS))))
+case(40, "K1_ALLOW against MDDS_OE_N (a 100k pull-up) is held; K_BUF (push-pull) against it isn't", False,
+     RG.pair_kind("K1_ALLOW", "MDDS_OE_N") != "H" or RG.pair_kind("K_BUF", "MDDS_OE_N") is not None,
+     "%s / %s" % (RG.pair_kind("K1_ALLOW", "MDDS_OE_N"), RG.pair_kind("K_BUF", "MDDS_OE_N")))
 
 print("\n%d cases, %d wrong: %s" % (len(RAN), len(bad), bad or "none"))
 sys.exit(1 if bad else 0)

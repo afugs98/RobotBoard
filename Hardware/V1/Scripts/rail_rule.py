@@ -147,6 +147,21 @@ EXEMPT = {
 # through that resistor, to no more than a logic high. Holding every one of them (about 75) 0.3 mm off the safety
 # nets would close the board. DECISION for the lead (CheckStep4V2 MUST 2): ASSUMED acceptable; the test lists them.
 LOGIC_PULL_EXEMPT = True
+# Job 0c (CheckJob0b NIT 5): the exemption holds for safety nets driven push-pull (a pull of 4.7k or more can't beat
+# an LVC or MCU output). It doesn't for the nets whose safe state is held by a resistor: K1_ALLOW, K1A_H7 and
+# M_K1_ALLOW (R779 100k makes "an open or unpowered line drops K1"), HOLD_RC and HOLD_CH (an RC hold node) and MB_SEL
+# (if R745 is open). Those are held against the logic-rail pull-ups too, named here so the board check can use them
+# without the netlist; test_railgap fails if this list and netlist_check's differ.
+PULL_HELD = {"K1_ALLOW", "K1A_H7", "M_K1_ALLOW", "HOLD_RC", "HOLD_CH", "MB_SEL"}
+LOGIC_PULLS = {
+    "AUX_FB", "BL_PG", "CHG_E", "CHG_INH_N", "CHG_OVR_N", "CS_E", "DISP_MISO", "ESP_EN", "ESP_IO0", "EXP_ENC1_A",
+    "EXP_ENC1_B", "EXP_ENC2_A", "EXP_ENC2_B", "EXP_UARTA_RX", "EXP_UARTA_TX", "EXP_UARTB_RX", "EXP_UARTB_TX",
+    "H7_STRAP", "K1_COIL_SENSE", "KB_N", "MDDS_OE_N", "MDD_N", "M_CHG", "N_BUMP1", "N_BUMP2", "N_CAN_TX", "N_DISP_CS",
+    "N_I2C2_SCL", "N_I2C2_SDA", "N_I2C4_SCL", "N_I2C4_SDA", "N_PA15", "N_PB15", "N_UARTA_TX", "N_UARTB_TX", "OLED_SCL",
+    "OLED_SDA", "ONB_N", "PERIPH_OK", "PF_AT_LIM_N", "PF_BOARD_PRESENT_N", "PF_NFAULT_N", "PF_REGEN_N", "PF_SHORT_N",
+    "POR_OK", "PR_AT_LIM_N", "PR_BOARD_PRESENT_N", "PR_NFAULT_N", "PR_REGEN_N", "PR_SHORT_N", "SCL", "SDA", "ST_RC",
+    "TRIP_G", "TRK_FB", "U0RXD", "USB_OE_N", "WDT_R150",
+}
 
 
 def short(n):
@@ -283,6 +298,8 @@ def pair_kind(s, r):
     """'H' if rail net r is checked against safety net s (stuck high), 'L' for stuck low, else None."""
     if s in SAFE_HIGH:
         if r in (RAILS_PP if s in SAFE_PP else RAILS):
+            return "H"
+        if s in PULL_HELD and r in LOGIC_PULLS:
             return "H"
     if s in SAFE_LOW and r in LOW_RAILS:
         return "L"
@@ -502,7 +519,7 @@ def spots(b, gap=GAP, waive=True):
     on the safety copper, mm, KiCad coordinates), box (of the hits' points), n (hits), refs (pads involved), waived."""
     names = {short(ni.GetNetname()) for ni in b.GetNetsByNetcode().values()}
     safe = (SAFE_HIGH | SAFE_LOW) & names
-    rails = (RAILS | LOW_RAILS) & names
+    rails = (RAILS | LOW_RAILS | LOGIC_PULLS) & names
     cache = {}
     wp = waiver_pairs(b, cache) if waive else {}
     hits, whits = [], []

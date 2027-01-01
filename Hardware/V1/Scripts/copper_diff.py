@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Copper diff of two boards (job 0b, CheckStep4V2 MUST 5): per net, every track, arc, via, pad and zone (outline and
-stored fill), plus every footprint's position, rotation, side and library id. Run with KiCad's Python:
+"""Copper diff of two boards (job 0b, CheckStep4V2 MUST 5; job 0c, CheckJob0b NITs 1-2): per net, every track, arc,
+via (with its unconnected-layer flags), pad (its copper outline on each layer, so size, shape, roundrect and chamfer
+ratios and rotation, plus drill and unconnected-layer mode), zone (outline and stored fill), and every copper graphic
+(footprint graphics such as JP701's and JP702's bridges, board shapes and copper text, as their polygons); plus every
+footprint's position, rotation, side and library id. Run with KiCad's Python:
 
-    $PY Scripts/copper_diff.py <before.kicad_pcb> <after.kicad_pcb> [--allow=NET,NET,...] [--allow-moves=REF,...] [-v]
+    $PY Scripts/copper_diff.py <before> <after> [--allow=NET,...] [--allow-fills=NET,...] [--allow-moves=REF,...] [-v]
 
 It prints the nets whose copper changed, the footprints that moved or changed, and a last line "copper_diff: PASS" or
 "copper_diff: FAIL (...)". It fails (exit 1) if a net outside --allow changed, or a footprint outside --allow-moves
-moved or changed. Fills are compared as stored in the files (no refill): a job that refills must say so and allow the
-nets. Coordinates are rounded to 0.1 um.
+moved or changed. --allow-fills allows only a net's stored fills to change (its tracks, vias, pads, zone outlines and
+graphics must not), so allowing GND's refilled plane can't hide a GND track change. Fills are compared as stored in
+the files (no refill). Coordinates are rounded to 0.1 um.
 """
 import collections
 import hashlib
@@ -37,6 +41,12 @@ def _poly_hash(ps):
     return hashlib.sha256(repr(sorted(out)).encode()).hexdigest()[:16]
 
 
+def _shape_hash(item, layer):
+    ps = p.SHAPE_POLY_SET()
+    item.TransformShapeToPolygon(ps, layer, 0, p.FromMM(0.001), p.ERROR_INSIDE)
+    return _poly_hash(ps)
+
+
 def load(path):
     b = p.LoadBoard(path)
     d = collections.defaultdict(list)
@@ -44,7 +54,8 @@ def load(path):
         n = sh(t.GetNetname())
         if t.Type() == p.PCB_VIA_T:
             d[n].append(("via", r(t.GetPosition().x), r(t.GetPosition().y), r(t.GetWidth(p.F_Cu)), r(t.GetDrill()),
-                         t.TopLayer(), t.BottomLayer()))
+                         t.TopLayer(), t.BottomLayer(), bool(t.GetRemoveUnconnected()), bool(t.GetKeepStartEnd()),
+                         int(t.Padstack().UnconnectedLayerMode())))
         elif t.Type() == p.PCB_ARC_T:
             d[n].append(("arc", t.GetLayer(), r(t.GetStart().x), r(t.GetStart().y), r(t.GetMid().x), r(t.GetMid().y),
                          r(t.GetEnd().x), r(t.GetEnd().y), r(t.GetWidth())))
@@ -58,10 +69,23 @@ def load(path):
                     f.GetFPIDAsString())
         for pd in f.Pads():
             sz = pd.GetSize()
+            lays = tuple(pd.GetLayerSet().CuStack())
             d[sh(pd.GetNetname())].append(("pad", ref, pd.GetNumber(), r(pd.GetPosition().x), r(pd.GetPosition().y),
                                            r(sz.x), r(sz.y), round(pd.GetOrientationDegrees(), 3), pd.GetShape(),
-                                           r(pd.GetDrillSize().x), r(pd.GetDrillSize().y),
-                                           tuple(pd.GetLayerSet().CuStack())))
+                                           r(pd.GetDrillSize().x), r(pd.GetDrillSize().y), lays,
+                                           int(pd.GetUnconnectedLayerMode()),
+                                           tuple(_poly_hash(pd.GetEffectivePolygon(L, p.ERROR_INSIDE))
+                                                 for L in lays)))
+        for g in f.GraphicalItems():
+            if g.IsOnCopperLayer():
+                for L in g.GetLayerSet().CuStack():
+                    d[sh(g.GetNetname()) if hasattr(g, "GetNetname") else ""].append(
+                        ("fpgraphic", ref, g.GetClass(), L, _shape_hash(g, L)))
+    for g in b.GetDrawings():
+        if g.IsOnCopperLayer():
+            for L in g.GetLayerSet().CuStack():
+                d[sh(g.GetNetname()) if hasattr(g, "GetNetname") else ""].append(
+                    ("graphic", g.GetClass(), L, _shape_hash(g, L)))
     for z in b.Zones():
         n = sh(z.GetNetname())
         lays = tuple(z.GetLayerSet().CuStack())
@@ -91,11 +115,14 @@ def diff(before, after):
 def main(argv):
     args = [a for a in argv[1:] if not a.startswith("-")]
     allow = set()
+    fills = set()
     moves = set()
     verbose = "-v" in argv
     for a in argv[1:]:
         if a.startswith("--allow="):
             allow |= {x for x in a[len("--allow="):].split(",") if x}
+        if a.startswith("--allow-fills="):
+            fills |= {x for x in a[len("--allow-fills="):].split(",") if x}
         if a.startswith("--allow-moves="):
             moves |= {x for x in a[len("--allow-moves="):].split(",") if x}
     if len(args) != 2:
@@ -103,8 +130,14 @@ def main(argv):
         return 2
     nets, fp = diff(args[0], args[1])
     print("%d nets with changed copper" % len(nets))
+    bad_n = []
     for n, (rm, ad) in nets.items():
-        print("  %-18s -%d +%d%s" % (n, len(rm), len(ad), "" if n in allow else "   NOT ALLOWED"))
+        only_fill = all(k[0] == "fill" for k in rm + ad)
+        ok = n in allow or (only_fill and n in fills)
+        if not ok:
+            bad_n.append(n)
+        print("  %-18s -%d +%d%s%s" % (n or "(no net)", len(rm), len(ad), " (fills only)" if only_fill else "",
+                                      "" if ok else "   NOT ALLOWED"))
         if verbose:
             for k in rm:
                 print("     -", k)
@@ -113,7 +146,6 @@ def main(argv):
     print("%d footprints moved or changed" % len(fp))
     for k, (x, y) in fp.items():
         print("  %-10s %s -> %s%s" % (k, x, y, "" if k in moves else "   NOT ALLOWED"))
-    bad_n = sorted(set(nets) - allow)
     bad_f = sorted(set(fp) - moves)
     if bad_n or bad_f:
         print("copper_diff: FAIL (nets not allowed: %s; footprints not allowed: %s)" % (bad_n or "none",

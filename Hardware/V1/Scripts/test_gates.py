@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Self-test of the gate enforcement (job 0b, CheckStep4V2 MUST 5): copper_diff.py and gate_check.py must fail a
-moved part, a new spot and a worse spot, and pass the board as it is. Run with KiCad's Python, at nice 20:
+"""Self-test of the gate enforcement (job 0b, CheckStep4V2 MUST 5; job 0c, CheckJob0b NITs 1-3): copper_diff.py and
+gate_check.py must fail a moved part, a new spot, a worse spot, a stale log and each copper change copper_diff once
+missed, and pass the board as it is. Run with KiCad's Python, at nice 20:
 
     $PY Scripts/test_gates.py <board> <scratch dir> <passing log prefix>
 
@@ -19,6 +20,7 @@ import pcbnew as p
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import rail_rule as RG  # noqa: E402
+import gate_check as GC  # noqa: E402
 
 BOARD, SCR, PASSP = sys.argv[1], sys.argv[2], sys.argv[3]
 PY = sys.executable
@@ -49,8 +51,16 @@ def run(cmd, out=None):
     return r.returncode, txt
 
 
-def logset(tag, swap=None):
-    """A copy of the passing log set under SCR/<tag>, with the logs in swap {suffix: text or None (delete)}."""
+STAMP = GC.board_stamp(BOARD)
+
+
+def unstamp(t):
+    return "\n".join(ln for ln in t.splitlines() if not ln.startswith("BOARD sha256=")) + "\n"
+
+
+def logset(tag, swap=None, stamp=None):
+    """A copy of the passing log set under SCR/<tag>, with the logs in swap {suffix: text or None (delete)}; a
+    swapped text is stamped with the board's stamp (or stamp)."""
     d = os.path.join(SCR, tag)
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
@@ -61,12 +71,12 @@ def logset(tag, swap=None):
         if txt is None:
             os.remove(pre + suf)
         else:
-            open(pre + suf, "w").write(txt)
+            open(pre + suf, "w").write(unstamp(txt) + (stamp or STAMP) + "\n")
     return pre
 
 
 def gate(pre, extra=()):
-    rc, txt = run(["python3", os.path.join(HERE, "gate_check.py"), pre] + list(extra))
+    rc, txt = run(["python3", os.path.join(HERE, "gate_check.py"), pre, "--board=" + BOARD] + list(extra))
     miss = [ln.split()[1] for ln in txt.splitlines() if ln.startswith("MISS")]
     return rc, miss, txt
 
@@ -80,10 +90,10 @@ rc, miss, _ = gate(logset("pass"))
 case(1, "gate_check on the passing log set", False, rc != 0, "misses: %s" % (miss or "none"))
 
 # 2-4: cheap log edits, each must fail on its own row
-cr = open(PASSP + "-check_routing.txt").read()
+cr = unstamp(open(PASSP + "-check_routing.txt").read())
 rc, miss, _ = gate(logset("nolog", {"-canary.txt": None}))
 case(2, "a missing log (canary)", True, rc != 0 and miss == ["canary"], str(miss))
-tr = open(PASSP + "-test_railgap.txt").read()
+tr = unstamp(open(PASSP + "-test_railgap.txt").read())
 rc, miss, _ = gate(logset("fewer", {"-test_railgap.txt": tr.replace(tr.splitlines()[-1], "30 cases, 0 wrong: none")}))
 case(3, "test_railgap with cases lost (30)", True, rc != 0 and miss == ["test_railgap"], str(miss))
 tb = os.path.join(SCR, "unknown_table.tsv")
@@ -93,6 +103,11 @@ case(4, "a gate-table row with no handler", True, rc != 0 and miss == ["nosuchga
 cr_j = cr.replace("'JOINED: BRAKE4_SNS,", "'JOINED: A_NEW_NET, BRAKE4_SNS,")
 rc, miss, _ = gate(logset("joined", {"-check_routing.txt": cr_j}))
 case(5, "JOINED with a new name", True, rc != 0 and miss == ["joined"], str(miss))
+
+# job 0c (CheckJob0b NIT 3): a log from another board or an earlier run (its stamp differs) is a miss
+rc, miss, _ = gate(logset("stale", {"-canary.txt": open(PASSP + "-canary.txt").read()},
+                          stamp="BOARD sha256=0123456789abcdef"))
+case(11, "a canary log stamped with another board's hash", True, rc != 0 and miss == ["canary"], str(miss))
 
 # 6-8: a moved part (copper_diff), and an allowed net change
 b = p.LoadBoard(BOARD)
@@ -178,6 +193,62 @@ case(10, "%s/%s at (%.1f, %.1f), %.3f mm: its rail track 0.03 mm wider is a wors
     pick["safe"], pick["rail"], pick["x"], pick["y"], pick["gap"]), True,
     rc != 0 and "railgap" in miss and set(miss) <= CR_ROWS and bool(wl),
     "%s; %s" % (miss, wl[:1]))
+
+# 12-16 (job 0c, CheckJob0b NIT 1-2): the copper copper_diff missed before, and fills-only allowance
+
+
+def cu_case(n, text, mutate, allow=(), fills=(), want_fail=True):
+    b_ = p.LoadBoard(BOARD)
+    mutate(b_)
+    f_ = os.path.join(SCR, "cu%d.kicad_pcb" % n)
+    b_.Save(f_)
+    rc_, t_ = run([PY, os.path.join(HERE, "copper_diff.py"), BOARD, f_, "--allow=" + ",".join(allow),
+                   "--allow-fills=" + ",".join(fills)])
+    case(n, "copper_diff: " + text, want_fail, rc_ != 0, t_.strip().splitlines()[-1])
+
+
+def fp_(b_, ref):
+    return next(f_ for f_ in b_.GetFootprints() if f_.GetReference() == ref)
+
+
+def m12(b_):
+    next(x for x in fp_(b_, "U722").Pads() if x.GetNumber() == "1").SetRoundRectRadiusRatio(0.05)
+
+
+def m13(b_):
+    f_ = fp_(b_, "JP701")
+    for g in list(f_.GraphicalItems()):
+        if g.GetLayer() == p.F_Cu:
+            f_.Remove(g)
+
+
+def m14(b_):
+    s_ = p.PCB_SHAPE(b_)
+    s_.SetShape(p.SHAPE_T_RECT)
+    s_.SetStart(p.VECTOR2I(p.FromMM(140), p.FromMM(160)))
+    s_.SetEnd(p.VECTOR2I(p.FromMM(141), p.FromMM(161)))
+    s_.SetLayer(p.F_Cu)
+    s_.SetFilled(True)
+    s_.SetWidth(p.FromMM(0.1))
+    b_.Add(s_)
+
+
+def m15(b_):
+    next(t_ for t_ in b_.GetTracks() if t_.Type() == p.PCB_VIA_T and sh(t_.GetNetname()) == "K_BUF"
+         ).SetRemoveUnconnected(True)
+
+
+def m16(b_):
+    t_ = next(t_ for t_ in b_.GetTracks() if t_.Type() == p.PCB_TRACE_T and sh(t_.GetNetname()) == "GND")
+    t_.SetWidth(t_.GetWidth() + p.FromMM(0.05))
+
+
+cu_case(12, "U722 pad 1's roundrect ratio 0.25 -> 0.05", m12)
+cu_case(13, "JP701's F.Cu bridge (a footprint polygon) deleted", m13)
+cu_case(14, "a 1 x 1 mm F.Cu board rectangle added", m14)
+cu_case(15, "a K_BUF via set to remove its unconnected layers", m15)
+cu_case(16, "a GND track 0.05 mm wider, with --allow-fills=GND only", m16, fills=("GND",))
+cu_case(16, "control: the same with --allow=GND passes", m16, allow=("GND",), want_fail=False)
 
 print("\n%d cases, %d wrong: %s" % (len(ran), len(bad), bad or "none"))
 sys.exit(1 if bad else 0)

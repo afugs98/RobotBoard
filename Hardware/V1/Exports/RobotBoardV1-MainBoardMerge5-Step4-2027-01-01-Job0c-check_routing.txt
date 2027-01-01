@@ -1,0 +1,242 @@
+R3: 65 high-Z nets; Power-class copper within 1.0 mm of 0
+R2: B.Cu tracks of split-sensitive nets over an In2 split or void: 0 (sample points waived at own vias: 437)
+WSn_PWR off F.Cu or on a via: 0
+R5: 12 guarded nets, 98 aggressor nets; problems 0 (sample points waived near own pads: 16)
+R4 WS1: U2001 thermal-pad GND vias 6; F2002 LDO-side pad on the WS1_LDO pour: yes
+R4 WS2: U2003 thermal-pad GND vias 6; F2003 LDO-side pad on the WS2_LDO pour: yes
+R4 WS3: U2005 thermal-pad GND vias 6; F2004 LDO-side pad on the WS3_LDO pour: yes
+R4 WS4: U2007 thermal-pad GND vias 6; F2005 LDO-side pad on the WS4_LDO pour: yes
+R4I WS1_LDO: LDO OUT U2001.1 and PTC F2002.1 on one island: yes
+R4I WS2_LDO: LDO OUT U2003.1 and PTC F2003.1 on one island: yes
+R4I WS3_LDO: LDO OUT U2005.1 and PTC F2004.1 on one island: yes
+R4I WS4_LDO: LDO OUT U2007.1 and PTC F2005.1 on one island: yes
+FANOUT: zones (margin 1.2 mm) J1502 x 232.40-239.88 y 79.25-107.05; J1503 x 278.12-285.60 y 75.19-97.91; J1504 x 278.12-285.60 y 34.55-75.05; J1505 x 232.40-239.88 y 34.55-80.13
+FANOUT: copper of other nets or routed stubs inside: 303; deferred stubs: 0; with no end point: 0
+   M_RB_L via in J1502's zone
+   M_RB_L via in J1502's zone
+   M_RB_L track in J1502's zone
+   N_DISP_SCK track in J1503's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   DISP_SCK track in J1502's zone
+   N_SPI3_MISO track in J1503's zone
+   N_SPI3_MISO track in J1505's zone
+   N_SPI3_MISO track in J1505's zone
+   N_SPI3_MISO track in J1505's zone
+   N_SPI3_MISO track in J1505's zone
+   N_SPI3_MISO track in J1505's zone
+   N_SPI3_MISO track in J1505's zone
+   N_SPI3_MISO track in J1505's zone
+FANOUT (released): socket signal and power pads 61: joined to their net 61; still open 0
+ISLANDS: stuck connections 144 on 96 nets (deferred socket stubs 0)
+   BRAKE1_SNS       (15.3, 6.5)-(16.2, 7.4) R916.2
+   BRAKE2_SNS       (15.3, 18.3)-(16.2, 19.1) R918.2
+   BRAKE3_SNS       (15.3, 29.8)-(16.2, 30.6) R920.2
+   BRAKE4_SNS       (15.3, 41.3)-(16.2, 42.1) R922.2
+   BRAKE_RELEASE    (136.1, 131.8)-(136.5, 133.2) U1601.7
+   CHG_E            (270.1, 51.2)-(271.0, 52.0) R1528.1
+   CHG_E            (270.4, 53.3)-(270.8, 54.8) U1502.9
+   CHG_OK_BUF       (67.5, 70.5)-(68.5, 72.0) JP702.3
+   CK_DIV           (94.8, 124.8)-(95.8, 125.7) C715.1
+   CK_DIV           (92.6, 122.9)-(93.9, 123.5) U707.4
+   CK_DIV           (92.8, 124.8)-(93.8, 125.6) R742.1
+   CS_B             (229.6, 72.0)-(230.4, 73.0) R1515.1
+   CS_E             (150.8, 27.0)-(151.7, 27.7) R1548.3
+   DISP_DC          (201.5, 73.4)-(203.2, 75.1) J2105.5
+   DISP_DC          (211.3, 73.9)-(211.9, 74.6) D2122.1
+   DSE_INT          (124.8, 142.2)-(126.1, 142.8) U1806.1
+   DSE_INT          (136.1, 94.2)-(137.0, 95.0) R1714.1
+   DSE_INT          (130.4, 99.8)-(131.2, 100.8) R1715.1
+   DSE_INT          (133.6, 97.1)-(134.9, 97.7) U1711.4
+   DSE_INT          (177.0, 118.7)-(178.4, 119.3) U1803.1
+   ESP33            (97.1, 34.8)-(97.8, 35.8) R1535.1
+   ESP_IO0          (196.9, 86.0)-(198.6, 87.7) J1902.6
+   EXP3_P15         (171.2, 65.3)-(172.0, 66.2) R519.1
+   EXP3_P17         (168.4, 67.8)-(169.2, 68.8) R521.1
+   EXP_ENC2_B       (205.9, 49.7)-(207.6, 51.4) J2104.24
+   EXP_I2C4_SCL     (287.4, 51.3)-(288.2, 52.2) R2161.2
+   EXP_PWM1         (211.3, 44.6)-(211.9, 45.3) D2110.1
+   EXP_PWM1         (205.9, 39.6)-(207.6, 41.3) J2104.16
+   EXP_PWM1         (211.3, 40.0)-(212.1, 41.0) R2157.1
+   EXP_PWM2         (273.1, 86.9)-(274.0, 87.8) R2124.2
+   EXP_PWM3         (275.8, 75.8)-(276.8, 76.6) R2125.2
+   EXP_PWM4         (271.8, 73.3)-(272.8, 74.1) R2126.2
+   EXP_UARTB_TX     (280.8, 144.7)-(281.8, 145.5) R2122.2
+   GPS_TX_O         (196.9, 125.7)-(198.6, 127.4) J1101.6
+   H7_MISO          (229.6, 67.0)-(230.4, 68.0) R1507.2
+   H7_PWM_L         (79.3, 39.0)-(80.2, 39.8) R1533.3
+   H7_PWM_R         (241.7, 104.1)-(242.5, 105.0) R1505.2
+   H7_SCL           (229.6, 62.0)-(230.4, 63.0) R1509.2
+   ISF_L_A          (113.7, 137.1)-(114.5, 138.0) R1606.2
+   ISR_L_A          (113.8, 133.1)-(114.8, 134.0) C1608.1
+   ISR_R_A          (178.6, 142.3)-(179.5, 143.1) R1612.2
+   ISR_R_A          (118.0, 132.8)-(118.4, 134.2) U1602.4
+   MB_DIV           (88.2, 122.8)-(89.0, 123.8) R741.1
+   MB_DIV           (90.6, 124.8)-(91.5, 125.6) R740.2
+   MB_DIV           (88.3, 124.8)-(89.2, 125.8) C714.1
+   MB_DIV           (97.8, 111.6)-(99.1, 112.2) U711.3
+   MB_M             (287.4, 69.5)-(288.2, 70.5) R1521.1
+   MB_M             (289.3, 69.5)-(290.1, 70.5) R1530.1
+   MB_SEL           (150.5, 92.1)-(151.9, 92.7) U1702.3
+   MDD              (162.9, 59.3)-(163.5, 60.6) U1722.4
+   MDD_N            (161.9, 61.6)-(162.5, 62.9) U1722.2
+   MDD_N            (137.4, 131.8)-(137.8, 133.2) U1601.9
+   MODEM_RX         (168.0, 21.0)-(169.5, 21.9) U401.27
+   MOSI_E           (242.5, 77.0)-(244.0, 77.4) U1501.5
+   MOSI_E           (240.3, 78.3)-(241.2, 79.1) R1524.1
+   NF_OK            (161.9, 103.5)-(162.5, 104.9) U1715.4
+   OLED_SDA         (78.6, 1.4)-(80.3, 3.1) J502.4
+   ONB_SNS          (264.1, 51.0)-(264.9, 52.0) R1550.1
+   PF_ATL           (110.6, 140.1)-(111.5, 140.8) R1829.2
+   PF_ATL           (244.0, 84.0)-(245.5, 84.4) U1505.2
+   PF_ATL           (109.8, 137.8)-(110.8, 138.8) C1816.1
+   PF_AT_LIM_N      (108.6, 141.7)-(109.5, 142.5) R1828.1
+   PF_AT_LIM_N      (110.6, 141.7)-(111.5, 142.5) R1829.1
+   PF_AT_LIM_N      (108.4, 146.4)-(109.9, 147.9) J1802.22
+   PF_ISENSE_L      (112.1, 137.1)-(112.8, 138.0) R1606.1
+   PF_PWM_L         (112.6, 74.8)-(113.5, 75.6) R1806.2
+   PF_REGEN_I       (166.4, 124.2)-(167.2, 125.1) R1618.1
+   PF_REGEN_N       (138.0, 126.0)-(138.4, 127.5) U1601.15
+   PF_VREF_L        (165.1, 138.1)-(165.8, 139.0) R1630.2
+   PF_VREF_L        (111.4, 149.4)-(112.9, 150.9) J1802.9
+   PF_VREF_R        (137.3, 117.1)-(138.1, 118.0) R1633.1
+   PRE_G            (59.2, 60.0)-(60.0, 61.0) R720.1
+   PR_ATL           (149.3, 140.1)-(150.2, 141.0) C1817.1
+   PR_ATL           (244.0, 86.0)-(245.5, 86.4) U1505.5
+   PR_AT_LIM_N      (95.9, 32.5)-(96.8, 33.5) R1210.2
+   PR_DIRR_G        (134.6, 139.1)-(135.3, 140.0) R1819.1
+   PR_DIR_L         (131.6, 136.8)-(132.5, 137.6) R1818.2
+   PR_DIR_R         (136.2, 139.1)-(137.0, 140.0) R1819.2
+   PR_ISENSE_L      (128.4, 134.8)-(129.2, 135.8) R1610.1
+   PR_NFAULT_N      (120.3, 96.2)-(121.6, 96.8) U1714.1
+PADLESS: islands with no pad 0
+ONE (guarded and WSn_PWR nets one island, stubs excepted): problems 0
+WIDTH: nets with a floor 77; nets with a track below the width its current needs: 0; with vias rated below their current: 0
+   excepted (POUR_NECK_OK): 3V3 pour 0.33 mm < 0.51 mm at (47.9, 19.1): U202 pin 7's exit (0.5 mm pitch): the 3V3 pour is 0.33 mm wide for the 0.36 mm from the pad's end to x 48.28, between pin 8's and pin 6's clearances (it was 0.26-0.38 mm for about 1 mm before USB_3V3's via moved to (48.43, 19.85)); a trunk neck, accepted for now (checker on 377dc68, finding 3)
+   3V3            narrowest 0.20 mm (needs 0.20 there); base floor 0.40; loop floor 0.40; 2.0 A (3V3_BUCK, LMR36520 2 A); 1 necks at fine-pitch pads (legs)
+   3V3_BUCK       narrowest 0.40 mm (needs 0.20 there); base floor 0.40; loop floor 0.51; 2.0 A (LMR36520 2 A); 3 necks at fine-pitch pads (legs)
+   3V3_MOTOR      narrowest 0.40 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 0.05 A (LM2936 50 mA)
+   3V3_PERIPH     narrowest 0.20 mm (needs 0.20 there); base floor 0.40; loop floor 0.40; 1.0 A (TPS22917 load switch, ASSUMED 1 A)
+   5V_AUX         narrowest 0.20 mm (needs 0.20 there); base floor 0.40; loop floor 0.51; 2.0 A (U2102 LMR36520 2 A (load 1.22 A EST))
+   5V_DISP        narrowest 0.40 mm (needs 0.40 there); base floor 0.40; loop floor 0.40; 0.5 A (F2103 PTC 0.5 A hold)
+   5V_EXP         narrowest 0.40 mm (needs 0.40 there); base floor 0.40; loop floor 0.40; 0.5 A (F2101 PTC 0.5 A hold)
+   5V_RLY         narrowest 0.40 mm (needs 0.40 there); base floor 0.40; loop floor 0.40; 0.5 A (F2104 PTC 0.5 A hold)
+   AUX_SW         narrowest 0.20 mm (needs 0.20 there); base floor 0.55; loop floor 0.70; 2.5 A (LMR36520 2 A out + ripple, inductor peak EST)
+   AUX_VCC        narrowest 0.20 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 0.05 A (LMR36520 VCC pin)
+   BRAKE1_CL      narrowest 0.20 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 1.0 A (brake coil flyback through D901, as BRAKE1_LO)
+   BRAKE1_LO      narrowest 1.00 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 1.0 A (brakes 4 x 1 A (F1001 note))
+   BRAKE2_CL      narrowest 0.20 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 1.0 A (brake coil flyback through D903, as BRAKE2_LO)
+   BRAKE2_LO      narrowest 1.00 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 1.0 A (brakes 4 x 1 A (F1001 note))
+   BRAKE3_CL      narrowest 0.20 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 1.0 A (brake coil flyback through D905, as BRAKE3_LO)
+   BRAKE3_LO      narrowest 1.00 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 1.0 A (brakes 4 x 1 A (F1001 note))
+   BRAKE4_CL      narrowest 0.20 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 1.0 A (brake coil flyback through D907, as BRAKE4_LO)
+   BRAKE4_LO      narrowest 1.00 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 1.0 A (brakes 4 x 1 A (F1001 note))
+   BRAKE_PWR      narrowest 1.90 mm (needs 1.82 there); base floor 0.20; loop floor 1.82; 5.0 A (F901 5 A)
+   BUCK_SW        narrowest 0.20 mm (needs 0.20 there); base floor 0.55; loop floor 0.70; 2.5 A (LMR36520 2 A out + ripple, inductor peak EST)
+   BUCK_VCC       narrowest 0.40 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 0.05 A (LMR36520 VCC pin)
+   CHAIN_K        narrowest 1.00 mm (needs 0.44 there); base floor 0.20; loop floor 0.44; 1.8 A (F102 LUTE 2512L100/60QR (C41414038): 1.00 A hold, 1.80 A trip at 25 C (Datasheets/LUTE-2512L-viaLCSC.pdf, p.1 table))
+   CON2_CL        narrowest 0.55 mm (needs 0.44 there); base floor 0.20; loop floor 0.44; 1.8 A (contactor coil flyback through D706, as CON_LO (DNP: sized as if fitted))
+   CON2_HI        narrowest 0.55 mm (needs 0.44 there); base floor 0.20; loop floor 0.44; 1.8 A (F102 1.8 A trip, as CON_LO (second contactor, DNP: sized as if fitted))
+   CON2_LO        narrowest 0.55 mm (needs 0.44 there); base floor 0.20; loop floor 0.44; 1.8 A (F102 1.8 A trip, as CON_LO (second contactor, DNP: sized as if fitted))
+   CON_CL         narrowest 0.55 mm (needs 0.44 there); base floor 0.20; loop floor 0.44; 1.8 A (contactor coil flyback through D704, as CON_LO)
+   CON_LO         narrowest 1.00 mm (needs 0.44 there); base floor 0.20; loop floor 0.44; 1.8 A (F102 LUTE 2512L100/60QR (C41414038): 1.00 A hold, 1.80 A trip at 25 C (Datasheets/LUTE-2512L-viaLCSC.pdf, p.1 table))
+   DIS_D          narrowest 1.00 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 0.4 A (F702 LUTE 1812L020/60GR (C20608683): 0.20 A hold, 0.40 A trip at 25 C (Datasheets/LUTE-1812L020-viaLCSC.pdf, p.2 table))
+   DIS_PTC        narrowest 1.00 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 0.4 A (F702 LUTE 1812L020/60GR (C20608683): 0.20 A hold, 0.40 A trip at 25 C (Datasheets/LUTE-1812L020-viaLCSC.pdf, p.2 table))
+   EXP_3V3        narrowest 0.20 mm (needs 0.20 there); base floor 0.40; loop floor 0.40; 0.6 A (U2107 AP2112 600 mA (budget 100 mA))
+   GATE_12V       narrowest 0.20 mm (needs 0.20 there); base floor 0.40; loop floor 0.40; 0.5 A (UCC27511 VDD: gate-drive peaks from C1001 / C1002, EST)
+   GND            narrowest 0.20 mm (needs 0.20 there); base floor 0.40; loop floor 0.40; 1.0 A (per pad, ASSUMED 1 A (plane via stubs))
+   K1_HOLD        narrowest 0.20 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 0.03 A (K1 hold contact: the coil current, ~21 mA)
+   MOD_3V3        narrowest 0.40 mm (needs 0.40 there); base floor 0.40; loop floor 0.40; 0.3 A (Nucleo 3V3 out to logic, ASSUMED 0.3 A)
+   MOD_FUSED      narrowest 0.20 mm (needs 0.20 there); base floor 0.40; loop floor 0.40; 1.0 A (F1501 1 A)
+   MOD_VIN        narrowest 0.40 mm (needs 0.40 there); base floor 0.40; loop floor 0.40; 1.0 A (F1501 1 A)
+   MOTOR_BUS      narrowest 1.00 mm (needs 1.00 there); base floor 1.00; loop floor 1.00; 2.0 A (F103 Bel 0679L2000-01: 2 A fast-acting one-time fuse, carries 100 % for >= 4 h and opens at 200 % in <= 5 s (Datasheets/BelFuse-0679L-Series.pdf p.1-2); sized at its 2 A rating, the most it passes for long)
+   MOTOR_BUS_IN   narrowest 1.00 mm (needs 1.00 there); base floor 1.00; loop floor 1.00; 2.0 A (F103 Bel 0679L2000-01: 2 A fast-acting one-time fuse, carries 100 % for >= 4 h and opens at 200 % in <= 5 s (Datasheets/BelFuse-0679L-Series.pdf p.1-2); sized at its 2 A rating, the most it passes for long)
+   NUC_VIN        narrowest 0.40 mm (needs 0.40 there); base floor 0.40; loop floor 0.40; 0.45 A (Nucleo VIN budget 450 mA (UM2408 Table 5))
+   NVB_SW         narrowest 0.20 mm (needs 0.20 there); base floor 0.55; loop floor 0.70; 2.5 A (LMR36520 2 A out + ripple, inductor peak EST)
+   NVB_VCC        narrowest 0.20 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 0.05 A (LMR36520 VCC pin)
+   PACK_FUSED     no tracks (pours and pads only); 15.0 A (F101 15 A ATO)
+   PACK_IN        no tracks (pours and pads only); 15.0 A (F101 15 A ATO)
+   PACK_PROT      narrowest 1.00 mm (needs 1.00 there); base floor 1.00; loop floor 1.00; 5.3 A (real load + one fault (F1101 just under its 4 A trip), EST (MainBoardMerge5 1b; 4.3 A by the lead and checker, Wags 2026-12-30)); 2 necks at fine-pitch pads (legs)
+   PERIPH_EN      narrowest 0.20 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 0.05 A (enable and gate line)
+   PRE_IN         narrowest 1.00 mm (needs 0.44 there); base floor 0.20; loop floor 0.44; 1.8 A (F701 LUTE 1812L100/60GRW (C56705121): 1.00 A hold, 1.80 A trip at 25 C (Datasheets/LUTE-1812L-viaLCSC.pdf, p.1 table))
+   PRE_R          narrowest 1.00 mm (needs 0.44 there); base floor 0.20; loop floor 0.44; 1.8 A (F701 LUTE 1812L100/60GRW (C56705121): 1.00 A hold, 1.80 A trip at 25 C (Datasheets/LUTE-1812L-viaLCSC.pdf, p.1 table))
+   PRE_R2         narrowest 1.00 mm (needs 0.44 there); base floor 0.20; loop floor 0.44; 1.8 A (F701 LUTE 1812L100/60GRW (C56705121): 1.00 A hold, 1.80 A trip at 25 C (Datasheets/LUTE-1812L-viaLCSC.pdf, p.1 table))
+   PRE_SW         narrowest 0.55 mm (needs 0.20 there); base floor 0.20; loop floor 0.44; 1.8 A (F701 LUTE 1812L100/60GRW (C56705121): 1.00 A hold, 1.80 A trip at 25 C (Datasheets/LUTE-1812L-viaLCSC.pdf, p.1 table))
+   PRE_TCO        narrowest 1.00 mm (needs 0.20 there); base floor 0.20; loop floor 0.44; 1.8 A (F701 LUTE 1812L100/60GRW (C56705121): 1.00 A hold, 1.80 A trip at 25 C (Datasheets/LUTE-1812L-viaLCSC.pdf, p.1 table))
+   PUMP_G         narrowest 0.40 mm (needs 0.40 there); base floor 0.40; loop floor 0.40; 1.0 A (UCC27511 gate drive through 10R, peak ~1 A EST (hygiene class, lead 2026-12-30))
+   PUMP_GH        narrowest 0.40 mm (needs 0.40 there); base floor 0.40; loop floor 0.40; 1.0 A (UCC27511 gate drive through 10R, peak ~1 A EST (hygiene class, lead 2026-12-30))
+   PUMP_GL        narrowest 0.40 mm (needs 0.40 there); base floor 0.40; loop floor 0.40; 1.0 A (UCC27511 gate drive through 10R, peak ~1 A EST (hygiene class, lead 2026-12-30))
+   PUMP_LO        no tracks (pours and pads only); 10.0 A (F1001 10 A ATO)
+   PUMP_PWR       no tracks (pours and pads only); 10.0 A (F1001 10 A ATO)
+   SAFETY_24V     narrowest 1.00 mm (needs 0.44 there); base floor 0.20; loop floor 0.44; 1.8 A (F102 LUTE 2512L100/60QR (C41414038): 1.00 A hold, 1.80 A trip at 25 C (Datasheets/LUTE-2512L-viaLCSC.pdf, p.1 table))
+   SENS_FUSED     narrowest 0.20 mm (needs 0.20 there); base floor 0.40; loop floor 0.40; 1.1 A (F2001 PTC 1.1 A)
+   SENS_VIN       narrowest 0.20 mm (needs 0.20 there); base floor 0.40; loop floor 0.40; 1.1 A (F2001 PTC 1.1 A)
+   STOP_RET       narrowest 1.00 mm (needs 0.44 there); base floor 0.20; loop floor 0.44; 1.8 A (F102 LUTE 2512L100/60QR (C41414038): 1.00 A hold, 1.80 A trip at 25 C (Datasheets/LUTE-2512L-viaLCSC.pdf, p.1 table))
+   SW_24V         narrowest 1.00 mm (needs 0.51 there); base floor 0.20; loop floor 6.07; 12.0 A (SW_24V budget <= 12 A (F1001 note))
+   SW_PRE         narrowest 1.00 mm (needs 0.20 there); base floor 0.20; loop floor 6.07; 12.0 A (SW_24V budget <= 12 A (F1001 note))
+   TRK_3V3        narrowest 0.20 mm (needs 0.20 there); base floor 0.40; loop floor 0.40; 0.6 A (U1102 AP2112 600 mA)
+   TRK_5V         narrowest 0.40 mm (needs 0.40 there); base floor 0.40; loop floor 0.51; 2.0 A (LMR36520 2 A)
+   TRK_FUSED      narrowest 0.20 mm (needs 0.20 there); base floor 0.40; loop floor 1.33; 4.0 A (F1101 LUTE 2920L200/60GR (C49326266): 2.00 A hold, 4.00 A trip at 25 C (Datasheets/LUTE-2920L-viaLCSC.pdf, table)); 1 necks at fine-pitch pads (legs)
+   TRK_SW         narrowest 0.20 mm (needs 0.20 there); base floor 0.55; loop floor 0.70; 2.5 A (LMR36520 2 A out + ripple, inductor peak EST)
+   TRK_VCC        narrowest 0.20 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 0.05 A (LMR36520 VCC pin)
+   TRK_VIN        narrowest 0.40 mm (needs 0.40 there); base floor 0.40; loop floor 1.33; 4.0 A (F1101 LUTE 2920L200/60GR (C49326266): 2.00 A hold, 4.00 A trip at 25 C (Datasheets/LUTE-2920L-viaLCSC.pdf, table))
+   USB_3V3        narrowest 0.40 mm (needs 0.40 there); base floor 0.40; loop floor 0.40; 0.6 A (AP2112 600 mA); 1 necks at fine-pitch pads (legs)
+   USB_VBUS       narrowest 0.40 mm (needs 0.40 there); base floor 0.40; loop floor 0.40; 0.5 A (USB 2.0 port, 500 mA)
+   WS1_LDO        narrowest 0.55 mm (needs 0.40 there); base floor 0.40; loop floor 0.40; 0.03 A (F2002 PTC 30 mA hold)
+   WS1_PWR        narrowest 0.40 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 0.03 A (F2002 PTC 30 mA hold)
+   WS2_LDO        narrowest 0.40 mm (needs 0.40 there); base floor 0.40; loop floor 0.40; 0.03 A (F2003 PTC 30 mA hold)
+   WS2_PWR        narrowest 0.40 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 0.03 A (F2003 PTC 30 mA hold)
+   WS3_LDO        narrowest 1.00 mm (needs 0.40 there); base floor 0.40; loop floor 0.40; 0.03 A (F2004 PTC 30 mA hold)
+   WS3_PWR        narrowest 0.40 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 0.03 A (F2004 PTC 30 mA hold)
+   WS4_LDO        narrowest 1.00 mm (needs 0.40 there); base floor 0.40; loop floor 0.40; 0.03 A (F2005 PTC 30 mA hold)
+   WS4_PWR        narrowest 0.40 mm (needs 0.20 there); base floor 0.20; loop floor 0.20; 0.03 A (F2005 PTC 30 mA hold)
+FLOOR: 74 nets on an inductor, fuse, regulator power pin, rated FET channel, rated diode, relay contact, power connector pin, the Power netclass or a plane; 0 with no floor
+CLASS: 89 nets with current, switch nodes, fused feeds, rails or R5 guarded; 0 on the signal or high-Z class
+VIP: vias in an SMD pad 0, touching one 0 (thermal-pad vias, allowed: 60)
+JOINED: nets joined on the base board (03c9070, joined_base.txt: 456) now with a stuck island: 21
+   BRAKE4_SNS
+   CHG_OK_BUF
+   ESP33
+   EXP3_P15
+   EXP3_P17
+   EXP_PWM1
+   GPS_TX_O
+   H7_PWM_L
+   ISF_L_A
+   ISR_R_A
+   MB_DIV
+   NF_OK
+   PR_DIR_L
+   PR_DIR_R
+   PUMP_ON
+   RBR_E
+   SW_DRV2
+   TFT_SCK
+   TFT_SCK_E
+   TRIP_CLR_N
+   WS4_E
+PUMPG: PUMP_G/PUMP_GH/PUMP_GL each <= 15 mm of track, <= 1 via
+   PUMP_G   10.5 mm, 0 vias
+   PUMP_GH  7.8 mm, 0 vias
+   PUMP_GL  1.6 mm, 0 vias
+RAILGAP: 127 spots (stuck high 115, stuck low 12) under 0.30 mm and 3 waived spots (pin pitch); 130 in all, baseline 130; new or worse 0
+PROTECTED: MOTOR_BUS     215 items, bee328e5e84b
+PROTECTED: MOTOR_BUS_IN   37 items, 0f279f87ad76
+PROTECTED: TRK_FUSED      40 items, c9a0790e8cda
+FAILS: ['ISLANDS: 144', 'JOINED: BRAKE4_SNS, CHG_OK_BUF, ESP33, EXP3_P15, EXP3_P17, EXP_PWM1, GPS_TX_O, H7_PWM_L, ISF_L_A, ISR_R_A, MB_DIV, NF_OK, PR_DIR_L, PR_DIR_R, PUMP_ON, RBR_E, SW_DRV2, TFT_SCK, TFT_SCK_E, TRIP_CLR_N, WS4_E']
+BOARD sha256=8bab041ba39a8283 commit=85ea071
