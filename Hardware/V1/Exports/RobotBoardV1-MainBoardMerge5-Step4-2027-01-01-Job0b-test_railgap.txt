@@ -1,0 +1,41 @@
+ok    1 the board against railgap_baseline.tsv: passes, expected pass (120 spots + 3 waived, baseline 123, new or worse 0)
+ok    2 3V3_PERIPH track 0.20 mm beside K_BUF (F.Cu): fails, expected fail (K_BUF         3V3_PERIPH  H F.Cu   0.200 mm at (295.09, 112.80); trk-trk [new])
+ok    3 3V3_PERIPH track 0.35 mm beside K_BUF (F.Cu): passes, expected pass (0 new elsewhere)
+ok    4 MOD_VIN via 0.25 mm from K_BUF (B.Cu): fails, expected fail (K_BUF         MOD_VIN     H B.Cu   0.250 mm at (222.57, 117.17); trk-via [new])
+ok    5 MOD_VIN via 0.40 mm from K_BUF (B.Cu): passes, expected pass
+ok    6 GND track 0.20 mm beside K1_Q4 (B.Cu): fails, expected fail (K1_Q4         GND         L B.Cu   0.200 mm at (149.18, 122.52); trk-trk [new])
+ok    7 GND track 0.35 mm beside K1_Q4 (B.Cu): passes, expected pass
+ok    8 3V3_PERIPH track on In1.Cu 0.20 mm from K_BUF's via at (161.57, 114.22): fails, expected fail (K_BUF         3V3_PERIPH  H In1.Cu 0.200 mm at (161.57, 114.22); via-trk [new])
+ok    9 U601.2 WDT_B against U601.3 3V3 (adjacent, 0.16 mm, pads 0.15 apart) waived: passes, expected pass (U601)
+ok   10 no waiver for U601.2 (WDT_B) against U601.8 (3V3, not adjacent): fails, expected fail (None False)
+ok   11 a WDT_B point 0.6 mm past U601.2's outer end against U601.3: fails, expected fail (None)
+ok   27 U717 (pads 0.35 mm apart, over GAP) has no waiver: passes, expected pass ([])
+ok   28 a WDT_B run hugging U601.3 at 0.10 mm (under the pads' 0.15 mm) is a spot: fails, expected fail (WDT_B         3V3         H F.Cu   0.100 mm at (112.88, 100.44) U601.3; trk-pad [new]; WDT_B         3V3         H F.Cu   0.150 mm at (113.71, 100.47) U601.2 U601.3; pad-pad,pad-trk,trk-pad,trk-trk; WAIVED at U601 [worse: hits 4 > 3])
+ok   28 control: the same at 0.16 mm is waived, not a spot: passes, expected pass (WDT_B         3V3         H F.Cu   0.150 mm at (113.71, 100.47) U601.2 U601.3; pad-pad,pad-trk,trk-pad; WAIVED at U601 [worse: hits 4 > 3])
+ok   29 parallel WDT_B and 3V3 runs from U601.2/3, 0.225 mm apart: the part past the waiver zone is a spot: fails, expected fail (WDT_B         3V3         H F.Cu   0.125 mm at (113.18, 100.47) U601.2; pad-trk,trk-trk [new])
+ok   30 JP801's CHARGER_PRESENT/GND hits (0.195 mm) are counted spots, not waived: passes, expected pass (CHARGER_PRESENT GND         L F.Cu   0.195 mm at (215.02, 106.40) JP801.1 JP801.2; pad-trk,pad-via,trk-pad)
+ok   12 count gate: one spot gone passes; one gone and one new fails: fails, expected fail (gone: new 0; swapped: new 1)
+ok   33 count gate: a matched spot 0.006 mm closer fails; 0.004 mm passes: fails, expected fail ((['worse: gap 0.177 < 0.183'], []))
+ok   34 count gate: a matched spot with one more hit fails; the same count passes: fails, expected fail ((['worse: hits 2 > 1'], []))
+ok   35 count gate: a matched spot's box 1.2 mm longer fails; 0.8 mm passes: fails, expected fail ((['worse: box grew 1.20 mm'], []))
+ok   36 count gate: a waived spot 0.02 mm closer fails: fails, expected fail (START_GATE_N  3V3         H F.Cu   0.130 mm at (132.44, 128.12) U719.7 U719.8; pad-pad,pad-trk,trk-pad,trk-trk; WAIVED at U719 [worse: gap 0.130 < 0.150])
+ok   37 count gate: a waived spot that loses its waiver fails (new, or worse than a nearby spot): fails, expected fail (START_GATE_N  3V3         H F.Cu   0.150 mm at (132.44, 128.12) U719.7 U719.8; pad-pad,pad-trk,trk-pad,trk-trk [worse: gap 0.150 < 0.261, hits 5 > 2])
+ok   13 K1_HOLD against 3V3 isn't held; against PACK_PROT it is: passes, expected pass
+model: 81.8 s; In2 antipads 2599; thermal-spoke keep-outs 98
+ok   14 router: 3V3_PERIPH track closes K_BUF at 0.20 mm, open at 0.45 mm: passes, expected pass (0.20: True, 0.45: False)
+ok   15 router: K_BUF track closes 3V3_PERIPH (0.2 mm) and MOTOR_BUS (1.0 mm) at 0.20 mm, open past: passes, expected pass (3V3_PERIPH True/False, MOTOR_BUS True/False)
+ok   16 router: K1_Q4 track closes GND at 0.20 mm; N_SPI3_MISO not held: passes, expected pass (GND True, SPI held False)
+ok   31 router: a K_BUF via centre closed at a 0.20 mm gap, open at 0.45 mm: passes, expected pass (0.20: True, 0.45: False)
+ok   32 router: pad allowance for U601 (0.15 mm) only, not U717; 0.29 mm closed outside the zone, open inside: passes, expected pass (U601 (0.15000000000000568, 0.15000000000000568), U717 [], full True, in-zone False)
+ok   17 router with --norailgap: nothing closed: passes, expected pass (closed False, nets held 0)
+ok   18 PROTECTED: the board: passes, expected pass
+ok   19 PROTECTED: a MOTOR_BUS segment 0.01 mm wider: fails, expected fail (PROTECTED: MOTOR_BUS changed)
+ok   20 PROTECTED: a TRK_FUSED via moved 0.05 mm: fails, expected fail (PROTECTED: TRK_FUSED changed)
+ok   21 PROTECTED: another net's segment (K_BUF) wider: passes, expected pass
+ok   22 every net the netlist flags (141: supply pins, fuses, SW/BOOT pins, a zener or <= 100k to a rail) and every Power/Field24 net is listed or exempt: passes, expected pass (164 nets checked; 64 exempt as logic-rail pull-ups)
+ok   23 every listed name is a board net; none on two sides: passes, expected pass (not on the board: []; on two sides: [])
+ok   24 POWER_CLASS and FIELD24 match the board's classes: passes, expected pass
+ok   25 list test with MOD_PG, TRK_SW, TRK_BOOT and ARM_A taken off RAILS names all four: fails, expected fail (ARM_A, MOD_PG, TRK_BOOT, TRK_SW)
+ok   26 list test with NVB_FB's exemption taken out names it; every exemption has a reason: fails, expected fail (missing ['NVB_FB']; no reason: [])
+
+38 cases, 0 wrong: none

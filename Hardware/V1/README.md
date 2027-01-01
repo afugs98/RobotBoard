@@ -956,6 +956,12 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
   at U719.8 (0.261 mm, the part of the run past the waiver zone).
   Not waived, counted as spots: K1_ALLOW/3V3 at R781.1 (0.231 mm: the K1_ALLOW track passes R781's 3V3 pad, more
   than 0.4 mm from its own pad) and K1_HOLD/PACK_PROT at K1.8 (a PACK_PROT track past the relay pin).
+- **The gates (job 0b, 2027-01-01, CheckStep4V2 MUST 4 and 5):** a matched spot also fails if its gap shrinks by
+  more than 0.005 mm, it gains hits, or its box grows by more than 1 mm. Every step-4 job's gate table is
+  `Scripts/gate_baseline.tsv`; `python3 Scripts/gate_check.py <log prefix> [--full]` checks each row against the
+  job's logs and exits 1 on any miss. `Scripts/copper_diff.py <before> <after> --allow=<nets>` compares tracks, arcs,
+  vias, pads, footprints and zone fills, and fails on any other net or any moved part. `Scripts/test_gates.py` is
+  their self-test (a moved part, a new spot and a worse spot each fail).
 - **Caught by:** a bare-board short would be caught by the fab's electrical test (ASSUMED flying-probe; not confirmed
   for this order). Vias are tented both sides. A field short (moisture, dirt) isn't caught by anything on the board.
 

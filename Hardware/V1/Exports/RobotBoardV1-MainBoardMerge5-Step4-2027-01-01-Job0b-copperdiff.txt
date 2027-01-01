@@ -1,0 +1,3 @@
+0 nets with changed copper
+0 footprints moved or changed
+copper_diff: PASS

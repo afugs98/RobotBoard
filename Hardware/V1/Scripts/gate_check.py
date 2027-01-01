@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""The gate comparator (job 0b, CheckStep4V2 MUST 5). Reads one job's logs (as chk8.sh writes them) and checks every
+row of the gate table (Scripts/gate_baseline.tsv) against its baseline. Exits 1 on any miss: a gate that fails, a log
+that's missing, or a row it doesn't know. Plain python3, no KiCad needed:
+
+    python3 Scripts/gate_check.py <log prefix> [--full] [--base=<gate table>]
+
+<log prefix> is the path up to the log's own name, e.g.
+Exports/RobotBoardV1-MainBoardMerge5-Step4-2027-01-01-Job2 (then -check_routing.txt, -drc.rpt, ...). Rows whose rule
+starts with "full:" are checked only with --full; without it they print "skip". One line per row, then
+"gate_check: PASS" or "gate_check: FAIL (<ids>)".
+"""
+import glob
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def read(path):
+    if not os.path.exists(path):
+        raise Miss("log missing: %s" % os.path.basename(path))
+    return open(path, errors="replace").read()
+
+
+class Miss(Exception):
+    pass
+
+
+def line(text, start):
+    for ln in text.splitlines():
+        if ln.startswith(start):
+            return ln
+    raise Miss("no line starting %r" % start)
+
+
+def num(rx, text, what):
+    m = re.search(rx, text)
+    if not m:
+        raise Miss("can't read %s" % what)
+    return int(m.group(1))
+
+
+def n_of_n(text, rx, at_least, what):
+    m = re.search(rx, text)
+    if not m:
+        raise Miss("can't read %s" % what)
+    a, b = int(m.group(1)), int(m.group(2))
+    if a != b:
+        raise Miss("%s: %d of %d" % (what, a, b))
+    if b < at_least:
+        raise Miss("%s: %d cases, baseline %d (cases lost)" % (what, b, at_least))
+    return "%d of %d" % (a, b)
+
+
+def drc_counts(P):
+    t = read(P + "-drc.rpt")
+    cats = {}
+    sev = {}
+    lines = t.splitlines()
+    for i, ln in enumerate(lines):
+        m = re.match(r"^\[([a-z_]+)\]", ln)
+        if m:
+            c = m.group(1)
+            cats[c] = cats.get(c, 0) + 1
+            s = lines[i + 1].strip().split("; ")[-1] if i + 1 < len(lines) else ""
+            sev.setdefault(c, set()).add(s)
+    if "Found" not in t:
+        raise Miss("DRC report unreadable")
+    return cats, sev
+
+
+def check(gid, base, P):
+    if gid == "drc_errors":
+        cats, sev = drc_counts(P)
+        n = sum(v for c, v in cats.items() if c != "unconnected_items" and "error" in sev[c])
+        if n > int(base):
+            raise Miss("%d DRC errors besides unconnected (baseline %s)" % (n, base))
+        return "%d" % n
+    if gid in ("drc_unconnected", "drc_via_dangling"):
+        cats, _ = drc_counts(P)
+        n = cats.get({"drc_unconnected": "unconnected_items", "drc_via_dangling": "via_dangling"}[gid], 0)
+        if n > int(base):
+            raise Miss("%d (baseline %s)" % (n, base))
+        return "%d" % n
+    if gid == "drc_categories":
+        cats, _ = drc_counts(P)
+        new = sorted(set(cats) - set(base.split(",")))
+        if new:
+            raise Miss("new DRC categories: %s" % ", ".join(new))
+        return ", ".join("%s %d" % kv for kv in sorted(cats.items()))
+    cr = None
+    if gid in ("islands", "joined", "zero_lines", "fanout", "fails", "railgap", "protected"):
+        cr = read(P + "-check_routing.txt")
+    if gid == "islands":
+        n = num(r"ISLANDS: stuck connections (\d+)", cr, "ISLANDS")
+        if n > int(base):
+            raise Miss("%d (baseline %s)" % (n, base))
+        return "%d" % n
+    if gid == "joined":
+        n = num(r"JOINED: .*now with a stuck island: (\d+)", cr, "JOINED")
+        f = line(cr, "FAILS:")
+        m = re.search(r"'JOINED: ([^']*)'", f)
+        names = set(x.strip() for x in m.group(1).split(",")) if m else set()
+        new = sorted(names - set(base.split(",")))
+        if new or n > len(base.split(",")):
+            raise Miss("%d joined, new names: %s" % (n, ", ".join(new) or "none"))
+        return "%d, no new name" % n
+    if gid == "zero_lines":
+        got = []
+        for k in base.split(","):
+            ln = line(cr, k + ":") if k != "ONE" else line(cr, "ONE ")
+            if k == "R3":
+                v = num(r"within [\d.]+ mm of (\d+)", ln, "R3")
+            elif k == "WIDTH":
+                v = num(r"needs: (\d+)", ln, "WIDTH") + num(r"current: (\d+)", ln, "WIDTH vias")
+            elif k == "VIP":
+                v = num(r"SMD pad (\d+)", ln, "VIP") + num(r"touching one (\d+)", ln, "VIP touching")
+            elif k == "PADLESS":
+                v = num(r"no pad (\d+)", ln, "PADLESS")
+            else:
+                v = num(r"problems (\d+)", ln, k)
+            if v:
+                raise Miss("%s: %d" % (k, v))
+            got.append("%s 0" % k)
+        return ", ".join(got)
+    if gid == "fanout":
+        n = num(r"still open (\d+)", line(cr, "FANOUT (released)"), "FANOUT")
+        if n > int(base):
+            raise Miss("%d still open" % n)
+        return "%d open" % n
+    if gid == "fails":
+        f = line(cr, "FAILS:")
+        ent = re.findall(r"'([A-Z0-9_ ()]+?):", f)
+        new = sorted(set(ent) - set(base.split(",")))
+        if new:
+            raise Miss("FAILS has %s" % ", ".join(new))
+        return "only %s" % (", ".join(ent) or "none")
+    if gid == "railgap":
+        ln = line(cr, "RAILGAP:")
+        m = re.search(r"(\d+) in all, baseline (\S+); new or worse (\d+)", ln)
+        if not m:
+            raise Miss("RAILGAP line unreadable (old check_routing?): %s" % ln[:120])
+        tot, bl, nw = int(m.group(1)), m.group(2), int(m.group(3))
+        if nw or tot > int(base) or bl != base:
+            raise Miss("%d in all, baseline file %s, table %s, new or worse %d" % (tot, bl, base, nw))
+        return "%d in all, new or worse 0" % tot
+    if gid == "protected":
+        want = {}
+        for ln in open(os.path.join(HERE, "..", base) if not os.path.isabs(base) else base).read().splitlines():
+            if ln.strip() and not ln.startswith("#"):
+                n, k, h = ln.split()
+                want[n] = (int(k), h)
+        got = {}
+        for ln in cr.splitlines():
+            m = re.match(r"PROTECTED: (\S+)\s+(\d+) items, ([0-9a-f]+)", ln)
+            if m:
+                got[m.group(1)] = (int(m.group(2)), m.group(3))
+        bad = [n for n, (k, h) in want.items() if n not in got or got[n][0] != k or not h.startswith(got[n][1])]
+        if bad or "PROTECTED:" in line(cr, "FAILS:"):
+            raise Miss("changed: %s" % ", ".join(bad or ["(FAILS lists PROTECTED)"]))
+        return "%d nets unchanged" % len(want)
+    if gid == "check_placement":
+        t = read(P + "-check_placement.txt").strip().splitlines()
+        if not t or t[-1].strip() != "check_placement: PASS":
+            raise Miss(t[-1] if t else "empty")
+        return "PASS"
+    if gid == "check_ripold":
+        fs = sorted(glob.glob(glob.escape(P) + "-check_ripold_*.txt"))
+        if len(fs) < int(base):
+            raise Miss("%d logs, baseline %s" % (len(fs), base))
+        bad = [os.path.basename(f) for f in fs if not read(f).strip().endswith("check_ripold: PASS")]
+        if bad:
+            raise Miss("not PASS: %s" % ", ".join(bad))
+        return "%d PASS" % len(fs)
+    if gid == "canary":
+        t = read(P + "-canary.txt").strip().splitlines()
+        if not t or not t[-1].startswith("PASS"):
+            raise Miss(t[-1] if t else "empty")
+        return "PASS"
+    if gid == "test_railgap":
+        t = read(P + "-test_railgap.txt")
+        m = re.search(r"(\d+) cases, (\d+) wrong", t)
+        if not m:
+            raise Miss("no summary line")
+        if int(m.group(2)) or int(m.group(1)) < int(base):
+            raise Miss("%s cases, %s wrong (baseline %s cases)" % (m.group(1), m.group(2), base))
+        return "%s cases, 0 wrong" % m.group(1)
+    if gid == "test_r5":
+        return n_of_n(read(P + "-test_r5.txt"), r"(\d+) of (\d+) as expected", int(base), "test_r5")
+    if gid == "copper_diff":
+        t = read(P + "-copperdiff.txt").strip().splitlines()
+        if not t or t[-1].strip() != "copper_diff: PASS":
+            raise Miss(t[-1] if t else "empty")
+        return "PASS"
+    if gid == "test_route_rules":
+        return n_of_n(read(P + "-test_route_rules.txt"), r"(\d+) of (\d+) as expected", int(base), gid)
+    if gid == "test_ripold":
+        return n_of_n(read(P + "-cff772c-test_ripold.txt"), r"(\d+) of (\d+) as expected", int(base), gid)
+    if gid == "test_fixwidths":
+        return n_of_n(read(P + "-test_fixwidths.txt"), r"(\d+) of (\d+) cases ok", int(base), gid)
+    if gid == "erc":
+        n = num(r"ERC messages: (\d+)", read(P + "-erc.rpt"), "ERC")
+        if n > int(base):
+            raise Miss("%d ERC messages (baseline %s)" % (n, base))
+        return "%d" % n
+    if gid == "check_netlist":
+        n = num(r": (\d+) problems", read(P + "-check_netlist.txt"), "check_netlist")
+        if n > int(base):
+            raise Miss("%d problems" % n)
+        return "%d problems" % n
+    if gid == "test_pin_rules":
+        return n_of_n(read(P + "-test_pin_rules.txt"), r"(\d+) of (\d+) as expected", int(base), gid)
+    if gid == "test_gates":
+        t = read(P + "-test_gates.txt")
+        m = re.search(r"(\d+) cases, (\d+) wrong", t)
+        if not m or int(m.group(2)) or int(m.group(1)) < int(base):
+            raise Miss(m.group(0) if m else "no summary line")
+        return "%s cases, 0 wrong" % m.group(1)
+    raise Miss("unknown gate id (add a handler or take the row out in a reviewed commit)")
+
+
+def main(argv):
+    args = [a for a in argv[1:] if not a.startswith("--")]
+    full = "--full" in argv
+    basef = next((a[len("--base="):] for a in argv if a.startswith("--base=")), os.path.join(HERE, "gate_baseline.tsv"))
+    if len(args) != 1:
+        print(__doc__)
+        return 2
+    P = args[0]
+    rows = []
+    for ln in open(basef).read().splitlines():
+        if ln.strip() and not ln.startswith("#"):
+            c = ln.split("\t")
+            if len(c) != 3:
+                print("gate_check: FAIL (bad row in %s: %r)" % (basef, ln))
+                return 1
+            rows.append(c)
+    bad = []
+    for gid, base, rule in rows:
+        if rule.startswith("full:") and not full:
+            print("skip  %-17s (full only)" % gid)
+            continue
+        try:
+            got = check(gid, base, P)
+            print("ok    %-17s %s" % (gid, got))
+        except Miss as e:
+            print("MISS  %-17s %s   [rule: %s]" % (gid, e, rule))
+            bad.append(gid)
+    print("gate_check: %s" % ("FAIL (%s)" % ", ".join(bad) if bad else "PASS (%d rows)" % len(rows)))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

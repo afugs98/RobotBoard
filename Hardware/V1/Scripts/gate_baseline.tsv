@@ -1,0 +1,28 @@
+# The per-job gate table (plan V2 section 4; job 0b, CheckStep4V2 MUST 5), read by Scripts/gate_check.py.
+# Columns: gate id, baseline, rule. Baselines are 0846f3d's unless noted. "full" rows are checked only with --full
+# (when route_board, the rules or the schematic change). Change a baseline only in a reviewed commit that says why.
+# id	baseline	rule
+drc_errors	0	DRC errors other than unconnected_items: no more than the baseline
+drc_unconnected	144	DRC unconnected_items: no more
+drc_via_dangling	3	DRC via_dangling: no more (0846f3d had 5; job 1 took it to 3)
+drc_categories	lib_footprint_mismatch,unconnected_items,via_dangling	DRC: no category outside this list
+islands	144	ISLANDS (stuck connections): no more
+joined	BRAKE4_SNS,CHG_OK_BUF,ESP33,EXP3_P15,EXP3_P17,EXP_PWM1,GPS_TX_O,H7_PWM_L,ISF_L_A,ISR_R_A,MB_DIV,NF_OK,PR_DIR_L,PR_DIR_R,PUMP_ON,RBR_E,SW_DRV2,TFT_SCK,TFT_SCK_E,TRIP_CLR_N,WS4_E	JOINED: no name outside this list
+zero_lines	PADLESS,ONE,VIP,R3,R5,WIDTH	each of these check_routing lines reports 0 problems
+fanout	0	FANOUT (released): still open no more than the baseline
+fails	ISLANDS,JOINED	check_routing FAILS: no entry outside these (their counts are gated above)
+railgap	123	RAILGAP: new or worse 0, spots + waived spots no more than the baseline (job 0b: 120 + 3)
+protected	Scripts/protected_copper_base.txt	PROTECTED: each net's item count and hash prefix equal the base file's
+check_placement	PASS	check_placement: PASS
+check_ripold	8	check_ripold: this many logs, each PASS
+canary	PASS	canary: PASS
+test_railgap	38	test_railgap: 0 wrong, at least this many cases
+test_r5	12	test_r5: N of N as expected, N at least this
+copper_diff	PASS	copper_diff.py against the previous job's board: PASS (only the job's nets, no moved part)
+test_route_rules	41	full: N of N as expected, N at least this
+test_ripold	14	full: N of N as expected, N at least this
+test_fixwidths	3	full: N of N cases ok, N at least this
+erc	1	full: ERC messages no more
+check_netlist	0	full: problems no more
+test_pin_rules	107	full: N of N as expected, N at least this
+test_gates	10	full: test_gates.py, 0 wrong, at least this many cases

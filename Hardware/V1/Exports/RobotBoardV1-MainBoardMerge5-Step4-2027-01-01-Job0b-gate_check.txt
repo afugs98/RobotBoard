@@ -1,0 +1,25 @@
+ok    drc_errors        0
+ok    drc_unconnected   144
+ok    drc_via_dangling  3
+ok    drc_categories    lib_footprint_mismatch 19, unconnected_items 144, via_dangling 3
+ok    islands           144
+ok    joined            21, no new name
+ok    zero_lines        PADLESS 0, ONE 0, VIP 0, R3 0, R5 0, WIDTH 0
+ok    fanout            0 open
+ok    fails             only ISLANDS, JOINED
+ok    railgap           123 in all, new or worse 0
+ok    protected         3 nets unchanged
+ok    check_placement   PASS
+ok    check_ripold      8 PASS
+ok    canary            PASS
+ok    test_railgap      38 cases, 0 wrong
+ok    test_r5           12 of 12
+ok    copper_diff       PASS
+ok    test_route_rules  41 of 41
+ok    test_ripold       14 of 14
+ok    test_fixwidths    3 of 3
+ok    erc               1
+ok    check_netlist     0 problems
+ok    test_pin_rules    107 of 107
+ok    test_gates        10 cases, 0 wrong
+gate_check: PASS (24 rows)
