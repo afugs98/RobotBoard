@@ -32,3 +32,9 @@ $PY $H/draw.py $B 3V3_PERIPH F.Cu 0.4 154.68,92.53 154.75,92.46 155.55,93.26 155
 $PY $H/draw.py $B HOLD_IN F.Cu 0.15 153.9,92.6 154.2,92.95 154.555,93.05 154.777,93.156 154.956,93.378 154.99,93.667 \
     154.87,93.935 154.35,94.3; pro
 [ "$LAST" = H2 ] && { cp $B RobotBoardV1.kicad_pcb; exit 0; }
+# H3. BRAKEn_SNS: held, no board change (see the Step3 report: the long run is on the 680k high-Z side).
+# H4. D2115.2's old GND via (dangling since step 2 moved it) and its 0.40 mm F.Cu stub from the pad. KiCad mm.
+#     The pad keeps In1 GND through the step-2 via at (304.845, 100.495).
+$PY $H/rmseg.py $B GND 303.825,99.975,304.025,100.175; pro
+$PY $H/rmvia.py $B GND@303.825,99.975; pro
+[ "$LAST" = H4 ] && { cp $B RobotBoardV1.kicad_pcb; exit 0; }
