@@ -20,7 +20,8 @@ Coordinates are KiCad mm (board mm + 50) unless marked "board mm". The replay sc
 | Nit 7 (spacing) | **Left**, not cheap (section 6) | |
 
 H3 is held, not failed: the nets can be joined, but only by a 240–250 mm path with 14–20 vias on a 680k node. I
-judged that worse than leaving it open, and I think it needs a placement change (section 4). H3 changed no copper,
+judged that worse than leaving it open, and I think it needs a placement change (section 4). **[Corrected
+2027-01-01, CheckStep3 MUST 1: the placement change I suggested is withdrawn; see section 4.]** H3 changed no copper,
 so I went on with H5 ("if the earlier jobs went cleanly"). If you read that condition more strictly, H5 is its own
 commit (0a86f88) and can be reverted alone.
 
@@ -103,11 +104,42 @@ router found no path, even with a 25 mm window and `--small`.
   scratch, HOLD_IN routed, but MOD_VIN rejoined only in the 25 mm window, and 3V3_PERIPH only at a narrower class
   (s2) than its own (s4). Rejected.
 - Done: the diagonal is re-laid at the same 0.40 mm, 0.1 mm off its via's center, parallel to K_BUF (0.15 mm,
-  the Default clearance; K_BUF is a GUARDED_2L net but 3V3_PERIPH isn't an aggressor) and straight down at x 205.55
+  the Default clearance; K_BUF is a GUARDED_2L net but 3V3_PERIPH isn't an aggressor) **[Corrected 2027-01-01,
+  CheckStep3 MUST 2 and nit 5: drawn at 0.20 mm, not 0.15 mm; and R5 says nothing about a rail beside K_BUF. See
+  below.]** and straight down at x 205.55
   to C1710. That opens a lane: HOLD_IN is drawn at 0.15 mm through the 0.47 mm gap between the two vias and round
   MOD_VIN's via (0.155 mm at the closest). MOD_VIN, K_BUF and R1704 didn't move. The copper diff flags 3V3_PERIPH
   as PROTECTED-MOVED: 7 segments out, 4 in, same width, same joins; WIDTH and DRC pass.
 - New tool: `rmseg.py` (takes out named segments; saves nothing if one isn't found).
+
+**[Added 2027-01-01, CheckStep3 MUST 2: what a short here does. R5 is a crosstalk rule (fast-edge aggressors
+against the guarded nets); it says nothing about a DC rail beside one, so "3V3_PERIPH isn't an aggressor" is not a
+safety argument.]**
+- **The drawn gap is 0.20 mm, not 0.15 mm** (0.15 mm is the rule minimum). The checker measured 0.203 mm from the new
+  diagonal to K_BUF, over about 1.3 mm. The closest 3V3_PERIPH copper to K_BUF anywhere is still the old C1703.1 pad,
+  at 0.185 mm. H2 added about 1.3 mm of close running: 3V3_PERIPH track within 0.3 mm of K_BUF went from 2.2 to 3.6 mm
+  board-wide, and within 0.5 mm from 7.2 to 8.1 mm.
+- **A 3V3_PERIPH-to-K_BUF short fails dangerous, not safe.** K_BUF is U717's push-pull output; a short to a stiff
+  rail holds it high whenever PERIPH is on. That defeats the K1-coil weld check (a pole-B weld is no longer caught),
+  the Start-press arming (ARMED_L) and the timer resets (KB_N). It keeps the drive-enable and break inputs "armed",
+  and it makes M_KBUF and CHAIN_OK report "chain closed".
+  - **Latent, not an immediate hazard:** the contactor coil and precharge are fed from CHAIN_K (K1's contact), so an
+    e-stop or chain trip still drops the contactor in hardware (README, the U717-stuck-high row).
+  - **What firmware catches:** the lead asked me to check that the planned-disarm leg proof expects PE6 (K_BUF) to
+    fall. The README doesn't say that. The planned-disarm proof (rule 18, K1_ALLOW) watches the coil sense (U501 P7
+    K1_COIL_SENSE, or K1_ON), not PE6, and it latches a fault only when the coil sense doesn't fall. What does watch
+    PE6 is the **stuck-high check** (checker S-PT-3, mode B): with K1 off, PE6 must read low, or arming is blocked.
+    So a stuck-high K_BUF is caught at the next arm, which is refused, not latched as a fault at disarm. This
+    ASSUMES 3V3_PERIPH is on during that check; if PERIPH is off then, the short doesn't show.
+- **HOLD_IN is 0.155 mm from a MOD_VIN via** (pack voltage, 16–29.4 V, Default class) **and 0.163 mm from a
+  3V3_PERIPH via.** A short to either forces HOLD_IN high. That sticks DRV_HELD high, so the bus bleed stays off
+  (Q728) and the DRV_HELD input to EN_A stays true. A short to MOD_VIN would also kill U1702 and probably U1703 (a
+  TLV7031; inputs rated to 7 V). The README's commissioning test for "DRV_HELD stuck high" (open item 49) runs on
+  the first board only.
+- **Caught by:** a bare-board copper short between these nets would be caught by the fab's electrical test (ASSUMED:
+  flying-probe on a multilayer JLCPCB order; not confirmed for this order). Every via is tented both sides. What's
+  left is a field short (moisture or contamination on an outdoor robot), a risk already there on f2429f9 at 0.185 mm.
+  Step 4 plans a rule keeping rails 0.3 mm from the safety nets.
 
 **H4, D2115.2's GND via (4b5c10a).** The via at (303.825, 99.975) and its 0.40 mm F.Cu stub went. After a refill,
 the step-2 via at (304.845, 100.495) lies inside In1's GND fill and D2115.2 reaches it by its own track; the old
@@ -133,12 +165,19 @@ What I found:
   BRAKE1_LO, with R917 (680k pull-up to 3V3_PERIPH), C904 (1 nF) and D912 at U1601. So the long run is on the
   high-impedance node, about 1,000 mm and 56+ vias for all four. That's the worst side to make long.
 
-**My suggestion:** move R916, R918, R920 and R922 from the brake end to beside their filters at U1601 (C904–C907,
+**[Corrected 2027-01-01, CheckStep3 MUST 1: this suggestion is withdrawn.** BRAKEn_LO is not "swinging to
+BRAKE_PWR": it's a low-impedance Power-class node that flies to about 55 V at brake turn-off (ES2D plus SMAZ24 to
+BRAKE_PWR). Moving the 100k resistors would put that on a 150–250 mm wire through logic, with nothing limiting a
+short. **The lead's decision:** keep the chain as drawn. The 100k stays at the brake, and the 680k, cap and clamp stay
+at U1601. Step 4 gives the four BRAKEn_SNS nets a planned lane: about 180 mm or less, 4 vias or fewer each, R3 kept.
+They are not to be routed the 251 mm way now.**]**
+
+~~**My suggestion:** move R916, R918, R920 and R922 from the brake end to beside their filters at U1601 (C904–C907,
 D912–D915). Then each BRAKEn_SNS node is a few mm long, and the long run is BRAKEn_LO, the brake's low side (ASSUMED
 lower impedance, and swinging to BRAKE_PWR, so it would need 24 V spacing). The 100k would then sit at the clamp
 end, which also limits what the long wire can inject. That is a placement change, so it waits for your go; it fits
 the placement-spread plan of step 4. If you'd rather have the long high-Z routes now, the replay line is ready:
-`route_dial.py <board> BRAKE1_SNS,BRAKE2_SNS,BRAKE3_SNS,BRAKE4_SNS --lcost=1.0,1.3 --via=8 --small --fanout`.
+`route_dial.py <board> BRAKE1_SNS,BRAKE2_SNS,BRAKE3_SNS,BRAKE4_SNS --lcost=1.0,1.3 --via=8 --small --fanout`.~~
 
 ## 5. The checker's nits
 
@@ -172,7 +211,8 @@ as the second argument copies that stage into the worktree). Checked: a full rep
 
 ## 8. Still open
 
-- H3 (section 4): your call on moving the four 100k resistors, or routing the long high-Z paths as they are.
+- ~~H3 (section 4): your call on moving the four 100k resistors, or routing the long high-Z paths as they are.~~
+  **[Corrected 2027-01-01, CheckStep3 MUST 1: decided. The chain stays as drawn; step 4 plans the BRAKEn_SNS lane.]**
 - Nit 7: left, as above.
 - 144 stuck islands on 96 nets, as before minus the ones above.
 - Nothing merged elsewhere.

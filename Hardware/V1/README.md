@@ -248,10 +248,14 @@ netlist regenerated (1,017 parts, 583 nets), and the board updated to match.
 One commit per job, checks after each (`Exports/RobotBoardV1-MainBoardMerge5-Step3-2027-01-01-<job>-*`).
 - **H1, NUC_VIN** with the J1503.15 stub: the router's 1.4 mm path, drawn at 0.55 mm (`narrow.py`; floor 0.40 mm).
   MOD_3V3's J1503.7 stub too.
-- **H2, HOLD_IN:** 3V3_PERIPH's 0.40 mm diagonal to C1710 re-laid beside K_BUF to open a lane; HOLD_IN drawn by hand
-  at 0.15 mm (`rmseg.py`, `draw.py`). MOD_VIN, K_BUF and R1704 didn't move.
-- **H3, BRAKEn_SNS: held.** They join only by 240–250 mm paths with 14–20 vias on the 680k node. Suggested instead:
-  move R916/R918/R920/R922 beside their filters at U1601, so the long run is BRAKEn_LO (placement; the lead decides).
+- **H2, HOLD_IN:** 3V3_PERIPH's 0.40 mm diagonal to C1710 re-laid beside K_BUF (0.20 mm from it) to open a lane;
+  HOLD_IN drawn by hand at 0.15 mm (`rmseg.py`, `draw.py`). MOD_VIN, K_BUF and R1704 didn't move. What a short
+  there does: "Rails next to the safety nets", under the safety-layer table.
+- **H3, BRAKEn_SNS: held.** They join only by 240–250 mm paths with 14–20 vias on the 680k node. **[Corrected
+  2027-01-01, CheckStep3 MUST 1: the suggestion to move R916/R918/R920/R922 to U1601 is withdrawn. BRAKEn_LO is a
+  low-impedance Power-class node that flies to about 55 V at brake turn-off, so it must not run long through logic.
+  The lead's decision: the chain stays as drawn (100k at the brake; 680k, 1 nF and clamp at U1601), and step 4 plans
+  a BRAKEn_SNS lane of about 180 mm or less, 4 vias or fewer each, R3 kept.]**
 - **H4:** D2115.2's old dangling GND via and stub taken out; the pad reaches In1 by the step-2 via.
 - **H5:** J1503.8, J1503.12 and J1504.4 joined with `route_dial.py` (route_board with an exact search, no budget).
 - **Results against f2429f9:** socket pads open 0 of 61 (5); islands 144 on 96 nets (149 on 101); DRC 0 errors, 144
@@ -853,6 +857,25 @@ No spare pin is left.
 | **NRST stretcher** (U602, Q727) | Any H7 reset, the Nucleo's button and ST-LINK included: K1 drops. | Firmware alive but wrong. |
 | **K1_ALLOW** (Q729, pin 39; new) | The M4 deciding to stop (a latched weld, a lost gamepad, a fault): K1 drops at once, without waiting for the watchdog. An open, cut or unplugged line, or a powered-off H7, drops K1 too. Q729 open or G–S shorted: K1 can't arm (safe). | It can't stop a robot the M4 thinks is fine. It shares the M4 with the heartbeat, so it adds no independence from an M4 that runs but is wrong. **Its own faults, not detected in hardware:** Q729 shorted D–S, or the K1_ALLOW 3-pad (R781) fitted at A by mistake: K1_ALLOW silently does nothing (both A and B fitted is impossible: one footprint); R779 (pull-down) open: an open or unpowered line may leave the gate floating, so "an open line drops K1" is lost. The watchdog and the stretcher still drop K1 for a dead or resetting M4. Firmware's proof-test (rule 18) finds the first two. |
 | ~~**Charger lockout** (Q704, window U802–U804)~~ **Firmware-only since ChargerSoftware (2026-12-30): see that section's table.** | ~~Arming with the charger plugged in. A broken or unplugged inhibit wire too.~~ | ~~A charger whose own inhibit contact fails open. A comparator or the AND stuck high. The resistive blind band.~~ |
+
+### Rails next to the safety nets: what a short does (MainBoardMerge5 step 3, 2027-01-01; CheckStep3 MUST 2)
+
+No rule keeps power rails away from the safety nets. R5 is a crosstalk rule (fast-edge aggressors against the guarded
+nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3 mm rule with a test. Today:
+- **3V3_PERIPH beside K_BUF:** 0.185 mm at C1703.1's pad (older), 0.20 mm along about 1.3 mm of H2's re-laid
+  diagonal; 3.6 mm of 3V3_PERIPH track lies within 0.3 mm of K_BUF. **A short fails dangerous:** K_BUF (U717's
+  push-pull output) is held high while PERIPH is on. That defeats the K1-coil weld check, the Start-press arming
+  (ARMED_L) and the timer resets (KB_N); it keeps the drive-enable and break inputs armed, and M_KBUF and CHAIN_OK
+  report "chain closed". **Still works:** the contactor and precharge are fed from CHAIN_K, so the e-stop and chain
+  trips still drop the contactor in hardware (latent fault, not an immediate hazard). **Firmware:** the pre-arm
+  stuck-high check (S-PT-3, mode B: with K1 off, PE6 must read low) refuses the next arm, ASSUMING 3V3_PERIPH is on
+  during that check. The planned-disarm proof (rule 18) watches the coil sense, not PE6, so it doesn't catch this.
+- **HOLD_IN:** 0.155 mm from a MOD_VIN via (pack voltage) and 0.163 mm from a 3V3_PERIPH via. **A short to either
+  sticks DRV_HELD high:** the bus bleed stays off (Q728) and the DRV_HELD input to EN_A stays true. MOD_VIN would also
+  kill U1702 and probably U1703 (inputs rated to 7 V). Commissioning test 49 ("DRV_HELD stuck high") runs on the first
+  board only.
+- **Caught by:** a bare-board short would be caught by the fab's electrical test (ASSUMED flying-probe; not confirmed
+  for this order). Vias are tented both sides. A field short (moisture, dirt) isn't caught by anything on the board.
 
 ### Firmware rules added (TO AGREE with Firmware; rule 20 agreed for the ESP32 2026-12-31, M4 code and bench test open)
 
