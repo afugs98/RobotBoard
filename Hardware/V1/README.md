@@ -873,30 +873,40 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
   path (K1_COIL_LO → Q703 WDT_OK → Q727 STR_OK → JP701 → Q729 K1_ALLOW → GND) or on U601's inputs, and the
   contactor's coil is fed from CHAIN_K. U702's Start gate doesn't use K_BUF. **The hardware cost:** KB_N (Q723) stays
   low, so the CON_DLY and PRE_WIN timers aren't reset at disarm. A re-arm could then close the contactor without the
-  precharge delay, so firmware must hold K1_ALLOW low once PA-KBUF or S-PT-3 has latched the fault.
+  precharge delay, so firmware must hold K1_ALLOW low once the fault has latched. **[Corrected 2027-01-01,
+  CheckStep4V2 MUST 1: S-PT-3 refuses the arm; it doesn't latch.]** The faults that latch are PA-KBUF, checks 1
+  and 5, and DisarmPathCheck; each clears only by a Start, and only while PE6 reads low.
   **Firmware:** **[Corrected 2027-01-01, CheckStep4Plan MUST 1: the step 3 text said only a pre-arm check
-  watches PE6. That was wrong; the lead was right. Updated the same day with Firmware's check of its code
-  (BoardV1Mdds30 fb32fe3), and "S-PT-3" used rightly.]** Sources: the Firmware answers, `Jobs/2026-12-RobotBoard/Research/2026-12-31-FirmwareSafetyLoopAnswers.md`
-  (ElectricalTeam notes; short answer 1 and answer 3's latch list), and Firmware's code at fb32fe3. What catches a
-  K_BUF held high:
-  - **Today, in code:** DisarmPathCheck, at every planned disarm. PE6 must read LOW within 10 ms of K1_ALLOW going
-    low (EXTI6 timestamp), or within the heartbeat window (250 / 400 / 750 ms by jumper) on the heartbeat leg. If
-    not, the fault latches. So a stuck-high K_BUF is caught at the next planned disarm.
-  - **Agreed, in Firmware's build, not yet in code:**
-    - checks 1 and 5, all the time, cutting at once on a latch: check 5 latches PE6 HIGH with P7 HIGH (coil off) on
-      two fresh reads; check 1 latches PE6 HIGH with P2 LOW, gated on M_PACK ≥ 15 V (skipped, not passed, while
-      PERIPH is off);
-    - S-PT-3, the break proof (2026-12-23; the H7 break section below): with K_BUF low, clear B2IF on TIM1 and TIM8,
-      and both must read set again. It also catches K_BUF stuck high before arming (mode B);
-    - PA-KBUF, a new pre-arm PE6 level check: after PERIPH_OK is up plus 50 ms, PE6 must read LOW with K1 off, on two
-      fresh reads, or it latches. Pre-arm checks see only a rail that's on then: 3V3 and MOD_3V3, and 3V3_PERIPH
-      (PA-KBUF waits for PERIPH_OK), but **never 3V3_MOTOR**, which comes from MOTOR_BUS and is down before arming.
-      EXP_3V3: not traced (OPEN).
+  watches PE6. That was wrong; the lead was right. Updated twice the same day: with Firmware's check of its code
+  (BoardV1Mdds30 fb32fe3), and (CheckStep4V2 MUST 1) with the definitions the lead since agreed with Firmware.]**
+  Sources: the Firmware answers, `Jobs/2026-12-RobotBoard/Research/2026-12-31-FirmwareSafetyLoopAnswers.md`
+  (ElectricalTeam notes; short answer 1 and answer 3's latch list); Firmware's code at fb32fe3; and the lead's
+  agreement with Firmware (the lead's `Updates/2027-01-01.md`). What catches a K_BUF held high:
+  - **In code today (fb32fe3):** DisarmPathCheck, at every planned disarm. PE6 must read LOW within 10 ms of
+    K1_ALLOW going low (EXTI6 timestamp), or within the heartbeat window (250 / 400 / 750 ms by jumper) on the
+    heartbeat leg. If not, the fault latches. So a stuck-high K_BUF is caught at the next planned disarm.
+  - **Built on Firmware's KBufStuckChecks branch, in review, not merged:**
+    - **checks 1 and 5, all the time, cutting at once on a latch:** check 5 latches PE6 HIGH with P7 HIGH (coil
+      off); check 1 latches PE6 HIGH with P2 LOW, gated on M_PACK ≥ 15 V (skipped, not passed, while PERIPH is off).
+      Each needs two fresh reads in a row;
+    - **PA-KBUF, the pre-arm PE6 level check.** It runs only when the board isn't armed, the arm sequencer is Idle,
+      there has been no raw (undebounced) PD0 high and no REMOTE_START in the last 200 ms, and PERIPH_OK is
+      confirmed plus a 50 ms settle. If PE6 then reads HIGH on two fresh reads, it refuses the arm and latches.
+    - **Clearing:** PA-KBUF and checks 1 and 5 clear only by a Start, and only while PE6 reads LOW.
+  - **S-PT-3, the break proof** (2026-12-23; the H7 break section below): with K_BUF low, clear B2IF on TIM1 and
+    TIM8, and both must read set again. **On-board PWM mode only.** It refuses the arm; it doesn't latch. It counts as
+    "n/a" only on a clean MDDS30 read; until it's built, the board won't arm in on-board PWM mode.
+  - **Which rails a pre-arm check can see:** only those on then: 3V3 and MOD_3V3, and 3V3_PERIPH (PA-KBUF waits for
+    PERIPH_OK), but **never 3V3_MOTOR**, which comes from MOTOR_BUS and is down before arming. EXP_3V3: not traced
+    (OPEN).
   - **Known gaps:** a re-arm after the disarm, until firmware latches the fault: the timers weren't reset (KB_N held
-    low), so the contactor could close without the precharge delay; the hardware effect until firmware reacts (at an e-stop, DRV_RUN and the H7 break don't act; the
-    contactor, fed from CHAIN_K, still drops it, and once checks 1 and 5 are built, firmware acts in about 40 ms); a
-    welded pole B plus this short (the contactor stays fed; firmware can only hold MOE and DRIVE_EN off); **mode A**,
-    where nothing reads K_BUF; and pack-voltage shorts, where parts are damaged and the outcome can't be predicted.
+    low), so the contactor could close without the precharge delay; the hardware effect until firmware reacts (at
+    an e-stop, DRV_RUN and the H7 break don't act; the contactor, fed from CHAIN_K, still drops it, and once checks
+    1 and 5 are merged, firmware acts in about 40 ms); until KBufStuckChecks is merged, only the disarm test; **in
+    MDDS30 mode, PA-KBUF is the only pre-arm catch** (S-PT-3 doesn't run there); a welded pole B plus this short
+    (the contactor stays fed; firmware can only hold MOE and DRIVE_EN off); **mode A**, where nothing reads K_BUF;
+    and pack-voltage shorts, where parts are damaged and the outcome can't be predicted. **Bring-up:**
+    BringUpChecks 13 now scopes K_BUF through 20 Starts and disarms.
 - **HOLD_IN:** 0.155 mm from a MOD_VIN via (pack voltage) and 0.163 mm from a 3V3_PERIPH via. **A short to either
   sticks DRV_HELD high:** the bus bleed stays off (Q728) and the DRV_HELD input to EN_A stays true. MOD_VIN would also
   kill U1702 and probably U1703 (inputs rated to 7 V). Commissioning test 49 ("DRV_HELD stuck high") runs on the first
@@ -927,9 +937,10 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
 answer 1, the path table) and the latch list (answer 3, checks 1–6). Read it before writing what firmware does or
 doesn't catch. It asks for a re-check of two lines once the charger change (Q704, JP701/JP702) is in. What is in
 code, and what is only agreed, comes from Firmware (their check of BoardV1Mdds30 fb32fe3, 2027-01-01: the disarm
-windows are in code; checks 1 and 5 and PA-KBUF are being built).
+windows are in code; **[updated 2027-01-01, CheckStep4V2 MUST 1]** checks 1 and 5 and PA-KBUF are built on Firmware's
+KBufStuckChecks branch, in review, not merged).
 
-18. **K1_ALLOW (pin 39):** drive it high only while the M4 allows K1; drive it low for any latched fault (a weld included). It's push-pull from the M4; the board pulls it low. **Proof-test (checker fix 4):** at each planned disarm, drop K1 with K1_ALLOW first ~~and confirm the coil sense falls (U501 P7 K1_COIL_SENSE, or K1_ON) within a set time; if it doesn't, latch a fault (Q729 shorted or R781 fitted at A)~~. **[Corrected 2027-01-01, CheckStep4Plan MUST 1: aligned with the Firmware answers' path table (`Jobs/2026-12-RobotBoard/Research/2026-12-31-FirmwareSafetyLoopAnswers.md`, short answer 1). "The coil sense falls" was loose: P7 rises when the coil goes off, and K1_ON reaches no MCU pin, only through K_BUF.]** Then, from PE0 going low: **K_BUF on PE6 LOW within 10 ms** (the EXTI6 timestamp), **P7 HIGH (coil off) within 50 ms**, **P2 LOW (contacts open) within 100 ms**. On the heartbeat-only leg, PE6 LOW within 0.40 / 0.25 / 0.75 s of the last heartbeat rising edge (jumper 1-2 / 2-3 / off), then P7 and P2 as above from PE6's fall. If a window passes, latch the fault (Q729 shorted or R781 fitted at A; U601 stuck or Q703 shorted) and finish the disarm with the other path. **No glitches (nit 12):** a low pulse on pin 39 longer than the coil-sense opto's response disarms the board even if K1's contacts never open (K1_ON drops, U719 clears ARMED_L, K_BUF falls). That is safe, but never pulse pin 39 low while armed unless you mean to stop.
+18. **K1_ALLOW (pin 39):** drive it high only while the M4 allows K1; drive it low for any latched fault (a weld included). It's push-pull from the M4; the board pulls it low. **Proof-test (checker fix 4):** at each planned disarm, drop K1 with K1_ALLOW first ~~and confirm the coil sense falls (U501 P7 K1_COIL_SENSE, or K1_ON) within a set time; if it doesn't, latch a fault (Q729 shorted or R781 fitted at A)~~. **[Corrected 2027-01-01, CheckStep4Plan MUST 1: aligned with the Firmware answers' path table (`Jobs/2026-12-RobotBoard/Research/2026-12-31-FirmwareSafetyLoopAnswers.md`, short answer 1). "The coil sense falls" was loose: P7 rises when the coil goes off, and K1_ON reaches no MCU pin, only through K_BUF.]** Then, from PE0 going low: **K_BUF on PE6 LOW within 10 ms** (the EXTI6 timestamp), **P7 HIGH (coil off) within 50 ms**, **P2 LOW (contacts open) within 100 ms**. On the heartbeat-only leg, PE6 LOW within 0.40 / 0.25 / 0.75 s of the last heartbeat rising edge (jumper 1-2 / 2-3 / off), then P7 and P2 as above from PE6's fall. If a window passes, latch the fault and finish the disarm with the other path. **[Corrected 2027-01-01, CheckStep4V2 MUST 1]** A missed PE6 or P7 window means the coil path didn't open (Q729 shorted or R781 fitted at A; U601 stuck or Q703 shorted); a missed P2 window is a weld. **Restart:** raise K1_ALLOW again only once P2 reads LOW and P7 HIGH. **No glitches (nit 12):** a low pulse on pin 39 longer than the coil-sense opto's response disarms the board even if K1's contacts never open (K1_ON drops, U719 clears ARMED_L, K_BUF falls). That is safe, but never pulse pin 39 low while armed unless you mean to stop.
 19. **PERIPH_OK (pin 38):** the M4 reads it directly; rule 6's "check PERIPH_OK first" now applies on the M4 too. It reads high from about 2.4 V on 3V3_PERIPH: a rail-present flag, not a supervisor.
 20. **Charger (replaced by ChargerSoftware, 2026-12-30):** CHARGER_PRESENT HIGH means "charger in **or** open inhibit wire". **Firmware now does the lockout:** refuse to arm (K1_ALLOW low) on CHARGER_PRESENT alone. CHG_WIRE_OK (U504 P13), CH6 and the override sense (U504 P14) are display and log only. ~~Report it; it already blocks arming in hardware.~~ Details in "Charger lockout: software-only".
 21. **Ratios (checker nits 10, 11):** in mode B, R1530/R1531 (1M) sit across the 10k 0.1 % divider bottoms, so MOTOR_POWER_SENSE and PACK_SENSE (GPIO35/36 and M_MB/M_PACK) are **1/15.14**, not 1/15 (−0.93 %); the two stay matched. CHG3 (ADS7828 CH6) is now **1/11** (R1627 1M). With the end-of-line resistor, CH6 shows three levels (about 0.03 / 0.16 / 0.30 V: charger in / unplugged / open wire, EST); cross-checking them against CHG_WIRE_OK and CHARGER_PRESENT catches a comparator or AND stuck high.
@@ -1622,7 +1633,7 @@ The module isn't designed yet (A4): J1501's pin numbers are fixed here; which H7
 - **BKE = 1 with BKINE = 0** (TIMx_AF1), so break 1 takes only the internal system breaks. RM0399 §40.3.16 lists those sources: the CM7 lockup, PVD, the SRAM/TCM/flash ECC double errors and CSS. **Bench check (checker nit):** with BKE = 1 and every other break source off, BIF must stay clear.
 - **SYSCFG_CFGR lock bits set at boot** (AXISRAML, ITCML, DTCML, SRAM1L–SRAM4L, BKRAML, CM7L, FLASHL, PVDL and CM4L; RM0399 §13.3.6). They connect those sources to the TIM1/8 break inputs. **Program the PVD level first:** PVDL also locks PVDE and PLS[2:0] in PWR_CR1 (RM0399 §13.3.6, PVDL bit).
 - **LOCK = level 3, written last, once (checker S-PT-2).** RM0399 says the LOCK bits "can be written only once after the reset". Level 3 freezes BDTR's break bits, OSSR/OSSI, the polarities, and the output modes and preloads (OCxM, OCxPE). **Write order:** TIMx_AF1, TIMx_AF2, TIMx_CR2, TIMx_CCMRx, TIMx_CCER, then **one** TIMx_BDTR write with LOCK = 3 and everything else in it (RM0399's note under TIMx_BDTR). Because OCxM is then frozen, **a stop is zero duty and MOE = 0, never a mode change.**
-- **Stuck-high check (checker S-PT-3):** with K1 off (K_BUF low), PE6 must read low; then clear B2IF on **both** TIM1 and TIM8, and both must read set again (that proves PA8's path to TIM8 as well as PE6's). Otherwise arming is blocked.
+- **Stuck-high check (checker S-PT-3):** with K1 off (K_BUF low), PE6 must read low; then clear B2IF on **both** TIM1 and TIM8, and both must read set again (that proves PA8's path to TIM8 as well as PE6's). Otherwise arming is blocked. **[Added 2027-01-01, CheckStep4V2 MUST 1]** On-board PWM mode only; it refuses the arm and doesn't latch. It's "n/a" only on a clean MDDS30 read; until it's built, on-board PWM mode won't arm. In MDDS30 mode the pre-arm catch is PA-KBUF (the rail-short section above).
 - **Debug freeze (checker S-PT-1):** set DBG_TIM1 and DBG_TIM8 in **DBGMCU_APB2FZ1** (CPU1, the M7) only. RM0399's APB2FZ1 text says the timer "is frozen and TIM1 outputs are disabled" while the M7 is in debug. APB2FZ2's text (CPU2, the M4) says only "frozen", and a frozen timer with MOE set could hold an output high. **Use FZ2 only if the bench proves it also disables the outputs.** Firmware will scope it on the DISCO.
 
 **Safety layers when the H7 drives (mode B).** One row so far, from Firmware. The full layer table is in the dated options report, `Reports/2026-12-22-RobotBoardOptions.md`, which is kept as it was written.

@@ -151,6 +151,17 @@ safety argument.]**
     50 ms, two fresh reads, latched. Pre-arm checks never see a 3V3_MOTOR short. (My first correction called the
     pre-arm level check "S-PT-3"; that name belongs to the break proof.) **Known gaps:** the hardware effect until
     firmware reacts, a welded pole B plus this short, mode A (nothing reads K_BUF), and pack-voltage shorts.
+  - **[Corrected 2027-01-01, CheckStep4V2 MUST 1: the bullet above is stale in four places; this one replaces it.]**
+    - **Status:** checks 1 and 5 and PA-KBUF are built on Firmware's KBufStuckChecks branch, in review, not merged.
+      In code today (fb32fe3): only DisarmPathCheck.
+    - **PA-KBUF** runs only when the board isn't armed, the arm sequencer is Idle, there has been no raw PD0 high
+      and no REMOTE_START in the last 200 ms, and PERIPH_OK is confirmed plus 50 ms. PE6 HIGH on two fresh reads
+      refuses the arm and latches.
+    - **Clearing:** PA-KBUF and checks 1 and 5 clear only by a Start, only while PE6 reads LOW. Checks 1 and 5 cut
+      at once, each on two fresh reads in a row.
+    - **S-PT-3** applies in on-board PWM mode only and refuses the arm; it doesn't latch. It's "n/a" only on a clean
+      MDDS30 read; until it's built, on-board PWM mode won't arm. In MDDS30 mode PA-KBUF is the only pre-arm catch:
+      a gap. BringUpChecks 13 now scopes K_BUF through 20 Starts and disarms.
 - **HOLD_IN is 0.155 mm from a MOD_VIN via** (pack voltage, 16–29.4 V, Default class) **and 0.163 mm from a
   3V3_PERIPH via.** A short to either forces HOLD_IN high. That sticks DRV_HELD high, so the bus bleed stays off
   (Q728) and the DRV_HELD input to EN_A stays true. A short to MOD_VIN would also kill U1702 and probably U1703 (a
