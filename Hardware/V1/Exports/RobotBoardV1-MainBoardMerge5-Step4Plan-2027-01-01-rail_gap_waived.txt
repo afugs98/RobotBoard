@@ -1,0 +1,82 @@
+pin-pitch waiver: 20 segment hits waived
+rail copper within 0.30 mm of the safety nets, outer layers: 54 spots
+  HOLD_IN    MOD_VIN     F.Cu min 0.155 mm at (204.67, 143.10); track inside 3.66 mm; pad-trk,pad-via,trk-trk,trk-via R1704.1
+  HOLD_IN    3V3_PERIPH  F.Cu min 0.163 mm at (204.38, 143.00); track inside 1.96 mm; pad-trk,pad-via,trk-trk,trk-via U1702.4
+  H7_HB      MOD_3V3     F.Cu min 0.180 mm at (283.82, 82.18); track inside 4.10 mm; trk-trk,trk-via 
+  H7_NRST    3V3         F.Cu min 0.180 mm at (130.00, 106.88); track inside 3.12 mm; trk-pad,trk-trk,trk-via U603.5
+  H7_HB      MOD_3V3     F.Cu min 0.182 mm at (288.07, 82.00); track inside 3.42 mm; trk-trk 
+  H7_HB      MOD_3V3     F.Cu min 0.182 mm at (289.57, 83.40); track inside 1.73 mm; trk-trk 
+  K_BUF      MOD_3V3     F.Cu min 0.183 mm at (143.70, 131.38); track inside 1.75 mm; trk-trk,trk-via 
+  K_BUF      MOD_VIN     F.Cu min 0.183 mm at (195.73, 141.77); track inside 2.88 mm; trk-trk,trk-via 
+  K_BUF      3V3_MOTOR   F.Cu min 0.183 mm at (140.38, 145.02); track inside 2.01 mm; trk-trk,trk-via 
+  H7_HB      3V3_PERIPH  F.Cu min 0.184 mm at (140.88, 98.28); track inside 1.10 mm; trk-trk,trk-via 
+  H7_HB      MOD_3V3     F.Cu min 0.185 mm at (124.15, 98.65); track inside 0.85 mm; trk-pad R613.3
+  H7_HB      EXP_3V3     F.Cu min 0.185 mm at (271.87, 84.50); track inside 1.40 mm; trk-trk,trk-via 
+  K_BUF      3V3         F.Cu min 0.189 mm at (126.45, 130.25); track inside 1.80 mm; trk-pad C718.1
+  K_BUF      3V3_PERIPH  F.Cu min 0.189 mm at (205.03, 141.93); track inside 3.91 mm; trk-pad,trk-trk,trk-via C1703.1
+  K_BUF      3V3         F.Cu min 0.189 mm at (138.95, 161.80); track inside 1.40 mm; trk-pad C741.1
+  H7_HB      MOD_3V3     F.Cu min 0.192 mm at (286.23, 81.03); track inside 0.95 mm; trk-trk 
+  H7_HB      MOD_3V3     F.Cu min 0.195 mm at (291.73, 85.62); track inside 2.63 mm; trk-trk 
+  K_BUF      3V3         F.Cu min 0.195 mm at (142.28, 171.90); track inside 2.35 mm; trk-pad,trk-trk,trk-via U707.5
+  K1A_H7     MOD_3V3     F.Cu min 0.195 mm at (272.93, 86.10); track inside 0.60 mm; trk-trk,trk-via 
+  H7_NRST    MOD_3V3     F.Cu min 0.197 mm at (291.23, 156.52); track inside 0.76 mm; trk-trk,trk-via 
+  HOLD_CH    3V3_PERIPH  B.Cu min 0.198 mm at (183.47, 121.53); track inside 0.00 mm; via-trk 
+  H7_NRST    5V_DISP     F.Cu min 0.200 mm at (263.38, 139.80); track inside 0.80 mm; trk-trk,trk-via 
+  K_BUF      3V3_MOTOR   F.Cu min 0.200 mm at (141.20, 132.12); track inside 0.70 mm; trk-trk,trk-via 
+  K_BUF      3V3_PERIPH  F.Cu min 0.200 mm at (208.43, 147.57); track inside 1.71 mm; trk-trk,trk-via 
+  H7_NRST    MOD_VIN     F.Cu min 0.200 mm at (190.10, 136.22); track inside 1.55 mm; trk-pad,trk-trk,trk-via Q1501.3
+  K1A_H7     3V3_PERIPH  F.Cu min 0.200 mm at (224.77, 81.42); track inside 1.52 mm; trk-trk,trk-via 
+  H7_HB      MOD_3V3     F.Cu min 0.200 mm at (294.77, 92.12); track inside 2.02 mm; trk-pad,trk-trk C2117.1
+  H7_HB      MOD_3V3     F.Cu min 0.200 mm at (294.02, 89.42); track inside 0.50 mm; trk-trk 
+  K1A_H7     MOD_3V3     F.Cu min 0.200 mm at (282.08, 84.82); track inside 0.11 mm; trk-via 
+  K_BUF      3V3_PERIPH  B.Cu min 0.200 mm at (179.22, 142.32); track inside 0.00 mm; via-trk 
+  K_BUF      MOD_3V3     F.Cu min 0.201 mm at (296.73, 129.93); track inside 0.70 mm; trk-via 
+  K_BUF      EXP_3V3     B.Cu min 0.203 mm at (289.32, 83.17); track inside 3.36 mm; trk-trk 
+  H7_NRST    3V3_MOTOR   F.Cu min 0.205 mm at (137.05, 115.53); track inside 0.71 mm; trk-via 
+  NRST_PULL  3V3         F.Cu min 0.205 mm at (222.15, 126.85); track inside 1.35 mm; trk-pad C504.1
+  H7_NRST    3V3_PERIPH  F.Cu min 0.205 mm at (205.38, 136.27); track inside 0.70 mm; trk-via 
+  WDT_B      3V3         F.Cu min 0.211 mm at (113.73, 100.47); track inside 0.00 mm; pad-trk U601.2
+  H7_NRST    5V_AUX      F.Cu min 0.212 mm at (263.38, 139.80); track inside 0.70 mm; trk-via 
+  K_BUF      3V3         F.Cu min 0.216 mm at (138.21, 133.34); track inside 0.00 mm; pad-trk,pad-via U717.4
+  K_BUF      EXP_3V3     B.Cu min 0.216 mm at (288.30, 81.38); track inside 0.92 mm; trk-trk 
+  H7_NRST    MOD_3V3     F.Cu min 0.221 mm at (333.62, 149.55); track inside 0.65 mm; trk-via 
+  K_BUF      3V3_PERIPH  F.Cu min 0.221 mm at (179.12, 144.82); track inside 1.26 mm; trk-trk,trk-via 
+  H7_HB      3V3_PERIPH  F.Cu min 0.225 mm at (225.55, 79.53); track inside 1.10 mm; trk-pad C2017.1
+  H7_HB      3V3         F.Cu min 0.225 mm at (129.00, 97.38); track inside 1.10 mm; trk-trk,trk-via 
+  H7_HB      3V3         F.Cu min 0.225 mm at (122.08, 98.83); track inside 0.91 mm; trk-pad R613.1
+  H7_HB      MOD_3V3     F.Cu min 0.225 mm at (122.08, 98.83); track inside 0.66 mm; trk-pad R613.3
+  H7_NRST    3V3         F.Cu min 0.225 mm at (135.47, 112.32); track inside 0.65 mm; trk-pad U701.3
+  HOLD_CH    3V3_PERIPH  B.Cu min 0.226 mm at (186.47, 124.53); track inside 0.60 mm; trk-via 
+  H7_HB      3V3         F.Cu min 0.227 mm at (117.60, 98.92); track inside 0.45 mm; trk-trk,trk-via 
+  H7_HB      3V3         F.Cu min 0.227 mm at (115.17, 98.88); track inside 0.14 mm; trk-trk,trk-via 
+  K_BUF      3V3_MOTOR   F.Cu min 0.236 mm at (138.96, 149.16); track inside 2.35 mm; pad-trk,trk-trk R764.1
+  K_BUF      3V3_MOTOR   F.Cu min 0.250 mm at (138.12, 152.18); track inside 0.05 mm; trk-trk 
+  K_BUF      3V3_PERIPH  F.Cu min 0.280 mm at (172.60, 118.47); track inside 0.23 mm; trk-via 
+  HOLD_CH    MOTOR_BUS   F.Cu min 0.288 mm at (183.47, 121.53); track inside 0.00 mm; via-trk 
+  K_BUF      3V3         F.Cu min 0.299 mm at (123.94, 128.84); track inside 0.00 mm; pad-trk U710.6
+track length inside, by pair:
+  H7_HB      MOD_3V3     16.87 mm
+  K_BUF      3V3_PERIPH  7.11 mm
+  K_BUF      3V3         5.55 mm
+  K_BUF      3V3_MOTOR   5.12 mm
+  K_BUF      EXP_3V3     4.28 mm
+  H7_NRST    3V3         3.77 mm
+  HOLD_IN    MOD_VIN     3.66 mm
+  K_BUF      MOD_VIN     2.88 mm
+  H7_HB      3V3         2.60 mm
+  K_BUF      MOD_3V3     2.45 mm
+  H7_HB      3V3_PERIPH  2.20 mm
+  HOLD_IN    3V3_PERIPH  1.96 mm
+  H7_NRST    MOD_VIN     1.55 mm
+  K1A_H7     3V3_PERIPH  1.52 mm
+  H7_NRST    MOD_3V3     1.41 mm
+  H7_HB      EXP_3V3     1.40 mm
+  NRST_PULL  3V3         1.35 mm
+  H7_NRST    5V_DISP     0.80 mm
+  K1A_H7     MOD_3V3     0.71 mm
+  H7_NRST    3V3_MOTOR   0.71 mm
+  H7_NRST    3V3_PERIPH  0.70 mm
+  H7_NRST    5V_AUX      0.70 mm
+  HOLD_CH    3V3_PERIPH  0.60 mm
+  WDT_B      3V3         0.00 mm
+  HOLD_CH    MOTOR_BUS   0.00 mm
