@@ -38,3 +38,7 @@ $PY $H/draw.py $B HOLD_IN F.Cu 0.15 153.9,92.6 154.2,92.95 154.555,93.05 154.777
 $PY $H/rmseg.py $B GND 303.825,99.975,304.025,100.175; pro
 $PY $H/rmvia.py $B GND@303.825,99.975; pro
 [ "$LAST" = H4 ] && { cp $B RobotBoardV1.kicad_pcb; exit 0; }
+# H5. The three open Zio socket pads, J1503.8 (N_SPI3_MISO), J1503.12 (N_UARTB_RX), J1504.4 (N_UARTA_RX), and their
+#     far islands: route_board's maps and commit with an exact search (route_dial.py; route_board's A* had run out).
+nice -n 20 $PY $H/route_dial.py $B N_SPI3_MISO,N_UARTB_RX,N_UARTA_RX --small --fanout; pro
+[ "$LAST" = H5 ] && { cp $B RobotBoardV1.kicad_pcb; exit 0; }
