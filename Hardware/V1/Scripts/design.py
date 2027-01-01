@@ -541,7 +541,8 @@ R(s, "100k", "TFT_RST_E", "GND", note="TFT held in reset until firmware writes P
 R(s, "10k", "3V3_PERIPH", "PERIPH_OK", role="R_PERIPH_OK",
   note="Draft9 (Firmware): PERIPH_OK on U504 P5 (was a spare's pull-down). H7Main: 10k (was 100k), because PERIPH_OK now "
        "also feeds U_MODBUF4 ch4 (J1501 pin 38). Module off, its LVC input may leak up to 10 uA (Ioff, TI SCES223U p.6, "
-       "1G125 figure; the SN74LVC125A's own sheet, SCAS290, gives the same Ioff) plus U504's 1 uA (IIH, TI SCPS201F p.7): "
+       "1G125 figure, used as a proxy: the quad SN74LVC125A's sheet, SCAS290T, has no Ioff row; its inputs are 5.5 V "
+       "tolerant, no clamp to VCC) plus U504's 1 uA (IIH, TI SCPS201F p.7). The 10k holds up to ~80 uA of leakage: "
        "HIGH >= 3.06 V at a 3.2 V rail (100k would give 1.91 V, under VIH 2.38 V). design_calcs.py. 3.3 uA, PERIPH on "
        "only. Side effect: PERIPH_OK now reads high from ~2.4 V on 3V3_PERIPH (was ~2.6 V): a rail-present flag, not "
        "a supervisor")

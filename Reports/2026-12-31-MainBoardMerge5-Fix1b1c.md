@@ -88,7 +88,9 @@ WIDTH re-run: 0.
 - CON_DLY runs under JP701 on B.Cu. An F.Cu cut doesn't reach it.
 
 ### 5. Field24 (the off-board 24 V raw input nets)
-- **Netclass Field24:** 0.25 mm clearance, 0.20 mm track, 0.6/0.3 vias. Its 12 nets: START_SUP, START_SUP2,
+- **Netclass Field24:** 0.25 mm clearance, 0.20 mm track, 0.6/0.3 vias. **[Corrected, step 2 text fixes]** Only
+  the clearance is enforced. The routed Field24 copper is 0.15 mm with 0.45/0.2 vias (the router's `--small`
+  sizes, the same as Default). DRC doesn't treat class widths as minima. Its 12 nets: START_SUP, START_SUP2,
   ESTOP_SNS_RAW, BUMP1_IN, BUMP2_IN, CON_AUX_RAW, AUX_SUP, SS_LED_A, ES_LED_A, ST_LED_A, BMP1_LED_A, BMP2_LED_A. It
   is in the `.kicad_pro`, route_board, layout_placement, build_layout and check_netlist (the netlist must export all
   12 as Field24; the Merge5 netlist now fails with 12 NETCLASS lines).
@@ -102,6 +104,8 @@ WIDTH re-run: 0.
      ONB_N and PR_PWM_R, routed again. Dangling stubs came out.
   3. **R3:** BMP2_LED_D again: its old track ran 0.20 mm from D2133.1, now a Field24 pad.
 - **What moved:** the 19 chain nets above (all joined again), ONB_N and PR_PWM_R by R2e's ripold, and BMP2_LED_D.
+  **[Added, step 2 text fixes]** Also START_RAW: it was ripped out of the TRK_FUSED corridor (38 items out) and
+  re-routed by job R1 (12 in; 62.8 → 62.3 mm). Its one old open, at R703.1, is unchanged.
   Net for net, the stuck list is the same as 62900ae's, less PWM_L (now joined).
 - DRC shows no clearance error with Field24's 0.25 mm in force, so START_SUP no longer runs within 0.25 mm of
   CON_AUX_RAW or anything else.
@@ -140,10 +144,10 @@ is hand-routed (U1701.4 → via (219.60, 168.75) → B.Cu → via (212.40, 160.9
 | Case | Result |
 |---|---|
 | Charger absent: U801 low → R803 10k → CHARGER_PRESENT → R1552 0R → CHG_E ← R1528 100k ← 3V3 | **0.30 V** typ; 0.47 V worst at 85 °C (3V3 3.4 V, 1 % parts, U801 VOL 0.1 V, 7 µA leakage); 0.61 V with the 125 °C leakage. LVC125A VIL is 0.70 V at MOD_3V3 2.3–2.7 V and 0.80 V at ≥ 2.7 V (§5.3); TCA9535 P12 VIL ~0.99 V. Reads "no charger". |
-| R803 or R1552 open | CHG_E ≥ 2.49 V at 85 °C (VIH 2.0 V): **"charger in"**, so the robot refuses to arm. An open R803 also pulls CHARGER_PRESENT up, so P12 agrees. Not assured at the 125 °C datasheet leakage (0.98 V). |
+| R803 or R1552 open | CHG_E ≥ 2.49 V at 85 °C (VIH 2.0 V): **"charger in"**, so the robot refuses to arm. An open R803 also pulls CHARGER_PRESENT up, so P12 agrees. Not assured at the 125 °C datasheet leakage (0.98 V). **[Corrected, step 2 text fixes]** D801 leaks ~3–4 µA at 85 °C on Diodes' typical curve (Fig. 2), not ~1 µA. With 4 µA: the high is ≥ **2.19 V**, still over PD1's 2.0 V ("charger in", fails safe), but **not assured for U504 P12** (VIH ≈ 2.24 V), so an open R803 may leave P12 reading "no charger". Firmware's PD1/P12 disagreement check flags that, and PD1 alone still stops the robot. The worst-case low becomes 0.50 V, still under VIL. |
 | **JP801 bridged** | CHARGER_PRESENT is tied to GND, and CHG_E sits on it through R1552's 0R: PD1 and U504 P12 both read **"no charger"**. The override still wins. R1528 adds 33 µA on 3V3 while bridged. |
 | **Mode A** (R1552 open) | The pull-up only defines U1502's unused input. CHARGER_PRESENT and P12 are untouched. |
-| **Module off** (MOD_3V3 0 V), CHG_E at 3V3 | The LVC125A's inputs take 5.5 V whatever the supply (§5.1: VI −0.5 to 6.5 V, no VCC term; "inputs accept voltages to 5.5 V"). So there's no path into MOD_3V3. **But SCAS290T has no Ioff row for this part**, so the checker's "≤ 10 µA" isn't a datasheet figure. The input already saw ~3.0 V with the module off whenever a charger was in. |
+| **Module off** (MOD_3V3 0 V), CHG_E at 3V3 | The LVC125A's inputs take 5.5 V whatever the supply (§5.1: VI −0.5 to 6.5 V, no VCC term; "inputs accept voltages to 5.5 V"). So there's no path into MOD_3V3. **But SCAS290T has no Ioff row for this part**, so the checker's "≤ 10 µA" isn't a datasheet figure. **[Added, step 2 text fixes]** The 10 µA is the 74LVC1G125's Ioff (SCES223U). The README's "Ioff buffer" lines for the quad part now say "5.5 V tolerant inputs, no clamp to VCC", and R513's note says the 1G125 figure is a proxy; R513's 10k holds to about 80 µA of leakage. The input already saw ~3.0 V with the module off whenever a charger was in. |
 | **Park current** (mode B, always-on 3V3) | **+30 µA with no charger** (3.3 V / 110k into U801's low output), ≈ +5.7 µA from the pack. 0 with a charger in (it was 30 µA then). Mode-B total: **47.2 µA typ, 58.7–76.0 hot** (was 41.5 / 53.0–70.3). Typical is still under 60 µA; the 5 µA-hot case is now 58.7. |
 
 **Still open:** an open U1502 pin-9 joint floats the input. No pull on CHG_E fixes that; firmware comparing PD1 with

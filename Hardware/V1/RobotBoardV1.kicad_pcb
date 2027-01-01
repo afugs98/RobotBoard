@@ -117258,6 +117258,7 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -226943,7 +226944,7 @@
 				)
 			)
 		)
-		(property "Notes" "Draft9 (Firmware): PERIPH_OK on U504 P5 (was a spare's pull-down). H7Main: 10k (was 100k), because PERIPH_OK now also feeds U_MODBUF4 ch4 (J1501 pin 38). Module off, its LVC input may leak up to 10 uA (Ioff, TI SCES223U p.6, 1G125 figure; the SN74LVC125A's own sheet, SCAS290, gives the same Ioff) plus U504's 1 uA (IIH, TI SCPS201F p.7): HIGH >= 3.06 V at a 3.2 V rail (100k would give 1.91 V, under VIH 2.38 V). design_calcs.py. 3.3 uA, PERIPH on only. Side effect: PERIPH_OK now reads high from ~2.4 V on 3V3_PERIPH (was ~2.6 V): a rail-present flag, not a supervisor"
+		(property "Notes" "Draft9 (Firmware): PERIPH_OK on U504 P5 (was a spare's pull-down). H7Main: 10k (was 100k), because PERIPH_OK now also feeds U_MODBUF4 ch4 (J1501 pin 38). Module off, its LVC input may leak up to 10 uA (Ioff, TI SCES223U p.6, 1G125 figure, used as a proxy: the quad SN74LVC125A's sheet, SCAS290T, has no Ioff row; its inputs are 5.5 V tolerant, no clamp to VCC) plus U504's 1 uA (IIH, TI SCPS201F p.7). The 10k holds up to ~80 uA of leakage: HIGH >= 3.06 V at a 3.2 V rail (100k would give 1.91 V, under VIH 2.38 V). design_calcs.py. 3.3 uA, PERIPH on only. Side effect: PERIPH_OK now reads high from ~2.4 V on 3V3_PERIPH (was ~2.6 V): a rail-present flag, not a supervisor"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -238363,6 +238364,17 @@
 		(at 134.5 130.75 0)
 		(layer "F.SilkS")
 		(uuid "03c46487-3319-4e9c-b9bd-39f2b1fdc1cc")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "CUT"
+		(at 138.35 125.7 0)
+		(layer "F.SilkS")
+		(uuid "df0c520d-353b-43b5-a68a-a9f352b756b3")
 		(effects
 			(font
 				(size 1 1)

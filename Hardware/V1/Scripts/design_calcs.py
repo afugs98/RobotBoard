@@ -445,13 +445,17 @@ def draft9():
           "draws ~28 uA from the bus, as R_MB_TOP already does. Cost: 1 comparator + 2 gates + 9 passives")
     # Firmware's PERIPH_OK
     # H7Main: R_PERIPH_OK 10k (was 100k): PERIPH_OK also feeds U_MODBUF4 ch4 (J1501 pin 38), whose LVC input may leak
-    # 10 uA (Ioff, module off; TI SCES223U p.6) on top of U504's 1 uA (IIH, TI SCPS201F p.7)
+    # 10 uA (Ioff, module off; TI SCES223U p.6, the 74LVC1G125's figure, a proxy: the quad SN74LVC125A's SCAS290T has
+    # no Ioff row, its inputs are 5.5 V tolerant with no clamp to VCC) on top of U504's 1 uA (IIH, TI SCPS201F p.7)
     leak = 10e-6 + 1e-6
     for rtop in (10e3, 100e3):
         vh = (V33[0] - rtop * leak) * 1e6 / (1e6 + rtop)
         print("  PERIPH_OK (H7Main): %.0fk from 3V3_PERIPH, 1M to GND, %.0f uA leakage: %.2f V high (VIH 0.7 x %.1f V = "
               "%.2f V)%s" % (rtop / 1e3, leak * 1e6, vh, V33[2], 0.7 * V33[2], "  <- fitted" if rtop == 10e3 else
               "  (Draft9 value: fails with the module buffer)"))
+    lmax = ((V33[0] * 1e6 / (1e6 + 10e3)) - 0.7 * V33[2]) / (10e3 * 1e6 / (1e6 + 10e3))
+    print("  PERIPH_OK margin (step 2 text fixes): with 10k and 1M the high stays over VIH up to %.0f uA of leakage "
+          "(%.0f x the 11 uA used)" % (lmax * 1e6, lmax / leak))
     print("  PERIPH_OK: 0 V with PERIPH off; %.1f uA with PERIPH on (10k + 1M); 0 parked" % (V33[1] / 1.01e6 * 1e6))
     print("  P04/P05 (ONB_N, MDD_N): 10k up from PERIPH, now 1M down: with PERIPH off they read LOW (both 'link fitted') "
           "-> firmware must not read them as a mode until PERIPH_OK is high. With PERIPH on: %.2f V high" % (V33[0] / 1.01))
@@ -908,18 +912,26 @@ def h7main():
     # Charger absent: U801 (LVC1G14) low -> R803 10k -> CHARGER_PRESENT -> R1552 0R -> CHG_E -> R1528 100k -> 3V3.
     # Sources: SN74LVC125A SCAS290T (Rev. Sept 2024, TI) §5.3 VIL 0.8 V at VCC 2.7-3.6 V, 0.7 V at 2.3-2.7 V; §5.5 II
     # +-5 uA (-40..85 C), +-20 uA (to 125 C). TCA9535 SCPS201F §(rec. op.) VIL 0.3 x VCC. SN74LVC1G14 SCES218AA VOL
-    # 0.1 V at 100 uA. 3V3 3.2-3.4 V EST; resistors 1 %; leak = the buffer + U504 P12 (1 uA) + D801 (~1 uA EST)
-    for tag, v3, vol, r8, r28, leak in (("typ", 3.3, 0.0, 10e3, 100e3, 0.0), ("worst 85 C", 3.4, 0.1, 10.1e3, 99e3, 7e-6),
-                                         ("worst 125 C", 3.4, 0.1, 10.1e3, 99e3, 22e-6)):
+    # 0.1 V at 100 uA. 3V3 3.2-3.4 V EST; resistors 1 %. Leak = the buffer (II) + U504 P12 (1 uA) + D801. D801 (BAT54S):
+    # MainBoardMerge5 step 2 text fixes (checker's re-check of 663aeb3, nit 4): Diodes' typical reverse-current curve
+    # (Datasheets/Diodes-BAT54-A-C-S.pdf, Fig. 2) reads ~2 uA at 75 C and 3 V, so ~3-4 uA at 85 C: 4 uA used (was ~1 uA
+    # EST). No D801 figure is read at 125 C, so that row counts only the buffer's 20 uA + 1 uA: a lower bound.
+    for tag, v3, vol, r8, r28, leak in (("typ", 3.3, 0.0, 10e3, 100e3, 0.0),
+                                         ("worst 85 C", 3.4, 0.1, 10.1e3, 99e3, 10e-6),
+                                         ("125 C, without D801 (lower bound)", 3.4, 0.1, 10.1e3, 99e3, 21e-6)):
         vlo = vol + (v3 - vol) * r8 / (r8 + r28) + leak * (r8 * r28 / (r8 + r28))
         print("  CHG_E low, charger absent (%s): %.2f V (LVC125A VIL 0.70 V at MOD_3V3 2.3-2.7 V, 0.80 V at >= 2.7 V; "
               "TCA9535 P12 VIL ~0.99 V)" % (tag, vlo))
-    for tag, leak in (("85 C", 7e-6), ("125 C", 22e-6)):
+    vih_p12 = 0.7 * 3.2
+    for tag, leak in (("85 C", 10e-6), ("125 C, without D801 (lower bound)", 21e-6)):
         vh = 3.2 - leak * 101e3
-        print("  CHG_E high with R803 or R1552 open (%s): >= %.2f V (3V3 3.2 V, 101k, %d uA of leakage; VIH 2.0 V): %s"
-              % (tag, vh, round(leak * 1e6), "reads 'charger in', fails safe" if vh >= 2.0 else
-                 "NOT assured at the datasheet's 125 C leakage (a board inside the robot isn't expected near 125 C; "
-                 "the 85 C figure is the design case)"))
+        print("  CHG_E high with R803 or R1552 open (%s): >= %.2f V (3V3 3.2 V, 101k, %d uA of leakage). PD1 (LVC125A "
+              "VIH 2.0 V): %s. U504 P12 (TCA9535 VIH 0.7 x 3.2 = %.2f V): %s"
+              % (tag, vh, round(leak * 1e6), "'charger in', fails safe" if vh >= 2.0 else "NOT assured",
+                 vih_p12, "'charger in'" if vh >= vih_p12 else "NOT assured, may read either way"))
+    print("  So an open R803 may leave PD1 'charger in' and P12 'no charger'. PD1 alone decides arming in mode B, so the "
+          "robot still refuses to arm (fails safe), and Firmware's PD1/P12 disagreement check flags the mismatch. Not "
+          "assured at 125 C (a board inside the robot isn't expected near 125 C; 85 C is the design case)")
     print("  JP801 bridged: CHARGER_PRESENT, and CHG_E through R1552 0R, at 0 V: PD1 and P12 read 'no charger' (the "
           "override); R1528 adds 33 uA on 3V3 while bridged. Park: +30 uA on 3V3 with no charger (~+5.7 uA from the "
           "pack), 0 with one in (was 30 uA with one in, into the old pull-down)")
