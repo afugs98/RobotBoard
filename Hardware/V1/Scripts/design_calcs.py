@@ -916,14 +916,16 @@ def h7main():
     # MainBoardMerge5 step 2 text fixes (checker's re-check of 663aeb3, nit 4): Diodes' typical reverse-current curve
     # (Datasheets/Diodes-BAT54-A-C-S.pdf, Fig. 2) reads ~2 uA at 75 C and 3 V, so ~3-4 uA at 85 C: 4 uA used (was ~1 uA
     # EST). No D801 figure is read at 125 C, so that row counts only the buffer's 20 uA + 1 uA: a lower bound.
+    # MainBoardMerge5 step 3 (checker's CheckZio nit 3): D801's 4 uA is a TYPICAL-curve estimate (EST), not a bound;
+    # the BAT54S sheet gives a maximum only at 25 C. The 'worst 85 C' rows use it as the best figure on file.
     for tag, v3, vol, r8, r28, leak in (("typ", 3.3, 0.0, 10e3, 100e3, 0.0),
-                                         ("worst 85 C", 3.4, 0.1, 10.1e3, 99e3, 10e-6),
+                                         ("worst 85 C, D801 typical-curve EST", 3.4, 0.1, 10.1e3, 99e3, 10e-6),
                                          ("125 C, without D801 (lower bound)", 3.4, 0.1, 10.1e3, 99e3, 21e-6)):
         vlo = vol + (v3 - vol) * r8 / (r8 + r28) + leak * (r8 * r28 / (r8 + r28))
         print("  CHG_E low, charger absent (%s): %.2f V (LVC125A VIL 0.70 V at MOD_3V3 2.3-2.7 V, 0.80 V at >= 2.7 V; "
               "TCA9535 P12 VIL ~0.99 V)" % (tag, vlo))
     vih_p12 = 0.7 * 3.2
-    for tag, leak in (("85 C", 10e-6), ("125 C, without D801 (lower bound)", 21e-6)):
+    for tag, leak in (("85 C, D801 4 uA typical-curve EST", 10e-6), ("125 C, without D801 (lower bound)", 21e-6)):
         vh = 3.2 - leak * 101e3
         print("  CHG_E high with R803 or R1552 open (%s): >= %.2f V (3V3 3.2 V, 101k, %d uA of leakage). PD1 (LVC125A "
               "VIH 2.0 V): %s. U504 P12 (TCA9535 VIH 0.7 x 3.2 = %.2f V): %s"

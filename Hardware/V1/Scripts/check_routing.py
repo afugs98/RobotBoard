@@ -206,8 +206,10 @@ print("\n".join(l_))
 fails += f_
 
 # FANOUT (routing stage): no track, via or outer pour of any net inside a socket fan-out zone, and each socket pad
-# either reaches its plane (GND) or is a deferred stub whose net has an end point (own pad or via) within
-# FANOUT_END / ANCHOR_REACH of the zone. The deferred stubs are listed: they are the unconnected items DRC reports.
+# of a non-plane net is a deferred stub whose net has an end point (own pad or via) within FANOUT_END / ANCHOR_REACH
+# of the zone. The deferred stubs are listed: they are the unconnected items DRC reports. Plane-net socket pads (GND)
+# are skipped: no FANOUT rule checks that they reach their plane (ISLANDS and DRC's unconnected list do). Corrected
+# in MainBoardMerge5 step 3 (checker's CheckZio nit 6): this comment used to say each pad "reaches its plane (GND)".
 fz = RB.fanout_zones(b)
 
 

@@ -192,6 +192,8 @@ FANOUT_SOCKETS = ("J1502", "J1503", "J1504", "J1505")
 # socket pads alone is an island to route like any other, not a deferred stub. Without it, nothing changes. ripold
 # still keeps off chains by the old zones (ripable), so it can't take out the anchors or the stubs it has just drawn.
 FANOUT_RELEASED = "fanout" in OPT
+if FANOUT_RELEASED and "anchors" in OPT:          # MainBoardMerge5 step 3 (CheckZio nit 6): with the zones gone,
+    sys.exit("route_board: --anchors does nothing with --fanout (the fan-out zones are released); give one or the other")
 FANOUT_BODY = 1.27                # mm beyond the pad rows: the socket body (ASSUMED, placement report section 4)
 FANOUT_MARGIN = 1.2               # mm beyond the body
 FANOUT_END = 1.0                  # mm: a socket net's own pad this close to the zone is its end point
