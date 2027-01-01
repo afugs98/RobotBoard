@@ -867,7 +867,13 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
   push-pull output) is held high while PERIPH is on. That defeats the K1-coil weld check, the Start-press arming
   (ARMED_L) and the timer resets (KB_N); it keeps the drive-enable and break inputs armed, and M_KBUF and CHAIN_OK
   report "chain closed". **Still works:** the contactor and precharge are fed from CHAIN_K, so the e-stop and chain
-  trips still drop the contactor in hardware (latent fault, not an immediate hazard).
+  trips still drop the contactor in hardware (latent fault, not an immediate hazard). **[Added 2027-01-01, the
+  lead, checked on the step 3 netlist and agreed with Firmware]** A heartbeat stop or K1_ALLOW low also still drops
+  K1, and so the contactor, with K_BUF stuck high: K_BUF is U717's output and feeds only inputs. It isn't in K1's coil
+  path (K1_COIL_LO → Q703 WDT_OK → Q727 STR_OK → JP701 → Q729 K1_ALLOW → GND) or on U601's inputs, and the
+  contactor's coil is fed from CHAIN_K. U702's Start gate doesn't use K_BUF. **The hardware cost:** KB_N (Q723) stays
+  low, so the CON_DLY and PRE_WIN timers aren't reset at disarm. A re-arm could then close the contactor without the
+  precharge delay, so firmware must hold K1_ALLOW low once PA-KBUF or S-PT-3 has latched the fault.
   **Firmware:** **[Corrected 2027-01-01, CheckStep4Plan MUST 1: the step 3 text said only a pre-arm check
   watches PE6. That was wrong; the lead was right. Updated the same day with Firmware's check of its code
   (BoardV1Mdds30 fb32fe3), and "S-PT-3" used rightly.]** Sources: the Firmware answers, `Jobs/2026-12-RobotBoard/Research/2026-12-31-FirmwareSafetyLoopAnswers.md`
@@ -886,7 +892,8 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
       fresh reads, or it latches. Pre-arm checks see only a rail that's on then: 3V3 and MOD_3V3, and 3V3_PERIPH
       (PA-KBUF waits for PERIPH_OK), but **never 3V3_MOTOR**, which comes from MOTOR_BUS and is down before arming.
       EXP_3V3: not traced (OPEN).
-  - **Known gaps:** the hardware effect until firmware reacts (at an e-stop, DRV_RUN and the H7 break don't act; the
+  - **Known gaps:** a re-arm after the disarm, until firmware latches the fault: the timers weren't reset (KB_N held
+    low), so the contactor could close without the precharge delay; the hardware effect until firmware reacts (at an e-stop, DRV_RUN and the H7 break don't act; the
     contactor, fed from CHAIN_K, still drops it, and once checks 1 and 5 are built, firmware acts in about 40 ms); a
     welded pole B plus this short (the contactor stays fed; firmware can only hold MOE and DRIVE_EN off); **mode A**,
     where nothing reads K_BUF; and pack-voltage shorts, where parts are damaged and the outcome can't be predicted.
