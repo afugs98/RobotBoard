@@ -224,6 +224,25 @@ netlist regenerated (1,017 parts, 583 nets), and the board updated to match.
   `Exports/RobotBoardV1-MainBoardMerge5-1b-2026-12-31-*` and `-1c-2026-12-31-*`. **Report:**
   `Reports/2026-12-31-MainBoardMerge5-Fix1b1c.md`.
 
+### MainBoardMerge5 step 2, Zio (2027-01-01): the socket fan-out released and routed
+
+- **`--fanout`** (`route_board.py`, `check_routing.py`, `check_ripold.py`): the Owner laid the real Nucleo on the 1:1
+  print and it lines up, so the fan-out keep-out zones are gone. Socket-only groups route like any island.
+  check_routing's FANOUT counts socket pads not yet joined to their net. Without the flag, the old rule holds.
+- **One `--only` run** on 103 nets (the 58 socket signal nets and the stuck H7 I/O behind them), with ripold. ripold
+  undid all it tried. MOD_3V3 and NUC_VIN (floored) and MOTOR_BUS, MOTOR_BUS_IN and TRK_FUSED were left off.
+- **D2115.2's GND:** the run's new EXP_ENC2_A via cut the pad's GND via off the In1 fill. A second GND via at
+  (304.85, 100.50) fixes it, with no copper moved. The old via stays (a DRC dangling-via warning) until step 3.
+- **Results against 663aeb3:**
+  - socket pads open 5 of 61 (MOD_3V3, NUC_VIN, J1503.8, J1503.12, J1504.4);
+  - islands 149 on 101 nets (165 on 110);
+  - DRC 0 errors, 154 unconnected (226);
+  - JOINED 25 (28), none new;
+  - WIDTH, R3, R5, ONE and VIP 0.
+  - No power, guarded or floored copper moved (a net-by-net diff); every other check as before.
+- **Replay:** `Scripts/hand/run_merge5_zio.sh`. **Logs:** `Exports/RobotBoardV1-MainBoardMerge5-Zio-2027-01-01-*`.
+  **Report:** `Reports/2027-01-01-MainBoardMerge5-Zio.md`.
+
 ## MainBoardFinish4 (2026-12-31, branch MainBoardFinish4) — NOT FINISHED, a little better than cff772c; checked OK, the line
 
 A finishing pass on cff772c's board: `route_board.py --ripold` (rip other nets' signal copper near each stuck pin,

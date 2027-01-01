@@ -1,0 +1,5 @@
+stuck islands: 149 on 101 nets
+by group: 2: 38, 3: 26, 4: 85
+by sheet: p15: 52, p16: 39, p18: 36, p5: 20, p7: 17, p4: 15, p21: 15, p17: 15, p20: 9, p9: 8, p19: 6, p12: 6, p3: 3, p11: 2, p10: 1
+deferred socket stubs: 5
+wrote Exports/RobotBoardV1-MainBoardMerge5-Zio-2027-01-01-stuck.tsv
