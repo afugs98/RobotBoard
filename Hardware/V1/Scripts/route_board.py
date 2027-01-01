@@ -117,7 +117,12 @@ CLASSES = {"sig": (0.20, 0.15, False, 0), "s4": (0.40, 0.15, False, 0),
            "p06": (0.55, 0.25, False, 0),
            # MainBoardRouteSmall fixes (checker on 03c9070, finding 6): an R5 guarded net that is also high-Z
            # (K_BUF) keeps 0.2 mm and 0.6/0.3 mm vias under --small, and R3's 1 mm from Power-class copper
-           "hzg": (0.20, 0.15, False, 0), "hzgvia": (0.60, 0.15, True, 0.30)}     # 2 A supply doesn't jump to 1.0 mm round fine-pitch parts  # MainBoardRouteSmall: one via for a 2-3 A connection (F1101's 3 A)
+           "hzg": (0.20, 0.15, False, 0), "hzgvia": (0.60, 0.15, True, 0.30),
+           # MainBoardMerge5 1b: TRK_FUSED at F1101's 4 A trip needs 1.34 mm (route_width): a 1.4 mm plain class
+           "w14": (1.40, 0.15, False, 0),
+           # MainBoardMerge5 1b (the coordinator, on the checker's finding 8): the off-board 24 V field inputs
+           # (the .kicad_pro's Field24 netclass) keep their width and 0.25 mm from every other net
+           "f2": (0.20, 0.25, False, 0), "fvia": (0.60, 0.25, True, 0.30)}     # 2 A supply doesn't jump to 1.0 mm round fine-pitch parts  # MainBoardRouteSmall: one via for a 2-3 A connection (F1101's 3 A)
 SMALL = "small" in OPT
 if SMALL:
     # MainBoardRouteSmall (Wags's call, 2026-12-30): signal nets only, 0.15 mm tracks and 0.45/0.2 mm vias, JLC's
@@ -125,12 +130,14 @@ if SMALL:
     # (JLCPCB-2026-12-23-V3.kicad_dru: via_diameter min 0.45 for holes < 0.3, hole 0.20 min). Clearances unchanged.
     # Power, supply and plane nets keep 0.6/0.3 or 0.8/0.4 vias and never go below their route_width floor.
     CLASSES.update({"sig": (0.15, 0.15, False, 0), "hz": (0.15, 0.15, False, 0),
-                    "sv": (0.45, 0.15, True, 0.20), "hzvia": (0.45, 0.15, True, 0.20)})
+                    "sv": (0.45, 0.15, True, 0.20), "hzvia": (0.45, 0.15, True, 0.20),
+                    "f2": (0.15, 0.25, False, 0), "fvia": (0.45, 0.25, True, 0.20)})   # Field24: as sig / sv
 # A via's own current (EST, 20 um plating: barrel area as an equivalent 1 oz track, then route_width.ipc_w); a
 # connection carrying more is routed on one layer, with no via (route_net).
 VIA_AMPS = {"pvia": 2.0, "via": 1.5, "sv": 1.0 if SMALL else 1.5, "hzvia": 1.0 if SMALL else 1.5, "hvia": 3.0,
-            "hzgvia": 1.5}
-FAMILY = {"power": ["p02", "p04", "p06", "p10", "p20"], "plain": ["sig", "s2", "s4", "s6", "w10"], "hz": ["hz", "hzg"]}
+            "hzgvia": 1.5, "fvia": 1.0 if SMALL else 1.5}
+FAMILY = {"power": ["p02", "p04", "p06", "p10", "p20"], "plain": ["sig", "s2", "s4", "s6", "w10", "w14"],
+          "hz": ["hz", "hzg"]}
 HV_CLR = 1.0                      # R3: mm from a high-Z net to Power-class copper
 SPLIT_GUARD = 0.25                # R2: mm kept between a B.Cu track's edge and an In2 split or void
 IN2_SLIVER = 0.30                 # R2 (fix pass 3): In2 web kept round a split net's via antipad (zone min width 0.25)
@@ -138,7 +145,7 @@ THERM_EXT = 0.40                  # MainBoardRouteSmall: mm of free pour kept be
 THERM_MIN_A = 1.0                 # outer-pour spoke keep-outs only for nets of at least this design current
 IN2_CLR = 0.50                    # R2 (fix pass 2): In2's zone clearance, the antipad round other nets' holes
 SPLIT_VIA_GAP = 2 * (0.30 + IN2_CLR) + IN2_SLIVER + 0.05   # R2 (routing stage): min spacing of a split net's own vias
-FALLBACK = {"hz": ["hz"], "hzg": ["hzg"], "s2": ["s2"], "w10": ["w10", "s4", "sig"], "p20": ["p20", "p10", "p04", "p02"], "p10": ["p10", "p04", "p02"], "s4": ["s4", "sig"],
+FALLBACK = {"hz": ["hz"], "hzg": ["hzg"], "s2": ["s2"], "f2": ["f2"], "w10": ["w10", "s4", "sig"], "p20": ["p20", "p10", "p04", "p02"], "p10": ["p10", "p04", "p02"], "s4": ["s4", "sig"],
             "sig": ["sig"]}       # signal nets only since MainBoardRouteSmall; floored nets use width_classes()
 PLANE_NETS = {"GND": ("In1", "GND"), "3V3": ("In2", "3V3"), "3V3_PERIPH": ("In2", "3V3_PERIPH")}
 SUPPLY = {"MOD_3V3", "USB_3V3", "3V3_MOTOR", "3V3_BUCK", "TRK_5V", "SENS_VIN", "MOD_VIN", "USB_VBUS", "TRK_VIN",
@@ -221,6 +228,13 @@ def short(n):
 # net classes from the project file (patterns are full net names)
 _PRO = json.load(open(PRO))
 POWER_FULL = {d["pattern"] for d in _PRO["net_settings"].get("netclass_patterns", []) if d["netclass"] == "Power"}
+# MainBoardMerge5 1b: the off-board 24 V field inputs (cable pins and the LED anodes behind them), 0.25 mm clearance
+FIELD_FULL = {d["pattern"] for d in _PRO["net_settings"].get("netclass_patterns", []) if d["netclass"] == "Field24"}
+FIELD_CLR = next((c["clearance"] for c in _PRO["net_settings"]["classes"] if c["name"] == "Field24"), 0.25)
+
+
+def is_field(full):
+    return full in FIELD_FULL or short(full) in FIELD_FULL
 NET_SHEETS = {}
 for _q in design.PARTS:
     for _n in _q["pins"].values():
@@ -258,6 +272,8 @@ def wclass(full):
         return "hzg" if is_highz(full) else "s2"   # nets first: K_BUF (high-Z too) had gone to 0.15 mm as "hz"
     if is_highz(full):
         return "hz"
+    if is_field(full):                    # MainBoardMerge5 1b: the Field24 netclass (no floor on these nets)
+        return "f2"
     if re.match(r"^WS[1-4]_LDO$", s):
         return "w10"
     if s == "BRAKE_PWR":
@@ -279,6 +295,8 @@ def via_class_of(full):
         return "pvia"
     if c == "hzg":
         return "hzgvia"
+    if c == "f2":
+        return "fvia"
     if s in GUARDED or W.has_floor(s) or s in PLANE_NETS:
         return "via"                      # guarded: R5's via band (abandv) is sized for 0.6 mm
     if c == "hz":
@@ -438,6 +456,7 @@ class Model:
                 self.nets[nc] = short(ni.GetNetname())
         self.code = {v: k for k, v in self.nets.items()}
         self.powercls = {nc for nc, f in self.full.items() if wclass(f) in ("p10", "p20")}
+        self.fieldcls = {nc for nc, f in self.full.items() if is_field(f)}     # MainBoardMerge5 1b: Field24
         self.highz = {nc for nc, f in self.full.items() if wclass(f) in ("hz", "hzg")}
         self.hzx = [np.full((NY, NX), -1, np.int16) for _ in LAYS]   # R3 bands of high-Z pads on power parts
         self.hzx_sets = []
@@ -483,7 +502,7 @@ class Model:
                                                                           self.n_thermal), flush=True)
 
     def clr_of(self, net):
-        return 0.25 if net in self.powercls else 0.15
+        return 0.25 if net in self.powercls else (max(FIELD_CLR, 0.15) if net in self.fieldcls else 0.15)
 
     def _mark_hzx(self, li, lm, pw):
         """R3 band of a high-Z pad on a power part: each cell keeps the set of Power-class nets exempt there. Where

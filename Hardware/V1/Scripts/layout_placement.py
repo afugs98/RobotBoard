@@ -329,6 +329,13 @@ POWER_PATH = ["PACK_IN", "PACK_FUSED", "PACK_PROT", "SW_PRE", "SW_24V", "PUMP_PW
 POWER_NETS = ["PACK_IN", "PACK_FUSED", "PACK_PROT", "SW_PRE", "SW_24V", "PUMP_PWR", "PUMP_LO", "BRAKE_PWR",
               "BRAKE1_LO", "BRAKE2_LO", "BRAKE3_LO", "BRAKE4_LO", "MOTOR_BUS_IN", "MOTOR_BUS", "PRE_IN", "PRE_SW",
               "PRE_TCO", "PRE_R", "PRE_R2", "DIS_PTC", "DIS_D", "SAFETY_24V", "CHAIN_K", "STOP_RET", "CON_LO"]
+# MainBoardMerge5 1b (the coordinator, on the checker's finding 8: the placement brief asked for 24 V-class clearance,
+# and the robot lives outdoors): the off-board 24 V field inputs get the Field24 netclass, 0.25 mm clearance at their
+# own width. The opto cable pins (24 V on a miswire), the contactor's aux contact pair (24 V from CHAIN_K), and the LED
+# anodes behind the cable pins (with 24 V on a cable pin the BAS416 holds it off the rail, so the anode node sits near
+# the cable's voltage).
+FIELD_NETS = ["START_SUP", "START_SUP2", "ESTOP_SNS_RAW", "BUMP1_IN", "BUMP2_IN", "CON_AUX_RAW", "AUX_SUP",
+              "SS_LED_A", "ES_LED_A", "ST_LED_A", "BMP1_LED_A", "BMP2_LED_A"]
 
 # ---------------------------------------------------------------- notes
 FAB_NOTES = [

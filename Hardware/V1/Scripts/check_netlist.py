@@ -1108,6 +1108,19 @@ for n_ in POWER_NETS:
               "give it default-class width and clearance" % (n_, fn_))
         # the export also names the class KiCad itself matched (the netlist must be exported with this .kicad_pro)
         check(cl_ in (None, "Power"), "NETCLASS: %s exports as class %r, not Power (KiCad's own match)" % (n_, cl_))
+# MainBoardMerge5 1b: the same for the off-board 24 V field inputs (layout_placement.FIELD_NETS) and Field24, whose
+# 0.25 mm clearance the router (route_board FIELD_FULL) and DRC both take from the .kicad_pro
+FIELD_NETS = next(ast.literal_eval(n_.value) for n_ in ast.parse(open(os.path.join(HERE, "layout_placement.py")).read()).body
+                  if isinstance(n_, ast.Assign) and getattr(n_.targets[0], "id", "") == "FIELD_NETS")
+_fld_pat = [d_["pattern"] for d_ in _pro["net_settings"].get("netclass_patterns", []) if d_["netclass"] == "Field24"]
+_fld_cls = [c_ for c_ in _pro["net_settings"]["classes"] if c_["name"] == "Field24"]
+check(len(_fld_cls) == 1 and _fld_cls[0]["clearance"] >= 0.25 - 1e-9,
+      "NETCLASS: RobotBoardV1.kicad_pro needs one Field24 class with clearance >= 0.25 mm")
+for n_ in FIELD_NETS:
+    for fn_, cl_ in _full.get(n_, [(None, None)]):
+        check(fn_ is not None and any(fnmatch.fnmatchcase(fn_, pt_) for pt_ in _fld_pat),
+              "NETCLASS: %s (netlist name %r) matches no Field24 pattern in RobotBoardV1.kicad_pro" % (n_, fn_))
+        check(cl_ in (None, "Field24"), "NETCLASS: %s exports as class %r, not Field24 (KiCad's own match)" % (n_, cl_))
 print("structure: %d checks" % nstruct)
 
 # ---------------------------------------------------------------- Draft11: every pad on a net; pin-map audit

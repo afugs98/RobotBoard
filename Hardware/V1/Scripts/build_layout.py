@@ -974,9 +974,13 @@ ns = pro["net_settings"]
 dflt = next(c for c in ns["classes"] if c["name"] == "Default")
 dflt.update(clearance=0.15, track_width=0.20, via_diameter=0.60, via_drill=0.30)
 pw = dict(dflt); pw.update(name="Power", clearance=0.25, track_width=1.0, via_diameter=0.80, via_drill=0.40, priority=0)
+# MainBoardMerge5 1b: Field24, the off-board 24 V field inputs (layout_placement.FIELD_NETS): 0.25 mm clearance
+fld = dict(dflt); fld.update(name="Field24", clearance=0.25, track_width=0.20, via_diameter=0.60, via_drill=0.30,
+                             priority=1)
 dflt["priority"] = 2147483647
-ns["classes"] = [dflt, pw]
-ns["netclass_patterns"] = [{"netclass": "Power", "pattern": FULL.get(n, n)} for n in POWER_NETS]
+ns["classes"] = [dflt, pw, fld]
+ns["netclass_patterns"] = [{"netclass": "Power", "pattern": FULL.get(n, n)} for n in POWER_NETS] + \
+                          [{"netclass": "Field24", "pattern": FULL.get(n, n)} for n in FIELD_NETS]
 ns["netclass_assignments"] = None
 open(pro_path, "w").write(json.dumps(pro, indent=2) + "\n")
 

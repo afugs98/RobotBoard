@@ -396,6 +396,25 @@
         "via_diameter": 0.8,
         "via_drill": 0.4,
         "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.25,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Field24",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
       }
     ],
     "meta": {
@@ -503,6 +522,54 @@
       {
         "netclass": "Power",
         "pattern": "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON_LO"
+      },
+      {
+        "netclass": "Field24",
+        "pattern": "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/START_SUP"
+      },
+      {
+        "netclass": "Field24",
+        "pattern": "/4. ESP32-WROOM-32E and its pins/START_SUP2"
+      },
+      {
+        "netclass": "Field24",
+        "pattern": "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/ESTOP_SNS_RAW"
+      },
+      {
+        "netclass": "Field24",
+        "pattern": "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/BUMP1_IN"
+      },
+      {
+        "netclass": "Field24",
+        "pattern": "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/BUMP2_IN"
+      },
+      {
+        "netclass": "Field24",
+        "pattern": "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CON_AUX_RAW"
+      },
+      {
+        "netclass": "Field24",
+        "pattern": "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/AUX_SUP"
+      },
+      {
+        "netclass": "Field24",
+        "pattern": "/4. ESP32-WROOM-32E and its pins/SS_LED_A"
+      },
+      {
+        "netclass": "Field24",
+        "pattern": "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/ES_LED_A"
+      },
+      {
+        "netclass": "Field24",
+        "pattern": "/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/ST_LED_A"
+      },
+      {
+        "netclass": "Field24",
+        "pattern": "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/BMP1_LED_A"
+      },
+      {
+        "netclass": "Field24",
+        "pattern": "/21. Nucleo power (7.5 V VIN, 5 V) and I{slash}O: CAN-FD, expansion header, bumpers, display, relay board/BMP2_LED_A"
       }
     ]
   },

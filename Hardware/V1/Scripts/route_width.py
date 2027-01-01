@@ -35,6 +35,21 @@ NECK_STEPS = (0.20, 0.40, 0.55, 1.00)
 # the pad it touches. 1.00 mm (w10 / p10) joins the steps, so a 1.5 mm connector pad's neck is 1.0 mm, not 0.55 mm.
 NECK_FINE = 0.85                 # a pad is fine pitch if its narrow side is under NECK_FINE x the need
 
+# MainBoardMerge5 1b: the fuses' trip currents (A) and where each comes from. A fuse's pads carry this (pad_amps),
+# not the hold in its value string.
+F102_SRC = ("F102 LUTE 2512L100/60QR (C41414038): 1.00 A hold, 1.80 A trip at 25 C "
+            "(Datasheets/LUTE-2512L-viaLCSC.pdf, p.1 table)")
+F103_SRC = ("F103 Bel 0679L2000-01: 2 A fast-acting one-time fuse, carries 100 % for >= 4 h and opens at 200 % in <= 5 s "
+            "(Datasheets/BelFuse-0679L-Series.pdf p.1-2); sized at its 2 A rating, the most it passes for long")
+F701_SRC = ("F701 LUTE 1812L100/60GRW (C56705121): 1.00 A hold, 1.80 A trip at 25 C "
+            "(Datasheets/LUTE-1812L-viaLCSC.pdf, p.1 table)")
+F702_SRC = ("F702 LUTE 1812L020/60GR (C20608683): 0.20 A hold, 0.40 A trip at 25 C "
+            "(Datasheets/LUTE-1812L020-viaLCSC.pdf, p.2 table)")
+F1101_SRC = ("F1101 LUTE 2920L200/60GR (C49326266): 2.00 A hold, 4.00 A trip at 25 C "
+             "(Datasheets/LUTE-2920L-viaLCSC.pdf, table)")
+FUSE_TRIP = {"F102": (1.8, F102_SRC), "F103": (2.0, F103_SRC), "F701": (1.8, F701_SRC), "F702": (0.4, F702_SRC),
+             "F1101": (4.0, F1101_SRC)}
+
 # Design current per net (A) and its source. The default current of a pad on the net; fuses and the parts listed
 # in PART_AMPS carry their own.
 NET_AMPS = {
@@ -42,17 +57,19 @@ NET_AMPS = {
     "SW_PRE": (12.0, "SW_24V budget <= 12 A (F1001 note)"), "SW_24V": (12.0, "SW_24V budget <= 12 A (F1001 note)"),
     "PUMP_PWR": (10.0, "F1001 10 A ATO"), "PUMP_LO": (10.0, "F1001 10 A ATO"),
     "BRAKE_PWR": (5.0, "F901 5 A"),
-    "SAFETY_24V": (2.0, "F102 2 A"), "STOP_RET": (2.0, "F102 2 A"), "CHAIN_K": (2.0, "F102 2 A"),
-    "CON_LO": (2.0, "F102 2 A"),
-    "PRE_IN": (2.0, "F701 2 A"), "PRE_SW": (2.0, "F701 2 A"), "PRE_TCO": (2.0, "F701 2 A"),
-    "PRE_R": (2.0, "F701 2 A"), "PRE_R2": (2.0, "F701 2 A"),
-    "MOTOR_BUS_IN": (2.0, "F103 2 A"), "MOTOR_BUS": (2.0, "F103 2 A"),
-    "DIS_D": (0.1, "F702 PTC 0.1 A"), "DIS_PTC": (0.1, "F702 PTC 0.1 A"),
+    # MainBoardMerge5 1b (checker on 62900ae, finding 5): the fuses of MainBoardOptoInputs, each at its TRIP current
+    # from the datasheet on file (Jobs/2026-12-RobotBoard/Datasheets), not its hold: FUSE_TRIP below
+    "SAFETY_24V": (1.8, F102_SRC), "STOP_RET": (1.8, F102_SRC), "CHAIN_K": (1.8, F102_SRC),
+    "CON_LO": (1.8, F102_SRC),
+    "PRE_IN": (1.8, F701_SRC), "PRE_SW": (1.8, F701_SRC), "PRE_TCO": (1.8, F701_SRC),
+    "PRE_R": (1.8, F701_SRC), "PRE_R2": (1.8, F701_SRC),
+    "MOTOR_BUS_IN": (2.0, F103_SRC), "MOTOR_BUS": (2.0, F103_SRC),
+    "DIS_D": (0.4, F702_SRC), "DIS_PTC": (0.4, F702_SRC),
     "USB_VBUS": (0.5, "USB 2.0 port, 500 mA"), "USB_3V3": (0.6, "AP2112 600 mA"),
     "3V3_BUCK": (2.0, "LMR36520 2 A"), "3V3": (2.0, "3V3_BUCK, LMR36520 2 A"),
     "3V3_PERIPH": (1.0, "TPS22917 load switch, ASSUMED 1 A"),
     "MOD_VIN": (1.0, "F1501 1 A"), "MOD_3V3": (0.3, "Nucleo 3V3 out to logic, ASSUMED 0.3 A"),
-    "TRK_VIN": (3.0, "F1101 3 A"), "TRK_5V": (2.0, "LMR36520 2 A"),
+    "TRK_VIN": (4.0, F1101_SRC), "TRK_5V": (2.0, "LMR36520 2 A"),
     "SENS_VIN": (1.1, "F2001 PTC 1.1 A"), "3V3_MOTOR": (0.05, "LM2936 50 mA"),
     "BUCK_VCC": (0.05, "LMR36520 VCC pin"), "TRK_VCC": (0.05, "LMR36520 VCC pin"),
     "PERIPH_EN": (0.05, "enable and gate line"),
@@ -66,17 +83,17 @@ NET_AMPS = {
     "TRK_SW": (2.5, "LMR36520 2 A out + ripple, inductor peak EST"),
     "NVB_SW": (2.5, "LMR36520 2 A out + ripple, inductor peak EST"),
     "AUX_SW": (2.5, "LMR36520 2 A out + ripple, inductor peak EST"),
-    "TRK_FUSED": (3.0, "F1101 3 A"), "MOD_FUSED": (1.0, "F1501 1 A"), "SENS_FUSED": (1.1, "F2001 PTC 1.1 A"),
+    "TRK_FUSED": (4.0, F1101_SRC), "MOD_FUSED": (1.0, "F1501 1 A"), "SENS_FUSED": (1.1, "F2001 PTC 1.1 A"),
     "5V_AUX": (2.0, "U2102 LMR36520 2 A (load 1.22 A EST)"),
     "NUC_VIN": (0.45, "Nucleo VIN budget 450 mA (UM2408 Table 5)"),
     "5V_DISP": (0.5, "F2103 PTC 0.5 A hold"), "5V_EXP": (0.5, "F2101 PTC 0.5 A hold"),
     "5V_RLY": (0.5, "F2104 PTC 0.5 A hold"),
     "EXP_3V3": (0.6, "U2107 AP2112 600 mA (budget 100 mA)"), "TRK_3V3": (0.6, "U1102 AP2112 600 mA"),
     "GATE_12V": (0.5, "UCC27511 VDD: gate-drive peaks from C1001 / C1002, EST"),
-    "CON2_HI": (2.0, "F102 2 A, as CON_LO (second contactor, DNP: sized as if fitted)"),
-    "CON2_LO": (2.0, "F102 2 A, as CON_LO (second contactor, DNP: sized as if fitted)"),
-    "CON_CL": (2.0, "contactor coil flyback through D704, as CON_LO"),
-    "CON2_CL": (2.0, "contactor coil flyback through D706, as CON_LO (DNP: sized as if fitted)"),
+    "CON2_HI": (1.8, "F102 1.8 A trip, as CON_LO (second contactor, DNP: sized as if fitted)"),
+    "CON2_LO": (1.8, "F102 1.8 A trip, as CON_LO (second contactor, DNP: sized as if fitted)"),
+    "CON_CL": (1.8, "contactor coil flyback through D704, as CON_LO"),
+    "CON2_CL": (1.8, "contactor coil flyback through D706, as CON_LO (DNP: sized as if fitted)"),
     # MainBoardRouteSmall fixes 2 (lead, on the checker's finding 9): the pump gate drive, 0.4 mm as hygiene only;
     # the peak is about 1 A through 10R (12 V / ~11 R), the RMS about 0.07 A (EST). route_rules.pumpg_rule: each net
     # at most PUMPG_MAX_MM long, with at most one via.
@@ -84,13 +101,19 @@ NET_AMPS = {
     "PUMP_GH": (1.0, "UCC27511 gate drive through 10R, peak ~1 A EST (hygiene class, lead 2026-12-30)"),
     "PUMP_GL": (1.0, "UCC27511 gate drive through 10R, peak ~1 A EST (hygiene class, lead 2026-12-30)"),
 }
-# PACK_PROT (lead with the checker, on Wags's word, 2026-12-30): its rule basis is the real load plus one fault,
-# about 4.3 A (EST; tracker 0.71 + F_MOD 0.70 + sensors 0.15 + safety loop, plus F1101 faulted just under 3 A), in
-# place of the sum of the four fuses it feeds (F102, F1101, F1501, F2001: 7.1 A). Floor 1.0 mm, wider where there's
-# room; every layer change needs vias rated together for at least 4.3 A (two 1.2/0.6 mm vias, 3 A each EST).
-NET_AMPS["PACK_PROT"] = (4.3, "real load + one fault, EST (lead and checker, Wags 2026-12-30)")
+# PACK_PROT (lead with the checker, on Wags's word, 2026-12-30): its rule basis is the real load plus one fault, in
+# place of the sum of the fuses it feeds. Floor 1.0 mm, wider where there's room; every layer change needs vias rated
+# together for the basis (two 1.2/0.6 mm vias, 3 A each EST, give 6 A).
+# MainBoardMerge5 1b: the one fault is now F1101 just under its 4.00 A trip (was "just under 3 A"): F_MOD 0.70 +
+# sensors 0.15 + the safety loop ~0.38 (F102's load, design.py) + F1101 4.0 = ~5.3 A (EST; was 4.3 A). F701 (1.8 A
+# trip) carries only the precharge pulse and F102 (1.8 A trip) the safety loop, both under F1101's fault.
+NET_AMPS["PACK_PROT"] = (5.3, "real load + one fault (F1101 just under its 4 A trip), EST (MainBoardMerge5 1b; "
+                              "4.3 A by the lead and checker, Wags 2026-12-30)")
 FIXED_W = {"PACK_PROT": 1.0}     # mm for any connection that carries real current (not IPC of the basis)
-VIA_GROUP_AMPS = {"PACK_PROT": 4.3}   # A: what the vias at any one layer change must be rated for together
+VIA_GROUP_AMPS = {"PACK_PROT": 5.3}   # A: what the vias at any one layer change must be rated for together
+# MainBoardMerge5 1b: TRK_FUSED at F1101's 4.00 A trip is more than one 1.2/0.6 via carries (3 A EST): its layer
+# changes take vias rated together for 4 A (two 1.2/0.6 vias), as PACK_PROT's do
+VIA_GROUP_AMPS["TRK_FUSED"] = 4.0
 SIZE_IF_FITTED = {"CON2_HI", "CON2_LO", "CON2_CL"}   # DNP pads on these count as fitted
 for _n in (1, 2, 3, 4):
     NET_AMPS["BRAKE%d_LO" % _n] = (1.0, "brakes 4 x 1 A (F1001 note)")
@@ -105,6 +128,9 @@ BASE = {n: 0.40 for n in ("USB_VBUS", "USB_3V3", "3V3_BUCK", "3V3", "3V3_PERIPH"
                          "TRK_FUSED", "MOD_FUSED", "SENS_FUSED", "5V_AUX", "NUC_VIN", "5V_DISP", "5V_EXP", "5V_RLY",
                          "EXP_3V3", "TRK_3V3", "GATE_12V", "PUMP_G", "PUMP_GH", "PUMP_GL")}
 BASE.update({n: 0.55 for n in ("BUCK_SW", "TRK_SW", "NVB_SW", "AUX_SW")})
+# MainBoardMerge5 1b (the coordinator, on the checker's finding 1): the motor-bus trunk through F103 stays at the
+# Power class's 1.0 mm, not the 0.51 mm its 2 A needs (8e4ecd2 had 1.0 mm; F103's pads also get Bel's 5 mm pours)
+BASE.update({n: 1.00 for n in ("MOTOR_BUS_IN", "MOTOR_BUS")})
 
 # Parts whose pads carry less than their net (A), by value prefix or by role; everything else not light carries the
 # net's design current. Reason with each.
@@ -115,6 +141,11 @@ VALUE_AMPS = [
     (r"^LM2936", 0.05, "50 mA LDO"),
     (r"^TPS7A4001", 0.05, "wheel-sensor LDO, 30 mA PTC after it"),
     (r"^LM74700", 0.01, "ideal-diode controller pins"),
+    # MainBoardMerge5 1b (the coordinator, on the checker's finding 1): the opto outputs. LTV-817S collector current
+    # 50 mA absolute maximum (Datasheets/LiteOn-LTV-817S-viaLCSC.pdf, absolute maximum ratings); in circuit each
+    # output runs into a 10k (<= 0.33 mA at 3.3 V; design.py OPTO_NOTE), and the coordinator's bound is <= 7 mA. So a
+    # thin track serves U724's 3V3 pin: before this, its pad counted as the 3V3 net's 2 A and took 0.55 mm for 65 mm
+    (r"^LTV-817", 0.05, "opto output: 50 mA abs max (LTV-817S datasheet), <= 0.33 mA into its 10k"),
     (r"^(SN74|TCA95|CH340|MCP2562|USBLC6|ADS78|DAC75|TLV70|TPS38)", 0.01, "logic and interface ICs"),
 ]
 REF_AMPS = {
@@ -187,6 +218,8 @@ def pad_amps(ref, value, net, dnp=False):
         a = REF_AMPS[ref][0]
         return a, a <= LIGHT_AMPS * 5
     k = re.match(r"^[A-Z]+", ref).group(0)
+    if k == "F" and ref in FUSE_TRIP:
+        return FUSE_TRIP[ref][0], False             # MainBoardMerge5 1b: its trip current, not the value's hold
     if k == "F":
         fa = fuse_amps(v)
         return (min(fa, na) if fa and na else (fa or na)), False
