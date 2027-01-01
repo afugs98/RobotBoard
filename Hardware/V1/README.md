@@ -1063,6 +1063,14 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
     doesn't model these pairs; the count gate catches any new one.
 - **Caught by:** a bare-board short would be caught by the fab's electrical test (ASSUMED flying-probe; not confirmed
   for this order). Vias are tented both sides. A field short (moisture, dirt) isn't caught by anything on the board.
+- **The pour gate (2027-01-01; not yet wired into gate_check):** `$PY Scripts/check_pours.py <before> <after>`
+  refills both boards in scratch copies (ZONE_FILLER, same KiCad) and, for every zone on every layer, prints the
+  net, the filled area and the island count, before and after. A power net's pour (rail_rule's rails, GND, and any
+  zone net whose class isn't Default) MISSes on a split, a loss over 5 % or over 20 mm2, and WARNs over 1 % or 5 mm2
+  (`--miss-pct`, `--miss-mm2`, `--warn-pct`, `--warn-mm2`). It lists the new tracks and vias that cut each pour, by
+  net. `--allow=NET[@LAYER]:reason` allows one. It also reports each pour's narrowest neck (not gated).
+  `Scripts/test_pours.py <scratch dir>` is its self-test. It was written after a Freerouting try cut PUMP_LO and
+  split SW_24V with every other gate passing; see `Reports/2027-01-01-PourGate.md`.
 
 ### Firmware rules added (TO AGREE with Firmware; rule 20 agreed for the ESP32 2026-12-31, M4 code and bench test open)
 
