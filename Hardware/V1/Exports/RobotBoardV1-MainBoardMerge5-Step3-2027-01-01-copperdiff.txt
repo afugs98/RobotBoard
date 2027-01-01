@@ -1,0 +1,10 @@
+8 nets with changed copper
+  3V3_PERIPH         s4   floor=1 guard=0 only=0  -7 +4  PROTECTED-MOVED
+  GND                s4   floor=1 guard=0 only=0  -2 +0  PROTECTED-MOVED
+  HOLD_IN            sig  floor=0 guard=0 only=0  -0 +7  
+  MOD_3V3            s4   floor=1 guard=0 only=0  -0 +1  protected, added only
+  NUC_VIN            s2   floor=1 guard=0 only=0  -1 +129  PROTECTED-MOVED
+  N_SPI3_MISO        sig  floor=0 guard=0 only=0  -0 +55  
+  N_UARTA_RX         sig  floor=0 guard=0 only=0  -0 +104  
+  N_UARTB_RX         sig  floor=0 guard=0 only=0  -0 +121  
+protected nets with copper taken out or moved: 3

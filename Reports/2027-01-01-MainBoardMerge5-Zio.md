@@ -74,7 +74,7 @@ is released.
 copper plus the "CUT" text).
 
 **The outcome:**
-- Pass 1 joined 72 islands, failed 65, and cut DRC unconnected from 226 to 155. It took 33 minutes and added 196 vias.
+- Pass 1 joined 72 islands, failed 65, and cut DRC unconnected from 226 to 155. It took 33 minutes and added 196 vias. **[Corrected 2027-01-01, step 3: 196 is the router's "vias added" counter, not the board's net change. The board gained 77 vias: 76 from the run and 1 from the GND fix. Checker's CheckZio nit 2.]**
 - 56 of the 59 signal socket pads joined.
 - Other nets joined whole: DISP_BL, DISP_MOSI, DISP_SCK, EXP_ENC2_A, MOSI_B, M_KBUF, M_SCK, PERIPH_OK, SD_CS and
   WS4_B. PR_ATL and SDA each joined one island.

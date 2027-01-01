@@ -42,3 +42,5 @@ $PY $H/rmvia.py $B GND@303.825,99.975; pro
 #     far islands: route_board's maps and commit with an exact search (route_dial.py; route_board's A* had run out).
 nice -n 20 $PY $H/route_dial.py $B N_SPI3_MISO,N_UARTB_RX,N_UARTA_RX --small --fanout; pro
 [ "$LAST" = H5 ] && { cp $B RobotBoardV1.kicad_pcb; exit 0; }
+# Nit 7 (PERIPH_OK beside K_BUF, PR_ATL beside H7_NRST): left as they were; see the Step3 report.
+echo "replayed through $LAST (H5 is the last job): $B"

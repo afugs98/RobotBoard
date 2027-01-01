@@ -243,6 +243,23 @@ netlist regenerated (1,017 parts, 583 nets), and the board updated to match.
 - **Replay:** `Scripts/hand/run_merge5_zio.sh`. **Logs:** `Exports/RobotBoardV1-MainBoardMerge5-Zio-2027-01-01-*`.
   **Report:** `Reports/2027-01-01-MainBoardMerge5-Zio.md`.
 
+### MainBoardMerge5 step 3 (2027-01-01): the hand routes
+
+One commit per job, checks after each (`Exports/RobotBoardV1-MainBoardMerge5-Step3-2027-01-01-<job>-*`).
+- **H1, NUC_VIN** with the J1503.15 stub: the router's 1.4 mm path, drawn at 0.55 mm (`narrow.py`; floor 0.40 mm).
+  MOD_3V3's J1503.7 stub too.
+- **H2, HOLD_IN:** 3V3_PERIPH's 0.40 mm diagonal to C1710 re-laid beside K_BUF to open a lane; HOLD_IN drawn by hand
+  at 0.15 mm (`rmseg.py`, `draw.py`). MOD_VIN, K_BUF and R1704 didn't move.
+- **H3, BRAKEn_SNS: held.** They join only by 240–250 mm paths with 14–20 vias on the 680k node. Suggested instead:
+  move R916/R918/R920/R922 beside their filters at U1601, so the long run is BRAKEn_LO (placement; the lead decides).
+- **H4:** D2115.2's old dangling GND via and stub taken out; the pad reaches In1 by the step-2 via.
+- **H5:** J1503.8, J1503.12 and J1504.4 joined with `route_dial.py` (route_board with an exact search, no budget).
+- **Results against f2429f9:** socket pads open 0 of 61 (5); islands 144 on 96 nets (149 on 101); DRC 0 errors, 144
+  unconnected (154); JOINED 21 (25), none new; PADLESS 0 (4); WIDTH, R3, R5, ONE and VIP 0; every other check as
+  before.
+- **Left:** nit 7's spacing (PERIPH_OK beside K_BUF, PR_ATL beside H7_NRST), not cheap without moving other copper.
+- **Replay:** `Scripts/hand/run_merge5_step3.sh`. **Report:** `Reports/2027-01-01-MainBoardMerge5-Step3.md`.
+
 ## MainBoardFinish4 (2026-12-31, branch MainBoardFinish4) — NOT FINISHED, a little better than cff772c; checked OK, the line
 
 A finishing pass on cff772c's board: `route_board.py --ripold` (rip other nets' signal copper near each stuck pin,

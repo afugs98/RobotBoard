@@ -1,0 +1,9 @@
+pin-by-pin: checked 1017 parts, 583 nets: 0 problems
+values, footprints and DNP state: checked 1017 parts against design.py: 0 problems
+  (U_POR pin 4 CT is on net 'unconnected-(U1719-CT-Pad4)': open = 20 ms)
+PTC rule: 7 fuses on MOTOR_BUS/MOTOR_BUS_IN/PACK_PROT: F102 F103 F701 F702 F1101 F1501 F2001
+structure: 1601 checks
+pads: 3001 footprint pads, 95 on the explicit NC list
+lcsc: 70 fitted parts with a code still to find (known still-to-find list: 30 lines)
+pin-map audit: 52 rows, 263 parts, 1019 pads compared
+checked 1017 parts, 583 nets: 0 problems

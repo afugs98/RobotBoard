@@ -1,0 +1,178 @@
+# MainBoardMerge5, step 3: the hand routes (2027-01-01)
+
+*Board builder, for the ElectricalTeam lead. Branch MainBoardMerge5 from f2429f9, worktree
+`/private/tmp/claude-501/s/859286711241/scratchpad/RobotBoardMerge5`. One commit per job, checks re-run after each.
+Coordinates are KiCad mm (board mm + 50) unless marked "board mm". The replay script is
+`Hardware/V1/Scripts/hand/run_merge5_step3.sh`; each job's checks are in
+`Exports/RobotBoardV1-MainBoardMerge5-Step3-2027-01-01-<job>-*`, the final suite in `...-Step3-2027-01-01-*`.*
+
+## 1. Summary
+
+| Job | Result | Commit |
+|---|---|---|
+| H1. NUC_VIN with the J1503.15 stub; MOD_3V3's J1503.7 stub | Done | a3067cd |
+| CheckZio nits 1, 3, 4, 6 | Done | 5958f4f |
+| H2. HOLD_IN | Done, by hand | 04f59b0 |
+| H3. The B.Cu lane for the four BRAKEn_SNS | **Held, no board change** (section 4): needs your call | |
+| H4. D2115.2's old dangling GND via | Done | 4b5c10a |
+| H5. J1503.8, J1503.12, J1504.4 | Done, all three | 0a86f88 |
+| Nit 2 (196 vias) | Done (Zio report marker) | with this report |
+| Nit 7 (spacing) | **Left**, not cheap (section 6) | |
+
+H3 is held, not failed: the nets can be joined, but only by a 240–250 mm path with 14–20 vias on a 680k node. I
+judged that worse than leaving it open, and I think it needs a placement change (section 4). H3 changed no copper,
+so I went on with H5 ("if the earlier jobs went cleanly"). If you read that condition more strictly, H5 is its own
+commit (0a86f88) and can be reverted alone.
+
+## 2. Results against f2429f9
+
+Nothing got worse. Every check ran on the final copper.
+
+| | f2429f9 (Zio) | **Step 3** |
+|---|---|---|
+| DRC errors (clearance, width, silk, …) | 0 | **0** |
+| DRC unconnected | 154 | **144** |
+| DRC via_dangling / lib_footprint_mismatch | 9 / 19 | **5 / 19** (note 1) |
+| DRC schematic parity | 0 | **0** |
+| FANOUT, socket pads open of 61 | 5 | **0** |
+| Stuck islands (check_routing `--fanout`) | 149 on 101 | **144 on 96** |
+| JOINED | 25 | **21**: NUC_VIN, HOLD_IN, N_SPI3_MISO, N_UARTA_RX off; none new |
+| PADLESS | 4 | **0** |
+| R3 / R5 / ONE / VIP | 0 | **0** |
+| WIDTH (77 floored nets) | 0 | **0** |
+| Unrouted, straight line (DRC pairs) | 7,751 mm | **7,385 mm** (−366) |
+| Tracks / vias (route_stats) | 19,375 mm / 2,420 | **19,882 mm / 2,435** |
+| ERC | 1 (U302/U303) | **1**, the same |
+| check_netlist | 0 (1,017 parts, 583 nets) | **0** |
+| test_pin_rules | 107 of 107 | **107 of 107** |
+| safety_diagram | 0 problems | **0 problems** |
+| check_placement | PASS | **PASS** |
+| test_route_rules / test_r5 / test_ripold | 41 / 12 / 14 | **41 of 41 / 12 of 12 / 14 of 14** |
+| test_fixwidths | 3 of 3; 8e4ecd2's code 2 of 3, exit 1 | **3 of 3; 8e4ecd2's code 2 of 3, exit 1**, the same |
+| check_ripold, all with `--fanout` | PASS, all 8 | **PASS, all 8** (run10 and Zio with their self-tests, run11, R1, R1b-b, R2c, R2e, R3) |
+| Canary (JLCPCB rules) | PASS | **PASS** |
+
+Per job (from each job's check_routing and DRC):
+
+| After | FANOUT | Islands | JOINED | PADLESS | DRC unconnected | via_dangling | Unrouted |
+|---|---|---|---|---|---|---|---|
+| f2429f9 | 5 | 149 / 101 | 25 | 4 | 154 | 9 | 7,751 mm |
+| H1 | 3 | 148 / 100 | 24 | 3 | 151 | 7 | 7,677 mm |
+| H2 | 3 | 147 / 99 | 23 | 3 | 150 | 7 | 7,675 mm |
+| H4 | 3 | 147 / 99 | 23 | 3 | 150 | 6 | 7,675 mm |
+| H5 | 0 | 144 / 96 | 21 | 0 | 144 | 5 | 7,385 mm |
+
+Note 1: the 5 dangling vias left are all socket anchor vias that were already dangling on f2429f9: N_UARTA_RX
+(327.825, 119.575), N_UARTB_RX (327.825, 132.225), N_PWM4, N_CAN_RX and N_ENC1_B. H5 joined the N_UARTA_RX and
+N_UARTB_RX pads by other copper, so their anchors are now spare; `prune_dangling.py` on those two nets would take
+them out. I didn't, to keep the checked board as it is; it's a one-line follow-up. A pre-existing dangling MOD_3V3 stub (9 items, KiCad (292.4–299.8, 132.6), vias at
+(296.98, 132.57) and (299.77, 132.57)) is still there: prune_dangling would take it out, but it predates this step,
+so I left it and list it here.
+
+**Protected copper.** The copper diff against f2429f9 (`...-Step3-2027-01-01-copperdiff.txt`):
+8 nets changed; MOTOR_BUS, MOTOR_BUS_IN and TRK_FUSED didn't.
+
+| Net | Out / in | What |
+|---|---|---|
+| NUC_VIN (floored) | −1 / +129 | H1: the new 0.55 mm path; the old anchor via taken out |
+| MOD_3V3 (floored) | 0 / +1 | H1: the J1503.7 stub |
+| 3V3_PERIPH (plane net, floored) | −7 / +4 | H2: the diagonal re-laid, same 0.40 mm width, same joins |
+| GND (floored) | −2 / 0 | H4: D2115.2's old via and stub |
+| HOLD_IN | 0 / +7 | H2 |
+| N_SPI3_MISO, N_UARTA_RX, N_UARTB_RX | 0 / +55, +104, +121 | H5 |
+
+No guarded net's copper changed (R5 and ONE pass; K_BUF was routed round, not moved). The three protected nets
+with copper out or moved are the ones the jobs named, each within its floor (WIDTH 0).
+
+## 3. The jobs
+
+**H1, NUC_VIN (a3067cd).** `route_board --only=NUC_VIN,MOD_3V3 --fanout`. NUC_VIN joined only at the 1.4 mm class:
+every narrower class ran out of its fine-search budget (also at 6M). A path legal at 1.4 mm is legal narrower, so
+`narrow.py` draws it at 0.55 mm (floor 0.40 mm, 0.45 A). About 99 mm, 0.6/0.3 mm vias, along KiCad y 150–162. The
+old NUC_VIN anchor via, joined only by a 0.2 mm stub, went (`prune_dangling`, NUC_VIN only). MOD_3V3 gained its
+J1503.7 stub.
+Two heavy jobs of mine overlapped for a few minutes during H1 (a router try and H1's checks). Nothing broke; I kept
+to one at a time after that.
+
+**H2, HOLD_IN (04f59b0).** U1702.4 to R1704.1, 2 mm apart, but U1702.4 sat in a pocket closed by 3V3_PERIPH's plane
+via and its 0.40 mm F.Cu diagonal to C1710, MOD_VIN's 0.40 mm F.Cu run and via (204.43, 143.57), and K_BUF. The
+router found no path, even with a 25 mm window and `--small`.
+- Tried first: take the diagonal out and let the router rejoin 3V3_PERIPH. It split a 376-track 3V3_PERIPH tree
+  (U503, U1720, C1727 …) off the plane, and the router rejoined it far away with a 0.2 mm neck. Rejected.
+- Tried: moving MOD_VIN's via. It can't go west (PACK_PROT's B.Cu band). With its via and the diagonal taken out in
+  scratch, HOLD_IN routed, but MOD_VIN rejoined only in the 25 mm window, and 3V3_PERIPH only at a narrower class
+  (s2) than its own (s4). Rejected.
+- Done: the diagonal is re-laid at the same 0.40 mm, 0.1 mm off its via's center, parallel to K_BUF (0.15 mm,
+  the Default clearance; K_BUF is a GUARDED_2L net but 3V3_PERIPH isn't an aggressor) and straight down at x 205.55
+  to C1710. That opens a lane: HOLD_IN is drawn at 0.15 mm through the 0.47 mm gap between the two vias and round
+  MOD_VIN's via (0.155 mm at the closest). MOD_VIN, K_BUF and R1704 didn't move. The copper diff flags 3V3_PERIPH
+  as PROTECTED-MOVED: 7 segments out, 4 in, same width, same joins; WIDTH and DRC pass.
+- New tool: `rmseg.py` (takes out named segments; saves nothing if one isn't found).
+
+**H4, D2115.2's GND via (4b5c10a).** The via at (303.825, 99.975) and its 0.40 mm F.Cu stub went. After a refill,
+the step-2 via at (304.845, 100.495) lies inside In1's GND fill and D2115.2 reaches it by its own track; the old
+spot was outside the fill (checked with the zone filler, not saved).
+
+**H5, the three socket pads (0a86f88).** J1503.8 (N_SPI3_MISO), J1503.12 (N_UARTB_RX) and J1504.4 (N_UARTA_RX),
+with their far islands: 6 joins, 13 vias, about 115, 155 and 134 mm of new copper. route_board's A* had run out on
+them. `route_dial.py` (new) runs route_board on named nets with only the search swapped: an exact shortest-path
+search (Dial's bucket Dijkstra) over the router's own free and via maps and step costs, with no budget. Clearance,
+R2, R3, R5, pours, holes, smoothing, widths and the commit are route_board's. Only those three nets changed.
+N_SPI3_MISO is the longest-looking of the three for an SPI line (about 115 mm, 9 vias); fine for a slow SPI3, worth
+a look if SPI3 runs fast.
+
+## 4. H3, BRAKEn_SNS: held
+
+What I found:
+- route_board fails all four at every window, `--small` or not, and at 12M budget for BRAKE1_SNS.
+- A flood fill of the router's own maps does reach the far pads, so a legal path exists. With `route_dial.py`,
+  BRAKE1_SNS joins: 238 mm with 20 vias at the router's analog costs (B.Cu at 4x), or 251 mm with 14 vias with B.Cu
+  at the normal 1.3x (`--lcost=1.0,1.3 --via=8`). Both wander across the board's center (board mm x 105–135, y 64–124)
+  because the straight corridor is full. The direct distance is about 150 mm.
+- The four nets are the 680k / 100k divider midpoints: R916 (100k, at the brake, board mm (15.8, 7.8)) from
+  BRAKE1_LO, with R917 (680k pull-up to 3V3_PERIPH), C904 (1 nF) and D912 at U1601. So the long run is on the
+  high-impedance node, about 1,000 mm and 56+ vias for all four. That's the worst side to make long.
+
+**My suggestion:** move R916, R918, R920 and R922 from the brake end to beside their filters at U1601 (C904–C907,
+D912–D915). Then each BRAKEn_SNS node is a few mm long, and the long run is BRAKEn_LO, the brake's low side (ASSUMED
+lower impedance, and swinging to BRAKE_PWR, so it would need 24 V spacing). The 100k would then sit at the clamp
+end, which also limits what the long wire can inject. That is a placement change, so it waits for your go; it fits
+the placement-spread plan of step 4. If you'd rather have the long high-Z routes now, the replay line is ready:
+`route_dial.py <board> BRAKE1_SNS,BRAKE2_SNS,BRAKE3_SNS,BRAKE4_SNS --lcost=1.0,1.3 --via=8 --small --fanout`.
+
+## 5. The checker's nits
+
+1. README back-powering item 3: U1503 is gone; the 1G125 list is U304, U305, U1103, U1104, U1902, U2106 and U2109
+   (marker [Corrected 2027-01-01, step 3]).
+2. Zio report: "added 196 vias" marked [Corrected]: that's the router's counter; the board gained 77 (76 from the
+   run, 1 from the GND fix).
+3. D801's 4 µA is labeled a typical-curve estimate where it's used as the 85 °C worst case (`design_calcs.py`
+   comment and tags, README marker). The numbers are unchanged.
+4. The 1b/1c report's "Charger absent" row has a [Corrected] marker: 0.50 V.
+5. Accepted by you (the GND hand via); H4 took out the old one.
+6. check_routing's FANOUT comment no longer says a rule checks plane reach. `route_board.py --anchors --fanout` now
+   stops with an error.
+7. Left; see section 6.
+
+## 6. Nit 7, spacing: left
+
+- **PERIPH_OK beside K_BUF.** K_BUF is one straight F.Cu segment (298.625, 135.625)–(294.825, 124.225). PERIPH_OK
+  comes up from its via at (297.025, 129.225), which is itself only 0.18 mm from K_BUF, and RBL_B runs on its other
+  side. A PERIPH_OK path offset to 0.5 mm hits RBL_B (gap 0) and the GND track at the pad end (0.09 mm). Opening it
+  means moving PERIPH_OK's via and re-laying RBL_B too, and RBL_B is already against U-pad rows. Not cheap.
+- **PR_ATL beside H7_NRST.** PR_ATL hops to F.Cu between two vias to cross a wide B.Cu track. The upper via
+  (223.925, 135.575) sits in a 0.58 mm space between H7_NRST (F.Cu) and that B.Cu track, so 0.20 mm is about the most
+  it gets there. More room means moving PR_ATL's crossing elsewhere, through other B.Cu copper. Not cheap.
+Both are slow level signals, as the checker says. Neither is an aggressor, so R5 doesn't apply.
+
+## 7. Replay
+
+`sh Scripts/hand/run_merge5_step3.sh <scratch>` rebuilds this board from f2429f9 in scratch, job by job (a last job
+as the second argument copies that stage into the worktree). Checked: a full replay from f2429f9 in scratch matches the committed board item for item (`moved.py`: 0 nets with changed copper).
+
+## 8. Still open
+
+- H3 (section 4): your call on moving the four 100k resistors, or routing the long high-Z paths as they are.
+- Nit 7: left, as above.
+- 144 stuck islands on 96 nets, as before minus the ones above.
+- Nothing merged elsewhere.
