@@ -20317,7 +20317,7 @@
 				)
 			)
 		)
-		(property "Notes" "MainBoardNucleo: generic SPI display header (2026-12-30, Wags, Owner approved; was a 2x7 box header with touch on I2C2). SPI3: SCK PC10, MOSI PB2, MISO PC11 (pin 9, through the 0R link R_MISO_LINK and U_EXPBUF1), CS PA4, DC PF11 (CN9-11; SB39 must stay off (default); fitted, it puts PB8 (CAN RX, CN7-2) on CN9-11 against display DC), RST PC7 (2026-12-30, Owner: port E is reserved for the M4 and the safety lines; were PE4/PE3), BL PF6 TIM16. Pin 1 is 5 V in: the module makes its own 3.3 V. Logic is 3.3 V only. BL is a logic-level enable or PWM (~2.5 mA into the module's transistor), not a backlight supply. J1 WARNING: an MSP2202-type module has a J1 link: open = 5 V in, shorted = 3.3 V in. J2105 feeds 5 V, so the module's J1 must be OPEN; J1901 feeds 3.3 V, so J1 must be SHORTED. A module set up for one header must not go on the other: a J1-shorted module on J2105 puts 5 V on its 3.3 V rail (ILI9341, SD card, LEDs)"
+		(property "Notes" "MainBoardNucleo: generic SPI display header (2026-12-30, Wags, Owner approved; was a 2x7 box header with touch on I2C2). SPI3: SCK PC10, MOSI PB2, MISO PC11 (pin 9, through the 0R link R_MISO_LINK and U_EXPBUF1), CS PA4, DC PB1 (CN9-7; V2.4, MainBoardPinSwap: was PF11, which now carries M_PACK), RST PC7 (2026-12-30, Owner: port E is reserved for the M4 and the safety lines; were PE4/PE3), BL PF6 TIM16. Pin 1 is 5 V in: the module makes its own 3.3 V. Logic is 3.3 V only. BL is a logic-level enable or PWM (~2.5 mA into the module's transistor), not a backlight supply. J1 WARNING: an MSP2202-type module has a J1 link: open = 5 V in, shorted = 3.3 V in. J2105 feeds 5 V, so the module's J1 must be OPEN; J1901 feeds 3.3 V, so J1 must be SHORTED. A module set up for one header must not go on the other: a J1-shorted module on J2105 puts 5 V on its 3.3 V rail (ILI9341, SD card, LEDs)"
 			(at 520.7 339.03 0)
 			(hide yes)
 			(effects
@@ -30251,7 +30251,7 @@
 		)
 		(uuid "7de1bddc-9250-5c37-bb22-cb442253134f")
 	)
-	(text "  MISO PC11 (through U_EXPBUF1), CS PA4, DC PF11 (CN9-11), RST PC7 (CN7-11), BL PF6. SD HEADER J2107: CS PG6, MOSI,"
+	(text "  MISO PC11 (through U_EXPBUF1), CS PA4, DC PB1 (CN9-7), RST PC7 (CN7-11), BL PF6. SD HEADER J2107: CS PG6, MOSI,"
 		(exclude_from_sim no)
 		(at 16 128 0)
 		(effects
@@ -30273,7 +30273,7 @@
 		)
 		(uuid "8d478f55-ec27-5e79-b158-cada7611b753")
 	)
-	(text "  CN9-11 = PF11 through SB40 (on, default). SB39 must stay off (default); fitted, it puts PB8 (CAN RX, CN7-2) on CN9-11 against display DC."
+	(text "  CN9-11 = PF11 (M_PACK) through SB40 (on, default). SB39 must stay off (default); fitted, it puts PB8 (CAN RX, CN7-2) onto the pack divider."
 		(exclude_from_sim no)
 		(at 16 139 0)
 		(effects

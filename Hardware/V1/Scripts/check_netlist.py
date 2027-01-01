@@ -877,6 +877,8 @@ check(_zio_nets[("CN10", 13)] == "N_SD_CS" and res("N_SD_CS", "SD_CS") == [BYROL
       and comp_value.get(BYROLE["R_SD_CS"]["ref"]) == "100R" and pin_net("J_SD", "1") == "SD_CS",
       "PG6 (CN10-13) must be N_SD_CS, 100R to SD_CS on J_SD pin 1")
 # 2026-12-30 (Owner via Wags, 12:36): display DC on PF11 (CN9-11), RST on PC7 (CN7-11, D21), each through its 100R;
+# V2.4 (MainBoardPinSwap, 2027-01-01; waits for the Owner via Wags and Firmware): display DC moves to PB1 (CN9-7), so
+# M_PACK can take PF11 (an FT_a ADC pin);
 # PE4 (CN9-16) and PE3 (CN9-22) NC; port E is reserved for the M4 and the safety lines, so no display or SD line on it
 def _nc(n_):
     return n_ is None or n_.startswith("unconnected-")
@@ -887,8 +889,25 @@ def _r100(a_, b_):
     return len(rs_) == 1 and comp_value.get(rs_[0]) == "100R"
 
 
-check(_zio_nets[("CN9", 11)] == "N_DISP_DC" and _r100("N_DISP_DC", "DISP_DC") and pin_net("J_DISP", "5") == "DISP_DC",
-      "PF11 (CN9-11) must be N_DISP_DC, 100R to DISP_DC on J_DISP pin 5")
+check(_zio_nets[("CN9", 7)] == "N_DISP_DC" and _r100("N_DISP_DC", "DISP_DC") and pin_net("J_DISP", "5") == "DISP_DC",
+      "PB1 (CN9-7) must be N_DISP_DC, 100R to DISP_DC on J_DISP pin 5")
+# V2.4 (MainBoardPinSwap; Research/2027-01-01-NucleoBackPowerAndPinRatings.md): the two always-live analog senses
+# (M_MB from MOTOR_BUS, M_PACK from the pack divider) must land only on FT ADC pins. A TT pin (PB1, PA4, PA5, PC2_C,
+# PC3_C) has a protection diode to VDD (RM0399 Rev 5 Fig. 76), so a live divider injects into an unpowered H7; an FT
+# pin has none (Fig. 77). Pin types: DS12919 Rev 3 Table 8; Zio contacts: UM2408 Rev 6 Table 17. An independent copy
+# of every Zio contact that reaches an H7 ADC input; a contact not listed here fails.
+ZIO_ADC_TYPE = {("CN9", 3): ("PC0", "FT_a"), ("CN9", 11): ("PF11", "FT_a"), ("CN9", 7): ("PB1", "TT_a"),
+                ("CN9", 5): ("PC3_C", "TT_a"), ("CN9", 9): ("PC2_C", "TT_a"), ("CN9", 1): ("PA3", "FT_ha"),
+                ("CN9", 19): ("PF14", "FT_fha"), ("CN9", 24): ("PF8", "FT_ha"), ("CN9", 26): ("PF7", "FT_ha"),
+                ("CN9", 28): ("PF9", "FT_ha"), ("CN7", 10): ("PA5", "TT_ha"), ("CN7", 12): ("PA6", "FT_a"),
+                ("CN7", 17): ("PA4", "TT_a"), ("CN10", 7): ("PF6", "FT_ha"), ("CN10", 9): ("PF10", "FT_ha"),
+                ("CN10", 11): ("PA2", "FT_a"), ("CN10", 29): ("PA0", "FT_a"), ("CN10", 31): ("PB0", "FT_a")}
+for an_ in ("M_MB", "M_PACK"):
+    at_ = sorted(k_ for k_, n_ in _zio_nets.items() if n_ == an_)
+    check(bool(at_) and all(ZIO_ADC_TYPE.get(k_, ("?", "?"))[1] in ("FT_a", "FT_ha", "FT_fha") for k_ in at_),
+          "%s must land only on FT ADC pins (no diode to VDD): it's on %s" % (
+              an_, ", ".join("%s-%d (%s, %s)" % (k_ + ZIO_ADC_TYPE.get(k_, ("not an ADC pin", "?"))) for k_ in at_)
+              or "no Zio contact"))
 check(_zio_nets[("CN7", 11)] == "N_DISP_RST" and _r100("N_DISP_RST", "DISP_RST") and pin_net("J_DISP", "4") == "DISP_RST",
       "PC7 (CN7-11) must be N_DISP_RST, 100R to DISP_RST on J_DISP pin 4")
 check(_nc(_zio_nets[("CN9", 16)]) and _nc(_zio_nets[("CN9", 22)]),
