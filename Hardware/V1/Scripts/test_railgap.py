@@ -229,6 +229,37 @@ g_b, _ = RG.gate([moved] + sp0[1:], allbase)
 case(12, "count gate: one spot gone passes; one gone and one new fails", True, not g_a and len(g_b) == 1,
      "gone: new %d; swapped: new %d" % (len(g_a), len(g_b)))
 
+# the count gate on matched spots (job 0b, CheckStep4V2 MUST 4)
+def tweak(**kw):
+    t_ = dict(sp0[0])
+    t_.update(kw)
+    t_.pop("why", None)
+    g_, _ = RG.gate([t_] + sp0[1:] + w0, allbase)
+    return [x.get("why", "") for x in g_]
+
+
+b0 = sp0[0]["box"]
+r33 = tweak(gap=sp0[0]["gap"] - 0.006), tweak(gap=sp0[0]["gap"] - 0.004)
+case(33, "count gate: a matched spot 0.006 mm closer fails; 0.004 mm passes", True, len(r33[0]) == 1 and not r33[1],
+     str(r33))
+r34 = tweak(n=sp0[0]["n"] + 1), tweak(n=sp0[0]["n"])
+case(34, "count gate: a matched spot with one more hit fails; the same count passes", True,
+     len(r34[0]) == 1 and not r34[1], str(r34))
+r35 = tweak(box=(b0[0], b0[1], b0[2] + 1.2, b0[3])), tweak(box=(b0[0] - 0.8, b0[1], b0[2], b0[3]))
+case(35, "count gate: a matched spot's box 1.2 mm longer fails; 0.8 mm passes", True,
+     len(r35[0]) == 1 and not r35[1], str(r35))
+ww = dict(w0[0])
+ww.pop("why", None)
+ww["gap"] -= 0.02
+g36, _ = RG.gate(sp0 + [ww] + w0[1:], allbase)
+case(36, "count gate: a waived spot 0.02 mm closer fails", True, len(g36) == 1, "; ".join(RG.fmt(x) for x in g36))
+ww = dict(w0[0])
+ww.pop("why", None)
+ww["waived"] = False
+g37, _ = RG.gate(sp0 + [ww] + w0[1:], allbase)
+case(37, "count gate: a waived spot that loses its waiver fails (new, or worse than a nearby spot)", True, len(g37) == 1,
+     "; ".join(RG.fmt(x) for x in g37))
+
 case(13, "K1_HOLD against 3V3 isn't held; against PACK_PROT it is", False,
      RG.pair_kind("K1_HOLD", "3V3") is not None or RG.pair_kind("K1_HOLD", "PACK_PROT") != "H"
      or not any(s["safe"] == "K1_HOLD" and s["rail"] == "PACK_PROT" for s in sp0))

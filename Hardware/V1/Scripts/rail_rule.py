@@ -18,8 +18,9 @@ from the safety nets, so a field short (moisture, dirt) can't hold one stuck. Ki
   waived. A part's pinout isn't a routing choice; anything closer than the pins is. Waived points make "waived
   spots", which the gate holds like spots. They are the likeliest solder bridges.
 - Count gate: each spot is a (safety net, rail net, layer) cluster of hits within 2 mm; waived spots likewise. check_routing
-  fails if any spot or waived spot isn't in the committed baseline (railgap_baseline.tsv) or if there are more than
-  the baseline has. A
+  fails if any spot or waived spot isn't in the committed baseline (railgap_baseline.tsv), if there are more than
+  the baseline has, or (job 0b, CheckStep4V2 MUST 4) if a matched one got worse: its gap shrank by more than
+  0.005 mm, it has more hits, or its box grew by more than 1 mm on a side. A
   job that clears spots writes a new, shorter baseline (reviewed in its diff).
 Lists: SAFE_HIGH, SAFE_LOW, RAILS, RAILS_PP and EXEMPT are reviewed by hand. test_railgap.py fails if a supply net in
 the netlist (a power_in or power_out pin, or a fuse's pad) or a Power-class or Field24 net is on neither RAILS nor
@@ -351,7 +352,8 @@ def _neighbors(fp):
 
 
 def _pad_segs(pd, layer, cache):
-    k = (id(pd.GetParentFootprint()), pd.GetNumber(), layer)
+    # keyed by names and position, not id(): SWIG proxies are temporary and their ids get reused
+    k = (pd.GetParentFootprint().GetReference(), pd.GetNumber(), pd.GetPosition().x, pd.GetPosition().y, layer)
     if k not in cache:
         cache[k] = _poly_segs(pd.GetEffectivePolygon(layer, p.ERROR_INSIDE))
     return cache[k]
@@ -543,7 +545,9 @@ def read_tsv(path):
 
 
 def matches(s, base):
-    """The baseline spot s matches (same pair and layer, within MATCH of its hits' box), or None."""
+    """The baseline spot s matches (same pair, layer and waived or not, within MATCH of its hits' box), or None. If
+    several match, the nearest."""
+    best = None
     for bsp in base:
         if (bsp["safe"], bsp["rail"], bsp["layer"], bsp.get("waived", False)) != \
                 (s["safe"], s["rail"], s["layer"], s.get("waived", False)):
@@ -552,20 +556,56 @@ def matches(s, base):
         sx0, sy0, sx1, sy1 = s["box"]
         dx = max(0.0, x0 - sx1, sx0 - x1)
         dy = max(0.0, y0 - sy1, sy0 - y1)
-        if math.hypot(dx, dy) <= MATCH:
-            return bsp
-    return None
+        d = math.hypot(dx, dy)
+        # nearest first, then the closest box shape (two spots of one pair can sit within MATCH of each other)
+        k = (d, max(abs(x0 - sx0), abs(y0 - sy0), abs(x1 - sx1), abs(y1 - sy1)))
+        if d <= MATCH and (best is None or k < best[0]):
+            best = (k, bsp)
+    return best[1] if best else None
+
+
+GAP_TOL = 0.005     # mm a matched spot's gap may shrink (the file's rounding)
+BOX_TOL = 1.0       # mm a matched spot's box may grow on any side
+
+
+def worse(s, bsp):
+    """Job 0b (CheckStep4V2 MUST 4): why the matched spot s is worse than its baseline bsp, or "" if it isn't: its
+    gap shrank by more than GAP_TOL, it has more hits, or its box grew by more than BOX_TOL on a side."""
+    why = []
+    if s["gap"] < bsp["gap"] - GAP_TOL:
+        why.append("gap %.3f < %.3f" % (s["gap"], bsp["gap"]))
+    if "n" in bsp and s["n"] > bsp["n"]:
+        why.append("hits %d > %d" % (s["n"], bsp["n"]))
+    x0, y0, x1, y1 = bsp["box"]
+    sx0, sy0, sx1, sy1 = s["box"]
+    grow = max(x0 - sx0, y0 - sy0, sx1 - x1, sy1 - y1)
+    if grow > BOX_TOL:
+        why.append("box grew %.2f mm" % grow)
+    return ", ".join(why)
 
 
 def gate(sp, base):
-    """(new spots, baseline count). Fails (in check_routing) if new is non-empty or len(sp) > len(base)."""
+    """(new or worse spots, baseline count). check_routing fails if the list is non-empty or len(sp) > len(base).
+    A spot with no baseline match is new; a matched one is listed if worse() says so (its "why" is set)."""
     if base is None:
         return list(sp), None
-    return [s for s in sp if matches(s, base) is None], len(base)
+    out = []
+    for s in sp:
+        m = matches(s, base)
+        if m is None:
+            s["why"] = "new"
+            out.append(s)
+        else:
+            w = worse(s, m)
+            if w:
+                s["why"] = "worse: " + w
+                out.append(s)
+    return out, len(base)
 
 
 def fmt(s):
     return "%-13s %-11s %s %-6s %.3f mm at (%.2f, %.2f)%s; %s%s" % (
         s["safe"], s["rail"], s["kind"], s["layer"], s["gap"], s["x"], s["y"],
         (" " + " ".join(s["refs"])) if s["refs"] else "", ",".join(s["what"]),
-        ("; WAIVED at " + " ".join(s.get("at", []))) if s.get("waived") else "")
+        ("; WAIVED at " + " ".join(s.get("at", []))) if s.get("waived") else "") + \
+        ((" [" + s["why"] + "]") if s.get("why") else "")
