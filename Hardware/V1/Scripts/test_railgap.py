@@ -260,6 +260,23 @@ g37, _ = RG.gate(sp0 + [ww] + w0[1:], allbase)
 case(37, "count gate: a waived spot that loses its waiver fails (new, or worse than a nearby spot)", True, len(g37) == 1,
      "; ".join(RG.fmt(x) for x in g37))
 
+# job 0c (CheckJob0b MUST A2): one-to-one. One spot cleared and a second, separate spot of another pair added
+# within 1 mm of an existing spot's box must fail, though the count is unchanged.
+def S_(safe, rail, x0, y0, x1, y1, gap, n=1):
+    return {"safe": safe, "rail": rail, "layer": "F.Cu", "kind": "H", "gap": gap, "x": x0, "y": y0,
+            "box": (x0, y0, x1, y1), "n": n, "waived": False, "refs": [], "what": ["trk-trk"]}
+
+
+b39 = [S_("K_BUF", "MOD_VIN", 196.0, 141.8, 196.6, 142.0, 0.183, 2),
+       S_("HOLD_IN", "MOD_VIN", 204.5, 143.0, 204.8, 143.2, 0.155, 1)]
+a39 = [S_("K_BUF", "MOD_VIN", 196.0, 141.8, 196.6, 142.0, 0.183, 2),
+       S_("K_BUF", "MOD_VIN", 197.5, 141.8, 197.6, 141.9, 0.190, 1)]
+g39, n39 = RG.gate(a39, b39)
+case(39, "count gate: HOLD_IN's spot cleared and a second K_BUF/MOD_VIN spot 0.9 mm from the first (2 against 2)",
+     True, len(g39) == 1 and g39[0]["box"][0] == 197.5, "; ".join(RG.fmt(x) for x in g39))
+g39b, _ = RG.gate(b39[:1], b39)
+case(39, "control: only HOLD_IN's spot cleared passes", False, bool(g39b), str(len(g39b)))
+
 case(13, "K1_HOLD against 3V3 isn't held; against PACK_PROT it is", False,
      RG.pair_kind("K1_HOLD", "3V3") is not None or RG.pair_kind("K1_HOLD", "PACK_PROT") != "H"
      or not any(s["safe"] == "K1_HOLD" and s["rail"] == "PACK_PROT" for s in sp0))

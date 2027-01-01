@@ -613,22 +613,45 @@ def read_tsv(path):
     return out
 
 
+def _match_key(s, bsp):
+    """(box distance, box shape difference) if baseline spot bsp can match s (same pair, layer and waived or not,
+    within MATCH of its box), else None."""
+    if (bsp["safe"], bsp["rail"], bsp["layer"], bsp.get("waived", False)) != \
+            (s["safe"], s["rail"], s["layer"], s.get("waived", False)):
+        return None
+    x0, y0, x1, y1 = bsp["box"]
+    sx0, sy0, sx1, sy1 = s["box"]
+    d = math.hypot(max(0.0, x0 - sx1, sx0 - x1), max(0.0, y0 - sy1, sy0 - y1))
+    if d > MATCH:
+        return None
+    return (d, max(abs(x0 - sx0), abs(y0 - sy0), abs(x1 - sx1), abs(y1 - sy1)))
+
+
+def assign(sp, base):
+    """Job 0c (CheckJob0b MUST A2): one-to-one matching. Every candidate (spot, baseline spot) pair, nearest first,
+    is taken if neither side is taken yet, so each baseline spot matches at most one spot. Returns {index in sp:
+    baseline spot}."""
+    cand = []
+    for i, s in enumerate(sp):
+        for j, bsp in enumerate(base):
+            k = _match_key(s, bsp)
+            if k is not None:
+                cand.append((k, i, j))
+    cand.sort()
+    got, used = {}, set()
+    for k, i, j in cand:
+        if i not in got and j not in used:
+            got[i] = base[j]
+            used.add(j)
+    return got
+
+
 def matches(s, base):
-    """The baseline spot s matches (same pair, layer and waived or not, within MATCH of its hits' box), or None. If
-    several match, the nearest."""
+    """The nearest baseline spot s could match, or None (no one-to-one constraint: use assign() for the gate)."""
     best = None
     for bsp in base:
-        if (bsp["safe"], bsp["rail"], bsp["layer"], bsp.get("waived", False)) != \
-                (s["safe"], s["rail"], s["layer"], s.get("waived", False)):
-            continue
-        x0, y0, x1, y1 = bsp["box"]
-        sx0, sy0, sx1, sy1 = s["box"]
-        dx = max(0.0, x0 - sx1, sx0 - x1)
-        dy = max(0.0, y0 - sy1, sy0 - y1)
-        d = math.hypot(dx, dy)
-        # nearest first, then the closest box shape (two spots of one pair can sit within MATCH of each other)
-        k = (d, max(abs(x0 - sx0), abs(y0 - sy0), abs(x1 - sx1), abs(y1 - sy1)))
-        if d <= MATCH and (best is None or k < best[0]):
+        k = _match_key(s, bsp)
+        if k is not None and (best is None or k < best[0]):
             best = (k, bsp)
     return best[1] if best else None
 
@@ -655,12 +678,14 @@ def worse(s, bsp):
 
 def gate(sp, base):
     """(new or worse spots, baseline count). check_routing fails if the list is non-empty or len(sp) > len(base).
-    A spot with no baseline match is new; a matched one is listed if worse() says so (its "why" is set)."""
+    Matching is one-to-one (assign). A spot with no baseline match is new; a matched one is listed if worse() says
+    so (its "why" is set)."""
     if base is None:
         return list(sp), None
     out = []
-    for s in sp:
-        m = matches(s, base)
+    got = assign(sp, base)
+    for i, s in enumerate(sp):
+        m = got.get(i)
         if m is None:
             s["why"] = "new"
             out.append(s)
