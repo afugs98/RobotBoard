@@ -124,8 +124,9 @@ def new_spots(pair, xy, r=3.0):
 # ---------------- A
 sp0, w0 = RG.spots(b)
 new0, n0 = RG.gate(sp0, base)
-case(1, "the board against railgap_baseline.tsv", False, bool(new0) or n0 is None or len(sp0) > n0,
-     "%d spots, baseline %s, new %d" % (len(sp0), n0, len(new0)))
+new0, n0 = RG.gate(sp0 + w0, base)
+case(1, "the board against railgap_baseline.tsv", False, bool(new0) or n0 is None or len(sp0) + len(w0) > n0,
+     "%d spots + %d waived, baseline %s, new or worse %d" % (len(sp0), len(w0), n0, len(new0)))
 
 kf = seg_of("K_BUF", p.F_Cu)
 for n, gap, want in ((2, 0.20, True), (3, 0.35, False)):
@@ -165,35 +166,66 @@ if kv:
 else:
     case(8, "a K_BUF via flashed on In1.Cu", True, False, "none found")
 
-u = fps["U717"]
-pads = {pd.GetNumber(): pd for pd in u.Pads()}
-
-
-def hit_at(sxy, rxy, rail="3V3"):
-    return {"safe": "K_BUF", "rail": rail, "layer_id": p.F_Cu, "sx": sxy[0], "sy": sxy[1], "rx": rxy[0],
-            "ry": rxy[1], "sfp": "U717", "rfp": "U717"}
+# the waiver (job 0b, CheckStep4V2 MUST 3): U601 (VSSOP-8, pads 0.15 mm apart) has one; U717 (SOT-23-6, 0.35 mm) none
+WP = RG.waiver_pairs(b)
+u601 = {pd.GetNumber(): pd for pd in fps["U601"].Pads()}
 
 
 def c(pd):
     return p.ToMM(pd.GetPosition().x), p.ToMM(pd.GetPosition().y)
 
 
-w9 = RG._waived(b, hit_at(c(pads["4"]), c(pads["5"])), fps, {}, {})
-case(9, "U717.4 K_BUF against U717.5 3V3 (adjacent) waived", False, not w9, str(w9))
-old1 = pads["1"].GetNet()
-pads["1"].SetNet(nets["3V3"])
-w10 = RG._waived(b, hit_at(c(pads["4"]), c(pads["1"])), fps, {}, {})
-case(10, "U717.4 K_BUF against U717.1 set to 3V3 (not adjacent)", True, not w10, str(w10))
-pads["1"].SetNet(old1)
-p4 = c(pads["4"])
-bb4 = pads["4"].GetBoundingBox()
-w11 = RG._waived(b, hit_at((p4[0], p.ToMM(bb4.GetTop()) - 0.6), c(pads["5"])), fps, {}, {})
-case(11, "a K_BUF point 0.6 mm past U717.4 against U717.5", True, not w11, str(w11))
+p2, p3 = c(u601["2"]), c(u601["3"])
+top3 = p.ToMM(u601["3"].GetBoundingBox().GetTop())          # pad 3's edge toward pad 2 (the row runs along +y)
+w9 = RG._waive_at(WP, p.F_Cu, "WDT_B", "3V3", (p2[0], top3 - 0.16), (p3[0], top3), 0.16)
+case(9, "U601.2 WDT_B against U601.3 3V3 (adjacent, 0.16 mm, pads 0.15 apart) waived", False, not w9, str(w9))
+p8 = c(u601["8"])                                          # 3V3 too, across the body: not adjacent to pin 2
+w10 = RG._waive_at(WP, p.F_Cu, "WDT_B", "3V3", (p2[0] + 0.625, p2[1]), (p8[0] - 0.625, p8[1]), 0.2)
+w10b = any(r == "U601" and {a_, c_} == {"2", "8"} for r, _, _, _, _, _, a_, c_ in WP.get(p.F_Cu, []))
+case(10, "no waiver for U601.2 (WDT_B) against U601.8 (3V3, not adjacent)", True, not w10 and not w10b,
+     "%s %s" % (w10, w10b))
+w11 = RG._waive_at(WP, p.F_Cu, "WDT_B", "3V3", (p2[0] - 0.6 - 0.625, p2[1]), (p3[0], top3), 0.16)
+case(11, "a WDT_B point 0.6 mm past U601.2's outer end against U601.3", True, not w11, str(w11))
+w27 = [x for x in WP.get(p.F_Cu, []) if x[0] == "U717"]
+case(27, "U717 (pads 0.35 mm apart, over GAP) has no waiver", False, bool(w27), str([x[3] for x in w27]))
+ws0 = RG.spots(b)[1]
+allbase = sp0 + ws0
 
-g_a, _ = RG.gate(sp0[1:], base)
+
+def new_near(xy, r=0.8, waived=None):
+    sp, ws = RG.spots(b)
+    new, _ = RG.gate(sp + ws, allbase)
+    return [s_ for s_ in new if (s_["safe"], s_["rail"]) == ("WDT_B", "3V3") and (waived is None or s_["waived"] == waived)
+            and s_["box"][0] - r <= xy[0] <= s_["box"][2] + r and s_["box"][1] - r <= xy[1] <= s_["box"][3] + r]
+
+
+t = add_track("WDT_B", p.F_Cu, p2[0] - 0.3, top3 - 0.10 - 0.075, p2[0] + 0.3, top3 - 0.10 - 0.075, 0.15)
+h28 = new_near((p2[0], top3))
+case(28, "a WDT_B run hugging U601.3 at 0.10 mm (under the pads' 0.15 mm) is a spot", True,
+     any(not x["waived"] for x in h28), "; ".join(RG.fmt(x) for x in h28))
+b.Remove(t)
+t = add_track("WDT_B", p.F_Cu, p2[0] - 0.3, top3 - 0.16 - 0.075, p2[0] + 0.3, top3 - 0.16 - 0.075, 0.15)
+h28b = new_near((p2[0], top3))
+case(28, "control: the same at 0.16 mm is waived, not a spot", False, any(not x["waived"] for x in h28b),
+     "; ".join(RG.fmt(x) for x in h28b))
+b.Remove(t)
+t1 = add_track("WDT_B", p.F_Cu, p2[0], p2[1], p2[0] - 1.5, p2[1], 0.15)
+t2 = add_track("3V3", p.F_Cu, p3[0], top3 + 0.05, p3[0] - 1.5, top3 + 0.05, 0.15)
+gap29 = (top3 + 0.05 - 0.075) - (p2[1] + 0.075)
+h29 = new_near((p2[0] - 1.8, p2[1]), r=0.5, waived=False)
+case(29, "parallel WDT_B and 3V3 runs from U601.2/3, %.3f mm apart: the part past the waiver zone is a spot" % gap29,
+     True, any(x["box"][0] < p2[0] - 0.625 - RG.WAIVE_R for x in h29), "; ".join(RG.fmt(x) for x in h29))
+b.Remove(t1)
+b.Remove(t2)
+# JP801: its pads are 0.30 mm apart (not under GAP), so its CHARGER_PRESENT/GND hits at 0.195 mm are spots now
+jp = [s_ for s_ in sp0 if s_["safe"] == "CHARGER_PRESENT" and any(r_.startswith("JP801") for r_ in s_["refs"])]
+case(30, "JP801's CHARGER_PRESENT/GND hits (0.195 mm) are counted spots, not waived", False,
+     not jp or any(s_["waived"] for s_ in jp) or min(s_["gap"] for s_ in jp) > 0.2, "; ".join(RG.fmt(x) for x in jp))
+
+g_a, _ = RG.gate(sp0[1:], allbase)
 moved = dict(sp0[0])
 moved["box"] = (moved["box"][0] + 20, moved["box"][1] + 20, moved["box"][2] + 20, moved["box"][3] + 20)
-g_b, _ = RG.gate([moved] + sp0[1:], base)
+g_b, _ = RG.gate([moved] + sp0[1:], allbase)
 case(12, "count gate: one spot gone passes; one gone and one new fails", True, not g_a and len(g_b) == 1,
      "gone: new %d; swapped: new %d" % (len(g_a), len(g_b)))
 
@@ -264,6 +296,25 @@ if not NOROUTER:
     s1 = "N_SPI3_MISO" in nb and nb["N_SPI3_MISO"].GetNetCode() in M.rg_avoid
     case(16, "router: K1_Q4 track closes GND at 0.20 mm; N_SPI3_MISO not held", False, not g1 or s1,
          "GND %s, SPI held %s" % (g1, s1))
+    # NIT 2: the via side of the band (a K_BUF via, 0.6 mm, the "via" class)
+    fresh()
+    t = mk("3V3_PERIPH", X0, Y0, X0 + 3, Y0, 0.2)
+    M.rail_add(t, t.GetNetCode())
+    v1 = closed("K_BUF", "via", *at(0.20, 0.2, 0.3))
+    v2 = closed("K_BUF", "via", *at(0.45, 0.2, 0.3))
+    case(31, "router: a K_BUF via centre closed at a 0.20 mm gap, open at 0.45 mm", False, not v1 or v2,
+         "0.20: %s, 0.45: %s" % (v1, v2))
+    # job 0b: the router's pad allowance is the check's: U601's pads (0.15 mm apart) have one, U717's don't, and in
+    # the zone the band shrinks only to the pads' own gap
+    g601 = M.rg_padw.get(("U601", "2")), M.rg_padw.get(("U601", "3"))
+    g717 = [k for k in M.rg_padw if k[0] == "U717"]
+    j_, i_ = int((Y0 + 0.1 + 0.29 + 0.1 - RB.OY) / RB.RES), int((X0 + 1.5 - RB.OX) / RB.RES)
+    code = nb["K_BUF"].GetNetCode()
+    full = RB._rg_block(M, 0, (j_, j_ + 1, i_, i_ + 1), M.rg_avoid[code], RB.rg_k(0.1))[0, 0]
+    small = RB._rg_block(M, 0, (j_, j_ + 1, i_, i_ + 1), M.rg_avoid[code], RB.rg_k(0.1, 0.15 - 0.005))[0, 0]
+    case(32, "router: pad allowance for U601 (0.15 mm) only, not U717; 0.29 mm closed outside the zone, open inside",
+         False, None in g601 or abs(min(g601) - 0.15) > 0.01 or bool(g717) or not full or small,
+         "U601 %s, U717 %s, full %s, in-zone %s" % (g601, g717, full, small))
     RB.RAILGAP = False
     M._railgap()
     off = closed("K_BUF", "sig", *at(0.20, 0.2, 0.1), bits=RB.RG_RL | RB.RG_RP)

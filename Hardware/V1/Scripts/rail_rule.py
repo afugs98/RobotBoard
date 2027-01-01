@@ -11,11 +11,15 @@ from the safety nets, so a field short (moisture, dirt) can't hold one stuck. Ki
 - Copper: pads, tracks, vias and zone fills, on every copper layer (the inner layers cost nothing: their pours keep
   0.5 mm). On an inner layer the rail side is its pours and tracks only: two vias or through-hole pads near each
   other are the same gap on every layer, so they count once, on the outer layers.
-- Waiver, pin pitch only: the meeting point lies within WAIVE_R of the safety net's own pad and of the rail's own pad,
-  and those two pads are neighbors on one part (adjacent pins). A part's pinout isn't a routing choice. Nothing else
-  is waived. The waived pairs are the likeliest solder bridges; `waived` lists them.
-- Count gate: each spot is a (safety net, rail net, layer) cluster of hits within 2 mm. check_routing fails if any
-  spot isn't in the committed baseline (railgap_baseline.tsv) or if there are more spots than the baseline has. A
+- Waiver, pin pitch only (job 0b, CheckStep4V2 MUST 3): a point of a run is waived only where it lies within WAIVE_R
+  of the safety net's own pad and the rail's point within WAIVE_R of the rail's own pad, those two pads are neighbors
+  on one part (adjacent pins) whose own edge gap is under GAP, and the gap there is no less than the pads' own gap
+  (less 0.005 mm). Every run is judged along its length (points STEP apart), so only the part inside the zone is
+  waived. A part's pinout isn't a routing choice; anything closer than the pins is. Waived points make "waived
+  spots", which the gate holds like spots. They are the likeliest solder bridges.
+- Count gate: each spot is a (safety net, rail net, layer) cluster of hits within 2 mm; waived spots likewise. check_routing
+  fails if any spot or waived spot isn't in the committed baseline (railgap_baseline.tsv) or if there are more than
+  the baseline has. A
   job that clears spots writes a new, shorter baseline (reviewed in its diff).
 Lists: SAFE_HIGH, SAFE_LOW, RAILS, RAILS_PP and EXEMPT are reviewed by hand. test_railgap.py fails if a supply net in
 the netlist (a power_in or power_out pin, or a fuse's pad) or a Power-class or Field24 net is on neither RAILS nor
@@ -346,44 +350,91 @@ def _neighbors(fp):
     return nb
 
 
-def _near_own_pad(fp, net, layer, x, y, cache):
-    """The numbers of fp's pads on net whose copper is within WAIVE_R of (x, y)."""
-    got = set()
-    for pd in fp.Pads():
-        if short(pd.GetNetname()) != net or not pd.IsOnLayer(layer):
+def _pad_segs(pd, layer, cache):
+    k = (id(pd.GetParentFootprint()), pd.GetNumber(), layer)
+    if k not in cache:
+        cache[k] = _poly_segs(pd.GetEffectivePolygon(layer, p.ERROR_INSIDE))
+    return cache[k]
+
+
+def _seg_gap(A, B):
+    """Edge gap between two lists of segments (polygons: radius 0)."""
+    return min(_closest(a, c)[0] for a in A for c in B)
+
+
+def waiver_pairs(b, cache=None):
+    """Job 0b (CheckStep4V2 MUST 3): the pin-pitch waivers. For each part, each pair of adjacent pads (a safety net's
+    and a rail's that pair_kind holds apart) whose own edge gap is under GAP, on each copper layer both are on:
+    {layer: [(ref, safety pad segs, rail pad segs, pad gap, safe net, rail net, s pad no, r pad no)]}. A pair whose
+    pads are GAP or more apart gets no waiver: any hit there is a routing choice."""
+    cache = {} if cache is None else cache
+    out = {}
+    for fp in b.GetFootprints():
+        pads = list(fp.Pads())
+        if len(pads) < 2:
             continue
-        k = (fp.GetReference(), pd.GetNumber(), layer)
-        if k not in cache:
-            cache[k] = _poly_segs(pd.GetEffectivePolygon(layer, p.ERROR_INSIDE))
-        sg = cache[k]
-        if _inside(sg, x, y) or min(_closest((x, y, x, y, 0.0), s)[0] for s in sg) <= WAIVE_R:
-            got.add(pd.GetNumber())
-    return got
+        nb = None
+        for sp_ in pads:
+            sn = short(sp_.GetNetname())
+            if sn not in SAFE_HIGH and sn not in SAFE_LOW:
+                continue
+            for rp_ in pads:
+                rn = short(rp_.GetNetname())
+                if pair_kind(sn, rn) is None:
+                    continue
+                if nb is None:
+                    nb = _neighbors(fp)
+                a_, c_ = sp_.GetNumber(), rp_.GetNumber()
+                if c_ not in nb.get(a_, ()) and a_ not in nb.get(c_, ()):
+                    continue
+                for L in (p.F_Cu, p.B_Cu):
+                    if not (sp_.IsOnLayer(L) and rp_.IsOnLayer(L)):
+                        continue
+                    S_, R_ = _pad_segs(sp_, L, cache), _pad_segs(rp_, L, cache)
+                    g = _seg_gap(S_, R_)
+                    if g < GAP:
+                        out.setdefault(L, []).append((fp.GetReference(), S_, R_, g, sn, rn, a_, c_))
+    return out
 
 
-def _waived(b, h, fps, nbs, cache):
-    """h: a hit dict. Waived if the meeting point is within WAIVE_R of both nets' own pads on one part, and a safety
-    pad and a rail pad there are adjacent pins."""
-    for ref in {h["sfp"], h["rfp"]} - {None}:
-        fp = fps[ref]
-        if ref not in nbs:
-            nbs[ref] = _neighbors(fp)
-        sp = _near_own_pad(fp, h["safe"], h["layer_id"], h["sx"], h["sy"], cache)
-        rp = _near_own_pad(fp, h["rail"], h["layer_id"], h["rx"], h["ry"], cache)
-        if any(r in nbs[ref].get(s, ()) or s in nbs[ref].get(r, ()) for s in sp for r in rp):
+def _within(segs, x, y, r):
+    return _inside(segs, x, y) or min(_closest((x, y, x, y, 0.0), s_)[0] for s_ in segs) <= r
+
+
+def _waive_at(wp, layer, sn, rn, P, Q, d):
+    """The part whose pin pitch waives a hit of gap d between P (on the safety copper) and Q (on the rail's), or
+    None: P within WAIVE_R of that part's safety pad, Q within WAIVE_R of its adjacent rail pad, and d no less than
+    those two pads' own gap (less 0.005 mm)."""
+    for ref, S_, R_, g, sn_, rn_, _, _ in wp.get(layer, ()):
+        if sn_ == sn and rn_ == rn and d >= g - 0.005 and _within(S_, P[0], P[1], WAIVE_R) and \
+                _within(R_, Q[0], Q[1], WAIVE_R):
             return ref
     return None
 
 
+STEP = 0.05     # mm between the sample points along a safety segment
+
+
+def _samples(sg):
+    x0, y0, x1, y1, r = sg
+    L = math.hypot(x1 - x0, y1 - y0)
+    n = max(1, int(math.ceil(L / STEP)))
+    return [(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, r) for k in range(n + 1)]
+
+
 def spots(b, gap=GAP, waive=True):
-    """Every hit (a safety item and a rail item closer than gap), waived or not, then the spots. Returns
-    (spots, waived hits). A spot is a dict: safe, rail, kind, layer, gap (min), x, y (closest point on the safety
-    copper, mm, KiCad coordinates), box (of the hits' safety points), n (hits), refs (pads involved)."""
-    fps = {f.GetReference(): f for f in b.GetFootprints()}
+    """Every hit (a safety item and a rail item closer than gap), then the spots. Returns (spots, waived spots).
+    Job 0b (CheckStep4V2 MUST 3): each (safety item, rail item) pair is judged along its whole run, at points STEP
+    apart on the safety copper, not at one point. Points the pin pitch waives (_waive_at) make the pair's waived
+    hit; any other point makes its hit (the closest such point). So a run that hugs the next pin, or that leaves the
+    waiver zone still inside gap, is a spot. A spot is a dict: safe, rail, kind, layer, gap (min), x, y (closest point
+    on the safety copper, mm, KiCad coordinates), box (of the hits' points), n (hits), refs (pads involved), waived."""
     names = {short(ni.GetNetname()) for ni in b.GetNetsByNetcode().values()}
     safe = (SAFE_HIGH | SAFE_LOW) & names
     rails = (RAILS | LOW_RAILS) & names
-    hits = []
+    cache = {}
+    wp = waiver_pairs(b, cache) if waive else {}
+    hits, whits = [], []
     for layer in b.GetEnabledLayers().CuStack():
         lname = b.GetLayerName(layer)
         S = items(b, safe, layer, False)
@@ -397,35 +448,45 @@ def spots(b, gap=GAP, waive=True):
             for sg in it.segs:
                 G.add(sg, it)
         for si in S:
-            best = {}
+            pairs = {}
             for sg in si.segs:
                 for rs, ri in G.near(sg, gap):
-                    kd = pair_kind(si.net, ri.net)
-                    if kd is None:
+                    if pair_kind(si.net, ri.net) is None:
                         continue
-                    d, ps, pr = _closest(sg, rs)
-                    if d < gap:
-                        k = id(ri)
-                        if k not in best or d < best[k][0]:
-                            best[k] = (d, ps, pr, ri, kd)
-            for d, ps, pr, ri, kd in best.values():
-                hits.append({"safe": si.net, "rail": ri.net, "kind": kd, "layer": lname, "layer_id": layer,
-                             "gap": max(d, 0.0), "sx": ps[0], "sy": ps[1], "rx": pr[0], "ry": pr[1],
-                             "sref": si.ref, "rref": ri.ref, "skind": si.kind, "rkind": ri.kind,
-                             "sfp": si.fp.GetReference() if si.fp else None,
-                             "rfp": ri.fp.GetReference() if ri.fp else None})
-    waived = []
-    if waive:
-        nbs, cache, keep = {}, {}, []
-        for h in hits:
-            w = _waived(b, h, fps, nbs, cache)
-            if w:
-                h["waived_at"] = w
-                waived.append(h)
-            else:
-                keep.append(h)
-        hits = keep
-    return cluster(hits), waived
+                    if _closest(sg, rs)[0] < gap:
+                        pairs.setdefault(id(ri), (ri, {}))[1].setdefault(id(sg), (sg, []))[1].append(rs)
+            for ri, segmap in pairs.values():
+                kd = pair_kind(si.net, ri.net)
+                bad, ok = None, None
+                for sg, rss in segmap.values():
+                    for (x, y, r) in _samples(sg):
+                        best = None
+                        for rs in rss:
+                            d, ps, pr = _closest((x, y, x, y, r), rs)
+                            if best is None or d < best[0]:
+                                best = (d, ps, pr)
+                        d, ps, pr = best
+                        if d >= gap:
+                            continue
+                        w = _waive_at(wp, layer, si.net, ri.net, ps, pr, d) if waive else None
+                        if w:
+                            if ok is None or d < ok[0]:
+                                ok = (d, ps, pr, w)
+                        elif bad is None or d < bad[0]:
+                            bad = (d, ps, pr, None)
+                for res, out in ((bad, hits), (ok, whits)):
+                    if res is None:
+                        continue
+                    d, ps, pr, w = res
+                    out.append({"safe": si.net, "rail": ri.net, "kind": kd, "layer": lname, "layer_id": layer,
+                                "gap": max(d, 0.0), "sx": ps[0], "sy": ps[1], "rx": pr[0], "ry": pr[1],
+                                "sref": si.ref, "rref": ri.ref, "skind": si.kind, "rkind": ri.kind,
+                                "sfp": si.fp.GetReference() if si.fp else None,
+                                "rfp": ri.fp.GetReference() if ri.fp else None, "waived_at": w})
+    ws = cluster(whits)
+    for s_ in ws:
+        s_["waived"] = True
+    return cluster(hits), ws
 
 
 def cluster(hits):
@@ -447,22 +508,24 @@ def cluster(hits):
                     "x": h["sx"], "y": h["sy"], "n": len(c), "refs": refs,
                     "box": (min(x["sx"] for x in c), min(x["sy"] for x in c), max(x["sx"] for x in c),
                             max(x["sy"] for x in c)),
-                    "what": sorted({"%s-%s" % (x["skind"], x["rkind"]) for x in c})})
+                    "what": sorted({"%s-%s" % (x["skind"], x["rkind"]) for x in c}), "waived": False,
+                    "at": sorted({x["waived_at"] for x in c if x.get("waived_at")})})
     out.sort(key=lambda s: (s["kind"], s["safe"], s["rail"], s["layer"], s["x"], s["y"]))
     return out
 
 
 # ---- baseline and count gate ----
-HEAD = "safe\trail\tkind\tlayer\tgap_mm\tx\ty\tbox_x0\tbox_y0\tbox_x1\tbox_y1\thits\tpads\twhat"
+HEAD = "safe\trail\tkind\tlayer\tgap_mm\tx\ty\tbox_x0\tbox_y0\tbox_x1\tbox_y1\thits\tpads\twhat\twaived"
 
 
 def write_tsv(path, sp):
     with open(path, "w") as f:
         f.write(HEAD + "\n")
         for s in sp:
-            f.write("%s\t%s\t%s\t%s\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%d\t%s\t%s\n" % (
+            f.write("%s\t%s\t%s\t%s\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%d\t%s\t%s\t%s\n" % (
                 s["safe"], s["rail"], s["kind"], s["layer"], s["gap"], s["x"], s["y"], s["box"][0], s["box"][1],
-                s["box"][2], s["box"][3], s["n"], " ".join(s["refs"]) or "-", ",".join(s["what"])))
+                s["box"][2], s["box"][3], s["n"], " ".join(s["refs"]) or "-", ",".join(s["what"]),
+                ("waived at " + " ".join(s.get("at", []))) if s.get("waived") else "-"))
 
 
 def read_tsv(path):
@@ -474,14 +537,16 @@ def read_tsv(path):
         if len(c) < 12:
             continue
         out.append({"safe": c[0], "rail": c[1], "kind": c[2], "layer": c[3], "gap": float(c[4]),
-                    "x": float(c[5]), "y": float(c[6]), "box": tuple(float(v) for v in c[7:11])})
+                    "x": float(c[5]), "y": float(c[6]), "box": tuple(float(v) for v in c[7:11]), "n": int(c[11]),
+                    "waived": len(c) > 14 and c[14].startswith("waived")})
     return out
 
 
 def matches(s, base):
     """The baseline spot s matches (same pair and layer, within MATCH of its hits' box), or None."""
     for bsp in base:
-        if (bsp["safe"], bsp["rail"], bsp["layer"]) != (s["safe"], s["rail"], s["layer"]):
+        if (bsp["safe"], bsp["rail"], bsp["layer"], bsp.get("waived", False)) != \
+                (s["safe"], s["rail"], s["layer"], s.get("waived", False)):
             continue
         x0, y0, x1, y1 = bsp["box"]
         sx0, sy0, sx1, sy1 = s["box"]
@@ -500,6 +565,7 @@ def gate(sp, base):
 
 
 def fmt(s):
-    return "%-13s %-11s %s %-6s %.3f mm at (%.2f, %.2f)%s; %s" % (
+    return "%-13s %-11s %s %-6s %.3f mm at (%.2f, %.2f)%s; %s%s" % (
         s["safe"], s["rail"], s["kind"], s["layer"], s["gap"], s["x"], s["y"],
-        (" " + " ".join(s["refs"])) if s["refs"] else "", ",".join(s["what"]))
+        (" " + " ".join(s["refs"])) if s["refs"] else "", ",".join(s["what"]),
+        ("; WAIVED at " + " ".join(s.get("at", []))) if s.get("waived") else "")

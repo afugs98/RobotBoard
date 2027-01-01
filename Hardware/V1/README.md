@@ -925,12 +925,20 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
   ARM_A and TRIP_A (10k from 24 V), PRE_ON and SW_ON_K, and the wheel-sensor WSn_FBT and WSn_SIG. The list test
   fails on any net on a regulator's SW or BOOT pin or joined to a rail through a zener or 100k or less, unless it's
   listed or exempt with a reason in `rail_rule.py`. Logic-rail pull-ups (64 today) are exempt by one written rule:
-  a decision for the lead. K1_HOLD and K1_COIL_HI are held against every rail above a logic level. It's a count gate: the 99 spots at 0846f3d are listed in
+  a decision for the lead. K1_HOLD and K1_COIL_HI are held against every rail above a logic level.
+  It's a count gate: the 99 spots at 0846f3d are listed in
   `Scripts/railgap_baseline.tsv` (and `Exports/RobotBoardV1-MainBoardMerge5-Step4-2027-01-01-railgap.tsv`); a job may
-  clear spots, never add one. **Waived (pin pitch, adjacent pins on one part, not a routing choice):** K_BUF/3V3 at
-  U717.4/5 and U710; WDT_B/3V3 at U601; STR_IN/3V3 at U602; START_GATE_N/3V3 at U719; K_SCH/3V3 at U703;
-  ESTOP_OK and HOLD_IN/3V3_PERIPH at U1702; DRV_RUN/3V3_PERIPH at U1706; STR_IN/MOD_3V3 at R613; CHARGER_PRESENT/GND at
-  JP801 (the designed override). These are the likeliest solder bridges; an assembly inspection should look at them.
+  clear spots, never add one. **[Corrected 2027-01-01, job 0b, CheckStep4V2 MUST 3: the baseline is now 120 spots
+  (108 stuck high, 12 stuck low) plus 3 waived spots, 123 rows, all gated alike; the list below replaces the old one,
+  which waived pairs whose pads are 0.3 mm or more apart.]** **Waived (pin pitch, adjacent pins on one part whose
+  own pads are under 0.3 mm apart, and only down to that gap):** WDT_B/3V3 at U601.2/3, STR_IN/3V3 at U602.1/2 and
+  START_GATE_N/3V3 at U719.7/8, each at 0.150 mm, the VSSOP/TSSOP pads' own gap. These are the likeliest solder
+  bridges; an assembly inspection should look at them. **Now counted as spots, not waived:** K_BUF/3V3 at U717.4/5
+  (0.188 mm) and U710 (0.189 mm); K_SCH/3V3 at U703.5 (0.216 mm); ESTOP_OK (0.201 mm) and HOLD_IN (0.163 mm)/3V3_PERIPH
+  at U1702; DRV_RUN/3V3_PERIPH at U1706.5 (0.200 mm); STR_IN/MOD_3V3 (0.204 mm) and H7_HB/MOD_3V3 (0.185 mm) at
+  R613.3; CHARGER_PRESENT/GND at JP801.1/2 (0.195 mm: tracks and a via at JP801's pads, closer than its 0.30 mm pad
+  gap; JP801 bridged is the designed override, but a short there is the override on by accident); START_GATE_N/3V3
+  at U719.8 (0.261 mm, the part of the run past the waiver zone).
   Not waived, counted as spots: K1_ALLOW/3V3 at R781.1 (0.231 mm: the K1_ALLOW track passes R781's 3V3 pad, more
   than 0.4 mm from its own pad) and K1_HOLD/PACK_PROT at K1.8 (a PACK_PROT track past the relay pin).
 - **Caught by:** a bare-board short would be caught by the fab's electrical test (ASSUMED flying-probe; not confirmed

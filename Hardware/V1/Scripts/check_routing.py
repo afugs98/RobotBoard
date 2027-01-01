@@ -348,15 +348,18 @@ for f_, l_ in (RR.joined_rule(M, ISL), RR.pumpg_rule(b)):
 import rail_rule as RG  # noqa: E402
 import protected_copper as PC  # noqa: E402
 _rg_sp, _rg_w = RG.spots(b)
+_rg_all = _rg_sp + _rg_w
 _rg_base_path = next((a[len("--railgap-base="):] for a in _ARGV if a.startswith("--railgap-base=")), RG.BASELINE)
-_rg_new, _rg_n = RG.gate(_rg_sp, RG.read_tsv(_rg_base_path))
-print("RAILGAP: %d spots (stuck high %d, stuck low %d) under %.2f mm, baseline %s; new %d; pin-pitch hits waived %d"
+_rg_new, _rg_n = RG.gate(_rg_all, RG.read_tsv(_rg_base_path))
+print("RAILGAP: %d spots (stuck high %d, stuck low %d) under %.2f mm and %d waived spots (pin pitch); %d in all, "
+      "baseline %s; new or worse %d"
       % (len(_rg_sp), sum(s_["kind"] == "H" for s_ in _rg_sp), sum(s_["kind"] == "L" for s_ in _rg_sp), RG.GAP,
-         _rg_n, len(_rg_new), len(_rg_w)))
+         len(_rg_w), len(_rg_all), _rg_n, len(_rg_new)))
 for s_ in _rg_new[:40]:
     print("   NEW " + RG.fmt(s_))
-if _rg_new or _rg_n is None or len(_rg_sp) > _rg_n:
-    fails.append("RAILGAP: %d spots, baseline %s, new %d" % (len(_rg_sp), _rg_n, len(_rg_new)))
+if _rg_new or _rg_n is None or len(_rg_all) > _rg_n:
+    fails.append("RAILGAP: %d spots and waived spots, baseline %s, new or worse %d" % (len(_rg_all), _rg_n,
+                                                                                    len(_rg_new)))
 _pc_f, _pc_l = PC.check(BOARD)
 print("\n".join(_pc_l))
 fails += _pc_f

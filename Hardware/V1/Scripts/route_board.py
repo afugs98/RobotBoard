@@ -180,8 +180,8 @@ GUARD_ESC = 0.40                  # R5: mm round a net's own pads where the band
 # MainBoardMerge5 step 4, job 0 (CheckStep4Plan MUSTs 3-5): RAILGAP, rail_rule.py's rule as a hard band. No copper of
 # a rail within rail_rule.GAP (0.3 mm edge to edge) of a safety net's copper, and no GND copper within it of a
 # stuck-low net's, both ways, on the outer layers (the inner layers are pours only; check_routing counts them).
-# Waived within rail_rule.WAIVE_R of a net's own pads for tracks (the check waives less: adjacent pins on one part
-# only, so a router track there can still fail the count gate). Vias: no waiver. --norailgap turns it off, for the
+# Job 0b (CheckStep4V2 MUST 3): waived as the check waives, within rail_rule.WAIVE_R of a net's own pads that have a
+# pin-pitch waiver (rail_rule.waiver_pairs), and there only down to those pads' own gap; tracks only, no via waiver. --norailgap turns it off, for the
 # replays of copper routed before it (Scripts/hand/*.sh).
 RAILGAP = "norailgap" not in OPT
 import rail_rule as RG  # noqa: E402
@@ -812,9 +812,15 @@ class Model:
         it must keep rail_rule.GAP from (RG_AVOID). The band itself is grown per call, by the net's own half-width
         (_rg_block), so it holds for a 1.0 mm Power track as well as a 0.2 mm one."""
         self.rg = [np.zeros((NY, NX), np.uint8) for _ in LAYS]
-        self.rg_own, self.rg_avoid = {}, {}
+        self.rg_own, self.rg_avoid, self.rg_padw = {}, {}, {}
         if not RAILGAP:
             return
+        # job 0b (CheckStep4V2 MUST 3): the pads with a pin-pitch waiver, the same pairs rail_rule waives, and the
+        # smallest gap the waiver allows there (the pads' own edge gap)
+        for L_, lst in RG.waiver_pairs(self.b).items():
+            for ref, _, _, g, _, _, a_, c_ in lst:
+                for k_ in ((ref, a_), (ref, c_)):
+                    self.rg_padw[k_] = max(self.rg_padw.get(k_, 0.0), g)
         for nc, s_ in self.nets.items():
             o = rg_bits(s_)
             if o:
@@ -925,10 +931,10 @@ def rg_bits(name):
     return None
 
 
-def rg_k(half):
-    """Cells to grow the other side's copper for a centre line of this half-width: GAP + half + M_, plus one cell
-    for the raster (square growth: it closes a little more on diagonals, never less)."""
-    return int(math.ceil((RG.GAP + half + M_) / RES)) + 1
+def rg_k(half, gap=None):
+    """Cells to grow the other side's copper for a centre line of this half-width: gap (default GAP) + half + M_,
+    plus one cell for the raster (square growth: it closes a little more on diagonals, never less)."""
+    return int(math.ceil(((RG.GAP if gap is None else gap) + half + M_) / RES)) + 1
 
 
 def _box_any(m, k):
@@ -981,6 +987,7 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
     esc = np.zeros((h, w), bool)
     escb = np.zeros((h, w), bool)                         # R5: the band's smaller waiver round own pads
     escr = np.zeros((h, w), bool)                         # RAILGAP: its waiver round own pads (tracks only)
+    escr_g = None                                         # ... down to the pads' own gap there (job 0b)
     rgb = M.rg_avoid.get(net) if RAILGAP else None
     nvip = np.zeros((h, w), bool)                         # MainBoardRouteSmall fixes (checker on 03c9070, finding 9):
     vrad = CLASSES[vcls][0] / 2 + 0.02                    # no via centre where the via would touch an own SMD pad
@@ -995,9 +1002,11 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
                 # half the pad's bounding box + GUARD_ESC, which waived more at the pad's sides)
                 lay_ = p.F_Cu if pd_.IsOnLayer(p.F_Cu) else p.B_Cu
                 win_paste(escb, local_mask(item_rings(pd_, lay_, GUARD_ESC)), win)
-            if rgb:
+            g_ = M.rg_padw.get((pd_.GetParentFootprint().GetReference(), pd_.GetNumber())) if rgb else None
+            if g_ is not None:                            # job 0b: only pads with a pin-pitch waiver, as the check
                 lay_ = p.F_Cu if pd_.IsOnLayer(p.F_Cu) else p.B_Cu
                 win_paste(escr, local_mask(item_rings(pd_, lay_, RG.WAIVE_R)), win)
+                escr_g = g_ if escr_g is None else max(escr_g, g_)
     free, cost = [], []
     free_w = []
     for li in range(NL):
@@ -1034,7 +1043,10 @@ def astar(M, net, cls, vcls, win, src, tgt_mask, own_pads, partner, via_target=N
         elif net in M.aggr:                               # R5, hard, the other way round
             f &= ~M.gband[li][sl] | escb
         if rgb:                                           # RAILGAP, hard, both ways
-            f &= ~_rg_block(M, li, win, rgb, rg_k(CLASSES[cls][0] / 2)) | escr
+            blk_ = _rg_block(M, li, win, rgb, rg_k(CLASSES[cls][0] / 2))
+            if escr_g is not None:                        # in the waiver zone, the pads' own gap (less 0.005 mm)
+                blk_ = (blk_ & ~escr) | (_rg_block(M, li, win, rgb, rg_k(CLASSES[cls][0] / 2, escr_g - 0.005)) & escr)
+            f &= ~blk_
         free.append(f)
         free_w.append(f & (fw if fw is not None else True))
         c = np.zeros((h, w), np.uint8)
