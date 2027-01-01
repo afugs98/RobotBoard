@@ -1,0 +1,10 @@
+4 nets with changed copper
+  3V3                -6 +3
+  GND                -4 +7
+  K1_ON              -0 +96
+  KB_S               -0 +29
+2 footprints moved or changed
+  Q730       None -> (126.5, 147.75, 0.0, 0, 'Package_TO_SOT_SMD:SOT-23')
+  R782       None -> (126.5, 145.0, 0.0, 0, 'Resistor_SMD:R_0603_1608Metric')
+copper_diff: PASS
+BOARD sha256=a1db50cfd99783f7 commit=2406cc7

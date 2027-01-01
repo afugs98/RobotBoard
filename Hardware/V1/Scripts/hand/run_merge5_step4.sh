@@ -18,3 +18,14 @@ pro() { git checkout -- RobotBoardV1.kicad_pro 2>/dev/null || true; }
 nice -n 20 $PY $H/prune_dangling.py $B N_UARTB_RX; pro
 nice -n 20 $PY $H/merge5_step4_uarta.py $B; pro
 [ "$LAST" = J1 ] && exit 0
+# J0c: code, lists and text only. No board change.
+# J0d (CheckJob0b MUST B1, option c with a): the schematic first (build_schematic.py, at 2406cc7). Then Q730 and R782
+#     go in and the two pads move (Q723.2 GND -> KB_S, U722.6 3V3 -> K1_ON, each losing its old stub and via), and
+#     route_board joins KB_S, K1_ON and the two new GND pads, nothing else. The first spot tried, east of Q723 at
+#     (147.25, 167.25), was boxed in (CK_DIV60's F.Cu diagonal, CHAIN_K, and PACK_PROT's 2 mm B.Cu run under it):
+#     KB_S and K1_ON both failed there. The spot used is by K1_ON's new U722.6 branch, west in the K1 cluster.
+#     The F.Fab title is generated (fab_title.py).
+nice -n 20 $PY $H/job0d_board.py $B RobotBoardV1.kicad_sch; pro
+nice -n 20 $PY Scripts/route_board.py --board=$B --passes=1 --fanout --only=K1_ON,KB_S,GND; pro
+$PY Scripts/fab_title.py $B "Step4 job 0d"; pro
+[ "$LAST" = J0d ] && exit 0

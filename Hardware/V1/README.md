@@ -954,7 +954,15 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
       - **Proof:** check_netlist pins the topology (Q723: gate K_BUF, drain KB_N, source KB_S; Q730: gate K1_ON,
         drain KB_S, source GND; KB_S only those two pins; one 1M from K1_ON to GND; U722 = CON_PRE AND RDY_OR AND
         K1_ON), and test_pin_rules breaks each on purpose (Q730 bypassed, Q723's source back on GND, Q730's gate on
-        K_BUF or K1_ON_N, R782 missing, U722.6 back on 3V3). On the board, the bring-up proof below. **[Corrected 2027-01-01,
+        K_BUF or K1_ON_N, R782 missing, U722.6 back on 3V3). On the board, the bring-up proof below.
+      - **On the board (job 0d):** Q730 at (76.50, 97.75) board mm, R782 at (76.50, 95.00), both in the K1
+        cluster's west side, not beside Q723: the free spot east of Q723 was boxed in by CK_DIV60's F.Cu diagonal,
+        CHAIN_K and PACK_PROT's 2 mm B.Cu run. So KB_S runs ~35 mm (4 vias) from Q723.2, and K1_ON gains ~38 mm
+        (7 vias), most of it the U722.6 branch. K1_ON keeps the 0.3 mm rail gap (no new spot) and, being high-Z
+        under R3 with R782's 1M, 1.0 mm from Power-class copper. KB_S isn't a guarded net: shorted to a rail it
+        holds KB_N high (no arm: safe); shorted to GND it's today's behavior. U722.5's own 3V3 stub and via moved
+        0.275 mm south, to keep 0.3 mm from pad 6.
+  - **[Corrected 2027-01-01,
   CheckStep4V2 MUST 1: S-PT-3 refuses the arm; it doesn't latch.]** The faults that latch are PA-KBUF, checks 1
   and 5, and DisarmPathCheck; each clears only by a Start, and only while PE6 reads low.
   **Firmware:** **[Corrected 2027-01-01, CheckStep4Plan MUST 1: the step 3 text said only a pre-arm check

@@ -1,0 +1,40 @@
+== Canary for /private/tmp/claude-501/s/859286711241/scratchpad/RobotBoardMerge5/Hardware/V1/RobotBoardV1.kicad_dru (looks like 1oz); diff against /Users/afuglem/Initiatives/Projects/ElectricalTeam/Tools/JlcpcbRules/JLCPCB-2026-12-23-V3.kicad_dru:
+   identical to the master
+== t-1oz: 14 custom-rule hits, OK; kicad-cli exit 5 (5 = violations found, expected on a test board)
+        1 JLC NPTH hole; error
+        1 JLC PTH annular ring, 1 oz; error
+        1 JLC PTH pad hole to copper, inner layers; error
+        1 JLC board edge clearance; error
+        1 JLC hole to copper; error
+        2 JLC hole to hole, pads; error
+        1 JLC hole to hole, vias; error
+        2 JLC silkscreen text; warning
+        2 JLC small via hole needs 0.45 mm diameter; error
+        1 JLC track width, 1 oz; error
+        1 JLC via hole and diameter; error
+== c-1oz: 32 custom-rule hits, OK; kicad-cli exit 5 (5 = violations found, expected on a test board)
+        3 JLC PTH annular ring, 1 oz; error
+        1 JLC PTH hole and plated slot width; error
+        1 JLC PTH pad hole to copper, inner layers; error
+        1 JLC PTH pad hole to copper; error
+        2 JLC assembly spacing, QFN/DFN/SON; error
+        1 JLC assembly spacing, QFP; error
+        1 JLC board edge clearance; error
+        3 JLC castellated holes; error
+        5 JLC hole to copper; error
+        3 JLC hole to hole, pads; error
+        3 JLC no blind, buried or micro vias; error
+        2 JLC silkscreen text; warning
+        1 JLC silkscreen to pads; warning
+        3 JLC small via hole needs 0.45 mm diameter; error
+        1 JLC track width, 1 oz; error
+        1 JLC via hole and diameter; error
+     B1 check: 2 HV net-class hits (expected 2)
+     ok   K19 Panasonic G16 footprint not caught by a JLC rule
+     ok   K19 resonator not caught by a JLC rule
+     ok   K19 TDSON-8 still caught by the SON- pattern
+     ok   K20 edge 0.31 passes
+     ok   K21 via 0.3/0.6 passes
+     ok   K21 via 0.3/0.55 passes in 1 oz
+PASS: counts match, every rule fired, net classes enforced, bracket cases behave.
+BOARD sha256=a1db50cfd99783f7 commit=2406cc7
