@@ -170,7 +170,7 @@ $K pcb export svg --layers "F.Cu,B.Cu,Edge.Cuts" --mode-single --fit-page-to-boa
 
 The router has no random choices; a second run to prove the same output wasn't done (2 hours). The router reads the Power class patterns from the `.kicad_pro` beside the board: keep the repo's copy next to any board copy. A board loaded without it gets default netclasses. Self-tests: `$PY Scripts/test_route_rules.py <d18acdb board> <scratch> <03c9070 board, zones refilled> <routed board, or -> <81924ee board, zones filled> [<cff772c board>]` (expect "41 of 41 as expected" with a routed board; "31 of 31" with `-` was the count before case 36 and hasn't been re-run since; cases 40–41, always run, test JOINED's missing-net message (MainBoardChargerSW, numbered 36–37 there); cases 27–32 are the checker's holes from 81924ee, 33–35 the ones from 377dc68, 36–37 from the re-check of cff772c and 38–39 from the check of Reroute4 (a WIDTH unit with a member outside the U202 neck's box must fail; the neck at 0.30 mm must pass), each as it must; cases 33–39 plant faults on cff772c's copper, so give cff772c's board as the 6th argument when the routed board is another route), `$PY Scripts/test_r5.py <routed board>` (expect "12 of 12"), `$PY Scripts/test_ripold.py <cff772c board>` (the `--ripold` planner, keep rule, check-name reading and a crashed check reading as a failure, expect "14 of 14") and `$PY Scripts/check_ripold.py <board before> <board after> <router log> --selftest` (after any `--ripold` run; expect PASS and two selftest lines "ok"). The steps for the current board are in `Scripts/hand/run_fixes2.sh`, then `Scripts/hand/run_fixes3.sh`, and `Reports/2026-12-31-MainBoardRoutingSmall3.md`, sections 5 and 10 (the copper up to 81924ee: `Reports/2026-12-30-MainBoardRoutingSmall2.md`, section 8).
 
-## MainBoardMerge5 (2026-12-31, branch MainBoardMerge5) — the charger and opto changes on the board; NOT FINISHED, not checked yet
+## MainBoardMerge5 (2026-12-31, branch MainBoardMerge5) — the charger and opto changes on the board; NOT FINISHED; checked OK with fixes, fixes in 1b below
 
 MainBoardChargerSW (9266fed) and MainBoardOptoInputs (663ff86) merged onto Finish4 (8e4ecd2), the schematic and
 netlist regenerated (1,017 parts, 583 nets), and the board updated to match.
@@ -198,6 +198,29 @@ netlist regenerated (1,017 parts, 583 nets), and the board updated to match.
   PASS, test_route_rules 41 of 41, test_r5 12 of 12, test_ripold 14 of 14, check_ripold PASS, canary PASS.
 - **Logs:** `Exports/RobotBoardV1-MainBoardMerge5-2026-12-31-*`.
 - **Report:** `Reports/2026-12-31-MainBoardMerge5.md`.
+- **[Corrected 2026-12-31]** "U724's 3V3 is a 65 mm track": step 1b replaced it (below). The update also took out
+  109 plane, floored and Power items at changed pads, not only signal copper; all were re-laid.
+
+### MainBoardMerge5 1b and 1c (2026-12-31): the checker's fixes, and CHG_E's pull-up
+
+- **Power copper:** F103 back at (66, 138); MOTOR_BUS_IN's trunk back at 1.0 mm (8e4ecd2's, 88.7 mm); F.Cu pours at
+  F103.1 (5.6 × 5.6 mm) and F103.2 (3.2 × 8.5 mm); MOTOR_BUS's via moved off F103.2. TRK_FUSED 1.4 mm with four
+  1.2/0.6 vias. U724's 3V3 is R1's 166 mm route at 0.25 mm (the trunk walls in its pocket, and In2's 3V3 starts at
+  x 114).
+- **route_width:** FUSE_TRIP sizes F102, F103, F701, F702 and F1101 to their trip current (datasheets on file);
+  PACK_PROT's basis is 5.3 A.
+- **Field24 netclass** (0.25 mm clearance) for the 12 off-board 24 V raw input nets, routed again (jobs R2c, R2e, R3;
+  19 thin chain nets moved out of the way and back).
+- **Silk:** JP701 outline and cut mark, refs for JP701/JP702/JP801, the three labels. JP701 stays at (135.25, 127.0)
+  rot 90; its label sits 19.3 mm east, at (154.0, 131.5).
+- **test_fixwidths.py:** fix_widths with a failed re-route leaves only the original copper.
+- **1c:** R1528 (R_CHG_E_PU) is 100k from CHG_E to always-on 3V3, so an open R803 or LNK_CHG_B reads "charger in".
+  See the charger section, item 3. On the board, R1528.2's stub and via changed from GND to 3V3.
+- **Results:** DRC 0 errors, 226 unconnected; islands 165 on 110 nets (PWM_L joined); WIDTH 0; JOINED 28; pin rules
+  107 of 107; check_netlist 0; every other check as before.
+- **Replay:** `Scripts/hand/run_merge5_1b.sh`, then `Scripts/hand/merge5_fix1c_r1528.py`. **Logs:**
+  `Exports/RobotBoardV1-MainBoardMerge5-1b-2026-12-31-*` and `-1c-2026-12-31-*`. **Report:**
+  `Reports/2026-12-31-MainBoardMerge5-Fix1b1c.md`.
 
 ## MainBoardFinish4 (2026-12-31, branch MainBoardFinish4) — NOT FINISHED, a little better than cff772c; checked OK, the line
 
@@ -261,6 +284,7 @@ The checker's report: `Jobs/2026-12-RobotBoard/Reports/2026-12-31-CheckChargerSW
      | **Fallback** (JP701 cut, Q704 fitted) | 4 (+ Q704), the old design | 0.08 / 0.24 / 0.36 V | 18.5 / 21.3 / **22.0 V** | ~15.3 / 17.7 / 18.1 V | **1.0 V** |
 2. **CHG_OK leaves the Start AND (as built).** U702 (U_AND, 74LVC1G11) pin 6 now goes to **START_CHG_SEL**, the centre pad of **JP702 (JP_CHG_AND)**, a 3-pad solder jumper normally bridged 1–2 (`Jumper:SolderJumper-3_P1.3mm_Bridged12_Pad1.0x1.5mm`). Pad 1 is 3V3, pad 3 is CHG_OK_BUF. As fabricated U_AND = START_PULSE AND WDT_OK (third input on 3V3). U703B (U_SCHMITT B) still makes CHG_OK_BUF from CHG_OK, as before, so the fallback works; as built CHG_OK_BUF stops at JP702's bridged-away pad 3. No CMOS input floats. No part types change.
 3. **The charger signal goes only to firmware (as built).** Kept as they were: J801, R801, R802, C801, D802, the window (U802, U803, R804–R806), U804 (CHG_OK), U801 → R803 10k → **CHARGER_PRESENT** (U504 P12; the M4 through LNK_CHG_B → CHG_E → U1502 → CHG_B → 330R → M_CHG, J1504.27 / Zio CN9-27, Nucleo PD1), CHG_WIRE_OK (U504 P13) and the CH6 tap (R1626/R1627). **As built CHG_OK drives only U801**, plus U703B into JP702's dead pad and the DNP Q704/R708. A broken inhibit wire still reads "charger in" on CHARGER_PRESENT.
+   - **CHG_E's pull is a pull-up (MainBoardMerge5 1c, 2026-12-31; checker's CheckH7ShimAnswers, board problem 1).** R1528 (R_CHG_E_PU) is 100k from CHG_E to **always-on 3V3**, no longer to GND. Before, an open R803 or LNK_CHG_B (R1552) read "no charger" on PD1 and nothing caught it; now either reads **"charger in"**, so the robot refuses to arm (fails safe, and shows). Numbers (`design_calcs.py`, SN74LVC125A SCAS290T §5.3/§5.5): charger absent, CHG_E ≈ **0.30 V** typ, 0.47 V worst at 85 °C (0.61 V with the 125 °C leakage), under the LVC125A's VIL of 0.7 V (MOD_3V3 2.3–2.7 V) or 0.8 V (≥ 2.7 V) and the TCA9535's ~0.99 V. R803 or R1552 open: ≥ 2.49 V at 85 °C, over VIH 2.0 V (not assured at the 125 °C leakage). **JP801 still wins:** bridged, CHARGER_PRESENT and CHG_E (through R1552's 0R) sit at 0 V, so PD1 and U504 P12 read "no charger". **Mode A** (R1552 open): the pull-up only defines the unused buffer input; CHARGER_PRESENT and P12 are untouched. **Module off:** U1502's inputs accept 5.5 V whatever its supply (abs. max. VI −0.5 to 6.5 V, no VCC term), so no path into MOD_3V3; SCAS290T gives no Ioff row for this part, and the input already saw ~3.0 V with MOD_3V3 off whenever a charger was in. Not MOD_3V3: that would back-feed ~30 µA into an unpowered Nucleo with a charger in. **Park:** +30 µA on 3V3 with no charger (≈ +5.7 µA from the pack; the mode-B total is now 47.2 µA typ, 58.7–76.0 hot), 0 with a charger in. **Still open:** an open U1502 pin-9 joint floats the input; only firmware comparing PD1 with P12 catches that.
 4. **The override, JP801 (JP_CHG_OVR): option (a), a 3-pad open solder jumper.** Pad 1 CHARGER_PRESENT, pad 2 (middle) GND, pad 3 **CHG_OVR_N** (U504 P14). Footprint `Jumper:SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm` (KiCad stock: three 1.0 × 1.5 mm pads at 1.3 mm pitch). One blob across all three pads:
    - forces CHARGER_PRESENT to "no charger" after R803, so U504 P12 **and** the M4's copy both read "no charger" (the M4's copy is taken from CHARGER_PRESENT, downstream of the jumper; check_netlist now enforces this);
    - pulls U504 P14 low, so firmware reads "override on";

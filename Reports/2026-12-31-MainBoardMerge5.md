@@ -53,6 +53,14 @@ MainBoardChargerSW expected. The board isn't finished: the 8e4ecd2 opens are sti
 - **Copper taken out:** 296 items on 17 nets, all signal copper at changed pads, plus copper in the way of new pads.
   The update would have stopped if any of it was plane, norip, guarded, floored or power copper; none was.
   ESTOP_SENSE lost the most, 117 items: D720 is gone, R713.2 moved to ES_LED_D, and its track crossed F102.1.
+  **[Corrected 2026-12-31, step 1b]** That guard claim was wrong. The guard covered only *other* nets' copper in a
+  new pad's way. The copper at changed pads was taken out whatever it was, and it included **109 plane, floored and
+  Power items**: 3V3 13, GND 8, MOD_3V3 26, MOTOR_BUS 4, MOTOR_BUS_IN 32, PACK_PROT 1, SAFETY_24V 19, TRK_FUSED 6.
+  Each was re-laid: on 62900ae and on the 1b/1c board, all eight nets are joined (no stuck island, and no DRC
+  unconnected item except MOD_3V3's three deferred socket stubs, the same as 8e4ecd2), and WIDTH passes. But
+  MOTOR_BUS_IN, MOTOR_BUS and TRK_FUSED came back at 0.55 mm; step 1b put them back at 1.0 mm or more. Also, the
+  update log's total is 296, but its per-net lines add up to 303: the 7 orphan vias are counted per net but not in
+  the total.
 
 **Placement.** `Scripts/hand/merge5_spots.py` is read-only. It searched each brief's box for the spot with the least
 copper in the way. Spots in KiCad coordinates:
@@ -71,6 +79,7 @@ copper in the way. Spots in KiCad coordinates:
 | **R772** | **(100.00, 193.75)** | see below |
 
 No safety-chain part moved. J701's neighbors moved (R701, R702, D725, R713), as the go allowed.
+**[Corrected 2026-12-31, step 1b]** Wrong: **R772** (in the table above, moved 2 mm for R3) and R410 moved.
 
 **Three spots moved after routing showed a problem:**
 - **U2110 was under the Nucleo.** The opto brief's box (y 181–196) runs into the Nucleo keep-out (y ≤ 187.39).
@@ -104,6 +113,9 @@ No safety-chain part moved. J701's neighbors moved (R701, R702, D725, R713), as 
    - It undid RDY_MB: RDY_MB's new copper met START_RAW's.
    - Necks at pads: MOTOR_BUS and MOTOR_BUS_IN at p06 where p10 was wanted. WIDTH still passes, because a neck
      carries only its own pad's current.
+     **[Corrected 2026-12-31, step 1b]** Not just necks: MOTOR_BUS_IN's J102.1 → F103.1 trunk was about 84 mm of
+     0.55 mm, and MOTOR_BUS had about 10 mm of 0.55 mm at F103.2. WIDTH passed because 0.55 mm carries F103's 2 A
+     (it needs 0.51 mm); WIDTH doesn't enforce the Power class's 1.0 mm. Step 1b put both back at 1.0 mm.
 3. **RDY_MB alone** (`--passes=0 --only=RDY_MB --ripold=1.0`) joined by taking out 38 items of START_RAW and
    routing them again. START_RAW's one old open (R703.1) is unchanged.
 4. **The Nucleo JP2 text** ("NUCLEO JP2 ON 3-4 (VIN)") moved from x 302 to x 281 (y 189.6). It was on U2110's silk
@@ -149,6 +161,8 @@ open, the router put the old copper back but kept the failed re-route's copper t
   R5 (the 12 guarded nets, against 98 aggressors) and ONE show 0 problems.
 - **What they don't catch:** timing or noise coupling on the unguarded nets beyond R3 and R5's rules, and whether
   JP701 at its new spot is easy to cut by hand. It's 1.3 mm pitch, 5.8 mm west of Q704, with nothing over it.
+  **[Corrected 2026-12-31, step 1b]** Not quite: CON_DLY runs under JP701 on B.Cu. A cut on F.Cu doesn't reach it
+  through the board, but the bring-up notes should say so.
 
 ## 4. What's still open on the new and changed nets
 
