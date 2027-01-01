@@ -1,0 +1,12 @@
+Thu Dec 31 16:59:45 MST 2026
+unconnected before: 293
+model: 61.4 s; In2 antipads 2430; thermal-spoke keep-outs 96
+  margin 12 mm: no 3V3 plane in the window
+  margin 25 mm: no 3V3 plane in the window
+  margin 45 mm: no 3V3 plane in the window
+  U724.4: joined its plane, window margin 70 mm, class s6, 105 steps
+  margin 12 mm: no 3V3 plane in the window
+  U402.4: joined its plane, window margin 25 mm, class s6, 32 steps
+3V3: 5 joined, 0 failed; unconnected after: 288
+saved /private/tmp/claude-501/s/859286711241/scratchpad/rs/m5/p2/RobotBoardV1.kicad_pcb
+Thu Dec 31 17:01:13 MST 2026

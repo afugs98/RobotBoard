@@ -1,0 +1,224 @@
+{
+ "U723": {
+  "fpid": "Package_DIP:SMDIP-4_W9.53mm",
+  "x": 112.0,
+  "y": 190.75,
+  "rot": 90,
+  "hits": [],
+  "bad": []
+ },
+ "C742": {
+  "fpid": "Capacitor_SMD:C_0603_1608Metric",
+  "x": 128.0,
+  "y": 197.0,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "D726": {
+  "fpid": "Diode_SMD:D_SOD-323",
+  "x": 123.5,
+  "y": 191.5,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "R713": {
+  "fpid": "Resistor_SMD:R_0603_1608Metric",
+  "x": 131.5,
+  "y": 196.5,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "U724": {
+  "fpid": "Package_DIP:SMDIP-4_W9.53mm",
+  "x": 58.0,
+  "y": 194.75,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "D727": {
+  "fpid": "Diode_SMD:D_SOD-323",
+  "x": 65.5,
+  "y": 192.0,
+  "rot": 90,
+  "hits": [],
+  "bad": []
+ },
+ "R701": {
+  "fpid": "Resistor_SMD:R_0603_1608Metric",
+  "x": 62.5,
+  "y": 190.75,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "R702": {
+  "fpid": "Resistor_SMD:R_0603_1608Metric",
+  "x": 59.0,
+  "y": 190.75,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "C743": {
+  "fpid": "Capacitor_SMD:C_0603_1608Metric",
+  "x": 127.0,
+  "y": 192.5,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "D725": {
+  "fpid": "Diode_SMD:D_SOD-323",
+  "x": 118.75,
+  "y": 190.5,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "U402": {
+  "fpid": "Package_DIP:SMDIP-4_W9.53mm",
+  "x": 249.75,
+  "y": 190.25,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "C406": {
+  "fpid": "Capacitor_SMD:C_0603_1608Metric",
+  "x": 245.0,
+  "y": 194.25,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "D404": {
+  "fpid": "Diode_SMD:D_SOD-323",
+  "x": 252.0,
+  "y": 185.0,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "R410": {
+  "fpid": "Resistor_SMD:R_0603_1608Metric",
+  "x": 254.75,
+  "y": 183.0,
+  "rot": 90,
+  "hits": [],
+  "bad": []
+ },
+ "U2110": {
+  "fpid": "Package_DIP:SMDIP-4_W9.53mm",
+  "x": 308.75,
+  "y": 191.65,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "C2125": {
+  "fpid": "Capacitor_SMD:C_0603_1608Metric",
+  "x": 309.5,
+  "y": 195.75,
+  "rot": 180,
+  "hits": [],
+  "bad": []
+ },
+ "D2132": {
+  "fpid": "Diode_SMD:D_SOD-323",
+  "x": 314.0,
+  "y": 185.0,
+  "rot": 90,
+  "hits": [],
+  "bad": []
+ },
+ "U2111": {
+  "fpid": "Package_DIP:SMDIP-4_W9.53mm",
+  "x": 336.0,
+  "y": 202.0,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "C2126": {
+  "fpid": "Capacitor_SMD:C_0603_1608Metric",
+  "x": 323.0,
+  "y": 197.25,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "D2133": {
+  "fpid": "Diode_SMD:D_SOD-323",
+  "x": 330.25,
+  "y": 197.75,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "JP701": {
+  "fpid": "Jumper:SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm",
+  "x": 135.25,
+  "y": 127.0,
+  "rot": 90,
+  "hits": [],
+  "bad": []
+ },
+ "JP702": {
+  "fpid": "Jumper:SolderJumper-3_P1.3mm_Bridged12_Pad1.0x1.5mm",
+  "x": 116.75,
+  "y": 121.25,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "JP801": {
+  "fpid": "Jumper:SolderJumper-3_P1.3mm_Open_Pad1.0x1.5mm",
+  "x": 215.75,
+  "y": 105.5,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ },
+ "F102": {
+  "fpid": "Fuse:Fuse_2512_6332Metric",
+  "x": 143.0,
+  "y": 195.25,
+  "rot": 0,
+  "hits": [
+   [
+    "trk",
+    "ESTOP_SENSE",
+    0.15
+   ]
+  ],
+  "bad": []
+ },
+ "F103": {
+  "fpid": "RobotBoardV1:Fuse_BelFuse_0679L_2410_6125Metric",
+  "x": 62.25,
+  "y": 136.0,
+  "rot": 90,
+  "hits": [],
+  "bad": []
+ },
+ "F1101": {
+  "fpid": "Fuse:Fuse_2920_7451Metric",
+  "x": 209.0,
+  "y": 176.75,
+  "rot": 90,
+  "hits": [],
+  "bad": []
+ },
+ "R772": {
+  "fpid": "Resistor_SMD:R_0603_1608Metric",
+  "x": 100.0,
+  "y": 193.75,
+  "rot": 0,
+  "hits": [],
+  "bad": []
+ }
+}

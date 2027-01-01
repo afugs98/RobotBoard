@@ -2,6 +2,7 @@
 # nets left out. route_rules.joined_rule (check_routing JOINED) fails if one of them has a stuck island now.
 # Made by Scripts/hand/joined_list.py; don't edit by hand.
 # MainBoardChargerSW (2026-12-31, by hand, the one exception): EXP3_P14 renamed CHG_OVR_N (the same net, U504 P14).
+# MainBoardMerge5 (2026-12-31, by hand, as MainBoardChargerSW's report asks): START_CHG_SEL added once routed (U702.6 to JP702.2).
 3V3
 3V3M_ESR
 3V3_BUCK
@@ -355,6 +356,7 @@ SENS_FUSED
 SENS_VIN
 SHORT_TRIP
 START_B
+START_CHG_SEL
 START_DB
 START_GATE
 START_GATE_N

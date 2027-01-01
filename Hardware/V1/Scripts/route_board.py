@@ -1864,11 +1864,22 @@ def fix_widths(M, net, log, rounds=2):
         print("    " + log[-1], flush=True)
         if cut:
             M.b.BuildConnectivity()
+            before = {t.m_Uuid.AsString() for t in M.b.GetTracks() if t.GetNetCode() == net}
             ok_, fail_ = route_net(M, net, log)
             if fail_:
                 # MainBoardRouteSmall fixes 2: the re-route left an island open (3V3_BUCK at U202.3 in a --fixw run):
                 # put back what this round took out, so a width fix never opens a net, and stop. (Going on to a
                 # second round here also crashed on a stale track.)
+                # MainBoardMerge5: and take out what the failed re-route added first. Before, it stayed beside the
+                # put-back copper: 3V3 in the first Merge5 run kept ~430 extra items, overlapping copies of the old
+                # route, and check_routing's WIDTH then failed on 3V3 (25 tracks, 3 via groups). The model still
+                # marks the new copper's cells as taken, which only makes the rest of this run more careful.
+                new_ = [t for t in M.b.GetTracks() if t.GetNetCode() == net and t.m_Uuid.AsString() not in before]
+                for t in new_:
+                    M.b.Remove(t)
+                log.append("%s: width check round %d: the failed re-route's %d new items taken out" % (
+                    name, rnd + 1, len(new_)))
+                print("    " + log[-1], flush=True)
                 for x in removed:
                     M.b.Add(x)
                     M.add_item(x, net)

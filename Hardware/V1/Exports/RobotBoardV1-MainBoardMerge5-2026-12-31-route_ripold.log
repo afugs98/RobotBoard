@@ -1,0 +1,94 @@
+# MainBoardMerge5 --only run (only2.txt; 3V3 joined first by plane_reach) --anchors --ripold=1.0
+Thu Dec 31 17:01:23 MST 2026
+./src/common/stdpbase.cpp(59): assert ""traits"" failed in Get(): create wxApp before calling this
+unconnected before: 288
+model: 71.0 s; In2 antipads 2430; thermal-spoke keep-outs 96
+fan-out zones (margin 1.2 mm): J1502 x 232.40-239.88 y 79.25-107.05; J1503 x 278.12-285.60 y 75.19-97.91; J1504 x 278.12-285.60 y 34.55-75.05; J1505 x 232.40-239.88 y 34.55-80.13
+fan-out anchors: 2 placed: N_BUMP1 (277.82, 58.03), N_BUMP2 (240.18, 97.58)
+  group 0 (0 s)
+    MOTOR_BUS_IN       2 joined, 0 failed, 31 s
+    PACK_PROT          1 vias added beside its layer changes, 0 groups still short
+  group 0.85 (36 s)
+  group 1 (38 s)
+  group 2 (40 s)
+    FAILED CHG_OK_BUF: island at (67.5, 70.5)-(68.5, 72.0) JP702.3
+    CHG_OK_BUF         0 joined, 1 failed, 19 s
+    FAILED ESTOP_SENSE: island at (168.4, 121.3)-(169.2, 122.2) R1703.1
+    ESTOP_SENSE        2 joined, 1 failed, 53 s
+    FAILED RDY_MB: island at (50.4, 143.3)-(51.2, 144.2) R772.2
+    RDY_MB             1 joined, 1 failed, 42 s
+    FAILED START_RAW: island at (82.1, 61.5)-(82.8, 62.5) R703.1
+    START_RAW          2 joined, 1 failed, 19 s
+  group 4 (185 s)
+    FAILED START_RAW2: island at (203.5, 140.6)-(205.5, 142.4) U402.3
+    START_RAW2         0 joined, 1 failed, 36 s
+pass 1: 61 joined, 5 failed, 239 s; unconnected now 229
+model: 63.1 s; In2 antipads 2499; thermal-spoke keep-outs 96
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+ripold: checks before: ['FANOUT', 'ISLANDS', 'JOINED', 'PADLESS']
+ripold: 5 open islands on 5 nets; 3 units; took out 236 items of 7 other nets (within 1.0 mm)
+model: 60.6 s; In2 antipads 2478; thermal-spoke keep-outs 96
+    FAILED CHG_OK_BUF: island at (67.5, 70.5)-(68.5, 72.0) JP702.3
+    CHG_OK_BUF         0 joined, 1 failed, 19 s (ripold)
+    FAILED START_RAW: island at (82.1, 61.5)-(82.8, 62.5) R703.1
+    START_RAW          1 joined, 1 failed, 39 s (ripold)
+ripold: routed 10 nets, 72 s
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+ripold: 7 of 10 nets kept (1 open nets kept), unconnected 229 -> 228, 228 s
+  ripold open   undone  CHG_OK_BUF         no better: 1 -> 1 open islands
+  ripold open   kept    ESTOP_SENSE        1 -> 0 open islands
+  ripold open   undone  RDY_MB             undone: its new copper meets START_RAW's copper put back
+  ripold open   undone  START_RAW          no better: 1 -> 1 open islands
+  ripold ripped kept    EN_PULSE           0 -> 0 open islands
+  ripold ripped kept    ESOK_IN            0 -> 0 open islands
+  ripold ripped kept    PW_END             0 -> 0 open islands
+  ripold ripped kept    SHORT_TRIP         0 -> 0 open islands
+  ripold ripped kept    STR_OK             0 -> 0 open islands
+  ripold ripped kept    SW_RST             0 -> 0 open islands
+ripold ripped nets (kept units): EN_PULSE,ESOK_IN,PW_END,SHORT_TRIP,STR_OK,SW_RST
+vias added 96
+deferred socket stubs (fan-out waits): 3: N_BUMP2 J1502.7, MOD_3V3 J1503.7, N_BUMP1 J1504.14
+unconnected after: 228
+PACK_PROT: 1 1.2/0.6 vias added beside (159.82, 128.07)
+FAILED CHG_OK_BUF: island at (67.5, 70.5)-(68.5, 72.0) JP702.3
+FAILED ESTOP_SENSE: island at (168.4, 121.3)-(169.2, 122.2) R1703.1
+FAILED RDY_MB: island at (50.4, 143.3)-(51.2, 144.2) R772.2
+FAILED START_RAW: island at (82.1, 61.5)-(82.8, 62.5) R703.1
+FAILED START_RAW2: island at (203.5, 140.6)-(205.5, 142.4) U402.3
+FAILED CHG_OK_BUF: island at (67.5, 70.5)-(68.5, 72.0) JP702.3
+FAILED START_RAW: island at (82.1, 61.5)-(82.8, 62.5) R703.1
+necked down (net, width class used, wanted): [('MOTOR_BUS', 'p06', 'p10'), ('MOTOR_BUS_IN', 'p06', 'p10'), ('PACK_PROT', 'p20', 'p10'), ('TRK_FUSED', 's6', 's2')]
+saved /private/tmp/claude-501/s/859286711241/scratchpad/rs/m5/run10/RobotBoardV1.kicad_pcb; tracks 17689; 868 s
+Thu Dec 31 17:16:23 MST 2026

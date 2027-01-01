@@ -1,0 +1,25 @@
+# MainBoardMerge5 --only run RDY_MB after run10 --ripold=1.0
+Thu Dec 31 17:17:00 MST 2026
+./src/common/stdpbase.cpp(59): assert ""traits"" failed in Get(): create wxApp before calling this
+unconnected before: 228
+model: 60.7 s; In2 antipads 2500; thermal-spoke keep-outs 96
+fan-out zones (margin 1.2 mm): J1502 x 232.40-239.88 y 79.25-107.05; J1503 x 278.12-285.60 y 75.19-97.91; J1504 x 278.12-285.60 y 34.55-75.05; J1505 x 232.40-239.88 y 34.55-80.13
+model: 60.2 s; In2 antipads 2500; thermal-spoke keep-outs 96
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+/Volumes/KiCadBuilder/remoteroot/workspace/build-macos-kicad-release/kicad-mac-builder/build/kicad/src/kicad/pcbnew/pcb_track.cpp(387): assert ""false"" failed in GetWidth(): Warning: PCB_VIA::GetWidth called without a layer argument
+ripold: checks before: ['FANOUT', 'ISLANDS', 'JOINED', 'PADLESS']
+ripold: 1 open islands on 1 nets; 1 units; took out 38 items of 1 other nets (within 1.0 mm)
+model: 60.5 s; In2 antipads 2498; thermal-spoke keep-outs 96
+    FAILED START_RAW: island at (82.1, 61.5)-(82.8, 62.5) R703.1
+    START_RAW          1 joined, 1 failed, 15 s (ripold)
+ripold: routed 2 nets, 18 s
+ripold: 2 of 2 nets kept (1 open nets kept), unconnected 228 -> 227, 131 s
+  ripold open   kept    RDY_MB             1 -> 0 open islands
+  ripold ripped kept    START_RAW          1 -> 1 open islands
+ripold ripped nets (kept units): START_RAW
+vias added 6
+deferred socket stubs (fan-out waits): 0: 
+unconnected after: 227
+FAILED START_RAW: island at (82.1, 61.5)-(82.8, 62.5) R703.1
+saved /private/tmp/claude-501/s/859286711241/scratchpad/rs/m5/run11/RobotBoardV1.kicad_pcb; tracks 17713; 465 s
+Thu Dec 31 17:25:00 MST 2026

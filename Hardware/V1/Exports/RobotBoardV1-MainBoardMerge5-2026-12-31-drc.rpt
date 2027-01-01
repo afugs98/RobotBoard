@@ -1,0 +1,1037 @@
+** Drc report for RobotBoardV1.kicad_pcb **
+** Created on 2026-12-31T17:27:17 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 37 DRC violations **
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(327.8250 mm, 137.2750 mm): Via [N_SPI3_MISO] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(335.9750 mm, 137.4250 mm): Via [MOD_3V3] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(290.1750 mm, 147.5750 mm): Via [N_BUMP2] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(327.8250 mm, 117.0250 mm): Via [N_UARTA_TX] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(282.0750 mm, 90.2750 mm): Via [N_I2C2_SCL] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(327.8250 mm, 108.0250 mm): Via [N_BUMP1] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(335.9750 mm, 127.8250 mm): Via [NUC_VIN] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(327.8250 mm, 119.5750 mm): Via [N_UARTA_RX] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(327.8250 mm, 92.8250 mm): Via [N_PWM1] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(327.8250 mm, 142.2250 mm): Via [N_PWM4] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(282.0750 mm, 151.3750 mm): Via [N_CAN_TX] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(282.0750 mm, 153.9250 mm): Via [N_CAN_RX] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(327.8250 mm, 135.9750 mm): Via [N_UARTB_TX] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(327.8250 mm, 132.2250 mm): Via [N_UARTB_RX] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(290.1750 mm, 138.6750 mm): Via [N_ENC1_B] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(290.1750 mm, 104.1750 mm): Via [N_ENC2_B] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(290.1750 mm, 131.0750 mm): Via [N_ENC1_A] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(290.1750 mm, 101.8750 mm): Via [N_ENC2_A] on F.Cu - B.Cu
+[lib_footprint_mismatch]: Footprint 'TestPoint_Pad_D1.5mm' does not match copy in library 'TestPoint'
+    Local override; warning
+    @(244.0475 mm, 59.2963 mm): Footprint TP401
+[lib_footprint_mismatch]: Footprint 'L_Bourns_SRN6045TA' does not match copy in library 'Inductor_SMD'
+    Local override; warning
+    @(124.2950 mm, 58.2950 mm): Footprint L201
+[lib_footprint_mismatch]: Footprint 'TestPoint_Pad_D1.5mm' does not match copy in library 'TestPoint'
+    Local override; warning
+    @(137.2975 mm, 90.2963 mm): Footprint TP501
+[lib_footprint_mismatch]: Footprint 'Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias' does not match copy in library 'Package_SO'
+    Local override; warning
+    @(197.4750 mm, 98.5450 mm): Footprint U2007
+[lib_footprint_mismatch]: Footprint 'R_0402_1005Metric' does not match copy in library 'Resistor_SMD'
+    Local override; warning
+    @(154.2750 mm, 179.2750 mm): Footprint R775
+[lib_footprint_mismatch]: Footprint 'Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias' does not match copy in library 'Package_SO'
+    Local override; warning
+    @(235.4950 mm, 153.0450 mm): Footprint U1101
+[lib_footprint_mismatch]: Footprint 'L_Bourns_SRN6045TA' does not match copy in library 'Inductor_SMD'
+    Local override; warning
+    @(263.0450 mm, 172.2950 mm): Footprint L2102
+[lib_footprint_mismatch]: Footprint 'Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias' does not match copy in library 'Package_SO'
+    Local override; warning
+    @(254.7450 mm, 147.7950 mm): Footprint U2101
+[lib_footprint_mismatch]: Footprint 'L_Bourns_SRN6045TA' does not match copy in library 'Inductor_SMD'
+    Local override; warning
+    @(242.3900 mm, 159.2400 mm): Footprint L1101
+[lib_footprint_mismatch]: Footprint 'Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias' does not match copy in library 'Package_SO'
+    Local override; warning
+    @(224.0450 mm, 94.4750 mm): Footprint U2005
+[lib_footprint_mismatch]: Footprint 'Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias' does not match copy in library 'Package_SO'
+    Local override; warning
+    @(196.0450 mm, 85.4750 mm): Footprint U2001
+[lib_footprint_mismatch]: Footprint 'AMASS_XT60PW-M_1x02_P7.20mm_Horizontal' does not match copy in library 'Connector_AMASS'
+    Local override; warning
+    @(67.2950 mm, 184.8950 mm): Footprint J101
+[lib_footprint_mismatch]: Footprint 'SW_SPST_EVQP0' does not match copy in library 'Button_Switch_SMD'
+    Local override; warning
+    @(228.2950 mm, 60.2950 mm): Footprint SW401
+[lib_footprint_mismatch]: Footprint 'Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias' does not match copy in library 'Package_SO'
+    Local override; warning
+    @(115.9950 mm, 62.2950 mm): Footprint U201
+[lib_footprint_mismatch]: Footprint 'L_Bourns_SRN6045TA' does not match copy in library 'Inductor_SMD'
+    Local override; warning
+    @(263.0450 mm, 145.2950 mm): Footprint L2101
+[lib_footprint_mismatch]: Footprint 'SW_SPST_EVQP0' does not match copy in library 'Button_Switch_SMD'
+    Local override; warning
+    @(237.7950 mm, 61.2950 mm): Footprint SW402
+[lib_footprint_mismatch]: Footprint 'ESP32-WROOM-32E' does not match copy in library 'RF_Module'
+    Local override; warning
+    @(210.0000 mm, 62.7500 mm): Footprint U401
+[lib_footprint_mismatch]: Footprint 'Texas_DGN0008B_VSSOP-8-1EP_3x3mm_P0.65mm_EP2x3mm_Mask1.88x1.98mm_ThermalVias' does not match copy in library 'Package_SO'
+    Local override; warning
+    @(211.7250 mm, 96.2950 mm): Footprint U2003
+[lib_footprint_mismatch]: Footprint 'Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias' does not match copy in library 'Package_SO'
+    Local override; warning
+    @(254.7450 mm, 174.7950 mm): Footprint U2102
+
+** Found 227 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(202.1250 mm, 200.1350 mm): PTH pad 10 [PR_VREF_R] of J1803
+    @(224.8500 mm, 190.5250 mm): Pad 2 [PR_VREF_R] of R1636 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(224.8500 mm, 190.5250 mm): Pad 2 [PR_VREF_R] of R1636 on F.Cu
+    @(209.2000 mm, 162.5250 mm): Pad 1 [PR_VREF_R] of R1637 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(134.2750 mm, 172.2000 mm): Pad 2 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_PWM_L] of R1816 on F.Cu
+    @(229.1250 mm, 200.1350 mm): PTH pad 1 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_PWM_L] of J1803
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(231.6000 mm, 111.2750 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CHG_E] of R1552 on F.Cu
+    @(320.5950 mm, 104.0325 mm): Pad 9 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CHG_E] of U1502 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(320.5950 mm, 104.0325 mm): Pad 9 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CHG_E] of U1502 on F.Cu
+    @(320.5250 mm, 101.6000 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CHG_E] of R1528 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(281.6000 mm, 136.7750 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_RB_L] of R1516 on F.Cu
+    @(284.8700 mm, 136.8040 mm): PTH pad 16 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_RB_L] of J1502
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(327.3500 mm, 140.2750 mm): Pad 1 [N_DISP_SCK] of R2140 on F.Cu
+    @(330.5900 mm, 140.3600 mm): PTH pad 6 [N_DISP_SCK] of J1503
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(249.2450 mm, 121.7450 mm): Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_SCK] of D2119 on F.Cu
+    @(252.3200 mm, 129.3450 mm): PTH pad 7 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_SCK] of J2105
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(257.4000 mm, 121.7250 mm): PTH pad 4 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_SCK] of J2107
+    @(249.2450 mm, 121.7450 mm): Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_SCK] of D2119 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(325.7000 mm, 140.2750 mm): Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_SCK] of R2140 on F.Cu
+    @(257.4000 mm, 121.7250 mm): PTH pad 4 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_SCK] of J2107
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(268.5250 mm, 65.3500 mm): Pad 2 [N_SPI3_MISO] of R2109 on F.Cu
+    @(327.8250 mm, 137.2750 mm): Via [N_SPI3_MISO] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(327.8250 mm, 137.2750 mm): Via [N_SPI3_MISO] on F.Cu - B.Cu
+    @(330.5900 mm, 137.8200 mm): PTH pad 8 [N_SPI3_MISO] of J1503
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(132.0250 mm, 90.8500 mm): Pad 2 [PF_AT_LIM_N] of R1209 on F.Cu
+    @(159.0250 mm, 192.1000 mm): Pad 1 [PF_AT_LIM_N] of R1828 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(159.0250 mm, 192.1000 mm): Pad 1 [PF_AT_LIM_N] of R1828 on F.Cu
+    @(159.1250 mm, 197.1350 mm): PTH pad 22 [PF_AT_LIM_N] of J1802
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(161.0250 mm, 192.1000 mm): Pad 1 [PF_AT_LIM_N] of R1829 on F.Cu
+    @(159.0250 mm, 192.1000 mm): Pad 1 [PF_AT_LIM_N] of R1828 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(234.9450 mm, 91.7075 mm): Pad 4 [WS3] of U2006 on F.Cu
+    @(322.5075 mm, 95.8450 mm): Pad 9 [WS3] of U1504 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(79.9575 mm, 77.2950 mm): Pad 1 [SHORT_OK] of U904 on F.Cu
+    @(184.2325 mm, 145.5450 mm): Pad 6 [SHORT_OK] of U1711 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(206.9450 mm, 127.2075 mm): Pad 4 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/TRIP_CLR_N] of U1721 on F.Cu
+    @(213.7250 mm, 142.2950 mm): Pad 6 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/TRIP_CLR_N] of U1718 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(196.6000 mm, 68.2750 mm): Pad 1 [ESP33] of R1545 on F.Cu
+    @(147.4000 mm, 85.2750 mm): Pad 1 [ESP33] of R1535 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(194.9500 mm, 68.2750 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MOSI_E] of R1545 on F.Cu
+    @(290.7750 mm, 128.7000 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MOSI_E] of R1524 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(290.7750 mm, 128.7000 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MOSI_E] of R1524 on F.Cu
+    @(293.2825 mm, 127.1950 mm): Pad 5 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MOSI_E] of U1501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(166.9750 mm, 187.7250 mm): Track [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISF_L_A] on F.Cu, length 0.0500 mm
+    @(164.1000 mm, 187.5250 mm): Pad 2 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISF_L_A] of R1606 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(162.1250 mm, 200.1350 mm): PTH pad 9 [PF_VREF_L] of J1802
+    @(187.9125 mm, 192.7450 mm): Pad 3 [PF_VREF_L] of Q1601 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(215.4500 mm, 188.5250 mm): Pad 2 [PF_VREF_L] of R1630 on F.Cu
+    @(190.2000 mm, 192.7750 mm): Pad 1 [PF_VREF_L] of R1631 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(160.2750 mm, 188.3000 mm): Pad 1 [PF_ATL] of C1816 on F.Cu
+    @(161.0250 mm, 190.4500 mm): Pad 2 [PF_ATL] of R1829 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(226.9250 mm, 126.9250 mm): Track [PF_ATL] on F.Cu, length 0.9341 mm
+    @(160.2750 mm, 188.3000 mm): Pad 1 [PF_ATL] of C1816 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(294.7825 mm, 134.2450 mm): Pad 2 [PF_ATL] of U1505 on F.Cu
+    @(227.5250 mm, 128.2000 mm): Pad 1 [PF_ATL] of R514 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(335.8750 mm, 137.6750 mm): Track [MOD_3V3] on B.Cu, length 10.4000 mm
+    @(333.1300 mm, 137.8200 mm): PTH pad 7 [MOD_3V3] of J1503
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(290.1750 mm, 147.5750 mm): Via [N_BUMP2] on F.Cu - B.Cu
+    @(287.4100 mm, 146.9640 mm): PTH pad 7 [N_BUMP2] of J1502
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(218.5000 mm, 178.4450 mm): Pad 2 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/REGEN_R_A] of R1622 on F.Cu
+    @(221.7500 mm, 178.4450 mm): Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/REGEN_R_A] of R1623 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(221.7500 mm, 178.4450 mm): Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/REGEN_R_A] of R1623 on F.Cu
+    @(224.9500 mm, 178.4450 mm): Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/REGEN_R_A] of C1614 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(224.9500 mm, 178.4450 mm): Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/REGEN_R_A] of C1614 on F.Cu
+    @(227.0325 mm, 177.8200 mm): Pad 3 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/REGEN_R_A] of U1603 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(261.5950 mm, 94.9950 mm): Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM1] of D2110 on F.Cu
+    @(261.7000 mm, 90.5250 mm): Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM1] of R2157 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(261.5950 mm, 94.9950 mm): Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM1] of D2110 on F.Cu
+    @(321.5250 mm, 137.3500 mm): Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM1] of R2123 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(261.7000 mm, 90.5250 mm): Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM1] of R2157 on F.Cu
+    @(256.7650 mm, 90.4250 mm): PTH pad 16 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM1] of J2104
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(187.7000 mm, 167.5250 mm): Pad 1 [PF_VREF_R] of R1633 on F.Cu
+    @(185.4125 mm, 165.2450 mm): Pad 3 [PF_VREF_R] of Q1602 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(261.5950 mm, 96.9950 mm): Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM3] of D2112 on F.Cu
+    @(326.2750 mm, 126.2000 mm): Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM3] of R2125 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(327.8250 mm, 117.0250 mm): Via [N_UARTA_TX] on F.Cu - B.Cu
+    @(330.5900 mm, 117.5000 mm): PTH pad 6 [N_UARTA_TX] of J1504
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(143.2325 mm, 173.1950 mm): Pad 4 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CK_DIV] of U707 on F.Cu
+    @(143.2750 mm, 175.2000 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CK_DIV] of R742 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(143.2750 mm, 175.2000 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CK_DIV] of R742 on F.Cu
+    @(145.2750 mm, 175.2500 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CK_DIV] of C715 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(145.2750 mm, 175.2500 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CK_DIV] of C715 on F.Cu
+    @(145.4500 mm, 173.2750 mm): Pad 2 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CK_DIV] of R743 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(213.5250 mm, 131.3500 mm): Pad 2 [/11. Tracker supply and header/GPS_TX_O] of R1107 on F.Cu
+    @(247.7850 mm, 176.5150 mm): PTH pad 6 [/11. Tracker supply and header/GPS_TX_O] of J1101
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(199.8000 mm, 190.5250 mm): Pad 1 [PR_ATL] of C1817 on F.Cu
+    @(204.0250 mm, 190.4500 mm): Pad 2 [PR_ATL] of R1831 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(204.0250 mm, 190.4500 mm): Pad 2 [PR_ATL] of R1831 on F.Cu
+    @(227.8250 mm, 125.0250 mm): Track [PR_ATL] on F.Cu, length 1.7029 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(294.7825 mm, 136.1950 mm): Pad 5 [PR_ATL] of U1505 on F.Cu
+    @(230.9500 mm, 126.0250 mm): Pad 1 [PR_ATL] of R515 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(237.7450 mm, 139.7575 mm): Pad 2 [TFT_SCK_E] of U1901 on F.Cu
+    @(215.7150 mm, 75.2500 mm): Pad 24 [TFT_SCK_E] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(238.3950 mm, 139.7575 mm): Pad 3 [/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_SCK] of U1901 on F.Cu
+    @(247.7850 mm, 156.0550 mm): PTH pad 7 [/19. TFT header (ESP32 SPI), backlight switch, ESP-Prog header (DNP)/TFT_SCK] of J1901
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(239.6950 mm, 139.7575 mm): Pad 5 [TFT_MOSI_E] of U1901 on F.Cu
+    @(218.7500 mm, 58.7600 mm): Pad 37 [TFT_MOSI_E] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(202.4750 mm, 191.8250 mm): Track [PR_AT_LIM_N] on F.Cu, length 1.1000 mm
+    @(146.3500 mm, 83.0250 mm): Pad 2 [PR_AT_LIM_N] of R1210 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(160.9075 mm, 75.1450 mm): Pad 2 [U0TXD] of U304 on F.Cu
+    @(218.7500 mm, 61.3000 mm): Pad 35 [U0TXD] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(245.2350 mm, 136.8950 mm): PTH pad 5 [U0TXD] of J1902
+    @(218.7500 mm, 61.3000 mm): Pad 35 [U0TXD] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(220.7750 mm, 76.5250 mm): Track [ESP_IO0] on B.Cu, length 1.7500 mm
+    @(247.7750 mm, 136.8950 mm): PTH pad 6 [ESP_IO0] of J1902
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(284.8700 mm, 89.5600 mm): PTH pad 32 [N_I2C2_SCL] of J1505
+    @(282.0750 mm, 90.2750 mm): Via [N_I2C2_SCL] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(282.0750 mm, 86.3250 mm): Via [N_I2C2_SDA] on F.Cu - B.Cu
+    @(284.8700 mm, 87.0200 mm): PTH pad 34 [N_I2C2_SDA] of J1505
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(197.2000 mm, 71.7750 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/SCK_E] of R1544 on F.Cu
+    @(290.7750 mm, 125.2000 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/SCK_E] of R1523 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(279.9500 mm, 97.2750 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/SCK_B] of R1513 on F.Cu
+    @(293.2825 mm, 125.8950 mm): Pad 3 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/SCK_B] of U1501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(279.9500 mm, 120.0250 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MOSI_B] of R1514 on F.Cu
+    @(293.2825 mm, 127.8450 mm): Pad 6 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MOSI_B] of U1501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(279.9500 mm, 122.5250 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CS_B] of R1515 on F.Cu
+    @(299.0075 mm, 128.4950 mm): Pad 8 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CS_B] of U1501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(298.0250 mm, 128.2250 mm): Track [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CS_E] on F.Cu, length 0.2121 mm
+    @(201.2700 mm, 77.3950 mm): Pad 3 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/CS_E] of R1548 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(125.7000 mm, 88.2750 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBL_E] of R1555 on F.Cu
+    @(299.0075 mm, 125.8950 mm): Pad 12 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBL_E] of U1501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(178.7950 mm, 167.7325 mm): Pad 1 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/MDD] of U1709 on F.Cu
+    @(213.1950 mm, 109.9575 mm): Pad 4 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/MDD] of U1722 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(330.5900 mm, 107.3400 mm): PTH pad 14 [N_BUMP1] of J1504
+    @(327.8250 mm, 108.0250 mm): Via [N_BUMP1] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(65.7750 mm, 91.7000 mm): Pad 2 [BRAKE4_SNS] of R922 on F.Cu
+    @(178.8000 mm, 174.5250 mm): Pad 1 [BRAKE4_SNS] of C907 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(182.0250 mm, 187.2000 mm): Pad 2 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIR_L] of R1818 on F.Cu
+    @(217.1250 mm, 200.1350 mm): PTH pad 5 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIR_L] of J1803
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(186.6000 mm, 189.5250 mm): Pad 2 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIR_R] of R1819 on F.Cu
+    @(214.1250 mm, 200.1350 mm): PTH pad 6 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIR_R] of J1803
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(178.8500 mm, 185.2750 mm): Pad 1 [PR_ISENSE_L] of R1610 on F.Cu
+    @(196.1250 mm, 200.1350 mm): PTH pad 12 [PR_ISENSE_L] of J1803
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(188.8700 mm, 182.5075 mm): Pad 11 [PR_NFAULT_N] of U1601 on F.Cu
+    @(170.9575 mm, 146.5450 mm): Pad 1 [PR_NFAULT_N] of U1714 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(200.3250 mm, 191.7750 mm): Track [PR_REGEN_N] on B.Cu, length 1.4422 mm
+    @(187.5700 mm, 176.7825 mm): Pad 16 [PR_REGEN_N] of U1601 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(196.1250 mm, 197.1350 mm): PTH pad 24 [PR_REF_SENSE] of J1803
+    @(216.8500 mm, 180.3450 mm): Pad 1 [PR_REF_SENSE] of R1624 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(176.7250 mm, 163.3250 mm): Track [SAFE_SDA] on B.Cu, length 8.2006 mm
+    @(183.0200 mm, 176.7825 mm): Pad 23 [SAFE_SDA] of U1601 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(167.6450 mm, 175.2700 mm): Pad 2 [SAFE_SCL] of R1543 on F.Cu
+    @(167.5700 mm, 177.7825 mm): Pad 14 [SAFE_SCL] of U1602 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(167.6450 mm, 175.2700 mm): Pad 2 [SAFE_SCL] of R1543 on F.Cu
+    @(183.6700 mm, 176.7825 mm): Pad 22 [SAFE_SCL] of U1601 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(183.6700 mm, 176.7825 mm): Pad 22 [SAFE_SCL] of U1601 on F.Cu
+    @(200.1700 mm, 181.8450 mm): Pad 5 [SAFE_SCL] of U1605 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(185.2575 mm, 155.0700 mm): Pad 14 [SAFE_SCL] of U501 on F.Cu
+    @(183.6700 mm, 176.7825 mm): Pad 22 [SAFE_SCL] of U1601 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(188.9000 mm, 153.7750 mm): Pad 2 [SAFE_SCL] of R1539 on F.Cu
+    @(185.2575 mm, 155.0700 mm): Pad 14 [SAFE_SCL] of U501 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(200.1700 mm, 181.8450 mm): Pad 5 [SAFE_SCL] of U1605 on F.Cu
+    @(232.7575 mm, 177.8200 mm): Pad 14 [SAFE_SCL] of U1603 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(163.5250 mm, 192.1000 mm): Pad 1 [PF_REGEN_N] of R1814 on F.Cu
+    @(188.2200 mm, 176.7825 mm): Pad 15 [PF_REGEN_N] of U1601 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(129.2250 mm, 175.0450 mm): Pad 5 [PWM_R] of U1804 on F.Cu
+    @(166.7950 mm, 131.1750 mm): Pad 5 [PWM_R] of U1801 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(144.7000 mm, 87.2750 mm): Pad 1 [PWM_R] of R1805 on F.Cu
+    @(166.7950 mm, 131.1750 mm): Pad 5 [PWM_R] of U1801 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(144.9000 mm, 85.2750 mm): Pad 3 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_PWM_R] of R1535 on F.Cu
+    @(292.1000 mm, 154.5250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_PWM_R] of R1505 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(106.6625 mm, 130.4950 mm): Pad 3 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/SW_DRV2] of Q712 on F.Cu
+    @(148.9450 mm, 116.4125 mm): Pad 2 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/SW_DRV2] of Q711 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(172.5000 mm, 183.5250 mm): Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_F_A] of C1610 on F.Cu
+    @(168.8700 mm, 183.5075 mm): Pad 5 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_F_A] of U1602 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(173.7000 mm, 185.5250 mm): Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_F_A] of R1615 on F.Cu
+    @(172.5000 mm, 183.5250 mm): Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_F_A] of C1610 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(180.0250 mm, 192.7000 mm): Pad 2 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_F_A] of R1614 on F.Cu
+    @(173.7000 mm, 185.5250 mm): Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_F_A] of R1615 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(284.8700 mm, 114.9600 mm): PTH pad 12 [N_RELAY_EN] of J1505
+    @(281.6000 mm, 115.0250 mm): Pad 1 [N_RELAY_EN] of R2132 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(267.8700 mm, 145.3950 mm): Pad 1 [NUC_VIN] of C2105 on F.Cu
+    @(333.1300 mm, 127.6600 mm): PTH pad 15 [NUC_VIN] of J1503
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(335.9750 mm, 127.8250 mm): Via [NUC_VIN] on F.Cu - B.Cu
+    @(333.1300 mm, 127.6600 mm): PTH pad 15 [NUC_VIN] of J1503
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(143.2450 mm, 102.4825 mm): Pad 2 [/20. Wheel-speed inputs: four sensor ports, per-channel 5 V / 11 V supply, conditioning/WS1_F] of U2002 on F.Cu
+    @(146.2000 mm, 102.5250 mm): Pad 1 [/20. Wheel-speed inputs: four sensor ports, per-channel 5 V / 11 V supply, conditioning/WS1_F] of R2009 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(159.3750 mm, 65.9250 mm): Track [/20. Wheel-speed inputs: four sensor ports, per-channel 5 V / 11 V supply, conditioning/WS1_F] on F.Cu, length 0.0707 mm
+    @(146.2000 mm, 102.5250 mm): Pad 1 [/20. Wheel-speed inputs: four sensor ports, per-channel 5 V / 11 V supply, conditioning/WS1_F] of R2009 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(218.7500 mm, 71.4600 mm): Pad 27 [MODEM_RX] of U401 on F.Cu
+    @(242.9500 mm, 171.5250 mm): Pad 2 [MODEM_RX] of R1106 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(281.6000 mm, 125.0250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_KBUF] of R1566 on F.Cu
+    @(284.8700 mm, 125.1200 mm): PTH pad 4 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_KBUF] of J1505
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(327.3500 mm, 99.7750 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_KBUF] of R1570 on F.Cu
+    @(284.8700 mm, 125.1200 mm): PTH pad 4 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_KBUF] of J1505
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(330.5900 mm, 99.7200 mm): PTH pad 20 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_KBUF] of J1504
+    @(327.3500 mm, 99.7750 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_KBUF] of R1570 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(292.1000 mm, 112.5250 mm): Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/SD_CS] of R2146 on F.Cu
+    @(261.5950 mm, 113.3000 mm): Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/SD_CS] of D2127 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(261.5950 mm, 121.7450 mm): Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_MOSI] of D2120 on F.Cu
+    @(292.1000 mm, 109.7750 mm): Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_MOSI] of R2141 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(180.8500 mm, 150.2750 mm): Pad 1 [DSE_INT] of R1715 on F.Cu
+    @(175.4575 mm, 192.5450 mm): Pad 1 [DSE_INT] of U1806 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(184.2325 mm, 147.4450 mm): Pad 4 [DSE_INT] of U1711 on F.Cu
+    @(186.5250 mm, 144.6000 mm): Pad 1 [DSE_INT] of R1714 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(184.2325 mm, 147.4450 mm): Pad 4 [DSE_INT] of U1711 on F.Cu
+    @(180.8500 mm, 150.2750 mm): Pad 1 [DSE_INT] of R1715 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(186.5250 mm, 144.6000 mm): Pad 1 [DSE_INT] of R1714 on F.Cu
+    @(227.7075 mm, 169.0450 mm): Pad 1 [DSE_INT] of U1803 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(227.7075 mm, 169.0450 mm): Pad 1 [DSE_INT] of U1803 on F.Cu
+    @(233.9950 mm, 136.1950 mm): Pad 1 [DSE_INT] of D1703 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(319.9450 mm, 109.7575 mm): Pad 5 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/START_E] of U1502 on F.Cu
+    @(191.2000 mm, 66.5250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/START_E] of R1551 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(320.0250 mm, 111.9500 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/START_E] of R1527 on F.Cu
+    @(319.9450 mm, 109.7575 mm): Pad 5 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/START_E] of U1502 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(65.7750 mm, 56.9500 mm): Pad 2 [BRAKE1_SNS] of R916 on F.Cu
+    @(184.7750 mm, 174.3000 mm): Pad 1 [BRAKE1_SNS] of C904 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(132.4500 mm, 112.0250 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/START_RAW] of R703 on F.Cu
+    @(117.7000 mm, 190.5000 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/START_RAW] of D725 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(333.1300 mm, 92.1000 mm): PTH pad 25 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_START] of J1504
+    @(336.2000 mm, 92.0250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_START] of R1518 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(256.7650 mm, 100.5850 mm): PTH pad 24 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_ENC2_B] of J2104
+    @(294.4250 mm, 99.7250 mm): Track [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_ENC2_B] on B.Cu, length 1.4089 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(190.1500 mm, 153.7750 mm): Pad 1 [SCL] of R1539 on F.Cu
+    @(222.1700 mm, 118.2825 mm): Pad 22 [SCL] of U504 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(220.2450 mm, 111.4200 mm): Pad 5 [SCL] of U502 on F.Cu
+    @(220.9500 mm, 60.0250 mm): Pad 1 [SCL] of R404 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(220.9500 mm, 60.0250 mm): Pad 1 [SCL] of R404 on F.Cu
+    @(218.7500 mm, 60.0300 mm): Pad 36 [SCL] of U401 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(222.1700 mm, 118.2825 mm): Pad 22 [SCL] of U504 on F.Cu
+    @(220.2450 mm, 111.4200 mm): Pad 5 [SCL] of U502 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(187.6500 mm, 153.7750 mm): Pad 3 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_SCL] of R1539 on F.Cu
+    @(279.9500 mm, 112.5250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_SCL] of R1509 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(327.3500 mm, 112.5250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_MODE] of R1520 on F.Cu
+    @(330.5900 mm, 112.4200 mm): PTH pad 10 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_MODE] of J1504
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(168.2200 mm, 183.5075 mm): Pad 4 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISR_R_A] of U1602 on F.Cu
+    @(166.3750 mm, 182.3250 mm): Track [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISR_R_A] on F.Cu, length 2.6800 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(229.0250 mm, 192.7000 mm): Pad 2 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISR_R_A] of R1612 on F.Cu
+    @(172.4500 mm, 181.2750 mm): Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISR_R_A] of R1613 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(127.6250 mm, 88.7250 mm): Track [PWM_L] on F.Cu, length 3.6770 mm
+    @(129.7750 mm, 90.6500 mm): Pad 2 [PWM_L] of R1533 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(337.8500 mm, 101.7750 mm): Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_I2C4_SCL] of R2161 on F.Cu
+    @(254.2250 mm, 87.8850 mm): PTH pad 13 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_I2C4_SCL] of J2104
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(281.6000 mm, 107.2750 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_PWM_L] of R1504 on F.Cu
+    @(284.8700 mm, 107.3400 mm): PTH pad 18 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_PWM_L] of J1505
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(129.7750 mm, 89.4000 mm): Pad 3 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_PWM_L] of R1533 on F.Cu
+    @(279.9500 mm, 107.2750 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_PWM_L] of R1504 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(287.4100 mm, 152.0440 mm): PTH pad 3 [N_PB15] of J1502
+    @(290.4500 mm, 152.0250 mm): Pad 1 [N_PB15] of R2139 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(119.8000 mm, 190.5000 mm): Pad 2 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/RS_D] of D725 on F.Cu
+    @(189.1000 mm, 158.2750 mm): Pad 2 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/RS_D] of R769 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(231.4825 mm, 106.1950 mm): Pad 4 [WS2] of U2004 on F.Cu
+    @(231.4500 mm, 108.2750 mm): Pad 1 [WS2] of R2019 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(316.7825 mm, 95.1950 mm): Pad 5 [WS2] of U1504 on F.Cu
+    @(231.4825 mm, 106.1950 mm): Pad 4 [WS2] of U2004 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(281.6000 mm, 109.7750 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_SDA] of R1508 on F.Cu
+    @(284.8700 mm, 109.8800 mm): PTH pad 16 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_SDA] of J1505
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(327.3500 mm, 94.5250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_WS2] of R1561 on F.Cu
+    @(330.5900 mm, 94.6400 mm): PTH pad 24 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_WS2] of J1504
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(314.4500 mm, 101.5250 mm): Pad 1 [ONB_SNS] of R1550 on F.Cu
+    @(222.5000 mm, 145.5250 mm): Pad 1 [ONB_SNS] of C1801 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(197.2950 mm, 135.7325 mm): Pad 1 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/SHF_S] of U1716 on F.Cu
+    @(199.9450 mm, 175.9575 mm): Pad 4 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/SHF_S] of U1713 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(197.2950 mm, 133.4575 mm): Pad 6 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/NF_OK] of U1716 on F.Cu
+    @(212.1950 mm, 154.2075 mm): Pad 4 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/NF_OK] of U1715 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(258.7000 mm, 59.0250 mm): Pad 2 [N_UARTA_RX] of R2107 on F.Cu
+    @(327.8250 mm, 119.5750 mm): Via [N_UARTA_RX] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(327.8250 mm, 119.5750 mm): Via [N_UARTA_RX] on F.Cu - B.Cu
+    @(330.5900 mm, 120.0400 mm): PTH pad 4 [N_UARTA_RX] of J1504
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(146.2000 mm, 100.2750 mm): Pad 1 [WS1] of R2010 on F.Cu
+    @(316.7825 mm, 93.2450 mm): Pad 2 [WS1] of U1504 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(287.4100 mm, 92.1000 mm): PTH pad 29 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_WS1] of J1505
+    @(290.4500 mm, 92.0250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_WS1] of R1560 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(330.5900 mm, 92.1000 mm): PTH pad 26 [N_PWM1] of J1504
+    @(327.8250 mm, 92.8250 mm): Via [N_PWM1] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(336.2000 mm, 122.5250 mm): Pad 1 [N_PWM2] of R2129 on F.Cu
+    @(333.1300 mm, 122.5800 mm): PTH pad 1 [N_PWM2] of J1504
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(330.0750 mm, 148.1750 mm): Track [N_PWM3] on F.Cu, length 2.0025 mm
+    @(330.5900 mm, 145.4400 mm): PTH pad 2 [N_PWM3] of J1503
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(327.8250 mm, 142.2250 mm): Via [N_PWM4] on F.Cu - B.Cu
+    @(330.5900 mm, 142.9000 mm): PTH pad 4 [N_PWM4] of J1503
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(287.4100 mm, 112.4200 mm): PTH pad 13 [N_SD_CS] of J1505
+    @(290.4500 mm, 112.5250 mm): Pad 1 [N_SD_CS] of R2146 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(287.4100 mm, 154.5840 mm): PTH pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_PWM_R] of J1502
+    @(290.4500 mm, 154.5250 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_PWM_R] of R1505 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(281.6000 mm, 97.2750 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_SCK] of R1513 on F.Cu
+    @(284.8700 mm, 97.1800 mm): PTH pad 26 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_SCK] of J1505
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(150.2750 mm, 86.1000 mm): Pad 1 [/5. I/O expanders: TCA9534 0x20 (safety bus), TCA9535 0x22 (ESP32 segment); OLED isolator/OLED_SDA] of R508 on F.Cu
+    @(129.4350 mm, 52.2150 mm): PTH pad 4 [/5. I/O expanders: TCA9534 0x20 (safety bus), TCA9535 0x22 (ESP32 segment); OLED isolator/OLED_SDA] of J502
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(194.2750 mm, 80.3500 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MB_M] of R1553 on F.Cu
+    @(337.8500 mm, 120.0250 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MB_M] of R1521 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(337.8500 mm, 120.0250 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MB_M] of R1521 on F.Cu
+    @(339.7000 mm, 120.0250 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/MB_M] of R1530 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(186.2700 mm, 182.5075 mm): Pad 7 [BRAKE_RELEASE] of U1601 on F.Cu
+    @(78.4575 mm, 66.7950 mm): Pad 1 [BRAKE_RELEASE] of U901 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(287.4100 mm, 141.8840 mm): PTH pad 11 [N_DISP_RST] of J1502
+    @(290.4500 mm, 141.8750 mm): Pad 1 [N_DISP_RST] of R2144 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(287.4100 mm, 144.4240 mm): PTH pad 9 [N_PA15] of J1502
+    @(290.4500 mm, 144.5250 mm): Pad 1 [N_PA15] of R2138 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(169.5200 mm, 183.5075 mm): Pad 6 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_R_A] of U1602 on F.Cu
+    @(168.2750 mm, 185.7500 mm): Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_R_A] of C1611 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(174.2000 mm, 187.5250 mm): Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_R_A] of R1617 on F.Cu
+    @(169.5200 mm, 183.5075 mm): Pad 6 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_R_A] of U1602 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(174.2000 mm, 187.5250 mm): Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_R_A] of R1617 on F.Cu
+    @(223.0250 mm, 192.7000 mm): Pad 2 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/TEMP_R_A] of R1616 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(163.0250 mm, 125.2000 mm): Pad 2 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_PWM_L] of R1806 on F.Cu
+    @(186.1250 mm, 200.1350 mm): PTH pad 1 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PF_PWM_L] of J1802
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(153.1250 mm, 200.1350 mm): PTH pad 12 [PF_ISENSE_L] of J1802
+    @(162.4500 mm, 187.5250 mm): Pad 1 [PF_ISENSE_L] of R1606 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(177.1250 mm, 197.1350 mm): PTH pad 16 [PF_REGEN_I] of J1802
+    @(216.8500 mm, 174.6450 mm): Pad 1 [PF_REGEN_I] of R1618 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(282.0750 mm, 151.3750 mm): Via [N_CAN_TX] on F.Cu - B.Cu
+    @(284.8700 mm, 152.0440 mm): PTH pad 4 [N_CAN_TX] of J1502
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(282.0750 mm, 153.9250 mm): Via [N_CAN_RX] on F.Cu - B.Cu
+    @(284.8700 mm, 154.5840 mm): PTH pad 2 [N_CAN_RX] of J1502
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(65.7750 mm, 68.7000 mm): Pad 2 [BRAKE2_SNS] of R918 on F.Cu
+    @(182.6000 mm, 174.2750 mm): Pad 2 [BRAKE2_SNS] of R919 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(317.9950 mm, 109.7575 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBR_E] of U1502 on F.Cu
+    @(138.5250 mm, 86.8500 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBR_E] of R1556 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(318.0250 mm, 111.9500 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBR_E] of R1526 on F.Cu
+    @(317.9950 mm, 109.7575 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBR_E] of U1502 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(259.0750 mm, 89.3250 mm): Track [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_UARTB_TX] on B.Cu, length 4.4407 mm
+    @(331.2750 mm, 195.1000 mm): Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_UARTB_TX] of R2122 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(323.5250 mm, 137.3500 mm): Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM2] of R2124 on F.Cu
+    @(254.2250 mm, 92.9650 mm): PTH pad 17 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM2] of J2104
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(287.4100 mm, 120.0400 mm): PTH pad 7 [N_DISP_BL] of J1505
+    @(290.4500 mm, 120.0250 mm): Pad 1 [N_DISP_BL] of R2145 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(261.5950 mm, 126.7450 mm): Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_BL] of D2124 on F.Cu
+    @(252.3200 mm, 131.8850 mm): PTH pad 8 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_BL] of J2105
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(292.1000 mm, 120.0250 mm): Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_BL] of R2145 on F.Cu
+    @(261.5950 mm, 126.7450 mm): Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_BL] of D2124 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(322.5075 mm, 94.5450 mm): Pad 11 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/WS4_B] of U1504 on F.Cu
+    @(325.7000 mm, 102.2750 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/WS4_B] of R1563 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(225.4825 mm, 84.4450 mm): Pad 4 [WS4] of U2008 on F.Cu
+    @(225.5250 mm, 86.4500 mm): Pad 1 [WS4] of R2037 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(225.5250 mm, 86.4500 mm): Pad 1 [WS4] of R2037 on F.Cu
+    @(322.5075 mm, 93.8950 mm): Pad 12 [WS4] of U1504 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(138.6000 mm, 173.2750 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_DIV] of R741 on F.Cu
+    @(138.8000 mm, 175.2750 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_DIV] of C714 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(138.8000 mm, 175.2750 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_DIV] of C714 on F.Cu
+    @(141.0250 mm, 175.2000 mm): Pad 2 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_DIV] of R740 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(141.0250 mm, 175.2000 mm): Pad 2 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_DIV] of R740 on F.Cu
+    @(140.9575 mm, 173.1950 mm): Pad 3 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_DIV] of U707 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(148.4575 mm, 161.9450 mm): Pad 3 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_DIV] of U711 on F.Cu
+    @(140.9575 mm, 173.1950 mm): Pad 3 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/MB_DIV] of U707 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(330.5900 mm, 135.2800 mm): PTH pad 10 [N_UARTB_TX] of J1503
+    @(327.8250 mm, 135.9750 mm): Via [N_UARTB_TX] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(164.3000 mm, 183.5250 mm): Pad 1 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISR_L_A] of C1608 on F.Cu
+    @(167.5700 mm, 183.5075 mm): Pad 3 [/16. Safety I2C bus: TCA9535 0x21, ADS7828 0x4A/0x4B, DAC7574 0x4C/ISR_L_A] of U1602 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(216.8450 mm, 109.4700 mm): Pad 1 [SDA] of U502 on F.Cu
+    @(219.9750 mm, 116.1750 mm): Track [SDA] on B.Cu, length 9.6047 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(221.1250 mm, 119.2750 mm): Track [SDA] on F.Cu, length 0.4000 mm
+    @(237.6500 mm, 177.2750 mm): Pad 1 [SDA] of R1537 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(287.4100 mm, 109.8800 mm): PTH pad 15 [N_DISP_MOSI] of J1505
+    @(290.4500 mm, 109.7750 mm): Pad 1 [N_DISP_MOSI] of R2141 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(301.0950 mm, 92.5325 mm): Pad 9 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_ENC2_A] of U2105 on F.Cu
+    @(254.2250 mm, 100.5850 mm): PTH pad 23 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_ENC2_A] of J2104
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(161.4750 mm, 182.5250 mm): Track [MDD_N] on F.Cu, length 0.1500 mm
+    @(187.5700 mm, 182.5075 mm): Pad 9 [MDD_N] of U1601 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(187.5700 mm, 182.5075 mm): Pad 9 [MDD_N] of U1601 on F.Cu
+    @(212.2450 mm, 112.2325 mm): Pad 2 [MDD_N] of U1722 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(333.1300 mm, 114.9600 mm): PTH pad 7 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_PACK] of J1504
+    @(336.2000 mm, 115.0250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_PACK] of R1522 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(229.5250 mm, 128.2000 mm): Pad 1 [PERIPH_OK] of R516 on F.Cu
+    @(229.7000 mm, 124.0250 mm): Pad 2 [PERIPH_OK] of R513 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(229.5250 mm, 128.2000 mm): Pad 1 [PERIPH_OK] of R516 on F.Cu
+    @(300.5075 mm, 134.8950 mm): Pad 12 [PERIPH_OK] of U1505 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(229.7000 mm, 124.0250 mm): Pad 2 [PERIPH_OK] of R513 on F.Cu
+    @(226.0700 mm, 124.0075 mm): Pad 9 [PERIPH_OK] of U504 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(111.0250 mm, 138.7000 mm): Pad 1 [MB_SEL] of R747 on F.Cu
+    @(201.2075 mm, 142.4450 mm): Pad 3 [MB_SEL] of U1702 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(182.7950 mm, 193.9750 mm): Pad 3 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIRR_G] of U1805 on F.Cu
+    @(184.9500 mm, 189.5250 mm): Pad 1 [/18. Drive ports (front, rear): Micro-Fit 2x12, gated fan-out, mode jumper/PR_DIRR_G] of R1819 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(109.6000 mm, 110.5250 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PRE_G] of R720 on F.Cu
+    @(98.2750 mm, 184.1000 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/PRE_G] of R719 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(87.1950 mm, 72.9825 mm): Pad 3 [/9. Brake coil switches/SW24_BUF] of U903 on F.Cu
+    @(178.2950 mm, 123.7075 mm): Pad 6 [/9. Brake coil switches/SW24_BUF] of U902 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(87.5650 mm, 60.3150 mm): PTH pad 1 [/9. Brake coil switches/SW24_BUF] of J905
+    @(87.1950 mm, 72.9825 mm): Pad 3 [/9. Brake coil switches/SW24_BUF] of U903 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(182.5250 mm, 172.1000 mm): Pad 2 [BRAKE3_SNS] of R921 on F.Cu
+    @(65.7750 mm, 80.2000 mm): Pad 2 [BRAKE3_SNS] of R920 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(130.0450 mm, 168.4125 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/QST_G] of Q702 on F.Cu
+    @(131.9450 mm, 174.0450 mm): Pad 2 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/QST_G] of D701 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(131.1000 mm, 121.0250 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/QST_G] of R706 on F.Cu
+    @(130.0450 mm, 168.4125 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/QST_G] of Q702 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(135.6000 mm, 168.5250 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/QST_G] of R707 on F.Cu
+    @(130.0450 mm, 168.4125 mm): Pad 1 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/QST_G] of Q702 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(258.7000 mm, 61.0250 mm): Pad 2 [N_UARTB_RX] of R2108 on F.Cu
+    @(327.8250 mm, 132.2250 mm): Via [N_UARTB_RX] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(327.8250 mm, 132.2250 mm): Via [N_UARTB_RX] on F.Cu - B.Cu
+    @(330.5900 mm, 132.7400 mm): PTH pad 12 [N_UARTB_RX] of J1503
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(221.0250 mm, 67.9500 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_MISO] of R1546 on F.Cu
+    @(279.9500 mm, 117.5250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/H7_MISO] of R1507 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(327.3500 mm, 122.5250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_PERIPH_OK] of R1567 on F.Cu
+    @(330.5900 mm, 122.5800 mm): PTH pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_PERIPH_OK] of J1504
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(322.2750 mm, 123.7000 mm): Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM4] of R2126 on F.Cu
+    @(254.2250 mm, 95.5050 mm): PTH pad 19 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/EXP_PWM4] of J2104
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(290.1750 mm, 134.7250 mm): Track [N_DISP_CS] on F.Cu, length 1.1000 mm
+    @(287.4100 mm, 134.2640 mm): PTH pad 17 [N_DISP_CS] of J1502
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(281.6000 mm, 117.5250 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_MISO] of R1507 on F.Cu
+    @(284.8700 mm, 117.5000 mm): PTH pad 10 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_MISO] of J1505
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(335.9250 mm, 96.8250 mm): Track [N_I2C4_SDA] on F.Cu, length 1.3500 mm
+    @(333.1300 mm, 97.1800 mm): PTH pad 21 [N_I2C4_SDA] of J1504
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(287.4100 mm, 139.3440 mm): PTH pad 13 [N_ENC1_B] of J1502
+    @(290.1750 mm, 138.6750 mm): Via [N_ENC1_B] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(254.5150 mm, 191.5200 mm): Pad 3 [/4. ESP32-WROOM-32E and its pins/START_RAW2] of U402 on F.Cu
+    @(194.5750 mm, 62.8750 mm): Track [/4. ESP32-WROOM-32E and its pins/START_RAW2] on F.Cu, length 1.4866 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(287.4100 mm, 117.5000 mm): PTH pad 9 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_ATL_F] of J1505
+    @(290.4500 mm, 117.5250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_ATL_F] of R1564 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(203.4825 mm, 142.4450 mm): Pad 4 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/HOLD_IN] of U1702 on F.Cu
+    @(204.0250 mm, 144.4500 mm): Pad 1 [/17. Driver enable (DRV_SLEEP_EN), brake-then-coast hold, short-trip latch, low-bus comparator/HOLD_IN] of R1704 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(333.1300 mm, 140.3600 mm): PTH pad 5 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_NRST] of J1503
+    @(336.2000 mm, 140.2750 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_NRST] of R1511 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(327.3500 mm, 102.2750 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_WS4] of R1563 on F.Cu
+    @(330.5900 mm, 102.2600 mm): PTH pad 18 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_WS4] of J1504
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(287.4100 mm, 99.7200 mm): PTH pad 23 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_HB] of J1505
+    @(290.4500 mm, 99.7750 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_HB] of R1506 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(118.0500 mm, 121.2500 mm): Pad 3 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CHG_OK_BUF] of JP702 on F.Cu
+    @(146.9450 mm, 133.9575 mm): Pad 4 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/CHG_OK_BUF] of U703 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(281.6000 mm, 122.5250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_CS] of R1515 on F.Cu
+    @(284.8700 mm, 122.5800 mm): PTH pad 6 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_CS] of J1505
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(287.4100 mm, 104.8000 mm): PTH pad 19 [N_ENC2_B] of J1505
+    @(290.1750 mm, 104.1750 mm): Via [N_ENC2_B] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(336.0750 mm, 89.0750 mm): Track [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_CHG] on F.Cu, length 1.3537 mm
+    @(333.1300 mm, 89.5600 mm): PTH pad 27 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_CHG] of J1504
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(327.3500 mm, 89.5250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_WS3] of R1562 on F.Cu
+    @(330.5900 mm, 89.5600 mm): PTH pad 28 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_WS3] of J1504
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(279.9500 mm, 134.2750 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBR_B] of R1517 on F.Cu
+    @(318.6450 mm, 109.7575 mm): Pad 3 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/RBR_B] of U1502 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(281.6000 mm, 134.2750 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_RB_R] of R1517 on F.Cu
+    @(284.8700 mm, 134.2640 mm): PTH pad 18 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_RB_R] of J1502
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(84.8625 mm, 196.9250 mm): Pad 2 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/TRIP_A] of R733 on F.Cu
+    @(177.7750 mm, 111.7375 mm): Pad 2 [/7. Safety chain: latch K1, Start logic, contactor, precharge, SW_24V, bus bleed/TRIP_A] of D714 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(221.6000 mm, 115.7750 mm): Pad 1 [/5. I/O expanders: TCA9534 0x20 (safety bus), TCA9535 0x22 (ESP32 segment); OLED isolator/EXP3_P15] of R519 on F.Cu
+    @(224.7700 mm, 118.2825 mm): Pad 18 [/5. I/O expanders: TCA9534 0x20 (safety bus), TCA9535 0x22 (ESP32 segment); OLED isolator/EXP3_P15] of U504 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(218.8500 mm, 118.2750 mm): Pad 1 [/5. I/O expanders: TCA9534 0x20 (safety bus), TCA9535 0x22 (ESP32 segment); OLED isolator/EXP3_P17] of R521 on F.Cu
+    @(223.4700 mm, 118.2825 mm): Pad 20 [/5. I/O expanders: TCA9534 0x20 (safety bus), TCA9535 0x22 (ESP32 segment); OLED isolator/EXP3_P17] of U504 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(201.2700 mm, 79.8950 mm): Pad 1 [WS4_E] of R1548 on F.Cu
+    @(225.5250 mm, 88.1000 mm): Pad 2 [WS4_E] of R2037 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(333.1300 mm, 120.0400 mm): PTH pad 3 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_MB] of J1504
+    @(336.2000 mm, 120.0250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_MB] of R1521 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(281.6000 mm, 120.0250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_MOSI] of R1514 on F.Cu
+    @(284.8700 mm, 120.0400 mm): PTH pad 8 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_MOSI] of J1505
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(333.1300 mm, 109.8800 mm): PTH pad 11 [N_DISP_DC] of J1504
+    @(336.2000 mm, 109.8750 mm): Pad 1 [N_DISP_DC] of R2143 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(252.3200 mm, 124.2650 mm): PTH pad 5 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_DC] of J2105
+    @(261.5950 mm, 124.2450 mm): Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_DC] of D2122 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(261.5950 mm, 124.2450 mm): Pad 1 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_DC] of D2122 on F.Cu
+    @(337.8500 mm, 109.8750 mm): Pad 2 [/21. Nucleo power (7.5 V VIN, 5 V) and I/O: CAN-FD, expansion header, bumpers, display, relay board/DISP_DC] of R2143 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(199.9250 mm, 67.0250 mm): Track [PUMP_ON] on B.Cu, length 1.1000 mm
+    @(92.5000 mm, 115.7275 mm): Pad 6 [PUMP_ON] of U1001 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(327.3500 mm, 115.0250 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_STRAP] of R1510 on F.Cu
+    @(330.5900 mm, 114.9600 mm): PTH pad 8 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_STRAP] of J1504
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(281.6000 mm, 144.5250 mm): Pad 2 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_ATL_R] of R1565 on F.Cu
+    @(284.8700 mm, 144.4240 mm): PTH pad 10 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_ATL_R] of J1502
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(287.4100 mm, 87.0200 mm): PTH pad 33 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_K1_ALLOW] of J1505
+    @(290.4500 mm, 88.0250 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_K1_ALLOW] of R1568 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(335.9250 mm, 100.2250 mm): Track [N_I2C4_SCL] on F.Cu, length 1.1000 mm
+    @(333.1300 mm, 99.7200 mm): PTH pad 19 [N_I2C4_SCL] of J1504
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(287.4100 mm, 131.7240 mm): PTH pad 19 [N_ENC1_A] of J1502
+    @(290.1750 mm, 131.0750 mm): Via [N_ENC1_A] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(281.6000 mm, 112.5250 mm): Pad 1 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_SCL] of R1509 on F.Cu
+    @(284.8700 mm, 112.4200 mm): PTH pad 14 [/15. NUCLEO-H755ZI-Q on four Zio sockets, its power switch and the mode links (mode B fitted)/M_SCL] of J1505
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(290.1750 mm, 101.8750 mm): Via [N_ENC2_A] on F.Cu - B.Cu
+    @(287.4100 mm, 102.2600 mm): PTH pad 21 [N_ENC2_A] of J1505
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **
