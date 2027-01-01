@@ -325,7 +325,9 @@ check_ripold runs and the canary PASS; test_railgap 38/38, test_r5 12/12, test_r
 
 **Found by the new copper diff:** job 1's commit (c90d833) also changed the stored fills of the In1 GND plane and
 the In2 3V3 pour (each +3.3 mm², the same on both; consistent with the removed vias' antipads filling in, ASSUMED,
-not traced). The old diff (moved.py) didn't look at fills, so section 8's "N_UARTA_RX, N_UARTB_RX only" missed them.
+not traced). **[Corrected 2027-01-01, CheckJob0b NIT 7: traced by the checker, not assumed.]** Each plane gained two
+1.451 mm discs (the 0.45 mm via plus 2 × 0.5 mm zone clearance) at the two removed vias, N_UARTB_RX (327.825,
+132.225) and N_UARTA_RX (327.825, 119.575): +3.318 mm² each, nothing removed. The old diff (moved.py) didn't look at fills, so section 8's "N_UARTA_RX, N_UARTB_RX only" missed them.
 
 **Open for you:** LOGIC_PULL_EXEMPT in `rail_rule.py` (64 logic-rail pull-ups exempt from the list test by one
 written rule; ASSUMED acceptable), and the WSn_FB exemption rests on an ASSUMED 1.2 V TPS7A4001 reference.

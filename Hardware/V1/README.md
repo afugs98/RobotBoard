@@ -869,7 +869,9 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
   report "chain closed". **Still works:** the contactor and precharge are fed from CHAIN_K, so the e-stop and chain
   trips still drop the contactor in hardware (latent fault, not an immediate hazard). **[Added 2027-01-01, the
   lead, checked on the step 3 netlist and agreed with Firmware]** A heartbeat stop or K1_ALLOW low also still drops
-  K1, and so the contactor, with K_BUF stuck high: K_BUF is U717's output and feeds only inputs. It isn't in K1's coil
+  K1, and so the contactor, with K_BUF stuck high: K_BUF is U717's output and ~~feeds only inputs~~ **[Corrected
+  2027-01-01, CheckJob0b MUST B2: it also powers U706 (PW_VCC, through R763 10k) and U720 (RDY_VCC, through R771
+  10k), and it's U710's ~CLR]**. It isn't in K1's coil
   path (K1_COIL_LO → Q703 WDT_OK → Q727 STR_OK → JP701 → Q729 K1_ALLOW → GND) or on U601's inputs, and the
   contactor's coil is fed from CHAIN_K. U702's Start gate doesn't use K_BUF. **The hardware cost:** KB_N (Q723) stays
   low, so the CON_DLY and PRE_WIN timers aren't reset at disarm. ~~A re-arm could then close the contactor without the
@@ -877,14 +879,50 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
   latched.]** CON_PRE = K_BUF AND CON_DLY (U705A), and CON_EN = CON_PRE AND (BUS_RDY OR CON_EN) (U722, U721), on
   always-on 3V3. With K_BUF stuck high, neither timer discharge works (Q724 and Q725 need KB_N high; D716/R753 dump
   TMR_RC into K_BUF, which stays high), and R717 (1M) keeps charging TMR_RC from K_BUF, so CON_DLY stays high and so
-  does CON_PRE. **If CON_EN was low** (the short came up while disarmed): the next arm loses only CON_DLY's minimum
+  does CON_PRE. ~~**If CON_EN was low** (the short came up while disarmed): the next arm loses only CON_DLY's minimum
   time; CON_EN still waits for BUS_RDY (U720: MOTOR_BUS_IN's divider R772/R773 against CHAIN_K's R774/R775, powered
-  from K_BUF through R771), so the contactor still closes only onto a charged bus. **If CON_EN was high** (the short
+  from K_BUF through R771), so the contactor still closes only onto a charged bus.~~ **[Corrected 2027-01-01,
+  CheckJob0b MUST B2: wrong; see the block below.]** **If CON_EN was high** (the short
   came up while armed, or any arm has completed with it): nothing releases the self-hold at disarm, since CON_PRE
   stays high. The contactor drops only because CHAIN_K (K1 pin 9) loses power. At the next arm it closes as soon
   as K1 returns CHAIN_K (Q722 fed from CHAIN_K, gate pulled by Q721 from CON_EN through R735): **without CON_DLY and
   without the bus-ready condition**, onto a bus that may have bled down. So firmware must hold K1_ALLOW low once the
-  fault has latched. **[Corrected 2027-01-01,
+  fault has latched.
+  - **[Corrected 2027-01-01, CheckJob0b MUST B2 (the checker's Part B, traced on the step 4 netlist). This replaces
+    the "CON_EN was low" sentence above.] K_BUF stuck high: the full cost.**
+    - **A stale BUS_RDY.** U720 is powered from K_BUF (R771), so it stays powered while disarmed, with CHAIN_K at
+      0 V. BUS_RDY is high whenever the bus has any voltage, and once high, R776 (4.7M) holds ~42 mV on RDY_MB
+      against RDY_CK's 0 V, more than the TLV7031's worst offset plus hysteresis, so it stays high after the bus
+      bleeds to 0 V. After any completed arm, CON_EN stays set at disarm (deterministic). If the short came up while
+      disarmed, U720's power-up state is undefined; if it starts high, CON_EN sets ~0.7 s later, while disarmed. The
+      only safe case is U720 starting low on a fully bled bus with no arm since, and then no arm can close at all.
+      **So "CON_EN was low" isn't safe either:** in practice the next arm closes the contactor with no CON_DLY and no
+      BUS_RDY.
+    - **Precharge dead.** PW_RC is charged from K_BUF (R736) and its resets (Q725 from KB_N; D724 into K_BUF) are
+      both dead, so after the first window PW_END (U706) stays high, Q720 holds PRE_WIN low and Q709 never enables
+      the precharge again. **So the latched close is always unprecharged:** 8.45 mF of power-board capacitance
+      straight onto the pack, ~0.6–1.3 kA for ~1 ms (EST, the checker's; 3.65 J at 29.4 V). The LEV100's sheet
+      isn't on file, so the weld risk isn't quantified; each event erodes the contacts.
+    - **SW_24V's delay lost.** PRE_DONE's clear is U710's ~CLR, which is K_BUF, so it isn't cleared at disarm.
+      SW_RC's dump (D718 → R754) needs PRE_DONE low, and Q718's hold needs PRE_WIN high (now stuck low), so SW_DLY
+      stays high. SW_EN = SW_DLY AND MB_SEL (U705B), so at the next arm SW_24V (brakes, pump, GATE_12V) comes on as
+      soon as Q_SW_K sees CHAIN_K and the bus is up: no ≥ 1.3 s delay, no "PRE_WIN ran and PD_OK". Q_SW_K still
+      drops SW_24V at every disarm.
+    - **Mode B:** firmware catches it at the first disarm after the short (DisarmPathCheck or check 5) or at idle
+      (PA-KBUF), latches, and holds K1_ALLOW low, so K1 can't pull in and CHAIN_K stays dead; the contactor can't
+      close whatever CON_EN says. It needs the module powered, Q729 not shorted and R781 at B (rule 18's proof-test),
+      and it carries the accepted one-tick REMOTE_START race.
+    - **Mode A: nothing catches it, and the first re-arm after a disarm is a full inrush.** R781 is at A (K1_ALLOW
+      tied to 3V3); K_BUF's only readouts (KBUF_B on the unpowered U1505, CHAIN_OK on the expansion header) don't
+      reach the ESP32, and nothing the ESP32 reads sees K_BUF or CON_EN. A weld is caught afterwards by rule 12
+      (the bus stays up after the next disarm), which stops re-arming but can't take power off the bus; with K_BUF
+      still stuck, DRV_RUN stays true on the live welded bus.
+    - **A second, independent way to the same close: the K_BUF–CON_G spot,** 0.214 mm at (147.80, 181.61). A short
+      there puts K_BUF's 3.3 V on Q706's gate (VGS(th) 1–2.5 V), so the contactor closes whenever K_BUF is high,
+      with no CON_EN at all. It's first on the rail-gap fix list (job 0c).
+    - **The fix (the lead's decision, option (c)):** an N-FET in series with Q723's source, gated by K1_ON, so
+      KB_N = NOT(K_BUF AND K1_ON): at every coil-off both timers reset even with K_BUF stuck. It goes in with job 0d
+      (this note is updated when it lands). **[Corrected 2027-01-01,
   CheckStep4V2 MUST 1: S-PT-3 refuses the arm; it doesn't latch.]** The faults that latch are PA-KBUF, checks 1
   and 5, and DisarmPathCheck; each clears only by a Start, and only while PE6 reads low.
   **Firmware:** **[Corrected 2027-01-01, CheckStep4Plan MUST 1: the step 3 text said only a pre-arm check
@@ -958,7 +996,10 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
   which waived pairs whose pads are 0.3 mm or more apart.]** **Waived (pin pitch, adjacent pins on one part whose
   own pads are under 0.3 mm apart, and only down to that gap):** WDT_B/3V3 at U601.2/3, STR_IN/3V3 at U602.1/2 and
   START_GATE_N/3V3 at U719.7/8, each at 0.150 mm, the VSSOP/TSSOP pads' own gap. These are the likeliest solder
-  bridges; an assembly inspection should look at them. **Now counted as spots, not waived:** K_BUF/3V3 at U717.4/5
+  bridges; an assembly inspection should look at them. **[Added 2027-01-01, CheckJob0b NIT 6] What each bridge
+  does:** **U602.1/2, STR_IN to 3V3: no falling edge, so the NRST stretcher is silently lost in mode B. It's first
+  on the assembly inspection list.** U601.2/3, WDT_B to 3V3: no edges, so the watchdog times out and K1 drops
+  (safe). U719.7/8, START_GATE_N to VCC: it can't arm (safe). **Now counted as spots, not waived:** K_BUF/3V3 at U717.4/5
   (0.188 mm) and U710 (0.189 mm); K_SCH/3V3 at U703.5 (0.216 mm); ESTOP_OK (0.201 mm) and HOLD_IN (0.163 mm)/3V3_PERIPH
   at U1702; DRV_RUN/3V3_PERIPH at U1706.5 (0.200 mm); STR_IN/MOD_3V3 (0.204 mm) and H7_HB/MOD_3V3 (0.185 mm) at
   R613.3; CHARGER_PRESENT/GND at JP801.1/2 (0.195 mm: tracks and a via at JP801's pads, closer than its 0.30 mm pad

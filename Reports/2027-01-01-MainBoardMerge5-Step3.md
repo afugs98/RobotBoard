@@ -171,6 +171,16 @@ safety argument.]**
     before checks 1 and 5 cut. The K1-drop cost is corrected in the README: with CON_EN low, a re-arm loses only
     CON_DLY's minimum time (BUS_RDY still gates it); once CON_EN has latched, it doesn't release at disarm, and the
     next arm closes the contactor without CON_DLY or BUS_RDY.
+  - **[Corrected 2027-01-01, CheckJob0b MUST B2: the bullet above is still too kind.]** "With CON_EN low ... BUS_RDY
+    still gates it" is wrong: U720 is powered from K_BUF (R771), so with K_BUF stuck it stays powered on a dead
+    CHAIN_K and R776 latches BUS_RDY high; in practice CON_EN sets while disarmed and the next arm closes the
+    contactor with no CON_DLY and no BUS_RDY. Precharge is dead too (PW_RC never resets, so PRE_WIN stays low), so
+    the close is unprecharged (~0.6–1.3 kA for ~1 ms, EST, the checker's), and SW_24V loses its delay (PRE_DONE isn't
+    cleared; SW_RC isn't dumped). K_BUF doesn't feed only inputs: it powers U706 and U720 through R763 and R771.
+    Mode B: firmware catches it at the first disarm or at idle and holds K1_ALLOW low. **Mode A: nothing catches it;
+    the first re-arm after a disarm is a full inrush.** A short at the K_BUF–CON_G spot (0.214 mm at (147.80,
+    181.61)) is a second way to the same close. The fix is option (c), a series FET in Q723's source gated by
+    K1_ON (job 0d); the README carries the full text.
 - **HOLD_IN is 0.155 mm from a MOD_VIN via** (pack voltage, 16–29.4 V, Default class) **and 0.163 mm from a
   3V3_PERIPH via.** A short to either forces HOLD_IN high. That sticks DRV_HELD high, so the bus bleed stays off
   (Q728) and the DRV_HELD input to EN_A stays true. A short to MOD_VIN would also kill U1702 and probably U1703 (a
