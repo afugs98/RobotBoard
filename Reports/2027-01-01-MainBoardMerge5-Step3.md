@@ -162,6 +162,15 @@ safety argument.]**
     - **S-PT-3** applies in on-board PWM mode only and refuses the arm; it doesn't latch. It's "n/a" only on a clean
       MDDS30 read; until it's built, on-board PWM mode won't arm. In MDDS30 mode PA-KBUF is the only pre-arm catch:
       a gap. BringUpChecks 13 now scopes K_BUF through 20 Starts and disarms.
+  - **[Corrected 2027-01-01, later the same day: Firmware merged the checks.]** Checks 1 and 5 and PA-KBUF are in
+    code since BoardV1Mdds30 bdf36b7 (Reviewer approved bf74fac, MergeCheck PASS), not "on KBufStuckChecks, in
+    review". Checks 1 and 5: an immediate cut, latched; a Start clears them only while PE6 reads LOW. PA-KBUF as
+    above, and while Idle no arm (local or remote) and no heartbeat start until two clean PA-KBUF reads. S-PT-3:
+    "n/a" only on a clean MDDS30 read; on-board PWM mode refuses every arm until the TIM1/TIM8 proof lands. Accepted
+    residual race: a remote re-arm in the same 10 ms tick as PE6 rising can leave REMOTE_START high for one tick
+    before checks 1 and 5 cut. The K1-drop cost is corrected in the README: with CON_EN low, a re-arm loses only
+    CON_DLY's minimum time (BUS_RDY still gates it); once CON_EN has latched, it doesn't release at disarm, and the
+    next arm closes the contactor without CON_DLY or BUS_RDY.
 - **HOLD_IN is 0.155 mm from a MOD_VIN via** (pack voltage, 16–29.4 V, Default class) **and 0.163 mm from a
   3V3_PERIPH via.** A short to either forces HOLD_IN high. That sticks DRV_HELD high, so the bus bleed stays off
   (Q728) and the DRV_HELD input to EN_A stays true. A short to MOD_VIN would also kill U1702 and probably U1703 (a
