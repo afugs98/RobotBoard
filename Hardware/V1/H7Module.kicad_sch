@@ -11879,7 +11879,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 64.77 251.46 90)
+		(at 64.77 254 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -11887,7 +11887,7 @@
 		(dnp no)
 		(uuid "c6f948be-8933-5fe5-856d-2963e4380f7a")
 		(property "Reference" "R1528"
-			(at 53.34 245.744 90)
+			(at 53.34 245.784 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11896,7 +11896,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 53.34 248.144 90)
+			(at 53.34 248.184 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11905,7 +11905,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 53.34 250.344 0)
+			(at 53.34 250.384 0)
 			(hide yes)
 			(effects
 				(font
@@ -11915,7 +11915,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 53.34 250.344 0)
+			(at 53.34 250.384 0)
 			(hide yes)
 			(effects
 				(font
@@ -11924,16 +11924,25 @@
 			)
 		)
 		(property "Description" ""
-			(at 53.34 250.344 0)
+			(at 53.34 250.384 0)
 			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Role" "R_CHG_E_PU"
+			(at 53.34 250.384 90)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
 			)
 		)
 		(property "LCSC" "C25803 (UNI-ROYAL 0603WAF1003T5E, 1 %; LCSC 7852000, 2026-12-23)"
-			(at 53.34 250.344 0)
+			(at 53.34 250.384 0)
 			(hide yes)
 			(effects
 				(font
@@ -11941,8 +11950,8 @@
 				)
 			)
 		)
-		(property "Notes" "Draft7: buffer input defined while its B link is open (mode A) or the ESP32 resets"
-			(at 53.34 250.344 0)
+		(property "Notes" "MainBoardMerge5 1c (CheckH7ShimAnswers, board problem 1): a pull-UP to always-on 3V3 (was 100k to GND). With the charger lockout firmware-only, an open R803 or LNK_CHG_B (R1552) used to read 'no charger' on PD1, unseen; now it reads 'charger in' and the robot refuses to arm. Charger absent: U801 low through R803 10k against 100k, CHG_E ~0.30 V (LVC125A VIL 0.8 V). JP801 bridged ties CHARGER_PRESENT, so CHG_E, to GND: the override still wins. Not MOD_3V3: that back-feeds ~30 uA (U801 high -> R803 -> R1552 -> here) into an unpowered Nucleo with a charger in; on 3V3 the module-off load is U1502's Ioff input, <= 10 uA. Costs ~30 uA on always-on 3V3 parked with no charger in mode B (design_calcs idle). An open U1502 pin-9 joint still floats the input: firmware compares PD1 with P12"
+			(at 53.34 250.384 0)
 			(hide yes)
 			(effects
 				(font
@@ -11967,8 +11976,8 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 251.46)
-			(xy 58.42 251.46)
+			(xy 60.96 254)
+			(xy 58.42 254)
 		)
 		(stroke
 			(width 0)
@@ -11977,7 +11986,7 @@
 		(uuid "2363aeba-1602-50f3-b0ec-554ae2cc18b5")
 	)
 	(label "CHG_E"
-		(at 58.42 251.46 180)
+		(at 58.42 254 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -11989,8 +11998,8 @@
 	)
 	(wire
 		(pts
-			(xy 68.58 251.46)
-			(xy 71.12 251.46)
+			(xy 68.58 254)
+			(xy 71.12 254)
 		)
 		(stroke
 			(width 0)
@@ -11998,9 +12007,9 @@
 		)
 		(uuid "48ae57e7-bf7f-5d2f-8125-df0db821ebea")
 	)
-	(global_label "GND"
+	(global_label "3V3"
 		(shape passive)
-		(at 71.12 251.46 0)
+		(at 71.12 254 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12010,7 +12019,7 @@
 		)
 		(uuid "4c0db566-8dcc-582d-9e6f-04c334233e4f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 71.12 251.46 0)
+			(at 71.12 254 0)
 			(hide yes)
 			(effects
 				(font

@@ -1390,6 +1390,17 @@ for n in ("SCK_E", "MOSI_E", "RBL_E", "RBR_E", "START_E", "CHG_E", "MODE_E"):
                "high comes from 3V3_PERIPH through R1801 10k + R1803 47k, so 100k gave ~1.7-1.85 V with the LVC125A's "
                "5 uA, under VIH 2.0 V. 1M gives >= 2.73 V (design_calcs.py)")
         continue
+    if n == "CHG_E":                  # same place in the loop, so it keeps its designator (R1528)
+        R(s, "100k", n, "3V3", role="R_CHG_E_PU",
+          note="MainBoardMerge5 1c (CheckH7ShimAnswers, board problem 1): a pull-UP to always-on 3V3 (was 100k to "
+               "GND). With the charger lockout firmware-only, an open R803 or LNK_CHG_B (R1552) used to read 'no "
+               "charger' on PD1, unseen; now it reads 'charger in' and the robot refuses to arm. Charger absent: U801 "
+               "low through R803 10k against 100k, CHG_E ~0.30 V (LVC125A VIL 0.8 V). JP801 bridged ties "
+               "CHARGER_PRESENT, so CHG_E, to GND: the override still wins. Not MOD_3V3: that back-feeds ~30 uA "
+               "(U801 high -> R803 -> R1552 -> here) into an unpowered Nucleo with a charger in; on 3V3 the module-off "
+               "load is U1502's Ioff input, <= 10 uA. Costs ~30 uA on always-on 3V3 parked with no charger in mode B "
+               "(design_calcs idle). An open U1502 pin-9 joint still floats the input: firmware compares PD1 with P12")
+        continue
     R(s, "100k", n, "GND", note="Draft7: buffer input defined while its B link is open (mode A) or the ESP32 resets")
 R(s, "1M", "MB_M", "GND", note="Draft7: analog line defined while LNK_MB_B is open")
 R(s, "1M", "PACK_M", "GND", note="Draft7: analog line defined while LNK_PACK_B is open")

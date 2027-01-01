@@ -695,7 +695,7 @@ check(cp_members == cp_ok and len(res("CHG_INV", "CHARGER_PRESENT")) == 1
       "U801), the jumper's pad 1, U504 P12, D_CHG_CLAMP and LNK_CHG_B")
 check({got.get((lchg_["ref"], k_)) for k_ in "12"} == {"CHARGER_PRESENT", "CHG_E"} and pin_net("U_MODBUF2", "9") == "CHG_E"
       and pin_net("U_MODBUF2", "8") == "CHG_B" and bool(res("CHG_B", "M_CHG"))
-      and {r_ for r_, _ in members.get("CHG_E", ())} == {lchg_["ref"], BYROLE["U_MODBUF2"]["ref"]} | set(res("CHG_E", "GND"))
+      and {r_ for r_, _ in members.get("CHG_E", ())} == {lchg_["ref"], BYROLE["U_MODBUF2"]["ref"]} | set(res("CHG_E", "3V3"))
       and {r_ for r_, _ in members.get("CHG_B", ())} == {BYROLE["U_MODBUF2"]["ref"]} | set(res("CHG_B", "M_CHG")),
       "a firmware-facing charger input is not downstream of JP_CHG_OVR: the M4's copy must be CHARGER_PRESENT -> "
       "LNK_CHG_B -> CHG_E -> U_MODBUF2 -> CHG_B -> 330R -> M_CHG")
@@ -718,6 +718,14 @@ check(pin_net("U_EXP3", "16") == "CHG_WIRE_OK" and pin_net("U_EXP3", "15") == "C
 comp_value = {}
 for c_ in findall(find(root, "components"), "comp"):
     comp_value[find(c_, "ref")[1]] = find(c_, "value")[1]
+# MainBoardMerge5 1c (CheckH7ShimAnswers, board problem 1): CHG_E's only pull is one 100k UP to always-on 3V3, so an
+# open R803 or LNK_CHG_B reads "charger in" on PD1 (fails safe). Not to GND (the old way: an open read "no charger",
+# unseen), not to MOD_3V3 (back-feeds an unpowered Nucleo with a charger in).
+_pu = res("CHG_E", "3V3")
+check(len(_pu) == 1 and comp_value.get(_pu[0]) == "100k" and _pu == [BYROLE["R_CHG_E_PU"]["ref"]]
+      and not res("CHG_E", "GND") and not res("CHG_E", "MOD_3V3"),
+      "CHG_E must have exactly one 100k pull-up to always-on 3V3 (R_CHG_E_PU) and no resistor to GND or MOD_3V3: an "
+      "open R803 or LNK_CHG_B must read 'charger in' on PD1")
 PRECISION = {
     "R413": ("140k 0.1%", {"MOTOR_BUS", "MOTOR_POWER_SENSE"}), "R414": ("10k 0.1%", {"MOTOR_POWER_SENSE", "GND"}),
     "R417": ("140k 0.1%", {"PS_TOP", "PACK_SENSE"}), "R418": ("10k 0.1%", {"PACK_SENSE", "GND"}),

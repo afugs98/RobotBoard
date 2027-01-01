@@ -666,6 +666,8 @@ def idle():
          22.6, 22.6, 22.6, 22.6),
         ("R708 10M on CHG_OK: DNP as built (ChargerFallback, 2026-12-30; 0.33 uA if fitted for the fallback)", 0, 0, 0, 0),
         ("ChargerSoftware: R518 100k CHG_OVR_N pull-up, jumper OPEN (as built; 33 uA if bridged)", 0, 0, 0, 0),
+        ("MainBoardMerge5 1c: R1528 100k CHG_E pull-up, mode B, no charger: 3.3 V / (100k + R803 10k) into U801's low "
+         "output (Ohm; 0 with a charger in, 33 uA with JP801 bridged; mode A 0, R1552 open)", 30.0, 30.0, 30.0, 30.0),
         ("H7Main: charger window divider R804/R805/R806 1M + 1.5M + 1M (Ohm)", 0.94, 0.94, 0.94, 0.94),
         ("R714 ESTOP pull-up: Draft8 on 3V3_PERIPH (BUILDER CHANGE; was 33 uA with the contact closed)", 0, 0, 0, 0),
         ("D802 zener at <= 3.3 V (est; MainBoardOptoInputs removed D720, which sat at 0 V parked: kept as margin)",
@@ -902,6 +904,25 @@ def h7main():
           "%.2f uA, 2 x TLV7031 0.67 uA typ (1.8 max), 1G11 ~0.1 uA typ" % (3.3 / 146e3 * 1e6, 3.3 / 78e3 * 1e6, 3.3 / 3.5e6 * 1e6))
     print("  blind band (checker nit 7): a broken wire whose loose end leaks to pack negative through ~17.5k-157k, or "
           "12.9-36 uA of leakage on CHG_INH_N (the band above), reads 'unplugged, wire intact'")
+    # MainBoardMerge5 1c (CheckH7ShimAnswers, board problem 1): R1528 100k from CHG_E to always-on 3V3 (was to GND).
+    # Charger absent: U801 (LVC1G14) low -> R803 10k -> CHARGER_PRESENT -> R1552 0R -> CHG_E -> R1528 100k -> 3V3.
+    # Sources: SN74LVC125A SCAS290T (Rev. Sept 2024, TI) §5.3 VIL 0.8 V at VCC 2.7-3.6 V, 0.7 V at 2.3-2.7 V; §5.5 II
+    # +-5 uA (-40..85 C), +-20 uA (to 125 C). TCA9535 SCPS201F §(rec. op.) VIL 0.3 x VCC. SN74LVC1G14 SCES218AA VOL
+    # 0.1 V at 100 uA. 3V3 3.2-3.4 V EST; resistors 1 %; leak = the buffer + U504 P12 (1 uA) + D801 (~1 uA EST)
+    for tag, v3, vol, r8, r28, leak in (("typ", 3.3, 0.0, 10e3, 100e3, 0.0), ("worst 85 C", 3.4, 0.1, 10.1e3, 99e3, 7e-6),
+                                         ("worst 125 C", 3.4, 0.1, 10.1e3, 99e3, 22e-6)):
+        vlo = vol + (v3 - vol) * r8 / (r8 + r28) + leak * (r8 * r28 / (r8 + r28))
+        print("  CHG_E low, charger absent (%s): %.2f V (LVC125A VIL 0.70 V at MOD_3V3 2.3-2.7 V, 0.80 V at >= 2.7 V; "
+              "TCA9535 P12 VIL ~0.99 V)" % (tag, vlo))
+    for tag, leak in (("85 C", 7e-6), ("125 C", 22e-6)):
+        vh = 3.2 - leak * 101e3
+        print("  CHG_E high with R803 or R1552 open (%s): >= %.2f V (3V3 3.2 V, 101k, %d uA of leakage; VIH 2.0 V): %s"
+              % (tag, vh, round(leak * 1e6), "reads 'charger in', fails safe" if vh >= 2.0 else
+                 "NOT assured at the datasheet's 125 C leakage (a board inside the robot isn't expected near 125 C; "
+                 "the 85 C figure is the design case)"))
+    print("  JP801 bridged: CHARGER_PRESENT, and CHG_E through R1552 0R, at 0 V: PD1 and P12 read 'no charger' (the "
+          "override); R1528 adds 33 uA on 3V3 while bridged. Park: +30 uA on 3V3 with no charger (~+5.7 uA from the "
+          "pack), 0 with one in (was 30 uA with one in, into the old pull-down)")
     # checker fix 2: MODE_E high. 3V3_PERIPH -> R1801 10k -> ONB_N (R1826 1M down) -> R1803 47k -> ONB_SNS -> R1550 0R
     # -> MODE_E, pull-down R1529. LVC125A input current +-5 uA (TI SCAS290). EST rail 3.2 V min
     for rpd in (100e3, 1e6):
