@@ -423,6 +423,19 @@ _, m26, _ = RG.netlist_check(netf, exempt={k: v for k, v in RG.EXEMPT.items() if
 noreason = sorted(k for k, v in RG.EXEMPT.items() if not v.strip())
 case(26, "list test with NVB_FB's exemption taken out names it; every exemption has a reason", True,
      "NVB_FB" in m26 and not noreason, "missing %s; no reason: %s" % (m26, noreason))
+# job 0c (CheckJob0b MUST A1): the links the list test follows now: a FET channel (CON_GH, PS_TOP), an LED
+# (TRIP_K), a 24 V guarded net (QST_DRV from QST_G, OPT_A from K1_COIL_HI), <= 1k from a logic rail (PERIPH_QOD);
+# then one at a time, the second steps: an opto LED (OPT_B from OPT_A) and 10k from a FET drain (CON_G from CON_GH)
+T38 = {"CON_GH", "PS_TOP", "TRIP_K", "QST_DRV", "OPT_A", "PERIPH_QOD"}
+_, m38, l38 = RG.netlist_check(netf, rails=RG.RAILS - T38)
+case(38, "list test with %s taken off RAILS names every one, none as a pull-up" % ", ".join(sorted(T38)), True,
+     T38 <= set(m38) and not (T38 & set(l38)), "missing %s; as pull-ups %s" % (sorted(set(m38) & T38),
+                                                                           sorted(T38 & set(l38))))
+got = []
+for n_ in ("OPT_B", "CON_G"):
+    _, m_, _ = RG.netlist_check(netf, rails=RG.RAILS - {n_})
+    got.append(n_ in m_)
+case(38, "list test with OPT_B, then CON_G, taken off RAILS names each", True, all(got), str(got))
 
 print("\n%d cases, %d wrong: %s" % (len(RAN), len(bad), bad or "none"))
 sys.exit(1 if bad else 0)

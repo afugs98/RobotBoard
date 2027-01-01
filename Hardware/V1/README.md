@@ -941,6 +941,16 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
   fails on any net on a regulator's SW or BOOT pin or joined to a rail through a zener or 100k or less, unless it's
   listed or exempt with a reason in `rail_rule.py`. Logic-rail pull-ups (64 today) are exempt by one written rule:
   a decision for the lead. K1_HOLD and K1_COIL_HI are held against every rail above a logic level.
+  **[Added 2027-01-01, job 0c, CheckJob0b MUST A1]** The list test also follows FET and BJT channels, LEDs and opto
+  LEDs (plain diodes forward only), starts from the guarded nets that carry 24 V (QST_G, K1_COIL_HI, K1_HOLD) as
+  from a rail, and counts a logic rail through 1k or less as a rail. That adds CON_GH, CON_G, BRK_HSD, BRAKE_G12,
+  BRAKE1–4_G, PS_TOP, PRE_DRV2, SW_DRV2, QST_DRV, TRIP_K, OPT_A, OPT_B (pack, 24 V or 12 V) and PERIPH_QOD,
+  TFT_BL_OUT and the five LED drive nodes (BMP1/2, ES, SS, ST _LED_D, 330R from a logic rail). 58 logic-rail
+  pull-ups remain. The baseline is 128 rows: 125 spots (113 stuck high, 12 stuck low) and 3 waived. **The worst spot
+  on the board is K_BUF–CON_G, 0.214 mm at (147.80, 181.61):** a short puts K_BUF's 3.3 V on Q706's gate (VGS(th)
+  1–2.5 V), so the contactor closes whenever K_BUF is high, with no CON_EN, CON_DLY or BUS_RDY. It's first on the
+  fix list, with DRV_HELD–TRIP_K (0.188 mm at D714.1, 0.284 mm at Q715.3) and K_BUF–OPT_B (0.185 mm at R763.1) and
+  DRV_RUN–OPT_B (0.222 mm, B.Cu, (141.62, 154.78)).
   It's a count gate: the 99 spots at 0846f3d are listed in
   `Scripts/railgap_baseline.tsv` (and `Exports/RobotBoardV1-MainBoardMerge5-Step4-2027-01-01-railgap.tsv`); a job may
   clear spots, never add one. **[Corrected 2027-01-01, job 0b, CheckStep4V2 MUST 3: the baseline is now 120 spots

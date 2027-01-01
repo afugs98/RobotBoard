@@ -150,6 +150,15 @@ more than 1.5 mm, or no worse than at 0846f3d where it's already over (listed, n
 
 99 spots, grouped by area (the listing has every one). **Pack-voltage and 24 V spots come first** in each job:
 
+**[Added 2027-01-01, job 0c, CheckJob0b MUST A1] First on the list, before the rows below:**
+
+| Spot | Gap (mm) | Where | Job |
+|---|---|---|---|
+| **K_BUF–CON_G** | 0.214 | F.Cu, track to via, (147.80, 181.61) | **first**: a short closes the contactor whenever K_BUF is high. Outside job 2's area; a small job of its own before job 2's moves, or job 2's first step: **the lead's call** |
+| DRV_HELD–TRIP_K | 0.188, 0.284 | D714.1 (177.43, 112.62); Q715.3 (177.24, 116.74) | 2 (the middle box) |
+| K_BUF–OPT_B | 0.185 | R763.1, (132.67, 145.58) | 6 (the K1 cluster), unless the lead brings it forward |
+| DRV_RUN–OPT_B | 0.222 | B.Cu, (141.62, 154.78) | 6 |
+
 | Spot | Gap (mm) | Where | Job |
 |---|---|---|---|
 | HOLD_IN–MOD_VIN | 0.155 | R1704.1, (204.65, 143.10) | 2 |

@@ -97,12 +97,29 @@ NODES = {
     "PRE_ON", "SW_ON_K",
     # the wheel LDOs' feedback tops (0R to WSn_LDO: the same node) and the sensor signals (10k from WSn_PWR)
     "WS1_FBT", "WS2_FBT", "WS3_FBT", "WS4_FBT", "WS1_SIG", "WS2_SIG", "WS3_SIG", "WS4_SIG",
+    # job 0c (CheckJob0b MUST A1): behind a FET channel, an LED or an opto LED, or fed from a 24 V guarded net
+    "CON_GH",       # Q722's drain, CHAIN_K while the contactor is on
+    "CON_G",        # Q706's gate: 10k (R758) from CON_GH, clamped by D722 (12 V); 3.3 V on it closes the contactor
+    "BRK_HSD",      # Q906's drain, from GATE_12V (12 V, stiff)
+    "BRAKE_G12",    # 4.7k (R914) from BRK_HSD
+    "BRAKE1_G", "BRAKE2_G", "BRAKE3_G", "BRAKE4_G",  # the brake FETs' gates, 100R from BRAKE_G12 (12 V when on)
+    "PS_TOP",       # Q401's drain, PACK_PROT while sensing
+    "PRE_DRV2", "SW_DRV2",  # the middle of the series gate-driver FETs (up to ~14 V behind 47k)
+    "QST_DRV",      # 47k (R706) from QST_G, which sits at STOP_RET
+    "TRIP_K",       # the TRIPPED LED's cathode, ~22 V behind TRIP_A's 10k and the LED
+    "OPT_A",        # 10k (R751) from K1_COIL_HI into U709's LED
+    "OPT_B",        # between U709's and U715's LEDs, ~1.2 V above K1_COIL_LO
+    # logic-level nodes stiff enough to be rails (through 1k or less, or a FET channel, from a logic rail)
+    "PERIPH_QOD",   # 100R (R205) from 3V3_PERIPH
+    "TFT_BL_OUT",   # Q1902's drain, switched 3V3_PERIPH
+    "BMP1_LED_D", "BMP2_LED_D", "ES_LED_D", "SS_LED_D", "ST_LED_D",  # 330R from 3V3 / MOD_3V3 / 3V3_PERIPH
 }
 RAILS = SUPPLIES | NODES
 # the rails at a logic level (5.5 V or less); every other rail is RAILS_PP, held from K1's high side too
 LOGIC_RAILS = {"3V3", "3V3_BUCK", "3V3_MOTOR", "3V3_PERIPH", "3V3M_ESR", "5V_AUX", "5V_DISP", "5V_EXP", "5V_RLY",
                "EXP_3V3", "MOD_3V3", "USB_VBUS", "USB_3V3", "TRK_5V", "TRK_3V3", "PW_VCC", "RDY_VCC",
-               "AUX_VCC", "BUCK_VCC", "NVB_VCC", "TRK_VCC"}
+               "AUX_VCC", "BUCK_VCC", "NVB_VCC", "TRK_VCC",
+               "PERIPH_QOD", "TFT_BL_OUT", "BMP1_LED_D", "BMP2_LED_D", "ES_LED_D", "SS_LED_D", "ST_LED_D"}
 RAILS_PP = RAILS - LOGIC_RAILS
 # named exemptions, each with its reason (the list test names anything else it finds)
 EXEMPT = {
@@ -169,11 +186,65 @@ def read_netlist(path):
     return nets, comps
 
 
+# Job 0c (CheckJob0b MUST A1): guarded nets that themselves carry 24 V; the list test starts from them as from a rail
+HOT_GUARDED = {"QST_G", "K1_COIL_HI", "K1_HOLD"}
+PULL_MAX_LOGIC = 1e3    # ohms: a logic rail through this or less is a rail, not a pull-up
+OPTO_RE = re.compile(r"LTV-?817|PC817|TLP2|EL817")
+
+
+def _links(ref, val, part, ps):
+    """The conducting links of one part, as [(net a, net b, kind, ohms)]: a resistor (ohms), a zener, any other diode
+    or LED (each pin pair of a dual), a FET's drain-source or a BJT's collector-emitter, an opto's LED (pins 1-2).
+    ps: [(pin, pinfunction, net)]."""
+    if "DNP" in val:
+        return []
+    out = []
+    byp = {p_: (f_, n_) for p_, f_, n_ in ps}
+    nets_ = sorted({n_ for _, _, n_ in ps})
+    if ref.startswith("R") and len(byp) == 2 and len(nets_) == 2:
+        o = r_ohms(val)
+        if o is not None:
+            out.append((nets_[0], nets_[1], "R " + val.split()[0], o))
+    elif ref.startswith("D") and 2 <= len(byp) <= 3:
+        zen = "Zener" in part or val.startswith(("BZT", "MMSZ"))
+        kind = "zener" if zen else ("LED" if part == "LED" or "LED" in val else "diode")
+        an = [n_ for f_, n_ in byp.values() if f_.startswith("A_")]
+        ca = [n_ for f_, n_ in byp.values() if f_.startswith("K_")]
+        co = [n_ for f_, n_ in byp.values() if f_.startswith("COM")]
+        if zen or not (an and ca):
+            # a zener conducts both ways (forward, and reverse at Vz); so do a bidirectional TVS and a diode whose
+            # pins aren't named
+            for i in range(len(nets_)):
+                for j in range(i + 1, len(nets_)):
+                    out.append((nets_[i], nets_[j], kind, None))
+        else:
+            # forward only: anode to cathode (a series dual: anode to COM, COM to cathode)
+            for x in an:
+                for y in (co or ca):
+                    out.append((x, y, kind + " (forward)", "fwd"))
+            for x in co:
+                for y in ca:
+                    out.append((x, y, kind + " (forward)", "fwd"))
+    elif ref.startswith("Q"):
+        d = {n_ for f_, n_ in byp.values() if f_.startswith(("D_", "C_"))}
+        so = {n_ for f_, n_ in byp.values() if f_.startswith(("S_", "E_"))}
+        for x in d:
+            for y in so:
+                if x != y:
+                    out.append((x, y, "FET/BJT channel", None))
+    elif ref.startswith("U") and OPTO_RE.search(val + " " + part) and "1" in byp and "2" in byp:
+        if byp["1"][1] != byp["2"][1]:
+            out.append((byp["1"][1], byp["2"][1], "opto LED", None))
+    return out
+
+
 def netlist_check(path, rails=None, exempt=None):
     """The list test. Returns (found, missing, logic_pull): found = {net: reasons} for every net that must be
-    classified (a power_in/power_out pin, an F part's pad, a regulator's SW or BOOT pin, or a zener or a resistor of
-    100k or less to a listed rail); missing = those on no list and not exempt; logic_pull = those exempt only as a
-    logic-rail pull-up."""
+    classified; missing = those on no list and not exempt; logic_pull = those exempt only as a logic-rail pull-up.
+    A net must be classified if it has a power_in/power_out pin, an F part's pad or a regulator's SW/BOOT pin, or if
+    it is joined to a listed rail (not GND) or a HOT_GUARDED net by a resistor of 100k or less, a zener or any other
+    diode or LED, a FET's or BJT's channel, or an opto's LED (job 0c, CheckJob0b MUST A1). A logic-rail pull-up is a
+    net joined only by resistors over PULL_MAX_LOGIC from LOGIC_RAILS; through 1k or less it's a rail."""
     rails = RAILS if rails is None else rails
     exempt = EXEMPT if exempt is None else exempt
     nets, comps = read_netlist(path)
@@ -181,28 +252,26 @@ def netlist_check(path, rails=None, exempt=None):
     pins = {}
     for n, nodes in nets.items():
         for ref, pin, fn, pt in nodes:
-            pins.setdefault(ref, []).append((pin, n))
+            pins.setdefault(ref, []).append((pin, fn, n))
             if pt in ("power_in", "power_out"):
                 found.setdefault(n, set()).add(pt)
             if re.match(r"^F\d", ref):
                 found.setdefault(n, set()).add("fuse " + ref)
             if ref.startswith("U") and SWPIN_RE.match(fn):
                 found.setdefault(n, set()).add("%s pin %s (%s)" % (ref, pin, fn))
+    src = (rails - LOW_RAILS) | HOT_GUARDED
     via_logic_only = {}
     for ref, (val, part) in comps.items():
-        ps = pins.get(ref, [])
-        if len({p_ for p_, _ in ps}) != 2 or len({n for _, n in ps}) != 2:
-            continue
-        zen = ref.startswith("D") and ("Zener" in part or val.startswith(("BZT", "MMSZ")))
-        ohm = r_ohms(val) if ref.startswith("R") else None
-        if not zen and (ohm is None or ohm > 100e3):
-            continue
-        a, b_ = [n for _, n in ps]
-        for x, y in ((a, b_), (b_, a)):
-            if x in rails and x not in LOW_RAILS and y not in rails:
-                found.setdefault(y, set()).add("%s %s from %s" % (ref, "zener" if zen else val.split()[0], x))
-                lo = (not zen) and x in LOGIC_RAILS
-                via_logic_only[y] = via_logic_only.get(y, True) and lo
+        for a, b_, kind, ohm in _links(ref, val, part, pins.get(ref, [])):
+            fwd = ohm == "fwd"
+            ohm = None if fwd else ohm
+            if ohm is not None and ohm > 100e3:
+                continue
+            for x, y in (((a, b_),) if fwd else ((a, b_), (b_, a))):
+                if x in src and y not in rails and not y.startswith("unconnected"):
+                    found.setdefault(y, set()).add("%s %s from %s" % (ref, kind, x))
+                    lo = ohm is not None and ohm > PULL_MAX_LOGIC and x in LOGIC_RAILS
+                    via_logic_only[y] = via_logic_only.get(y, True) and lo
     known = rails | LOW_RAILS | set(exempt) | SAFE_HIGH | SAFE_LOW
     logic_pull = sorted(n for n in found if n not in known and LOGIC_PULL_EXEMPT and via_logic_only.get(n)
                         and not any(r_.startswith(("power", "fuse")) or " pin " in r_ for r_ in found[n]))
