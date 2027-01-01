@@ -1,0 +1,7 @@
+ripped nets in the log: 0 ()
+open islands, ripped nets: before 0, after 0
+open islands, all nets: before 170, after 165
+nets worse than before: 0
+check_routing, before: ['FANOUT', 'ISLANDS', 'JOINED', 'PADLESS', 'VIP', 'WIDTH']
+check_routing, new failures after: 0
+check_ripold: PASS

@@ -1,0 +1,15 @@
+# MainBoardMerge5 --only run (BMP2_LED_D, clear of D2133.1's Field24 pad), step 1b R3: --passes=1 --small --anchors --ripold=1.0 --ripmax=2
+Thu Dec 31 20:52:38 MST 2026
+unconnected before: 227
+model: 75.3 s; In2 antipads 2511; thermal-spoke keep-outs 98
+fan-out zones (margin 1.2 mm): J1502 x 232.40-239.88 y 79.25-107.05; J1503 x 278.12-285.60 y 75.19-97.91; J1504 x 278.12-285.60 y 34.55-75.05; J1505 x 232.40-239.88 y 34.55-80.13
+fan-out anchors: 0 placed
+  group 4 (0 s)
+pass 1: 1 joined, 0 failed, 35 s; unconnected now 226
+model: 125.2 s; In2 antipads 2513; thermal-spoke keep-outs 98
+ripold: nothing to take out within 1.0 mm of 0 open islands
+vias added 2
+deferred socket stubs (fan-out waits): 0: 
+unconnected after: 226
+saved /private/tmp/claude-501/s/859286711241/scratchpad/rs/m5/r3/RobotBoardV1.kicad_pcb; tracks 17616; 309 s
+Thu Dec 31 20:58:39 MST 2026

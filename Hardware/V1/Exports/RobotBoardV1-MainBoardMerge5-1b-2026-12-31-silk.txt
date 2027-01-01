@@ -1,0 +1,9 @@
+JP701 outline: (133.95, 125.30)-(136.55, 128.70), 0.15 mm line; the footprint's own silk: 5 items; meets: nothing
+JP701 cut mark: (133.65, 127.00)-(132.85, 127.00); meets: nothing
+JP701 cut mark: (136.85, 127.00)-(137.65, 127.00); meets: nothing
+JP701: 'JP701:\nCUT + FIT Q704\n= HW CHG LOCK' at (154.00, 131.50), 0 deg, char width 1.0, 12.9 x 4.9 mm, 19.3 mm from the jumper's centre (135.25, 127.00)
+JP701: 'JP701' at (134.50, 130.75), 0 deg, char width 1.0, 4.9 x 1.7 mm, 3.8 mm from the jumper's centre (135.25, 127.00)
+JP702: '3V3 | AND | CHG' at (120.00, 125.50), 0 deg, char width 0.7, 9.9 x 1.7 mm, 5.4 mm from the jumper's centre (116.75, 121.25)
+JP702: 'JP702' at (115.75, 117.50), 90 deg, char width 1.0, 1.7 x 4.9 mm, 3.9 mm from the jumper's centre (116.75, 121.25)
+JP801: 'CHG OVR:\nbridge = no charger' at (208.50, 109.25), 90 deg, char width 0.7, 3.3 x 11.3 mm, 8.2 mm from the jumper's centre (215.75, 105.50)
+JP801: 'JP801' at (215.75, 103.25), 0 deg, char width 1.0, 4.9 x 1.7 mm, 2.2 mm from the jumper's centre (215.75, 105.50)

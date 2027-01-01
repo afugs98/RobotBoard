@@ -1,0 +1,26 @@
+# MainBoardMerge5 --only run (CHG_INH_RAW, PR_PWM_R from their clean old pieces), step 1b R2e: --passes=1 --small --anchors --ripold=1.0 --ripmax=2
+Thu Dec 31 20:40:44 MST 2026
+unconnected before: 234
+model: 69.6 s; In2 antipads 2500; thermal-spoke keep-outs 98
+fan-out zones (margin 1.2 mm): J1502 x 232.40-239.88 y 79.25-107.05; J1503 x 278.12-285.60 y 75.19-97.91; J1504 x 278.12-285.60 y 34.55-75.05; J1505 x 232.40-239.88 y 34.55-80.13
+fan-out anchors: 0 placed
+  group 2 (0 s)
+    FAILED CHG_INH_RAW: island at (93.1, 137.5)-(93.3, 137.7) 
+  group 4 (3 s)
+pass 1: 6 joined, 1 failed, 15 s; unconnected now 228
+model: 70.3 s; In2 antipads 2511; thermal-spoke keep-outs 98
+ripold: checks before: ['FANOUT', 'ISLANDS', 'JOINED', 'PADLESS', 'VIP', 'WIDTH']
+ripold: 1 open islands on 1 nets; 1 units; took out 74 items of 2 other nets (within 1.0 mm)
+model: 70.0 s; In2 antipads 2504; thermal-spoke keep-outs 98
+ripold: routed 3 nets, 3 s
+ripold: 3 of 3 nets kept (1 open nets kept), unconnected 228 -> 227, 115 s
+  ripold open   kept    CHG_INH_RAW        1 -> 0 open islands
+  ripold ripped kept    ONB_N              0 -> 0 open islands
+  ripold ripped kept    PR_PWM_R           0 -> 0 open islands
+ripold ripped nets (kept units): ONB_N,PR_PWM_R
+vias added 18
+deferred socket stubs (fan-out waits): 0: 
+unconnected after: 227
+FAILED CHG_INH_RAW: island at (93.1, 137.5)-(93.3, 137.7) 
+saved /private/tmp/claude-501/s/859286711241/scratchpad/rs/m5/r2e/RobotBoardV1.kicad_pcb; tracks 17645; 488 s
+Thu Dec 31 20:49:44 MST 2026

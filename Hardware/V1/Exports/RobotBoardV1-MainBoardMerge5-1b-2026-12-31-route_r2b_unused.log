@@ -1,0 +1,39 @@
+# MainBoardMerge5 --only run (the 12 Field24 nets + 19 chains along CON_AUX_RAW's old line), step 1b R2b: --passes=1 --small --anchors --ripold=1.0 --ripmax=2 --first
+Thu Dec 31 20:06:25 MST 2026
+unconnected before: 271
+model: 67.1 s; In2 antipads 2389; thermal-spoke keep-outs 98
+fan-out zones (margin 1.2 mm): J1502 x 232.40-239.88 y 79.25-107.05; J1503 x 278.12-285.60 y 75.19-97.91; J1504 x 278.12-285.60 y 34.55-75.05; J1505 x 232.40-239.88 y 34.55-80.13
+fan-out anchors: 0 placed
+  group 1.9 (0 s)
+    CON_AUX_RAW        1 joined, 0 failed, 6 s
+  group 2 (6 s)
+    FAILED CHG_INH_RAW: island at (62.1, 149.1)-(63.6, 151.1) J801.1
+    CHG_INH_RAW        0 joined, 1 failed, 41 s
+    ONB_OK             1 joined, 0 failed, 14 s
+    START_SUP          2 joined, 0 failed, 12 s
+  group 4 (90 s)
+    FAILED PR_PWM_R: island at (72.0, 124.1)-(72.8, 125.0) R1817.2
+    PR_PWM_R           0 joined, 1 failed, 33 s
+    PWM_L              3 joined, 0 failed, 19 s
+pass 1: 42 joined, 2 failed, 155 s; unconnected now 229
+model: 68.7 s; In2 antipads 2491; thermal-spoke keep-outs 98
+ripold: checks before: ['FANOUT', 'ISLANDS', 'JOINED', 'PADLESS', 'VIP', 'WIDTH']
+ripold: 2 open islands on 2 nets; 1 units; took out 231 items of 2 other nets (within 1.0 mm)
+model: 71.8 s; In2 antipads 2484; thermal-spoke keep-outs 98
+    FAILED START_SUP: island at (2.2, 145.1)-(4.2, 146.9) U724.2
+    START_SUP          0 joined, 1 failed, 33 s (ripold)
+ripold: routed 3 nets, 40 s
+RIPOLD UNDONE: unconnected didn't fall; unconnected now 229
+ripold: 0 of 3 nets kept (0 open nets kept), unconnected 229 -> 229, 238 s
+  ripold open   undone  CHG_INH_RAW        undone: its new copper meets START_SUP's copper put back
+  ripold ripped undone  CON_AUX_RAW        undone: its new copper meets START_SUP's copper put back
+  ripold ripped undone  START_SUP          worse: 0 -> 1 open islands
+ripold ripped nets (kept units): 
+vias added 113
+deferred socket stubs (fan-out waits): 0: 
+unconnected after: 229
+FAILED CHG_INH_RAW: island at (62.1, 149.1)-(63.6, 151.1) J801.1
+FAILED PR_PWM_R: island at (72.0, 124.1)-(72.8, 125.0) R1817.2
+FAILED START_SUP: island at (2.2, 145.1)-(4.2, 146.9) U724.2
+saved /private/tmp/claude-501/s/859286711241/scratchpad/rs/m5/r2b/RobotBoardV1.kicad_pcb; tracks 17385; 751 s
+Thu Dec 31 20:19:26 MST 2026

@@ -1,0 +1,31 @@
+# MainBoardMerge5 --only run (ESTOP_OK), step 1b R1c: --passes=1 --small --anchors --ripold=1.0 --ripmax=3
+Thu Dec 31 19:13:17 MST 2026
+unconnected before: 228
+model: 69.1 s; In2 antipads 2498; thermal-spoke keep-outs 98
+fan-out zones (margin 1.2 mm): J1502 x 232.40-239.88 y 79.25-107.05; J1503 x 278.12-285.60 y 75.19-97.91; J1504 x 278.12-285.60 y 34.55-75.05; J1505 x 232.40-239.88 y 34.55-80.13
+fan-out anchors: 0 placed
+  group 2 (0 s)
+    FAILED ESTOP_OK: island at (168.8, 119.4)-(170.1, 120.0) U1701.4
+    ESTOP_OK           0 joined, 1 failed, 32 s
+pass 1: 0 joined, 1 failed, 43 s; unconnected now 228
+model: 71.6 s; In2 antipads 2498; thermal-spoke keep-outs 98
+ripold: checks before: ['FANOUT', 'ISLANDS', 'JOINED', 'PADLESS', 'VIP']
+ripold: 1 open islands on 1 nets; 1 units; took out 125 items of 3 other nets (within 1.0 mm)
+model: 79.7 s; In2 antipads 2492; thermal-spoke keep-outs 98
+    FAILED ESTOP_OK: island at (168.8, 119.4)-(170.1, 120.0) U1701.4
+    ESTOP_OK           0 joined, 1 failed, 40 s (ripold)
+ripold: routed 4 nets, 46 s
+RIPOLD UNDONE: unconnected didn't fall; unconnected now 228
+ripold: 0 of 4 nets kept (0 open nets kept), unconnected 228 -> 228, 303 s
+  ripold open   undone  ESTOP_OK           no better: 1 -> 1 open islands
+  ripold ripped undone  ESOK_IN            undone: its new copper meets ESTOP_SENSE's copper put back
+  ripold ripped undone  ESTOP_SENSE        undone: its new copper meets PR_VREF_L's copper put back
+  ripold ripped undone  PR_VREF_L          undone: the run as a whole (unconnected 228 -> 228)
+ripold ripped nets (kept units): 
+vias added 6
+deferred socket stubs (fan-out waits): 0: 
+unconnected after: 228
+FAILED ESTOP_OK: island at (168.8, 119.4)-(170.1, 120.0) U1701.4
+FAILED ESTOP_OK: island at (168.8, 119.4)-(170.1, 120.0) U1701.4
+saved /private/tmp/claude-501/s/859286711241/scratchpad/rs/m5/r1c/RobotBoardV1.kicad_pcb; tracks 17666; 719 s
+Thu Dec 31 19:25:18 MST 2026

@@ -1,0 +1,5 @@
+stuck islands: 165 on 110 nets
+by group: 2: 38, 3: 26, 4: 101
+by sheet: p15: 60, p16: 39, p18: 37, p5: 25, p21: 23, p7: 17, p4: 16, p17: 15, p20: 9, p9: 8, p19: 6, p12: 6, p3: 3, p11: 2, p10: 1
+deferred socket stubs: 61
+wrote Exports/RobotBoardV1-MainBoardMerge5-1c-2026-12-31-stuck.tsv

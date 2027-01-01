@@ -1,0 +1,31 @@
+# MainBoardMerge5 --only run (3V3 thin, then START_RAW), step 1b R1e: --passes=1 --small --anchors
+Thu Dec 31 19:43:40 MST 2026
+unconnected before: 231
+model: 109.1 s; In2 antipads 2500; thermal-spoke keep-outs 98
+fan-out zones (margin 1.2 mm): J1502 x 232.40-239.88 y 79.25-107.05; J1503 x 278.12-285.60 y 75.19-97.91; J1504 x 278.12-285.60 y 34.55-75.05; J1505 x 232.40-239.88 y 34.55-80.13
+fan-out anchors: 0 placed
+  group 1 (0 s)
+    FAILED 3V3: island at (11.3, 140.3)-(13.8, 144.4) R701.1 U724.4
+    3V3: width check round 1: 0 tracks widened in place, 1 tracks and vias taken out
+    FAILED 3V3: island at (11.3, 140.3)-(13.8, 144.4) R701.1 U724.4
+    3V3: width check round 1: the failed re-route's 1 new items taken out
+    3V3: width check round 1: re-route left 1 islands open; the 1 items put back
+    3V3                1 WIDTH failures left: 3V3 vias 1.5 A < 2.0 A
+    3V3                1 joined, 1 failed, 148 s
+  group 2 (148 s)
+    FAILED START_RAW: island at (82.1, 61.5)-(82.8, 62.5) R703.1
+    START_RAW          2 joined, 1 failed, 14 s
+pass 1: 3 joined, 2 failed, 174 s; unconnected now 228
+vias added 5
+deferred socket stubs (fan-out waits): 0: 
+unconnected after: 228
+FAILED 3V3: island at (11.3, 140.3)-(13.8, 144.4) R701.1 U724.4
+3V3: width check round 1: 0 tracks widened in place, 1 tracks and vias taken out
+FAILED 3V3: island at (11.3, 140.3)-(13.8, 144.4) R701.1 U724.4
+3V3: width check round 1: the failed re-route's 1 new items taken out
+3V3: width check round 1: re-route left 1 islands open; the 1 items put back
+WIDTH LEFT 3V3 vias 1.5 A < 2.0 A
+FAILED START_RAW: island at (82.1, 61.5)-(82.8, 62.5) R703.1
+necked down (net, width class used, wanted): [('3V3', 's6', 's4')]
+saved /private/tmp/claude-501/s/859286711241/scratchpad/rs/m5/r1e/RobotBoardV1.kicad_pcb; tracks 17602; 322 s
+Thu Dec 31 19:49:40 MST 2026

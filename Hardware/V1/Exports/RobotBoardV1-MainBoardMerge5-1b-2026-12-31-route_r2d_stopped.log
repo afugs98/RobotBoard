@@ -1,0 +1,18 @@
+# MainBoardMerge5 --only run (the 12 Field24 nets + the chains along CON_AUX_RAW's old line), step 1b R2d: --passes=1 --small --anchors --ripold=1.0 --ripmax=2 --first
+Thu Dec 31 20:34:26 MST 2026
+unconnected before: 269
+model: 109.9 s; In2 antipads 2399; thermal-spoke keep-outs 98
+fan-out zones (margin 1.2 mm): J1502 x 232.40-239.88 y 79.25-107.05; J1503 x 278.12-285.60 y 75.19-97.91; J1504 x 278.12-285.60 y 34.55-75.05; J1505 x 232.40-239.88 y 34.55-80.13
+fan-out anchors: 0 placed
+  group 1.9 (0 s)
+    FAILED CON_AUX_RAW: island at (100.4, 75.8)-(101.2, 76.8) R749.1
+    CON_AUX_RAW        0 joined, 1 failed, 46 s
+  group 2 (46 s)
+    FAILED MDDS_OE_N: island at (113.4, 89.2)-(114.9, 89.8) Q1701.3
+    MDDS_OE_N          0 joined, 1 failed, 35 s
+    ONB_OK             1 joined, 0 failed, 25 s
+  group 4 (127 s)
+    FAILED PWM_L: island at (79.3, 40.3)-(80.2, 41.0) R1533.2
+    PWM_L              2 joined, 1 failed, 46 s
+pass 1: 39 joined, 3 failed, 186 s; unconnected now 230
+Thu Dec 31 20:40:26 MST 2026

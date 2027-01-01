@@ -1,0 +1,35 @@
+# MainBoardMerge5 --only run (the 7 nets ripchains took out), step 1b R1b-b: --passes=1 --small --anchors --ripold=1.0 --ripmax=2
+Thu Dec 31 18:59:29 MST 2026
+unconnected before: 238
+model: 68.8 s; In2 antipads 2480; thermal-spoke keep-outs 98
+fan-out zones (margin 1.2 mm): J1502 x 232.40-239.88 y 79.25-107.05; J1503 x 278.12-285.60 y 75.19-97.91; J1504 x 278.12-285.60 y 34.55-75.05; J1505 x 232.40-239.88 y 34.55-80.13
+fan-out anchors: 0 placed
+  group 2 (0 s)
+    FAILED ESTOP_OK: island at (168.8, 119.4)-(170.1, 120.0) U1701.4
+    ESTOP_OK           0 joined, 1 failed, 32 s
+    FAILED POR_OK: island at (172.3, 119.5)-(173.6, 120.1) U1719.1
+    POR_OK             1 joined, 1 failed, 33 s
+  group 3 (69 s)
+  group 4 (71 s)
+pass 1: 9 joined, 2 failed, 82 s; unconnected now 229
+model: 71.6 s; In2 antipads 2492; thermal-spoke keep-outs 98
+ripold: checks before: ['FANOUT', 'ISLANDS', 'JOINED', 'PADLESS', 'VIP']
+ripold: 2 open islands on 2 nets; 1 units; took out 75 items of 2 other nets (within 1.0 mm)
+model: 71.6 s; In2 antipads 2490; thermal-spoke keep-outs 98
+    FAILED ESTOP_OK: island at (168.8, 119.4)-(170.1, 120.0) U1701.4
+    ESTOP_OK           0 joined, 1 failed, 33 s (ripold)
+ripold: routed 3 nets, 34 s
+RIPOLD UNDONE: unconnected didn't fall; unconnected now 229
+ripold: 0 of 3 nets kept (0 open nets kept), unconnected 229 -> 229, 199 s
+  ripold open   undone  ESTOP_OK           no better: 1 -> 1 open islands
+  ripold ripped undone  ESOK_IN            undone: its new copper meets PR_VREF_L's copper put back
+  ripold ripped undone  PR_VREF_L          undone: the run as a whole (unconnected 229 -> 229)
+ripold ripped nets (kept units): 
+vias added 14
+deferred socket stubs (fan-out waits): 0: 
+unconnected after: 229
+FAILED ESTOP_OK: island at (168.8, 119.4)-(170.1, 120.0) U1701.4
+FAILED POR_OK: island at (172.3, 119.5)-(173.6, 120.1) U1719.1
+FAILED ESTOP_OK: island at (168.8, 119.4)-(170.1, 120.0) U1701.4
+saved /private/tmp/claude-501/s/859286711241/scratchpad/rs/m5/r1b/RobotBoardV1.kicad_pcb; tracks 17636; 646 s
+Thu Dec 31 19:10:29 MST 2026
