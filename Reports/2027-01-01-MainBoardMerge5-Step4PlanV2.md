@@ -235,8 +235,8 @@ and `-Job1-*`):
 | Copper diff | — | 0 nets | N_UARTA_RX, N_UARTB_RX only |
 
 The 7,382 against step 3's 7,385 mm on the same copper is a measuring difference (step 3's figure came from another
-run of the script, ASSUMED a different ratsnest pairing); job 1 adds 1 mm (J1504.4's ratsnest line starts from the
-trimmed track).
+run of the script, ASSUMED a different ratsnest pairing); job 1 adds 1 mm (ASSUMED: J1504.4's ratsnest line starts from the
+trimmed track: a guess, not traced).
 
 ## 9. Jobs and estimate
 
