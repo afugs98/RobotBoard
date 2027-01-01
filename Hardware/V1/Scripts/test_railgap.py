@@ -52,10 +52,14 @@ KCLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 bad = []
 
 
+RAN = []
+
+
 def case(n, text, want_fail, failed, got=""):
+    RAN.append(n)
     ok = failed == want_fail
-    print("%-4s %2d %s: %s%s" % ("ok" if ok else "BAD", n, text, "fails" if failed else "passes",
-                                 (" (" + got + ")") if got else ""))
+    print("%-4s %2d %s: %s, expected %s%s" % ("ok" if ok else "BAD", n, text, "fails" if failed else "passes",
+                                             "fail" if want_fail else "pass", (" (" + got + ")") if got else ""))
     if not ok:
         bad.append(n)
 
@@ -308,25 +312,19 @@ if not os.path.exists(sch):
     sch = os.path.join(HERE, "..", "RobotBoardV1.kicad_sch")
 netf = os.path.join(SCR, "railgap_test.net")
 subprocess.run([KCLI, "sch", "export", "netlist", "-o", netf, sch], check=True, capture_output=True)
-s = open(netf).read()
-supply = {}
-for blk in re.split(r"\(net\s*\n\s*\(code", s)[1:]:
-    name = sh(re.search(r'\(name "([^"]*)"', blk).group(1))
-    for ref, pt in re.findall(r'\(ref "([^"]+)"\)\s*\(pin "[^"]*"\)\s*(?:\(pinfunction "[^"]*"\)\s*)?\(pintype "([a-z_]+)"',
-                              blk):
-        if pt in ("power_in", "power_out"):
-            supply.setdefault(name, set()).add(pt)
-        if re.match(r"^F\d", ref):
-            supply.setdefault(name, set()).add("fuse")
+found, missing, logic_pull = RG.netlist_check(netf)
 cls = {}
 for nm, ni in nets.items():
     cls[nm] = ni.GetNetClassName() if hasattr(ni, "GetNetClassName") else ni.GetNetClass().GetName()
 pwr_b = {n for n, c_ in cls.items() if "Power" in c_}
 f24_b = {n for n, c_ in cls.items() if "Field24" in c_}
+supply = found
 known = RG.RAILS | RG.LOW_RAILS | set(RG.EXEMPT)
-miss = sorted((set(supply) | pwr_b | f24_b) - known)
-case(22, "every supply net (%d in the netlist) and Power/Field24 net is listed or exempt" % len(supply), False,
-     bool(miss), ", ".join(miss) or "%d nets checked" % len(set(supply) | pwr_b | f24_b))
+miss = sorted(set(missing) | ((pwr_b | f24_b) - known))
+case(22, "every net the netlist flags (%d: supply pins, fuses, SW/BOOT pins, a zener or <= 100k to a rail) and every "
+     "Power/Field24 net is listed or exempt" % len(found), False, bool(miss),
+     ", ".join(miss) or "%d nets checked; %d exempt as logic-rail pull-ups" % (len(set(found) | pwr_b | f24_b),
+                                                                             len(logic_pull)))
 allnames = RG.SAFE_HIGH | RG.SAFE_LOW | RG.RAILS | RG.LOW_RAILS
 gone = sorted(allnames - set(nets))
 two = sorted(((RG.SAFE_HIGH | RG.SAFE_LOW) & (RG.RAILS | RG.LOW_RAILS)) | (RG.SAFE_HIGH & RG.SAFE_LOW))
@@ -335,5 +333,14 @@ case(23, "every listed name is a board net; none on two sides", False, bool(gone
 d24 = sorted((RG.POWER_CLASS ^ pwr_b) | (RG.FIELD24 ^ f24_b))
 case(24, "POWER_CLASS and FIELD24 match the board's classes", False, bool(d24), ", ".join(d24))
 
-print("\n%d cases, %d wrong: %s" % (24 - (4 if NOROUTER else 0), len(bad), bad or "none"))
+# job 0b (CheckStep4V2 MUST 2): the widened list test names what it misses
+_, m25, _ = RG.netlist_check(netf, rails=RG.RAILS - {"MOD_PG", "TRK_SW", "TRK_BOOT", "ARM_A"})
+case(25, "list test with MOD_PG, TRK_SW, TRK_BOOT and ARM_A taken off RAILS names all four", True,
+     {"MOD_PG", "TRK_SW", "TRK_BOOT", "ARM_A"} <= set(m25), ", ".join(m25))
+_, m26, _ = RG.netlist_check(netf, exempt={k: v for k, v in RG.EXEMPT.items() if k != "NVB_FB"})
+noreason = sorted(k for k, v in RG.EXEMPT.items() if not v.strip())
+case(26, "list test with NVB_FB's exemption taken out names it; every exemption has a reason", True,
+     "NVB_FB" in m26 and not noreason, "missing %s; no reason: %s" % (m26, noreason))
+
+print("\n%d cases, %d wrong: %s" % (len(RAN), len(bad), bad or "none"))
 sys.exit(1 if bad else 0)

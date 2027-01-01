@@ -919,7 +919,13 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
   diodes, so the damage isn't local to the part.
 - **The full list, and the rule (step 4 job 0, 2027-01-01):** RAILGAP in check_routing (`Scripts/rail_rule.py`,
   self-test `Scripts/test_railgap.py`). 35 safety nets held 0.3 mm from every rail, and 6 stuck-low nets held 0.3 mm
-  from GND, on all four copper layers. It's a count gate: the 99 spots at 0846f3d are listed in
+  from GND, on all four copper layers. **[Added 2027-01-01, job 0b, CheckStep4V2 MUST 2]** "Rail" includes nodes that
+  aren't supplies but are as stiff once shorted: the zener-clamped P-FET gates (MOD_PG, CON_PG, SW_G, PS_G, RP_GATE,
+  PRE_G, TRK_PG, SV_G, BRK_PG) and their drivers' drain nodes, the coil clamp nodes, the buck SW and BOOT nodes,
+  ARM_A and TRIP_A (10k from 24 V), PRE_ON and SW_ON_K, and the wheel-sensor WSn_FBT and WSn_SIG. The list test
+  fails on any net on a regulator's SW or BOOT pin or joined to a rail through a zener or 100k or less, unless it's
+  listed or exempt with a reason in `rail_rule.py`. Logic-rail pull-ups (64 today) are exempt by one written rule:
+  a decision for the lead. K1_HOLD and K1_COIL_HI are held against every rail above a logic level. It's a count gate: the 99 spots at 0846f3d are listed in
   `Scripts/railgap_baseline.tsv` (and `Exports/RobotBoardV1-MainBoardMerge5-Step4-2027-01-01-railgap.tsv`); a job may
   clear spots, never add one. **Waived (pin pitch, adjacent pins on one part, not a routing choice):** K_BUF/3V3 at
   U717.4/5 and U710; WDT_B/3V3 at U601; STR_IN/3V3 at U602; START_GATE_N/3V3 at U719; K_SCH/3V3 at U703;

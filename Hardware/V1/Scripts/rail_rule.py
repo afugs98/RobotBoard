@@ -3,9 +3,9 @@
 from the safety nets, so a field short (moisture, dirt) can't hold one stuck. KiCad's bundled Python.
 
 - STUCK HIGH: no copper of a rail (RAILS) within GAP (edge to edge) of a SAFE_HIGH net's copper. K1_HOLD and
-  K1_COIL_HI (K1's high side) are checked against the Power-class and Field24 rails only (RAILS_PP): they sit at
-  24 V when K1 is on, so a short to a logic rail can't energize K1; a pack or 24 V net there feeds the coil round the
-  e-stop loop.
+  K1_COIL_HI (K1's high side) are checked against the rails above a logic level only (RAILS_PP: the Power-class,
+  Field24, pack, 24 V and 12 V nets): they sit at 24 V when K1 is on, so a short to a logic rail can't energize K1; a
+  pack or 24 V net there feeds the coil round the e-stop loop.
 - STUCK LOW: no GND copper within GAP of a SAFE_LOW net (K1's low-side chain, which a GND short bypasses; the charger
   and e-stop readings, which a GND short makes read "safe").
 - Copper: pads, tracks, vias and zone fills, on every copper layer (the inner layers cost nothing: their pours keep
@@ -19,10 +19,13 @@ from the safety nets, so a field short (moisture, dirt) can't hold one stuck. Ki
   job that clears spots writes a new, shorter baseline (reviewed in its diff).
 Lists: SAFE_HIGH, SAFE_LOW, RAILS, RAILS_PP and EXEMPT are reviewed by hand. test_railgap.py fails if a supply net in
 the netlist (a power_in or power_out pin, or a fuse's pad) or a Power-class or Field24 net is on neither RAILS nor
-EXEMPT, or if a listed name isn't on the board.
+EXEMPT, or if a listed name isn't on the board. Job 0b (CheckStep4V2 MUST 2) widens it: any net on a regulator's SW
+or BOOT pin, and any net joined to a listed rail through a zener or a resistor of 100k or less, must be listed,
+exempt by name (EXEMPT, with its reason) or a logic-rail pull-up (LOGIC_PULL_EXEMPT); see netlist_check.
 """
 import math
 import os
+import re
 
 import pcbnew as p
 
@@ -59,24 +62,147 @@ FIELD24 = {
     "AUX_SUP", "BMP1_LED_A", "BMP2_LED_A", "BUMP1_IN", "BUMP2_IN", "CON_AUX_RAW", "ESTOP_SNS_RAW", "ES_LED_A",
     "SS_LED_A", "START_SUP", "START_SUP2", "ST_LED_A",
 }
-RAILS_PP = POWER_CLASS | FIELD24
-RAILS = RAILS_PP | {
+SUPPLIES = POWER_CLASS | FIELD24 | {
     # logic and module supplies
     "3V3", "3V3_BUCK", "3V3_MOTOR", "3V3_PERIPH", "3V3M_ESR", "5V_AUX", "5V_DISP", "5V_EXP", "5V_RLY", "EXP_3V3",
     "MOD_VIN", "MOD_3V3", "MOD_FUSED", "NUC_VIN", "USB_VBUS", "USB_3V3",
-    # the traction/aux buck and the sensor feed (CheckStep4Plan MUST 4)
+    # the traction/aux buck and the sensor feed (CheckStep4Plan MUST 4; SENS_VIN and SENS_FUSED traced to the pack,
+    # CheckStep4V2 section 2)
     "TRK_FUSED", "TRK_VIN", "TRK_VCC", "TRK_5V", "TRK_3V3", "SENS_VIN", "SENS_FUSED",
     "G12_IN", "GATE_12V",
     # wheel-sensor supplies
     "WS1_PWR", "WS2_PWR", "WS3_PWR", "WS4_PWR", "WS1_LDO", "WS2_LDO", "WS3_LDO", "WS4_LDO",
-    # regulator bias pins and RC-fed supply pins
+    # regulator bias pins and RC-fed supply pins (PW_VCC and RDY_VCC are fed from K_BUF through 10k, R763/R771)
     "AUX_VCC", "BUCK_VCC", "NVB_VCC", "PW_VCC", "RDY_VCC",
 }
-EXEMPT = {"GND": "the ground: SAFE_LOW's stuck-low check covers it"}
+# Job 0b (CheckStep4V2 MUST 2): nodes that aren't supplies but are as stiff as one once shorted to a logic net.
+NODES = {
+    # P-FET gates clamped to a pack, 24 V or 12 V rail by a 15 V zener: pulled to 3.3 V, the zener conducts hard and
+    # the node is a stiff source at about rail - 15 V (up to 14.4 V)
+    "MOD_PG", "CON_PG", "SW_G", "PS_G", "RP_GATE", "PRE_G", "TRK_PG", "SV_G", "BRK_PG",
+    # coil clamp nodes, a 15 V zener from BRAKE_PWR / CHAIN_K: the same as the gates
+    "BRAKE1_CL", "BRAKE2_CL", "BRAKE3_CL", "BRAKE4_CL", "CON_CL",
+    # the buck switch and boot nodes (the SW pins are typed "output"; BOOT = SW + 5 V)
+    "BUCK_SW", "TRK_SW", "AUX_SW", "NVB_SW", "BUCK_BOOT", "TRK_BOOT", "AUX_BOOT", "NVB_BOOT",
+    # the gate drivers' drain nodes, 47k from the clamped gates (up to about 14 V behind 47k)
+    "MOD_DRV", "CON_PGD", "PRE_DRV", "SW_DRV", "TRK_DRV",
+    # 10k from a 24 V rail (to an LED): enough to pull a high-Z logic net high; 24 V if the LED opens
+    "ARM_A", "TRIP_A",
+    # FET gate dividers, 100k from CHAIN_K, not clamped (about 12 V)
+    "PRE_ON", "SW_ON_K",
+    # the wheel LDOs' feedback tops (0R to WSn_LDO: the same node) and the sensor signals (10k from WSn_PWR)
+    "WS1_FBT", "WS2_FBT", "WS3_FBT", "WS4_FBT", "WS1_SIG", "WS2_SIG", "WS3_SIG", "WS4_SIG",
+}
+RAILS = SUPPLIES | NODES
+# the rails at a logic level (5.5 V or less); every other rail is RAILS_PP, held from K1's high side too
+LOGIC_RAILS = {"3V3", "3V3_BUCK", "3V3_MOTOR", "3V3_PERIPH", "3V3M_ESR", "5V_AUX", "5V_DISP", "5V_EXP", "5V_RLY",
+               "EXP_3V3", "MOD_3V3", "USB_VBUS", "USB_3V3", "TRK_5V", "TRK_3V3", "PW_VCC", "RDY_VCC",
+               "AUX_VCC", "BUCK_VCC", "NVB_VCC", "TRK_VCC"}
+RAILS_PP = RAILS - LOGIC_RAILS
+# named exemptions, each with its reason (the list test names anything else it finds)
+EXEMPT = {
+    "GND": "the ground: SAFE_LOW's stuck-low check covers it",
+    "K1_SENSE": "100k from CHAIN_K into a clamped divider (the K1 contact sense): weak (CheckStep4V2 MUST 2)",
+    "SW24_SENSE": "100k from SW_24V into a clamped divider: weak (CheckStep4V2 MUST 2)",
+    "BRAKE1_SNS": "100k from BRAKE1_LO into a clamped divider: weak (CheckStep4V2 MUST 2)",
+    "BRAKE2_SNS": "100k from BRAKE2_LO into a clamped divider: weak (CheckStep4V2 MUST 2)",
+    "BRAKE3_SNS": "100k from BRAKE3_LO into a clamped divider: weak (CheckStep4V2 MUST 2)",
+    "BRAKE4_SNS": "100k from BRAKE4_LO into a clamped divider: weak (CheckStep4V2 MUST 2)",
+    "TMR_HI": "an RC timer node; its feed is DNP (CheckStep4V2 MUST 2)",
+    "CON_AUX": "its feed is DNP (CheckStep4V2 MUST 2)",
+    "NVB_FB": "NVB's feedback divider, 100k from NUC_VIN: about 0.8 V, can't pull a logic net high",
+    "WS1_FB": "U2001's feedback divider, 68k from WS1_FBT: about 1.2 V (ASSUMED TPS7A4001 Vref)",
+    "WS2_FB": "U2003's feedback divider, 68k from WS2_FBT: about 1.2 V (ASSUMED TPS7A4001 Vref)",
+    "WS3_FB": "U2005's feedback divider, 68k from WS3_FBT: about 1.2 V (ASSUMED TPS7A4001 Vref)",
+    "WS4_FB": "U2007's feedback divider, 68k from WS4_FBT: about 1.2 V (ASSUMED TPS7A4001 Vref)",
+    "WS1_F": "clamped to 5.1 V by D2002 (BZT52C5V1), 20k from WS1_PWR: a logic-level input",
+    "WS2_F": "clamped to 5.1 V by its BZT52C5V1, 20k from WS2_PWR: a logic-level input",
+    "WS3_F": "clamped to 5.1 V by its BZT52C5V1, 20k from WS3_PWR: a logic-level input",
+    "WS4_F": "clamped to 5.1 V by its BZT52C5V1, 20k from WS4_PWR: a logic-level input",
+}
+# Rule exemption, named here so the test can apply it: a net whose only link to a rail is a resistor (no zener) from
+# a LOGIC_RAILS rail is a pull-up or a divider on a signal. A short to it can pull a high-Z safety input high only
+# through that resistor, to no more than a logic high. Holding every one of them (about 75) 0.3 mm off the safety
+# nets would close the board. DECISION for the lead (CheckStep4V2 MUST 2): ASSUMED acceptable; the test lists them.
+LOGIC_PULL_EXEMPT = True
 
 
 def short(n):
     return n.split("/")[-1]
+
+
+# ---- the list test's netlist reading (job 0b, CheckStep4V2 MUST 2) ----
+SWPIN_RE = re.compile(r"^(SW|BOOT|BST|LX|PH|CB)(_|\d|$)")
+
+
+def r_ohms(value):
+    """A resistor's value in ohms from the schematic's value field ('10k 0.25W', '4.7k', '0R', '1M'), or None
+    (DNP, or unreadable)."""
+    if "DNP" in value or not value.strip():
+        return None
+    v = value.strip().split()[0].replace("Ω", "")
+    m = re.match(r"^(\d+)([RkKM])(\d+)$", v) or re.match(r"^(\d*\.?\d+)([RkKM]?)$", v)
+    if not m:
+        return None
+    g = m.groups()
+    num = float(g[0] + ("." + g[2] if len(g) > 2 and g[2] else ""))
+    return num * {"R": 1, "": 1, "k": 1e3, "K": 1e3, "M": 1e6}[g[1]]
+
+
+def read_netlist(path):
+    """({net: [(ref, pin, pinfunction, pintype)]}, {ref: (value, lib part)}) from a kicad-cli netlist."""
+    s = open(path).read()
+    comps = {}
+    for m in re.finditer(r'\(comp\s*\(ref "([^"]+)"\)\s*\(value "([^"]*)"\)(.*?)\(sheetpath', s, re.S):
+        part = re.search(r'\(part "([^"]*)"\)', m.group(3))
+        comps[m.group(1)] = (m.group(2), part.group(1) if part else "")
+    nets = {}
+    for blk in re.split(r"\(net\s*\(code", s)[1:]:
+        name = short(re.search(r'\(name "([^"]*)"', blk).group(1))
+        nets[name] = [(ref, pin, fn or "", pt) for ref, pin, fn, pt in re.findall(
+            r'\(ref "([^"]+)"\)\s*\(pin "([^"]*)"\)\s*(?:\(pinfunction "([^"]*)"\)\s*)?\(pintype "([a-z_]+)"\)', blk)]
+    return nets, comps
+
+
+def netlist_check(path, rails=None, exempt=None):
+    """The list test. Returns (found, missing, logic_pull): found = {net: reasons} for every net that must be
+    classified (a power_in/power_out pin, an F part's pad, a regulator's SW or BOOT pin, or a zener or a resistor of
+    100k or less to a listed rail); missing = those on no list and not exempt; logic_pull = those exempt only as a
+    logic-rail pull-up."""
+    rails = RAILS if rails is None else rails
+    exempt = EXEMPT if exempt is None else exempt
+    nets, comps = read_netlist(path)
+    found = {}
+    pins = {}
+    for n, nodes in nets.items():
+        for ref, pin, fn, pt in nodes:
+            pins.setdefault(ref, []).append((pin, n))
+            if pt in ("power_in", "power_out"):
+                found.setdefault(n, set()).add(pt)
+            if re.match(r"^F\d", ref):
+                found.setdefault(n, set()).add("fuse " + ref)
+            if ref.startswith("U") and SWPIN_RE.match(fn):
+                found.setdefault(n, set()).add("%s pin %s (%s)" % (ref, pin, fn))
+    via_logic_only = {}
+    for ref, (val, part) in comps.items():
+        ps = pins.get(ref, [])
+        if len({p_ for p_, _ in ps}) != 2 or len({n for _, n in ps}) != 2:
+            continue
+        zen = ref.startswith("D") and ("Zener" in part or val.startswith(("BZT", "MMSZ")))
+        ohm = r_ohms(val) if ref.startswith("R") else None
+        if not zen and (ohm is None or ohm > 100e3):
+            continue
+        a, b_ = [n for _, n in ps]
+        for x, y in ((a, b_), (b_, a)):
+            if x in rails and x not in LOW_RAILS and y not in rails:
+                found.setdefault(y, set()).add("%s %s from %s" % (ref, "zener" if zen else val.split()[0], x))
+                lo = (not zen) and x in LOGIC_RAILS
+                via_logic_only[y] = via_logic_only.get(y, True) and lo
+    known = rails | LOW_RAILS | set(exempt) | SAFE_HIGH | SAFE_LOW
+    logic_pull = sorted(n for n in found if n not in known and LOGIC_PULL_EXEMPT and via_logic_only.get(n)
+                        and not any(r_.startswith(("power", "fuse")) or " pin " in r_ for r_ in found[n]))
+    missing = sorted(n for n in found if n not in known and n not in logic_pull)
+    return found, missing, logic_pull
 
 
 def pair_kind(s, r):
