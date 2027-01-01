@@ -1,0 +1,22 @@
+unconnected before: 154
+model: 77.9 s; In2 antipads 2586; thermal-spoke keep-outs 98
+fan-out zones (margin 1.2 mm): 
+  group 1 (0 s)
+  MOD_3V3          s4   margin  3.0 win 155x189 src 1824 exp 635 0.0 s ok
+  group 4 (1 s)
+  NUC_VIN          s4   margin  3.0 win 672x1645 src 1820 exp 1500001 14.1 s no
+  NUC_VIN          s6   margin  3.0 win 672x1645 src 1820 exp 1500001 14.8 s no
+  NUC_VIN          w10  margin  3.0 win 672x1645 src 1820 exp 1500001 9.0 s no
+  NUC_VIN          w14  margin  3.0 win 672x1645 src 1820 exp 95539 0.4 s no
+  NUC_VIN          s4   margin  8.0 win 872x1845 src 1820 exp 1500001 14.5 s no
+  NUC_VIN          s6   margin  8.0 win 872x1845 src 1820 exp 1500001 14.5 s no
+  NUC_VIN          w10  margin  8.0 win 872x1845 src 1820 exp 1500001 14.2 s no
+  NUC_VIN          w14  margin  8.0 win 872x1845 src 1820 exp 113366 3.7 s ok
+  NUC_VIN          s2   margin  3.0 win 145x145 src 222 exp 964 0.0 s ok
+    NUC_VIN            2 joined, 0 failed, 86 s
+pass 1: 3 joined, 0 failed, 99 s; unconnected now 151
+vias added 4
+deferred socket stubs (fan-out waits): 0: 
+unconnected after: 151
+necked down (net, width class used, wanted): [('NUC_VIN', 'w14', 's2')]
+saved /private/tmp/claude-501/s/859286711241/scratchpad/rs/m5/s3/t1/RobotBoardV1.kicad_pcb; tracks 18447; 207 s

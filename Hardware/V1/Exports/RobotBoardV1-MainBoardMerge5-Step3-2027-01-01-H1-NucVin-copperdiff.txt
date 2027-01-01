@@ -1,0 +1,4 @@
+2 nets with changed copper
+  MOD_3V3            s4   floor=1 guard=0 only=0  -0 +1  protected, added only
+  NUC_VIN            s2   floor=1 guard=0 only=0  -1 +129  PROTECTED-MOVED
+protected nets with copper taken out or moved: 1
