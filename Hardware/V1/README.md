@@ -1089,8 +1089,11 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
           on nets where low is safe (CHG_OK, ONB, ONB_OK, BUS_GOOD_FAST, CHG_INH_N, DRV_RUN, KB_S); CHARGER_PRESENT–3V3
           0.240 (exempt, fails closed); DIS_G's run (0.175–0.195, as dense at fb4ab96); nets whose parts are all DNP
           (EN_PULSE, CON_AUX). For the screener: K1_SENSE (U703's input, K_SCH's source) against MOD_3V3 0.183 and
-          CON_DLY–3V3 0.187, both at fb4ab96 already; DISP_CS–NUC_VIN 0.205 at C2105.1 (0.200 at fb4ab96), boxed in
-          by H7_NRST's class N run.
+          CON_DLY–3V3 F.Cu 0.187, both at fb4ab96 already; DISP_CS–NUC_VIN 0.200 at C2105.1 (the same at fb4ab96),
+          boxed in by H7_NRST's class N run; ST_CX's own track 0.180 from U701.5 (the same two nets as the pin pair).
+        - **Protected and rule checks:** MOTOR_BUS is byte-identical to dde0e62 again (an early autofix pass had
+          jogged it 0.011 mm; PACK_PROT keeps its 0.018 mm jog). CHG_INH_RAW's vias are 1.0 mm from power copper
+          (R3; MDD_N moved 0.125 mm east to make room), and no via touches an SMD pad (VIP).
         - **Parts moved:** R804 0.2 mm down, within its spot. Ten vias went from 0.6 to 0.45/0.2, a size the board
           already used 1862 times (1872 now). No board area, layer, part, fab-class or cost change.
         - Details, gate results and every step: Reports/2027-01-02-Job0d3c.md and `Scripts/hand/job0d3c/steps.txt`.
