@@ -19,7 +19,7 @@ protected	Scripts/protected_copper_base.txt	PROTECTED: each net's item count and
 check_placement	PASS	check_placement: PASS
 check_ripold	8	check_ripold: this many logs, each PASS
 canary	PASS	canary: PASS
-test_railgap	127	test_railgap: 0 wrong, at least this many cases (job 0d.3b: 127; job 0d.3: 63)
+test_railgap	163	test_railgap: 0 wrong, at least this many cases (job 0d.3c: 163, class C and case 68's fixed list; job 0d.3b: 127; job 0d.3: 63)
 test_r5	12	test_r5: N of N as expected, N at least this
 copper_diff	PASS	copper_diff.py against the previous job's board: PASS (only the job's nets, no moved part)
 test_route_rules	41	full: N of N as expected, N at least this
@@ -28,4 +28,4 @@ test_fixwidths	3	full: N of N cases ok, N at least this
 erc	1	full: ERC messages no more
 check_netlist	0	full: problems no more
 test_pin_rules	113	full: N of N as expected, N at least this
-test_gates	18	full: test_gates.py, 0 wrong, at least this many cases
+test_gates	21	full: test_gates.py, 0 wrong, at least this many cases (job 0d.3c: 21, a planted class C spot, its mutant and the waiver count)

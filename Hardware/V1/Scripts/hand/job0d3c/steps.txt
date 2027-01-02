@@ -42,3 +42,23 @@ c25 acute joints: PF_PWM_R spike, HOLD_CH and ATLR_B stubs inside their vias rem
     into 108/156/140 deg, CON_PRE's stub after the via move.
 c26 ARMED_L's vias 0.6 -> 0.45 (K_BUF 0.215 -> 0.315); CON_DLY's via 0.6 -> 0.45, moved (-0.02, +0.05) (3V3 B.Cu 0.227 -> 0.355). Refilled (c26f).
 Tools: allscreen2.py is the checker's (scratchpad/check-0d3b/tools), copied unchanged; nwloc.py compares its tsv outputs by spot location (1 mm); acute.py lists track joints under 90 deg; netdiff.py lists nets whose copper changed.
+--- after the second WIP checkpoint (6ce1fba):
+c27 MOTOR_BUS put back exactly as at dde0e62 (restore.py): the c1 autofix had jogged it by 0.011 mm, and it's PROTECTED
+    (test_railgap cases 18 and 21 caught it). PACK_PROT keeps its 0.018 mm jog (not protected).
+c28 CHG_INH_N's via by MOTOR_BUS moved +0.04 in x (MOTOR_BUS 0.300 -> 0.331, PACK_PROT 0.309).
+c29 ONB_OK's B.Cu corner at (175.925, 134.525) moved (-0.04, -0.16) (CHG_WIRE_OK 0.208 -> 0.334 there).
+c30 PW_VCC's via by U706 moved (+0.05, +0.12): PW_END's B.Cu run 0.195 -> 0.315 (the precharge-window spot,
+    0.195 at fb4ab96 and dde0e62 too).
+c31 MOD_3V3's via and knee by R802 moved +0.05 in x: CHG_INH_N 0.230 -> 0.275 (0.270 at dde0e62).
+restore.py: copies one net's tracks and vias from one board into another (used for c27).
+c32 CHG_INH_RAW's via by PR_PWM_R moved +0.1 in x: 0.93 -> 1.03 mm from PACK_PROT's F.Cu track (check_routing R3,
+    the 1.0 mm high-Z rule; PR_PWM_R 0.317). Refilled (c32f).
+c33 R3 again (1.0 mm from power copper): CHG_INH_RAW's via by MDD_N put back at its dde0e62 spot (160.975, 182.525),
+    1.0 mm from MOTOR_BUS; MDD_N's F.Cu run there re-laid 0.125 mm east with a jog back to its via (CHG_INH_RAW 0.195
+    at dde0e62 -> 0.325). CHG_INH_RAW's west via moved +0.045 in x: STOP_RET 0.98 -> 1.01 mm, RDY_MB 0.312.
+c34 check_routing VIP (a via touching an SMD pad): 3V3's via by U717.5 put back at its dde0e62 spot, with CHG_OK's
+    B.Cu run re-laid east of it (x 138.5); 3V3's via by C732.1 0.6 -> 0.45 and moved to (138.3, 129.65), clear of
+    the pad; PW_VCC's via by U706.5 moved (-0.05, +0.08) (PW_END 0.336). Refilled (c34f).
+c34p MOTOR_BUS's 204 track and via items put back as base's exact text (fixprot.py): the same geometry with base's
+    uuids, so PROTECTED's byte check passes. This is the committed board.
+r3all.py lists every R3 hit with its gap (run it from a folder that holds RobotBoardV1.kicad_pro).

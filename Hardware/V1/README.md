@@ -1053,6 +1053,47 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
           NRST_PULL–3V3 0.205. Still queued for 0d.4: the 16 K_BUF-to-rail rows and the five nets to SAFE_HIGH.
         - Details, gate results and every step: Reports/2027-01-02-Job0d3b.md and
           `Scripts/hand/job0d3b/steps_after_c.txt`.
+      - **[Added 2027-01-02, job 0d.3c: the charger line (a fresh screen of dde0e62, 23 rows) and CheckJob0d3b's
+        MUSTs, cleared to 0.3 mm, measured with KiCad's collide.]**
+        - **The rule:** WIDEGAP class C (`rail_rule.py`), in the gate from now on.
+          - C_ANALOG (CHG_INH_RAW, CHG_INH_N) against every net but GND, each other and the 3.3 V rails: a
+            mid-level source sits inside the "no charger" window and fools every copy, CH6 included.
+          - C_LOGIC (CHG_VLO, CHG_NOT_IN, CHG_OK, CHG_INV, CHARGER_PRESENT, CHG_E) against the rails and push-pull outputs.
+          - C_LOW_NODE (CHG_INV, CHARGER_PRESENT, CHG_E) and CHG_VLO, the nodes a low fools, against every net
+            (GND, outputs, dividers, pulls), less their own node and 3V3. This is CheckJob0d3b MUST 4: class X held
+            CHARGER_PRESENT only from GND.
+          - Exempt by name, with reasons: 3V3 on the nodes where high reads "charger", CHG_VLO–3V3 and CHG_VLO–CHG_VHI
+            (R805's ends: the window collapses and fails closed).
+          - The router draws the new bands (route_board's RG bits are now 40, in uint64 grids).
+        - **Tests:** test_railgap 163 cases (cases 73–79: every C subclass with a planted spot and a mutant; case
+          68 now loops over a fixed list of the five heartbeat nets, so it kills m10). test_gates 21 cases (19: a
+          divider planted beside CHARGER_PRESENT fails the widegap row; 20: its mutant; 21: the waiver count).
+        - **The gate table:** a new row `widegap_waivers` pins WIDE_WAIVED_OK at 10 entries (CheckJob0d3b SHOULD 3).
+          The three new waivers are U1502.8–9 and U504.14–15 and .15–16, each a part's own pins with none of our
+          copper in the gap:
+
+          | Part, pins | Nets, gap | Layer it defeats | What still catches the charger | Inspection |
+          |---|---|---|---|---|
+          | U504.14–15 | MODEM_PWRKEY–CHARGER_PRESENT; 0.250 mm | Both CHARGER_PRESENT copies follow U504's own P11 output: "no charger" while it's low | The CH6 backstop (rule 20) | Magnified visual, every board |
+          | U504.15–16 | CHARGER_PRESENT–CHG_WIRE_OK; 0.250 mm | None alone: CHARGER_PRESENT follows CHG_WIRE_OK, high ("charger") with the wire good, so it refuses. With an open wire it reads "no charger" | The backstop (CH6 or CHG_WIRE_OK low) | Magnified visual, every board |
+          | U1502.8–9 | CHG_B–CHG_E; 0.250 mm | 3Y drives its own 3A: CHARGER_PRESENT latches at its power-up state on both copies | The backstop | Magnified visual, every board |
+          | U601.5–6 | WDT_OK–WDT_CX; 0.150 mm (no class holds it) | The watchdog one-shot: undetermined (Cext) | Q727, Q729 and the e-stop loop still drop K1 | Visual |
+          | U701.5–6 | START_PULSE–ST_CX; 0.150 mm (no class holds it) | The edge-only Start: undetermined (Cext) | Q703, Q727, Q729 and the e-stop loop still drop K1 | Visual; a power-on check that START_PULSE idles low |
+
+        - **Board:** every charger spot is 0.3 mm or more (WIDEGAP 0 open, 9 waived, 0 failing; RAILGAP 71 + 4, new
+          or worse 0). CheckJob0d3b's MUSTs: ONB_OK–CHG_INV 0.309, ONB_OK–MOTOR_BUS 0.308, KB_S–KB_N over 0.34. The
+          triage fixes: PW_END–PW_VCC, DISP_CS–NUC_VIN at L2101, CMP_ON–CON_PRE, MB_CMP–CON_DLY, ARMED_L–K_BUF,
+          DRV_RUN–ONB_OK and –PERIPH_EN, CHARGER_PRESENT–MOD_PG and –GPS_TX, all 0.3 mm or more. The three acute
+          joints (HOLD_CH, ATLR_B, K1A_H7) are gone.
+        - **Still under 0.3 mm on the changed nets, judged not a safety or damage spot** (the report gives each): GND
+          on nets where low is safe (CHG_OK, ONB, ONB_OK, BUS_GOOD_FAST, CHG_INH_N, DRV_RUN, KB_S); CHARGER_PRESENT–3V3
+          0.240 (exempt, fails closed); DIS_G's run (0.175–0.195, as dense at fb4ab96); nets whose parts are all DNP
+          (EN_PULSE, CON_AUX). For the screener: K1_SENSE (U703's input, K_SCH's source) against MOD_3V3 0.183 and
+          CON_DLY–3V3 0.187, both at fb4ab96 already; DISP_CS–NUC_VIN 0.205 at C2105.1 (0.200 at fb4ab96), boxed in
+          by H7_NRST's class N run.
+        - **Parts moved:** R804 0.2 mm down, within its spot. Ten vias went from 0.6 to 0.45/0.2, a size the board
+          already used 1862 times (1872 now). No board area, layer, part, fab-class or cost change.
+        - Details, gate results and every step: Reports/2027-01-02-Job0d3c.md and `Scripts/hand/job0d3c/steps.txt`.
   - **[Corrected 2027-01-01,
   CheckStep4V2 MUST 1: S-PT-3 refuses the arm; it doesn't latch.]** The faults that latch are PA-KBUF, checks 1
   and 5, and DisarmPathCheck; each clears only by a Start, and only while PE6 reads low.
