@@ -80,12 +80,12 @@ cur is HEAD or an ancestor of it (an amended or rebased board commit leaves an o
 the ok commits row of the last committed job gate_check log that ends "gate_check: PASS" (Exports/*-gate_check.txt,
 in cur's tree, by the newest commit that added or changed one; a FAIL log, a MISS commits row or a log from before
 the rule is skipped: MUST A, after ff674de), so a job can't skip the previous job's board. After ff674de it also
-misses when a commit in prev..cur changes an older job's log (one already in prev's tree) rather than adding its
-own (a job's rerun of its own log is fine), and when a merge after the chained log has parents whose last chained
-logs name different curs (the reviewer decides). A test set's gate_check log is
-named *-gate_check-testset.txt, so it never joins the chain. The first job under the rule, when no such log names a
-cur, passes gate_check --first-chain=<reason>, which the row prints ("FIRST CHAIN") for the reviewer; the flag when a
-log names a cur, or an empty reason, misses.
+misses when an older job's log (one in prev's tree) isn't the same blob in cur's tree: changed or deleted by any
+commit, a merge included, and a rename too (after 7d2f710; a job's rerun of its own log is fine), and when a merge
+after the chained log has parents whose last chained logs name different curs (the reviewer decides). A test set's
+gate_check log is named *-gate_check-testset.txt, so it never joins the chain. The first job under the rule, when
+no such log names a cur, passes gate_check --first-chain=<reason>, which the row prints ("FIRST CHAIN") for the
+reviewer; the flag when a log names a cur, or an empty reason, misses.
 The test_pours row misses unless the log says 0 wrong and at least the baseline's cases, and its "tested:" line
 names today's check_pours.py, pour_rules.py, test_pours.py and job_guard.py (their sha256), so a log from an older
 script, or from a weakened self-test, fails.
@@ -425,7 +425,7 @@ def git_top(*args):
 def chain_check(prev, cur, first):
     """The chain (the lead, after 22f332a; MUST A and SHOULDs B and C after ff674de): prev is the cur named by the
     last chained job gate_check log at or before cur (last_job_log), or first (--first-chain=<reason>) when there's
-    none; no commit in prev..cur changes an older job's gate_check log; and every merge after that log has parents
+    none; every job gate_check log in prev's tree is the same blob in cur's; and every merge after that log has parents
     whose last chained logs agree. The row's text, or Miss."""
     path, named, at = last_job_log(cur)
     if first is not None and not first.strip():  # GUARD:chainreason
@@ -440,8 +440,8 @@ def chain_check(prev, cur, first):
         raise Miss("--first-chain given, but %s names cur %s" % (path, named))
     old = old_log_changes(prev, cur)
     if old:  # GUARD:oldlog
-        raise Miss("a commit in prev..cur changes an older job's gate_check log (%s), rather than adding its own"
-                   % ", ".join(old))
+        raise Miss("an older job's gate_check log in prev's tree isn't the same in cur's tree (%s); a job adds its own "
+                   "log, never edits or deletes an older one" % ", ".join(old))
     if named:
         for m in git_top("rev-list", "--merges", "%s..%s" % (at, cur)).split():
             sides = [last_job_log(par)[1] for par in git_top("rev-list", "--parents", "-n", "1", m).split()[1:]]
@@ -479,16 +479,19 @@ def last_job_log(cur):
 
 
 def old_log_changes(prev, cur):
-    """Job gate_check logs already in prev's tree (an older job's) that a commit in prev..cur changes (SHOULD B). A
-    job's own log, added after prev and rerun, isn't one."""
-    before = set(git_top("ls-tree", "-r", "--name-only", prev, "Hardware/V1/Exports/").split("\n"))
-    out = []
-    for ln in git_top("log", "--format=@%H", "--name-status", "--diff-filter=M", "%s..%s" % (prev, cur), "--",
-                      JOB_LOGS).splitlines():
-        p = ln.split("\t")[-1]
-        if ln.startswith("M\t") and p in before and os.path.basename(p) not in out:
-            out.append(os.path.basename(p))
-    return out
+    """Job gate_check logs in prev's tree (an older job's) whose blob in cur's tree isn't the same: changed or
+    deleted, by any commit, a merge included (SHOULD B, the lead after 7d2f710). A legitimate deletion (a rename)
+    misses too; the reviewer handles it. A job's own log, added after prev and rerun, isn't one."""
+    def blobs(c):
+        out = {}
+        for ln in git_top("ls-tree", "-r", c, "Hardware/V1/Exports/").splitlines():
+            meta, _, p = ln.partition("\t")
+            if p.endswith("-gate_check.txt"):
+                out[p] = meta.split()[2]
+        return out
+    b0, b1 = blobs(prev), blobs(cur)
+    return ["%s %s" % (os.path.basename(p), "deleted" if p not in b1 else "changed") for p in sorted(b0)
+            if b1.get(p) != b0[p]]
 
 
 def sha16(path):
