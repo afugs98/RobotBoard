@@ -794,6 +794,7 @@ That's 11 moves, 12 removals and 1 swap. Power off first (MODE LINK, CHANGE ONLY
 7. **Charger detect that fails safe** (own commit 82b9d83; **the checker recommends keeping it**. Dropping it now takes a revert plus text: this section, the report, the safety-diagram label and the exports):
    - **Off-board:** a 68k end-of-line resistor in the robot's XLR charge socket, pin 3 to pack negative. **It must sit at the XLR socket, never at J801**, or the wire isn't supervised. **Without it the board reads "open wire" and won't arm.** The XLR pin 2-vs-3 question (meter it) still stands.
    - CHG_INH_N then has three levels: charger in ≈ 0.16 × 3V3, unplugged ≈ 0.53 × 3V3, open wire ≥ 0.84 × 3V3.
+     *[Corrected 2027-01-02, job 0d.3c: these are CHG_INH_N's levels, not CH6's. CH6 (ADS7828, 1/11) taps CHG_INH_RAW at J801-1, ahead of R801, so it reads about 0 / 0.139 / 0.298 V (charger in / unplugged / open wire; unplugged 131–148 mV, open wire 284–313 mV), and the window's switch points at CH6 are about 54 and 202 mV. Rule 21 is corrected to match. Source: Research/2027-01-02-Backlog9495Answers.md section 2.]*
    - A window on always-on 3V3: U802 and U803 (TLV7031) against 0.286 and 0.714 × 3V3 (R804 1M, R805 1.5M 0.1 %, R806 1M), then U804 (AND) → **CHG_OK** = unplugged AND wire intact. Margins ≥ 0.12 × 3V3 in every corner (`design_calcs.py`, `h7main()`).
    - **Every reader takes CHG_OK:** Q704's gate (K1's coil chain), U703B (the Start AND) and U801 → CHARGER_PRESENT → U504 P12 **and** J1501 pin 22. So an open wire reads exactly like "charger in" on both paths and in the hardware lockout.
    - **Fault bit:** CHG_WIRE_OK (LOW = open wire or missing resistor) on U504 P13; its 100k pull-down is gone.
@@ -1009,7 +1010,10 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
           BUC 16 and step 5.4 test it.
         - Screen, net lists and rows: Reports/2027-01-01-MainBoardMerge5-Job0c0d.md, job 0d.3.
       - **[Added 2027-01-02, job 0d.3b: every single short on fb4ab96's screen cleared, except pin pitch (Wags's
-        single-short rule; the screen report and CheckJob0d3).]**
+        single-short rule; the screen report and CheckJob0d3).]** **[Corrected 2027-01-02, job 0d.3c, CheckJob0d3b
+        section 7: true for that screen's list, but the passes made new close spots (about 35 pairs under 0.3 mm on
+        the changed nets, among them ONB_OK–CHG_INV, ONB_OK–MOTOR_BUS and KB_S–KB_N), and a fresh screen of dde0e62
+        found 23 charger-line rows. Job 0d.3c, below, clears or explains each.]**
         - **Counts:** RAILGAP 71 spots + 4 waived = 75 rows, the new baseline (fb4ab96 under this job's rules: 102 + 4).
           WIDEGAP 0 open and 6 waived (fb4ab96: 127 open). Of the screen's 72 tier-1 and tier-2 spots, 68 are at
           0.3 mm or more and the 4 left are U602's pin pitch. The 6 damage paths (K1_COIL_HI against DRV_RUN,
@@ -1032,9 +1036,15 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
           | Part, pins | Nets, gap | Layer it defeats | What still drops K1 | Inspection |
           |---|---|---|---|---|
           | U602.5–6, U602.7–8, U602.1–2 | STR_CX–STR_Q, STR_RC–3V3, STR_IN–3V3; 0.150 mm | The NRST stretch, silently | Q703, Q729, the e-stop loop | 10× visual; BUC 16 / step 5.4 (stretch 0.29–0.50 s) |
-          | U719.5–6, U719.6–7, U719.7–8 | K1_ON–ARMED_L, K1_ON–START_GATE_N, START_GATE_N–3V3; 0.150 mm | The ARMED_L latch (U_ARM) | The coil path doesn't read U719 | Visual; U_ARM bench test |
+          | U719.5–6, U719.6–7 | K1_ON–ARMED_L, K1_ON–START_GATE_N; 0.150 mm | The ARMED_L latch: a bridge loses the latch's need for a fresh Start after K1 drops (5–6), or leaves K1_ON at a fought mid level (6–7, EST) | The coil path doesn't read U719: Q703, Q727, Q729 and the e-stop loop all still drop K1 | Visual inspection (no bring-up step tests the latch by name) |
+          | U719.7–8 | START_GATE_N–3V3; 0.150 mm | None: the latch can't be preset, so no arm (fails safe) | — | Visual |
           | U601.2–3 | WDT_B–3V3; 0.150 mm | None: U601 times out (fails safe) | — | Visual |
           | U1502.9–10 | CHG_E–GND; 0.250 mm | Reads "no charger" | Firmware's backstop (rule 20) | Visual |
+          | JP801.1–2 | CHARGER_PRESENT–GND; 0.300 mm (the jumper's own pads, made to be bridged) | As U1502.9–10 | The backstop | Every board: fully open or fully bridged |
+          | JP701.1–2 | K1_Q3–K1_Q4; 0.300 mm | As built none (one node); in the fallback build, Q704 (the hardware lockout) | — | The fallback's own "cut it and check it reads open" |
+
+          *[Corrected 2027-01-02, job 0d.3c, CheckJob0d3b section 7: U719.7–8 split from the latch pins (it fails
+          safe); JP801 and JP701 added; the "U_ARM bench test" named before doesn't exist in the procedure.]*
 
           None can close inside today's limits: a wider-pitch U602 is a new part and still under 0.3 mm (EST).
         - **Parts moved:** R731 (+0.03, +0.2 mm) and R760 (−0.15, −0.2 mm), each within its own spot. No board area,
@@ -1173,7 +1183,7 @@ since BoardV1Mdds30 bdf36b7 (merged; Reviewer approved bf74fac, MergeCheck PASS)
 18. **K1_ALLOW (pin 39):** drive it high only while the M4 allows K1; drive it low for any latched fault (a weld included). It's push-pull from the M4; the board pulls it low. **Proof-test (checker fix 4):** at each planned disarm, drop K1 with K1_ALLOW first ~~and confirm the coil sense falls (U501 P7 K1_COIL_SENSE, or K1_ON) within a set time; if it doesn't, latch a fault (Q729 shorted or R781 fitted at A)~~. **[Corrected 2027-01-01, CheckStep4Plan MUST 1: aligned with the Firmware answers' path table (`Jobs/2026-12-RobotBoard/Research/2026-12-31-FirmwareSafetyLoopAnswers.md`, short answer 1). "The coil sense falls" was loose: P7 rises when the coil goes off, and K1_ON reaches no MCU pin, only through K_BUF.]** Then, from PE0 going low: **K_BUF on PE6 LOW within 10 ms** (the EXTI6 timestamp), **P7 HIGH (coil off) within 50 ms**, **P2 LOW (contacts open) within 100 ms**. On the heartbeat-only leg, PE6 LOW within 0.40 / 0.25 / 0.75 s of the last heartbeat rising edge (jumper 1-2 / 2-3 / off), then P7 and P2 as above from PE6's fall. If a window passes, latch the fault and finish the disarm with the other path. **[Corrected 2027-01-01, CheckStep4V2 MUST 1]** A missed PE6 or P7 window means the coil path didn't open (Q729 shorted or R781 fitted at A; U601 stuck or Q703 shorted); a missed P2 window is a weld. **Restart:** raise K1_ALLOW again only once P2 reads LOW and P7 HIGH. **No glitches (nit 12):** a low pulse on pin 39 longer than the coil-sense opto's response disarms the board even if K1's contacts never open (K1_ON drops, U719 clears ARMED_L, K_BUF falls). That is safe, but never pulse pin 39 low while armed unless you mean to stop.
 19. **PERIPH_OK (pin 38):** the M4 reads it directly; rule 6's "check PERIPH_OK first" now applies on the M4 too. It reads high from about 2.4 V on 3V3_PERIPH: a rail-present flag, not a supervisor.
 20. **Charger (replaced by ChargerSoftware, 2026-12-30):** CHARGER_PRESENT HIGH means "charger in **or** open inhibit wire". **Firmware now does the lockout:** refuse to arm (K1_ALLOW low) on CHARGER_PRESENT. **Backstop (Wags, 2027-01-02; Backlog 95):** also refuse when CH6 or CHG_WIRE_OK shows a charger or an open wire, CHARGER_PRESENT reads "no charger", and P14 is HIGH. Otherwise CHG_WIRE_OK (U504 P13), CH6 and the override sense (U504 P14) are display and log only. ~~Report it; it already blocks arming in hardware.~~ Details in "Charger lockout: software-only".
-21. **Ratios (checker nits 10, 11):** in mode B, R1530/R1531 (1M) sit across the 10k 0.1 % divider bottoms, so MOTOR_POWER_SENSE and PACK_SENSE (GPIO35/36 and M_MB/M_PACK) are **1/15.14**, not 1/15 (−0.93 %); the two stay matched. CHG3 (ADS7828 CH6) is now **1/11** (R1627 1M). With the end-of-line resistor, CH6 shows three levels (about 0.03 / 0.16 / 0.30 V: charger in / unplugged / open wire, EST); cross-checking them against CHG_WIRE_OK and CHARGER_PRESENT catches a comparator or AND stuck high.
+21. **Ratios (checker nits 10, 11):** in mode B, R1530/R1531 (1M) sit across the 10k 0.1 % divider bottoms, so MOTOR_POWER_SENSE and PACK_SENSE (GPIO35/36 and M_MB/M_PACK) are **1/15.14**, not 1/15 (−0.93 %); the two stay matched. CHG3 (ADS7828 CH6) is now **1/11** (R1627 1M). With the end-of-line resistor, CH6 shows three levels (~~about 0.03 / 0.16 / 0.30 V~~ **about 0 / 0.139 / 0.298 V**: charger in / unplugged / open wire; unplugged 131–148 mV, open wire 284–313 mV) *[Corrected 2027-01-02, job 0d.3c: CH6 taps CHG_INH_RAW / 11 (J801-1, ahead of R801, through R1626/R1627), not CHG_INH_N / 11; the old figures were CHG_INH_N's. The window's switch points, seen at CH6, are about 54 mV and 202 mV. Source: Research/2027-01-02-Backlog9495Answers.md section 2.]*; cross-checking them against CHG_WIRE_OK and CHARGER_PRESENT catches a comparator or AND stuck high.
 
 ### TO AGREE / open
 

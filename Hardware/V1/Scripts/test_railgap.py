@@ -720,17 +720,19 @@ for net_ in ("3V3", "MOD_3V3"):     # m4: a logic rail beside the coil chain (Ch
 h_ = [x for x in wide_at(_k2, "CON_DLY", 0.28) if x["kind"] == "S"]     # m8: the gap itself
 case(67, "CON_DLY 0.28 mm beside K1_Q2 is an S spot (the gap is 0.3 mm)", True, bool(h_))
 _dn = []
-for hb_ in sorted(RG.HB_NETS):       # m10: every heartbeat net with copper is held from data
+HB5 = ("H7_HB", "HEARTBEAT_SEL", "WDT_B", "WDT_AC", "M_HB")    # job 0d.3c: fixed, so m10 (a net dropped from
+for hb_ in HB5:                     # HB_NETS) can't drop it from the test too (CheckJob0d3b SHOULD 1)
     try:
         t_ = seg_of(hb_, p.F_Cu)
     except ValueError:
         try:
             t_ = seg_of(hb_, p.B_Cu)
         except ValueError:
+            _dn.append(hb_ + " (no track)")
             continue
     if not [x for x in wide_at(t_, "CANL", 0.20) if x["kind"] == "D"]:
         _dn.append(hb_)
-case(68, "CANL 0.20 mm beside each heartbeat net's copper (%s) is a D spot" % ", ".join(sorted(RG.HB_NETS)), False,
+case(68, "CANL 0.20 mm beside each heartbeat net's copper (%s) is a D spot" % ", ".join(HB5), False,
      bool(_dn), "not found beside %s" % _dn)
 (ax, ay, bx, by), mid, _ = beside(_k2, 0.20, 0.2)      # m7: the gate itself fails a planted spot
 t_ = add_track("CON_DLY", _k2.GetLayer(), ax, ay, bx, by, 0.2)
@@ -764,12 +766,23 @@ klass(73, "C", "CHG_INH_RAW", [("ES_LED_D", 0.20, True), ("PF_VREF_R", 0.20, Tru
                                 ("GND", 0.20, False), ("3V3", 0.20, False), ("CHG_INH_N", 0.20, False)], RG.C_ANALOG)
 klass(74, "C", "CHG_OK", [("K_BUF", 0.20, True), ("3V3", 0.20, True), ("MOD_3V3", 0.20, True), ("K_BUF", 0.35, False),
                           ("GND", 0.20, False), ("TMR_RC", 0.20, False)], RG.C_LOGIC)
-klass(74, "C", "CHARGER_PRESENT", [("MODEM_PWRKEY", 0.20, True), ("TRK_3V3", 0.20, True), ("3V3", 0.20, False),
-                                   ("MODEM_PWRKEY", 0.35, False)], RG.C_LOGIC)
 case(75, "CHG_E and CHG_INH_N are charger nets (R1552 links CHG_E; CHG_INH_N is listed), and 3V3 is exempt only "
      "on the nodes where high reads 'charger'", False,
      "CHG_E" not in RG.C_LOGIC or "CHG_INH_N" not in RG.C_ANALOG or RG.wide_kind("CHG_INV", "3V3") is not None
      or RG.wide_kind("CHG_OK", "3V3") != "C" or RG.wide_kind("CHG_NOT_IN", "3V3") != "C")
+# CheckJob0d3b MUST 4: the nodes a low fools, against every net (a divider, an open-drain pull, GND), not GND alone
+klass(76, "C", "CHARGER_PRESENT", [("MB5_DIV", 0.20, True), ("MODEM_PWRKEY", 0.20, True), ("TRK_3V3", 0.20, True),
+                                   ("TCA_INT", 0.20, True), ("3V3", 0.20, False), ("CHG_INV", 0.20, False),
+                                   ("MB5_DIV", 0.35, False)], RG.C_LOW_NODE)
+klass(77, "C", "CHG_INV", [("GND", 0.20, True), ("TCA_INT", 0.20, True), ("3V3", 0.20, False),
+                           ("CHARGER_PRESENT", 0.20, False), ("GND", 0.35, False)], RG.C_LOW_NODE)
+klass(78, "C", "CHG_VLO", [("GND", 0.20, True), ("MB5_DIV", 0.20, True), ("3V3", 0.20, False),
+                           ("CHG_VHI", 0.20, False), ("GND", 0.35, False)], RG.C_VLO)
+case(79, "CHG_E is on CHARGER_PRESENT's node (R1552), CHARGER_PRESENT-GND stays class X, and a low on CHG_OK or "
+     "CHG_NOT_IN (reads 'charger') isn't held", False,
+     "CHG_E" not in RG.C_LOW_NODE or RG.wide_kind("CHARGER_PRESENT", "GND") != "X"
+     or RG.wide_kind("CHG_E", "MB5_DIV") != "C" or RG.wide_kind("CHG_OK", "GND") is not None
+     or RG.wide_kind("CHG_NOT_IN", "TCA_INT") is not None)
 
 print("\n%d cases, %d wrong: %s" % (len(RAN), len(bad), bad or "none"))
 sys.exit(1 if bad else 0)

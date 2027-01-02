@@ -107,7 +107,8 @@ def check(gid, base, P):
             raise Miss("new DRC categories: %s" % ", ".join(new))
         return ", ".join("%s %d" % kv for kv in sorted(cats.items()))
     cr = None
-    if gid in ("islands", "joined", "zero_lines", "fanout", "fails", "railgap", "protected", "widegap"):
+    if gid in ("islands", "joined", "zero_lines", "fanout", "fails", "railgap", "protected", "widegap",
+               "widegap_waivers"):
         cr = read(P + "-check_routing.txt")
     if gid == "islands":
         n = num(r"ISLANDS: stuck connections (\d+)", cr, "ISLANDS")
@@ -171,6 +172,12 @@ def check(gid, base, P):
         if int(m.group(2)) > int(base):
             raise Miss(ln[:160])
         return "%s spots, failing %s" % (m.group(1), m.group(2))
+    if gid == "widegap_waivers":
+        # job 0d.3c (CheckJob0d3b SHOULD 3): WIDE_WAIVED_OK's size is pinned; a new waiver changes this row, reviewed
+        n = num(r"WIDEGAP waivers: (\d+) in WIDE_WAIVED_OK", cr, "WIDEGAP waivers")
+        if n != int(base):
+            raise Miss("%d waivers listed, table pins %s" % (n, base))
+        return "%d waivers" % n
     if gid == "protected":
         want = {}
         for ln in open(os.path.join(HERE, "..", base) if not os.path.isabs(base) else base).read().splitlines():

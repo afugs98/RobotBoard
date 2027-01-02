@@ -24,3 +24,21 @@ c13 MOD_3V3 rerouted below U703.3's corner; CHG_INH_RAW's west via nudged off PR
 c14 CHG_OK's U703.3 bottom via moved left, its track under U703.2 at y 137.13; MOD_3V3 necked to 0.3 mm for 1.1 mm
     (a logic rail) at y 137.72; CHG_OK's R708 via nudged right. Refilled (c14f): WIDEGAP class C, 0 open spots.
 c15 START_PULSE rerouted midway between U701.6 and C702.1 (C702.1 0.212 -> over 0.34). Refilled (c15f).
+--- after the WIP checkpoint (2562fa7), with the widened rule (C_LOW_NODE, C_VLO) and CheckJob0d3b's MUSTs:
+c16 CHARGER_PRESENT moved below MB5_DIV (a divider) by U1711: y 123.95 then up to its old run.
+c17 ONB_OK's MOTOR_BUS-side via 0.6 -> 0.45 mm; KB_S's via by Q723 0.6 -> 0.45 and moved (-0.075, +0.225): KB_N 0.224 -> over 0.34.
+c18 (t3 + ) CHG_OK's B.Cu hop bent clear of K1_SENSE's via (0.253 -> 0.394); ONB_OK's diagonal straightened past
+    U804.3 and MOTOR_BUS (0.286 -> 0.308); MOD_3V3's neck at y 137.70 (K1_SENSE back to 0.200); CHARGER_PRESENT's
+    via by MB5_DIV 0.6 -> 0.45 and moved (0, +0.07).
+c19 PW_END bent clear of R763.2 (0.167 -> 0.328); PW_VCC's via moved (+0.175, -0.075) with a new B.Cu run (PW_END via 0.20 -> over 0.34).
+c20 5V_AUX's via moved (-0.015, -0.1); H7_NRST's kink lifted 0.05 (a new bend at x 265.2 keeps 5V_DISP's via at 0.311);
+    DISP_CS's run by L2101 re-laid (NUC_VIN 0.281 -> 0.313, H7_NRST 0.331).
+c21 ONB_OK's U801 via moved (+0.1, -0.1) with a new B.Cu run (DRV_RUN 0.210 -> 0.352, GND via 0.197 -> 0.267);
+    DRV_RUN's via moved (-0.15, -0.05) (PERIPH_EN 0.192 -> 0.327).
+c22 CON_PRE's via moved +0.2 in x with a new B.Cu departure (CMP_ON 0.162 -> 0.361).
+c23 MB_CMP's via 0.6 -> 0.45, moved (0, +0.04) (CON_DLY 0.225 -> over 0.34).
+c24 PR_PWM_R's B.Cu wrap re-laid at 0.15 mm between CHG_INH_RAW's via and J1801.1 (ONB_N 0.209 -> 0.309; GND, MDD_N over 0.34).
+c25 acute joints: PF_PWM_R spike, HOLD_CH and ATLR_B stubs inside their vias removed, K1A_H7's 47 deg corner split
+    into 108/156/140 deg, CON_PRE's stub after the via move.
+c26 ARMED_L's vias 0.6 -> 0.45 (K_BUF 0.215 -> 0.315); CON_DLY's via 0.6 -> 0.45, moved (-0.02, +0.05) (3V3 B.Cu 0.227 -> 0.355). Refilled (c26f).
+Tools: allscreen2.py is the checker's (scratchpad/check-0d3b/tools), copied unchanged; nwloc.py compares its tsv outputs by spot location (1 mm); acute.py lists track joints under 90 deg; netdiff.py lists nets whose copper changed.

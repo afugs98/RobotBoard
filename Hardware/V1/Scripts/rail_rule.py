@@ -630,6 +630,10 @@ WIDE_WAIVED_OK = {
     ("STR_CX", "STR_Q", "U602"),            # U602.5-6
     ("STR_RC", "3V3", "U602"),              # U602.7-8
     ("CHG_E", "GND", "U1502"),              # U1502.9-10, 0.25 mm (already in the pack's waived list)
+    # job 0d.3c, class C at a part's own pins (0.65 mm pitch, 0.25 mm pad to pad; none of our copper in the gaps):
+    ("CHG_E", "CHG_B", "U1502"),            # U1502.9-8, 3A-3Y: latches at power-up; CH6 backstop
+    ("CHARGER_PRESENT", "MODEM_PWRKEY", "U504"),    # U504.15-14 (P14 to P13): report, "Pin-pitch spots"
+    ("CHARGER_PRESENT", "CHG_WIRE_OK", "U504"),     # U504.15-16 (P14 to P15): fails closed alone (report)
 }
 
 
@@ -878,13 +882,25 @@ X_EXEMPT = {
 # - C_LOGIC, the window's outputs down to CHARGER_PRESENT (with CHG_E, R1552), against the rails and the push-pull
 #   outputs (the screen's tier 2: both CHARGER_PRESENT copies fooled, only the CH6 backstop left). 3V3 itself is exempt
 #   on the nodes where high means "charger" (CHG_INV, CHARGER_PRESENT): it never drops while the board runs.
+#   A push-pull output beats any divider or pull, so RAILS and PUSH_PULL are the aggressors that matter for CHG_NOT_IN
+#   and CHG_OK (a low there reads "charger": GND and open-drain pulls fail closed).
+# - C_LOW (CheckJob0d3b MUST 4: class X held CHARGER_PRESENT only from GND), the nodes a low fools, against every net
+#   (GND, push-pull outputs, dividers, pulls and switched rails that sit low when off) but their own node and 3V3:
+#   CHG_INV (U801's output: a low out-fights nothing less stiff than GND, but GND and outputs win), CHARGER_PRESENT and
+#   CHG_E (R803's 10k node: anything stiffer wins), and CHG_VLO (the window's low threshold, a 1M divider node: any net
+#   below 0.4 V drags it under the "charger" level, so CHG_NOT_IN stays high). CHARGER_PRESENT-GND stays class X.
 C_ANALOG = {"CHG_INH_RAW", "CHG_INH_N"}
 C_LOGIC = {"CHG_VLO", "CHG_NOT_IN", "CHG_OK", "CHG_INV", "CHARGER_PRESENT"}
+C_LOW_NODE = {"CHG_INV", "CHARGER_PRESENT"}     # one node through R803 (and R1552's CHG_E, by closure)
+C_VLO = {"CHG_VLO"}
 C_RAILS_OK = {"3V3", "3V3_PERIPH", "MOD_3V3", "3V3_MOTOR", "TRK_3V3", "EXP_3V3", "USB_3V3", "3V3_BUCK"}
 C_EXEMPT = {
-    ("CHG_INV", "3V3"): "high is 'charger' here (U801's output into R803): a short reads a charger in, refusing the arm",
+    ("CHG_INV", "3V3"): "high is 'charger' here (U801's output into R803): a short reads a charger in (refuses)",
     ("CHARGER_PRESENT", "3V3"): "high is 'charger': a short reads a charger in (fails closed)",
     ("CHG_E", "3V3"): "CHARGER_PRESENT's copy (R1552): as CHARGER_PRESENT-3V3",
+    ("CHG_VLO", "3V3"): "a 3.3 V low threshold puts the unplugged level (1.8 V) under it: reads 'charger'",
+    ("CHG_VLO", "CHG_VHI"): "R805's other end: the window collapses to one 1.65 V level, so no input passes both "
+                            "comparators (CHG_OK low, fails closed)",
 }
 WIDE_KINDS = "SDGAPQTRNXC"
 
@@ -924,7 +940,7 @@ def is_data(n):
 
 
 def wide_kind(s, r):
-    """The WIDEGAP class ('S', 'D', 'G', 'A', 'P', 'Q', 'T', 'R', 'N', 'X', 'C') that holds net r from net s, or None."""
+    """The WIDEGAP class ('S', 'D', 'G', 'A', 'P', 'Q', 'T', 'R', 'N', 'X', 'C') holding net r from net s, or None."""
     if (s, r) == X_FALLBACK:
         return "X"      # one node as built (JP701), held for the fallback build
     k = _wide_kind(s, r)
@@ -947,6 +963,8 @@ VS_ALL = {
     "XK": (X_KBS, lambda r: r in X_KBS or not (r in RAILS or r in LOGIC_RAILS or r in PUSH_PULL)),
     "CA": (C_ANALOG, lambda r: r in C_ANALOG or r == "GND" or r in C_RAILS_OK),
     "CL": (C_LOGIC, lambda r: r in C_LOGIC or not (r in RAILS or r in PUSH_PULL)),
+    "CW": (C_LOW_NODE, lambda r: r in C_LOW_NODE or r == "GND"),
+    "CV": (C_VLO, lambda r: r in C_VLO),
 }
 
 
@@ -975,8 +993,12 @@ def _wide_kind(s, r):
         return "X"
     if s in C_ANALOG and r not in C_ANALOG and r != "GND" and r not in C_RAILS_OK:
         return "C"
-    if s in C_LOGIC and (r in RAILS or r in PUSH_PULL):
+    if s in C_LOW_NODE and r not in C_LOW_NODE:
         return "C"
+    if s in C_VLO and r not in C_VLO:
+        return "C"
+    if s in C_LOGIC and (r in RAILS or r in PUSH_PULL) and not (s in C_LOW_NODE and r in C_LOW_NODE):
+        return "C"      # (R803's two ends are one node: a short only bypasses the 10k)
     return _wide_kind0(s, r)
 
 
@@ -1000,7 +1022,7 @@ def _wide_kind0(s, r):
 def wide_safe():
     """Every net WIDEGAP holds other nets from."""
     return (set(COIL_CHAIN) | HB_NETS | set(G_NETS) | A_NETS | P_NETS | Q_NETS | T_NETS | R_LO_NETS | R_HI_NETS
-            | N_NETS | X_STOP | X_CHG | X_KBS | {X_FALLBACK[0]} | C_ANALOG | C_LOGIC)
+            | N_NETS | X_STOP | X_CHG | X_KBS | {X_FALLBACK[0]} | C_ANALOG | C_LOGIC | C_LOW_NODE | C_VLO)
 
 
 def wide_spots(b, gap=GAP):
@@ -1166,7 +1188,7 @@ def close_lists():
     _series_close()
     for st in (SAFE_HIGH, SAFE_LOW, SAFE_PP, RAILS, LOGIC_RAILS, LOGIC_PULLS, PULL_HELD, HB_NETS, PUSH_PULL, A_NETS,
                P_NETS, Q_NETS, T_NETS, T_STATIC, R_LO_NETS, R_HI_NETS, N_NETS, X_STOP, X_CHG, X_KBS, C_ANALOG,
-               C_LOGIC, C_RAILS_OK):
+               C_LOGIC, C_LOW_NODE, C_VLO, C_RAILS_OK):
         _close(st)
     RAILS_PP.clear()
     RAILS_PP |= RAILS - LOGIC_RAILS

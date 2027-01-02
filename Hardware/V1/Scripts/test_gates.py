@@ -142,7 +142,8 @@ case(8, "copper_diff: a %s via moved 0.05 mm fails; with --allow=%s it passes" %
 
 # the rows read from check_routing's log: a test track can also add an island (a floating stub), which those rows
 # rightly fail; any other row failing means the swap broke something else
-CR_ROWS = {"islands", "joined", "zero_lines", "fanout", "fails", "railgap", "protected", "widegap"}
+CR_ROWS = {"islands", "joined", "zero_lines", "fanout", "fails", "railgap", "protected", "widegap",
+           "widegap_waivers"}
 
 # 9: a new spot (a 3V3_PERIPH track 0.2 mm beside K_BUF), through check_routing
 b = p.LoadBoard(BOARD)
@@ -199,6 +200,52 @@ case(10, "%s/%s at (%.1f, %.1f), %.3f mm: its rail track 0.03 mm wider is a wors
     pick["safe"], pick["rail"], pick["x"], pick["y"], pick["gap"]), True,
     rc != 0 and "railgap" in miss and set(miss) <= CR_ROWS and bool(wl),
     "%s; %s" % (miss, wl[:1]))
+
+# 19-21 (job 0d.3c; the screen of dde0e62 and CheckJob0d3b MUST 4): class C, the charger line against a driven net.
+# A divider (MB5_DIV) 0.2 mm beside CHARGER_PRESENT, through check_routing: WIDEGAP names a C spot and gate_check
+# fails widegap. The mutant: the same board with C_LOW_NODE emptied finds no C spot there, so the class is what
+# catches it (a divider is neither a rail nor a push-pull output).
+b = p.LoadBoard(BOARD)
+nets = {sh(ni.GetNetname()): ni for ni in b.GetNetsByNetcode().values()}
+cp_ = max((t for t in b.GetTracks() if t.Type() == p.PCB_TRACE_T and sh(t.GetNetname()) == "CHARGER_PRESENT"
+           and t.GetLayer() in (p.F_Cu, p.B_Cu)), key=lambda t: t.GetLength())
+s_, e_ = cp_.GetStart(), cp_.GetEnd()
+x0, y0, x1, y1 = p.ToMM(s_.x), p.ToMM(s_.y), p.ToMM(e_.x), p.ToMM(e_.y)
+L = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+ux, uy = (x1 - x0) / L, (y1 - y0) / L
+off = p.ToMM(cp_.GetWidth()) / 2 + 0.2 + 0.075
+mx, my = (x0 + x1) / 2 - uy * off, (y0 + y1) / 2 + ux * off
+h_ = min(0.5, L / 2 - 0.1)
+t = p.PCB_TRACK(b)
+t.SetStart(p.VECTOR2I(p.FromMM(mx - ux * h_), p.FromMM(my - uy * h_)))
+t.SetEnd(p.VECTOR2I(p.FromMM(mx + ux * h_), p.FromMM(my + uy * h_)))
+t.SetWidth(p.FromMM(0.15))
+t.SetLayer(cp_.GetLayer())
+t.SetNet(nets["MB5_DIV"])
+b.Add(t)
+cf = os.path.join(SCR, "chgspot.kicad_pcb")
+b.Save(cf)
+_, txt = run([PY, os.path.join(HERE, "check_routing.py"), cf, "--fanout"])
+rc, miss, _ = gate(logset("chgspot", {"-check_routing.txt": txt}))
+cl = [ln for ln in txt.splitlines() if ln.startswith("   WIDE") and "CHARGER_PRESENT" in ln and "MB5_DIV" in ln]
+case(19, "MB5_DIV 0.2 mm beside CHARGER_PRESENT at (%.1f, %.1f): check_routing names a C spot, gate_check fails "
+     "widegap" % (mx, my), True, rc != 0 and "widegap" in miss and set(miss) <= CR_ROWS and bool(cl),
+     "%s; %s" % (miss, cl[:1]))
+b2 = p.LoadBoard(cf)
+sp2, _ = RG.wide_spots(b2)
+hit = [x for x in sp2 if x["kind"] == "C" and {x["safe"], x["rail"]} == {"CHARGER_PRESENT", "MB5_DIV"}]
+keep_ = set(RG.C_LOW_NODE)
+RG.C_LOW_NODE.clear()
+sp3, _ = RG.wide_spots(b2)
+RG.C_LOW_NODE |= keep_
+hit3 = [x for x in sp3 if x["kind"] == "C" and {x["safe"], x["rail"]} == {"CHARGER_PRESENT", "MB5_DIV"}]
+case(20, "mutant: C_LOW_NODE emptied, the planted CHARGER_PRESENT/MB5_DIV spot isn't found (and is found with it)",
+     True, bool(hit) and not hit3, "with %d, without %d" % (len(hit), len(hit3)))
+# 21 (CheckJob0d3b SHOULD 3): WIDE_WAIVED_OK's size is pinned; one more waiver fails widegap_waivers alone
+cr_v = re.sub(r"WIDEGAP waivers: (\d+)", lambda m_: "WIDEGAP waivers: %d" % (int(m_.group(1)) + 1), cr)
+rc, miss, _ = gate(logset("waivers", {"-check_routing.txt": cr_v}))
+case(21, "one more WIDEGAP waiver than the table pins", True, rc != 0 and miss == ["widegap_waivers"] and cr_v != cr,
+     str(miss))
 
 # 12-16 (job 0c, CheckJob0b NIT 1-2): the copper copper_diff missed before, and fills-only allowance
 

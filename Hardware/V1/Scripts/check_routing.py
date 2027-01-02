@@ -371,6 +371,8 @@ print("WIDEGAP: %d spots (%s) under %.2f mm and %d waived spots (pin pitch); fai
     len(_wg_w), len(_wg_f)))
 for s_ in _wg_f[:40]:
     print("   WIDE " + RG.fmt(s_))
+# job 0d.3c (CheckJob0d3b SHOULD 3): the waiver list's size, pinned by the gate table (widegap_waivers)
+print("WIDEGAP waivers: %d in WIDE_WAIVED_OK" % len(RG.WIDE_WAIVED_OK))
 if _wg_f:
     fails.append("WIDEGAP: %d failing" % len(_wg_f))
 _pc_f, _pc_l = PC.check(BOARD)

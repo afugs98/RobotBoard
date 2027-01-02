@@ -13,7 +13,8 @@ zero_lines	PADLESS,ONE,VIP,R3,R5,WIDTH	each of these check_routing lines reports
 fanout	0	FANOUT (released): still open no more than the baseline
 fails	ISLANDS,JOINED	check_routing FAILS: no entry outside these (their counts are gated above)
 railgap	75	RAILGAP: new or worse 0, spots + waived spots no more than the baseline (job 0d.3b: 71 + 4, the fourth waiver is U602.1-2 now that STR_IN is H7_NRST through R1557; job 0d.3: 93 + 3; job 0c: 127 + 3)
-widegap	0	WIDEGAP: failing no more than this (job 0d.3: S coil low side against sink-capable nets, D heartbeat against data lines, G WDT_OK/STR_OK/K1_ALLOW against push-pull outputs; job 0d.3b adds A, P, Q, T, R, N and X, and a waived spot passes only if listed in WIDE_WAIVED_OK)
+widegap	0	WIDEGAP: failing no more than this (job 0d.3: S coil low side against sink-capable nets, D heartbeat against data lines, G WDT_OK/STR_OK/K1_ALLOW against push-pull outputs; job 0d.3b adds A, P, Q, T, R, N and X, and a waived spot passes only if listed in WIDE_WAIVED_OK; job 0d.3c adds C, the charger line against driven nets, dividers and GND where a low fools it)
+widegap_waivers	10	WIDEGAP waivers: WIDE_WAIVED_OK holds exactly this many (job 0d.3c, CheckJob0d3b SHOULD 3: 7 at 0d.3b, plus U1502.8-9 and U504.14-15 and .15-16)
 protected	Scripts/protected_copper_base.txt	PROTECTED: each net's item count and hash prefix equal the base file's
 check_placement	PASS	check_placement: PASS
 check_ripold	8	check_ripold: this many logs, each PASS
