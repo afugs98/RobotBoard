@@ -450,12 +450,14 @@ def _seg_gap(A, B):
     return min(_closest(a, c)[0] for a in A for c in B)
 
 
-def waiver_pairs(b, cache=None):
+def waiver_pairs(b, cache=None, kindfn=None, safe=None):
     """Job 0b (CheckStep4V2 MUST 3): the pin-pitch waivers. For each part, each pair of adjacent pads (a safety net's
     and a rail's that pair_kind holds apart) whose own edge gap is under GAP, on each copper layer both are on:
     {layer: [(ref, safety pad segs, rail pad segs, pad gap, safe net, rail net, s pad no, r pad no)]}. A pair whose
     pads are GAP or more apart gets no waiver: any hit there is a routing choice."""
     cache = {} if cache is None else cache
+    kindfn = pair_kind if kindfn is None else kindfn
+    safe = (SAFE_HIGH | SAFE_LOW) if safe is None else safe
     out = {}
     for fp in b.GetFootprints():
         pads = list(fp.Pads())
@@ -464,11 +466,11 @@ def waiver_pairs(b, cache=None):
         nb = None
         for sp_ in pads:
             sn = short(sp_.GetNetname())
-            if sn not in SAFE_HIGH and sn not in SAFE_LOW:
+            if sn not in safe:
                 continue
             for rp_ in pads:
                 rn = short(rp_.GetNetname())
-                if pair_kind(sn, rn) is None:
+                if kindfn(sn, rn) is None:
                     continue
                 if nb is None:
                     nb = _neighbors(fp)
@@ -510,7 +512,7 @@ def _samples(sg):
     return [(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, r) for k in range(n + 1)]
 
 
-def spots(b, gap=GAP, waive=True):
+def spots(b, gap=GAP, waive=True, kindfn=None, safe_set=None, rail_set=None):
     """Every hit (a safety item and a rail item closer than gap), then the spots. Returns (spots, waived spots).
     Job 0b (CheckStep4V2 MUST 3): each (safety item, rail item) pair is judged along its whole run, at points STEP
     apart on the safety copper, not at one point. Points the pin pitch waives (_waive_at) make the pair's waived
@@ -518,10 +520,11 @@ def spots(b, gap=GAP, waive=True):
     waiver zone still inside gap, is a spot. A spot is a dict: safe, rail, kind, layer, gap (min), x, y (closest point
     on the safety copper, mm, KiCad coordinates), box (of the hits' points), n (hits), refs (pads involved), waived."""
     names = {short(ni.GetNetname()) for ni in b.GetNetsByNetcode().values()}
-    safe = (SAFE_HIGH | SAFE_LOW) & names
-    rails = (RAILS | LOW_RAILS | LOGIC_PULLS) & names
+    kindfn = pair_kind if kindfn is None else kindfn
+    safe = ((SAFE_HIGH | SAFE_LOW) if safe_set is None else safe_set) & names
+    rails = ((RAILS | LOW_RAILS | LOGIC_PULLS) if rail_set is None else rail_set) & names
     cache = {}
-    wp = waiver_pairs(b, cache) if waive else {}
+    wp = waiver_pairs(b, cache, kindfn, safe) if waive else {}
     hits, whits = [], []
     for layer in b.GetEnabledLayers().CuStack():
         lname = b.GetLayerName(layer)
@@ -539,12 +542,12 @@ def spots(b, gap=GAP, waive=True):
             pairs = {}
             for sg in si.segs:
                 for rs, ri in G.near(sg, gap):
-                    if pair_kind(si.net, ri.net) is None:
+                    if kindfn(si.net, ri.net) is None:
                         continue
                     if _closest(sg, rs)[0] < gap:
                         pairs.setdefault(id(ri), (ri, {}))[1].setdefault(id(sg), (sg, []))[1].append(rs)
             for ri, segmap in pairs.values():
-                kd = pair_kind(si.net, ri.net)
+                kd = kindfn(si.net, ri.net)
                 bad, ok = None, None
                 for sg, rss in segmap.values():
                     for (x, y, r) in _samples(sg):
@@ -575,6 +578,97 @@ def spots(b, gap=GAP, waive=True):
     for s_ in ws:
         s_["waived"] = True
     return cluster(hits), ws
+
+
+# ---- WIDEGAP (job 0d.3: CheckJob0c0d MUST 2, and the lead's heartbeat decision) ----
+# S, coil sink: K1's coil low side (K1_COIL_LO, K1_Q2, K1_Q3, K1_Q4) held GAP from every net that can sink the coil
+# current, not only GND. K1 holds while its coil sees more than 1.2 V, so anything under about 27 kohm to a low node
+# (a logic rail, a push-pull output, a FET-switched node) keeps K1 on past the chain FETs it bypasses. Every net on
+# the board is an aggressor except SINK_EXEMPT (each with its reason) and GND (RAILGAP's stuck-low row holds it).
+# Two chain nets are held from each other too (a short bypasses the FETs between them), except one node.
+# D, heartbeat data: the heartbeat nets held GAP from every clock and data line (DATA_RE). A short to a toggling line
+# feeds U601 edges through C601 while the M4 is hung, so the watchdog layer is lost.
+# G, gate hold (the lead's call on CheckJob0c0d's screen): the coil-path gates WDT_OK (Q703), STR_OK (Q727) and
+# K1_ALLOW (Q729) held GAP from every push-pull output net (PUSH_PULL): a driven-high net shorted to one holds that
+# layer allowed (MUST 3's class). PUSH_PULL is pushpull_nets.txt, written by pushpull_from_netlist() and checked
+# against the netlist by test_railgap: nets with an output or tri-state pin, the GPIO pins of the ESP32 and the I/O
+# expanders (their bidirectional pins), and the H7's socket pins; less the rails (RAILGAP's).
+# Same copper, sampling and pin-pitch waiver as RAILGAP. Gate: no spot at all; waived spots only as listed in
+# WIDE_WAIVED_OK (pin pitch, a part's own pins). check_routing prints the WIDEGAP line.
+COIL_CHAIN = ["K1_COIL_LO", "K1_Q2", "K1_Q3", "K1_Q4"]      # coil end first: Q703, Q727, JP701 (Q_CHG DNP), Q729
+CHAIN_SAME = {frozenset(("K1_Q3", "K1_Q4"))}               # JP701 is bridged as built: one node
+SINK_EXEMPT = {
+    "GND": "RAILGAP's stuck-low rows hold it",
+    "OPT_B": "U715's LED node: a short only darkens U715, so K1_ON stays low and nothing arms (CheckJob0c0d MUST 2)",
+}
+HB_NETS = {"H7_HB", "HEARTBEAT_SEL", "WDT_B", "WDT_AC", "M_HB"}
+DATA_RE = re.compile(r"^(.*(^|_)(TXD?|RXD?|TXB|TX_[A-Z]|RX_[A-Z]|SCK|SCL|SDA|MOSI|MISO|CS|DC|NSS)(_[A-Z0-9]+)?"
+                     r"|.*(^|_)(TX|RX|SCK|SCL|SDA|MOSI|MISO|CS|DC)[A-Z0-9]?(_[A-Z0-9]+)?"
+                     r"|CANH|CANL|N_CAN_(RX|TX)|U0(RX|TX)D|CH_(RXD|TXD|TXD_R|TXB)"
+                     r"|.*PWM.*|(M_)?WS[1-4](_SIG|_F|_E|_B)?|N_ENC[12]_[AB]|ENC[12][AB]_B|EXP_ENC[12]_[AB]|ESP4)$")
+DATA_NOT = {"SS_LED_A", "SS_LED_D", "CAN_TERM"}
+# Waived spots the gate accepts (pin pitch): (safe, rail, part). Each is a part's own adjacent pins.
+WIDE_WAIVED_OK = set()
+
+
+G_NETS = ["WDT_OK", "STR_OK", "K1_ALLOW"]
+PP_PARTS = {"U401", "U501", "U504", "U1601"}          # ESP32, TCA9534, TCA9535 x2: GPIO pins drive push-pull
+PP_SOCKETS = {"J1501", "J1502", "J1503", "J1504", "J1505"}   # the H7's Zio / ST morpho sockets
+PP_FILE = os.path.join(HERE, "pushpull_nets.txt")
+
+
+def pushpull_from_netlist(path):
+    """The push-pull output nets of a kicad-cli netlist (see G above), sorted."""
+    nets, _ = read_netlist(path)
+    out = set()
+    for n, nodes in nets.items():
+        if n.startswith("unconnected") or n in RAILS or n in LOW_RAILS or n in LOGIC_RAILS or n in EXEMPT:
+            continue
+        for ref, pin, fn, pt in nodes:
+            if pt in ("output", "tri_state") or (pt == "bidirectional" and ref in PP_PARTS) or ref in PP_SOCKETS:
+                out.add(n)
+    return sorted(out)
+
+
+def read_pushpull(path=PP_FILE):
+    if not os.path.exists(path):
+        return set()
+    return {ln.strip() for ln in open(path) if ln.strip() and not ln.startswith("#")}
+
+
+PUSH_PULL = read_pushpull()
+
+
+def is_data(n):
+    return n not in DATA_NOT and n not in HB_NETS and bool(DATA_RE.match(n))
+
+
+def wide_kind(s, r):
+    """'S' if net r is held from coil-chain net s, 'D' if data line r is held from heartbeat net s, else None."""
+    if s in COIL_CHAIN:
+        if r in COIL_CHAIN:
+            if COIL_CHAIN.index(s) < COIL_CHAIN.index(r) and frozenset((s, r)) not in CHAIN_SAME:
+                return "S"
+            return None
+        if r in SINK_EXEMPT or r.startswith("unconnected") or r == "":
+            return None
+        return "S"
+    if s in HB_NETS and is_data(r):
+        return "D"
+    if s in G_NETS and r in PUSH_PULL and r != s:
+        return "G"
+    return None
+
+
+def wide_spots(b, gap=GAP):
+    """WIDEGAP's (spots, waived spots), as spots()."""
+    names = {short(ni.GetNetname()) for ni in b.GetNetsByNetcode().values()}
+    return spots(b, gap, True, wide_kind, set(COIL_CHAIN) | HB_NETS | set(G_NETS), names)
+
+
+def wide_gate(sp, ws):
+    """WIDEGAP's failures: every spot, and every waived spot not in WIDE_WAIVED_OK."""
+    return list(sp) + [w for w in ws if not any((w["safe"], w["rail"], r_) in WIDE_WAIVED_OK for r_ in w["at"])]
 
 
 def cluster(hits):

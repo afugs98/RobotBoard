@@ -10,6 +10,7 @@ it to the scratch dir, swaps in one changed log at a time and expects gate_check
 check_routing twice (about a minute each). Ends "N cases, M wrong: ...".
 """
 import glob
+import re
 import os
 import shutil
 import subprocess
@@ -104,6 +105,11 @@ cr_j = cr.replace("'JOINED: BRAKE4_SNS,", "'JOINED: A_NEW_NET, BRAKE4_SNS,")
 rc, miss, _ = gate(logset("joined", {"-check_routing.txt": cr_j}))
 case(5, "JOINED with a new name", True, rc != 0 and miss == ["joined"], str(miss))
 
+# job 0d.3: a WIDEGAP failure (a coil-sink spot) fails the widegap row (and fails, which lists WIDEGAP)
+cr_w = re.sub(r"WIDEGAP: 0 spots \(coil sink 0,", "WIDEGAP: 1 spots (coil sink 1,", cr).replace("; failing 0", "; failing 1")
+rc, miss, _ = gate(logset("widegap", {"-check_routing.txt": cr_w}))
+case(18, "WIDEGAP with one failing coil-sink spot", True, rc != 0 and "widegap" in miss and cr_w != cr, str(miss))
+
 # job 0c (CheckJob0b NIT 3): a log from another board or an earlier run (its stamp differs) is a miss
 rc, miss, _ = gate(logset("stale", {"-canary.txt": open(PASSP + "-canary.txt").read()},
                           stamp="BOARD sha256=0123456789abcdef"))
@@ -136,7 +142,7 @@ case(8, "copper_diff: a %s via moved 0.05 mm fails; with --allow=%s it passes" %
 
 # the rows read from check_routing's log: a test track can also add an island (a floating stub), which those rows
 # rightly fail; any other row failing means the swap broke something else
-CR_ROWS = {"islands", "joined", "zero_lines", "fanout", "fails", "railgap", "protected"}
+CR_ROWS = {"islands", "joined", "zero_lines", "fanout", "fails", "railgap", "protected", "widegap"}
 
 # 9: a new spot (a 3V3_PERIPH track 0.2 mm beside K_BUF), through check_routing
 b = p.LoadBoard(BOARD)

@@ -696,7 +696,11 @@ class Model:
         a void, for a B.Cu track's full width plus SPLIT_GUARD."""
         self.split = {nc for nc, s in self.nets.items() if ANALOG_RE.match(s) or s in FAST_CLK or SPI_RE.match(s)
                       or s in GUARDED_2L}    # fix pass 3: K_BUF's B.Cu runs reference In2 too
-        self.onelayer = {nc for nc, s in self.nets.items() if re.match(r"^WS[1-4]_PWR$", s) or (s in GUARDED and s not in GUARDED_2L)}
+        # job 0d.3: RB_ONELAYER=NET,NET (environment) routes those nets on F.Cu only too, for one run (K1's coil chain,
+        # so other nets can cross it on B.Cu inside WIDEGAP's band)
+        _one = set(filter(None, os.environ.get("RB_ONELAYER", "").split(",")))
+        self.onelayer = {nc for nc, s in self.nets.items() if re.match(r"^WS[1-4]_PWR$", s) or (s in GUARDED and s not in GUARDED_2L)
+                         or s in _one}
         # R5: bands round the guarded nets' copper (closed to aggressors) and round the aggressors' (closed to guarded)
         self.guarded = {nc for nc, s in self.nets.items() if s in GUARDED}
         self.aggr = {nc for nc, s in self.nets.items() if aggressor(s)}
@@ -811,13 +815,15 @@ class Model:
         """RAILGAP: per outer layer, a uint8 map of the copper of each side (bits, RG_OWN), and for each net the bits
         it must keep rail_rule.GAP from (RG_AVOID). The band itself is grown per call, by the net's own half-width
         (_rg_block), so it holds for a 1.0 mm Power track as well as a 0.2 mm one."""
-        self.rg = [np.zeros((NY, NX), np.uint8) for _ in LAYS]
+        self.rg = [np.zeros((NY, NX), np.uint16) for _ in LAYS]     # job 0d.3: 16 bits (WIDEGAP's four)
         self.rg_own, self.rg_avoid, self.rg_padw = {}, {}, {}
         if not RAILGAP:
             return
         # job 0b (CheckStep4V2 MUST 3): the pads with a pin-pitch waiver, the same pairs rail_rule waives, and the
         # smallest gap the waiver allows there (the pads' own edge gap)
-        for L_, lst in RG.waiver_pairs(self.b).items():
+        wps = [RG.waiver_pairs(self.b), RG.waiver_pairs(self.b, None, RG.wide_kind,
+                                                        set(RG.COIL_CHAIN) | RG.HB_NETS | set(RG.G_NETS))]
+        for L_, lst in [kv for wp_ in wps for kv in wp_.items()]:
             for ref, _, _, g, _, _, a_, c_ in lst:
                 for k_ in ((ref, a_), (ref, c_)):
                     self.rg_padw[k_] = max(self.rg_padw.get(k_, 0.0), g)
@@ -910,12 +916,40 @@ def _dilate(m, k):
     return out
 
 
-# RAILGAP bits: each side's copper, and what it keeps GAP from
-RG_SH, RG_PP, RG_RL, RG_RP, RG_LO, RG_GND = 1, 2, 4, 8, 16, 32
+# RAILGAP bits: each side's copper, and what it keeps GAP from. Job 0d.3: RG_PH / RG_LP model rail_rule's PULL_HELD
+# pairs (a pull-held safety net and a logic pull-up net, e.g. K1_ALLOW and MDDS_OE_N), which the band used to miss
+RG_SH, RG_PP, RG_RL, RG_RP, RG_LO, RG_GND, RG_PH, RG_LP = 1, 2, 4, 8, 16, 32, 64, 128
+# job 0d.3, WIDEGAP (rail_rule.wide_kind): K1's coil chain against every other net but SINK_EXEMPT, the heartbeat
+# nets against the data lines. (Chain net against chain net isn't modeled: those meet at the chain FETs' own pins.)
+RG_CH, RG_AN, RG_HB, RG_DT = 256, 512, 1024, 2048
+RG_GV, RG_PPO = 4096, 8192          # WIDEGAP G: the coil-path gates against the push-pull output nets
 
 
 def rg_bits(name):
-    """(own bit, bits to avoid) for a net name, or None."""
+    """(own bits, bits to avoid) for a net name, or None. Job 0d.3: plus the PULL_HELD pairs (rail_rule.pair_kind)."""
+    o = _rg_bits0(name)
+    own, avoid = o if o else (0, 0)
+    if name in RG.PULL_HELD and name in RG.SAFE_HIGH:
+        own, avoid = own | RG_PH, avoid | RG_LP
+    if name in RG.LOGIC_PULLS:
+        own, avoid = own | RG_LP, avoid | RG_PH
+    if name in RG.COIL_CHAIN:
+        own, avoid = own | RG_CH, avoid | RG_AN
+    elif name and name not in RG.SINK_EXEMPT and not name.startswith("unconnected"):
+        own, avoid = own | RG_AN, avoid | RG_CH
+    if name in RG.HB_NETS:
+        own, avoid = own | RG_HB, avoid | RG_DT
+    elif RG.is_data(name):
+        own, avoid = own | RG_DT, avoid | RG_HB
+    if name in RG.G_NETS:
+        own, avoid = own | RG_GV, avoid | RG_PPO
+    elif name in RG.PUSH_PULL:
+        own, avoid = own | RG_PPO, avoid | RG_GV
+    return (own, avoid) if own else None
+
+
+def _rg_bits0(name):
+    """(own bit, bits to avoid) for a net name, or None (before job 0d.3's pull-held bits)."""
     if name in RG.SAFE_PP:
         return RG_PP, RG_RP
     if name in RG.SAFE_HIGH:

@@ -107,7 +107,7 @@ def check(gid, base, P):
             raise Miss("new DRC categories: %s" % ", ".join(new))
         return ", ".join("%s %d" % kv for kv in sorted(cats.items()))
     cr = None
-    if gid in ("islands", "joined", "zero_lines", "fanout", "fails", "railgap", "protected"):
+    if gid in ("islands", "joined", "zero_lines", "fanout", "fails", "railgap", "protected", "widegap"):
         cr = read(P + "-check_routing.txt")
     if gid == "islands":
         n = num(r"ISLANDS: stuck connections (\d+)", cr, "ISLANDS")
@@ -162,6 +162,15 @@ def check(gid, base, P):
         if nw or tot > int(base) or bl != base:
             raise Miss("%d in all, baseline file %s, table %s, new or worse %d" % (tot, bl, base, nw))
         return "%d in all, new or worse 0" % tot
+    if gid == "widegap":
+        # job 0d.3 (CheckJob0c0d MUST 2; the lead's heartbeat decision; Wags: a standing row)
+        ln = line(cr, "WIDEGAP:")
+        m = re.search(r"(\d+) spots .*failing (\d+)", ln)
+        if not m:
+            raise Miss("WIDEGAP line unreadable (old check_routing?): %s" % ln[:120])
+        if int(m.group(2)) > int(base):
+            raise Miss(ln[:160])
+        return "%s spots, failing %s" % (m.group(1), m.group(2))
     if gid == "protected":
         want = {}
         for ln in open(os.path.join(HERE, "..", base) if not os.path.isabs(base) else base).read().splitlines():

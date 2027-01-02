@@ -22,13 +22,18 @@ B, the router (route_board's model on the board, no routing): _rg_block round te
  14 a 3V3_PERIPH track: closed to a K_BUF centre line at a 0.20 mm gap, open at 0.45 mm
  15 a K_BUF track: closed to a 3V3_PERIPH (0.2 mm) centre line at 0.20 mm, open at 0.45 mm; closed to a MOTOR_BUS
     (Power, 1.0 mm) centre line at 0.20 mm, open at 0.50 mm
- 16 a K1_Q4 track: closed to GND at 0.20 mm; a signal net (N_SPI3_MISO) isn't held at all
+ 16 a K1_Q4 track: closed to GND at 0.20 mm; a signal net (N_SPI3_MISO) is held by WIDEGAP S's chain bit, not the stuck-low band
  17 --norailgap (RAILGAP off): the maps are empty, nothing is closed
 C, PROTECTED: 18 the board passes; 19 a MOTOR_BUS segment 0.01 mm wider fails; 20 a TRK_FUSED via moved fails;
  21 control: another net's segment changed passes
 D, the lists: 22 every supply net in the schematic's netlist (a power_in or power_out pin, or a pad of an F part) and
  every Power-class and Field24 net on the board is in RAILS, LOW_RAILS or EXEMPT; 23 every listed name is a net on
  the board, and no net is on two sides; 24 rail_rule's POWER_CLASS and FIELD24 match the board's net classes
+E, WIDEGAP (job 0d.3, CheckJob0c0d MUST 2 and the lead's heartbeat and class G calls): 45 the board passes;
+ 46 a CON_DLY track beside K1_COIL_LO: an S spot at 0.20 mm, none at 0.35 mm; 47 OPT_B and GND give none;
+ 48 K1_Q2 beside K1_COIL_LO is a spot, K1_Q3/K1_Q4 (one node through JP701) isn't; 49 the data-line list;
+ 50 the router's S, D and G bits; 51 START_GATE beside WDT_OK is a G spot, TMR_HI isn't; 52 pushpull_nets.txt
+ equals the netlist's push-pull outputs; 53 STR_OK and K1_ALLOW are held from CON_DLY, WDT_OK not from itself or GND
 """
 import math
 import os
@@ -277,9 +282,19 @@ case(39, "count gate: HOLD_IN's spot cleared and a second K_BUF/MOD_VIN spot 0.9
 g39b, _ = RG.gate(b39[:1], b39)
 case(39, "control: only HOLD_IN's spot cleared passes", False, bool(g39b), str(len(g39b)))
 
-case(13, "K1_HOLD against 3V3 isn't held; against PACK_PROT it is", False,
+# job 0d.3 cleared the board's own K1.8-PACK_PROT spot, so case 13 plants one: a 0.2 mm track 0.2 mm under K1.8
+# (B.Cu), once on PACK_PROT (a spot) and once on 3V3 (none: K1's high side is held from RAILS_PP only)
+def _k1hold(rail):
+    t_ = add_track(rail, p.B_Cu, 117.2, 170.325, 117.85, 170.325, 0.2)
+    sp_, _ = RG.spots(b)
+    b.Remove(t_)
+    return [s_ for s_ in sp_ if s_["safe"] == "K1_HOLD" and s_["rail"] == rail and abs(s_["y"] - 170.0) < 1.0]
+
+
+h13p, h13l = _k1hold("PACK_PROT"), _k1hold("3V3")
+case(13, "K1_HOLD against 3V3 isn't held; against PACK_PROT it is (a planted track under K1.8)", False,
      RG.pair_kind("K1_HOLD", "3V3") is not None or RG.pair_kind("K1_HOLD", "PACK_PROT") != "H"
-     or not any(s["safe"] == "K1_HOLD" and s["rail"] == "PACK_PROT" for s in sp0))
+     or not h13p or bool(h13l), "PACK_PROT %d, 3V3 %d" % (len(h13p), len(h13l)))
 
 # ---------------- B
 if not NOROUTER:
@@ -341,9 +356,12 @@ if not NOROUTER:
     t = mk("K1_Q4", X0, Y0, X0 + 3, Y0, 0.15)
     M.rail_add(t, t.GetNetCode())
     g1 = closed("GND", "sig", *at(0.20, 0.15, 0.1))
-    s1 = "N_SPI3_MISO" in nb and nb["N_SPI3_MISO"].GetNetCode() in M.rg_avoid
-    case(16, "router: K1_Q4 track closes GND at 0.20 mm; N_SPI3_MISO not held", False, not g1 or s1,
-         "GND %s, SPI held %s" % (g1, s1))
+    # job 0d.3: since WIDEGAP S every non-exempt net keeps clear of the coil chain, so N_SPI3_MISO avoids RG_CH (and,
+    # as an SPI line, the heartbeat's RG_HB), but never the stuck-low band's bits (RG_LO, RG_GND)
+    sb = M.rg_avoid.get(nb["N_SPI3_MISO"].GetNetCode(), 0) if "N_SPI3_MISO" in nb else -1
+    s1 = sb < 0 or not (sb & RB.RG_CH) or bool(sb & (RB.RG_LO | RB.RG_GND))
+    case(16, "router: K1_Q4 track closes GND at 0.20 mm; N_SPI3_MISO held by the coil-chain bit, not stuck-low",
+         False, not g1 or s1, "GND %s, SPI bits %s" % (g1, sb))
     # NIT 2: the via side of the band (a K_BUF via, 0.6 mm, the "via" class)
     fresh()
     t = mk("3V3_PERIPH", X0, Y0, X0 + 3, Y0, 0.2)
@@ -460,6 +478,68 @@ case(40, "rail_rule.LOGIC_PULLS is exactly the list test's logic-rail pull-ups (
 case(40, "K1_ALLOW against MDDS_OE_N (a 100k pull-up) is held; K_BUF (push-pull) against it isn't", False,
      RG.pair_kind("K1_ALLOW", "MDDS_OE_N") != "H" or RG.pair_kind("K_BUF", "MDDS_OE_N") is not None,
      "%s / %s" % (RG.pair_kind("K1_ALLOW", "MDDS_OE_N"), RG.pair_kind("K_BUF", "MDDS_OE_N")))
+
+# ---------------- WIDEGAP (job 0d.3: CheckJob0c0d MUST 2; the lead's heartbeat decision)
+def wide_near(pair, xy, r=1.5):
+    sp_, ws_ = RG.wide_spots(b)
+    return [s_ for s_ in sp_ + ws_ if (s_["safe"], s_["rail"]) == pair and math.hypot(s_["x"] - xy[0], s_["y"] - xy[1]) < r]
+
+
+wsp0, wws0 = RG.wide_spots(b)
+wf0 = RG.wide_gate(wsp0, wws0)
+case(45, "the board passes WIDEGAP (no coil-sink or heartbeat-data spot; waived only as listed)", False, bool(wf0),
+     "%d spots, %d waived; %s" % (len(wsp0), len(wws0), "; ".join(RG.fmt(x) for x in wf0[:3])))
+klo = seg_of("K1_COIL_LO", p.F_Cu)
+hb = seg_of("H7_HB", p.F_Cu)
+
+
+def plant(victim_t, net, gap, pair):
+    (ax, ay, bx, by), mid, _ = beside(victim_t, gap, 0.2)
+    t_ = add_track(net, victim_t.GetLayer(), ax, ay, bx, by, 0.2)
+    h_ = wide_near(pair, mid)
+    b.Remove(t_)
+    return h_
+
+
+for n_, net_, gap_, want_ in ((46, "CON_DLY", 0.20, True), (46, "CON_DLY", 0.35, False), (47, "OPT_B", 0.20, False),
+                              (47, "GND", 0.20, False), (48, "K1_Q2", 0.20, True)):
+    h_ = plant(klo, net_, gap_, ("K1_COIL_LO", net_))
+    case(n_, "%s (%s) %.2f mm beside K1_COIL_LO is a coil-sink spot" % (
+        net_, {"CON_DLY": "push-pull", "OPT_B": "exempt: U715's LED", "GND": "RAILGAP's row",
+               "K1_Q2": "the next chain node"}[net_], gap_), want_, bool(h_), "; ".join(RG.fmt(x) for x in h_))
+case(48, "K1_Q3 against K1_Q4 (one node, JP701) isn't held; K1_COIL_LO against K1_Q4 is", False,
+     RG.wide_kind("K1_Q3", "K1_Q4") is not None or RG.wide_kind("K1_COIL_LO", "K1_Q4") != "S")
+for n_, net_, gap_, want_ in ((49, "TFT_SCK", 0.20, True), (49, "TFT_SCK", 0.35, False), (49, "TMR_RC", 0.20, False),
+                              (49, "EXP_UARTA_TX", 0.20, True)):
+    h_ = plant(hb, net_, gap_, ("H7_HB", net_))
+    case(n_, "%s %.2f mm beside H7_HB is a heartbeat-data spot" % (net_, gap_), want_, bool(h_),
+         "; ".join(RG.fmt(x) for x in h_))
+miss = [n_ for n_ in ("N_UARTA_TX", "SCL", "N_SPI3_MISO", "TFT_CS_E", "GPS_RX_I", "CANH", "N_PWM1", "WS1_SIG")
+        if not RG.is_data(n_)]
+case(49, "the data-line list names UART, I2C, SPI, CS, CAN, PWM and wheel-pulse nets, not SS_LED_A", False,
+     bool(miss) or RG.is_data("SS_LED_A") or RG.is_data("WDT_B"), "missed %s" % miss)
+wok = seg_of("WDT_OK", p.F_Cu)
+for n_, net_, gap_, want_ in ((51, "START_GATE", 0.20, True), (51, "START_GATE", 0.35, False), (51, "TMR_HI", 0.20, False)):
+    h_ = plant(wok, net_, gap_, ("WDT_OK", net_))
+    case(n_, "%s (%s) %.2f mm beside WDT_OK is a gate-hold spot" % (
+        net_, "U702's push-pull output" if net_ == "START_GATE" else "an RC node, not push-pull", gap_), want_, bool(h_),
+        "; ".join(RG.fmt(x) for x in h_))
+pp_ = set(RG.pushpull_from_netlist(netf))
+case(52, "pushpull_nets.txt is exactly the netlist's push-pull output nets (%d)" % len(pp_), False,
+     pp_ != RG.PUSH_PULL or not {"CON_DLY", "START_GATE", "K_BUF", "STR_Q"} <= pp_ or "TMR_HI" in pp_,
+     "only in the file %s; only in the netlist %s" % (sorted(RG.PUSH_PULL - pp_)[:5], sorted(pp_ - RG.PUSH_PULL)[:5]))
+case(53, "STR_OK and K1_ALLOW are held from CON_DLY; WDT_OK isn't held from itself or from GND here", False,
+     RG.wide_kind("STR_OK", "CON_DLY") != "G" or RG.wide_kind("K1_ALLOW", "CON_DLY") != "G"
+     or RG.wide_kind("WDT_OK", "WDT_OK") is not None or RG.wide_kind("WDT_OK", "GND") is not None)
+if not NOROUTER:
+    o1, o2, o3 = RB.rg_bits("K1_COIL_LO"), RB.rg_bits("CON_DLY"), RB.rg_bits("H7_HB")
+    o4 = RB.rg_bits("TFT_SCK")
+    o5, o6 = RB.rg_bits("STR_OK"), RB.rg_bits("START_GATE")
+    case(50, "the router's band holds STR_OK from START_GATE (push-pull), both ways", False,
+         not (o5[1] & o6[0] and o6[1] & o5[0]), "%s %s" % (o5, o6))
+    case(50, "the router's band holds the coil chain from CON_DLY and H7_HB from TFT_SCK, both ways", False,
+         not (o1[1] & o2[0] and o2[1] & o1[0] and o3[1] & o4[0] and o4[1] & o3[0]) or (RB.rg_bits("OPT_B") or (0, 0))[0] & RB.RG_AN,
+         "%s %s %s %s" % (o1, o2, o3, o4))
 
 print("\n%d cases, %d wrong: %s" % (len(RAN), len(bad), bad or "none"))
 sys.exit(1 if bad else 0)
