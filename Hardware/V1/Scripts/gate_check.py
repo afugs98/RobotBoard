@@ -28,7 +28,10 @@ Both runs also name the two commits (Scripts/job_guard.py; Wags, after the re-ch
 <prev> is the commit the board above came from, <cur> the commit that holds this job's board (so commit the job's
 board before chk8, and its logs after; if HEAD is still the previous job, prev and cur are the same commit and the
 guard stops the run). A job that doesn't touch the board file adds --board-unchanged=<reason>; without it,
-identical boards stop the run. Keep the reason in its own variable, quoted, so its spaces survive:
+identical boards stop the run. Each board must be its commit's board (sha256 against git show; the lead, after
+4cf6a4d), so $2 must be the git-show copy above and $PWD's board the one committed as <cur>. A job never passes
+--cur-uncommitted (a test run's flag; gate_check misses it). Keep the reason in its own variable, quoted, so its
+spaces survive:
 
     PREV=<prev>; CUR=<cur>; UNCH=""                # on a schematic-only job: UNCH="<reason>"
     ... Scripts/copper_diff.py $2 $PWD/RobotBoardV1.kicad_pcb --prev-commit=$PREV --cur-commit=$CUR \\
@@ -62,7 +65,9 @@ commit, each with its reason, and the checker reads them; the next job takes the
 The commits row (job_guard) misses unless check_pours' and copper_diff's logs both name the commits, the same two
 (a log without the lines misses); prev isn't cur and is an ancestor of cur in this repo (git merge-base); and
 copper_diff's two boards differ, or both logs carry the same non-empty --board-unchanged reason, which the row
-prints ("BOARD UNCHANGED") for the reviewer. The flag with boards that differ misses too.
+prints ("BOARD UNCHANGED") for the reviewer. The flag with boards that differ misses too. And (the lead, after
+4cf6a4d) copper_diff's two boards must be prev's and cur's committed boards (git show), so a log with
+--cur-uncommitted (a test run's after board in no commit) misses: it's for test runs only.
 The test_pours row misses unless the log says 0 wrong and at least the baseline's cases, and its "tested:" line
 names today's check_pours.py, pour_rules.py, test_pours.py and job_guard.py (their sha256), so a log from an older
 script, or from a weakened self-test, fails.
@@ -314,23 +319,30 @@ TESTED = ("check_pours.py", "pour_rules.py", "test_pours.py", "job_guard.py")   
 def commits_row(P):
     """The self-compare guard (Wags, after the re-check of 6f069e3): check_pours' and copper_diff's logs both name
     the job's --prev-commit and --cur-commit, the same two; prev is a strict ancestor of cur; and the two boards
-    differ, or both logs carry the same --board-unchanged reason (then the row says so, for the reviewer). Each
-    deciding "if" ends with "# GUARD:<name>" (test_gates builds a mutant without it)."""
+    differ, or both logs carry the same --board-unchanged reason (then the row says so, for the reviewer); and
+    (the lead, after 4cf6a4d) copper_diff's two boards are prev's and cur's committed boards (git show), with no
+    --cur-uncommitted (a test run's flag, never a job's). Each deciding "if" ends with "# GUARD:<name>" (test_gates
+    builds a mutant without it)."""
+    sys.path.insert(0, HERE)
+    import job_guard as JG
     logs = {"check_pours": (read(P + "-check_pours.txt"), ""), "copper_diff": (read(P + "-copperdiff.txt"),
                                                                               "copper_diff: ")}
     found = {}
     for k, (txt, pre) in logs.items():
         c = re.search(r"^%scommits: prev ([0-9a-f]{40}) cur ([0-9a-f]{40}) " % pre, txt, re.M)
         u = re.search(r"^%sboard unchanged: (.*)$" % pre, txt, re.M)
-        found[k] = (c.groups() if c else None, u.group(1).strip() if u else None)
-    missing = [k for k, (c, u) in found.items() if c is None or u is None]
+        b = re.search(r"^%sboards: (.*)$" % pre, txt, re.M)
+        found[k] = (c.groups() if c else None, u.group(1).strip() if u else None, b.group(1).strip() if b else None)
+    missing = [k for k, v in found.items() if None in v]
     if missing:  # GUARD:lines
-        raise Miss("no commits or board-unchanged line in %s's log (a job run passes --prev-commit and "
+        raise Miss("no commits, boards or board-unchanged line in %s's log (a job run passes --prev-commit and "
                    "--cur-commit)" % " and ".join(missing))
-    (c1, u1), (c2, u2) = found["check_pours"], found["copper_diff"]
-    if c1 != c2 or u1 != u2:  # GUARD:agree
-        raise Miss("check_pours and copper_diff name different commits or board-unchanged lines: %s %s / %s %s"
-                   % (c1[0][:12], c1[1][:12], c2[0][:12], c2[1][:12]))
+    (c1, u1, b1), (c2, u2, b2) = found["check_pours"], found["copper_diff"]
+    if c1 != c2 or u1 != u2 or b1 != b2:  # GUARD:agree
+        raise Miss("check_pours and copper_diff name different commits, boards or board-unchanged lines: %s %s / %s "
+                   "%s" % (c1[0][:12], c1[1][:12], c2[0][:12], c2[1][:12]))
+    if "UNCOMMITTED" in b1:  # GUARD:uncommitted
+        raise Miss("the current board is in no commit (--cur-uncommitted, for test runs only, never a job's log set)")
     prev, cur = c1
     if prev == cur:  # GUARD:same
         raise Miss("self-compare: prev and cur are the same commit %s" % prev[:12])
@@ -351,9 +363,16 @@ def commits_row(P):
         raise Miss("--board-unchanged with no reason")
     if flag and not same:  # GUARD:flag
         raise Miss("--board-unchanged, but the boards differ (%s, %s)" % (shas[0].group(1), shas[1].group(1)))
-    return "prev %s, cur %s%s" % (prev[:12], cur[:12], "; BOARD UNCHANGED, allowed: %s (reviewer: check this job "
-                                                        "touches no board file)" % flag.group(1) if flag else
-                                  "; the board changed")
+    hp, hc = JG.board_sha16(prev), JG.board_sha16(cur)
+    if shas[0].group(1) != hp:  # GUARD:prevboard
+        raise Miss("copper_diff's previous board (sha256 %s) isn't %s's committed board (%s)"
+                   % (shas[0].group(1), prev[:12], hp))
+    if shas[1].group(1) != hc:  # GUARD:curboard
+        raise Miss("copper_diff's current board (sha256 %s) isn't %s's committed board (%s)"
+                   % (shas[1].group(1), cur[:12], hc))
+    note = ("; BOARD UNCHANGED, allowed: %s (reviewer: check this job touches no board file)" % flag.group(1)
+            if flag else "; the board changed")
+    return "prev %s, cur %s, both committed boards%s" % (prev[:12], cur[:12], note)
 
 
 def sha16(path):

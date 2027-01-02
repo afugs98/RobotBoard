@@ -6,12 +6,14 @@ checks the pours themselves. Run with KiCad's bundled Python, at nice 20:
 
     $PY Scripts/check_pours.py <before board> <after board> [--allow=NET[@LAYER]:reason ...] [--allow-file=<tsv>]
         [--<threshold>=<value> ...] [--no-necks] [--scratch=<dir>] [--keep] [-v]
-        [--prev-commit=<sha> --cur-commit=<sha> [--board-unchanged=<reason>]]
+        [--prev-commit=<sha> --cur-commit=<sha> [--board-unchanged=<reason>] [--cur-uncommitted=<reason>]]
 
 A job run names its two commits (Scripts/job_guard.py, Wags, after the re-check of 6f069e3): the run stops with
 "check_pours: FAIL (guard: ...)" on a self-compare (the same commit twice), a prev that isn't a strict ancestor of
 cur, or two board files with the same sha256 unless --board-unchanged gives the reason (a job that doesn't touch the
-board); the flag with boards that differ also fails. The commits and the board-unchanged line go in the header.
+board); the flag with boards that differ also fails; and (after 4cf6a4d) a board file that isn't its commit's board,
+unless --cur-uncommitted=<reason> marks a test run's after board (gate_check refuses that in a job). The commits, the
+boards and the board-unchanged line go in the header.
 
 The thresholds and lists are in Scripts/pour_rules.py (DEFAULTS; each one is also an option, e.g. --miss-pct=5).
 gate_check.py fails a log whose rule header isn't the defaults', so an option is for trying things, never for a job.

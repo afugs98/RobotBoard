@@ -13,8 +13,9 @@ moved or changed. --allow-fills allows only a net's stored fills to change (its 
 graphics must not), so allowing GND's refilled plane can't hide a GND track change. Fills are compared as stored in
 the files (no refill). Coordinates are rounded to 0.1 um.
 A job run adds --prev-commit=<sha> --cur-commit=<sha> [--board-unchanged=<reason>] (Scripts/job_guard.py): a
-self-compare, a prev that isn't a strict ancestor of cur, or two identical board files without the flag stop it
-with "copper_diff: FAIL (guard: ...)"; the commits go in its header.
+self-compare, a prev that isn't a strict ancestor of cur, two identical board files without the flag, or a board
+file that isn't its commit's board (unless --cur-uncommitted=<reason>, a test run only) stop it with
+"copper_diff: FAIL (guard: ...)"; the commits and boards go in its header.
 The first two lines name both boards with their sha256 (the pour gate, CheckPourGate W1: gate_check holds
 check_pours' before board to copper_diff's).
 """
