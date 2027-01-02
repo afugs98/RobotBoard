@@ -32,7 +32,7 @@ AUDIT = [
     dict(sel=dict(lib="Diode:BAT54S"), package="SOT-23", pads={"1": "A", "2": "K", "3": "COM"},
          src="Diodes-BAT54-A-C-S.pdf p1 (BAT54S top view: pin 1 anode, pin 2 cathode, pin 3 common)",
          result="OK"),
-    dict(sel=dict(refs=["D715"]), package="SMA", pads={"1": "K", "2": "A"},
+    dict(sel=dict(refs=["D715", "D803"]), package="SMA", pads={"1": "K", "2": "A"},   # D803: ChargerOpto D_CHG_NEG, same part
          src="onsemi-SS16.pdf p1, p4 (SMA; \"pin 1. cathode (polarity band)\")", result="OK"),
     dict(sel=dict(fp="Diode_SMD:D_SMA", value="SMAZ"), package="SMA", pads={"1": "K", "2": "A"},
          src="Diodes-SMAZ5V1-SMAZ39.pdf p1 (\"Polarity: Cathode Notch or Cathode Band\")", result="OK"),

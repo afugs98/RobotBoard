@@ -110,7 +110,7 @@
 		)
 		(uuid "7a0c4dc3-7704-5393-aea8-eb300ee907f1")
 	)
-	(text "H7Main: A BROKEN CHARGER-INHIBIT WIRE READS AS 'CHARGER IN' on CHARGER_PRESENT: the 68k end-of-line resistor at the XLR socket and the window on sheet 8."
+	(text "ChargerOpto (2026-12-30): the charger inhibit input is opto-coupled (sheet 8). A BROKEN INHIBIT WIRE NOW READS 'NO CHARGER' (was 'charger in')."
 		(exclude_from_sim no)
 		(at 15 60.5 0)
 		(effects

@@ -661,22 +661,24 @@ def idle():
     on3v3 = [
         ("R201/R202 buck FB divider 1M / 432k (Ohm)", 2.3, 2.3, 2.3, 2.3),
         ("R203/R204 TPS2116 PR1 divider (Ohm)", 1.65, 1.65, 1.65, 1.65),
-        ("H7Main: R802 68k + R801 10k + the 68k end-of-line resistor at the XLR socket, unplugged (Ohm: 3.3 V / 146k)",
-         22.6, 22.6, 22.6, 22.6),
+        ("ChargerOpto: opto loop R_CHG_LED 330R + R_CHG_SH 10k + PTC + BAT41 + the 68k end-of-line resistor, unplugged "
+         "(Ohm: (3.3 - 0.3) V / 78.4k; hot/max at 3.4 V, 0.25 V)", 38.3, 40.6, 40.6, 40.6),
+        ("ChargerOpto: R_CHG_OPTO_PU 10k into the dark opto (LTV-817S ICEO: 100 nA max 25 C, p.8; hot EST x316 by "
+         "Fig.9: 32 uA at 85 C)", 0.0, 3.0, 10.0, 32.0),
         ("R708 10M on CHG_OK: REMOVED (ChargerSoftware, 2026-12-30; was 0.33 uA)", 0, 0, 0, 0),
         ("ChargerSoftware: R518 100k CHG_OVR_N pull-up, jumper OPEN (as built; 33 uA if bridged)", 0, 0, 0, 0),
-        ("H7Main: charger window divider R804/R805/R806 1M + 1.5M + 1M (Ohm)", 0.94, 0.94, 0.94, 0.94),
+        ("H7Main charger window divider R804/R805/R806: REMOVED (ChargerOpto)", 0, 0, 0, 0),
         ("R714 ESTOP pull-up: Draft8 on 3V3_PERIPH (BUILDER CHANGE; was 33 uA with the contact closed)", 0, 0, 0, 0),
-        ("D802, D720 zeners at <= 3.3 V (est)", 0.1, 0.5, 0.5, 1),
+        ("D720 zener at <= 3.3 V (est; D802 removed by ChargerOpto)", 0.05, 0.25, 0.25, 0.5),
         ("ESP32 deep sleep (est)", 10, 15, 15, 20),
         ("TPS2116 + TPS22917 off (est)", 2, 3, 3, 5),
         ("TCA9534 x2 U501/U504 standby (TI: 4 max with inputs at the rails)", 2, 3, 3, 8),
         ("TCA9535 U1601 standby (SRC SCPS201F: 0.9 typ, 4 max)", 0.9, 1.5, 1.5, 4),
         ("ADS7828 x2 full power-down (SRC SBAS181C: 0.4 typ, 3 max each)", 0.8, 1.5, 1.5, 6),
         ("LVC/AUP logic on 3V3: 26 gates (Draft6's 15 + U718, U719, U602, U603, U1605, U_BRK_OK, U_SW24_BUF; Draft9 "
-         "U_BRK_SB, U_CON_OR, U_CON_AND; H7Main U804) (est)", 2.6, 5.2, 5.2, 260),
-        ("TLV7031 x6 U707, U711, U713, U714 + H7Main U802, U803 (SRC SLVSE13J p.8: 335 nA typ, 900 nA max)",
-         2.01, 5.4, 5.4, 5.4),
+         "U_BRK_SB, U_CON_OR, U_CON_AND; H7Main U804, removed by ChargerOpto: 25 now) (est)", 2.5, 5.0, 5.0, 250),
+        ("TLV7031 x4 U707, U711, U713, U714 (H7Main's U802, U803 removed by ChargerOpto; SRC SLVSE13J p.8: 335 nA "
+         "typ, 900 nA max)", 1.34, 3.6, 3.6, 3.6),
         ("R747 10M MB_SEL pull-down (Ohm, worst)", 0.33, 0.33, 0.33, 0.33),
         ("CHG3 divider 10M + 1M (H7Main; Ohm, at most 3.3 V / 11M)", 0.3, 0.3, 0.3, 0.3),
         ("BAS416 clamps reverse (est)", 0.02, 0.5, 0.5, 0.5),
@@ -696,8 +698,10 @@ def idle():
     print("  TOTAL from the pack, mode B: %.1f typ, %.1f-%.1f hot, %.0f at datasheet/class max (target < 60)"
           % tuple(t[1] for t in tot))
     print("  PLAINLY: the hot case still tops 60 uA at its upper end (%.1f uA), and only because of the estimated hot "
-          "leakage of Q708 + Q710 (20 uA, est). With 5 uA of it, %.1f uA. Fix if the bench shows it: low-IDSS parts for "
-          "Q708/Q710 (open item 20). Datasheet maximums exceed 60 uA (C209, C101 and LVC max alone)" % (tot[2][1], tot[1][1]))
+          "leakage of Q708 + Q710 (20 uA, est) and, since ChargerOpto, the opto's hot dark current into R_CHG_OPTO_PU (up to "
+          "~32 uA on 3V3, ~6 uA from the pack, est). With 5 uA of the FET leakage, %.1f uA. Fix if the bench shows it: low-IDSS "
+          "parts for Q708/Q710 (open item 20). Datasheet maximums exceed 60 uA (C209, C101 and LVC max alone)" % (tot[2][1], tot[1][1]))
+    print("  (ChargerOpto, 2026-12-30: the next line is history; the opto loop draws ~38 uA typ on 3V3 parked, see opto())")
     print("  H7Main (2026-12-26): the charger detect that fails safe adds ~24 uA typ on always-on 3V3 parked and "
           "unplugged (22.6 end-of-line path, 0.94 divider, 0.67 comparators, 0.1 gate), ~+4.6 uA from the pack. Was "
           "36.9 typ / 47.9-64.4 hot before H7Main. A 150k end-of-line resistor with a 150k pull-up would halve it, "
@@ -847,7 +851,8 @@ def h7main():
     """H7Main (2026-12-26): the fail-safe charger detect (checker 2026-12-26: keep). Ratios of the 3V3 rail, so
     the rail tolerance cancels except through leakage. EST: R801/R802/EOL 1 % (UniRoyal 0603WAF class), the EOL
     resistor 68k 1 % off-board, the charger's inhibit contact <= 0.1 V (EST), zener IR hot <= 7.4 uA (as Draft7)."""
-    print("H7Main: charger detect window (CHG_INH_N as a fraction of 3V3)")
+    print("H7Main: charger detect window (CHG_INH_N as a fraction of 3V3). HISTORY: replaced by the opto loop "
+          "(ChargerOpto, 2026-12-30; see opto() below)")
     tol, rs, rp, re = 0.01, 10e3, 68e3, 68e3
     thi_t, tmid_t = 1e6, 1.5e6
     # thresholds: 1M (1 %) / 1.5M (0.1 %) / 1M (1 %)
@@ -892,6 +897,55 @@ def h7main():
           % ((140e3 + 10e3 * 1e6 / 1.01e6) / (10e3 * 1e6 / 1.01e6)))
     print("  CHG3 (ADS7828 CH6): 1M / 11M = 1/11 (was 0.82/10.82). Levels with the end-of-line resistor: charger in "
           "~0.03 V, unplugged ~0.16 V, open wire ~0.30 V (EST from the window fractions x 3.3 V / 11)")
+
+
+def opto():
+    """ChargerOpto (Owner via Wags, 2026-12-30): the charger inhibit loop drives an LTV-817S LED.
+    3V3 -> R_CHG_LED 330R -> LED || R_CHG_SH 10k -> BAT41 -> CHG_INH_N -> PTC (0603L003/36) -> J801.1 -> wire -> 68k
+    end-of-line || the charger's contact -> pack negative (= GND). Sources: LTV-817S VF from Fig.4, CTR vs IF Fig.5, CTR vs
+    Ta Fig.7, ICEO p.8 and Fig.9 (LiteOn-LTV-817S-viaLCSC.pdf pp.8-11, read off the plots: EST); BAT41 VF 0.45 V max at
+    1 mA (ST-BAT41.pdf p.2; 0.65 V at ~5 mA cold EST); PTC 6-50 ohm, Ihold 14.8 mA at 85 C (Littelfuse-0603L-viaLCSC.pdf
+    p.1-2); 1 % resistors; LVC Schmitt VT- 0.80 V min, VT+ 2.00 V max at 3 V (Diodes-74LVC1G17.pdf, standing in for
+    the 1G14; TO VERIFY on TI's 1G14 sheet); contact + wire <= 0.1 V (EST, as H7Main)."""
+    print("ChargerOpto: opto-coupled charger input (U_CHG_OPTO LTV-817S rank C)")
+    rl, rsh, eol, rpu = 330.0, 10e3, 68e3, 10e3
+    # charger in
+    lo = (3.2 - 1.20 - 0.65 - 0.10) / (rl * 1.01 + 50) - 1.20 / (rsh * 0.99)
+    ty = (3.3 - 1.10 - 0.55 - 0.05) / (rl + 20) - 1.10 / rsh
+    hi = (3.4 - 1.00 - 0.40 - 0.00) / (rl * 0.99 + 6) - 1.00 / (rsh * 1.01)
+    print("  charger in: LED %.2f / %.2f / %.2f mA (min / typ / max); 50 mA abs max, ~28 mA at 85 C (Fig.1); the PTC "
+          "holds 14.8 mA at 85 C" % (lo * 1e3, ty * 1e3, hi * 1e3))
+    need = (3.4 - 0.80) / (rpu * 0.99)
+    for name, ctr in (("board rule 10 % floor (as U709/U715)", 0.10),
+                      ("rank C 200 % x Fig.5 0.9 at ~3 mA x Fig.7 0.7 at 85 C x 0.5 aging", 2.0 * 0.9 * 0.7 * 0.5),
+                      ("any rank (L, 50 %) x 0.9 x 0.7 x 0.5", 0.5 * 0.9 * 0.7 * 0.5)):
+        print("  %-66s CTR %4.0f %%: IC >= %.2f mA vs %.3f mA needed to pull 10k below VT- 0.80 V: x%.1f"
+              % (name, ctr * 100, ctr * lo * 1e3, need * 1e3, ctr * lo / need))
+    # unplugged
+    iu_t = (3.3 - 0.30) / (rl + rsh + 20 + eol)
+    iu_h = (3.4 - 0.25) / (rl * 0.99 + rsh * 0.99 + 6 + eol * 0.99)
+    print("  unplugged: loop %.1f uA typ, %.1f uA max; LED at %.2f V max (dark: <= ~0.1 uA hot, EST from Fig.4)"
+          % (iu_t * 1e6, iu_h * 1e6, iu_h * rsh * 1.01))
+    iceo = 100e-9 * 316
+    vc = 3.2 - (iceo + 0.6e-6) * rpu * 1.01
+    print("  dark current: 100 nA max at 25 C (p.8) x316 to 85 C by Fig.9's slope = %.0f uA EST: collector >= %.2f V "
+          "vs VT+ 2.00 V max -> 'no charger' holds; it would take %.0f uA to read 'charger in'"
+          % (iceo * 1e6, vc, (3.2 - 2.15) / (rpu * 1.01) * 1e6))
+    print("  leakage only ADDS collector current, so it can only pull toward 'charger in'; it can never make 'charger in' "
+          "read 'no charger'")
+    print("  broken wire: ~0.27 uA (the 10M CH6 tap) -> LED dark -> reads 'no charger' (THE UNSAFE DIRECTION; was 'charger in')")
+    # CH6 levels, ratiometric (ADS7828 REF = VDD = 3V3)
+    un_hi = max(0.99 * eol * (v - vd) / (rl * 1.01 + rsh * 1.01 + 50 + 0.99 * eol) / v for v in (3.2, 3.4) for vd in (0.25, 0.40))
+    un_lo = min(1.01 * eol * (v - vd) / (rl * 0.99 + rsh * 0.99 + 6 + 1.01 * eol) / v for v in (3.2, 3.4) for vd in (0.25, 0.40))
+    op_lo = min((v - vd) / v for v in (3.2, 3.4) for vd in (0.20, 0.35))
+    print("  CH6 (J801.1 / 11, as a fraction of VDD with REF = VDD): charger in <= %.4f; unplugged %.3f-%.3f; open wire >= %.3f "
+          "-> gap %.3f of VDD = %.1f mV at CH6 = %.0f LSB (12-bit on 3.3 V): marginal, bench it"
+          % (0.1 / 3.2 / 11, un_lo / 11, un_hi / 11, op_lo / 11, (op_lo - un_hi) / 11,
+             (op_lo - un_hi) / 11 * 3.3e3, (op_lo - un_hi) / 11 * 4096))
+    print("  faults: +29 V on J801.1 -> BAT41 reverse-biased (100 V; IR <= 20 uA at 100 C), no LED current, no 3V3 "
+          "back-feed beyond that leakage; C801 50 V. -29 V -> D_CHG_NEG clamps the node at ~-0.9 V, the PTC trips (Imax 40 A "
+          "at 36 V), the LED sees (3.4 + 0.9 - 1.0 - 0.4) / 327 = %.1f mA meanwhile. J801's wires swapped -> reads "
+          "'charger in' (won't arm), LED %.1f mA" % ((3.4 + 0.9 - 1.0 - 0.4) / 327 * 1e3, hi * 1e3))
 
 
 def nucleo():
@@ -939,6 +993,7 @@ def nucleo():
 if __name__ == "__main__":
     nucleo()
     h7main()
+    opto()
     draft11()
     layout1()
     timing()

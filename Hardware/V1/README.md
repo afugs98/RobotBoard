@@ -1,4 +1,4 @@
-# Robot main board V1: DRAFT schematic (ChargerSoftware: charger lockout software-only, 2026-12-30; MainBoardNucleo + fix pass, 2026-12-26; Nucleo on Zio sockets, mode B), MainBoardPlacement + fix pass (300 × 160, 2026-12-28) MainBoardRoute (routing, NOT finished, 2026-12-29) and MainBoardRouteSmall (routing, NOT finished, 2026-12-30)
+# Robot main board V1: DRAFT schematic (ChargerSoftware: charger lockout software-only, plus ChargerOpto: opto charger sense, 2026-12-30; MainBoardNucleo + fix pass, 2026-12-26; Nucleo on Zio sockets, mode B), MainBoardPlacement + fix pass (300 × 160, 2026-12-28) MainBoardRoute (routing, NOT finished, 2026-12-29) and MainBoardRouteSmall (routing, NOT finished, 2026-12-30)
 
 **DRAFT, not for fab.** Before this board drives anything:
 - The pins are Firmware's 2026-12-23 plan; assumptions A1–A9 still need the Owner's answers (table below).
@@ -31,6 +31,7 @@
 | `Scripts/route_board.py`, `Scripts/route_lib.py` | Stage 2: the grid maze router, adapted from the power board's (credited in the header). Run with KiCad's Python after `build_layout.py`: `route_board.py [--passes=N] [--margins=3,8,25] [--save_passes] [--only=NETS] [--verbose]`. Saves the board in place. Fix pass: 300 × 160 grid, rule R5 for the guarded MCU nets (see "Placement"). |
 | `Scripts/route_stats.py`, `Scripts/route_stuck.py` | MainBoardRoute (KiCad Python): layer use, vias and the guarded nets' lengths; and what the router left unjoined, by group and sheet, with a TSV (`route_stuck.py <board> [out.tsv]`). |
 | `Scripts/route_first_run4.txt` | MainBoardRoute: full route 4's failed nets, the `--first` list that was tried (it didn't help; routing report section 5). |
+| `Exports/RobotBoardV1-ChargerOpto-2026-12-30-*` | ChargerOpto (opto charger sense, on top of ChargerSoftware): ERC, netlist, PDF, safety-chain diagram. |
 | `Exports/RobotBoardV1-ChargerSoftware-2026-12-30-*` | ChargerSoftware (charger lockout software-only, JP_CHG_OVR): ERC, netlist, PDF, safety-chain diagram. |
 | `Exports/RobotBoardV1-MainBoardRoute-2026-12-29-*` | MainBoardRoute: router log, DRC report, check_routing output, stuck list (TSV and summary), stats, ERC, netlist. |
 | `Scripts/check_routing.py` | Stage 2: checks R2 (no B.Cu over In2 splits), R3 (high-Z nets 1 mm from Power-class copper), R4 (LDO thermal vias, PTC on its pour), WSn_PWR on F.Cu only, and (fix pass) R5, the guarded nets, through `r5_rule.py`. |
@@ -91,7 +92,7 @@ Draft8 has 717 parts (38 DNP), 408 nets and 17 sheets (Draft7: 704 parts, 37 DNP
 - **Changed in Draft8:** R611 is now LNK_STRPU_A (the mode-A stretcher pull-up); K1 pin 8 is on K1_HOLD; U901 pin 6 is BRK_OK; U1718 pin 7 is TRIP_PRE_N; U1709's output is MDDS_OE_DRV; R714's top is 3V3_PERIPH; R1512 is fed from U1503; U1602 pin 13 and U1603 pin 13 go to 3V3.
 - **Changed in Draft9:** U1719 is now the TPS3808G30 supervisor (was a 1G17 Schmitt) and R1716 its POR_OK pull-up (was the RC's resistor); U901 and U1717 are 74LVC1G32 OR gates (were 1G3208s; U903 / U1721 do the AND); U903's inputs are BRK_REQ, SW24_BUF, BRK_SB and it drives BRAKE_GATE; U705 pin 7 is CON_PRE; R513 is PERIPH_OK's 100k from 3V3_PERIPH (was EXP3_P5's pull-down); R1631/R1633/R1635/R1637 are 20k; BUS_GOOD is renamed BUS_GOOD_FAST. Package changes, same pinout: U304, U305, U1103, U1104, U1503, U1902 (SC-70-5), U1707 (SC-70-6), U502, U1605 (SSOP-8 DCT).
 - **Changed in Draft10:** nothing changed job. New: R926 (R_BG_PD).
-- **Removed parts leave gaps:** D711, D712, R728, R729, R506, R507, J501, (Draft4) C720, and (Draft7) R501–R503, R505, R1201–R1206, J1201–J1203 and the whole of sheet 13 (49 parts), (Draft8) R1628/R1629, and (Draft9) C1724, D1704, and (2026-12-30) D2128, and (ChargerSoftware, 2026-12-30) Q704 and R708.
+- **Removed parts leave gaps:** D711, D712, R728, R729, R506, R507, J501, (Draft4) C720, and (Draft7) R501–R503, R505, R1201–R1206, J1201–J1203 and the whole of sheet 13 (49 parts), (Draft8) R1628/R1629, and (Draft9) C1724, D1704, and (2026-12-30) D2128, and (ChargerSoftware, 2026-12-30) Q704 and R708, and (ChargerOpto, 2026-12-30) R801, R802, R804–R806, U802–U804, C803–C805 and D802 (R517 is back).
 
 ## Regenerate
 
@@ -186,6 +187,9 @@ The router has no random choices; a second run to prove the same output wasn't d
 
 ### Firmware (rule 20 replaced; TO AGREE with Firmware)
 
+*ChargerOpto (below) changes this: with the opto, a broken wire reads "no charger", and the CH6 proposal there would let CH6 refuse arming unless P14 says override.*
+
+
 - **The arm decision uses CHARGER_PRESENT alone:** M_CHG (PD1) on the M4, U504 P12 on the ESP32. HIGH = charger in **or** broken inhibit wire → hold K1_ALLOW low (mode A: withhold the heartbeat). If it goes high while armed, drop K1_ALLOW.
 - **CHG_WIRE_OK (U504 P13), CH6 (ADS7828, 1/11) and CHG_OVR_N (U504 P14) are for display and log only.** Never use them to refuse arming, or the jumper won't override.
 - **U504 P14 (CHG_OVR_N) must stay an input** (the TCA9535's power-up default). A bridged jumper ties it to GND: driven high as an output, it would short. LOW = override on: show it on the display and log it. The M4 can't read P14 (U504 is on the ESP32's I²C); the ESP32 passes it on over SPI.
@@ -204,7 +208,7 @@ The router has no random choices; a second run to prove the same output wasn't d
 
 ### Checks (ChargerSoftware)
 
-- **check_netlist:** 0 problems; 1,001 parts, 570 nets; 1,463 structural checks (1,450 before); 2,959 pads, 95 on the NC list (U703 pad 4 added with a reason); 71 fitted parts with an LCSC code still to find (Q704 gone); 52 audit rows.
+- **check_netlist:** 0 problems; 1,001 parts, 570 nets; 1,463 structural checks (1,450 before); the new rules also flag the old design's netlist (Q_CHG back in the chain, Q_K1_ALLOW off K1_Q3, extra members on K1_Q3) before its pin-by-pin pass stops on the removed R708; 2,959 pads, 96 on the NC list (U703 pad 4 added with a reason; ChargerOpto corrected this count from 95); 71 fitted parts with an LCSC code still to find (Q704 gone); 52 audit rows.
 - **New rules:** no charger net (CHG_INH_RAW … M_CHG, CHG_OVR_N) on any pin of K1's coil chain, the Start AND, U_SCHMITT, the '123s, U_ARM or U_KBUF_AND; CHG_OK's only reader is U801; Q_CHG and K1_Q4 must not come back; U_SCHMITT B and U_AND's third input are tied off; every firmware copy of the charger state is downstream of JP_CHG_OVR (CHARGER_PRESENT whitelist, R803 10k as U801's only path, the M4 chain from CHARGER_PRESENT); CHG_OVR_N has exactly U504 P14, the jumper's pad 3 and one pull-up to 3V3.
 - **test_pin_rules: 61 of 61 as expected** (60 broken copies + the good one; 49 before). 13 new must-fail cases (tests 21–33), each shown failing with its expected message on a planted fault. Two old cases were reworked for the new chain (the Q_K1_ALLOW bypass now moves Q_STR's source to GND; the K1_ALLOW 3-pad bypass now targets K1_Q3) and one was dropped (Q_CHG's gate on the raw line: Q_CHG is gone).
 - **ERC:** 1 error, 0 warnings: the usual U302/U303 tie, unchanged.
