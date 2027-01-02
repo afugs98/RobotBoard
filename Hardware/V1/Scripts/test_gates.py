@@ -13,6 +13,12 @@ passing rows; a FAIL log; no last line; inputs unchanged: NO; a loosened rule he
 copper_diff's; an allowed: line not in the allow-file; an outer WARN and a neck WARN with no allow-file row; the
 control (that WARN with its row, and a plane WARN, pass); a test_pours log of another check_pours.py; one wrong;
 a test_pours log of another test_pours.py; a WARN on the In2 GND power strip with no row (re-check of 6f069e3).
+Cases 31-46 (the self-compare guard, job_guard): the commits row ok and flagged on the passing set (its two boards are
+one file, with a --board-unchanged reason); each fails on a log without its commits lines (either log), logs that
+name different commits, a self-compare, a prev that isn't an ancestor, identical boards without the flag, the flag
+with boards that differ, and an empty reason; then a mutant of gate_check with each of those guards taken out, which
+its case must catch. The passing set's check_pours and copper_diff logs must be job runs (--prev-commit,
+--cur-commit).
 """
 import glob
 import os
@@ -80,8 +86,8 @@ def logset(tag, swap=None, stamp=None):
     return pre
 
 
-def gate(pre, extra=()):
-    rc, txt = run(["python3", os.path.join(HERE, "gate_check.py"), pre, "--board=" + BOARD] + list(extra))
+def gate(pre, extra=(), script=None):
+    rc, txt = run(["python3", script or os.path.join(HERE, "gate_check.py"), pre, "--board=" + BOARD] + list(extra))
     miss = [ln.split()[1] for ln in txt.splitlines() if ln.startswith("MISS")]
     return rc, miss, txt
 
@@ -126,7 +132,8 @@ rc, txt = run([PY, os.path.join(HERE, "copper_diff.py"), BOARD, mv, "--allow=" +
 case(6, "copper_diff: R613 moved 0.1 mm (its nets allowed, the move not)", True,
      rc != 0 and "R613" in txt.splitlines()[-1], txt.splitlines()[-1])
 rc, miss, _ = gate(logset("moved", {"-copperdiff.txt": txt}))
-case(7, "gate_check with that copper diff", True, rc != 0 and miss == ["copper_diff"], str(miss))
+case(7, "gate_check with that copper diff (run without the job's commits, so the commits row misses too)", True,
+     rc != 0 and "copper_diff" in miss and set(miss) <= {"copper_diff", "commits"}, str(miss))
 b = p.LoadBoard(BOARD)
 v = sorted((t for t in b.GetTracks() if t.Type() == p.PCB_VIA_T and sh(t.GetNetname()).startswith("N_")),
            key=lambda t: (sh(t.GetNetname()), t.GetPosition().x, t.GetPosition().y))[0]
@@ -322,6 +329,71 @@ cp_case(29, "test_pours: a log of another test_pours.py (a weakened self-test)",
 cp_case(30, "check_pours: a plane WARN on the In2 GND power strip with no allow-file row",
         sub(r"MISS 0, WARN 0,", "MISS 0, WARN 1,", sub(r"^ok    (GND\s+In2\.Cu .*)$",
                                                         r"WARN  \1   one void 5.01 mm2 at (60.0, 100.0)", CP)))
+
+# 31-46 (the self-compare guard, job_guard; Wags, after the re-check of 6f069e3): the commits row, on edited copies of
+# the passing set's check_pours and copper_diff logs, then a mutant of gate_check per guard.
+import re  # noqa: E402
+CD = unstamp(open(PASSP + "-copperdiff.txt").read())
+cm = re.search(r"^commits: prev ([0-9a-f]{40}) cur ([0-9a-f]{40}) ", CP, re.M)
+PREV_, CUR_ = cm.groups() if cm else ("?" * 40, "?" * 40)
+rc, miss, txt = gate(logset("pass"))
+crow = [ln for ln in txt.splitlines() if ln.startswith("ok    commits")]
+case(31, "the passing set's commits row: ok, and flagged BOARD UNCHANGED (its boards are one file)", False,
+     not (crow and "BOARD UNCHANGED, allowed:" in crow[0]), (crow or ["no ok row"])[0][:150])
+
+
+def both(fn):
+    """check_pours' and copper_diff's logs, each edited by fn(text, prefix of its lines)."""
+    return {"-check_pours.txt": fn(CP, ""), "-copperdiff.txt": fn(CD, "copper_diff: ")}
+
+
+def drop(text, pre):
+    return "\n".join(ln for ln in text.splitlines() if not ln.startswith((pre + "commits:", pre + "board unchanged:")))
+
+
+def commits(p_, c_):
+    return lambda text, pre: text.replace("%scommits: prev %s cur %s" % (pre, PREV_, CUR_),
+                                          "%scommits: prev %s cur %s" % (pre, p_, c_))
+
+
+def unch(new):
+    return lambda text, pre: re.sub(r"^(%sboard unchanged: ).*$" % re.escape(pre), lambda m: m.group(1) + new, text,
+                                    flags=re.M)
+
+
+OTHER = subprocess.run(["git", "-C", HERE, "rev-parse", "9efe4cc"], stdout=subprocess.PIPE,
+                       universal_newlines=True).stdout.strip()     # a child of d37f9de, an ancestor of today's HEAD
+hb_ = re.search(r"^copper_diff: before .*\(sha256 ([0-9a-f]{16})\)", CD, re.M).group(1)
+CSW = {
+    32: ("check_pours' log without its commits lines", {"-check_pours.txt": drop(CP, "")}),
+    33: ("copper_diff's log without its commits lines", {"-copperdiff.txt": drop(CD, "copper_diff: ")}),
+    34: ("the two logs name different commits (check_pours' prev another real ancestor, %s)" % OTHER[:7],
+         {"-check_pours.txt": commits(OTHER, CUR_)(CP, "")}),
+    35: ("a self-compare: prev = cur in both logs", both(commits(CUR_, CUR_))),
+    36: ("prev not an ancestor of cur (swapped) in both logs", both(commits(CUR_, PREV_))),
+    37: ("identical boards without the flag", both(unch("no (sha256 %s -> %s)" % (hb_, hb_)))),
+    38: ("the flag, but copper_diff's boards differ", {"-copperdiff.txt": re.sub(
+        r"^(copper_diff: after .*\(sha256 )[0-9a-f]{16}\)", r"\g<1>0123456789abcdef)", CD, count=1, flags=re.M)}),
+    39: ("the flag with an empty reason, in both logs", both(unch("YES, allowed:  (sha256 %s)" % hb_))),
+}
+for n, (text, sw) in sorted(CSW.items()):
+    rc, miss, txt = gate(logset("cm%d" % n, sw))
+    got = [ln for ln in txt.splitlines() if ln.startswith("MISS")]
+    case(n, "commits row: " + text, True, rc != 0 and miss == ["commits"], "; ".join(g[:140] for g in got))
+
+# 40-46: a mutant of gate_check per guard of the commits row ("if" made False): its case must then go wrong
+GSRC = open(os.path.join(HERE, "gate_check.py")).read()
+GMARKS = {"lines": 32, "agree": 34, "same": 35, "ancestor": 36, "unchanged": 37, "flag": 38, "reason": 39}
+for k, (g, n) in enumerate(sorted(GMARKS.items(), key=lambda kv: kv[1])):
+    mut = re.sub(r"if .*:  # GUARD:%s$" % g, "if False:  # GUARD:%s (mutant)" % g, GSRC, count=1, flags=re.M)
+    mut = mut.replace("HERE = os.path.dirname(os.path.abspath(__file__))", "HERE = %r" % HERE)
+    mut = mut.replace("import pour_rules as PR", "sys.path.insert(0, HERE)\n    import pour_rules as PR")
+    mp = os.path.join(SCR, "gate_check_mut_%s.py" % g)
+    open(mp, "w").write(mut)
+    rc, miss, txt = gate(logset("cm%d" % n, CSW[n][1]), script=mp)
+    case(40 + k, "gate_check mutant without the commits row's %r guard: case %d goes wrong" % (g, n), True,
+         mut != GSRC and sorted(re.findall(r"# GUARD:(\w+)", GSRC)) == sorted(GMARKS) and
+         not (rc != 0 and miss == ["commits"]), "mutant: exit %d, misses %s" % (rc, miss))
 
 print("\n%d cases, %d wrong: %s" % (len(ran), len(bad), bad or "none"))
 sys.exit(1 if bad else 0)

@@ -58,6 +58,18 @@ about 2 mm2). Cases:
     as an "allowed:" line
  33 case 15 on a BRAKE_PWR pour (high-current since the re-check of 6f069e3; today BRAKE_PWR has tracks, no pour):
     MISS on the neck
+ The self-compare guard (job_guard.py; Wags, after the re-check of 6f069e3), each case through both check_pours and
+ copper_diff, with the real commits PINNED and its child 9efe4cc:
+ 34 a job run, boards differ: both PASS, the commits in the header (and without the options: "commits: none given")
+ 35 a self-compare (the same commit twice): both FAIL, nothing compared
+ 36 prev not an ancestor of cur: both FAIL
+ 37 identical boards without --board-unchanged: both FAIL
+ 38 identical boards with --board-unchanged <reason>: both PASS, the reason in the header
+ 39 --board-unchanged with boards that differ: both FAIL
+ 40 --board-unchanged with an empty reason: both FAIL
+ 41 only --prev-commit: both FAIL
+ 42-47 a mutant of job_guard.py per guard (same, ancestor, unchanged, flag, reason, both: its "if" made False):
+    each lets its case's inputs through, so removing a guard fails that case
 Ends "test_pours: N cases, M wrong". The line "tested:" names the sha256 of check_pours.py, pour_rules.py and this
 file, so gate_check can tell a log of today's scripts from an older one, or from a weakened self-test.
 """
@@ -321,13 +333,104 @@ def real_boards():
     return bf, out
 
 
+CHILD = "9efe4cc"          # a child of PINNED: a real prev -> cur pair for the guard cases
+GUARDS = {"same": 35, "ancestor": 36, "unchanged": 37, "flag": 39, "reason": 40, "both": 41}
+
+
+def run_cd(bf, af, extra=()):
+    r = subprocess.run(["nice", "-n", "20", PY, os.path.join(HERE, "copper_diff.py"), bf, af, "--allow=SIG_A"] +
+                       list(extra),
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+    txt = "\n".join(ln for ln in r.stdout.splitlines() if not any(f in ln.lower() for f in FILT))
+    return r.returncode, txt
+
+
+def guard_cases():
+    """34-47: the self-compare guard (job_guard.py) through check_pours and copper_diff, and a mutant per guard."""
+    s = Spec()
+    s.vias.append(("SIG_A", 30, 40))
+    bf, af = pair("g1", s)
+    d = os.path.join(SCR, "g1", "same")
+    os.makedirs(d, exist_ok=True)
+    for ext in (".kicad_pcb", ".kicad_pro", ".kicad_dru"):
+        shutil.copyfile(os.path.splitext(bf)[0] + ext, os.path.join(d, "B" + ext))
+    same = os.path.join(d, "B.kicad_pcb")
+    HASHES[same] = sha(same)
+    ok_c = ["--prev-commit=" + PINNED, "--cur-commit=" + CHILD]
+    why = "schematic-only job (test)"
+    inputs = {   # case: (before, after, options, the guard's message or None for a pass)
+        34: (bf, af, ok_c, None),
+        35: (bf, af, ["--prev-commit=" + PINNED, "--cur-commit=" + PINNED], "self-compare"),
+        36: (bf, af, ["--prev-commit=" + CHILD, "--cur-commit=" + PINNED], "isn't an ancestor"),
+        37: (bf, same, ok_c, "same file"),
+        38: (bf, same, ok_c + ["--board-unchanged", why], None),
+        39: (bf, af, ok_c + ["--board-unchanged=" + why], "boards differ"),
+        40: (bf, same, ok_c + ["--board-unchanged="], "needs a reason"),
+        41: (bf, af, ["--prev-commit=" + PINNED], "needs both"),
+    }
+    text = {34: "a job run, prev %s, cur its child %s, boards differ: both PASS, commits in the header; without the "
+                "options the header says none given" % (PINNED, CHILD),
+            35: "a self-compare (%s twice): both FAIL before comparing" % PINNED,
+            36: "prev not an ancestor of cur (%s -> %s): both FAIL" % (CHILD, PINNED),
+            37: "identical boards without --board-unchanged: both FAIL",
+            38: "identical boards with --board-unchanged <reason> (space form): both PASS, the reason in the header",
+            39: "--board-unchanged with boards that differ: both FAIL",
+            40: "--board-unchanged with an empty reason: both FAIL",
+            41: "only --prev-commit: both FAIL"}
+    full = {c: subprocess.run(["git", "-C", HERE, "rev-parse", c], stdout=subprocess.PIPE, universal_newlines=True
+                              ).stdout.strip() for c in (PINNED, CHILD)}
+    for n, (b_, a_, opt, msg) in sorted(inputs.items()):
+        rc1, rows1, last1, t1 = run(b_, a_, opt)
+        rc2, t2 = run_cd(b_, a_, opt)
+        last2 = t2.strip().splitlines()[-1] if t2.strip() else ""
+        if msg is None:
+            ok = rc1 == 0 and last1.startswith("check_pours: PASS") and rc2 == 0 and last2 == "copper_diff: PASS"
+            want = "commits: prev %s cur %s " % (full[PINNED], full[CHILD])
+            ok = ok and want in t1 and ("copper_diff: " + want) in t2
+            if n == 38:
+                ok = ok and "board unchanged: YES, allowed: %s" % why in t1 and \
+                    "copper_diff: board unchanged: YES, allowed: %s" % why in t2
+            else:
+                rc3, _, _, t3 = run(b_, a_)
+                ok = ok and "board unchanged: no" in t1 and "copper_diff: board unchanged: no" in t2 and \
+                    rc3 == 0 and "commits: none given" in t3
+        else:
+            ok = rc1 == 1 and not rows1 and last1.startswith("check_pours: FAIL (guard: ") and msg in last1 and \
+                rc2 == 1 and last2.startswith("copper_diff: FAIL (guard: ") and msg in last2 and "refilled" not in t1
+        case(n, text[n], ok, "%s / %s" % (last1[:80], last2[:80]))
+
+    # 42-47 a mutant per guard: that guard's "if" made False must let its case's inputs through
+    import importlib.util
+    src = open(os.path.join(HERE, "job_guard.py")).read()
+    marks = re.findall(r"# GUARD:(\w+)", src)
+    for k, (g, n) in enumerate(sorted(GUARDS.items(), key=lambda kv: kv[1])):
+        mut = re.sub(r"if .*:  # GUARD:%s$" % g, "if False:  # GUARD:%s (mutant)" % g, src, count=1, flags=re.M)
+        mut = mut.replace("HERE = os.path.dirname(os.path.abspath(__file__))", "HERE = %r" % HERE)
+        mp = os.path.join(SCR, "job_guard_mut_%s.py" % g)
+        open(mp, "w").write(mut)
+        spec = importlib.util.spec_from_file_location("job_guard_mut_%s" % g, mp)
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        b_, a_, opt, msg = inputs[n]
+        _, got = m.take_options(opt)
+        try:
+            m.check(got, b_, a_)
+            caught, what = True, "let through"
+        except m.GuardError as e:
+            caught, what = msg not in str(e), "still raises: %s" % str(e)[:60]
+        except Exception as e:          # a mutant that crashes instead of naming the guard also goes wrong
+            caught, what = True, "crashes: %s" % type(e).__name__
+        case(42 + k, "mutant without the %r guard: case %d's inputs go wrong (the case catches it)" % (g, n),
+             caught and mut != src and sorted(marks) == sorted(GUARDS), what)
+
+
 def main():
     if not SCR:
         print(__doc__)
         return 2
     os.makedirs(SCR, exist_ok=True)
-    print("tested: check_pours.py sha256=%s, pour_rules.py sha256=%s, test_pours.py sha256=%s" % tuple(
-        sha(os.path.join(HERE, f))[:16] for f in ("check_pours.py", "pour_rules.py", "test_pours.py")))
+    print("tested: " + ", ".join("%s sha256=%s" % (f, sha(os.path.join(HERE, f))[:16]) for f in
+                                 ("check_pours.py", "pour_rules.py", "test_pours.py", "job_guard.py")))
 
     # the real-board runs go first, in the background, two at a time
     rbf, rafs = real_boards()
@@ -589,6 +692,8 @@ def main():
          "allowed: SW_24V on B.Cu up to WARN: the pump pour is being reshaped (test)" in txtw and
          rcm == 0 and sm_ == "ALLOW" and "allowed: SW_24V on every layer up to MISS:" in txtm,
          "WARN row: %s, exit %d; MISS row: %s, exit %d" % (sw_, rcw, sm_, rcm))
+
+    guard_cases()
 
     # 27-30 the real board
     for n in sorted(futs):

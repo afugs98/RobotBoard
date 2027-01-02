@@ -6,6 +6,12 @@ checks the pours themselves. Run with KiCad's bundled Python, at nice 20:
 
     $PY Scripts/check_pours.py <before board> <after board> [--allow=NET[@LAYER]:reason ...] [--allow-file=<tsv>]
         [--<threshold>=<value> ...] [--no-necks] [--scratch=<dir>] [--keep] [-v]
+        [--prev-commit=<sha> --cur-commit=<sha> [--board-unchanged=<reason>]]
+
+A job run names its two commits (Scripts/job_guard.py, Wags, after the re-check of 6f069e3): the run stops with
+"check_pours: FAIL (guard: ...)" on a self-compare (the same commit twice), a prev that isn't a strict ancestor of
+cur, or two board files with the same sha256 unless --board-unchanged gives the reason (a job that doesn't touch the
+board); the flag with boards that differ also fails. The commits and the board-unchanged line go in the header.
 
 The thresholds and lists are in Scripts/pour_rules.py (DEFAULTS; each one is also an option, e.g. --miss-pct=5).
 gate_check.py fails a log whose rule header isn't the defaults', so an option is for trying things, never for a job.
@@ -60,6 +66,7 @@ import pcbnew as p
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import job_guard as JG  # noqa: E402
 import pour_rules as PR  # noqa: E402
 
 SPLIT_MIN = 0.05      # mm2: an after island counts against a before island only if they share at least this
@@ -408,6 +415,11 @@ def read_allow_file(path, allow):
 
 
 def main(argv):
+    try:
+        argv, guard = JG.take_options(argv)
+    except JG.GuardError as e:
+        print("check_pours: usage error: %s" % e)
+        return 2
     args = [a for a in argv[1:] if not a.startswith("-")]
     allow = {}
     scratch_opt = None
@@ -444,12 +456,17 @@ def main(argv):
                   "(CheckPourGate MUST 1): copy the board with its .kicad_pro and .kicad_dru, same stem"
                   % (f, " or ".join(miss)))
             return 2
+    try:
+        glines = JG.check(guard, before, after)
+    except JG.GuardError as e:
+        print("check_pours: FAIL (guard: %s)" % e)
+        return 1
     necks = "--no-necks" not in argv
     h0 = (sha16(before), sha16(after))
     scratch = scratch_opt or tempfile.mkdtemp(prefix="check_pours_")
     os.makedirs(scratch, exist_ok=True)
     print("check_pours: KiCad %s, pcbnew ZONE_FILLER on scratch copies" % p.GetBuildVersion())
-    for ln in PR.header_lines(V, necks):
+    for ln in PR.header_lines(V, necks) + glines:
         print(ln)
     for (n, L), (mx, why) in sorted(allow.items()):
         print("allowed: %s on %s up to %s: %s" % (n, "every layer" if L == "*" else L, mx, why))

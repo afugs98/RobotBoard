@@ -24,10 +24,21 @@ clearance would refill both boards the same way.
     for x in kicad_pcb kicad_pro kicad_dru; do git show <prev>:Hardware/V1/RobotBoardV1.$x > $D/RobotBoardV1.$x; done
     # then run chk8 with $2 = $D/RobotBoardV1.kicad_pcb
 
+Both runs also name the two commits (Scripts/job_guard.py; Wags, after the re-check of 6f069e3), set once in chk8:
+<prev> is the commit the board above came from, <cur> the commit that holds this job's board (so commit the job's
+board before chk8, and its logs after; if HEAD is still the previous job, prev and cur are the same commit and the
+guard stops the run). A job that doesn't touch the board file adds --board-unchanged=<reason>; without it,
+identical boards stop the run. Keep the reason in its own variable, quoted, so its spaces survive:
+
+    PREV=<prev>; CUR=<cur>; UNCH=""                # on a schematic-only job: UNCH="<reason>"
+    ... Scripts/copper_diff.py $2 $PWD/RobotBoardV1.kicad_pcb --prev-commit=$PREV --cur-commit=$CUR \\
+        ${UNCH:+"--board-unchanged=$UNCH"} --allow=$4 --allow-fills=$5 --allow-moves=$6 ...
+
 Then, with chk8's usual nice and noise filter, after the copper diff and before the stamp loop
 (`for f in $E-*; do echo "BOARD sha256=..." >> $f; done`), so both logs get the stamp:
 
     echo "== check_pours"; rm -rf $R/pours; nice -n 20 $PY Scripts/check_pours.py $2 $PWD/RobotBoardV1.kicad_pcb \\
+        --prev-commit=$PREV --cur-commit=$CUR ${UNCH:+"--board-unchanged=$UNCH"} \\
         --allow-file=Scripts/pour_allow.tsv --scratch=$R/pours 2>&1 | grep -v -i "$F" > $E-check_pours.txt
     tail -1 $E-check_pours.txt; pro
     echo "== test_pours"; rm -rf $R/tp; nice -n 20 $PY Scripts/test_pours.py $R/tp 2>&1 | grep -v -i "$F" \\
@@ -48,14 +59,19 @@ of these hold:
   informational.
 Scripts/pour_allow.tsv is the job's reviewed allow-file: a job that needs an allowance adds its rows in its own
 commit, each with its reason, and the checker reads them; the next job takes them out. It has no rows today.
+The commits row (job_guard) misses unless check_pours' and copper_diff's logs both name the commits, the same two
+(a log without the lines misses); prev isn't cur and is an ancestor of cur in this repo (git merge-base); and
+copper_diff's two boards differ, or both logs carry the same non-empty --board-unchanged reason, which the row
+prints ("BOARD UNCHANGED") for the reviewer. The flag with boards that differ misses too.
 The test_pours row misses unless the log says 0 wrong and at least the baseline's cases, and its "tested:" line
-names today's check_pours.py, pour_rules.py and test_pours.py (their sha256), so a log from an older script, or from
-a weakened self-test, fails.
+names today's check_pours.py, pour_rules.py, test_pours.py and job_guard.py (their sha256), so a log from an older
+script, or from a weakened self-test, fails.
 """
 import hashlib
 import glob
 import os
 import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -279,15 +295,65 @@ def check(gid, base, P):
         m = re.search(r"test_pours: (\d+) cases, (\d+) wrong", t)
         if not m or int(m.group(2)) or int(m.group(1)) < int(base):
             raise Miss("%s (baseline %s cases)" % (m.group(0) if m else "no summary line", base))
-        m2 = re.search(r"^tested: check_pours.py sha256=([0-9a-f]{16}), pour_rules.py sha256=([0-9a-f]{16}), "
-                       r"test_pours.py sha256=([0-9a-f]{16})", t, re.M)
-        now = tuple(sha16(os.path.join(HERE, s)) for s in ("check_pours.py", "pour_rules.py", "test_pours.py"))
-        if not m2 or m2.groups() != now:
-            raise Miss("the log tested %s, today's scripts are %s" % (
-                "check_pours.py %s, pour_rules.py %s, test_pours.py %s" % m2.groups() if m2 else "unnamed scripts",
-                "check_pours.py %s, pour_rules.py %s, test_pours.py %s" % now))
-        return "%s cases, 0 wrong, today's check_pours.py, pour_rules.py and test_pours.py" % m.group(1)
+        m2 = re.search(r"^tested: (.*)$", t, re.M)
+        got = dict(re.findall(r"(\S+\.py) sha256=([0-9a-f]{16})", m2.group(1))) if m2 else {}
+        now = {s: sha16(os.path.join(HERE, s)) for s in TESTED}
+        if got != now:
+            raise Miss("the log tested %s; today's are %s" % (", ".join("%s %s" % kv for kv in sorted(got.items()))
+                                                             or "unnamed scripts",
+                                                             ", ".join("%s %s" % kv for kv in sorted(now.items()))))
+        return "%s cases, 0 wrong, today's %s" % (m.group(1), ", ".join(TESTED))
+    if gid == "commits":
+        return commits_row(P)
     raise Miss("unknown gate id (add a handler or take the row out in a reviewed commit)")
+
+
+TESTED = ("check_pours.py", "pour_rules.py", "test_pours.py", "job_guard.py")   # test_pours' "tested:" line
+
+
+def commits_row(P):
+    """The self-compare guard (Wags, after the re-check of 6f069e3): check_pours' and copper_diff's logs both name
+    the job's --prev-commit and --cur-commit, the same two; prev is a strict ancestor of cur; and the two boards
+    differ, or both logs carry the same --board-unchanged reason (then the row says so, for the reviewer). Each
+    deciding "if" ends with "# GUARD:<name>" (test_gates builds a mutant without it)."""
+    logs = {"check_pours": (read(P + "-check_pours.txt"), ""), "copper_diff": (read(P + "-copperdiff.txt"),
+                                                                              "copper_diff: ")}
+    found = {}
+    for k, (txt, pre) in logs.items():
+        c = re.search(r"^%scommits: prev ([0-9a-f]{40}) cur ([0-9a-f]{40}) " % pre, txt, re.M)
+        u = re.search(r"^%sboard unchanged: (.*)$" % pre, txt, re.M)
+        found[k] = (c.groups() if c else None, u.group(1).strip() if u else None)
+    missing = [k for k, (c, u) in found.items() if c is None or u is None]
+    if missing:  # GUARD:lines
+        raise Miss("no commits or board-unchanged line in %s's log (a job run passes --prev-commit and "
+                   "--cur-commit)" % " and ".join(missing))
+    (c1, u1), (c2, u2) = found["check_pours"], found["copper_diff"]
+    if c1 != c2 or u1 != u2:  # GUARD:agree
+        raise Miss("check_pours and copper_diff name different commits or board-unchanged lines: %s %s / %s %s"
+                   % (c1[0][:12], c1[1][:12], c2[0][:12], c2[1][:12]))
+    prev, cur = c1
+    if prev == cur:  # GUARD:same
+        raise Miss("self-compare: prev and cur are the same commit %s" % prev[:12])
+    r = subprocess.run(["git", "-C", HERE, "merge-base", "--is-ancestor", prev, cur], stdout=subprocess.PIPE,
+                       stderr=subprocess.PIPE)
+    if r.returncode != 0:  # GUARD:ancestor
+        raise Miss("prev %s isn't an ancestor of cur %s in this repo" % (prev[:12], cur[:12]))
+    shas = [re.search(r"^copper_diff: %s\s+.+ \(sha256 ([0-9a-f]{16})\)" % tag, logs["copper_diff"][0], re.M)
+            for tag in ("before", "after")]
+    if not all(shas):
+        raise Miss("copper_diff's log doesn't name both boards")
+    same = shas[0].group(1) == shas[1].group(1)
+    flag = re.match(r"^YES, allowed: (.*) \(sha256 [0-9a-f]{16}\)$", u1)
+    if same and not flag:  # GUARD:unchanged
+        raise Miss("the previous and current boards are the same file (sha256 %s) and no --board-unchanged reason"
+                   % shas[0].group(1))
+    if flag and not flag.group(1).strip():  # GUARD:reason
+        raise Miss("--board-unchanged with no reason")
+    if flag and not same:  # GUARD:flag
+        raise Miss("--board-unchanged, but the boards differ (%s, %s)" % (shas[0].group(1), shas[1].group(1)))
+    return "prev %s, cur %s%s" % (prev[:12], cur[:12], "; BOARD UNCHANGED, allowed: %s (reviewer: check this job "
+                                                        "touches no board file)" % flag.group(1) if flag else
+                                  "; the board changed")
 
 
 def sha16(path):

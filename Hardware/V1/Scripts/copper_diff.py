@@ -12,14 +12,21 @@ It prints the nets whose copper changed, the footprints that moved or changed, a
 moved or changed. --allow-fills allows only a net's stored fills to change (its tracks, vias, pads, zone outlines and
 graphics must not), so allowing GND's refilled plane can't hide a GND track change. Fills are compared as stored in
 the files (no refill). Coordinates are rounded to 0.1 um.
+A job run adds --prev-commit=<sha> --cur-commit=<sha> [--board-unchanged=<reason>] (Scripts/job_guard.py): a
+self-compare, a prev that isn't a strict ancestor of cur, or two identical board files without the flag stop it
+with "copper_diff: FAIL (guard: ...)"; the commits go in its header.
 The first two lines name both boards with their sha256 (the pour gate, CheckPourGate W1: gate_check holds
 check_pours' before board to copper_diff's).
 """
 import collections
 import hashlib
+import os
 import sys
 
 import pcbnew as p
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import job_guard as JG  # noqa: E402
 
 
 def sh(n):
@@ -115,6 +122,11 @@ def diff(before, after):
 
 
 def main(argv):
+    try:
+        argv, guard = JG.take_options(argv)
+    except JG.GuardError as e:
+        print("copper_diff: usage error: %s" % e)
+        return 2
     args = [a for a in argv[1:] if not a.startswith("-")]
     allow = set()
     fills = set()
@@ -133,6 +145,12 @@ def main(argv):
     for tag, path in (("before", args[0]), ("after", args[1])):   # gate_check pins check_pours' before board to this
         h = hashlib.sha256(open(path, "rb").read()).hexdigest()[:16]
         print("copper_diff: %-6s %s (sha256 %s)" % (tag, path, h))
+    try:
+        for ln in JG.check(guard, args[0], args[1]):
+            print("copper_diff: " + ln)
+    except JG.GuardError as e:
+        print("copper_diff: FAIL (guard: %s)" % e)
+        return 1
     nets, fp = diff(args[0], args[1])
     print("%d nets with changed copper" % len(nets))
     bad_n = []
