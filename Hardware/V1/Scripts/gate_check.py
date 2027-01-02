@@ -77,8 +77,12 @@ prints ("BOARD UNCHANGED") for the reviewer. The flag with boards that differ mi
 --cur-uncommitted (a test run's after board in no commit) misses: it's for test runs only. After 22f332a, the row
 also misses unless the .kicad_pro and .kicad_dru named in the logs' boards line are prev's and cur's committed ones;
 cur is HEAD or an ancestor of it (an amended or rebased board commit leaves an orphan); and prev is the cur named in
-the ok commits row of the last committed job gate_check log (Exports/*-gate_check.txt, in cur's tree, by the newest
-commit that added or changed one), so a job can't skip the previous job's board. A test set's gate_check log is
+the ok commits row of the last committed job gate_check log that ends "gate_check: PASS" (Exports/*-gate_check.txt,
+in cur's tree, by the newest commit that added or changed one; a FAIL log, a MISS commits row or a log from before
+the rule is skipped: MUST A, after ff674de), so a job can't skip the previous job's board. After ff674de it also
+misses when a commit in prev..cur changes an older job's log (one already in prev's tree) rather than adding its
+own (a job's rerun of its own log is fine), and when a merge after the chained log has parents whose last chained
+logs name different curs (the reviewer decides). A test set's gate_check log is
 named *-gate_check-testset.txt, so it never joins the chain. The first job under the rule, when no such log names a
 cur, passes gate_check --first-chain=<reason>, which the row prints ("FIRST CHAIN") for the reviewer; the flag when a
 log names a cur, or an empty reason, misses.
@@ -403,20 +407,7 @@ def commits_row(P):
     if bm.group(3, 4) != JG.proj(cc):  # GUARD:curproj
         raise Miss("the current project files (pro, dru %s) aren't %s's committed ones (%s)"
                    % (", ".join(bm.group(3, 4)), cur[:12], ", ".join(map(str, JG.proj(cc)))))
-    # the chain (the lead, after 22f332a): prev is the cur of the last committed job gate_check log at or before cur
-    path, named = last_job_log(cur)
-    if FIRST_CHAIN is not None and not FIRST_CHAIN.strip():  # GUARD:chainreason
-        raise Miss("--first-chain with no reason")
-    if named and not prev.startswith(named):  # GUARD:chain
-        raise Miss("prev %s skips a job: the last committed gate_check log at or before cur (%s) names cur %s"
-                   % (prev[:12], path, named))
-    if not named and FIRST_CHAIN is None:  # GUARD:firstchain
-        raise Miss("no committed gate_check log at or before cur names a cur (last: %s): the first job under the "
-                   "chain rule passes --first-chain=<reason>" % path)
-    if named and FIRST_CHAIN is not None:  # GUARD:chainflag
-        raise Miss("--first-chain given, but %s names cur %s" % (path, named))
-    chain = ("; FIRST CHAIN, allowed: %s (reviewer: check no earlier job log names a cur; last: %s)"
-             % (FIRST_CHAIN.strip(), path) if FIRST_CHAIN is not None else "; chained from %s" % path)
+    chain = chain_check(prev, cur, FIRST_CHAIN)
     return "prev %s, cur %s, both committed boards and project files%s%s" % (prev[:12], cur[:12], note, chain)
 
 
@@ -424,22 +415,80 @@ FIRST_CHAIN = None       # --first-chain=<reason>
 JOB_LOGS = "Hardware/V1/Exports/*-gate_check.txt"      # a job's; a test set's is *-gate_check-testset.txt
 
 
-def last_job_log(cur):
-    """(path, the cur its ok commits row names, or None) of the last job gate_check log in cur's tree, by the newest
-    commit reachable from cur that added or changed one; (None, None) if there's none."""
+def git_top(*args):
     top = subprocess.run(["git", "-C", HERE, "rev-parse", "--show-toplevel"], stdout=subprocess.PIPE,
                          universal_newlines=True).stdout.strip()
-    have = set(subprocess.run(["git", "-C", top, "ls-tree", "-r", "--name-only", cur, "Hardware/V1/Exports/"],
-                              stdout=subprocess.PIPE, universal_newlines=True).stdout.split("\n"))
-    log = subprocess.run(["git", "-C", top, "log", "--format=@%H", "--name-only", "--diff-filter=AM", cur, "--",
-                          JOB_LOGS], stdout=subprocess.PIPE, universal_newlines=True).stdout
-    for ln in log.splitlines():
-        if ln and not ln.startswith("@") and ln in have and ln.endswith("-gate_check.txt"):
-            txt = subprocess.run(["git", "-C", top, "show", "%s:%s" % (cur, ln)], stdout=subprocess.PIPE,
-                                 universal_newlines=True).stdout
-            m = re.search(r"^ok\s+commits\s+prev [0-9a-f]{12,40}, cur ([0-9a-f]{12,40})", txt, re.M)
-            return os.path.basename(ln), (m.group(1) if m else None)
-    return None, None
+    return subprocess.run(["git", "-C", top] + list(args), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          universal_newlines=True).stdout
+
+
+def chain_check(prev, cur, first):
+    """The chain (the lead, after 22f332a; MUST A and SHOULDs B and C after ff674de): prev is the cur named by the
+    last chained job gate_check log at or before cur (last_job_log), or first (--first-chain=<reason>) when there's
+    none; no commit in prev..cur changes an older job's gate_check log; and every merge after that log has parents
+    whose last chained logs agree. The row's text, or Miss."""
+    path, named, at = last_job_log(cur)
+    if first is not None and not first.strip():  # GUARD:chainreason
+        raise Miss("--first-chain with no reason")
+    if named and not prev.startswith(named):  # GUARD:chain
+        raise Miss("prev %s skips a job: the last chained gate_check log at or before cur (%s) names cur %s"
+                   % (prev[:12], path, named))
+    if not named and first is None:  # GUARD:firstchain
+        raise Miss("no committed gate_check log at or before cur passes and names a cur: the first job under the "
+                   "chain rule passes --first-chain=<reason>")
+    if named and first is not None:  # GUARD:chainflag
+        raise Miss("--first-chain given, but %s names cur %s" % (path, named))
+    old = old_log_changes(prev, cur)
+    if old:  # GUARD:oldlog
+        raise Miss("a commit in prev..cur changes an older job's gate_check log (%s), rather than adding its own"
+                   % ", ".join(old))
+    if named:
+        for m in git_top("rev-list", "--merges", "%s..%s" % (at, cur)).split():
+            sides = [last_job_log(par)[1] for par in git_top("rev-list", "--parents", "-n", "1", m).split()[1:]]
+            if len(set((s or "")[:12] for s in sides)) > 1:  # GUARD:merge
+                raise Miss("merge %s: its parents' last chained logs name different curs (%s); the reviewer decides"
+                           % (m[:12], ", ".join(str(s) for s in sides)))
+    return ("; FIRST CHAIN, allowed: %s (reviewer: check no earlier job log passes and names a cur)" % first.strip()
+            if first is not None else "; chained from %s" % path)
+
+
+def chained(txt):
+    """The cur a job gate_check log's ok commits row names, if the log ends gate_check: PASS (MUST A); else None."""
+    m = re.search(r"^ok\s+commits\s+prev [0-9a-f]{12,40}, cur ([0-9a-f]{12,40})", txt, re.M)
+    ends = [ln for ln in txt.splitlines() if ln.startswith("gate_check: ")]
+    return m.group(1) if m and ends and ends[-1].startswith("gate_check: PASS") else None
+
+
+def last_job_log(cur):
+    """(file name, the cur it names, the commit that last added or changed it) of the last chained job gate_check log
+    in cur's tree: by the newest commit reachable from cur that added or changed one, skipping every log that doesn't
+    end "gate_check: PASS" with an ok commits row (a failed run's logs, a MISS commits row, a log from before the
+    chain rule). (None, None, None) if there's none."""
+    have = set(git_top("ls-tree", "-r", "--name-only", cur, "Hardware/V1/Exports/").split("\n"))
+    seen, at = set(), None
+    for ln in git_top("log", "--format=@%H", "--name-only", "--diff-filter=AM", cur, "--", JOB_LOGS).splitlines():
+        if ln.startswith("@"):
+            at = ln[1:]
+        elif ln and ln in have and ln not in seen and ln.endswith("-gate_check.txt"):
+            seen.add(ln)
+            named = chained(git_top("show", "%s:%s" % (cur, ln)))
+            if named is None:  # GUARD:passonly
+                continue
+            return os.path.basename(ln), named, at
+    return None, None, None
+
+
+def old_log_changes(prev, cur):
+    """Job gate_check logs already in prev's tree (an older job's) that a commit in prev..cur changes (SHOULD B). A
+    job's own log, added after prev and rerun, isn't one."""
+    before = set(git_top("ls-tree", "-r", "--name-only", prev, "Hardware/V1/Exports/").split("\n"))
+    out = []
+    for ln in git_top("log", "--format=@%H", "--name-status", "--diff-filter=M", "%s..%s" % (prev, cur), "--",
+                      JOB_LOGS).splitlines():
+        p = ln.split("\t")[-1]
+        if ln.startswith("M\t") and p in before and os.path.basename(p) not in out:
+            out.append(os.path.basename(p))
+    return out
 
 
 def sha16(path):

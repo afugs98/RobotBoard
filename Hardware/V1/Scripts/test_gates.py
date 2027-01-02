@@ -23,7 +23,11 @@ guards taken out, which its case must catch. The passing set's check_pours and c
 --first-chain for it. Case 53 is case 16's control (renumbered after 22f332a). Cases 54-68 (after 22f332a): the row
 misses a cur outside HEAD's history, a .kicad_pro or .kicad_dru that isn't its commit's, a prev that skips the job
 a committed log names, no --first-chain when no log names a cur, an empty --first-chain, and --first-chain when one
-does; the chained case (57) passes; then a mutant per new guard.
+does; the chained case (57) passes; then a mutant per new guard. Cases 69-78 (after ff674de): the chain lookup on
+commits built in a scratch object store (GIT_OBJECT_DIRECTORY, the real store as an alternate; case 54's commit too,
+so the test never writes to the repo): a committed FAIL log and a MISS commits row are skipped, --first-chain is
+refused under them, an older job's log changed in prev..cur misses (its own rerun doesn't), a merge whose parents
+chain to different curs misses (the same cur doesn't); then a mutant per new guard.
 """
 import glob
 import os
@@ -431,13 +435,25 @@ def full(c):
 # after 22f332a: real commits for the chain. 4cf6a4d's tree holds the first gate_check log with an ok commits row
 # (PourGateFix3, a test set's, named as a job's then), naming cur 3e71601; 3e71601's tree holds none.
 C3E, C4C = full("3e71601"), full("4cf6a4d")
+# from here on, git writes objects only to a scratch object store, reading the real one as an alternate (the lead,
+# after ff674de: case 54's commit and the chain commits below never reach the real repo)
+TOP = subprocess.run(["git", "-C", HERE, "rev-parse", "--show-toplevel"], stdout=subprocess.PIPE,
+                     universal_newlines=True).stdout.strip()
+REAL_OBJS = os.path.abspath(os.path.join(TOP, subprocess.run(
+    ["git", "-C", TOP, "rev-parse", "--git-common-dir"], stdout=subprocess.PIPE, universal_newlines=True
+).stdout.strip(), "objects"))
+SOBJS = os.path.join(SCR, "objs")
+shutil.rmtree(SOBJS, ignore_errors=True)
+os.makedirs(os.path.join(SOBJS, "info"))
+os.environ.update(GIT_OBJECT_DIRECTORY=SOBJS, GIT_ALTERNATE_OBJECT_DIRECTORIES=REAL_OBJS, GIT_OPTIONAL_LOCKS="0")
 # a cur outside HEAD's history: a child of 4cf6a4d with its tree, made here with fixed names and dates (so always the
-# same object), no ref, no checkout (git gc prunes it)
+# same object), no ref, no checkout, in the scratch store only
 GENV = dict(os.environ, GIT_AUTHOR_NAME="test_gates", GIT_AUTHOR_EMAIL="test_gates@invalid",
             GIT_COMMITTER_NAME="test_gates", GIT_COMMITTER_EMAIL="test_gates@invalid",
             GIT_AUTHOR_DATE="2027-01-01T00:00:00-0700", GIT_COMMITTER_DATE="2027-01-01T00:00:00-0700")
 DANGLE = subprocess.run(["git", "-C", HERE, "commit-tree", "--no-gpg-sign", C4C + "^{tree}", "-p", C4C, "-m",
-                         "test_gates: a cur outside HEAD's history (no ref)"], stdout=subprocess.PIPE,
+                         "test_gates: a cur outside HEAD's history (no ref, scratch object store)"],
+                        stdout=subprocess.PIPE,
                         universal_newlines=True, env=GENV).stdout.strip()
 CSW.update({
     54: ("cur not HEAD or its ancestor (a dangling child of 4cf6a4d, %s)" % DANGLE[:7],
@@ -480,6 +496,7 @@ case(57, "commits row: chained (prev 3e71601 = the cur named by 4cf6a4d's last l
 # 43-52 and 62-68: a mutant of gate_check per guard of the commits row ("if" made False): its case must then go
 # wrong (the row passes, or misses without that guard's message)
 GSRC = open(os.path.join(HERE, "gate_check.py")).read()
+UMARKS = {"passonly": 69, "oldlog": 72, "merge": 74}      # tested in-process below (cases 76-78)
 GMARKS = {"lines": 32, "agree": 34, "same": 35, "ancestor": 36, "unchanged": 37, "flag": 38, "reason": 39,
           "uncommitted": 40, "prevboard": 41, "curboard": 42, "curhead": 54, "prevproj": 55, "curproj": 56,
           "chain": 58, "firstchain": 59, "chainreason": 60, "chainflag": 61}
@@ -493,9 +510,105 @@ for k, (g, n) in enumerate(sorted(GMARKS.items(), key=lambda kv: kv[1])):
     rc, miss, txt = gate(logset("cm%d" % n, CSW[n][1]), ext, script=mp, first=fst)
     case(43 + k if k < 10 else 52 + k,
          "gate_check mutant without the commits row's %r guard: case %d goes wrong" % (g, n), True,
-         mut != GSRC and sorted(re.findall(r"# GUARD:(\w+)", GSRC)) == sorted(GMARKS) and
+         mut != GSRC and sorted(re.findall(r"# GUARD:(\w+)", GSRC)) == sorted(list(GMARKS) + list(UMARKS)) and
          not (rc != 0 and CSW[n][2] in crow_miss(txt)), "mutant: exit %d, misses %s; %s" % (rc, miss,
                                                                                        crow_miss(txt)[:100]))
+
+# 69-78 (the lead, after ff674de: MUST A, SHOULDs B and C): the chain lookup on commits built in the scratch object
+# store (children of 4cf6a4d, whose last chained log is PourGateFix3's, naming cur 3e71601), called in-process.
+import importlib.util  # noqa: E402
+LOGDIR = "Hardware/V1/Exports/"
+
+
+def mk(parents, date, files, msg="test_gates chain probe"):
+    """A commit (scratch store, scratch index, no ref) with parents[0]'s tree plus files {path: text}."""
+    env = dict(os.environ, GIT_INDEX_FILE=os.path.join(SCR, "idx"), GIT_AUTHOR_NAME="test_gates",
+               GIT_AUTHOR_EMAIL="test_gates@invalid", GIT_COMMITTER_NAME="test_gates",
+               GIT_COMMITTER_EMAIL="test_gates@invalid", GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date)
+
+    def g(*a, **kw):
+        return subprocess.run(["git", "-C", TOP] + list(a), stdout=subprocess.PIPE, universal_newlines=True,
+                              env=env, check=True, **kw).stdout.strip()
+    g("read-tree", parents[0])
+    for pth, txt in files.items():
+        blob = g("hash-object", "-w", "--stdin", input=txt)
+        g("update-index", "--add", "--cacheinfo", "100644,%s,%s" % (blob, pth))
+    tree = g("write-tree")
+    return g("commit-tree", "--no-gpg-sign", tree, *sum((["-p", q] for q in parents), []), "-m", msg)
+
+
+def plog(prev12, cur12, end="gate_check: PASS (28 rows)"):
+    return "ok    commits           prev %s, cur %s, both committed boards and project files\n%s\n" % (prev12, cur12,
+                                                                                                    end)
+
+
+D0 = "2027-01-02T%02d:00:00-0700"
+S1 = mk([C4C], D0 % 9, {LOGDIR + "J1-gate_check.txt": plog(C3E[:12], "a" * 12, "MISS  copper_diff       FAIL\n"
+                                                                                  "gate_check: FAIL (copper_diff)")})
+S2 = mk([S1], D0 % 10, {LOGDIR + "J2-gate_check.txt": "MISS  commits           prev %s isn't ...\ngate_check: FAIL "
+                                                      "(commits)\n" % C3E[:12]})
+T1 = mk([C4C], D0 % 11, {LOGDIR + "K-gate_check.txt": plog(C3E[:12], C4C[:12])})
+T1b = mk([T1], D0 % 12, {LOGDIR + "K-gate_check.txt": plog(C3E[:12], C4C[:12]) + "(the same job's rerun)\n"})
+T2 = mk([T1], D0 % 13, {LOGDIR + "K-gate_check.txt": plog(C3E[:12], T1[:12])})
+MA = mk([C4C], D0 % 14, {LOGDIR + "L1-gate_check.txt": plog(C3E[:12], C3E[:12])})
+MB = mk([C4C], D0 % 15, {LOGDIR + "L2-gate_check.txt": plog(C3E[:12], C4C[:12])})
+M = mk([MA, MB], D0 % 16, {LOGDIR + "L2-gate_check.txt": plog(C3E[:12], C4C[:12])}, "merge")
+MC = mk([C4C], D0 % 17, {"Hardware/V1/Exports/unrelated.txt": "no log here\n"})
+M2 = mk([MA, MC], D0 % 18, {"Hardware/V1/Exports/unrelated.txt": "no log here\n"}, "merge")
+FIX3 = "RobotBoardV1-PourGateFix3-2027-01-01-gate_check.txt"
+
+
+def chain(mod, prev, cur, first=None):
+    try:
+        return "ok: " + mod.chain_check(prev, cur, first)
+    except mod.Miss as e:
+        return "MISS: %s" % e
+
+
+UNIT = {   # case: (text, the test (module -> text), the text it must contain)
+    69: ("a committed FAIL log (with an ok commits row) is skipped: the chain goes back to Fix3's cur",
+         lambda m: "%s; %s" % (m.last_job_log(S1)[:2], chain(m, C3E, S1)),
+         "('%s', '3e71601419cf'); ok: ; chained from %s" % (FIX3, FIX3)),
+    70: ("a log with a MISS commits row is skipped too", lambda m: str(m.last_job_log(S2)[:2]),
+         "('%s', '3e71601419cf')" % FIX3),
+    71: ("--first-chain refused when an earlier PASS log names a cur (the newest log's commits row a MISS)",
+         lambda m: chain(m, C3E, S2, "x"), "MISS: --first-chain given, but %s" % FIX3),
+    72: ("a commit in prev..cur changes an older job's log (K, in prev's tree) rather than adding its own",
+         lambda m: chain(m, T1, T2), "changes an older job's gate_check log (K-gate_check.txt)"),
+    73: ("control: the same job's rerun of its own log (added after prev) is fine", lambda m: chain(m, C4C, T1b),
+         "ok: ; chained from K-gate_check.txt"),
+    74: ("a merge whose parents' last chained logs name different curs (3e71601, 4cf6a4d)",
+         lambda m: chain(m, C4C, M), "name different curs"),
+    75: ("control: a merge whose parents chain to the same cur", lambda m: chain(m, C3E, M2),
+         "ok: ; chained from L1-gate_check.txt"),
+}
+
+
+def load(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+GC = load(os.path.join(HERE, "gate_check.py"), "gate_check_real")
+for n, (text, fn, want) in sorted(UNIT.items()):
+    got = fn(GC)
+    case(n, "chain: " + text, False, want not in got, got[:160])
+for k, (g, n) in enumerate(sorted(UMARKS.items(), key=lambda kv: kv[1])):
+    mut = re.sub(r"if .*:  # GUARD:%s$" % g, "if False:  # GUARD:%s (mutant)" % g, GSRC, count=1, flags=re.M)
+    mut = mut.replace("HERE = os.path.dirname(os.path.abspath(__file__))", "HERE = %r" % HERE)
+    mp = os.path.join(SCR, "gate_check_mut_%s.py" % g)
+    open(mp, "w").write(mut)
+    text, fn, want = UNIT[n]
+    try:
+        got = fn(load(mp, "gate_check_mut_%s" % g))
+    except Exception as e:
+        got = "crashes: %s" % type(e).__name__
+    case(76 + k, "gate_check mutant without the chain's %r guard: case %d goes wrong" % (g, n), True,
+         mut != GSRC and want not in got, got[:120])
+NEW = [DANGLE, S1, S2, T1, T1b, T2, MA, MB, M, MC, M2]
+print("scratch commits (case 54 and the chain; none in the real store): " + " ".join(c[:12] for c in NEW))
 
 print("\n%d cases, %d wrong: %s" % (len(ran), len(bad), bad or "none"))
 sys.exit(1 if bad else 0)
