@@ -296,6 +296,8 @@ def netlist_check(path, rails=None, exempt=None):
 
 def pair_kind(s, r):
     """'H' if rail net r is checked against safety net s (stuck high), 'L' for stuck low, else None."""
+    if same_node(s, r):
+        return None
     if s in SAFE_HIGH:
         if r in (RAILS_PP if s in SAFE_PP else RAILS):
             return "H"
@@ -386,7 +388,7 @@ def items(b, nets, layer, zones):
         for pd in f.Pads():
             n = short(pd.GetNetname())
             if n in nets and pd.IsOnLayer(layer) and pd.FlashLayer(layer):
-                sg = _poly_segs(pd.GetEffectivePolygon(layer, p.ERROR_INSIDE))
+                sg = _poly_segs(pd.GetEffectivePolygon(layer, PAD_ERR))
                 if sg:
                     out.append(Item(n, "pad", "%s.%s" % (f.GetReference(), pd.GetNumber()), sg, f, pd))
     if zones:
@@ -441,7 +443,7 @@ def _pad_segs(pd, layer, cache):
     # keyed by names and position, not id(): SWIG proxies are temporary and their ids get reused
     k = (pd.GetParentFootprint().GetReference(), pd.GetNumber(), pd.GetPosition().x, pd.GetPosition().y, layer)
     if k not in cache:
-        cache[k] = _poly_segs(pd.GetEffectivePolygon(layer, p.ERROR_INSIDE))
+        cache[k] = _poly_segs(pd.GetEffectivePolygon(layer, PAD_ERR))
     return cache[k]
 
 
@@ -503,6 +505,13 @@ def _waive_at(wp, layer, sn, rn, P, Q, d):
 
 
 STEP = 0.05     # mm between the sample points along a safety segment
+# Job 0d.3b (the lead, from the single-short screen of fb4ab96): the gap is exact, not sampled. Each (safety segment,
+# other segment) pair's exact closest points join the sample points, so the minimum is the true edge-to-edge distance
+# of the two outlines (a 0.2981 mm gap that points 0.05 mm apart read as 0.300 is a spot). Pad outlines are taken with
+# the arc error outside the pad (PAD_ERR), so a rounded pad is never read smaller than it is (KiCad's own collide on
+# the same pair agrees to a few um; test_railgap checks it).
+PAD_ERR = p.ERROR_OUTSIDE
+EXACT = True    # (test_railgap's mutant turns it off)
 
 
 def _samples(sg):
@@ -550,13 +559,17 @@ def spots(b, gap=GAP, waive=True, kindfn=None, safe_set=None, rail_set=None):
                 kd = kindfn(si.net, ri.net)
                 bad, ok = None, None
                 for sg, rss in segmap.values():
+                    cands = []
                     for (x, y, r) in _samples(sg):
                         best = None
                         for rs in rss:
                             d, ps, pr = _closest((x, y, x, y, r), rs)
                             if best is None or d < best[0]:
                                 best = (d, ps, pr)
-                        d, ps, pr = best
+                        cands.append(best)
+                    for rs in (rss if EXACT else ()):     # job 0d.3b: each segment pair's exact closest points
+                        cands.append(_closest(sg, rs))    # centerline points, as the samples
+                    for d, ps, pr in cands:
                         if d >= gap:
                             continue
                         w = _waive_at(wp, layer, si.net, ri.net, ps, pr, d) if waive else None
@@ -608,10 +621,12 @@ DATA_RE = re.compile(r"^(.*(^|_)(TXD?|RXD?|TXB|TX_[A-Z]|RX_[A-Z]|SCK|SCL|SDA|MOS
                      r"|.*PWM.*|(M_)?WS[1-4](_SIG|_F|_E|_B)?|N_ENC[12]_[AB]|ENC[12][AB]_B|EXP_ENC[12]_[AB]|ESP4)$")
 DATA_NOT = {"SS_LED_A", "SS_LED_D", "CAN_TERM"}
 # Waived spots the gate accepts (pin pitch): (safe, rail, part). Each is a part's own adjacent pins.
-WIDE_WAIVED_OK = set()
+WIDE_WAIVED_OK = {("K1_Q3", "K1_Q4", "JP701")}     # job 0d.3b: the fallback pair at JP701's own pads
 
 
-G_NETS = ["WDT_OK", "STR_OK", "K1_ALLOW"]
+# job 0d.3b: plus the Start gate (the screen), and START_GATE_N and K1_ON (CheckJob0d3 SHOULD 4: push-pull against
+# push-pull beside the Start and coil-drive nets)
+G_NETS = ["WDT_OK", "STR_OK", "K1_ALLOW", "START_GATE", "START_PULSE", "START_GATE_N", "K1_ON"]
 PP_PARTS = {"U401", "U501", "U504", "U1601"}          # ESP32, TCA9534, TCA9535 x2: GPIO pins drive push-pull
 PP_SOCKETS = {"J1501", "J1502", "J1503", "J1504", "J1505"}   # the H7's Zio / ST morpho sockets
 PP_FILE = os.path.join(HERE, "pushpull_nets.txt")
@@ -631,12 +646,248 @@ def pushpull_from_netlist(path):
 
 
 def read_pushpull(path=PP_FILE):
+    """pushpull_nets.txt as a set. Job 0d.3b (CheckJob0d3 SHOULD 2): a missing file is an error, not an empty set
+    (class G would pass silently)."""
     if not os.path.exists(path):
-        return set()
+        raise FileNotFoundError("rail_rule: %s is missing; write it with pushpull_from_netlist()" % path)
     return {ln.strip() for ln in open(path) if ln.strip() and not ln.startswith("#")}
 
 
 PUSH_PULL = read_pushpull()
+# Job 0d.3b (CheckJob0d3 SHOULD 2): a net fed from a push-pull output through a series resistor of SERIES_MAX or
+# less drives nearly as hard (330R: 10 mA), so it is a push-pull net too (H7_HB from M_HB through R1506, K1A_H7 from
+# M_K1_ALLOW through R1568). SERIES is that list as built, (driver, driven net, ref); test_railgap checks it against
+# series_from_netlist() both ways. SERIES_NOT: driven nets that aren't push-pull for all that, each with its reason.
+SERIES_MAX = 1000.0
+SERIES_NOT = {
+    "H7_NRST": "the H7's NRST pin is open-drain with a pull-up (M_NRST is the socket pin, not a driver)",
+}
+SERIES = [
+    ("PUMP_GH", "PUMP_G", "R1001"), ("PUMP_GL", "PUMP_G", "R1002"), ("TRK_PWR_EN", "TRK_ENG", "R1103"),
+    ("MODEM_TX_B", "MODEM_TX_O", "R1105"), ("MODEM_RX", "MODEM_RX_I", "R1106"), ("GPS_TX_B", "GPS_TX_O", "R1107"),
+    ("GPS_RX", "GPS_RX_I", "R1108"), ("MDDS_F_BUF", "PF_AT_LIM_N", "R1209"), ("MDDS_R_BUF", "PR_AT_LIM_N", "R1210"),
+    ("M_PWM_L", "H7_PWM_L", "R1504"), ("M_PWM_R", "H7_PWM_R", "R1505"), ("M_HB", "H7_HB", "R1506"),
+    ("M_SCL", "H7_SCL", "R1509"), ("M_STRAP", "H7_STRAP", "R1510"), ("M_MB", "MB_M", "R1521"),
+    ("M_PACK", "PACK_M", "R1522"), ("M_K1_ALLOW", "K1A_H7", "R1568"), ("HOLD_IN", "HOLD_CH", "R1704"),
+    ("PF_PWML_G", "PF_PWM_L", "R1806"), ("PF_PWMR_G", "PF_PWM_R", "R1807"), ("PF_DIRL_G", "PF_DIR_L", "R1808"),
+    ("PF_DIRR_G", "PF_DIR_R", "R1809"), ("PF_DSE_G", "PF_DRV_SLEEP_EN", "R1810"), ("PR_PWML_G", "PR_PWM_L", "R1816"),
+    ("PR_PWMR_G", "PR_PWM_R", "R1817"), ("PR_DIRL_G", "PR_DIR_L", "R1818"), ("PR_DIRR_G", "PR_DIR_R", "R1819"),
+    ("PR_DSE_G", "PR_DRV_SLEEP_EN", "R1820"), ("WS3", "WS3_E", "R2028"), ("WS4", "WS4_E", "R2037"),
+    ("UARTA_TX_B", "EXP_UARTA_TX", "R2121"), ("UARTB_TX_B", "EXP_UARTB_TX", "R2122"), ("PWM1_B", "EXP_PWM1", "R2123"),
+    ("PWM2_B", "EXP_PWM2", "R2124"), ("PWM3_B", "EXP_PWM3", "R2125"), ("PWM4_B", "EXP_PWM4", "R2126"),
+    ("N_RELAY_EN", "RELAY_EN_O", "R2127"), ("N_DISP_SCK", "DISP_SCK", "R2140"), ("N_DISP_MOSI", "DISP_MOSI", "R2141"),
+    ("N_DISP_CS", "DISP_CS", "R2142"), ("N_DISP_DC", "DISP_DC", "R2143"), ("N_DISP_RST", "DISP_RST", "R2144"),
+    ("N_DISP_BL", "DISP_BL", "R2145"), ("N_SD_CS", "SD_CS", "R2146"), ("CHAINOK_B", "CHAIN_OK", "R2147"),
+    ("N_I2C4_SCL", "EXP_I2C4_SCL", "R2161"), ("N_I2C4_SDA", "EXP_I2C4_SDA", "R2162"), ("CH_TXD", "CH_TXD_R", "R303"),
+    ("CH_TXB", "CH_RXD", "R304"), ("CON_EN", "CON_LSG", "R735"), ("K_BUF", "CON_RST", "R753"),
+    ("PRE_DONE", "SW_RST", "R754"), ("K_BUF", "PW_RST", "R766"), ("REMOTE_START", "RS_D", "R769"),
+]
+
+
+def series_from_netlist(path, pp=None):
+    """The (driver, driven, ref) series links of a kicad-cli netlist: a fitted two-pin resistor of 1 ohm to
+    SERIES_MAX from a push-pull net (pp, default PUSH_PULL) to a net that isn't push-pull, a rail, GND or in
+    SERIES_NOT. One step, as built (a chain of two would show as a new driver after a rerun)."""
+    nets, comps = read_netlist(path)
+    pp = PUSH_PULL if pp is None else pp
+    pins = {}
+    for n_, nodes in nets.items():
+        for ref, pin, _, _ in nodes:
+            pins.setdefault(ref, {})[pin] = n_
+    out = set()
+    for ref, (val, _) in comps.items():
+        pr = pins.get(ref, {})
+        if not ref.startswith("R") or "DNP" in val or len(pr) != 2:
+            continue
+        o = r_ohms(val)
+        if o is None or o == 0 or o > SERIES_MAX:
+            continue
+        a_, b_ = pr.values()
+        for x, y in ((a_, b_), (b_, a_)):
+            if x in pp and y not in pp and y not in RAILS and y not in LOGIC_RAILS and y != "GND" and \
+                    not y.startswith("unconnected") and y not in SERIES_NOT:
+                out.add((x, y, ref))
+    return sorted(out)
+
+
+def _series_close():
+    PUSH_PULL.update(y for _, y, _ in SERIES if y not in SERIES_NOT)
+
+
+# ---- job 0d.3b (the lead, from the single-short screen of fb4ab96): links, and five more WIDEGAP classes ----
+# LINKS: the as-built links that make two net names one node: 0R resistors, solder jumpers bridged by copper, and the
+# 0R mode links as fitted (mode B: pads 2-3). Every list below is closed over them at import (close_lists), so a net
+# that is a rail, a safety net or a push-pull output through a link is one too (START_CHG_SEL is 3V3 through JP702;
+# STR_IN is H7_NRST through R1557), and two names of one node are never a spot. test_railgap checks this list against
+# the netlist (links_from_netlist), both ways.
+LINKS = [
+    ("K1_Q3", "K1_Q4", "JP701"), ("3V3", "START_CHG_SEL", "JP702"),
+    ("H7_PWM_L", "PWM_L", "R1533"), ("H7_PWM_R", "PWM_R", "R1535"), ("H7_SDA", "SAFE_SDA", "R1537"),
+    ("H7_SCL", "SAFE_SCL", "R1539"), ("ESP25", "SCK_E", "R1544"), ("ESP33", "MOSI_E", "R1545"),
+    ("ESP4", "H7_MISO", "R1546"), ("CS_E", "ESP14", "R1548"), ("MODE_E", "ONB_SNS", "R1550"),
+    ("START_E", "START_SENSE", "R1551"), ("CHARGER_PRESENT", "CHG_E", "R1552"), ("MB_M", "MOTOR_POWER_SENSE", "R1553"),
+    ("PACK_M", "PACK_SENSE", "R1554"), ("PWM_L", "RBL_E", "R1555"), ("PWM_R", "RBR_E", "R1556"),
+    ("H7_NRST", "STR_IN", "R1557"), ("WS1_FBT", "WS1_LDO", "R2004"), ("WS2_FBT", "WS2_LDO", "R2013"),
+    ("WS3_FBT", "WS3_LDO", "R2022"), ("WS4_FBT", "WS4_LDO", "R2031"), ("DISP_MISO", "DISP_MISO_L", "R2163"),
+    ("H7_HB", "HEARTBEAT_SEL", "R602"), ("MB_CMP", "MB_SEL", "R745"), ("K1_ALLOW", "K1A_H7", "R781"),
+]
+_GROUP = {}
+
+
+def _build_groups():
+    _GROUP.clear()
+    for a_, b_, _ in LINKS:
+        ga, gb = _GROUP.get(a_, {a_}), _GROUP.get(b_, {b_})
+        g = ga | gb
+        for n_ in g:
+            _GROUP[n_] = g
+
+
+def node(n):
+    """Every name of net n's node (n alone if it has no link)."""
+    return _GROUP.get(n, {n})
+
+
+def same_node(a, b):
+    return a == b or b in _GROUP.get(a, ())
+
+
+def _close(st):
+    add = set()
+    for n_ in st:
+        add |= node(n_)
+    st |= add
+
+
+def links_from_netlist(path):
+    """The fitted links of a kicad-cli netlist, as sorted [(net, net, ref)]: 0R two-pin resistors, fitted 0R mode links
+    (footprint ..._FitB: pads 2-3; _FitA: pads 1-2), and SolderJumper footprints bridged by copper (check_netlist's
+    rule: _Bridged12 / _Bridged_ pads 1-2, _Bridged23 pads 2-3, _Bridged123 all). DNP parts are skipped."""
+    s_ = open(path).read()
+    fps = {}
+    for m in re.finditer(r'\(comp\s*\(ref "([^"]+)"\)\s*\(value "([^"]*)"\)(.*?)\(sheetpath', s_, re.S):
+        f_ = re.search(r'\(footprint "([^"]*)"\)', m.group(3))
+        fps[m.group(1)] = (m.group(2), f_.group(1) if f_ else "")
+    pins = {}
+    nets, _ = read_netlist(path)
+    for n_, nodes in nets.items():
+        for ref, pin, _, _ in nodes:
+            pins.setdefault(ref, {})[pin] = n_
+    out = set()
+    for ref, (val, fp_) in fps.items():
+        pp = pins.get(ref, {})
+        if "DNP" in val:
+            continue
+        name_ = fp_.split(":")[-1]
+        pairs = []
+        if name_.startswith("SolderJumper-") and "_Bridged" in name_:
+            if "Bridged123" in name_ or "Bridged2Bar123" in name_:
+                pairs = [("1", "2"), ("2", "3")]
+            elif "Bridged23" in name_:
+                pairs = [("2", "3")]
+            else:
+                pairs = [("1", "2")]
+        elif ref.startswith("R") and r_ohms(val) == 0:
+            if "ModeLink" in name_:
+                pairs = [("2", "3")] if name_.endswith("FitB") else [("1", "2")]
+            elif len(pp) == 2:
+                pairs = [tuple(sorted(pp))]
+        for a_, b_ in pairs:
+            na, nb = pp.get(a_), pp.get(b_)
+            if na and nb and na != nb and not na.startswith("unconnected") and not nb.startswith("unconnected"):
+                out.add(tuple(sorted((na, nb))) + (ref,))
+    return sorted(out)
+
+
+# A (allow): K1_ALLOW's node (K1_ALLOW, K1A_H7) and M_K1_ALLOW against every net but GND and RAILGAP's rails and
+# pull-ups. R779's 100k holds Q729 off only while PE0 drives or floats: any neighbor that can put 1 V on the node
+# (a divider, a bus line, a heartbeat, an LDO feedback node), or that drives harder than PE0's 330R, holds K1
+# allowed (the screen's K1A_H7-H7_HB run, -CANL, -K_BUF, -EXP_I2C4_SDA, -WS1_FB).
+A_NETS = {"K1_ALLOW", "K1A_H7", "M_K1_ALLOW"}
+A_EXEMPT = {
+    "TMR_RC": "2 uF through 1M: PE0 low wins in ~2 ms; with PE0 Hi-Z it leaves ~3 V decaying over 0.2 s, a delay only "
+              "(the stretch drops K1 at once). The screen: not real",
+}
+# P (coil high side): K1_COIL_HI and K1_HOLD against every net but GND, RAILGAP's RAILS_PP and the coil chain
+# (WIDEGAP S). The coil is 1152 ohm and must release under 1.2 V: a logic output (2-3 V through under 2 kohm) holds
+# K1 in through an e-stop press, and a logic part on the coil takes ~60 mA (the screen's CMP_ON, K1_ON, PWM_L and
+# the damage paths DRV_RUN, PR_PWML_G, PR_PWM_R, SW_EN).
+P_NETS = {"K1_COIL_HI", "K1_HOLD"}
+P_EXEMPT = {
+    "CHAIN_K": "fed only from STOP_RET through K1 pole B: no source past the e-stop loop (the screen: not a hold)",
+}
+# Q (Q702's gate): QST_G and QST_DRV against every net but RAILS_PP. Anything that pulls the gate a few volts under
+# STOP_RET turns Q702 on: the Start held (the screen's K1_COIL_HI-QST_G gate-drain short).
+Q_NETS = {"QST_G", "QST_DRV"}
+Q_EXEMPT = {
+    "STOP_RET": "R707 100k's other end: a short only holds Q702 off (no Start)",
+}
+# T (Start input): START_DB and START_RAW against every net but GND and the always-on logic rails. A net that rises
+# on its own is a Start press: a rising bus (back-EMF, the robot pushed) or a logic output (the screen's
+# START_DB-3V3_MOTOR, -BUS_GOOD_BRK, START_RAW-MOTOR_BUS_IN). A DC level gives one attempt only, by design.
+T_NETS = {"START_DB", "START_RAW"}
+T_STATIC = {"3V3", "MOD_3V3", "3V3_PERIPH", "3V3_BUCK", "EXP_3V3", "TRK_3V3", "USB_3V3", "START_CHG_SEL"}
+T_EXEMPT = {}
+# R (one-shot timing): the RCext nodes. WDT_RC (U601, with J601's WDT_R150 / WDT_R250) and ST_RC (U701) held low
+# stretch the pulse forever (WDT_OK stuck high); held high they only shorten it (fails safe), so the rails are exempt.
+# STR_RC and STR_CX (U602's pins 7 and 6) held anywhere end the NRST stretch at once; only GND (Cext's return, EST)
+# is exempt. The timing capacitor's own two nets are exempt (a shorted cap shortens the pulse).
+R_LO_NETS = {"WDT_RC", "WDT_R150", "WDT_R250", "ST_RC"}
+R_HI_NETS = {"STR_RC", "STR_CX"}
+R_EXEMPT = {
+    ("WDT_RC", "WDT_CX"): "U601's timing cap (C602, C604, C605): a short shortens the pulse, WDT_OK low (fails safe)",
+    ("WDT_R150", "WDT_CX"): "as WDT_RC-WDT_CX", ("WDT_R250", "WDT_CX"): "as WDT_RC-WDT_CX",
+    ("ST_RC", "ST_CX"): "U701's timing cap (C702): a short shortens the Start pulse (no Start: fails safe)",
+}
+# N (NRST): H7_NRST's node (STR_IN) against the push-pull outputs. A driven-high net holds NRST up through R1511's
+# 100R, so U602 never sees an H7 reset (the NRST stretch lost; K1_ALLOW still drops). RAILGAP holds it from the rails.
+N_NETS = {"H7_NRST", "STR_IN"}
+N_EXEMPT = {}
+# X (CheckJob0d3's SHOULDs 5-7 and CHARGER_PRESENT, the lead's call): four more single-short holds.
+# - STOP_RET (the e-stop loop's return, K1's only feed) against every net but GND: a short feeds the net from past
+#   the e-stop (STOP_RET-CON_LSG closes the contactor with no CON_EN or precharge; -SAFETY_24V bypasses the loop).
+# - CHARGER_PRESENT's node (with CHG_E) against GND: a short reads "no charger" (firmware's lockout is the only one
+#   as built, Q704 DNP), so the robot arms with a charger in.
+# - KB_S against the rails and push-pull outputs: armed it is GND through Q730, so a short overloads the driver.
+# - K1_Q3 against K1_Q4 (the fallback build: JP701 cut, Q704 fitted): one short bypasses Q704, the hardware charger
+#   lockout. Held here though JP701 makes them one node as built; JP701's own pads are waived (WIDE_WAIVED_OK).
+X_STOP = {"STOP_RET"}
+X_CHG = {"CHARGER_PRESENT"}
+X_KBS = {"KB_S"}
+X_FALLBACK = ("K1_Q3", "K1_Q4")
+X_EXEMPT = {
+    ("STOP_RET", "QST_G"): "R707 100k's other end: a short only holds Q702 off (no Start)",
+    ("STOP_RET", "QST_DRV"): "Q702's gate drive: as QST_G, a short holds Q702 off",
+}
+WIDE_KINDS = "SDGAPQTRNX"
+
+
+def wide_exempt(k, s, r):
+    """The reason a WIDEGAP class k pair (s, r) is exempt by name, or None."""
+    if k == "A":
+        return A_EXEMPT.get(r)
+    if k == "P":
+        return P_EXEMPT.get(r)
+    if k == "Q":
+        return Q_EXEMPT.get(r)
+    if k == "T":
+        return T_EXEMPT.get(r)
+    if k == "R":
+        return R_EXEMPT.get((s, r))
+    if k == "N":
+        return N_EXEMPT.get(r)
+    if k == "X":
+        return X_EXEMPT.get((s, r))
+    if k == "G":
+        return G_EXEMPT.get((s, r))
+    return None
+
+
+G_EXEMPT = {}
+
+
+def _other(r):
+    return r and not r.startswith("unconnected")
 
 
 def is_data(n):
@@ -644,7 +895,58 @@ def is_data(n):
 
 
 def wide_kind(s, r):
-    """'S' if net r is held from coil-chain net s, 'D' if data line r is held from heartbeat net s, else None."""
+    """The WIDEGAP class ('S', 'D', 'G', 'A', 'P', 'Q', 'T', 'R', 'N') that holds net r from net s, or None."""
+    if (s, r) == X_FALLBACK:
+        return "X"      # one node as built (JP701), held for the fallback build
+    k = _wide_kind(s, r)
+    if k is None or same_node(s, r) or wide_exempt(k, s, r):
+        return None
+    return k
+
+
+# the job 0d.3b classes "against every net but ...": (victims, is r excluded as an aggressor for them). route_board
+# draws each as a band pair from this table (pair-keyed exemptions aside, so the router is the stricter).
+VS_ALL = {
+    "A": (A_NETS, lambda r: r in A_NETS or r == "GND" or r in RAILS or r in LOGIC_PULLS or r in A_EXEMPT),
+    "P": (P_NETS, lambda r: r in P_NETS or r == "GND" or r in RAILS_PP or r in COIL_CHAIN or r in P_EXEMPT),
+    "Q": (Q_NETS, lambda r: r in Q_NETS or r in RAILS_PP or r in Q_EXEMPT),
+    "T": (T_NETS, lambda r: r in T_NETS or r == "GND" or r in T_STATIC or r in T_EXEMPT),
+    "RL": (R_LO_NETS, lambda r: r in R_LO_NETS or r in RAILS),
+    "RH": (R_HI_NETS, lambda r: r in R_HI_NETS or r == "GND"),
+    "XS": (X_STOP, lambda r: r in X_STOP or r == "GND" or ("STOP_RET", r) in X_EXEMPT),
+    "XC": (X_CHG, lambda r: r != "GND"),
+    "XK": (X_KBS, lambda r: r in X_KBS or not (r in RAILS or r in LOGIC_RAILS or r in PUSH_PULL)),
+}
+
+
+def _wide_kind(s, r):
+    if not _other(r):
+        return None
+    if s in A_NETS and r not in A_NETS and r != "GND" and r not in RAILS and r not in LOGIC_PULLS:
+        return "A"
+    if s in P_NETS and r not in P_NETS and r != "GND" and r not in RAILS_PP and r not in COIL_CHAIN:
+        return "P"
+    if s in Q_NETS and r not in Q_NETS and r not in RAILS_PP:
+        return "Q"
+    if s in T_NETS and r not in T_NETS and r != "GND" and r not in T_STATIC:
+        return "T"
+    if s in R_LO_NETS and r not in R_LO_NETS and r not in RAILS:
+        return "R"
+    if s in R_HI_NETS and r not in R_HI_NETS and r != "GND":
+        return "R"
+    if s in N_NETS and r in PUSH_PULL and r not in N_NETS:
+        return "N"
+    if s in X_STOP and r not in X_STOP and r != "GND":
+        return "X"
+    if s in X_CHG and r == "GND":
+        return "X"
+    if s in X_KBS and r not in X_KBS and (r in RAILS or r in LOGIC_RAILS or r in PUSH_PULL):
+        return "X"
+    return _wide_kind0(s, r)
+
+
+def _wide_kind0(s, r):
+    """Job 0d.3's classes S, D and G."""
     if s in COIL_CHAIN:
         if r in COIL_CHAIN:
             if COIL_CHAIN.index(s) < COIL_CHAIN.index(r) and frozenset((s, r)) not in CHAIN_SAME:
@@ -660,10 +962,16 @@ def wide_kind(s, r):
     return None
 
 
+def wide_safe():
+    """Every net WIDEGAP holds other nets from."""
+    return (set(COIL_CHAIN) | HB_NETS | set(G_NETS) | A_NETS | P_NETS | Q_NETS | T_NETS | R_LO_NETS | R_HI_NETS
+            | N_NETS | X_STOP | X_CHG | X_KBS | {X_FALLBACK[0]})
+
+
 def wide_spots(b, gap=GAP):
     """WIDEGAP's (spots, waived spots), as spots()."""
     names = {short(ni.GetNetname()) for ni in b.GetNetsByNetcode().values()}
-    return spots(b, gap, True, wide_kind, set(COIL_CHAIN) | HB_NETS | set(G_NETS), names)
+    return spots(b, gap, True, wide_kind, wide_safe(), names)
 
 
 def wide_gate(sp, ws):
@@ -814,3 +1122,18 @@ def fmt(s):
         (" " + " ".join(s["refs"])) if s["refs"] else "", ",".join(s["what"]),
         ("; WAIVED at " + " ".join(s.get("at", []))) if s.get("waived") else "") + \
         ((" [" + s["why"] + "]") if s.get("why") else "")
+
+
+def close_lists():
+    """Close every list over LINKS, in place (job 0d.3b)."""
+    global RAILS_PP
+    _build_groups()
+    _series_close()
+    for st in (SAFE_HIGH, SAFE_LOW, SAFE_PP, RAILS, LOGIC_RAILS, LOGIC_PULLS, PULL_HELD, HB_NETS, PUSH_PULL, A_NETS,
+               P_NETS, Q_NETS, T_NETS, T_STATIC, R_LO_NETS, R_HI_NETS, N_NETS, X_STOP, X_CHG, X_KBS):
+        _close(st)
+    RAILS_PP.clear()
+    RAILS_PP |= RAILS - LOGIC_RAILS
+
+
+close_lists()

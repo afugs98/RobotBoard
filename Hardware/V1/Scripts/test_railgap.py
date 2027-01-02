@@ -34,6 +34,15 @@ E, WIDEGAP (job 0d.3, CheckJob0c0d MUST 2 and the lead's heartbeat and class G c
  48 K1_Q2 beside K1_COIL_LO is a spot, K1_Q3/K1_Q4 (one node through JP701) isn't; 49 the data-line list;
  50 the router's S, D and G bits; 51 START_GATE beside WDT_OK is a G spot, TMR_HI isn't; 52 pushpull_nets.txt
  equals the netlist's push-pull outputs; 53 STR_OK and K1_ALLOW are held from CON_DLY, WDT_OK not from itself or GND
+F, job 0d.3b (the single-short screen of fb4ab96): 54 LINKS is exactly the netlist's fitted links, and every list is
+ closed over them (START_CHG_SEL a rail, STR_IN an N net); 55 START_CHG_SEL beside START_GATE is a RAILGAP spot;
+ 56 the exact gap: a PACK_PROT via 0.2998 mm from K1_HOLD, between two sample points, is a spot (and KiCad's own
+ collide agrees), and the same with the exact pass taken out isn't (mutant); 57-63 each new class, planted at
+ 0.20 mm (a spot), 0.35 mm (none), an exempt or excluded neighbor (none), and with the class taken out (mutant: none):
+ 57 A (H7_HB, CANL beside K1A_H7), 58 P (CMP_ON beside K1_COIL_HI; CHAIN_K and PACK_PROT not P), 59 Q (GND beside
+ QST_G; STOP_RET not), 60 T (BUS_GOOD_BRK and 3V3_MOTOR beside START_DB; 3V3 not), 61 R (GND beside WDT_RC, 3V3 beside
+ STR_RC; 3V3 beside WDT_RC and WDT_CX beside WDT_RC not), 62 N (K_BUF beside H7_NRST; TMR_HI not), 63 G (BUS_GOOD_BRK
+ beside START_PULSE); 64 the router's bits hold each new class both ways
 """
 import math
 import os
@@ -472,9 +481,11 @@ for n_ in ("OPT_B", "CON_G"):
     got.append(n_ in m_)
 case(38, "list test with OPT_B, then CON_G, taken off RAILS names each", True, all(got), str(got))
 # job 0c (CheckJob0b NIT 5): the pull-held nets are held against the logic-rail pull-ups, named in rail_rule
-case(40, "rail_rule.LOGIC_PULLS is exactly the list test's logic-rail pull-ups (%d)" % len(logic_pull), False,
-     set(RG.LOGIC_PULLS) != set(logic_pull), "only in rail_rule %s; only in the netlist %s" % (
-         sorted(set(RG.LOGIC_PULLS) - set(logic_pull)), sorted(set(logic_pull) - set(RG.LOGIC_PULLS))))
+_lp = set(logic_pull)
+RG._close(_lp)      # job 0d.3b: rail_rule's lists are closed over LINKS
+case(40, "rail_rule.LOGIC_PULLS is exactly the list test's logic-rail pull-ups (%d), closed over LINKS" % len(_lp),
+     False, set(RG.LOGIC_PULLS) != _lp, "only in rail_rule %s; only in the netlist %s" % (
+         sorted(set(RG.LOGIC_PULLS) - _lp), sorted(_lp - set(RG.LOGIC_PULLS))))
 case(40, "K1_ALLOW against MDDS_OE_N (a 100k pull-up) is held; K_BUF (push-pull) against it isn't", False,
      RG.pair_kind("K1_ALLOW", "MDDS_OE_N") != "H" or RG.pair_kind("K_BUF", "MDDS_OE_N") is not None,
      "%s / %s" % (RG.pair_kind("K1_ALLOW", "MDDS_OE_N"), RG.pair_kind("K_BUF", "MDDS_OE_N")))
@@ -525,11 +536,12 @@ for n_, net_, gap_, want_ in ((51, "START_GATE", 0.20, True), (51, "START_GATE",
         net_, "U702's push-pull output" if net_ == "START_GATE" else "an RC node, not push-pull", gap_), want_, bool(h_),
         "; ".join(RG.fmt(x) for x in h_))
 pp_ = set(RG.pushpull_from_netlist(netf))
+ppf = RG.read_pushpull()
 case(52, "pushpull_nets.txt is exactly the netlist's push-pull output nets (%d)" % len(pp_), False,
-     pp_ != RG.PUSH_PULL or not {"CON_DLY", "START_GATE", "K_BUF", "STR_Q"} <= pp_ or "TMR_HI" in pp_,
-     "only in the file %s; only in the netlist %s" % (sorted(RG.PUSH_PULL - pp_)[:5], sorted(pp_ - RG.PUSH_PULL)[:5]))
-case(53, "STR_OK and K1_ALLOW are held from CON_DLY; WDT_OK isn't held from itself or from GND here", False,
-     RG.wide_kind("STR_OK", "CON_DLY") != "G" or RG.wide_kind("K1_ALLOW", "CON_DLY") != "G"
+     pp_ != ppf or not {"CON_DLY", "START_GATE", "K_BUF", "STR_Q"} <= pp_ or "TMR_HI" in pp_,
+     "only in the file %s; only in the netlist %s" % (sorted(ppf - pp_)[:5], sorted(pp_ - ppf)[:5]))
+case(53, "STR_OK is held from CON_DLY (G), K1_ALLOW too (A); WDT_OK isn't held from itself or from GND here", False,
+     RG.wide_kind("STR_OK", "CON_DLY") != "G" or RG.wide_kind("K1_ALLOW", "CON_DLY") != "A"
      or RG.wide_kind("WDT_OK", "WDT_OK") is not None or RG.wide_kind("WDT_OK", "GND") is not None)
 if not NOROUTER:
     o1, o2, o3 = RB.rg_bits("K1_COIL_LO"), RB.rg_bits("CON_DLY"), RB.rg_bits("H7_HB")
@@ -540,6 +552,172 @@ if not NOROUTER:
     case(50, "the router's band holds the coil chain from CON_DLY and H7_HB from TFT_SCK, both ways", False,
          not (o1[1] & o2[0] and o2[1] & o1[0] and o3[1] & o4[0] and o4[1] & o3[0]) or (RB.rg_bits("OPT_B") or (0, 0))[0] & RB.RG_AN,
          "%s %s %s %s" % (o1, o2, o3, o4))
+
+# ---------------- F: job 0d.3b (the lead, from the single-short screen of fb4ab96)
+lk = set(RG.links_from_netlist(netf))
+have = {tuple(sorted(x[:2])) + (x[2],) for x in RG.LINKS}
+unclosed = [n_ for n_ in ("START_CHG_SEL",) if n_ not in RG.RAILS] + [n_ for n_ in ("STR_IN",) if n_ not in RG.N_NETS]
+case(54, "LINKS is exactly the netlist's fitted links (%d: 0R, bridged jumpers, fitted 0R mode links), and the lists "
+     "are closed over them" % len(lk), False, lk != have or bool(unclosed),
+     "only in rail_rule %s; only in the netlist %s; not closed %s" % (sorted(have - lk), sorted(lk - have), unclosed))
+sg_ = seg_of("START_GATE", p.F_Cu)
+(ax, ay, bx, by), mid, _ = beside(sg_, 0.20, 0.2)
+t_ = add_track("START_CHG_SEL", p.F_Cu, ax, ay, bx, by, 0.2)
+h_, _, _ = new_spots(("START_GATE", "START_CHG_SEL"), mid)
+b.Remove(t_)
+case(55, "START_CHG_SEL (3V3 through JP702) 0.20 mm beside START_GATE is a RAILGAP spot", True, bool(h_),
+     "; ".join(RG.fmt(x) for x in h_))
+
+
+def via_off(t, gap, d, frac):
+    """A via of diameter d beside track t at fraction frac along it, edge gap `gap`."""
+    s, e = t.GetStart(), t.GetEnd()
+    x0, y0, x1, y1 = p.ToMM(s.x), p.ToMM(s.y), p.ToMM(e.x), p.ToMM(e.y)
+    L = math.hypot(x1 - x0, y1 - y0)
+    ux, uy = (x1 - x0) / L, (y1 - y0) / L
+    off = p.ToMM(t.GetWidth()) / 2 + gap + d / 2
+    return x0 + ux * L * frac - uy * off, y0 + uy * L * frac + ux * off
+
+
+kh = seg_of("K1_HOLD", p.F_Cu) if any(t.Type() == p.PCB_TRACE_T and sh(t.GetNetname()) == "K1_HOLD" and
+                                      t.GetLayer() == p.F_Cu for t in b.GetTracks()) else seg_of("K1_HOLD", p.B_Cu)
+s_, e_ = kh.GetStart(), kh.GetEnd()
+Lk = p.ToMM(math.hypot(e_.x - s_.x, e_.y - s_.y))
+n_s = max(1, int(math.ceil(Lk / RG.STEP)))
+frac = (math.floor(n_s / 2) + 0.5) / n_s          # half way between two sample points
+vx, vy = via_off(kh, 0.2998, 1.2, frac)
+v_ = add_via("PACK_PROT", vx, vy, 1.2, 0.6)
+h1 = [x for x in RG.spots(b)[0] if (x["safe"], x["rail"]) == ("K1_HOLD", "PACK_PROT") and
+      math.hypot(x["x"] - vx, x["y"] - vy) < 2]
+kc = kh.GetEffectiveShape(kh.GetLayer()).Collide(v_.GetEffectiveShape(kh.GetLayer()), p.FromMM(0.3) - 1)
+RG.EXACT = False
+h2 = [x for x in RG.spots(b)[0] if (x["safe"], x["rail"]) == ("K1_HOLD", "PACK_PROT") and
+      math.hypot(x["x"] - vx, x["y"] - vy) < 2]
+RG.EXACT = True
+b.Remove(v_)
+case(56, "a PACK_PROT via 0.2998 mm from K1_HOLD, between sample points, is a spot; KiCad's collide agrees; without "
+     "the exact pass (mutant) it isn't", False, not h1 or not kc or bool(h2),
+     "exact %s; KiCad collide under 0.3 mm %s; sampled only %s" % (
+         ["%.4f" % x["gap"] for x in h1], kc, ["%.4f" % x["gap"] for x in h2]))
+
+
+def wide_at(victim_t, net, gap):
+    (ax, ay, bx, by), mid, _ = beside(victim_t, gap, 0.2)
+    t_ = add_track(net, victim_t.GetLayer(), ax, ay, bx, by, 0.2)
+    sp_, ws_ = RG.wide_spots(b)
+    b.Remove(t_)
+    return [x for x in sp_ + ws_ if x["rail"] == net and x["safe"] == sh(victim_t.GetNetname())
+            and math.hypot(x["x"] - mid[0], x["y"] - mid[1]) < 1.5]
+
+
+def klass(n, k, victim, plants, gone):
+    """Case n for class k: victim net's longest F.Cu (else B.Cu) track, each (net, gap, want spot) planted beside it;
+    then the mutant: with `gone` (a set of rail_rule) emptied, the first planted spot isn't found."""
+    try:
+        vt = seg_of(victim, p.F_Cu)
+    except ValueError:
+        vt = seg_of(victim, p.B_Cu)
+    for net_, gap_, want_ in plants:
+        h_ = wide_at(vt, net_, gap_)
+        h_ = [x for x in h_ if x["kind"] == k]
+        case(n, "%s %.2f mm beside %s is a %s spot" % (net_, gap_, victim, k), want_, bool(h_),
+             "; ".join(RG.fmt(x) for x in h_))
+    keep = set(gone)
+    gone.clear()
+    h_ = [x for x in wide_at(vt, plants[0][0], plants[0][1]) if x["kind"] == k]
+    gone |= keep
+    case(n, "mutant: class %s taken out, %s beside %s isn't found" % (k, plants[0][0], victim), False, bool(h_))
+
+
+klass(57, "A", "K1A_H7", [("H7_HB", 0.20, True), ("H7_HB", 0.35, False), ("CANL", 0.20, True), ("GND", 0.20, False)],
+      RG.A_NETS)
+klass(58, "P", "K1_COIL_HI", [("CMP_ON", 0.20, True), ("CMP_ON", 0.35, False), ("CHAIN_K", 0.20, False),
+                              ("PACK_PROT", 0.20, False)], RG.P_NETS)
+klass(59, "Q", "QST_DRV", [("GND", 0.20, True), ("GND", 0.35, False), ("STOP_RET", 0.20, False)], RG.Q_NETS)
+klass(60, "T", "START_DB", [("BUS_GOOD_BRK", 0.20, True), ("3V3_MOTOR", 0.20, True), ("BUS_GOOD_BRK", 0.35, False),
+                            ("3V3", 0.20, False)], RG.T_NETS)
+klass(61, "R", "WDT_RC", [("GND", 0.20, True), ("GND", 0.35, False), ("3V3", 0.20, False), ("WDT_CX", 0.20, False)],
+      RG.R_LO_NETS)
+klass(61, "R", "STR_RC", [("3V3", 0.20, True), ("3V3", 0.35, False), ("GND", 0.20, False)], RG.R_HI_NETS)
+klass(62, "N", "H7_NRST", [("K_BUF", 0.20, True), ("K_BUF", 0.35, False), ("TMR_HI", 0.20, False)], RG.N_NETS)
+_g = list(RG.G_NETS)
+klass(63, "G", "START_PULSE", [("BUS_GOOD_BRK", 0.20, True), ("BUS_GOOD_BRK", 0.35, False)], set())
+case(63, "G_NETS holds the Start gate (START_GATE, START_PULSE) and STR_IN is H7_NRST's node", False,
+     not {"START_GATE", "START_PULSE"} <= set(_g) or "STR_IN" not in RG.node("H7_NRST"))
+if not NOROUTER:
+    pairs_ = [("K1A_H7", "H7_HB"), ("K1_COIL_HI", "CMP_ON"), ("QST_G", "GND"), ("START_DB", "BUS_GOOD_BRK"),
+              ("WDT_RC", "GND"), ("STR_RC", "3V3"), ("H7_NRST", "K_BUF"), ("START_PULSE", "BUS_GOOD_BRK")]
+    miss_ = []
+    for a_, c_ in pairs_:
+        oa, oc = RB.rg_bits(a_), RB.rg_bits(c_)
+        if not (oa and oc and oa[1] & oc[0] and oc[1] & oa[0]):
+            miss_.append("%s/%s" % (a_, c_))
+    oa, oc = RB.rg_bits("WDT_RC"), RB.rg_bits("3V3")
+    case(64, "the router's bits hold each new class both ways (and WDT_RC not from 3V3)", False,
+         bool(miss_) or bool(oa[1] & oc[0] & sum(v for v in RB.RG_VS["RL"])), "missing %s" % miss_)
+
+# ---------------- G: job 0d.3b, from CheckJob0d3 (the checker's mutants m4, m7, m8, m10, m11; SHOULD 2; class X)
+ser = set(RG.series_from_netlist(netf, set(RG.read_pushpull())))
+have_s = set(RG.SERIES)
+case(65, "SERIES is exactly the netlist's push-pull nets driven through a series resistor up to 1k (%d), and "
+     "H7_HB, K1A_H7 and SW_RST are push-pull" % len(ser), False,
+     ser != have_s or not {"H7_HB", "K1A_H7", "SW_RST"} <= RG.PUSH_PULL or "H7_NRST" in RG.PUSH_PULL,
+     "only in rail_rule %s; only in the netlist %s" % (sorted(have_s - ser)[:4], sorted(ser - have_s)[:4]))
+try:
+    RG.read_pushpull(os.path.join(SCR, "no_such_pushpull.txt"))
+    raised = False
+except FileNotFoundError:
+    raised = True
+case(66, "read_pushpull fails loudly when its file is missing", False, not raised)
+try:
+    _k2 = seg_of("K1_Q2", p.F_Cu)
+except ValueError:
+    _k2 = seg_of("K1_Q2", p.B_Cu)
+for net_ in ("3V3", "MOD_3V3"):     # m4: a logic rail beside the coil chain (CheckJob0c0d MUST 2's own class)
+    h_ = [x for x in wide_at(_k2, net_, 0.20) if x["kind"] == "S"]
+    case(67, "%s 0.20 mm beside K1_Q2 is an S spot (SINK_EXEMPT holds no logic rail)" % net_, True, bool(h_))
+h_ = [x for x in wide_at(_k2, "CON_DLY", 0.28) if x["kind"] == "S"]     # m8: the gap itself
+case(67, "CON_DLY 0.28 mm beside K1_Q2 is an S spot (the gap is 0.3 mm)", True, bool(h_))
+_dn = []
+for hb_ in sorted(RG.HB_NETS):       # m10: every heartbeat net with copper is held from data
+    try:
+        t_ = seg_of(hb_, p.F_Cu)
+    except ValueError:
+        try:
+            t_ = seg_of(hb_, p.B_Cu)
+        except ValueError:
+            continue
+    if not [x for x in wide_at(t_, "CANL", 0.20) if x["kind"] == "D"]:
+        _dn.append(hb_)
+case(68, "CANL 0.20 mm beside each heartbeat net's copper (%s) is a D spot" % ", ".join(sorted(RG.HB_NETS)), False,
+     bool(_dn), "not found beside %s" % _dn)
+(ax, ay, bx, by), mid, _ = beside(_k2, 0.20, 0.2)      # m7: the gate itself fails a planted spot
+t_ = add_track("CON_DLY", _k2.GetLayer(), ax, ay, bx, by, 0.2)
+sp_, ws_ = RG.wide_spots(b)
+b.Remove(t_)
+fail_ = [x for x in RG.wide_gate(sp_, ws_) if x["rail"] == "CON_DLY" and x["safe"] == "K1_Q2"]
+cr_src = open(os.path.join(HERE, "check_routing.py")).read()
+case(69, "wide_gate fails a planted S spot, and check_routing's WIDEGAP row counts wide_gate's list", False,
+     not fail_ or "RG.wide_gate(" not in cr_src)
+fake = {"safe": "K1_ON", "rail": "ARMED_L", "kind": "G", "layer": "F.Cu", "gap": 0.15, "x": 0, "y": 0, "n": 1,
+        "refs": [], "box": (0, 0, 0, 0), "what": [], "waived": True, "at": ["U9999"]}
+ok_ = dict(fake, safe="K1_Q3", rail="K1_Q4", kind="X", at=["JP701"])
+case(70, "a waived spot not in WIDE_WAIVED_OK fails the gate (m11); one that is listed doesn't", False,
+     len(RG.wide_gate([], [fake])) != 1 or len(RG.wide_gate([], [ok_])) != 0)
+klass(71, "X", "STOP_RET", [("CON_LSG", 0.20, True), ("CON_LSG", 0.35, False), ("GND", 0.20, False),
+                            ("QST_G", 0.20, False)], RG.X_STOP)
+klass(71, "X", "CHARGER_PRESENT", [("GND", 0.20, True), ("GND", 0.35, False), ("3V3", 0.20, False)], RG.X_CHG)
+klass(71, "X", "KB_S", [("3V3", 0.20, True), ("RDY_OR", 0.20, True), ("3V3", 0.35, False), ("GND", 0.20, False)],
+      RG.X_KBS)
+try:
+    _q3 = seg_of("K1_Q3", p.F_Cu)
+except ValueError:
+    _q3 = seg_of("K1_Q3", p.B_Cu)
+h_ = [x for x in wide_at(_q3, "K1_Q4", 0.20) if x["kind"] == "X"]
+case(72, "K1_Q4 0.20 mm beside K1_Q3 is an X spot (the fallback build), though JP701 makes them one node", True,
+     bool(h_))
+case(72, "CHG_E is CHARGER_PRESENT's node (R1552), and K1_Q3/K1_Q4 stay one node elsewhere", False,
+     "CHG_E" not in RG.X_CHG or not RG.same_node("K1_Q3", "K1_Q4") or RG.pair_kind("K1_Q3", "K1_Q4") is not None)
 
 print("\n%d cases, %d wrong: %s" % (len(RAN), len(bad), bad or "none"))
 sys.exit(1 if bad else 0)

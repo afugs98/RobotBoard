@@ -5,13 +5,19 @@ ratios and rotation, plus drill and unconnected-layer mode), zone (outline and s
 (footprint graphics such as JP701's and JP702's bridges, board shapes and copper text, as their polygons); plus every
 footprint's position, rotation, side and library id. Run with KiCad's Python:
 
-    $PY Scripts/copper_diff.py <before> <after> [--allow=NET,...] [--allow-fills=NET,...] [--allow-moves=REF,...] [-v]
+    $PY Scripts/copper_diff.py <before> <after> [--allow=NET,...] [--allow-fills=NET,...] [--allow-moves=REF,...]
+                               [--allow-at=NET@x,y@r;...] [-v]
 
 It prints the nets whose copper changed, the footprints that moved or changed, and a last line "copper_diff: PASS" or
 "copper_diff: FAIL (...)". It fails (exit 1) if a net outside --allow changed, or a footprint outside --allow-moves
 moved or changed. --allow-fills allows only a net's stored fills to change (its tracks, vias, pads, zone outlines and
 graphics must not), so allowing GND's refilled plane can't hide a GND track change. Fills are compared as stored in
 the files (no refill). Coordinates are rounded to 0.1 um.
+
+Job 0d.3b (CheckJob0d3 item 4): a net in --allow-fills may also change, beyond its fills, (a) the pads and copper
+graphics of the footprints in --allow-moves, and (b) its tracks and vias with every end within r mm of a point
+listed for it in --allow-at (KiCad mm). Anything else on it fails. So "GND: fills, plus the stub at R779 and the via
+at WDT_RC" is stated, and checked, item by item.
 """
 import collections
 import hashlib
@@ -112,11 +118,34 @@ def diff(before, after):
     return nets, fp
 
 
+def _pts(k):
+    """The points of a diff item (track ends, via centre), or None for an item with no point rule."""
+    if k[0] == "seg":
+        return [k[2], k[3]]
+    if k[0] == "arc":
+        return [(k[2], k[3]), (k[6], k[7])]
+    if k[0] == "via":
+        return [(k[1], k[2])]
+    return None
+
+
+def item_ok(n, k, moves, at):
+    """A non-fill change on a fill-allowed net n is allowed (see the docstring)."""
+    if k[0] == "fill":
+        return True
+    if k[0] in ("pad", "fpgraphic"):
+        return k[1] in moves
+    pts = _pts(k)
+    return bool(pts) and all(any((x - ax) ** 2 + (y - ay) ** 2 <= rr * rr for ax, ay, rr in at.get(n, []))
+                             for x, y in pts)
+
+
 def main(argv):
     args = [a for a in argv[1:] if not a.startswith("-")]
     allow = set()
     fills = set()
     moves = set()
+    at = {}
     verbose = "-v" in argv
     for a in argv[1:]:
         if a.startswith("--allow="):
@@ -125,6 +154,12 @@ def main(argv):
             fills |= {x for x in a[len("--allow-fills="):].split(",") if x}
         if a.startswith("--allow-moves="):
             moves |= {x for x in a[len("--allow-moves="):].split(",") if x}
+        if a.startswith("--allow-at="):
+            for x in a[len("--allow-at="):].split(";"):
+                if x:
+                    n_, xy, rr = x.split("@")
+                    ax, ay = (float(v) for v in xy.split(","))
+                    at.setdefault(n_, []).append((ax, ay, float(rr)))
     if len(args) != 2:
         print(__doc__)
         return 2
@@ -133,11 +168,16 @@ def main(argv):
     bad_n = []
     for n, (rm, ad) in nets.items():
         only_fill = all(k[0] == "fill" for k in rm + ad)
-        ok = n in allow or (only_fill and n in fills)
+        ok = n in allow or (n in fills and all(item_ok(n, k, moves, at) for k in rm + ad))
         if not ok:
             bad_n.append(n)
-        print("  %-18s -%d +%d%s%s" % (n or "(no net)", len(rm), len(ad), " (fills only)" if only_fill else "",
+        print("  %-18s -%d +%d%s%s" % (n or "(no net)", len(rm), len(ad), " (fills only)" if only_fill else
+                                      (" (fills and listed items)" if ok and n not in allow else ""),
                                       "" if ok else "   NOT ALLOWED"))
+        if n in fills and not only_fill and n not in allow:
+            for k in rm + ad:
+                if k[0] != "fill":
+                    print("     %s %s" % ("listed" if item_ok(n, k, moves, at) else "NOT LISTED", k[:5]))
         if verbose:
             for k in rm:
                 print("     -", k)

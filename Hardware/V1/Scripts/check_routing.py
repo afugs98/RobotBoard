@@ -361,12 +361,14 @@ if _rg_new or _rg_n is None or len(_rg_all) > _rg_n:
     fails.append("RAILGAP: %d spots and waived spots, baseline %s, new or worse %d" % (len(_rg_all), _rg_n,
                                                                                     len(_rg_new)))
 # job 0d.3 (CheckJob0c0d MUST 2; the lead's heartbeat decision): WIDEGAP, K1's coil low side against every net that
-# can sink its current, and the heartbeat nets against the data lines. No spot at all (rail_rule.wide_gate).
+# can sink its current, and the heartbeat nets against the data lines; job 0d.3b adds classes A, P, Q, T, R, N and X
+# (rail_rule). No spot at all (rail_rule.wide_gate).
 _wg_sp, _wg_w = RG.wide_spots(b)
 _wg_f = RG.wide_gate(_wg_sp, _wg_w)
-print("WIDEGAP: %d spots (coil sink %d, heartbeat data %d, gate hold %d) under %.2f mm and %d waived spots (pin "
-      "pitch); failing %d" % (len(_wg_sp), sum(s_["kind"] == "S" for s_ in _wg_sp), sum(s_["kind"] == "D" for s_ in _wg_sp),
-                              sum(s_["kind"] == "G" for s_ in _wg_sp), RG.GAP, len(_wg_w), len(_wg_f)))
+# job 0d.3b: the per-class counts, every class in RG.WIDE_KINDS (the format of "N spots ... failing N" stays)
+print("WIDEGAP: %d spots (%s) under %.2f mm and %d waived spots (pin pitch); failing %d" % (
+    len(_wg_sp), " ".join("%s %d" % (k_, sum(s_["kind"] == k_ for s_ in _wg_sp)) for k_ in RG.WIDE_KINDS), RG.GAP,
+    len(_wg_w), len(_wg_f)))
 for s_ in _wg_f[:40]:
     print("   WIDE " + RG.fmt(s_))
 if _wg_f:

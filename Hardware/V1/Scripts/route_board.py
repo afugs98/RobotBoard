@@ -815,14 +815,13 @@ class Model:
         """RAILGAP: per outer layer, a uint8 map of the copper of each side (bits, RG_OWN), and for each net the bits
         it must keep rail_rule.GAP from (RG_AVOID). The band itself is grown per call, by the net's own half-width
         (_rg_block), so it holds for a 1.0 mm Power track as well as a 0.2 mm one."""
-        self.rg = [np.zeros((NY, NX), np.uint16) for _ in LAYS]     # job 0d.3: 16 bits (WIDEGAP's four)
+        self.rg = [np.zeros((NY, NX), np.uint32) for _ in LAYS]     # job 0d.3b: 32 bits (WIDEGAP's classes)
         self.rg_own, self.rg_avoid, self.rg_padw = {}, {}, {}
         if not RAILGAP:
             return
         # job 0b (CheckStep4V2 MUST 3): the pads with a pin-pitch waiver, the same pairs rail_rule waives, and the
         # smallest gap the waiver allows there (the pads' own edge gap)
-        wps = [RG.waiver_pairs(self.b), RG.waiver_pairs(self.b, None, RG.wide_kind,
-                                                        set(RG.COIL_CHAIN) | RG.HB_NETS | set(RG.G_NETS))]
+        wps = [RG.waiver_pairs(self.b), RG.waiver_pairs(self.b, None, RG.wide_kind, RG.wide_safe())]
         for L_, lst in [kv for wp_ in wps for kv in wp_.items()]:
             for ref, _, _, g, _, _, a_, c_ in lst:
                 for k_ in ((ref, a_), (ref, c_)):
@@ -923,6 +922,9 @@ RG_SH, RG_PP, RG_RL, RG_RP, RG_LO, RG_GND, RG_PH, RG_LP = 1, 2, 4, 8, 16, 32, 64
 # nets against the data lines. (Chain net against chain net isn't modeled: those meet at the chain FETs' own pins.)
 RG_CH, RG_AN, RG_HB, RG_DT = 256, 512, 1024, 2048
 RG_GV, RG_PPO = 4096, 8192          # WIDEGAP G: the coil-path gates against the push-pull output nets
+# job 0d.3b: the classes held from every net but a few (rail_rule.VS_ALL): a victim bit and an aggressor bit each
+RG_VS = {k: (1 << (14 + 2 * i), 1 << (15 + 2 * i))
+         for i, k in enumerate(("A", "P", "Q", "T", "RL", "RH", "XS", "XC", "XK"))}    # bits 14-31
 
 
 def rg_bits(name):
@@ -941,10 +943,17 @@ def rg_bits(name):
         own, avoid = own | RG_HB, avoid | RG_DT
     elif RG.is_data(name):
         own, avoid = own | RG_DT, avoid | RG_HB
-    if name in RG.G_NETS:
+    if name in RG.G_NETS or name in RG.N_NETS:      # job 0d.3b: N (H7_NRST's node) is held from them too
         own, avoid = own | RG_GV, avoid | RG_PPO
     elif name in RG.PUSH_PULL:
         own, avoid = own | RG_PPO, avoid | RG_GV
+    if name and not name.startswith("unconnected"):
+        for k_, (vic, excl) in RG.VS_ALL.items():
+            bv, ba = RG_VS[k_]
+            if name in vic:
+                own, avoid = own | bv, avoid | ba
+            elif not excl(name):
+                own, avoid = own | ba, avoid | bv
     return (own, avoid) if own else None
 
 
