@@ -1,0 +1,8 @@
+ripped nets in the log: 0 ()
+open islands, ripped nets: before 0, after 0
+open islands, all nets: before 238, after 144
+nets worse than before: 0
+check_routing, before: ['FANOUT', 'ISLANDS', 'JOINED', 'PADLESS', 'PROTECTED', 'RAILGAP', 'VIP', 'WIDEGAP']
+check_routing, new failures after: 0
+check_ripold: PASS
+BOARD sha256=2c30784058c9d4f5 commit=99ce0f0
