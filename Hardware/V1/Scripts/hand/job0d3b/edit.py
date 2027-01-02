@@ -3,6 +3,7 @@
 #   via NET x,y DIA DRILL                 add a through via
 #   delvia NET x,y                        delete NET's via at (x, y)
 #   delseg NET x0,y0 x1,y1                delete NET's track with these ends
+#   fpmove REF dx,dy                      move a footprint (its tracks don't follow)
 import sys, pcbnew as p
 b = p.LoadBoard(sys.argv[1]); mm = p.ToMM; FM = p.FromMM; keep = []
 b.BuildConnectivity(); u0 = b.GetConnectivity().GetUnconnectedCount(False)
@@ -36,6 +37,9 @@ while i < len(a):
             s, e = t.GetStart(), t.GetEnd()
             if (at(s, x0, y0) and at(e, x1, y1)) or (at(s, x1, y1) and at(e, x0, y0)):
                 keep.append(t); b.Remove(t); print("delseg", n, p0, p1)
+    elif c == "fpmove":
+        r, d = a[i + 1:i + 3]; i += 3; dx, dy = map(float, d.split(","))
+        f = b.FindFootprintByReference(r); f.Move(p.VECTOR2I(FM(dx), FM(dy))); print("fpmove", r, d)
     else:
         raise SystemExit("bad command " + c)
 b.BuildConnectivity(); u1 = b.GetConnectivity().GetUnconnectedCount(False)
