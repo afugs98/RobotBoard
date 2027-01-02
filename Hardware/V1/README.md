@@ -960,8 +960,38 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
         CHAIN_K and PACK_PROT's 2 mm B.Cu run. So KB_S runs ~35 mm (4 vias) from Q723.2, and K1_ON gains ~38 mm
         (7 vias), most of it the U722.6 branch. K1_ON keeps the 0.3 mm rail gap (no new spot) and, being high-Z
         under R3 with R782's 1M, 1.0 mm from Power-class copper. KB_S isn't a guarded net: shorted to a rail it
-        holds KB_N high (no arm: safe); shorted to GND it's today's behavior. U722.5's own 3V3 stub and via moved
+        holds KB_N high (no arm: safe) **[Corrected 2027-01-01, job 0d.3, CheckJob0c0d NIT 2: true parked only.
+        Armed, Q730 is on, so KB_S shorted to 3V3 shorts 3V3 to GND (an overload). KB_S now keeps 0.3 mm from the
+        U722.5 3V3 via.]**; shorted to GND it's today's behavior. U722.5's own 3V3 stub and via moved
         0.275 mm south, to keep 0.3 mm from pad 6.
+      - **[Added 2027-01-01, job 0d.3: no single short may hold K1 allowed (Wags, CheckJob0c0d MUSTs 1-4).]**
+        - **RAILGAP:** 34 spots are cleared, with no new or worse spot. RAILGAP is now 93 spots + 3 waived (was
+          127 + 3). 26 are the rows on K1's coil path, allow logic and start path: K1_ALLOW and K1A_H7 (its mode B
+          node), WDT_OK, STR_OK, STR_IN, K1_Q4, K1_COIL_HI, K1_HOLD, QST_G, START_GATE and START_PULSE. 3 more are
+          K_BUF against CON_G, CON_PG and OPT_B. The last 5 went as a side effect: K_BUF ×3, H7_NRST and
+          START_GATE_N. Two of them fed K1 from the pack past the e-stop loop: K1_COIL_HI–SW_G
+          at D702, and K1_HOLD–PACK_PROT at K1.8.
+        - **New rule, WIDEGAP** (`rail_rule.py`, a standing gate_check row, baseline 0). Each class keeps 0.3 mm:
+          - **S:** K1_COIL_LO and K1_Q2–K1_Q4 from every net that could sink the coil current (all but GND, OPT_B
+            and the chain's own next node).
+          - **D:** the heartbeat nets (H7_HB, HEARTBEAT_SEL, WDT_B, WDT_AC, M_HB) from every clock and data line.
+          - **G:** WDT_OK, STR_OK and K1_ALLOW from every push-pull output net (`Scripts/pushpull_nets.txt`, made
+            from the netlist).
+          - At 99ce0f0 it found S 33, D 8 and G 5 spots; now it finds 0. The router keeps all three bands.
+        - **How:** the cluster from Q703 to Q729 was rerouted, coil chain first. K1_Q4 and K_BUF hop under H7_NRST on
+          B.Cu (two vias each), and some short moves cleared the rest. STR_IN's via moved off R613. At DIS_D's
+          corner, K_BUF's crossing was lifted north so TMR_HI, BUS_GOOD_BRK and CON_DLY each have their own lane,
+          which keeps R3 (high-Z copper 1 mm from Power copper) and R2 (K_BUF's B.Cu over solid In2) at 0. No part
+          moved except D2130 (0.04 mm). No board area, layer, part or fab-class change.
+        - **Left, not a K1 gate:** 16 K_BUF-to-rail spots (MOD_VIN and MOD_PG first). Stuck high, they hold
+          Q_KOFF's bus bleed off and make PE6 read "armed" after K1 drops; Firmware refuses to arm on that mismatch.
+          Also left: K1A_H7 beside H7_HB, 13 places at 0.18–0.27 mm. A short there corrupts the heartbeat (U601
+          times out, K1 drops) or the K1-state sense, and Firmware should catch both. Both are queued for job 0d.4,
+          with the five new safety nets.
+        - **Kept, not a board change:** the STR_IN–3V3 bridge risk at U602's pin pitch (waived). It's a latent loss
+          of the stretch layer, not a K1 hold: Q703 and Q729 still drop K1. It's first on the inspection list, and
+          BUC 16 and step 5.4 test it.
+        - Screen, net lists and rows: Reports/2027-01-01-MainBoardMerge5-Job0c0d.md, job 0d.3.
   - **[Corrected 2027-01-01,
   CheckStep4V2 MUST 1: S-PT-3 refuses the arm; it doesn't latch.]** The faults that latch are PA-KBUF, checks 1
   and 5, and DisarmPathCheck; each clears only by a Start, and only while PE6 reads low.
@@ -991,8 +1021,11 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
     PERIPH_OK), but **never 3V3_MOTOR**, which comes from MOTOR_BUS and is down before arming. EXP_3V3: not traced
     (OPEN).
   - **Known gaps:** ~~a re-arm after the disarm, until firmware latches the fault: the timers weren't reset (KB_N held
-    low), so the contactor could close without the precharge delay;~~ **[Corrected 2027-01-01, job 0d: closed in
-    hardware. KB_N now goes high at every coil-off (Q730), so the timers reset even with K_BUF stuck.]** the hardware effect until firmware reacts (at
+    low), so the contactor could close without the precharge delay;~~ **[Corrected 2027-01-01, job 0d: ~~closed in
+    hardware~~ [Corrected 2027-01-01, job 0d.3, CheckJob0c0d item 1:] closed in hardware for K_BUF stuck high
+    alone (Q730: schematic 2406cc7, board ead68d7). KB_N now goes high at every coil-off, so the timers reset even
+    with K_BUF stuck. It reopens with a shorted Q730 (latent after the first board's bring-up proof), and the
+    K_BUF–CON_G copper spot was a separate path to the same close (cleared in job 0d.3).]** the hardware effect until firmware reacts (at
     an e-stop, DRV_RUN and the H7 break don't act; the contactor, fed from CHAIN_K, still drops it, and checks 1
     and 5 act in about 40 ms); **the residual race, accepted:** a remote re-arm in the same 10 ms tick as PE6 rising
     can leave REMOTE_START high for one tick before checks 1 and 5 cut; ~~until KBufStuckChecks is merged, only the
@@ -1025,7 +1058,9 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
   from a rail, and counts a logic rail through 1k or less as a rail. That adds CON_GH, CON_G, BRK_HSD, BRAKE_G12,
   BRAKE1–4_G, PS_TOP, PRE_DRV2, SW_DRV2, QST_DRV, TRIP_K, OPT_A, OPT_B (pack, 24 V or 12 V) and PERIPH_QOD,
   TFT_BL_OUT and the five LED drive nodes (BMP1/2, ES, SS, ST _LED_D, 330R from a logic rail). 58 logic-rail
-  pull-ups remain. The baseline is 128 rows: 125 spots (113 stuck high, 12 stuck low) and 3 waived. **The worst spot
+  pull-ups remain. The baseline is 128 rows: 125 spots (113 stuck high, 12 stuck low) and 3 waived. **[Corrected
+  2027-01-01, job 0d.3: now 96 rows, 93 spots (82 stuck high, 11 stuck low) and the same 3 waived. K_BUF–CON_G is
+  cleared.]** **The worst spot
   on the board is K_BUF–CON_G, 0.214 mm at (147.80, 181.61):** a short puts K_BUF's 3.3 V on Q706's gate (VGS(th)
   1–2.5 V), so the contactor closes whenever K_BUF is high, with no CON_EN, CON_DLY or BUS_RDY. It's first on the
   fix list, with DRV_HELD–TRIP_K (0.188 mm at D714.1, 0.284 mm at Q715.3) and K_BUF–OPT_B (0.185 mm at R763.1) and
