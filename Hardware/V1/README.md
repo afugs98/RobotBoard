@@ -1768,6 +1768,8 @@ Model: 0.1 % thin film = ±0.2 % (0.1 % + 25 ppm/K × 50 K); 1 % thick film = ±
 
 ### H7 pin table for the plug-in module, J1501 (Draft12c; TO AGREE with Firmware)
 
+**[Added 2027-01-02]** Superseded by NucleoPinMap-V2; pins here are stale (e.g. AT_LIMIT_N is PF10/PA5, not PD8/PD9).
+
 The module isn't designed yet (A4): J1501's pin numbers are fixed here; which H7 pin each one reaches is the module's job. The table below is the proposed clash-free set for an **STM32H745ZIT6 (LQFP144)**. Pins and AF numbers are from ST DS12923 Rev 3 (Table 8 pin numbers, LQFP144 column; Table 9 alternate functions). The break behaviour is from RM0399 Rev 5 (§40.3.16 and TIMx_BDTR, read from `Datasheets/`), and the bootloader pins from ST AN2606 Rev 71, Table 145 (`Datasheets/ST-AN2606.pdf`). **Firmware's reply (2026-12-23) is folded in below. Every fact it cited was checked against those documents; what couldn't be checked is marked TO VERIFY.**
 
 **Firmware's requirements:** PWM on TIM1 and TIM8; a hardware break on each (BKIN or BKIN2) from the chain-open signal; input capture on CH1 for each wheel; WS4 on PE5 TIM15 (agreed).
