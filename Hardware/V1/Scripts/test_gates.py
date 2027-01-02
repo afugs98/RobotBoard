@@ -29,6 +29,9 @@ so the test never writes to the repo): a committed FAIL log and a MISS commits r
 refused under them, an older job's log changed in prev..cur misses (its own rerun doesn't), a merge whose parents
 chain to different curs misses (the same cur doesn't); then a mutant per new guard. Cases 79-82 (after 7d2f710):
 the old-log guard compares trees, so an older job's log edited in a merge commit, or deleted, misses; a mutant each.
+Cases 83-89 (after 271fd7c): a log with its commits line twice misses (mutant 84); the previous job's own log edited
+after its logs commit misses, unedited it chains and the row names the commit that added it; a gate_check log
+holding two runs misses; a mutant each (88, 89).
 """
 import glob
 import os
@@ -470,6 +473,8 @@ CSW.update({
     60: ("--first-chain with an empty reason", {}, "--first-chain with no reason"),
     61: ("--first-chain when the last log names a cur (prev 3e71601, cur 4cf6a4d)", both(commits(C3E, C4C)),
          "--first-chain given, but"),
+    83: ("check_pours' log with its commits line twice (Nit E, after 271fd7c)", {"-check_pours.txt": re.sub(
+        r"^(commits: .*)$", r"\1\n\1", CP, count=1, flags=re.M)}, "more than one check_pours's commits line"),
 })
 CX = {58: ((), False), 59: ((), False), 60: (("--first-chain=",), False), 61: ((FIRST_ARG,), False)}
 
@@ -497,10 +502,11 @@ case(57, "commits row: chained (prev 3e71601 = the cur named by 4cf6a4d's last l
 # 43-52 and 62-68: a mutant of gate_check per guard of the commits row ("if" made False): its case must then go
 # wrong (the row passes, or misses without that guard's message)
 GSRC = open(os.path.join(HERE, "gate_check.py")).read()
-UMARKS = {"passonly": 69, "oldlog": 72, "merge": 74}      # tested in-process below (UMUT: cases 76-78, 81-82)
+UMARKS = {"passonly": 69, "oldlog": 72, "merge": 74, "chainedit": 85, "onerun": 87}   # in-process below (UMUT)
 GMARKS = {"lines": 32, "agree": 34, "same": 35, "ancestor": 36, "unchanged": 37, "flag": 38, "reason": 39,
           "uncommitted": 40, "prevboard": 41, "curboard": 42, "curhead": 54, "prevproj": 55, "curproj": 56,
-          "chain": 58, "firstchain": 59, "chainreason": 60, "chainflag": 61}
+          "chain": 58, "firstchain": 59, "chainreason": 60, "chainflag": 61, "once": 83}
+GMNO = {"once": 84}      # mutant case numbers past 68
 for k, (g, n) in enumerate(sorted(GMARKS.items(), key=lambda kv: kv[1])):
     mut = re.sub(r"if .*:  # GUARD:%s$" % g, "if False:  # GUARD:%s (mutant)" % g, GSRC, count=1, flags=re.M)
     mut = mut.replace("HERE = os.path.dirname(os.path.abspath(__file__))", "HERE = %r" % HERE)
@@ -509,7 +515,7 @@ for k, (g, n) in enumerate(sorted(GMARKS.items(), key=lambda kv: kv[1])):
     open(mp, "w").write(mut)
     ext, fst = CX.get(n, ((), True))
     rc, miss, txt = gate(logset("cm%d" % n, CSW[n][1]), ext, script=mp, first=fst)
-    case(43 + k if k < 10 else 52 + k,
+    case(GMNO.get(g, 43 + k if k < 10 else 52 + k),
          "gate_check mutant without the commits row's %r guard: case %d goes wrong" % (g, n), True,
          mut != GSRC and sorted(re.findall(r"# GUARD:(\w+)", GSRC)) == sorted(list(GMARKS) + list(UMARKS)) and
          not (rc != 0 and CSW[n][2] in crow_miss(txt)), "mutant: exit %d, misses %s; %s" % (rc, miss,
@@ -565,6 +571,13 @@ FIX3 = "RobotBoardV1-PourGateFix3-2027-01-01-gate_check.txt"
 T1c = mk([T1], D0 % 19, {"Hardware/V1/Exports/unrelated.txt": "no log here\n"})
 MX = mk([T1, T1c], D0 % 20, {LOGDIR + "K-gate_check.txt": plog(C3E[:12], T1[:12])}, "merge")
 TD = mk([C4C], D0 % 21, {LOGDIR + FIX3: None, LOGDIR + "N-gate_check.txt": plog(C3E[:12], C4C[:12])})
+# after 271fd7c: the previous job's own log edited (T1's K, naming its cur 4cf6a4d, made to name 3e71601), and a log
+# holding two runs (both naming cur 3e71601, so without the guard it would chain)
+TE = mk([T1], D0 % 22, {LOGDIR + "K-gate_check.txt": plog(C3E[:12], C3E[:12])})
+DB = mk([C4C], D0 % 23, {LOGDIR + "J3-gate_check.txt": plog("0a86f888e4f0", C3E[:12], "MISS  copper_diff       "
+                                                                                      "FAIL\ngate_check: FAIL "
+                                                                                      "(copper_diff)") +
+                         plog("0a86f888e4f0", C3E[:12])})
 
 
 def chain(mod, prev, cur, first=None):
@@ -584,8 +597,8 @@ UNIT = {   # case: (text, the test (module -> text), the text it must contain)
          lambda m: chain(m, C3E, S2, "x"), "MISS: --first-chain given, but %s" % FIX3),
     72: ("an older job's log (K, in prev's tree) changed in cur's tree, rather than a log of its own added",
          lambda m: chain(m, T1, T2), "isn't the same in cur's tree (K-gate_check.txt changed)"),
-    73: ("control: the same job's rerun of its own log (added after prev) is fine", lambda m: chain(m, C4C, T1b),
-         "ok: ; chained from K-gate_check.txt"),
+    73: ("control: the old-log check ignores the same job's rerun of its own log (added after prev; since 271fd7c "
+         "the chain misses such an overwrite, case 85's rule)", lambda m: str(m.old_log_changes(C4C, T1b)), "[]"),
     74: ("a merge whose parents' last chained logs name different curs (3e71601, 4cf6a4d)",
          lambda m: chain(m, C4C, M), "name different curs"),
     75: ("control: a merge whose parents chain to the same cur", lambda m: chain(m, C3E, M2),
@@ -594,8 +607,15 @@ UNIT = {   # case: (text, the test (module -> text), the text it must contain)
          "isn't the same in cur's tree (K-gate_check.txt changed)"),
     80: ("an older job's log (Fix3, in prev's tree) deleted, the chain itself holding", lambda m: chain(m, C4C, TD),
          "isn't the same in cur's tree (%s deleted)" % FIX3),
+    85: ("the previous job's own log (K, added after its cur 4cf6a4d) edited to name another cur (3e71601)",
+         lambda m: chain(m, C3E, TE), "the chained log K-gate_check.txt isn't as it was added after its named cur"),
+    86: ("control: that log unedited: ok, and the row names the commit that added it",
+         lambda m: chain(m, C4C, T1), "ok: ; chained from K-gate_check.txt (added in %s)" % T1[:12]),
+    87: ("a gate_check log holding two runs (FAIL, then PASS, concatenated)", lambda m: chain(m, C3E, DB),
+         "holds more than one run"),
 }
-UMUT = [("passonly", 69, 76), ("oldlog", 72, 77), ("merge", 74, 78), ("oldlog", 79, 81), ("oldlog", 80, 82)]
+UMUT = [("passonly", 69, 76), ("oldlog", 72, 77), ("merge", 74, 78), ("oldlog", 79, 81), ("oldlog", 80, 82),
+        ("chainedit", 85, 88), ("onerun", 87, 89)]
 
 
 def load(path, name):
@@ -621,7 +641,7 @@ for g, n, mc in UMUT:
         got = "crashes: %s" % type(e).__name__
     case(mc, "gate_check mutant without the chain's %r guard: case %d goes wrong" % (g, n), True,
          mut != GSRC and want not in got, got[:120])
-NEW = [DANGLE, S1, S2, T1, T1b, T2, MA, MB, M, MC, M2, T1c, MX, TD]
+NEW = [DANGLE, S1, S2, T1, T1b, T2, MA, MB, M, MC, M2, T1c, MX, TD, TE, DB]
 print("scratch commits (case 54 and the chain; none in the real store): " + " ".join(c[:12] for c in NEW))
 
 print("\n%d cases, %d wrong: %s" % (len(ran), len(bad), bad or "none"))

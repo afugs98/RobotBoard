@@ -82,10 +82,15 @@ in cur's tree, by the newest commit that added or changed one; a FAIL log, a MIS
 the rule is skipped: MUST A, after ff674de), so a job can't skip the previous job's board. After ff674de it also
 misses when an older job's log (one in prev's tree) isn't the same blob in cur's tree: changed or deleted by any
 commit, a merge included, and a rename too (after 7d2f710; a job's rerun of its own log is fine), and when a merge
-after the chained log has parents whose last chained logs name different curs (the reviewer decides). A test set's
-gate_check log is named *-gate_check-testset.txt, so it never joins the chain. The first job under the rule, when
-no such log names a cur, passes gate_check --first-chain=<reason>, which the row prints ("FIRST CHAIN") for the
-reviewer; the flag when a log names a cur, or an empty reason, misses.
+after the chained log has parents whose last chained logs name different curs (the reviewer decides). After 271fd7c
+the chained log itself must be the blob the commit that first added it after its named cur gave it (git log
+--diff-filter=A --reverse <named cur>..cur), so an edit of the previous job's log misses; so does a rerun that
+overwrites a job's log under the same name (give a rerun's logs a new name). The row prints that commit ("chained
+from <file> (added in <commit>)"). A gate_check log with two gate_check: result lines or two commits rows misses
+in the lookup, and so does a check_pours or copper_diff log with two commits, boards or board-unchanged lines. A
+test set's gate_check log is named *-gate_check-testset.txt, so it never joins the chain. The first job under the
+rule, when no such log names a cur, passes gate_check --first-chain=<reason>, which the row prints ("FIRST CHAIN")
+for the reviewer; the flag when a log names a cur, or an empty reason, misses.
 The test_pours row misses unless the log says 0 wrong and at least the baseline's cases, and its "tested:" line
 names today's check_pours.py, pour_rules.py, test_pours.py and job_guard.py (their sha256), so a log from an older
 script, or from a weakened self-test, fails.
@@ -357,6 +362,11 @@ def commits_row(P):
     if missing:  # GUARD:lines
         raise Miss("no commits, boards or board-unchanged line in %s's log (a job run passes --prev-commit and "
                    "--cur-commit)" % " and ".join(missing))
+    twice = ["%s's %s" % (k, tag) for k, (txt, pre) in sorted(logs.items()) for tag in ("commits", "boards",
+                                                                                        "board unchanged")
+             if len(re.findall(r"^%s%s: " % (pre, tag), txt, re.M)) > 1]
+    if twice:  # GUARD:once
+        raise Miss("more than one %s line (two runs in one log?)" % ", ".join(twice))
     (c1, u1, b1), (c2, u2, b2) = found["check_pours"], found["copper_diff"]
     if c1 != c2 or u1 != u2 or b1 != b2:  # GUARD:agree
         raise Miss("check_pours and copper_diff name different commits, boards or board-unchanged lines: %s %s / %s "
@@ -427,7 +437,7 @@ def chain_check(prev, cur, first):
     last chained job gate_check log at or before cur (last_job_log), or first (--first-chain=<reason>) when there's
     none; every job gate_check log in prev's tree is the same blob in cur's; and every merge after that log has parents
     whose last chained logs agree. The row's text, or Miss."""
-    path, named, at = last_job_log(cur)
+    path, named, at, full = last_job_log(cur)
     if first is not None and not first.strip():  # GUARD:chainreason
         raise Miss("--first-chain with no reason")
     if named and not prev.startswith(named):  # GUARD:chain
@@ -442,18 +452,33 @@ def chain_check(prev, cur, first):
     if old:  # GUARD:oldlog
         raise Miss("an older job's gate_check log in prev's tree isn't the same in cur's tree (%s); a job adds its own "
                    "log, never edits or deletes an older one" % ", ".join(old))
+    added = None
     if named:
+        # SHOULD D (after 271fd7c): the chained log is the blob the commit that first added it after its named cur
+        # gave it (the previous job's logs commit), not an edit since
+        added = (git_top("log", "--format=%H", "--diff-filter=A", "--reverse", "%s..%s" % (named, cur), "--", full)
+                 .split() or [None])[0]
+        same = added is not None and git_top("rev-parse", "%s:%s" % (added, full)) == git_top(
+            "rev-parse", "%s:%s" % (cur, full))
+        if not same:  # GUARD:chainedit
+            raise Miss("the chained log %s isn't as it was added after its named cur %s (%s): edited since, or "
+                       "overwritten by a rerun; the reviewer decides" % (path, named, "added in %s" % added[:12]
+                                                                         if added else "not added after it"))
         for m in git_top("rev-list", "--merges", "%s..%s" % (at, cur)).split():
             sides = [last_job_log(par)[1] for par in git_top("rev-list", "--parents", "-n", "1", m).split()[1:]]
             if len(set((s or "")[:12] for s in sides)) > 1:  # GUARD:merge
                 raise Miss("merge %s: its parents' last chained logs name different curs (%s); the reviewer decides"
                            % (m[:12], ", ".join(str(s) for s in sides)))
     return ("; FIRST CHAIN, allowed: %s (reviewer: check no earlier job log passes and names a cur)" % first.strip()
-            if first is not None else "; chained from %s" % path)
+            if first is not None else "; chained from %s (added in %s)" % (path, added[:12]))
 
 
-def chained(txt):
-    """The cur a job gate_check log's ok commits row names, if the log ends gate_check: PASS (MUST A); else None."""
+def chained(txt, name=""):
+    """The cur a job gate_check log's ok commits row names, if the log ends gate_check: PASS (MUST A); else None.
+    Miss on a log with more than one gate_check: result line or commits row (Nit E, after 271fd7c)."""
+    runs = max(len(re.findall(r"^gate_check: ", txt, re.M)), len(re.findall(r"^\S+\s+commits\s", txt, re.M)))
+    if runs > 1:  # GUARD:onerun
+        raise Miss("the gate_check log %s holds more than one run (two gate_check: lines or commits rows)" % name)
     m = re.search(r"^ok\s+commits\s+prev [0-9a-f]{12,40}, cur ([0-9a-f]{12,40})", txt, re.M)
     ends = [ln for ln in txt.splitlines() if ln.startswith("gate_check: ")]
     return m.group(1) if m and ends and ends[-1].startswith("gate_check: PASS") else None
@@ -463,7 +488,7 @@ def last_job_log(cur):
     """(file name, the cur it names, the commit that last added or changed it) of the last chained job gate_check log
     in cur's tree: by the newest commit reachable from cur that added or changed one, skipping every log that doesn't
     end "gate_check: PASS" with an ok commits row (a failed run's logs, a MISS commits row, a log from before the
-    chain rule). (None, None, None) if there's none."""
+    chain rule), and its path from the repo's top. (None, None, None, None) if there's none."""
     have = set(git_top("ls-tree", "-r", "--name-only", cur, "Hardware/V1/Exports/").split("\n"))
     seen, at = set(), None
     for ln in git_top("log", "--format=@%H", "--name-only", "--diff-filter=AM", cur, "--", JOB_LOGS).splitlines():
@@ -471,11 +496,11 @@ def last_job_log(cur):
             at = ln[1:]
         elif ln and ln in have and ln not in seen and ln.endswith("-gate_check.txt"):
             seen.add(ln)
-            named = chained(git_top("show", "%s:%s" % (cur, ln)))
+            named = chained(git_top("show", "%s:%s" % (cur, ln)), os.path.basename(ln))
             if named is None:  # GUARD:passonly
                 continue
-            return os.path.basename(ln), named, at
-    return None, None, None
+            return os.path.basename(ln), named, at, ln
+    return None, None, None, None
 
 
 def old_log_changes(prev, cur):
