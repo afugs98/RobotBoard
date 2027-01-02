@@ -21,7 +21,7 @@ test_railgap	44	test_railgap: 0 wrong, at least this many cases
 test_r5	12	test_r5: N of N as expected, N at least this
 copper_diff	PASS	copper_diff.py against the previous job's board: PASS (only the job's nets, no moved part)
 check_pours	Scripts/pour_allow.tsv	check_pours.py, previous job's board to this one: last line PASS, inputs unchanged: yes, MISS 0; rule header = pour_rules.py's defaults; allowed: lines = this allow-file's rows; before board = copper_diff's, after = this board; every outer, neck or In2 GND WARN allowed (CheckPourGate W1-W4)
-commits	-	check_pours' and copper_diff's logs name the same --prev-commit and --cur-commit; prev a strict ancestor of cur; the boards differ, or both carry the same non-empty --board-unchanged reason (flagged); copper_diff's boards and the project files are prev's and cur's committed ones, no --cur-uncommitted; cur HEAD or its ancestor; prev the cur of the last committed PASS job gate_check log, or --first-chain (flagged); every older job log the same blob in cur's tree, the chained log as first added; one run per log; merges agree (job_guard, Wags and the lead)
+commits	-	check_pours' and copper_diff's logs name the same --prev-commit and --cur-commit; prev a strict ancestor of cur; the boards differ, or both carry the same non-empty --board-unchanged reason (flagged); copper_diff's boards and the project files are prev's and cur's committed ones, no --cur-uncommitted; cur HEAD or its ancestor; prev the cur of the last committed PASS job gate_check log, or --first-chain (flagged); every older job log the same blob in cur's tree, the chained log as first added; one run per log; a merge of two parallel jobs misses (job_guard, Wags and the lead)
 test_pours	64	test_pours.py: 0 wrong, at least this many cases, on today's check_pours.py, pour_rules.py, test_pours.py and job_guard.py
 test_route_rules	41	full: N of N as expected, N at least this
 test_ripold	14	full: N of N as expected, N at least this
@@ -29,4 +29,4 @@ test_fixwidths	3	full: N of N cases ok, N at least this
 erc	1	full: ERC messages no more
 check_netlist	0	full: problems no more
 test_pin_rules	113	full: N of N as expected, N at least this
-test_gates	89	full: test_gates.py, 0 wrong, at least this many cases (89 since the pour gate, its self-compare guard, committed boards and the job chain)
+test_gates	93	full: test_gates.py, 0 wrong, at least this many cases (93 since the pour gate, its self-compare guard, committed boards and the job chain)

@@ -31,7 +31,10 @@ chain to different curs misses (the same cur doesn't); then a mutant per new gua
 the old-log guard compares trees, so an older job's log edited in a merge commit, or deleted, misses; a mutant each.
 Cases 83-89 (after 271fd7c): a log with its commits line twice misses (mutant 84); the previous job's own log edited
 after its logs commit misses, unedited it chains and the row names the commit that added it; a gate_check log
-holding two runs misses; a mutant each (88, 89).
+holding two runs misses; a mutant each (88, 89). Cases 90-93 (after 6232cc5, MUST G): the real merge the README
+requires (job N-1's logs brought in by a merge with main moved on) chains; a side branch's forged copy of the
+previous job's log kept by a merge misses; case 74 is now a merge of two parallel jobs; mutants undoing each MUST G
+change (no --full-history; the old merge rule) are caught.
 """
 import glob
 import os
@@ -561,8 +564,28 @@ T1 = mk([C4C], D0 % 11, {LOGDIR + "K-gate_check.txt": plog(C3E[:12], C4C[:12])})
 T1b = mk([T1], D0 % 12, {LOGDIR + "K-gate_check.txt": plog(C3E[:12], C4C[:12]) + "(the same job's rerun)\n"})
 T2 = mk([T1], D0 % 13, {LOGDIR + "K-gate_check.txt": plog(C3E[:12], T1[:12])})
 MA = mk([C4C], D0 % 14, {LOGDIR + "L1-gate_check.txt": plog(C3E[:12], C3E[:12])})
-MB = mk([C4C], D0 % 15, {LOGDIR + "L2-gate_check.txt": plog(C3E[:12], C4C[:12])})
-M = mk([MA, MB], D0 % 16, {LOGDIR + "L2-gate_check.txt": plog(C3E[:12], C4C[:12])}, "merge")
+# after 6232cc5 (MUST G): two parallel jobs off 4cf6a4d, board commits XA and XB, logs LA and LB, merged in PM
+D1 = "2027-01-03T%02d:00:00-0700"
+XA = mk([C4C], D1 % 9, {"Hardware/V1/noteA.txt": "job A's board\n"})
+LA = mk([XA], D1 % 10, {LOGDIR + "A-gate_check.txt": plog(C4C[:12], XA[:12])})
+XB = mk([C4C], D1 % 11, {"Hardware/V1/noteB.txt": "job B's board\n"})
+LB = mk([XB], D1 % 12, {LOGDIR + "B-gate_check.txt": plog(C4C[:12], XB[:12])})
+PM = mk([LA, LB], D1 % 13, {LOGDIR + "B-gate_check.txt": plog(C4C[:12], XB[:12]),
+                            "Hardware/V1/noteB.txt": "job B's board\n"}, "merge")
+# the checker's real-merge probe: job N-1 on its branch (board commit PC1, logs commit PL) while main moves on (PZ);
+# a real merge PMD = (PZ, PL) brings it in; job N's cur PCD, after it
+PC1 = mk([C4C], D1 % 14, {"Hardware/V1/note1.txt": "job N-1's board\n"})
+PL = mk([PC1], D1 % 15, {LOGDIR + "JN1-gate_check.txt": plog(C4C[:12], PC1[:12])})
+PZ = mk([C4C], D1 % 16, {"Hardware/V1/mainnote.txt": "main moved on\n"})
+PMD = mk([PZ, PL], D1 % 17, {"Hardware/V1/note1.txt": "job N-1's board\n",
+                             LOGDIR + "JN1-gate_check.txt": plog(C4C[:12], PC1[:12])}, "merge job N-1 into main")
+PCD = mk([PMD], D1 % 18, {"Hardware/V1/note7.txt": "job N's board\n"})
+# a side branch off PC1 forges that log (naming its own FS1), and a merge keeps the forged copy
+FS1 = mk([PC1], D1 % 19, {"Hardware/V1/note5.txt": "side\n"})
+FS2 = mk([FS1], D1 % 20, {LOGDIR + "JN1-gate_check.txt": plog(C4C[:12], FS1[:12])})
+FM4 = mk([PL, FS2], D1 % 21, {"Hardware/V1/note5.txt": "side\n",
+                              LOGDIR + "JN1-gate_check.txt": plog(C4C[:12], FS1[:12])}, "merge keeping the forgery")
+FB4 = mk([FM4], D1 % 22, {"Hardware/V1/note6.txt": "c\n"})
 MC = mk([C4C], D0 % 17, {"Hardware/V1/Exports/unrelated.txt": "no log here\n"})
 M2 = mk([MA, MC], D0 % 18, {"Hardware/V1/Exports/unrelated.txt": "no log here\n"}, "merge")
 FIX3 = "RobotBoardV1-PourGateFix3-2027-01-01-gate_check.txt"
@@ -599,8 +622,8 @@ UNIT = {   # case: (text, the test (module -> text), the text it must contain)
          lambda m: chain(m, T1, T2), "isn't the same in cur's tree (K-gate_check.txt changed)"),
     73: ("control: the old-log check ignores the same job's rerun of its own log (added after prev; since 271fd7c "
          "the chain misses such an overwrite, case 85's rule)", lambda m: str(m.old_log_changes(C4C, T1b)), "[]"),
-    74: ("a merge whose parents' last chained logs name different curs (3e71601, 4cf6a4d)",
-         lambda m: chain(m, C4C, M), "name different curs"),
+    74: ("a merge of two parallel jobs (each side's last log names a cur, neither an ancestor of the other)",
+         lambda m: chain(m, XB, PM), "name curs of two parallel jobs"),
     75: ("control: a merge whose parents chain to the same cur", lambda m: chain(m, C3E, M2),
          "ok: ; chained from L1-gate_check.txt"),
     79: ("an older job's log (K, in prev's tree) edited in a merge commit", lambda m: chain(m, T1, MX),
@@ -613,7 +636,15 @@ UNIT = {   # case: (text, the test (module -> text), the text it must contain)
          lambda m: chain(m, C4C, T1), "ok: ; chained from K-gate_check.txt (added in %s)" % T1[:12]),
     87: ("a gate_check log holding two runs (FAIL, then PASS, concatenated)", lambda m: chain(m, C3E, DB),
          "holds more than one run"),
+    90: ("the real merge the README requires: job N-1's logs brought in with main moved on; job N chains (MUST G)",
+         lambda m: chain(m, PC1, PCD), "ok: ; chained from JN1-gate_check.txt (added in %s)" % PL[:12]),
+    91: ("a side branch's forged copy of the previous job's log, kept by a merge", lambda m: chain(m, FS1, FB4),
+         "the chained log JN1-gate_check.txt isn't as it was added after its named cur"),
 }
+# mutants of the two MUST G changes themselves (a string each, put back as it was)
+SMUT = [("nofullhistory", '"log", "--full-history", ', '"log", ', 91, 92),
+        ("strictmerge", "parallel = len(ns) == 2 and not (is_ancestor(ns[0], ns[1]) or is_ancestor(ns[1], ns[0]))",
+         "parallel = len(set((s or \"\")[:12] for s in sides)) > 1", 90, 93)]
 UMUT = [("passonly", 69, 76), ("oldlog", 72, 77), ("merge", 74, 78), ("oldlog", 79, 81), ("oldlog", 80, 82),
         ("chainedit", 85, 88), ("onerun", 87, 89)]
 
@@ -641,7 +672,19 @@ for g, n, mc in UMUT:
         got = "crashes: %s" % type(e).__name__
     case(mc, "gate_check mutant without the chain's %r guard: case %d goes wrong" % (g, n), True,
          mut != GSRC and want not in got, got[:120])
-NEW = [DANGLE, S1, S2, T1, T1b, T2, MA, MB, M, MC, M2, T1c, MX, TD, TE, DB]
+for g, old, new, n, mc in SMUT:
+    mut = GSRC.replace(old, new).replace("HERE = os.path.dirname(os.path.abspath(__file__))", "HERE = %r" % HERE)
+    mp = os.path.join(SCR, "gate_check_mut_%s.py" % g)
+    open(mp, "w").write(mut)
+    text, fn, want = UNIT[n]
+    try:
+        got = fn(load(mp, "gate_check_mut_%s" % g))
+    except Exception as e:
+        got = "crashes: %s" % type(e).__name__
+    case(mc, "gate_check mutant %s (the MUST G change undone): case %d goes wrong" % (g, n), True,
+         GSRC.count(old) == 1 and want not in got, got[:120])
+NEW = [DANGLE, S1, S2, T1, T1b, T2, MA, MC, M2, T1c, MX, TD, TE, DB, XA, LA, XB, LB, PM, PC1, PL, PZ, PMD, PCD, FS1,
+       FS2, FM4, FB4]
 print("scratch commits (case 54 and the chain; none in the real store): " + " ".join(c[:12] for c in NEW))
 
 print("\n%d cases, %d wrong: %s" % (len(ran), len(bad), bad or "none"))

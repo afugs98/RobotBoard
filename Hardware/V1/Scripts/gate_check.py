@@ -82,10 +82,13 @@ in cur's tree, by the newest commit that added or changed one; a FAIL log, a MIS
 the rule is skipped: MUST A, after ff674de), so a job can't skip the previous job's board. After ff674de it also
 misses when an older job's log (one in prev's tree) isn't the same blob in cur's tree: changed or deleted by any
 commit, a merge included, and a rename too (after 7d2f710; a job's rerun of its own log is fine), and when a merge
-after the chained log has parents whose last chained logs name different curs (the reviewer decides). After 271fd7c
-the chained log itself must be the blob the commit that first added it after its named cur gave it (git log
---diff-filter=A --reverse <named cur>..cur), so an edit of the previous job's log misses; so does a rerun that
-overwrites a job's log under the same name (give a rerun's logs a new name). The row prints that commit ("chained
+after the chained log joins two parallel jobs: both parents' last chained logs name a cur and neither cur is an
+ancestor of the other (after 6232cc5, MUST G; a side with no chain or an older one, such as main moved on while the
+job ran, is normal). The reviewer decides. After 271fd7c the chained log itself must be the blob the commit that
+first added it after its named cur gave it (git log --full-history --diff-filter=A --reverse <named cur>..cur;
+after 6232cc5 every such add, on any side of a merge, must be cur's blob), so an edit of the previous job's log
+misses, and so does a side branch's forged copy kept by a merge, and a rerun that overwrites a job's log under the
+same name (give a rerun's logs a new name). The row prints that commit ("chained
 from <file> (added in <commit>)"). A gate_check log with two gate_check: result lines or two commits rows misses
 in the lookup, and so does a check_pours or copper_diff log with two commits, boards or board-unchanged lines. A
 test set's gate_check log is named *-gate_check-testset.txt, so it never joins the chain. The first job under the
@@ -455,22 +458,36 @@ def chain_check(prev, cur, first):
     added = None
     if named:
         # SHOULD D (after 271fd7c): the chained log is the blob the commit that first added it after its named cur
-        # gave it (the previous job's logs commit), not an edit since
-        added = (git_top("log", "--format=%H", "--diff-filter=A", "--reverse", "%s..%s" % (named, cur), "--", full)
-                 .split() or [None])[0]
-        same = added is not None and git_top("rev-parse", "%s:%s" % (added, full)) == git_top(
-            "rev-parse", "%s:%s" % (cur, full))
+        # gave it (the previous job's logs commit), not an edit since. MUST G (after 6232cc5): every add of it after
+        # its named cur, on any side of a merge (--full-history, so a merge that keeps a side branch's forged copy
+        # can't hide the real add), must be cur's blob
+        adds = git_top("log", "--full-history", "--format=%H", "--diff-filter=A", "--reverse", "%s..%s" % (named, cur),
+                       "--", full).split()
+        added = adds[0] if adds else None
+        now = git_top("rev-parse", "%s:%s" % (cur, full))
+        same = bool(adds) and all(git_top("rev-parse", "%s:%s" % (x, full)) == now for x in adds)
         if not same:  # GUARD:chainedit
-            raise Miss("the chained log %s isn't as it was added after its named cur %s (%s): edited since, or "
-                       "overwritten by a rerun; the reviewer decides" % (path, named, "added in %s" % added[:12]
-                                                                         if added else "not added after it"))
+            raise Miss("the chained log %s isn't as it was added after its named cur %s (%s): edited since, "
+                       "overwritten by a rerun, or added twice; the reviewer decides"
+                       % (path, named, "added in %s" % ", ".join(x[:12] for x in adds) if adds else
+                          "not added after it"))
         for m in git_top("rev-list", "--merges", "%s..%s" % (at, cur)).split():
             sides = [last_job_log(par)[1] for par in git_top("rev-list", "--parents", "-n", "1", m).split()[1:]]
-            if len(set((s or "")[:12] for s in sides)) > 1:  # GUARD:merge
-                raise Miss("merge %s: its parents' last chained logs name different curs (%s); the reviewer decides"
-                           % (m[:12], ", ".join(str(s) for s in sides)))
+            # MUST G: a side with no chain, or an older one (main, moved on while the job ran), is normal; two jobs
+            # run in parallel (both sides name a cur, neither an ancestor of the other) aren't
+            ns = [s for s in sides if s]
+            parallel = len(ns) == 2 and not (is_ancestor(ns[0], ns[1]) or is_ancestor(ns[1], ns[0]))
+            if parallel:  # GUARD:merge
+                raise Miss("merge %s: its parents' last chained logs name curs of two parallel jobs (%s); the "
+                           "reviewer decides" % (m[:12], ", ".join(ns)))
     return ("; FIRST CHAIN, allowed: %s (reviewer: check no earlier job log passes and names a cur)" % first.strip()
             if first is not None else "; chained from %s (added in %s)" % (path, added[:12]))
+
+
+def is_ancestor(a, b):
+    """a is b or an ancestor of it."""
+    return subprocess.run(["git", "-C", HERE, "merge-base", "--is-ancestor", a, b], stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE).returncode == 0
 
 
 def chained(txt, name=""):

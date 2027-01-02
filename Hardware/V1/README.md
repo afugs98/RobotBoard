@@ -45,10 +45,11 @@
 | `Scripts/hand/charger_jumper_spots.py` | Read only: candidate spots for JP701, JP702 and JP801 on a board that lacks them, using KiCad's stock footprints, plus what's on R518 pad 2 and the copper on the changed nets. `$PY Scripts/hand/charger_jumper_spots.py RobotBoardV1.kicad_pcb`. |
 | `Exports/RobotBoardV1-ChargerSoftware-2026-12-30-*` | ChargerSoftware + ChargerFallback (software-only as built; Q704/R708 DNP, JP701/JP702 bridged; JP_CHG_OVR): ERC, netlist, safety-chain diagram. **No PDF:** commit 3's was stale (no JP701/JP702, no DNP marks) and was removed; regenerate with `kicad-cli sch export pdf`. | (MainBoardChargerSW has a PDF: `Exports/RobotBoardV1-MainBoardChargerSW2-2026-12-31-schematic.pdf`.)
 | `Exports/RobotBoardV1-MainBoardRoute-2026-12-29-*` | MainBoardRoute: router log, DRC report, check_routing output, stuck list (TSV and summary), stats, ERC, netlist. |
-| `Scripts/gate_check.py`, `Scripts/gate_baseline.tsv`, `Scripts/test_gates.py`, `Scripts/copper_diff.py` | The per-job gate table and its comparator (plain `python3 Scripts/gate_check.py <log prefix> --board=<file> [--full]`), its self-test (`$PY Scripts/test_gates.py <board> <scratch> <passing log prefix>`, 89 cases since the pour gate, its self-compare guard, committed boards and the job chain), and the copper diff against the previous job's board, which names both boards with their sha256 on its first two lines. See "The gates" under routing. |
+| `Scripts/gate_check.py`, `Scripts/gate_baseline.tsv`, `Scripts/test_gates.py`, `Scripts/copper_diff.py` | The per-job gate table and its comparator (plain `python3 Scripts/gate_check.py <log prefix> --board=<file> [--full]`), its self-test (`$PY Scripts/test_gates.py <board> <scratch> <passing log prefix>`, 93 cases since the pour gate, its self-compare guard, committed boards and the job chain), and the copper diff against the previous job's board, which names both boards with their sha256 on its first two lines. See "The gates" under routing. |
 | `Scripts/check_pours.py`, `Scripts/pour_rules.py`, `Scripts/test_pours.py` | The pour gate (2027-01-01, CheckPourGate fixes): `$PY Scripts/check_pours.py <previous board> <board> --allow-file=Scripts/pour_allow.tsv` refills both (each needs its `.kicad_pro` and `.kicad_dru` beside it, or exit 2) and gates every zone's area, splits, new necks (outer layers) and voids (inner planes). `pour_rules.py` holds its thresholds and net lists (plain python3; gate_check holds a log's rule header to it). `$PY Scripts/test_pours.py <scratch>`: 64 cases, synthetic, planted on the real board pinned at d37f9de, and the self-compare guard on real committed boards with a mutant per guard. `Scripts/job_guard.py` (plain python3) is the self-compare guard both check_pours and copper_diff run: `--prev-commit=<sha> --cur-commit=<sha> [--board-unchanged=<reason>]`, and `--cur-uncommitted=<reason>` for a test run only. |
 | `Exports/RobotBoardV1-PourGateFix-2027-01-01-*` | The pour gate after the CheckPourGate fixes: the checker's run 1 (Freerouting, FAIL on PUMP_LO and SW_24V, cut by PF_AT_LIM_N) and run 2 (the same less PF_AT_LIM_N, PASS with the 3V3_PERIPH In2 WARN), test_pours (32 of 32), test_gates (29 of 29), and gate_check on the log set test_gates used (job 0c's logs for the same board plus the pour gate's, made in scratch; not a job's chk8 run). |
-| `Exports/RobotBoardV1-PourGateFix8-2027-01-01-test_gates.txt` | test_gates with the chained log held to its first add, one run per log, and the adding commit printed (current). The other logs of the set are PourGateFix6's. |
+| `Exports/RobotBoardV1-PourGateFix9-2027-01-01-test_gates.txt` | test_gates with MUST G: the merge guard only for parallel jobs, every add of the chained log checked (current). The other logs of the set are PourGateFix6's. |
+| `Exports/RobotBoardV1-PourGateFix8-2027-01-01-test_gates.txt` | test_gates with the chained log held to its first add, one run per log, and the adding commit printed. The other logs of the set are PourGateFix6's. |
 | `Exports/RobotBoardV1-PourGateFix7-2027-01-01-test_gates.txt` | test_gates with the old-log guard comparing trees (82 of 82). The other logs of the set are PourGateFix6's. |
 | `Exports/RobotBoardV1-PourGateFix6-2027-01-01-*` | The same set with the chain reading only PASS logs, old-log changes and merges checked: run 1, run 2, test_pours, test_gates, and gate_check on test_gates' log set (`*-gate_check-testset.txt`). |
 | `Exports/RobotBoardV1-PourGateFix5-2027-01-01-*` | The same set with project files, HEAD and the job chain checked: run 1 (prev d37f9de, cur 0d5cf7a), run 2 (noPF, `--cur-uncommitted`), test_pours, test_gates, and gate_check on test_gates' log set (prev d37f9de, cur 3e71601, `--first-chain`; `*-gate_check-testset.txt`). |
@@ -1141,8 +1142,10 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
       chain (so the retry from a failed board to a fixed one isn't trapped), and a MISS commits row can't leave "no
       cur" for `--first-chain` to pass. gate_check also misses when an older job's log (one in prev's tree) isn't
       the same blob in cur's tree (after 7d2f710: changed or deleted by any commit, a merge included, and a rename
-      too; a job's rerun of its own log is fine), and when a merge after the chained log has parents whose last
-      chained logs name different curs: the reviewer decides. The renames of the PourGateFix test-set logs in
+      too; a job's rerun of its own log is fine), and when a merge after the chained log joins two parallel jobs
+      (both parents' last chained logs name a cur, neither an ancestor of the other; after 6232cc5, MUST G: a side
+      with no chain or an older one, such as main moved on while the job ran, is normal, so the real merge below
+      doesn't block the next job): the reviewer decides. The renames of the PourGateFix test-set logs in
       ff674de mean a prev from 6f069e3 up to ff674de's parent misses this way; a prev at d37f9de or earlier, or at
       ff674de or later, doesn't;
     - (after 271fd7c) the chained log itself must be the blob the commit that first added it after its named cur
@@ -1151,7 +1154,10 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
       name** (or don't commit a failed run's logs). The row prints "chained from <file> (added in <commit>)", so the
       reviewer can match it to the previous job's logs commit. A gate_check log holding two runs (two `gate_check:`
       lines or two commits rows) misses in the lookup, and so does a check_pours or copper_diff log with a commits,
-      boards or board-unchanged line twice;
+      boards or board-unchanged line twice. After 6232cc5 every add of the chained log after its named cur, on any
+      side of a merge (`--full-history`), must be cur's blob, so a side branch's forged copy kept by a merge misses;
+    - **cut a job branch from after the previous job's logs commit**, not from its board commit. A branch cut before
+      the logs commit doesn't see that log, so it has to chain from the job before: fail-safe, but confusing;
     - test_gates builds its probe commits in a scratch object store (`GIT_OBJECT_DIRECTORY`, with the real store as
       `GIT_ALTERNATE_OBJECT_DIRECTORIES`), so it never writes to the repo.
   - **Merge MainBoardPourGate, and every later job branch, with a real merge: never squash or rebase.** The self-tests
