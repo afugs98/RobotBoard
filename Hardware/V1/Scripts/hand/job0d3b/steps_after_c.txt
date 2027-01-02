@@ -79,3 +79,26 @@ a3: edit.py delseg H7_NRST (9 segments 188.625,136.225 ... 192.575,136.125) ;
     mv MOD_VIN@192.0,135.75@-0.1,-0.05 ;
     sp 5V_DISP@264.578,140.5@B.Cu sp 5V_DISP@264.272,139.357@F.Cu mv 5V_DISP@264.575,139.875@0.02,-0.12 ;
     mv H7_NRST@209.6,135.9@0,-0.025 mv H7_NRST@213.35,135.9@0,-0.025 ; refill
+b1-b9 (2027-01-02, fixes for what the full gate run on 824a3d5 found: R3 3, R5 7, VIP 6, 13 hole_clearance, 4 new dangling, SW_G broken):
+b1: removed a1's U603 B.Cu hop on H7_NRST (its B.Cu segments and both vias; R5 keeps H7_NRST on F.Cu with no vias) ;
+    path H7_NRST F.Cu 0.2 "127.825,105.175;128.45,105.2;128.83,106.85;129.225,107.245;131.095,107.245;133.625,109.775"
+b2: offset.py H7_NRST HOLES F.Cu (a box around hole H1503 at 284.85,158.1) want=0.23 want_holes=0.23 ; offset.py DISP_CS H7_NRST (two boxes)
+    want=0.31 ; offset.py DISP_RST DISP_CS want=0.2
+b3: delseg H7_HB 124.825,97.825 124.325,98.325 ; delseg H7_HB 115.125,98.825 113.725,98.325 ; delseg ONB_OK 169.125,137.125 164.725,141.375 (B) ;
+    delseg WDT_RC 117.1448,100.0927 119.1448,100.3927 (B) ; delvia 3V3 114.575,136.025 ; path SW_G B.Cu "133.8911,113.7822;134.075,113.825"
+    (SW_G rejoined, unconnected 145 -> 144) ; delseg H7_NRST 176.975,135.975 177.475,135.875 and a new path to 177.2763,135.7839 ;
+    VIP: mv 3V3 via at R731.1 @-0.08,0 ; mv STR_Q via @0.425,0.415 ; split H7_NRST at x 238.3/240.3 and lower 0.045, mv TFT_DC via @0.05,0.138 ;
+    mv K1_Q4 via @-0.13,0.05 ; mv START_GATE via @0.4,-0.06
+b3 (cont.): mv ARM_A@135.575,110.575@0,0.04 mv START_DB@135.5959,109.8073@-0.05,0.03 (START_DB via off C701.1)
+b4: DIS_G: mv DIS_G@164.525,111.925@0,0.05 mv DIS_G@164.775,111.675@0,0.05 (R3: DIS_G 1.025 from DIS_D)
+b5: offset.py H7_HB K1A_H7 F.Cu 233.9,76.8,236.2,78.1 want=0.43 ; mv K1A_H7@235.0611,78.1903@0,-0.105 mv K1A_H7@235.2688,78.0834@0,-0.04
+    (R5: K1A_H7 off WS2_SIG pad R2040.1)
+b6: dead remnants: delseg ONB_OK 164.725,141.375..164.575,141.425 (3 short) and 164.575,141.425-155.575,150.075 ;
+    path ONB_OK B.Cu 0.15 "164.075,141.975;155.575,150.075" ; delseg H7_HB 125.325,97.325..124.825,97.825 (6 short) ;
+    path H7_HB F.Cu 0.2 "125.325,97.325;125.325,97.225" ; delseg H7_HB 113.725,98.325 112.525,97.125 ; path H7_HB F.Cu 0.2 "112.925,97.425;112.525,97.125"
+b7: R3 at R760 (K_BUF, TMR_HI within 1.0 mm of CHAIN_K): edit.py fpmove R760 0,0.15 ; mv TMR_HI@142.675,120.625@0,0.15 mv K_BUF@144.825,119.825@0,0.15 ;
+    mv H7_NRST@143.625,120.85@0,0.15
+b9: CHAIN_K via rebuilt: delvia CHAIN_K 143.76,118.37 and its two 1.0 mm segments ; via CHAIN_K 143.72,118.4 0.8 0.4 ;
+    path CHAIN_K F.Cu 1.0 "144.55,118.1;143.9551,118.315" ; path CHAIN_K B.Cu 1.0 "143.6562,118.6417;141.775,125.775"
+    (both track ends stop 0.25 mm inside the via, so the via's 0.4 mm radius, not the track's 0.5, sets the gap; vscan2.py found the spot) ;
+    mv PACK_PROT@200.875,138.235@-0.06,0 (R3: K_BUF 1.01 from PACK_PROT) ; refill
