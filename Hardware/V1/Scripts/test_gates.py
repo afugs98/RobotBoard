@@ -8,10 +8,11 @@ missed, and pass the board as it is. Run with KiCad's Python, at nice 20:
 <passing log prefix>: a chk8.sh log set that passes gate_check (without --full), e.g. this job's own. The test copies
 it to the scratch dir, swaps in one changed log at a time and expects gate_check to fail on that row alone. It runs
 check_routing twice (about a minute each). Ends "N cases, M wrong: ...".
-Cases 17-28 (the pour gate, CheckPourGate W1-W4; the set must hold -check_pours.txt and -test_pours.txt): the
+Cases 17-30 (the pour gate, CheckPourGate W1-W4; the set must hold -check_pours.txt and -test_pours.txt): the
 passing rows; a FAIL log; no last line; inputs unchanged: NO; a loosened rule header; a before board other than
 copper_diff's; an allowed: line not in the allow-file; an outer WARN and a neck WARN with no allow-file row; the
-control (that WARN with its row, and a plane WARN, pass); a test_pours log of another check_pours.py; one wrong.
+control (that WARN with its row, and a plane WARN, pass); a test_pours log of another check_pours.py; one wrong;
+a test_pours log of another test_pours.py; a WARN on the In2 GND power strip with no row (re-check of 6f069e3).
 """
 import glob
 import os
@@ -254,8 +255,9 @@ cu_case(15, "a K_BUF via set to remove its unconnected layers", m15)
 cu_case(16, "a GND track 0.05 mm wider, with --allow-fills=GND only", m16, fills=("GND",))
 cu_case(16, "control: the same with --allow=GND passes", m16, allow=("GND",), want_fail=False)
 
-# 17-28 (CheckPourGate W1-W4): the pour gate's rows. Each case swaps one edited check_pours (or test_pours) log into
-# the passing set; gate_check must fail on that row alone, or pass the controls.
+# 17-30 (CheckPourGate W1-W4; 29-30 after its re-check of 6f069e3): the pour gate's rows. Each case swaps one
+# edited check_pours (or test_pours) log into the passing set; gate_check must fail on that row alone, or pass the
+# controls.
 CP = unstamp(open(PASSP + "-check_pours.txt").read())
 TP = unstamp(open(PASSP + "-test_pours.txt").read())
 rc, miss, txt = gate(logset("pass"))
@@ -315,6 +317,11 @@ cp_case(26, "control: that WARN with its allow-file row (ALLOW), and a plane WAR
 cp_case(27, "test_pours: a log of another check_pours.py", None,
         tp=sub(r"check_pours.py sha256=[0-9a-f]{16}", "check_pours.py sha256=0123456789abcdef", TP))
 cp_case(28, "test_pours: one case wrong", None, tp=sub(r"(\d+) cases, 0 wrong", r"\1 cases, 1 wrong: 30", TP))
+cp_case(29, "test_pours: a log of another test_pours.py (a weakened self-test)", None,
+        tp=sub(r"test_pours.py sha256=[0-9a-f]{16}", "test_pours.py sha256=0123456789abcdef", TP))
+cp_case(30, "check_pours: a plane WARN on the In2 GND power strip with no allow-file row",
+        sub(r"MISS 0, WARN 0,", "MISS 0, WARN 1,", sub(r"^ok    (GND\s+In2\.Cu .*)$",
+                                                        r"WARN  \1   one void 5.01 mm2 at (60.0, 100.0)", CP)))
 
 print("\n%d cases, %d wrong: %s" % (len(ran), len(bad), bad or "none"))
 sys.exit(1 if bad else 0)

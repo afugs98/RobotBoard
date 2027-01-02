@@ -14,14 +14,27 @@ Job 0c (CheckJob0b NIT 3): every log must carry the line "BOARD sha256=<first 16
 (chk8 deletes the job's old logs first and stamps each log at the end). A log without the board's stamp is a miss,
 so a log left from an earlier run, or from another board, can't pass.
 
-The pour gate (2027-01-01, CheckPourGate W1-W4), rows check_pours and test_pours. chk8 runs, before the stamps:
+The pour gate (2027-01-01, CheckPourGate W1-W4), rows check_pours and test_pours. chk8 gets them with these steps
+(the re-check of 6f069e3, MUST 2). First the previous job's board: all three files from that job's commit <prev>,
+with the same stem, and this copy is the board chk8 passes as its <previous job's board> ($2), so copper_diff and
+check_pours get the same file (W1). Project files copied from today's tree would hide a job's rule change: a changed
+clearance would refill both boards the same way.
 
-    $PY Scripts/check_pours.py <previous job's board> RobotBoardV1.kicad_pcb --allow-file=Scripts/pour_allow.tsv
-        > <prefix>-check_pours.txt
-    $PY Scripts/test_pours.py <scratch dir> > <prefix>-test_pours.txt
+    D=$R/prev_$1; rm -rf $D; mkdir -p $D
+    for x in kicad_pcb kicad_pro kicad_dru; do git show <prev>:Hardware/V1/RobotBoardV1.$x > $D/RobotBoardV1.$x; done
+    # then run chk8 with $2 = $D/RobotBoardV1.kicad_pcb
 
-(the previous job's board with its .kicad_pro and .kicad_dru beside it, or check_pours refuses it). The check_pours
-row misses unless all of these hold:
+Then, with chk8's usual nice and noise filter, after the copper diff and before the stamp loop
+(`for f in $E-*; do echo "BOARD sha256=..." >> $f; done`), so both logs get the stamp:
+
+    echo "== check_pours"; rm -rf $R/pours; nice -n 20 $PY Scripts/check_pours.py $2 $PWD/RobotBoardV1.kicad_pcb \\
+        --allow-file=Scripts/pour_allow.tsv --scratch=$R/pours 2>&1 | grep -v -i "$F" > $E-check_pours.txt
+    tail -1 $E-check_pours.txt; pro
+    echo "== test_pours"; rm -rf $R/tp; nice -n 20 $PY Scripts/test_pours.py $R/tp 2>&1 | grep -v -i "$F" \\
+        > $E-test_pours.txt; tail -1 $E-test_pours.txt; pro
+
+check_pours refuses a board without its .kicad_pro and .kicad_dru beside it. The check_pours row misses unless all
+of these hold:
 - W3: the last line starts "check_pours: PASS" (a crash leaves no last line: a miss), "inputs unchanged: yes", and
   the POURS line says MISS 0;
 - W2: the rule header lines are exactly Scripts/pour_rules.py's for its DEFAULTS (so no threshold option, no
@@ -29,13 +42,15 @@ row misses unless all of these hold:
   (Scripts/pour_allow.tsv): none missing, none extra;
 - W1: the log's before board has the sha256 copper_diff's log names as its before board (copper_diff prints
   "copper_diff: before <path> (sha256 ...)"), and its after board is the --board file;
-- W4: no WARN on F.Cu or B.Cu, and no neck WARN: each needs a row in the allow-file (net, layer, WARN, reason),
-  which turns it into ALLOW. Plane WARNs (a spread-out loss over 0.5 %, a void over 4 mm2, a joined GND hole) stay
+- W4: no WARN on F.Cu or B.Cu, no neck WARN, and no WARN on a strict plane zone (pour_rules.STRICT_PLANES: GND
+  In2.Cu, the power strip): each needs a row in the allow-file (net, layer, WARN, reason), which turns it into
+  ALLOW. Other plane WARNs (a spread-out loss over 0.5 %, a void over 4 mm2, a joined GND hole) stay
   informational.
 Scripts/pour_allow.tsv is the job's reviewed allow-file: a job that needs an allowance adds its rows in its own
 commit, each with its reason, and the checker reads them; the next job takes them out. It has no rows today.
 The test_pours row misses unless the log says 0 wrong and at least the baseline's cases, and its "tested:" line
-names today's check_pours.py and pour_rules.py (their sha256), so a log from an older script fails.
+names today's check_pours.py, pour_rules.py and test_pours.py (their sha256), so a log from an older script, or from
+a weakened self-test, fails.
 """
 import hashlib
 import glob
@@ -264,13 +279,14 @@ def check(gid, base, P):
         m = re.search(r"test_pours: (\d+) cases, (\d+) wrong", t)
         if not m or int(m.group(2)) or int(m.group(1)) < int(base):
             raise Miss("%s (baseline %s cases)" % (m.group(0) if m else "no summary line", base))
-        m2 = re.search(r"^tested: check_pours.py sha256=([0-9a-f]{16}), pour_rules.py sha256=([0-9a-f]{16})", t, re.M)
-        now = (sha16(os.path.join(HERE, "check_pours.py")), sha16(os.path.join(HERE, "pour_rules.py")))
-        if not m2 or (m2.group(1), m2.group(2)) != now:
+        m2 = re.search(r"^tested: check_pours.py sha256=([0-9a-f]{16}), pour_rules.py sha256=([0-9a-f]{16}), "
+                       r"test_pours.py sha256=([0-9a-f]{16})", t, re.M)
+        now = tuple(sha16(os.path.join(HERE, s)) for s in ("check_pours.py", "pour_rules.py", "test_pours.py"))
+        if not m2 or m2.groups() != now:
             raise Miss("the log tested %s, today's scripts are %s" % (
-                "check_pours.py %s, pour_rules.py %s" % m2.groups() if m2 else "unnamed scripts",
-                "check_pours.py %s, pour_rules.py %s" % now))
-        return "%s cases, 0 wrong, today's check_pours.py" % m.group(1)
+                "check_pours.py %s, pour_rules.py %s, test_pours.py %s" % m2.groups() if m2 else "unnamed scripts",
+                "check_pours.py %s, pour_rules.py %s, test_pours.py %s" % now))
+        return "%s cases, 0 wrong, today's check_pours.py, pour_rules.py and test_pours.py" % m.group(1)
     raise Miss("unknown gate id (add a handler or take the row out in a reviewed commit)")
 
 
@@ -293,7 +309,7 @@ def read_pour_allow(path):
 def check_pours_row(base, P):
     """The pour gate's log (CheckPourGate W1-W4): it passed (the last line, inputs unchanged, MISS 0), with the
     default rules, against copper_diff's before board and this board, with exactly the allow-file's allowances, and
-    every outer-layer or neck WARN allowed."""
+    every outer-layer, neck or strict-plane (pour_rules.STRICT_PLANES: In2 GND) WARN allowed."""
     import pour_rules as PR
     t = read(P + "-check_pours.txt")
     lines = [ln for ln in t.splitlines() if ln.strip()]
@@ -345,10 +361,10 @@ def check_pours_row(base, P):
     loose = []
     for ln in lines:
         w = re.match(r"^WARN\s+(\S+)\s+(\S+\.Cu)\s", ln)
-        if w and (w.group(2) in ("F.Cu", "B.Cu") or " neck " in ln):
+        if w and (w.group(2) in ("F.Cu", "B.Cu") or " neck " in ln or (w.group(1), w.group(2)) in PR.STRICT_PLANES):
             loose.append("%s %s" % (w.group(1), w.group(2)))
     if loose:
-        probs.append("WARN not in the allow-file (outer layer or neck): %s" % ", ".join(loose))
+        probs.append("WARN not in the allow-file (outer layer, neck or strict plane): %s" % ", ".join(loose))
     if probs:
         raise Miss("; ".join(probs))
     return "PASS, MISS 0, %s plane WARN, %d allowed" % (m[0].group(2), len(al))

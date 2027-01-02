@@ -56,8 +56,10 @@ about 2 mm2). Cases:
  31 the inputs are never written (their sha256 before and after every run above)
  32 --allow-file: a WARN row leaves case 3's area MISS a MISS; a MISS row (layer *) makes it ALLOW; each is printed
     as an "allowed:" line
-Ends "test_pours: N cases, M wrong". The line "tested:" names the sha256 of check_pours.py and pour_rules.py, so
-gate_check can tell a log of today's scripts from an older one.
+ 33 case 15 on a BRAKE_PWR pour (high-current since the re-check of 6f069e3; today BRAKE_PWR has tracks, no pour):
+    MISS on the neck
+Ends "test_pours: N cases, M wrong". The line "tested:" names the sha256 of check_pours.py, pour_rules.py and this
+file, so gate_check can tell a log of today's scripts from an older one, or from a weakened self-test.
 """
 import concurrent.futures
 import hashlib
@@ -124,7 +126,7 @@ def build(spec, path):
     b = p.BOARD()
     b.SetCopperLayerCount(4)
     nets = {}
-    for n in ("GND", "SW_24V", "SIG_A", "SIG_B", "SIG_POUR", "TEST_PP"):
+    for n in ("GND", "SW_24V", "SIG_A", "SIG_B", "SIG_POUR", "TEST_PP", "BRAKE_PWR"):
         ni = p.NETINFO_ITEM(b, n)
         b.Add(ni)
         nets[n] = ni
@@ -273,7 +275,8 @@ def keepout(lay, x0, y0, x1, y1):
             '\t\t(connect_pads\n\t\t\t(clearance 0)\n\t\t)\n\t\t(min_thickness 0.25)\n\t\t(keepout\n'
             '\t\t\t(tracks allowed)\n\t\t\t(vias allowed)\n\t\t\t(pads allowed)\n\t\t\t(copperpour not_allowed)\n'
             '\t\t\t(footprints allowed)\n\t\t)\n\t\t(fill\n\t\t\t(thermal_gap 0.5)\n\t\t\t(thermal_bridge_width 0.5)\n'
-            '\t\t)\n\t\t(polygon\n\t\t\t(pts\n\t\t\t\t(xy %g %g) (xy %g %g) (xy %g %g) (xy %g %g)\n\t\t\t)\n\t\t)\n\t)\n'
+            '\t\t)\n\t\t(polygon\n\t\t\t(pts\n\t\t\t\t(xy %g %g) (xy %g %g) (xy %g %g) (xy %g %g)\n'
+            '\t\t\t)\n\t\t)\n\t)\n'
             % (lay, uuid.uuid4(), x0, y0, x1, y0, x1, y1, x0, y1))
 
 
@@ -323,8 +326,8 @@ def main():
         print(__doc__)
         return 2
     os.makedirs(SCR, exist_ok=True)
-    print("tested: check_pours.py sha256=%s, pour_rules.py sha256=%s" % (
-        sha(os.path.join(HERE, "check_pours.py"))[:16], sha(os.path.join(HERE, "pour_rules.py"))[:16]))
+    print("tested: check_pours.py sha256=%s, pour_rules.py sha256=%s, test_pours.py sha256=%s" % tuple(
+        sha(os.path.join(HERE, f))[:16] for f in ("check_pours.py", "pour_rules.py", "test_pours.py")))
 
     # the real-board runs go first, in the background, two at a time
     rbf, rafs = real_boards()
@@ -478,9 +481,12 @@ def main():
     # 15, 16, 17 a second notch from the other side narrows case 12's neck
     s_pp = s.copy()
     s_pp.zones[0] = ("TEST_PP", p.B_Cu, "TEST_PP wide pour", s.zones[0][3])
+    s_br = s.copy()
+    s_br.zones[0] = ("BRAKE_PWR", p.B_Cu, "BRAKE_PWR pour", s.zones[0][3])
     for n, ye, want, base, net, zone in ((15, 17.85, "MISS", s, "SW_24V", "SW_24V pour"),
                                          (16, 18.7, "ok", s, "SW_24V", "SW_24V pour"),
-                                         (17, 17.85, "WARN", s_pp, "TEST_PP", "TEST_PP wide pour")):
+                                         (17, 17.85, "WARN", s_pp, "TEST_PP", "TEST_PP wide pour"),
+                                         (33, 17.85, "MISS", s_br, "BRAKE_PWR", "BRAKE_PWR pour")):
         sa = base.copy()
         sa.tracks.append(("SIG_B", p.B_Cu, 25, 22, 25, ye, 0.25))
         bfn, afn = pair("c%d" % n, sa, base)
@@ -490,7 +496,7 @@ def main():
         tl = tail(ln, zone)
         if want == "MISS":
             ok = rc == 1 and st == "MISS" and "neck" in tl and "high-current" in tl and "lost" not in tl
-            text = "second notch, neck to ~1.5 mm on SW_24V (high-current): MISS on the neck"
+            text = "second notch, neck to ~1.5 mm on %s (high-current): MISS on the neck" % net
         elif want == "WARN":
             ok = rc == 0 and st == "WARN" and "neck" in tl and "lost" not in tl
             text = "the same on TEST_PP (not high-current): WARN on the neck, PASS"

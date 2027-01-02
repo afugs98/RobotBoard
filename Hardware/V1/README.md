@@ -45,10 +45,11 @@
 | `Scripts/hand/charger_jumper_spots.py` | Read only: candidate spots for JP701, JP702 and JP801 on a board that lacks them, using KiCad's stock footprints, plus what's on R518 pad 2 and the copper on the changed nets. `$PY Scripts/hand/charger_jumper_spots.py RobotBoardV1.kicad_pcb`. |
 | `Exports/RobotBoardV1-ChargerSoftware-2026-12-30-*` | ChargerSoftware + ChargerFallback (software-only as built; Q704/R708 DNP, JP701/JP702 bridged; JP_CHG_OVR): ERC, netlist, safety-chain diagram. **No PDF:** commit 3's was stale (no JP701/JP702, no DNP marks) and was removed; regenerate with `kicad-cli sch export pdf`. | (MainBoardChargerSW has a PDF: `Exports/RobotBoardV1-MainBoardChargerSW2-2026-12-31-schematic.pdf`.)
 | `Exports/RobotBoardV1-MainBoardRoute-2026-12-29-*` | MainBoardRoute: router log, DRC report, check_routing output, stuck list (TSV and summary), stats, ERC, netlist. |
-| `Scripts/gate_check.py`, `Scripts/gate_baseline.tsv`, `Scripts/test_gates.py`, `Scripts/copper_diff.py` | The per-job gate table and its comparator (plain `python3 Scripts/gate_check.py <log prefix> --board=<file> [--full]`), its self-test (`$PY Scripts/test_gates.py <board> <scratch> <passing log prefix>`, 29 cases since the pour gate), and the copper diff against the previous job's board, which names both boards with their sha256 on its first two lines. See "The gates" under routing. |
-| `Scripts/check_pours.py`, `Scripts/pour_rules.py`, `Scripts/test_pours.py` | The pour gate (2027-01-01, CheckPourGate fixes): `$PY Scripts/check_pours.py <previous board> <board> --allow-file=Scripts/pour_allow.tsv` refills both (each needs its `.kicad_pro` and `.kicad_dru` beside it, or exit 2) and gates every zone's area, splits, new necks (outer layers) and voids (inner planes). `pour_rules.py` holds its thresholds and net lists (plain python3; gate_check holds a log's rule header to it). `$PY Scripts/test_pours.py <scratch>`: 32 cases, synthetic and planted on the real board pinned at d37f9de, about 3 minutes. |
+| `Scripts/gate_check.py`, `Scripts/gate_baseline.tsv`, `Scripts/test_gates.py`, `Scripts/copper_diff.py` | The per-job gate table and its comparator (plain `python3 Scripts/gate_check.py <log prefix> --board=<file> [--full]`), its self-test (`$PY Scripts/test_gates.py <board> <scratch> <passing log prefix>`, 31 cases since the pour gate), and the copper diff against the previous job's board, which names both boards with their sha256 on its first two lines. See "The gates" under routing. |
+| `Scripts/check_pours.py`, `Scripts/pour_rules.py`, `Scripts/test_pours.py` | The pour gate (2027-01-01, CheckPourGate fixes): `$PY Scripts/check_pours.py <previous board> <board> --allow-file=Scripts/pour_allow.tsv` refills both (each needs its `.kicad_pro` and `.kicad_dru` beside it, or exit 2) and gates every zone's area, splits, new necks (outer layers) and voids (inner planes). `pour_rules.py` holds its thresholds and net lists (plain python3; gate_check holds a log's rule header to it). `$PY Scripts/test_pours.py <scratch>`: 33 cases, synthetic and planted on the real board pinned at d37f9de, about 3 minutes. |
 | `Exports/RobotBoardV1-PourGateFix-2027-01-01-*` | The pour gate after the CheckPourGate fixes: the checker's run 1 (Freerouting, FAIL on PUMP_LO and SW_24V, cut by PF_AT_LIM_N) and run 2 (the same less PF_AT_LIM_N, PASS with the 3V3_PERIPH In2 WARN), test_pours (32 of 32), test_gates (29 of 29), and gate_check on the log set test_gates used (job 0c's logs for the same board plus the pour gate's, made in scratch; not a job's chk8 run). |
-| `Scripts/pour_allow.tsv` | The pour gate's allow-file, the job's reviewed list: net, layer, WARN or MISS, reason. gate_check's `check_pours` row requires the log's allowances to be exactly these rows, and every outer-layer or neck WARN to have one. No rows today. |
+| `Exports/RobotBoardV1-PourGateFix2-2027-01-01-*` | The same set after the re-check of 6f069e3 (BRAKE_PWR high-current, In2 GND WARNs need a row, test_pours.py pinned): run 1 FAIL, run 2 PASS with the 3V3_PERIPH In2 WARN, test_pours (33 of 33), test_gates (31 of 31), gate_check on test_gates' log set (current). |
+| `Scripts/pour_allow.tsv` | The pour gate's allow-file, the job's reviewed list: net, layer, WARN or MISS, reason. gate_check's `check_pours` row requires the log's allowances to be exactly these rows, and every outer-layer, neck or In2 GND (power strip) WARN to have one. No rows today. |
 | `Scripts/check_routing.py` | Stage 2: checks R2 (no B.Cu over In2 splits), R3 (high-Z nets 1 mm from Power-class copper), R4 (LDO thermal vias, PTC on its pour), WSn_PWR on F.Cu only, and (fix pass) R5, the guarded nets, through `r5_rule.py`. |
 | `Scripts/r5_rule.py`, `Scripts/test_r5.py` | Fix pass 2: rule R5 as a function (waived only at the point where the two nets meet, near a net's own pad), and its self-test (`$PY Scripts/test_r5.py`, expect "12 of 12"): the checker's 40 mm segment, the splits at 1 and 3 mm, an aggressor via and (fix pass 3) an SCK_E track 0.3 mm beside R1506's pad must fail; the controls must pass. MainBoardRoute adds GUARD_ESC's size (0.6 mm from the pad outline fails, 0.3 mm is waived) and the aggressor track's own-pad waiver. |
 | `Scripts/r5_scratch_nets.txt` | Fix pass 3: the nets of the R5 scratch route, one per line: the 12 guarded nets, 68 of the 98 aggressor nets, and MOSI_E and CS_E for R2. Command: `$PY Scripts/route_board.py --board=<copy> --passes=2 --only=$(paste -sd, Scripts/r5_scratch_nets.txt)`, then `$PY Scripts/check_routing.py <copy>`. Never on the repo board. |
@@ -1077,8 +1078,9 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
     width of a ladder (0.25 to 10 mm) it erodes the fill by half the width and counts the pieces left (each at least
     2 mm2), before and after. A rise is a new neck, from the old width to the new one. It WARNs when the copper
     narrows by more than 25 % to under 2.0 mm, and **MISSes on a high-current net** (the lead's rule: PACK_IN,
-    PACK_FUSED, PACK_PROT, SW_PRE, SW_24V, PUMP_PWR, PUMP_LO, MOTOR_BUS, MOTOR_BUS_IN, listed in `pour_rules.py`;
-    rail_rule has no high-current list of its own). Comparing width by width catches a cut even where the pour's
+    PACK_FUSED, PACK_PROT, SW_PRE, SW_24V, PUMP_PWR, PUMP_LO, MOTOR_BUS, MOTOR_BUS_IN and BRAKE_PWR, listed in
+    `pour_rules.py`; rail_rule has no high-current list of its own. BRAKE_PWR, about 5 A, has tracks and no pour
+    today). Comparing width by width catches a cut even where the pour's
     narrowest point is elsewhere (the checker's P2c: SW_24V F.Cu's 5.8 mm corridor cut to 1.8 mm).
   - **Inner planes (In1.Cu, In2.Cu):** MISS on a loss over 2 % (WARN over 0.5 %), or on **one new void over 10 mm2**
     (WARN over 4 mm2; Wags's void rule). A void is one connected piece of plane copper lost: five 0.6 mm vias in a row
@@ -1091,8 +1093,14 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
     `<prefix>-test_pours.txt`): the log must end `check_pours: PASS`, say `inputs unchanged: yes` and `MISS 0`, carry
     the default rule header, have copper_diff's before board and this board, and allow exactly the rows of
     `Scripts/pour_allow.tsv`. An outer-layer or neck WARN needs a row there (net, layer, WARN, reason), which shows
-    it as ALLOW; plane WARNs stay informational. A WARN row never allows a MISS. test_pours must be 0 wrong, at least
-    32 cases, on today's check_pours.py and pour_rules.py.
+    it as ALLOW, and so does a WARN on the In2 GND power strip (`pour_rules.STRICT_PLANES`: the power block's
+    return); other plane WARNs stay informational. A WARN row never allows a MISS. test_pours must be 0 wrong, at
+    least 33 cases, on today's check_pours.py, pour_rules.py and test_pours.py.
+  - **chk8's previous board** (the re-check of 6f069e3): take the previous job's `.kicad_pcb`, `.kicad_pro` and
+    `.kicad_dru` all from that job's commit (`git show <prev>:Hardware/V1/RobotBoardV1.kicad_pro` and so on), into
+    one scratch folder with the same stem, and pass that `.kicad_pcb` to both copper_diff and check_pours. Project
+    files from today's tree beside an old board would hide a rule change. Run both new steps with chk8's
+    `nice -n 20` and its noise filter, before the stamp loop; the exact lines are in gate_check.py's docstring.
   `Scripts/test_pours.py <scratch dir>` is its self-test. It was written after a Freerouting try cut PUMP_LO and
   split SW_24V with every other gate passing; see `Reports/2027-01-01-PourGate.md` and the check,
   `ElectricalTeam/Jobs/2026-12-RobotBoard/Reports/2027-01-01-CheckPourGate.md`.

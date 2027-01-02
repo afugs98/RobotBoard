@@ -6,11 +6,14 @@ loosened threshold (any --option that changes a rule) prints a different line, a
 - DEFAULTS: every threshold check_pours.py takes as an option.
 - HIGH_CURRENT: the nets where a new neck is a MISS, not a WARN (the lead, 2027-01-01). rail_rule.py has no
   high-current list of its own (its POWER_CLASS includes mA nets such as CHAIN_K), so these are listed here by hand
-  from the README's power-path table: the pack (15 A), the switched 24 V (12 A), the pump (10 A) and the motor feed.
+  from the README's power-path table: the pack (15 A), the switched 24 V (12 A), the pump (10 A), the motor feed,
+  and BRAKE_PWR (about 5 A, fused 5 A; the re-check of 6f069e3: too-thin copper can make a spring brake drag or bite).
   A new high-current pour net goes here in a reviewed commit.
 - SIGNAL_POURS: zone nets exempt from the gate (reported as "info", never gated). Every other zone is gated
   (CheckPourGate MUST 4). Empty today; a net goes here only in a reviewed commit that says why.
 - GND_PLANES: the plane nets whose joined holes WARN (In1 GND is the F.Cu signals' return path).
+- STRICT_PLANES: plane zones (net, layer) whose WARNs gate_check treats like an outer layer's: each needs an
+  allow-file row. In2 GND is the power strip, the power block's return (the lead, after the re-check of 6f069e3).
 """
 
 DEFAULTS = {
@@ -28,9 +31,11 @@ HIGH_CURRENT = (
     "SW_PRE", "SW_24V",                          # 12 A (spec budget)
     "PUMP_PWR", "PUMP_LO",                       # 10 A (F1001)
     "MOTOR_BUS", "MOTOR_BUS_IN",                 # the motor feed (F103)
+    "BRAKE_PWR",                                 # about 5 A, fused 5 A (F901; four brake coils)
 )
 SIGNAL_POURS = ()
 GND_PLANES = ("GND",)
+STRICT_PLANES = (("GND", "In2.Cu"),)
 
 
 def header_lines(v, necks=True):
@@ -51,7 +56,9 @@ def header_lines(v, necks=True):
                                 g("neck-warn-mm"), "" if necks else " (off: --no-necks)"),
         "high-current nets (a neck MISSes): %s" % ", ".join(HIGH_CURRENT),
         "gated: every zone; signal pours (exempt, info only): %s" % (", ".join(SIGNAL_POURS) or "none"),
+        "plane zones whose WARNs need an allow row, as an outer layer's do: %s" % ", ".join(
+            "%s %s" % z for z in STRICT_PLANES),
     ]
 
 
-HEADER_PREFIXES = ("rule outer", "rule plane", "void:", "neck", "high-current nets", "gated:")
+HEADER_PREFIXES = ("rule outer", "rule plane", "void:", "neck", "high-current nets", "gated:", "plane zones whose")
