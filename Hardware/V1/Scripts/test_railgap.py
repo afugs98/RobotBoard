@@ -759,6 +759,17 @@ case(72, "K1_Q4 0.20 mm beside K1_Q3 is an X spot (the fallback build), though J
      bool(h_))
 case(72, "CHG_E is CHARGER_PRESENT's node (R1552), and K1_Q3/K1_Q4 stay one node elsewhere", False,
      "CHG_E" not in RG.X_CHG or not RG.same_node("K1_Q3", "K1_Q4") or RG.pair_kind("K1_Q3", "K1_Q4") is not None)
+# job 0d.3c (the screen of dde0e62): class C, the charger line against a driven net
+klass(73, "C", "CHG_INH_RAW", [("ES_LED_D", 0.20, True), ("PF_VREF_R", 0.20, True), ("ES_LED_D", 0.35, False),
+                                ("GND", 0.20, False), ("3V3", 0.20, False), ("CHG_INH_N", 0.20, False)], RG.C_ANALOG)
+klass(74, "C", "CHG_OK", [("K_BUF", 0.20, True), ("3V3", 0.20, True), ("MOD_3V3", 0.20, True), ("K_BUF", 0.35, False),
+                          ("GND", 0.20, False), ("TMR_RC", 0.20, False)], RG.C_LOGIC)
+klass(74, "C", "CHARGER_PRESENT", [("MODEM_PWRKEY", 0.20, True), ("TRK_3V3", 0.20, True), ("3V3", 0.20, False),
+                                   ("MODEM_PWRKEY", 0.35, False)], RG.C_LOGIC)
+case(75, "CHG_E and CHG_INH_N are charger nets (R1552 links CHG_E; CHG_INH_N is listed), and 3V3 is exempt only "
+     "on the nodes where high reads 'charger'", False,
+     "CHG_E" not in RG.C_LOGIC or "CHG_INH_N" not in RG.C_ANALOG or RG.wide_kind("CHG_INV", "3V3") is not None
+     or RG.wide_kind("CHG_OK", "3V3") != "C" or RG.wide_kind("CHG_NOT_IN", "3V3") != "C")
 
 print("\n%d cases, %d wrong: %s" % (len(RAN), len(bad), bad or "none"))
 sys.exit(1 if bad else 0)

@@ -1,0 +1,26 @@
+Job 0d.3c hand steps (board builder), from 210aa5e's board (dde0e62, sha bfdfcdfd3c998501).
+Tools: rr.py (edit + exact gap report of the new copper), cscan.py (charger victims against every net), inpour.py.
+autofix2.py is job0d3b's. All gaps measured with SHAPE Collide (KiCad 10).
+
+c1  autofix2.py over the 58 class-C spots gscan listed on base: 34 cleared (via/track nudges, jogs), 24 left.
+c2  CHARGER_PRESENT fan-out at U504: bottom run at y 120.36 (clear of TRK_3V3 via/track, EXP3_P16 and CHG_OVR_N vias),
+    up into U504.15 at its center x 226.72; top fan-out leaves U504.15 at its center (was its corner, 0.201 to U504.14).
+c3  CHARGER_PRESENT past JP801: y 108.51 under CHG_OVR_N's track, 108.64 under its via (CHARGER_PRESENT-3V3 via 0.240,
+    exempt: high reads "charger").
+c4  TFT_CS_E centered between R1552's pads (0.35 each side).
+c5  ONB_OK's F.Cu hop vias 0.6 -> 0.45 mm (a size already used 1862 times) and nudged: CHG_INV 0.309, CHG_WIRE_OK B 0.273.
+c6  DRV_HELD centered between R803's pads (0.35 each side).
+c7  R804 moved 0.2 mm down; its 3V3 plane via moved below R804.1 (In2 3V3 there); CHG_VHI via moved left with a B.Cu jog;
+    CHG_INH_N straight down between R804's pads.
+c8  CHG_INH_N B.Cu jog off SAFE_SDA's via; BUS_GOOD_FAST via nudged off CHG_NOT_IN.
+c9  PF_PWM_R F.Cu rerouted right of R805.2 and its via moved off R806.1; ONB's via moved; ONB's B.Cu lifted off
+    CHG_INH_RAW (stale stubs removed after the via move).
+c10 PF_PWM_R B.Cu bend moved right of CHG_INH_RAW's via.
+c11 CHG_INH_RAW/PR_PWM_R crossing at J1801 untangled: CHG_INH_RAW's via into the J1801.1/.2 valley (142.2, 187.88),
+    its F.Cu hop moved left; PR_PWM_R's B.Cu wrap widened and its lower run at y 188.35.
+c12 CHG_OK: F.Cu passes K1_ON's and 3V3's vias at the midpoint; hop vias moved; 3V3_MOTOR's lower via 0.6 -> 0.45;
+    K_SCH's F.Cu hop straightened; CHG_OK's F.Cu climbs between C717.2 and K_SCH's via.
+c13 MOD_3V3 rerouted below U703.3's corner; CHG_INH_RAW's west via nudged off PR_PWM_R. Refilled (c13f).
+c14 CHG_OK's U703.3 bottom via moved left, its track under U703.2 at y 137.13; MOD_3V3 necked to 0.3 mm for 1.1 mm
+    (a logic rail) at y 137.72; CHG_OK's R708 via nudged right. Refilled (c14f): WIDEGAP class C, 0 open spots.
+c15 START_PULSE rerouted midway between U701.6 and C702.1 (C702.1 0.212 -> over 0.34). Refilled (c15f).

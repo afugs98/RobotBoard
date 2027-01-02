@@ -815,7 +815,7 @@ class Model:
         """RAILGAP: per outer layer, a uint8 map of the copper of each side (bits, RG_OWN), and for each net the bits
         it must keep rail_rule.GAP from (RG_AVOID). The band itself is grown per call, by the net's own half-width
         (_rg_block), so it holds for a 1.0 mm Power track as well as a 0.2 mm one."""
-        self.rg = [np.zeros((NY, NX), np.uint32) for _ in LAYS]     # job 0d.3b: 32 bits (WIDEGAP's classes)
+        self.rg = [np.zeros((NY, NX), np.uint64) for _ in LAYS]     # job 0d.3c: 36 bits (WIDEGAP's classes, C)
         self.rg_own, self.rg_avoid, self.rg_padw = {}, {}, {}
         if not RAILGAP:
             return
@@ -924,7 +924,7 @@ RG_CH, RG_AN, RG_HB, RG_DT = 256, 512, 1024, 2048
 RG_GV, RG_PPO = 4096, 8192          # WIDEGAP G: the coil-path gates against the push-pull output nets
 # job 0d.3b: the classes held from every net but a few (rail_rule.VS_ALL): a victim bit and an aggressor bit each
 RG_VS = {k: (1 << (14 + 2 * i), 1 << (15 + 2 * i))
-         for i, k in enumerate(("A", "P", "Q", "T", "RL", "RH", "XS", "XC", "XK"))}    # bits 14-31
+         for i, k in enumerate(("A", "P", "Q", "T", "RL", "RH", "XS", "XC", "XK", "CA", "CL"))}    # bits 14-35 (job 0d.3c: C)
 
 
 def rg_bits(name):

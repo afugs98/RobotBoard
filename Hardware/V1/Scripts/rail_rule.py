@@ -868,7 +868,25 @@ X_EXEMPT = {
     ("STOP_RET", "QST_G"): "R707 100k's other end: a short only holds Q702 off (no Start)",
     ("STOP_RET", "QST_DRV"): "Q702's gate drive: as QST_G, a short holds Q702 off",
 }
-WIDE_KINDS = "SDGAPQTRNX"
+# C (job 0d.3c, the screen of dde0e62): the charger line. The charger lockout holds K1_ALLOW low with a charger in,
+# so a short that hides the charger lets the robot arm with one plugged in. A driven net does what a GND short does:
+# - C_ANALOG, the raw inhibit line and its filtered copy (J801 -> R801 -> C801, into U802/U803's window), against every
+#   net but GND, each other (R801 between them: a short only bypasses the input resistor) and the 3.3 V logic rails.
+#   A mid-level source (an LED node, a divider, a filtered PWM) sits inside the "no charger" window (0.94-2.36 V) and
+#   fools every copy, CH6 included (the screen's tier 1: ES_LED_D, PF_VREF_R). A 0 V level reads "charger" and a 3.3 V
+#   level reads "open wire" (CHG_WIRE_OK low, so CHG_OK low, so CHARGER_PRESENT high): both refuse the arm.
+# - C_LOGIC, the window's outputs down to CHARGER_PRESENT (with CHG_E, R1552), against the rails and the push-pull
+#   outputs (the screen's tier 2: both CHARGER_PRESENT copies fooled, only the CH6 backstop left). 3V3 itself is exempt
+#   on the nodes where high means "charger" (CHG_INV, CHARGER_PRESENT): it never drops while the board runs.
+C_ANALOG = {"CHG_INH_RAW", "CHG_INH_N"}
+C_LOGIC = {"CHG_VLO", "CHG_NOT_IN", "CHG_OK", "CHG_INV", "CHARGER_PRESENT"}
+C_RAILS_OK = {"3V3", "3V3_PERIPH", "MOD_3V3", "3V3_MOTOR", "TRK_3V3", "EXP_3V3", "USB_3V3", "3V3_BUCK"}
+C_EXEMPT = {
+    ("CHG_INV", "3V3"): "high is 'charger' here (U801's output into R803): a short reads a charger in, refusing the arm",
+    ("CHARGER_PRESENT", "3V3"): "high is 'charger': a short reads a charger in (fails closed)",
+    ("CHG_E", "3V3"): "CHARGER_PRESENT's copy (R1552): as CHARGER_PRESENT-3V3",
+}
+WIDE_KINDS = "SDGAPQTRNXC"
 
 
 def wide_exempt(k, s, r):
@@ -889,6 +907,8 @@ def wide_exempt(k, s, r):
         return X_EXEMPT.get((s, r))
     if k == "G":
         return G_EXEMPT.get((s, r))
+    if k == "C":
+        return C_EXEMPT.get((s, r))
     return None
 
 
@@ -904,7 +924,7 @@ def is_data(n):
 
 
 def wide_kind(s, r):
-    """The WIDEGAP class ('S', 'D', 'G', 'A', 'P', 'Q', 'T', 'R', 'N') that holds net r from net s, or None."""
+    """The WIDEGAP class ('S', 'D', 'G', 'A', 'P', 'Q', 'T', 'R', 'N', 'X', 'C') that holds net r from net s, or None."""
     if (s, r) == X_FALLBACK:
         return "X"      # one node as built (JP701), held for the fallback build
     k = _wide_kind(s, r)
@@ -925,6 +945,8 @@ VS_ALL = {
     "XS": (X_STOP, lambda r: r in X_STOP or r == "GND" or ("STOP_RET", r) in X_EXEMPT),
     "XC": (X_CHG, lambda r: r != "GND"),
     "XK": (X_KBS, lambda r: r in X_KBS or not (r in RAILS or r in LOGIC_RAILS or r in PUSH_PULL)),
+    "CA": (C_ANALOG, lambda r: r in C_ANALOG or r == "GND" or r in C_RAILS_OK),
+    "CL": (C_LOGIC, lambda r: r in C_LOGIC or not (r in RAILS or r in PUSH_PULL)),
 }
 
 
@@ -951,6 +973,10 @@ def _wide_kind(s, r):
         return "X"
     if s in X_KBS and r not in X_KBS and (r in RAILS or r in LOGIC_RAILS or r in PUSH_PULL):
         return "X"
+    if s in C_ANALOG and r not in C_ANALOG and r != "GND" and r not in C_RAILS_OK:
+        return "C"
+    if s in C_LOGIC and (r in RAILS or r in PUSH_PULL):
+        return "C"
     return _wide_kind0(s, r)
 
 
@@ -974,7 +1000,7 @@ def _wide_kind0(s, r):
 def wide_safe():
     """Every net WIDEGAP holds other nets from."""
     return (set(COIL_CHAIN) | HB_NETS | set(G_NETS) | A_NETS | P_NETS | Q_NETS | T_NETS | R_LO_NETS | R_HI_NETS
-            | N_NETS | X_STOP | X_CHG | X_KBS | {X_FALLBACK[0]})
+            | N_NETS | X_STOP | X_CHG | X_KBS | {X_FALLBACK[0]} | C_ANALOG | C_LOGIC)
 
 
 def wide_spots(b, gap=GAP):
@@ -1139,7 +1165,8 @@ def close_lists():
     _build_groups()
     _series_close()
     for st in (SAFE_HIGH, SAFE_LOW, SAFE_PP, RAILS, LOGIC_RAILS, LOGIC_PULLS, PULL_HELD, HB_NETS, PUSH_PULL, A_NETS,
-               P_NETS, Q_NETS, T_NETS, T_STATIC, R_LO_NETS, R_HI_NETS, N_NETS, X_STOP, X_CHG, X_KBS):
+               P_NETS, Q_NETS, T_NETS, T_STATIC, R_LO_NETS, R_HI_NETS, N_NETS, X_STOP, X_CHG, X_KBS, C_ANALOG,
+               C_LOGIC, C_RAILS_OK):
         _close(st)
     RAILS_PP.clear()
     RAILS_PP |= RAILS - LOGIC_RAILS
