@@ -12,6 +12,8 @@ It prints the nets whose copper changed, the footprints that moved or changed, a
 moved or changed. --allow-fills allows only a net's stored fills to change (its tracks, vias, pads, zone outlines and
 graphics must not), so allowing GND's refilled plane can't hide a GND track change. Fills are compared as stored in
 the files (no refill). Coordinates are rounded to 0.1 um.
+The first two lines name both boards with their sha256 (the pour gate, CheckPourGate W1: gate_check holds
+check_pours' before board to copper_diff's).
 """
 import collections
 import hashlib
@@ -128,6 +130,9 @@ def main(argv):
     if len(args) != 2:
         print(__doc__)
         return 2
+    for tag, path in (("before", args[0]), ("after", args[1])):   # gate_check pins check_pours' before board to this
+        h = hashlib.sha256(open(path, "rb").read()).hexdigest()[:16]
+        print("copper_diff: %-6s %s (sha256 %s)" % (tag, path, h))
     nets, fp = diff(args[0], args[1])
     print("%d nets with changed copper" % len(nets))
     bad_n = []

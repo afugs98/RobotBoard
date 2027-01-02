@@ -8,6 +8,10 @@ missed, and pass the board as it is. Run with KiCad's Python, at nice 20:
 <passing log prefix>: a chk8.sh log set that passes gate_check (without --full), e.g. this job's own. The test copies
 it to the scratch dir, swaps in one changed log at a time and expects gate_check to fail on that row alone. It runs
 check_routing twice (about a minute each). Ends "N cases, M wrong: ...".
+Cases 17-28 (the pour gate, CheckPourGate W1-W4; the set must hold -check_pours.txt and -test_pours.txt): the
+passing rows; a FAIL log; no last line; inputs unchanged: NO; a loosened rule header; a before board other than
+copper_diff's; an allowed: line not in the allow-file; an outer WARN and a neck WARN with no allow-file row; the
+control (that WARN with its row, and a plane WARN, pass); a test_pours log of another check_pours.py; one wrong.
 """
 import glob
 import os
@@ -249,6 +253,68 @@ cu_case(14, "a 1 x 1 mm F.Cu board rectangle added", m14)
 cu_case(15, "a K_BUF via set to remove its unconnected layers", m15)
 cu_case(16, "a GND track 0.05 mm wider, with --allow-fills=GND only", m16, fills=("GND",))
 cu_case(16, "control: the same with --allow=GND passes", m16, allow=("GND",), want_fail=False)
+
+# 17-28 (CheckPourGate W1-W4): the pour gate's rows. Each case swaps one edited check_pours (or test_pours) log into
+# the passing set; gate_check must fail on that row alone, or pass the controls.
+CP = unstamp(open(PASSP + "-check_pours.txt").read())
+TP = unstamp(open(PASSP + "-test_pours.txt").read())
+rc, miss, txt = gate(logset("pass"))
+rowok = [ln.split()[1] for ln in txt.splitlines() if ln.startswith("ok") and ln.split()[1] in ("check_pours",
+                                                                                                 "test_pours")]
+case(17, "the passing set's check_pours and test_pours rows", False, sorted(rowok) != ["check_pours", "test_pours"],
+     "ok rows: %s" % rowok)
+
+
+def cp_case(n, text, cp, want_fail=True, extra=(), tp=None):
+    sw = {"-check_pours.txt": cp}
+    if tp is not None:
+        sw = {"-test_pours.txt": tp}
+    rc_, miss_, t_ = gate(logset("cp%d" % n, sw), extra)
+    row = "test_pours" if tp is not None else "check_pours"
+    got = [ln for ln in t_.splitlines() if ln.startswith("MISS") or ln.startswith("ok    " + row)]
+    case(n, text, want_fail, rc_ != 0 and miss_ == [row] if want_fail else rc_ != 0,
+         "; ".join(g[:150] for g in got) or "misses: none")
+
+
+def sub(rx, rep, text, count=1):
+    import re
+    out, k = re.subn(rx, rep, text, count=count, flags=re.M)
+    assert k, rx
+    return out
+
+
+cp_fail = sub(r"^check_pours: PASS.*$", "check_pours: FAIL (PUMP_LO B.Cu lost 39.07 mm2 (26.23 %))",
+              sub(r"MISS 0, WARN", "MISS 1, WARN", CP))
+cp_case(18, "check_pours: a FAIL log", cp_fail)
+cp_case(19, "check_pours: a log with no last line (it stopped after the table)",
+        "\n".join(ln for ln in CP.splitlines() if not ln.startswith(("inputs unchanged", "POURS:", "check_pours: P"))))
+cp_case(20, "check_pours: inputs unchanged: NO", CP.replace("inputs unchanged: yes", "inputs unchanged: NO"))
+cp_case(21, "check_pours: a loosened rule header (plane MISS at 10 %)",
+        sub(r"^(rule plane .*?a loss over )2 %", r"\g<1>10 %", CP))
+cp_case(22, "check_pours: a before board other than copper_diff's", sub(r"^(before .*\(sha256 )[0-9a-f]{16}\)",
+                                                                         r"\g<1>0123456789abcdef)", CP))
+cp_case(23, "check_pours: an allowed: line not in the allow-file",
+        sub(r"^(gated: .*)$", r"\1\nallowed: SW_24V on every layer up to MISS: reshaping the pour", CP))
+warn_row = sub(r"MISS 0, WARN 0,", "MISS 0, WARN 1,", sub(r"^ok    (PUMP_LO\s+B\.Cu .*)$",
+                                                          r"WARN  \1   lost 6.00 mm2 (4.03 %)", CP))
+cp_case(24, "check_pours: an outer-layer WARN (PUMP_LO B.Cu) with no allow-file row", warn_row)
+cp_case(25, "check_pours: a neck WARN (SW_24V F.Cu) with no allow-file row",
+        sub(r"MISS 0, WARN 0,", "MISS 0, WARN 1,", sub(r"^ok    (SW_24V\s+F\.Cu .*)$",
+                                                        r"WARN  \1   neck 5.80 -> 1.81 mm (69 % narrower)", CP)))
+af_ = os.path.join(SCR, "pour_allow_test.tsv")
+open(af_, "w").write("# test\nPUMP_LO\tB.Cu\tWARN\tthe pump pour moved (test)\n")
+tb2 = os.path.join(SCR, "pour_table.tsv")
+open(tb2, "w").write("".join(ln.replace("\tScripts/pour_allow.tsv\t", "\t%s\t" % af_) + "\n" for ln in
+                             open(os.path.join(HERE, "gate_baseline.tsv")).read().splitlines()))
+ack = sub(r"^(gated: .*)$", r"\1\nallowed: PUMP_LO on B.Cu up to WARN: the pump pour moved (test)", CP)
+ack = sub(r"^ok    (PUMP_LO\s+B\.Cu .*)$", r"ALLOW \1   (allowed: the pump pour moved (test); would be WARN: lost 6.00 "
+          r"mm2 (4.03 %))", sub(r"MISS 0, WARN 0, allowed 0", "MISS 0, WARN 1, allowed 1", ack))
+cp_case(26, "control: that WARN with its allow-file row (ALLOW), and a plane WARN (informational)",
+        sub(r"^ok    (3V3_PERIPH\s+In2\.Cu .*)$", r"WARN  \1   lost 42.64 mm2 (0.57 %)", ack), want_fail=False,
+        extra=["--base=" + tb2])
+cp_case(27, "test_pours: a log of another check_pours.py", None,
+        tp=sub(r"check_pours.py sha256=[0-9a-f]{16}", "check_pours.py sha256=0123456789abcdef", TP))
+cp_case(28, "test_pours: one case wrong", None, tp=sub(r"(\d+) cases, 0 wrong", r"\1 cases, 1 wrong: 30", TP))
 
 print("\n%d cases, %d wrong: %s" % (len(ran), len(bad), bad or "none"))
 sys.exit(1 if bad else 0)

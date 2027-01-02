@@ -1,0 +1,96 @@
+check_pours: KiCad 10.0.6, pcbnew ZONE_FILLER on scratch copies
+rule outer (F.Cu, B.Cu): MISS on a split, a loss over 5 % or over 20 mm2; WARN on a loss over 1 % or 5 mm2
+rule plane (inner layers): MISS on a split, a loss over 2 % or one new void over 10 mm2; WARN on a loss over 0.5 % or one new void over 4 mm2
+void: one connected piece of plane copper lost (pieces under 0.01 mm2 ignored); a void that joins two or more holes is an info line, and a WARN on GND when the joined hole is over 10 mm2
+neck (outer layers): pieces of at least 2 mm2 left after eroding by half of each width 0.25,0.5,0.75,1,1.5,2,3,4,5,6,8,10 mm, before vs after; a rise is a new neck. WARN when it narrows the copper by more than 25 % to under 2 mm; MISS on a high-current net
+high-current nets (a neck MISSes): PACK_IN, PACK_FUSED, PACK_PROT, SW_PRE, SW_24V, PUMP_PWR, PUMP_LO, MOTOR_BUS, MOTOR_BUS_IN
+gated: every zone; signal pours (exempt, info only): none
+before /private/tmp/claude-501/s/859286711241/scratchpad/check-pours/runs/d37f9de/RobotBoardV1.kicad_pcb (sha256 8bab041ba39a8283), refilled in /private/tmp/claude-501/s/859286711241/scratchpad/pourgate-fix/scr-run1/before
+after  /private/tmp/claude-501/s/859286711241/scratchpad/check-pours/runs/0d5cf7a/RobotBoardV1.kicad_pcb (sha256 6a5201d7f640c8fd), refilled in /private/tmp/claude-501/s/859286711241/scratchpad/pourgate-fix/scr-run1/after
+new tracks and vias in the after board: 453, on 25 nets: CHG_E 3, CK_DIV 1, DSE_INT 46, EXP_ENC2_B 33, EXP_PWM1 4, H7_PWM_L 51, MB_DIV 1, MB_M 1, OLED_SDA 12, ONB_SNS 43, PF_ATL 54, PF_AT_LIM_N 43, PR_ATL 18, PR_DIR_R 19, PR_VREF_R 4, QST_G 7, RBR_E 1, REGEN_R_A 2, RS_D 44, SCL 1, START_E 1, SW24_BUF 7, SW_DRV2 37, WS1_F 4, WS4_E 16
+      net            layer       before      after       mm2        % islands   neck / void     rule  zone
+ok    3V3            In2.Cu    24252.67   24153.83    -98.84   -0.41% 1 -> 1    void 3.25       plane In2 3V3
+        cut by H7_PWM_L        0 tracks     0.0 mm, 16 vias:    25.51 mm2 of the loss in its reach,    26.12 mm2 in the lost pieces it touches
+        cut by DSE_INT         0 tracks     0.0 mm, 12 vias:    18.92 mm2 of the loss in its reach,    18.92 mm2 in the lost pieces it touches
+        cut by SW_DRV2         0 tracks     0.0 mm,  8 vias:    11.93 mm2 of the loss in its reach,    11.93 mm2 in the lost pieces it touches
+        cut by ONB_SNS         0 tracks     0.0 mm,  6 vias:    10.42 mm2 of the loss in its reach,    10.89 mm2 in the lost pieces it touches
+        cut by PF_ATL          0 tracks     0.0 mm,  6 vias:     9.46 mm2 of the loss in its reach,     9.46 mm2 in the lost pieces it touches
+        cut by EXP_ENC2_B      0 tracks     0.0 mm,  6 vias:     8.12 mm2 of the loss in its reach,     8.12 mm2 in the lost pieces it touches
+        cut by WS4_E           0 tracks     0.0 mm,  4 vias:     6.64 mm2 of the loss in its reach,     6.64 mm2 in the lost pieces it touches
+        cut by RS_D            0 tracks     0.0 mm,  3 vias:     4.37 mm2 of the loss in its reach,     4.37 mm2 in the lost pieces it touches
+        cut by PF_AT_LIM_N     0 tracks     0.0 mm,  1 vias:     1.66 mm2 of the loss in its reach,     1.66 mm2 in the lost pieces it touches
+        cut by QST_G           0 tracks     0.0 mm,  1 vias:     1.66 mm2 of the loss in its reach,     1.66 mm2 in the lost pieces it touches
+        cut by OLED_SDA        0 tracks     0.0 mm,  1 vias:     1.66 mm2 of the loss in its reach,     1.66 mm2 in the lost pieces it touches
+        lost 98.84 mm2 in all (the fill also gains where copper left); 0.00 mm2 of it in pieces no new track or via touches (a pad, zone or rule change)
+        largest void 3.25 mm2 at (312.3, 98.3), touched by H7_PWM_L (16 vias) (59 voids, 98.84 mm2)
+        joins holes: a void of 2.80 mm2 at (238.4, 142.1) joins 2 holes (largest 3.14 mm2) into one of 7.61 mm2 (1 such voids)
+ok    3V3            F.Cu          3.53       3.53     -0.00   -0.00% 1 -> 1    same            outer SWPOUR_3V3
+WARN  3V3_PERIPH     In2.Cu     7511.76    7467.43    -44.33   -0.59% 1 -> 1    void 3.23       plane In2 3V3_PERIPH (drive side)   lost 44.33 mm2 (0.59 %)
+        cut by RS_D            0 tracks     0.0 mm, 11 vias:    17.66 mm2 of the loss in its reach,    18.68 mm2 in the lost pieces it touches
+        cut by PF_ATL          0 tracks     0.0 mm,  8 vias:    14.24 mm2 of the loss in its reach,    15.40 mm2 in the lost pieces it touches
+        cut by PR_DIR_R        0 tracks     0.0 mm,  5 vias:     5.95 mm2 of the loss in its reach,     5.95 mm2 in the lost pieces it touches
+        cut by PR_ATL          0 tracks     0.0 mm,  3 vias:     3.64 mm2 of the loss in its reach,     3.64 mm2 in the lost pieces it touches
+        cut by ONB_SNS         0 tracks     0.0 mm,  2 vias:     3.23 mm2 of the loss in its reach,     3.23 mm2 in the lost pieces it touches
+        cut by PF_AT_LIM_N     0 tracks     0.0 mm,  1 vias:     1.69 mm2 of the loss in its reach,     1.69 mm2 in the lost pieces it touches
+        cut by QST_G           0 tracks     0.0 mm,  1 vias:     1.29 mm2 of the loss in its reach,     1.29 mm2 in the lost pieces it touches
+        lost 44.33 mm2 in all (the fill also gains where copper left); 0.00 mm2 of it in pieces no new track or via touches (a pad, zone or rule change)
+        largest void 3.23 mm2 at (253.1, 193.1), touched by ONB_SNS (2 vias) (26 voids, 44.33 mm2)
+        joins holes: a void of 1.43 mm2 at (195.4, 194.4) joins 3 holes (largest 6.82 mm2) into one of 17.42 mm2 (8 such voids)
+ok    AUX_SW         F.Cu          1.18       1.18     -0.00   -0.00% 1 -> 1    same            outer SWPOUR_AUX_SW
+ok    BUCK_SW        F.Cu          1.18       1.18     -0.00   -0.00% 1 -> 1    same            outer SWPOUR_BUCK_SW
+ok    GND            In1.Cu    42344.24   42185.44   -158.80   -0.38% 31 -> 31  void 3.37       plane In1 GND plane
+        cut by H7_PWM_L        0 tracks     0.0 mm, 16 vias:    25.50 mm2 of the loss in its reach,    26.11 mm2 in the lost pieces it touches
+        cut by PF_ATL          0 tracks     0.0 mm, 14 vias:    24.17 mm2 of the loss in its reach,    25.33 mm2 in the lost pieces it touches
+        cut by RS_D            0 tracks     0.0 mm, 14 vias:    22.02 mm2 of the loss in its reach,    23.03 mm2 in the lost pieces it touches
+        cut by DSE_INT         0 tracks     0.0 mm, 12 vias:    19.87 mm2 of the loss in its reach,    19.87 mm2 in the lost pieces it touches
+        cut by SW_DRV2         0 tracks     0.0 mm, 10 vias:    15.26 mm2 of the loss in its reach,    15.26 mm2 in the lost pieces it touches
+        cut by ONB_SNS         0 tracks     0.0 mm,  8 vias:    13.65 mm2 of the loss in its reach,    14.12 mm2 in the lost pieces it touches
+        cut by PF_AT_LIM_N     0 tracks     0.0 mm,  7 vias:    11.55 mm2 of the loss in its reach,    11.55 mm2 in the lost pieces it touches
+        cut by EXP_ENC2_B      0 tracks     0.0 mm,  6 vias:     9.52 mm2 of the loss in its reach,     9.52 mm2 in the lost pieces it touches
+        cut by WS4_E           0 tracks     0.0 mm,  4 vias:     6.64 mm2 of the loss in its reach,     6.64 mm2 in the lost pieces it touches
+        cut by PR_DIR_R        0 tracks     0.0 mm,  5 vias:     5.95 mm2 of the loss in its reach,     5.95 mm2 in the lost pieces it touches
+        cut by PR_ATL          0 tracks     0.0 mm,  3 vias:     4.13 mm2 of the loss in its reach,     4.13 mm2 in the lost pieces it touches
+        cut by QST_G           0 tracks     0.0 mm,  2 vias:     2.87 mm2 of the loss in its reach,     2.87 mm2 in the lost pieces it touches
+        cut by OLED_SDA        0 tracks     0.0 mm,  1 vias:     1.66 mm2 of the loss in its reach,     1.66 mm2 in the lost pieces it touches
+        cut by SW24_BUF        0 tracks     0.0 mm,  1 vias:     0.90 mm2 of the loss in its reach,     0.90 mm2 in the lost pieces it touches
+        lost 158.80 mm2 in all (the fill also gains where copper left); 0.00 mm2 of it in pieces no new track or via touches (a pad, zone or rule change)
+        largest void 3.37 mm2 at (264.4, 119.0), touched by EXP_ENC2_B (6 vias) (93 voids, 158.80 mm2)
+        joins holes: a void of 3.11 mm2 at (156.5, 188.8) joins 2 holes (largest 3.27 mm2) into one of 8.03 mm2 (1 such voids)
+ok    GND            In2.Cu     9230.27    9217.87    -12.40   -0.13% 1 -> 1    void 1.66       plane In2 GND (power strip)
+        cut by PF_AT_LIM_N     0 tracks     0.0 mm,  5 vias:     8.18 mm2 of the loss in its reach,     8.18 mm2 in the lost pieces it touches
+        cut by SW_DRV2         0 tracks     0.0 mm,  2 vias:     3.32 mm2 of the loss in its reach,     3.32 mm2 in the lost pieces it touches
+        cut by SW24_BUF        0 tracks     0.0 mm,  1 vias:     0.90 mm2 of the loss in its reach,     0.90 mm2 in the lost pieces it touches
+        lost 12.40 mm2 in all (the fill also gains where copper left); 0.00 mm2 of it in pieces no new track or via touches (a pad, zone or rule change)
+        largest void 1.66 mm2 at (91.0, 100.2), touched by PF_AT_LIM_N (5 vias) (8 voids, 12.40 mm2)
+ok    MOTOR_BUS      F.Cu         26.57      26.57     -0.00   -0.00% 1 -> 1    same            outer F103 MOTOR_BUS copper (Bel 0679L: 5 mm)
+ok    MOTOR_BUS_IN   F.Cu         29.19      29.19     -0.00   -0.00% 1 -> 1    same            outer F103 MOTOR_BUS_IN copper (Bel 0679L: 5 mm)
+ok    NVB_SW         F.Cu          1.18       1.18     -0.00   -0.00% 1 -> 1    same            outer SWPOUR_NVB_SW
+ok    PACK_FUSED     B.Cu        114.82     114.82     -0.00   -0.00% 1 -> 1    same            outer PACK_FUSED pour
+ok    PACK_FUSED     F.Cu        114.56     114.56     -0.00   -0.00% 1 -> 1    same            outer PACK_FUSED pour
+ok    PACK_IN        B.Cu         56.91      56.91     -0.00   -0.00% 1 -> 1    same            outer PACK_IN pour
+ok    PACK_IN        F.Cu         54.07      54.07     -0.00   -0.00% 1 -> 1    same            outer PACK_IN pour
+ok    PACK_PROT      B.Cu        295.13     295.13     -0.00   -0.00% 1 -> 1    same            outer PACK_PROT pour
+ok    PACK_PROT      F.Cu        282.12     282.12     -0.00   -0.00% 1 -> 1    same            outer PACK_PROT pour
+MISS  PUMP_LO        B.Cu        148.95     109.88    -39.07  -26.23% 1 -> 1    -               outer PUMP_LO pour   lost 39.07 mm2 (26.23 %)
+        cut by PF_AT_LIM_N     2 tracks    15.3 mm,  1 vias:    15.24 mm2 of the loss in its reach,    39.07 mm2 in the lost pieces it touches
+        lost 39.07 mm2 in all (the fill also gains where copper left); 0.00 mm2 of it in pieces no new track or via touches (a pad, zone or rule change)
+WARN  PUMP_LO        F.Cu        156.82     154.09     -2.73   -1.74% 1 -> 1    -               outer PUMP_LO pour   lost 2.73 mm2 (1.74 %)
+        cut by PF_AT_LIM_N     1 tracks     4.7 mm,  1 vias:     2.73 mm2 of the loss in its reach,     2.73 mm2 in the lost pieces it touches
+        lost 2.73 mm2 in all (the fill also gains where copper left); 0.00 mm2 of it in pieces no new track or via touches (a pad, zone or rule change)
+WARN  PUMP_PWR       B.Cu        187.82     184.31     -3.51   -1.87% 2 -> 2    -               outer PUMP_PWR pour   lost 3.51 mm2 (1.87 %)
+        cut by PF_AT_LIM_N     2 tracks    24.8 mm,  0 vias:     3.51 mm2 of the loss in its reach,     3.51 mm2 in the lost pieces it touches
+        lost 3.51 mm2 in all (the fill also gains where copper left); 0.00 mm2 of it in pieces no new track or via touches (a pad, zone or rule change)
+ok    PUMP_PWR       F.Cu        186.89     186.89     -0.00   -0.00% 2 -> 2    same            outer PUMP_PWR pour
+MISS  SW_24V         B.Cu        237.05     227.41     -9.63   -4.06% 1 -> 2    1.31 -> 0.03    outer SW_24V pour   split (islands 1 -> 2, one before island now in 2); neck 1.31 -> 0.03 mm (98 % narrower), high-current net
+        cut by PF_AT_LIM_N     2 tracks    28.7 mm,  0 vias:     9.24 mm2 of the loss in its reach,     9.63 mm2 in the lost pieces it touches
+        lost 9.63 mm2 in all (the fill also gains where copper left); 0.00 mm2 of it in pieces no new track or via touches (a pad, zone or rule change)
+ok    SW_24V         F.Cu        224.06     224.06     -0.00   -0.00% 1 -> 1    same            outer SW_24V pour
+ok    SW_PRE         F.Cu         77.10      77.10     -0.00   -0.00% 1 -> 1    same            outer SW_PRE pour
+ok    TRK_SW         F.Cu          6.63       6.63     -0.00   -0.00% 1 -> 1    same            outer SWPOUR_TRK_SW
+ok    WS1_LDO        F.Cu          1.81       1.81     -0.00   -0.00% 2 -> 2    same            outer WS1_LDO pour (LDO OUT to PTC)
+ok    WS2_LDO        F.Cu          1.42       1.42     -0.00   -0.00% 1 -> 1    same            outer WS2_LDO pour (LDO OUT to PTC)
+ok    WS3_LDO        F.Cu          2.20       2.20     -0.00   -0.00% 2 -> 2    same            outer WS3_LDO pour (LDO OUT to PTC)
+ok    WS4_LDO        F.Cu          3.30       3.30     -0.00   -0.00% 2 -> 2    same            outer WS4_LDO pour (LDO OUT to PTC)
+inputs unchanged: yes
+POURS: 28 zone layers, 28 gated, 0 signal; MISS 2, WARN 3, allowed 0
+check_pours: FAIL (PUMP_LO B.Cu lost 39.07 mm2 (26.23 %) | SW_24V B.Cu split (islands 1 -> 2, one before island now in 2); neck 1.31 -> 0.03 mm (98 % narrower), high-current net)

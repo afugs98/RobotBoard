@@ -1,0 +1,29 @@
+board /private/tmp/claude-501/s/859286711241/scratchpad/RobotBoardPourGate/Hardware/V1/RobotBoardV1.kicad_pcb: BOARD sha256=8bab041ba39a8283
+ok    drc_errors        0
+ok    drc_unconnected   144
+ok    drc_via_dangling  3
+ok    drc_lib_mismatch  19
+ok    drc_categories    lib_footprint_mismatch 19, unconnected_items 144, via_dangling 3
+ok    islands           144
+ok    joined            21, no new name
+ok    zero_lines        PADLESS 0, ONE 0, VIP 0, R3 0, R5 0, WIDTH 0
+ok    fanout            0 open
+ok    fails             only ISLANDS, JOINED
+ok    railgap           130 in all, new or worse 0
+ok    protected         3 nets unchanged
+ok    check_placement   PASS
+ok    check_ripold      8 PASS
+ok    canary            PASS
+ok    test_railgap      44 cases, 0 wrong
+ok    test_r5           12 of 12
+ok    copper_diff       PASS
+ok    check_pours       PASS, MISS 0, 0 plane WARN, 0 allowed
+ok    test_pours        32 cases, 0 wrong, today's check_pours.py
+skip  test_route_rules  (full only)
+skip  test_ripold       (full only)
+skip  test_fixwidths    (full only)
+skip  erc               (full only)
+skip  check_netlist     (full only)
+skip  test_pin_rules    (full only)
+skip  test_gates        (full only)
+gate_check: PASS (27 rows)

@@ -1,0 +1,7 @@
+# The pour gate's allow-file (CheckPourGate W2, W4), the job's reviewed list, read by check_pours.py
+# (--allow-file=Scripts/pour_allow.tsv) and by gate_check.py's check_pours row.
+# Columns, tab-separated: net, layer (F.Cu, B.Cu, In1.Cu, In2.Cu, or * for every layer), the worst verdict the row
+# allows (WARN or MISS), reason. A WARN row acknowledges a WARN only; a MISS on that net and layer still fails.
+# gate_check fails if the log's "allowed:" lines aren't exactly these rows, and fails any outer-layer or neck WARN
+# that has no row here. A job adds its rows in its own commit, each with its reason; the next job takes them out.
+# No rows today.

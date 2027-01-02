@@ -13,6 +13,29 @@ starts with "full:" are checked only with --full; without it they print "skip". 
 Job 0c (CheckJob0b NIT 3): every log must carry the line "BOARD sha256=<first 16 hex of the board file's sha256>"
 (chk8 deletes the job's old logs first and stamps each log at the end). A log without the board's stamp is a miss,
 so a log left from an earlier run, or from another board, can't pass.
+
+The pour gate (2027-01-01, CheckPourGate W1-W4), rows check_pours and test_pours. chk8 runs, before the stamps:
+
+    $PY Scripts/check_pours.py <previous job's board> RobotBoardV1.kicad_pcb --allow-file=Scripts/pour_allow.tsv
+        > <prefix>-check_pours.txt
+    $PY Scripts/test_pours.py <scratch dir> > <prefix>-test_pours.txt
+
+(the previous job's board with its .kicad_pro and .kicad_dru beside it, or check_pours refuses it). The check_pours
+row misses unless all of these hold:
+- W3: the last line starts "check_pours: PASS" (a crash leaves no last line: a miss), "inputs unchanged: yes", and
+  the POURS line says MISS 0;
+- W2: the rule header lines are exactly Scripts/pour_rules.py's for its DEFAULTS (so no threshold option, no
+  --no-necks), and the log's "allowed:" lines are exactly the rows of the allow-file, the row's baseline
+  (Scripts/pour_allow.tsv): none missing, none extra;
+- W1: the log's before board has the sha256 copper_diff's log names as its before board (copper_diff prints
+  "copper_diff: before <path> (sha256 ...)"), and its after board is the --board file;
+- W4: no WARN on F.Cu or B.Cu, and no neck WARN: each needs a row in the allow-file (net, layer, WARN, reason),
+  which turns it into ALLOW. Plane WARNs (a spread-out loss over 0.5 %, a void over 4 mm2, a joined GND hole) stay
+  informational.
+Scripts/pour_allow.tsv is the job's reviewed allow-file: a job that needs an allowance adds its rows in its own
+commit, each with its reason, and the checker reads them; the next job takes them out. It has no rows today.
+The test_pours row misses unless the log says 0 wrong and at least the baseline's cases, and its "tested:" line
+names today's check_pours.py and pour_rules.py (their sha256), so a log from an older script fails.
 """
 import hashlib
 import glob
@@ -234,7 +257,101 @@ def check(gid, base, P):
         if not m or int(m.group(2)) or int(m.group(1)) < int(base):
             raise Miss(m.group(0) if m else "no summary line")
         return "%s cases, 0 wrong" % m.group(1)
+    if gid == "check_pours":
+        return check_pours_row(base, P)
+    if gid == "test_pours":
+        t = read(P + "-test_pours.txt")
+        m = re.search(r"test_pours: (\d+) cases, (\d+) wrong", t)
+        if not m or int(m.group(2)) or int(m.group(1)) < int(base):
+            raise Miss("%s (baseline %s cases)" % (m.group(0) if m else "no summary line", base))
+        m2 = re.search(r"^tested: check_pours.py sha256=([0-9a-f]{16}), pour_rules.py sha256=([0-9a-f]{16})", t, re.M)
+        now = (sha16(os.path.join(HERE, "check_pours.py")), sha16(os.path.join(HERE, "pour_rules.py")))
+        if not m2 or (m2.group(1), m2.group(2)) != now:
+            raise Miss("the log tested %s, today's scripts are %s" % (
+                "check_pours.py %s, pour_rules.py %s" % m2.groups() if m2 else "unnamed scripts",
+                "check_pours.py %s, pour_rules.py %s" % now))
+        return "%s cases, 0 wrong, today's check_pours.py" % m.group(1)
     raise Miss("unknown gate id (add a handler or take the row out in a reviewed commit)")
+
+
+def sha16(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()[:16]
+
+
+def read_pour_allow(path):
+    """The job's reviewed pour allow-file: {(net, layer or *, WARN or MISS, reason)}."""
+    rows = set()
+    for ln in open(path).read().splitlines():
+        if ln.strip() and not ln.lstrip().startswith("#"):
+            c = [x.strip() for x in ln.split("\t")]
+            if len(c) != 4 or c[2] not in ("WARN", "MISS") or not c[0] or not c[3]:
+                raise Miss("bad row in %s (net, layer or *, WARN or MISS, reason): %r" % (os.path.basename(path), ln))
+            rows.add((c[0], c[1] or "*", c[2], c[3]))
+    return rows
+
+
+def check_pours_row(base, P):
+    """The pour gate's log (CheckPourGate W1-W4): it passed (the last line, inputs unchanged, MISS 0), with the
+    default rules, against copper_diff's before board and this board, with exactly the allow-file's allowances, and
+    every outer-layer or neck WARN allowed."""
+    import pour_rules as PR
+    t = read(P + "-check_pours.txt")
+    lines = [ln for ln in t.splitlines() if ln.strip()]
+    probs = []
+    last = lines[-1] if lines else ""
+    if not last.startswith("check_pours: PASS"):
+        probs.append("last line %r" % (last[:90] if last.startswith("check_pours: ") else
+                                       "missing (the run stopped early)"))
+    if "inputs unchanged: yes" not in lines:
+        probs.append("no 'inputs unchanged: yes'")
+    m = [re.match(r"^POURS: .*; MISS (\d+), WARN (\d+), allowed (\d+)$", ln) for ln in lines]
+    m = [x for x in m if x]
+    if not m or int(m[0].group(1)) != 0:
+        probs.append("POURS line %s" % ("MISS %s" % m[0].group(1) if m else "missing"))
+    want = PR.header_lines(PR.DEFAULTS)
+    got = [ln for ln in lines if ln.startswith(PR.HEADER_PREFIXES)]
+    if got != want:
+        diff = [g for g in got if g not in want] or ["(lines missing)"]
+        probs.append("rule header not the defaults (pour_rules.py): %s" % diff[0][:110])
+    boards = {}
+    for tag in ("before", "after"):
+        mm = [re.match(r"^%s\s+(.+) \(sha256 ([0-9a-f]{16})\)" % tag, ln) for ln in lines]
+        mm = [x for x in mm if x]
+        boards[tag] = mm[0].group(2) if mm else None
+    cd = [re.match(r"^copper_diff: before\s+(.+) \(sha256 ([0-9a-f]{16})\)", ln)
+          for ln in read(P + "-copperdiff.txt").splitlines()]
+    cd = [x for x in cd if x]
+    if not cd:
+        probs.append("copper_diff's log names no before board")
+    elif boards["before"] != cd[0].group(2):
+        probs.append("before board sha256 %s, copper_diff's %s" % (boards["before"], cd[0].group(2)))
+    if "BOARD sha256=%s" % boards["after"] != STAMP:
+        probs.append("after board sha256 %s isn't this board (%s)" % (boards["after"], STAMP))
+    af = os.path.join(HERE, "..", base) if not os.path.isabs(base) else base
+    rows = read_pour_allow(af)
+    al = set()
+    for ln in lines:
+        if ln.startswith("allowed:"):
+            x = re.match(r"^allowed: (\S+) on (.+?) up to (WARN|MISS): (.*)$", ln)
+            if not x:
+                probs.append("unreadable %r" % ln[:80])
+                continue
+            al.add((x.group(1), "*" if x.group(2) == "every layer" else x.group(2), x.group(3), x.group(4).strip()))
+    if al - rows:
+        probs.append("allowed but not in %s: %s" % (base, ", ".join("%s %s" % a[:2] for a in sorted(al - rows))))
+    if rows - al:
+        probs.append("in %s but not used by the run: %s" % (base, ", ".join("%s %s" % a[:2] for a in
+                                                                          sorted(rows - al))))
+    loose = []
+    for ln in lines:
+        w = re.match(r"^WARN\s+(\S+)\s+(\S+\.Cu)\s", ln)
+        if w and (w.group(2) in ("F.Cu", "B.Cu") or " neck " in ln):
+            loose.append("%s %s" % (w.group(1), w.group(2)))
+    if loose:
+        probs.append("WARN not in the allow-file (outer layer or neck): %s" % ", ".join(loose))
+    if probs:
+        raise Miss("; ".join(probs))
+    return "PASS, MISS 0, %s plane WARN, %d allowed" % (m[0].group(2), len(al))
 
 
 def main(argv):

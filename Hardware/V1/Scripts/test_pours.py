@@ -1,41 +1,73 @@
 #!/usr/bin/env python3
-"""Self-test of the pour gate, check_pours.py (2027-01-01). Small synthetic boards built here with pcbnew, saved in
-<scratch dir>, and run through check_pours.py as the gate runs it (a subprocess). KiCad's bundled Python, at nice 20:
+"""Self-test of the pour gate, check_pours.py (2027-01-01; CheckPourGate MUSTs 1-4 added the same day). Run with
+KiCad's bundled Python, at nice 20, from anywhere inside the repo:
 
     $PY Scripts/test_pours.py <scratch dir>
 
-Each board is 4 layers, 80 x 60 mm, with the project's own RobotBoardV1.kicad_pro beside it (its net classes and
-clearances), plus one test pattern: TEST_PP is a Power-class net that isn't on rail_rule's list. The zones keep
-every island (island removal "never"), so a cut-off piece stays an island. The inner-layer zones keep 0.5 mm, as
-the real planes do (a 0.6 mm via costs one about 2 mm2). Cases:
-  1 no change: PASS, every power zone "ok" (the signal pour "info"), no area change
+Two kinds of case. Synthetic boards built here with pcbnew, and planted copies of the real board pinned at commit
+d37f9de (PINNED, read with `git show` with its .kicad_pro and .kicad_dru; the plants are the checker's, from
+CheckPourGate). Each runs through check_pours.py as the gate runs it (a subprocess). The real-board runs take about a
+minute each, two at a time; the whole test about 4 minutes.
+
+The synthetic boards are 4 layers, 80 x 60 mm, with the project's own RobotBoardV1.kicad_pro and .kicad_dru beside
+each (its net classes and clearances). TEST_PP is a Power-class net (by a pattern added to the copy) that isn't on
+rail_rule's list; SIG_POUR is a Default-class net on no list. The zones keep every island (island removal "never"),
+so a cut-off piece stays an island. The inner-layer zone keeps 0.5 mm, as the real planes do (a 0.6 mm via costs it
+about 2 mm2). Cases:
+  1 no change: PASS, every zone "ok", no area change
   2 a signal track across the SW_24V B.Cu pour: MISS (split), and it names the track's net
   3 a wide signal track 15 mm into the pour, no split: MISS on the area loss, not a split
-  4 three signal vias through the In1 GND plane: not a MISS (PASS, the rows ok or WARN)
+  4 three separate signal vias through the In1 GND plane: not a MISS (PASS, the rows ok or WARN)
   5 case 3 with --allow=SW_24V:<reason>: PASS, the row is ALLOW and shows the reason
-  6 a signal net's pour (SIG_POUR, Default class) split by a track: reported ("info", not gated), PASS
+  6 SIG_POUR (Default class, on no list) split by a track: gated, MISS (MUST 4: every zone is gated)
   7 a split that keeps the island count (2 -> 2: a divider moved): MISS, one before island now in 2
   8 TEST_PP (Power class, not on the rail list) split: gated, MISS
-  9 the thresholds are options: case 4 with --plane-warn-pct=0.1 WARNs, with --plane-miss-pct=0.1 MISSes, and
-    with --miss-mm2=0.1 stays ok (a plane has no mm2 line); case 12's outer pour with --miss-pct=1 MISSes
- 10 a power zone gone from the after board: MISS
+  9 the thresholds are options: case 4 with --plane-warn-pct=0.1 WARNs, with --plane-miss-pct=0.1 MISSes, with
+    --miss-mm2=0.1 stays ok (a plane has no total mm2 line), with --void-warn-mm2=1 WARNs and --void-miss-mm2=1
+    MISSes; case 12's outer pour with --miss-pct=1 MISSes
+ 10 a zone gone from the after board: MISS
  11 --allow without a reason: usage error (exit 2), nothing run
- 12 neck: a track notch leaving about 4 mm of a 10 mm pour: after-neck 3.5-4.3 mm, none before; no neck WARN
- 13 14 signal vias through the In1 GND plane: over 20 mm2 but under 2 %: PASS, the row ok or WARN on rule "plane";
+ 12 neck: a track notch leaving about 4 mm of a 10 mm pour: the new neck 3.5-4.3 mm; no neck WARN (over 2 mm)
+ 13 14 separate signal vias through In1 GND: over 20 mm2 but under 2 %: PASS, the row ok or WARN on rule "plane";
     able to fail: the same boards with --plane-miss-pct=0.5 MISS
- 14 a wide In1 track taking 2-5 % of the plane: MISS; able to pass: with --plane-miss-pct=10 it doesn't MISS
- 15 a second notch narrowing case 12's 4.1 mm neck to about 1.5 mm (area loss under the WARN lines): WARN on the
-    neck, still PASS
- 16 control for 15: narrowed to about 2.35 mm (over 2.0 mm): no WARN
- 17 the inputs are never written (their sha256 before and after every run above)
-Ends "test_pours: N cases, M wrong".
+ 14 a wide In1 track taking 2-5 % of the plane: MISS; able to pass: with --plane-miss-pct=10 and
+    --void-miss-mm2=1000 it doesn't MISS
+ 15 a second notch narrowing case 12's 4.1 mm neck to about 1.5 mm (area loss under the WARN lines): SW_24V is a
+    high-current net, so MISS on the neck (the lead, 2027-01-01)
+ 16 control for 15: narrowed to about 2.35 mm (over 2.0 mm): ok
+ 17 case 15 on a TEST_PP pour (not high-current): WARN on the neck, PASS
+ 18 the checker's P2c, synthetic: SW_24V's pour already has a 1.0 mm neck; a second notch elsewhere cuts a 10 mm
+    corridor to about 1.8 mm. The one-minimum neck missed it; the width-by-width count must MISS it (high-current)
+ 19 the before board has no .kicad_pro beside it: exit 2, nothing run (MUST 1)
+ 20 the after board has no .kicad_dru beside it: exit 2, nothing run
+ 21 stale files in --scratch/before and --scratch/after are gone after the run (each emptied before the copy)
+ 22 a lone via through In1 GND: ok (one void of about 2 mm2)
+ 23 five vias in a row, 1 mm pitch: WARN (one void of 4-10 mm2)
+ 24 seven vias in a row: MISS (one void over 10 mm2)
+ 25 a 4 x 4 mm keep-out in In1 GND: MISS (a 16 mm2 void, under 1 % of the plane)
+ 26 a via joining two 3-via holes (about 5 mm2 each) in In1 GND into one of about 11 mm2: WARN (joined hole, GND),
+    with the "joins holes" info line
+ Real board (PINNED), one run per planted board:
+ 27 P2a + P2c + a lone via: PACK_PROT B.Cu cut to 1.5 mm and SW_24V F.Cu's 5.8 mm corridor cut to 1.8 mm both MISS
+    on the neck (high-current); In1 GND and In2 3V3 ok for the lone via
+ 28 five vias in a row at (292, 66): In1 GND WARN on the void (about 8 mm2), PASS
+ 29 seven vias in a row: In1 GND MISS on the void (about 11 mm2)
+ 30 a 4 x 4 mm keep-out in In1 GND at (234, 66): MISS on the void (16 mm2)
+ 31 the inputs are never written (their sha256 before and after every run above)
+ 32 --allow-file: a WARN row leaves case 3's area MISS a MISS; a MISS row (layer *) makes it ALLOW; each is printed
+    as an "allowed:" line
+Ends "test_pours: N cases, M wrong". The line "tested:" names the sha256 of check_pours.py and pour_rules.py, so
+gate_check can tell a log of today's scripts from an older one.
 """
+import concurrent.futures
 import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import uuid
 
 import pcbnew as p
 
@@ -43,6 +75,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SCR = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else None
 PY = sys.executable
 PRO = os.path.join(HERE, "..", "RobotBoardV1.kicad_pro")
+DRU = os.path.join(HERE, "..", "RobotBoardV1.kicad_dru")
+PINNED = "d37f9de"          # the real board the plants were measured on (CheckPourGate)
 FILT = ("swig/python", "assert", "debug: adding", "wxapp")
 bad, ran = [], []
 HASHES = {}
@@ -63,9 +97,13 @@ def pt(x, y):
     return p.VECTOR2I(mm(x), mm(y))
 
 
+def sha(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
 class Spec:
     """A synthetic board: zones [(net, layer, name, [(x, y)...])], tracks [(net, layer, x0, y0, x1, y1, width)],
-    vias [(net, x, y)]."""
+    vias [(net, x, y)], keep-outs [(layer, x0, y0, x1, y1)] (no fill)."""
     def __init__(self):
         self.zones = [("SW_24V", p.B_Cu, "SW_24V pour", [(10, 10), (40, 10), (40, 20), (10, 20)]),
                       ("GND", p.In1_Cu, "In1 GND", [(5, 25), (75, 25), (75, 55), (5, 55)]),
@@ -73,10 +111,12 @@ class Spec:
                       ("TEST_PP", p.F_Cu, "TEST_PP pour", [(10, 5), (40, 5), (40, 8), (10, 8)])]
         self.tracks = []
         self.vias = []
+        self.keepouts = []
 
     def copy(self):
         s = Spec()
-        s.zones, s.tracks, s.vias = list(self.zones), list(self.tracks), list(self.vias)
+        s.zones, s.tracks, s.vias, s.keepouts = list(self.zones), list(self.tracks), list(self.vias), \
+            list(self.keepouts)
         return s
 
 
@@ -109,6 +149,21 @@ def build(spec, path):
         z.SetLocalClearance(mm(0.5 if L not in (p.F_Cu, p.B_Cu) else 0.3))
         z.SetPadConnection(p.ZONE_CONNECTION_FULL)
         b.Add(z)
+    for L, x0, y0, x1, y1 in spec.keepouts:
+        z = p.ZONE(b)
+        z.SetIsRuleArea(True)
+        z.SetDoNotAllowZoneFills(True)
+        z.SetDoNotAllowTracks(False)
+        z.SetDoNotAllowVias(False)
+        z.SetDoNotAllowPads(False)
+        z.SetDoNotAllowFootprints(False)
+        z.SetLayer(L)
+        z.SetZoneName("test keep-out")
+        ol = z.Outline()
+        ol.NewOutline()
+        for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+            ol.Append(mm(x), mm(y))
+        b.Add(z)
     for net, L, x0, y0, x1, y1, w in spec.tracks:
         t = p.PCB_TRACK(b)
         t.SetStart(pt(x0, y0))
@@ -132,17 +187,14 @@ def build(spec, path):
     pro["net_settings"].setdefault("netclass_patterns", []).append({"netclass": "Power", "pattern": "TEST_PP"})
     pro["meta"]["filename"] = os.path.basename(os.path.splitext(path)[0]) + ".kicad_pro"
     json.dump(pro, open(os.path.splitext(path)[0] + ".kicad_pro", "w"), indent=2)
+    shutil.copyfile(DRU, os.path.splitext(path)[0] + ".kicad_dru")
     HASHES[path] = sha(path)
     return path
 
 
-def sha(path):
-    return hashlib.sha256(open(path, "rb").read()).hexdigest()
-
-
 def run(bf, af, extra=()):
-    r = subprocess.run([PY, os.path.join(HERE, "check_pours.py"), bf, af] + list(extra), stdout=subprocess.PIPE,
-                       stderr=subprocess.STDOUT, universal_newlines=True)
+    r = subprocess.run(["nice", "-n", "20", PY, os.path.join(HERE, "check_pours.py"), bf, af] + list(extra),
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
     txt = "\n".join(ln for ln in r.stdout.splitlines() if not any(f in ln.lower() for f in FILT))
     rows = {}
     for ln in txt.splitlines():
@@ -159,20 +211,134 @@ def pair(tag, after_spec, before_spec=None):
     return bf, af
 
 
+def tail(ln, zone):
+    return ln.split(zone)[-1]
+
+
+def col(ln, zone):
+    """The neck / void column of a row: (old, new) for 'a -> b', else (text, None)."""
+    m = re.search(r"\s(\S+) -> (\S+)\s+(?:outer|plane)\s+" + re.escape(zone), ln)
+    if m:
+        return m.group(1), m.group(2)
+    m = re.search(r"\s(void \S+|same|-|off)\s+(?:outer|plane)\s+" + re.escape(zone), ln)
+    return (m.group(1) if m else "?"), None
+
+
+def fnum(s):
+    try:
+        return float(s)
+    except (TypeError, ValueError):
+        return None
+
+
+# ---- the real board, pinned ----
+
+def strip_fills(t):
+    """The board text without its (filled_polygon ...) blocks, so no stored fill can re-net a planted item on load
+    (the gate refills anyway)."""
+    out, i = [], 0
+    while True:
+        j = t.find("(filled_polygon", i)
+        if j < 0:
+            out.append(t[i:])
+            break
+        k = t.rfind("\n", 0, j) + 1
+        out.append(t[i:k])
+        d, m = 0, j
+        while True:
+            c = t[m]
+            if c == "(":
+                d += 1
+            elif c == ")":
+                d -= 1
+                if d == 0:
+                    break
+            m += 1
+        i = t.find("\n", m) + 1
+    return "".join(out)
+
+
+def seg(net, lay, x0, y0, x1, y1, w):
+    return ('\t(segment\n\t\t(start %g %g)\n\t\t(end %g %g)\n\t\t(width %g)\n\t\t(layer "%s")\n\t\t(net "%s")\n'
+            '\t\t(uuid "%s")\n\t)\n' % (x0, y0, x1, y1, w, lay, net, uuid.uuid4()))
+
+
+def via(net, x, y):
+    return ('\t(via\n\t\t(at %g %g)\n\t\t(size 0.6)\n\t\t(drill 0.3)\n\t\t(layers "F.Cu" "B.Cu")\n\t\t(net "%s")\n'
+            '\t\t(uuid "%s")\n\t)\n' % (x, y, net, uuid.uuid4()))
+
+
+def keepout(lay, x0, y0, x1, y1):
+    return ('\t(zone\n\t\t(layer "%s")\n\t\t(uuid "%s")\n\t\t(name "planted 4x4 hole")\n\t\t(hatch edge 0.5)\n'
+            '\t\t(connect_pads\n\t\t\t(clearance 0)\n\t\t)\n\t\t(min_thickness 0.25)\n\t\t(keepout\n'
+            '\t\t\t(tracks allowed)\n\t\t\t(vias allowed)\n\t\t\t(pads allowed)\n\t\t\t(copperpour not_allowed)\n'
+            '\t\t\t(footprints allowed)\n\t\t)\n\t\t(fill\n\t\t\t(thermal_gap 0.5)\n\t\t\t(thermal_bridge_width 0.5)\n'
+            '\t\t)\n\t\t(polygon\n\t\t\t(pts\n\t\t\t\t(xy %g %g) (xy %g %g) (xy %g %g) (xy %g %g)\n\t\t\t)\n\t\t)\n\t)\n'
+            % (lay, uuid.uuid4(), x0, y0, x1, y0, x1, y1, x0, y1))
+
+
+SIG = "PF_ATL"           # a signal net; every planted item touches no other copper (the checker's netprobe3)
+C1, C2 = (234.0, 66.0), (292.0, 66.0)    # clear 12 x 12 mm spots of In1 GND on PINNED (the checker's plant.py)
+REAL = {
+    27: [seg(SIG, "B.Cu", 95.5, 177.5, 89.15, 177.5, 0.3),        # P2a: PACK_PROT B.Cu's 7.0 mm to 1.5 mm
+         seg(SIG, "F.Cu", 81.0, 140.0, 85.85, 140.0, 0.1),        # P2c: SW_24V F.Cu's 5.8 mm corridor to 1.8 mm
+         via(SIG, C2[0], C2[1])],                                 # a lone via
+    28: [via(SIG, C2[0] - 2 + k, C2[1]) for k in range(5)],       # W2fence5
+    29: [via(SIG, C2[0] - 3 + k, C2[1]) for k in range(7)],       # W4fence7
+    30: [keepout("In1.Cu", C1[0] - 2, C1[1] - 2, C1[0] + 2, C1[1] + 2)],   # W1hole4x4
+}
+
+
+def real_boards():
+    """PINNED's board and project under SCR/real/before, and one planted copy per REAL case."""
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE, stdout=subprocess.PIPE,
+                         universal_newlines=True, check=True).stdout.strip()
+    rel = os.path.relpath(os.path.join(HERE, "..", "RobotBoardV1"), top)
+    d = os.path.join(SCR, "real", "before")
+    shutil.rmtree(os.path.join(SCR, "real"), ignore_errors=True)
+    os.makedirs(d)
+    for ext in (".kicad_pcb", ".kicad_pro", ".kicad_dru"):
+        data = subprocess.run(["git", "show", "%s:%s%s" % (PINNED, rel, ext)], cwd=top, stdout=subprocess.PIPE,
+                              check=True).stdout
+        open(os.path.join(d, "RobotBoardV1" + ext), "wb").write(data)
+    bf = os.path.join(d, "RobotBoardV1.kicad_pcb")
+    base = strip_fills(open(bf).read()).rstrip()
+    assert base.endswith(")")
+    out = {}
+    for n, items in REAL.items():
+        dn = os.path.join(SCR, "real", "c%d" % n)
+        os.makedirs(dn)
+        af = os.path.join(dn, "RobotBoardV1.kicad_pcb")
+        open(af, "w").write(base[:-1] + "".join(items) + ")\n")
+        for ext in (".kicad_pro", ".kicad_dru"):
+            shutil.copyfile(os.path.join(d, "RobotBoardV1" + ext), os.path.join(dn, "RobotBoardV1" + ext))
+        HASHES[af] = sha(af)
+        out[n] = af
+    HASHES[bf] = sha(bf)
+    return bf, out
+
+
 def main():
     if not SCR:
         print(__doc__)
         return 2
     os.makedirs(SCR, exist_ok=True)
+    print("tested: check_pours.py sha256=%s, pour_rules.py sha256=%s" % (
+        sha(os.path.join(HERE, "check_pours.py"))[:16], sha(os.path.join(HERE, "pour_rules.py"))[:16]))
+
+    # the real-board runs go first, in the background, two at a time
+    rbf, rafs = real_boards()
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=2)
+    futs = {n: pool.submit(run, rbf, af, ["--scratch=" + os.path.join(SCR, "real", "scr%d" % n)])
+            for n, af in sorted(rafs.items())}
 
     # 1 no change
     bf, af = pair("c1", Spec())
     rc, rows, last, txt = run(bf, af)
-    same = len(rows) == 4 and all((st == "info") == (k[0] == "SIG_POUR") and (st in ("ok", "info")) and
-                                  re.search(r"\s[+-]0\.00\s+[+-]0\.00%", ln) for k, (st, ln) in rows.items())
-    case(1, "no change: PASS, power zones ok, the signal pour info, no area change",
-         rc == 0 and last.startswith("check_pours: PASS") and same,
-         "%d rows, %s" % (len(rows), last[:60]))
+    same = len(rows) == 4 and all(st == "ok" and re.search(r"\s[+-]0\.00\s+[+-]0\.00%", ln) and " same " in ln
+                                  for k, (st, ln) in rows.items())
+    case(1, "no change: PASS, every zone ok, no area change", rc == 0 and last.startswith("check_pours: PASS") and
+         same, "%d rows, %s" % (len(rows), last[:60]))
 
     # 2 a track across SW_24V's B.Cu pour
     s = Spec()
@@ -201,7 +367,7 @@ def main():
     st, ln = rows.get(("GND", "In1.Cu"), ("?", ""))
     m = re.search(r"\s([+-]\d+\.\d+)\s+[+-]\d+\.\d+%", ln)
     case(4, "three vias through In1 GND: not a MISS", rc == 0 and st in ("ok", "WARN"),
-         "%s, %s mm2" % (st, m.group(1) if m else "?"))
+         "%s, %s mm2, %s" % (st, m.group(1) if m else "?", col(ln, "In1 GND")[0]))
 
     # 5 case 3 allowed
     rc, rows, last, txt = run(bf3, af3, ["--allow=SW_24V:test: the pump pour is being reshaped"])
@@ -209,14 +375,14 @@ def main():
     case(5, "allowed SW_24V: PASS, ALLOW with its reason",
          rc == 0 and st == "ALLOW" and "the pump pour is being reshaped" in ln and "allowed: SW_24V" in last, st)
 
-    # 6 a signal net's pour split
+    # 6 a Default-class pour on no list, split: gated
     s = Spec()
     s.tracks.append(("SIG_A", p.F_Cu, 60, 3, 60, 17, 0.25))
     bf, af = pair("c6", s)
-    rc, rows, last, txt = run(bf, af)
+    rc, rows, last, txt = run(bf, af, ["-v"])
     st, ln = rows.get(("SIG_POUR", "F.Cu"), ("?", ""))
-    case(6, "signal pour split: info, not gated, PASS",
-         rc == 0 and st == "info" and "not gated" in ln and "split" in ln, st)
+    case(6, "SIG_POUR (Default class, on no list) split: gated, MISS",
+         rc == 1 and st == "MISS" and "split" in ln and "SIG_POUR F.Cu" in last, st)
 
     # 7 the count stays 2 -> 2 but one before island is cut
     sb = Spec()
@@ -240,14 +406,15 @@ def main():
          "%s, power: %s" % (st, cls.group(1) if cls else "?"))
 
     # 9 thresholds as options (the outer half runs after case 12 builds its boards)
-    rc1, rows1, _, _ = run(bf4, af4, ["--plane-warn-pct=0.1"])
-    rc2, rows2, _, _ = run(bf4, af4, ["--plane-miss-pct=0.1"])
-    rc3, rows3, _, _ = run(bf4, af4, ["--miss-mm2=0.1", "--warn-mm2=0.1"])
-    s1 = rows1.get(("GND", "In1.Cu"), ("?",))[0]
-    s2 = rows2.get(("GND", "In1.Cu"), ("?",))[0]
-    s3 = rows3.get(("GND", "In1.Cu"), ("?",))[0]
-    nine = rc1 == 0 and s1 == "WARN" and rc2 == 1 and s2 == "MISS" and rc3 == 0 and s3 == "ok"
-    nine_got = "plane-warn %s, plane-miss %s, mm2 %s" % (s1, s2, s3)
+    res9 = []
+    for opt, want in ((["--plane-warn-pct=0.1"], (0, "WARN")), (["--plane-miss-pct=0.1"], (1, "MISS")),
+                      (["--miss-mm2=0.1", "--warn-mm2=0.1"], (0, "ok")), (["--void-warn-mm2=1"], (0, "WARN")),
+                      (["--void-miss-mm2=1"], (1, "MISS"))):
+        rc_, rows_, _, _ = run(bf4, af4, opt)
+        s_ = rows_.get(("GND", "In1.Cu"), ("?",))[0]
+        res9.append(((rc_, s_) == want, "%s %s" % (opt[0][2:], s_)))
+    nine = all(ok for ok, _ in res9)
+    nine_got = ", ".join(g for _, g in res9)
 
     # 10 a power zone gone
     s = Spec()
@@ -268,20 +435,16 @@ def main():
     bf, af = pair("c12", s)
     rc, rows, last, txt = run(bf, af)
     st, ln = rows.get(("SW_24V", "B.Cu"), ("?", ""))
-    m = re.search(r"\s(\S+) -> (\S+)\s+outer\s+SW_24V pour", ln)
-    nb, na = (m.group(1), m.group(2)) if m else ("?", "?")
-    try:
-        okn = nb == "-" and 3.5 <= float(na) <= 4.3
-    except ValueError:
-        okn = False
-    case(12, "notch leaving ~4 mm: neck - before, 3.5-4.3 mm after, no neck WARN",
-         okn and "neck" not in ln.split("SW_24V pour")[-1], "%s -> %s, %s" % (nb, na, st))
+    nb, na = col(ln, "SW_24V pour")
+    okn = fnum(na) is not None and 3.5 <= fnum(na) <= 4.3
+    case(12, "notch leaving ~4 mm: a new neck of 3.5-4.3 mm, no neck WARN",
+         okn and "neck" not in tail(ln, "SW_24V pour"), "%s -> %s, %s" % (nb, na, st))
     bf12, af12 = bf, af
 
     # 9, the outer half: case 12's pour (1.7 %) with --miss-pct=1
     rc4, rows4, _, _ = run(bf12, af12, ["--miss-pct=1", "--no-necks"])
     s4o = rows4.get(("SW_24V", "B.Cu"), ("?",))[0]
-    case(9, "thresholds are options: planes by --plane-*-pct only, outer by --miss-pct",
+    case(9, "thresholds are options: planes by --plane-*-pct and --void-*, outer by --miss-pct",
          nine and rc4 == 1 and s4o == "MISS", nine_got + ", outer --miss-pct=1 " + s4o)
 
     # 13 fourteen vias through In1 GND
@@ -306,33 +469,150 @@ def main():
     st, ln = rows.get(("GND", "In1.Cu"), ("?", ""))
     m = re.search(r"\s[+-](\d+\.\d+)\s+[+-](\d+\.\d+)%", ln)
     losspct = float(m.group(2)) if m else 0
-    rcx, rowsx, _, _ = run(bf14, af14, ["--plane-miss-pct=10"])
+    rcx, rowsx, _, _ = run(bf14, af14, ["--plane-miss-pct=10", "--void-miss-mm2=1000"])
     sx = rowsx.get(("GND", "In1.Cu"), ("?",))[0]
-    case(14, "In1 loss of 2-5 %: MISS; with --plane-miss-pct=10 not a MISS",
+    case(14, "In1 loss of 2-5 %: MISS; with --plane-miss-pct=10 --void-miss-mm2=1000 not a MISS",
          rc == 1 and st == "MISS" and 2 < losspct < 5 and rcx == 0 and sx in ("ok", "WARN"),
-         "%s, %.2f %%; with --plane-miss-pct=10: %s" % (st, losspct, sx))
+         "%s, %.2f %%; with the options: %s" % (st, losspct, sx))
 
-    # 15, 16 a second notch from the other side narrows case 12's neck
-    for n, ye, want in ((15, 17.85, "WARN"), (16, 18.7, "ok")):
-        sa = s.copy()
+    # 15, 16, 17 a second notch from the other side narrows case 12's neck
+    s_pp = s.copy()
+    s_pp.zones[0] = ("TEST_PP", p.B_Cu, "TEST_PP wide pour", s.zones[0][3])
+    for n, ye, want, base, net, zone in ((15, 17.85, "MISS", s, "SW_24V", "SW_24V pour"),
+                                         (16, 18.7, "ok", s, "SW_24V", "SW_24V pour"),
+                                         (17, 17.85, "WARN", s_pp, "TEST_PP", "TEST_PP wide pour")):
+        sa = base.copy()
         sa.tracks.append(("SIG_B", p.B_Cu, 25, 22, 25, ye, 0.25))
-        bfn, afn = pair("c%d" % n, sa, s)
+        bfn, afn = pair("c%d" % n, sa, base)
         rc, rows, last, txt = run(bfn, afn)
-        st, ln = rows.get(("SW_24V", "B.Cu"), ("?", ""))
-        m = re.search(r"\s(\S+) -> (\S+)\s+outer\s+SW_24V pour", ln)
-        nb, na = (m.group(1), m.group(2)) if m else ("?", "?")
-        tail = ln.split("SW_24V pour")[-1]
-        if want == "WARN":
-            ok = rc == 0 and st == "WARN" and "neck" in tail and "lost" not in tail
-            text = "second notch, neck to ~1.5 mm, area under the WARN lines: WARN on the neck, PASS"
+        st, ln = rows.get((net, "B.Cu"), ("?", ""))
+        nb, na = col(ln, zone)
+        tl = tail(ln, zone)
+        if want == "MISS":
+            ok = rc == 1 and st == "MISS" and "neck" in tl and "high-current" in tl and "lost" not in tl
+            text = "second notch, neck to ~1.5 mm on SW_24V (high-current): MISS on the neck"
+        elif want == "WARN":
+            ok = rc == 0 and st == "WARN" and "neck" in tl and "lost" not in tl
+            text = "the same on TEST_PP (not high-current): WARN on the neck, PASS"
         else:
             ok = rc == 0 and st == "ok"
-            text = "control: neck to ~2.35 mm (over 2.0): no WARN"
-        case(n, text, ok, "%s, neck %s -> %s%s" % (st, nb, na, tail[:70]))
+            text = "control: neck to ~2.35 mm (over 2.0): ok"
+        case(n, text, ok, "%s, neck %s -> %s%s" % (st, nb, na, tl[:70]))
 
-    # 17 inputs untouched
+    # 18 P2c, synthetic: a new neck where the pour's minimum is elsewhere
+    sb = Spec()
+    sb.tracks.append(("SIG_A", p.B_Cu, 15, 8, 15, 18.575, 0.25))       # an existing 1.0 mm neck at x 15
+    sa = sb.copy()
+    sa.tracks.append(("SIG_B", p.B_Cu, 30, 22, 30, 12.225, 0.25))      # the 10 mm corridor at x 30 cut to 1.8 mm
+    bf, af = pair("c18", sa, sb)
+    rc, rows, last, txt = run(bf, af)
+    st, ln = rows.get(("SW_24V", "B.Cu"), ("?", ""))
+    nb, na = col(ln, "SW_24V pour")
+    tl = tail(ln, "SW_24V pour")
+    case(18, "P2c synthetic: a 1.8 mm cut beside an older 1.0 mm neck: MISS on the neck (high-current)",
+         rc == 1 and st == "MISS" and "neck" in tl and fnum(na) is not None and 1.6 <= fnum(na) <= 2.0 and
+         "split" not in tl, "%s, neck %s -> %s" % (st, nb, na))
+
+    # 19, 20 no project beside a board (MUST 1)
+    bf, af = pair("c19", Spec())
+    os.remove(os.path.splitext(bf)[0] + ".kicad_pro")
+    rc, rows, last, txt = run(bf, af)
+    case(19, "the before board without its .kicad_pro: exit 2, nothing run",
+         rc == 2 and not rows and "no B.kicad_pro" in txt and "refilled" not in txt, "exit %d: %s" % (rc, last[:70]))
+    bf, af = pair("c20", Spec())
+    os.remove(os.path.splitext(af)[0] + ".kicad_dru")
+    rc, rows, last, txt = run(bf, af)
+    case(20, "the after board without its .kicad_dru: exit 2, nothing run",
+         rc == 2 and not rows and "no B.kicad_dru" in txt and "refilled" not in txt, "exit %d: %s" % (rc, last[:70]))
+
+    # 21 stale files in the scratch folders
+    sc = os.path.join(SCR, "c21", "scratch")
+    stale = []
+    for tag in ("before", "after"):
+        os.makedirs(os.path.join(sc, tag), exist_ok=True)
+        for f in ("B.kicad_pro", "Old.kicad_pro", "stale.txt"):
+            stale.append(os.path.join(sc, tag, f))
+            open(stale[-1], "w").write("stale, from an earlier run\n")
+    bf, af = pair("c21", Spec())
+    rc, rows, last, txt = run(bf, af, ["--scratch=" + sc])
+    left = [f for f in stale if os.path.exists(f) and "stale" in open(f).read()]
+    case(21, "stale files in --scratch/before and /after: gone after the run, PASS",
+         rc == 0 and not left and last.startswith("check_pours: PASS"), "left: %s" % (left or "none"))
+
+    # 22-25 voids in In1 GND
+    for n, vias_, kos, want, text in (
+            (22, [("SIG_A", 30, 40)], [], "ok", "a lone via: ok"),
+            (23, [("SIG_A", 30 + k, 40) for k in range(5)], [], "WARN", "five vias in a row: WARN on the void"),
+            (24, [("SIG_A", 30 + k, 40) for k in range(7)], [], "MISS", "seven vias in a row: MISS on the void"),
+            (25, [], [(p.In1_Cu, 28, 38, 32, 42)], "MISS", "a 4 x 4 mm keep-out: MISS on the void")):
+        sa = Spec()
+        sa.vias += vias_
+        sa.keepouts += kos
+        bf, af = pair("c%d" % n, sa)
+        rc, rows, last, txt = run(bf, af)
+        st, ln = rows.get(("GND", "In1.Cu"), ("?", ""))
+        v = col(ln, "In1 GND")[0]
+        tl = tail(ln, "In1 GND")
+        ok = st == want and (rc == 1) == (want == "MISS") and v.startswith("void")
+        if want != "ok":
+            ok = ok and "one void" in tl
+        case(n, text, ok, "%s, %s%s" % (st, v, tl[:60]))
+
+    # 26 a via joining two holes of GND
+    sb = Spec()
+    sb.vias += [("SIG_A", 20 + k, 40) for k in range(3)] + [("SIG_A", 24.4 + k, 40) for k in range(3)]
+    sa = sb.copy()
+    sa.vias.append(("SIG_B", 23.2, 40))
+    bf, af = pair("c26", sa, sb)
+    rc, rows, last, txt = run(bf, af)
+    st, ln = rows.get(("GND", "In1.Cu"), ("?", ""))
+    tl = tail(ln, "In1 GND")
+    case(26, "a via joining two 3-via holes into one over 10 mm2 on GND: WARN (joined hole), PASS",
+         rc == 0 and st == "WARN" and "joins 2 holes" in tl and "joins holes:" in txt and "one void" not in tl,
+         "%s%s" % (st, tl[:80]))
+
+    # 32 the allow-file's levels
+    afw, afm = os.path.join(SCR, "allow_warn.tsv"), os.path.join(SCR, "allow_miss.tsv")
+    open(afw, "w").write("# test\nSW_24V\tB.Cu\tWARN\tthe pump pour is being reshaped (test)\n")
+    open(afm, "w").write("# test\nSW_24V\t*\tMISS\tthe pump pour is being reshaped (test)\n")
+    rcw, rowsw, lastw, txtw = run(bf3, af3, ["--allow-file=" + afw])
+    rcm, rowsm, lastm, txtm = run(bf3, af3, ["--allow-file=" + afm])
+    sw_, sm_ = rowsw.get(("SW_24V", "B.Cu"), ("?",))[0], rowsm.get(("SW_24V", "B.Cu"), ("?",))[0]
+    case(32, "allow-file: a WARN row leaves case 3's MISS a MISS; a MISS row makes it ALLOW; both printed",
+         rcw == 1 and sw_ == "MISS" and "allowed up to WARN only" in txtw and
+         "allowed: SW_24V on B.Cu up to WARN: the pump pour is being reshaped (test)" in txtw and
+         rcm == 0 and sm_ == "ALLOW" and "allowed: SW_24V on every layer up to MISS:" in txtm,
+         "WARN row: %s, exit %d; MISS row: %s, exit %d" % (sw_, rcw, sm_, rcm))
+
+    # 27-30 the real board
+    for n in sorted(futs):
+        rc, rows, last, txt = futs[n].result()
+        if n == 27:
+            a_st, a_ln = rows.get(("PACK_PROT", "B.Cu"), ("?", ""))
+            c_st, c_ln = rows.get(("SW_24V", "F.Cu"), ("?", ""))
+            g_st = rows.get(("GND", "In1.Cu"), ("?",))[0]
+            v_st = rows.get(("3V3", "In2.Cu"), ("?",))[0]
+            a_nk, c_nk = col(a_ln, "PACK_PROT pour"), col(c_ln, "SW_24V pour")
+            ok = rc == 1 and a_st == "MISS" and "neck" in tail(a_ln, "PACK_PROT pour") and c_st == "MISS" and \
+                "neck" in tail(c_ln, "SW_24V pour") and g_st == "ok" and v_st == "ok" and \
+                "split" not in a_ln + c_ln
+            case(27, "real P2a (PACK_PROT B.Cu to 1.5 mm) and P2c (SW_24V F.Cu to 1.8 mm): MISS on the neck; "
+                 "a lone via: ok", ok, "P2a %s %s -> %s, P2c %s %s -> %s, In1 GND %s, In2 3V3 %s" % (
+                     a_st, a_nk[0], a_nk[1], c_st, c_nk[0], c_nk[1], g_st, v_st))
+        else:
+            st, ln = rows.get(("GND", "In1.Cu"), ("?", ""))
+            v = col(ln, "In1 GND plane")[0]
+            want = {28: "WARN", 29: "MISS", 30: "MISS"}[n]
+            text = {28: "real: five vias in a row at (292, 66): In1 GND WARN on the void, PASS",
+                    29: "real: seven vias in a row: In1 GND MISS on the void",
+                    30: "real: a 4 x 4 mm keep-out in In1 GND at (234, 66): MISS on the void"}[n]
+            ok = st == want and (rc == 1) == (want == "MISS") and "one void" in tail(ln, "In1 GND plane")
+            case(n, text, ok, "%s, %s, exit %d" % (st, v, rc))
+    pool.shutdown()
+
+    # 31 inputs untouched
     changed = [f for f, h in HASHES.items() if sha(f) != h]
-    case(17, "no input board written (%d boards)" % len(HASHES), not changed, ", ".join(changed))
+    case(31, "no input board written (%d boards)" % len(HASHES), not changed, ", ".join(changed))
 
     print("test_pours: %d cases, %d wrong%s" % (len(ran), len(bad), (": " + ", ".join(map(str, bad))) if bad else ""))
     return 1 if bad else 0
