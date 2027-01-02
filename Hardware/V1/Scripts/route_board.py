@@ -945,7 +945,7 @@ def rg_bits(name):
         own, avoid = own | RG_DT, avoid | RG_HB
     if name in RG.G_NETS or name in RG.N_NETS:      # job 0d.3b: N (H7_NRST's node) is held from them too
         own, avoid = own | RG_GV, avoid | RG_PPO
-    elif name in RG.PUSH_PULL:
+    if name in RG.PUSH_PULL:        # job 0d.3b: a G net that is push-pull (START_GATE) is also an aggressor to the rest
         own, avoid = own | RG_PPO, avoid | RG_GV
     if name and not name.startswith("unconnected"):
         for k_, (vic, excl) in RG.VS_ALL.items():

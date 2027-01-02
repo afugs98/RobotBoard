@@ -231,10 +231,19 @@ case(29, "parallel WDT_B and 3V3 runs from U601.2/3, %.3f mm apart: the part pas
      True, any(x["box"][0] < p2[0] - 0.625 - RG.WAIVE_R for x in h29), "; ".join(RG.fmt(x) for x in h29))
 b.Remove(t1)
 b.Remove(t2)
-# JP801: its pads are 0.30 mm apart (not under GAP), so its CHARGER_PRESENT/GND hits at 0.195 mm are spots now
-jp = [s_ for s_ in sp0 if s_["safe"] == "CHARGER_PRESENT" and any(r_.startswith("JP801") for r_ in s_["refs"])]
-case(30, "JP801's CHARGER_PRESENT/GND hits (0.195 mm) are counted spots, not waived", False,
-     not jp or any(s_["waived"] for s_ in jp) or min(s_["gap"] for s_ in jp) > 0.2, "; ".join(RG.fmt(x) for x in jp))
+# JP801: its pads are 0.30 mm apart (not under GAP), so CHARGER_PRESENT/GND hits at 0.195 mm beside JP801.1 are spots.
+# Job 0d.3b cleared the board's own (JP801.2's GND via moved), so a GND track is planted 0.195 mm over JP801.1.
+jp1 = b.FindFootprintByReference("JP801").FindPadByNumber("1")
+q1, s1 = jp1.GetPosition(), jp1.GetSize()
+x30, top30 = p.ToMM(q1.x), p.ToMM(q1.y) - p.ToMM(max(s1.x, s1.y)) / 2
+t = add_track("GND", p.F_Cu, x30 - 0.35, top30 - 0.195 - 0.075, x30 + 0.05, top30 - 0.195 - 0.075, 0.15)
+sp30, ws30 = RG.spots(b)
+jp = [s_ for s_ in RG.gate(sp30 + ws30, allbase)[0] if (s_["safe"], s_["rail"]) == ("CHARGER_PRESENT", "GND")
+      and any(r_.startswith("JP801") for r_ in s_["refs"])]
+case(30, "a GND track 0.195 mm over JP801.1 (CHARGER_PRESENT) is a counted spot, not waived", True,
+     bool(jp) and not any(s_["waived"] for s_ in jp) and min(s_["gap"] for s_ in jp) < 0.2,
+     "; ".join(RG.fmt(x) for x in jp))
+b.Remove(t)
 
 g_a, _ = RG.gate(sp0[1:], allbase)
 moved = dict(sp0[0])
@@ -483,9 +492,13 @@ case(38, "list test with OPT_B, then CON_G, taken off RAILS names each", True, a
 # job 0c (CheckJob0b NIT 5): the pull-held nets are held against the logic-rail pull-ups, named in rail_rule
 _lp = set(logic_pull)
 RG._close(_lp)      # job 0d.3b: rail_rule's lists are closed over LINKS
-case(40, "rail_rule.LOGIC_PULLS is exactly the list test's logic-rail pull-ups (%d), closed over LINKS" % len(_lp),
-     False, set(RG.LOGIC_PULLS) != _lp, "only in rail_rule %s; only in the netlist %s" % (
-         sorted(set(RG.LOGIC_PULLS) - _lp), sorted(_lp - set(RG.LOGIC_PULLS))))
+# job 0d.3b: a pull-up that is also a safety net by LINKS (CHG_E, CHARGER_PRESENT's node through R1552) is on
+# SAFE_LOW, so the list test calls it classified, not a pull-up; rail_rule keeps it on both lists (held both ways)
+_lp_x = set(RG.LOGIC_PULLS) - _lp
+case(40, "rail_rule.LOGIC_PULLS is exactly the list test's logic-rail pull-ups (%d), closed over LINKS, plus "
+     "safety nets only" % len(_lp), False,
+     bool(_lp - set(RG.LOGIC_PULLS)) or not _lp_x <= (RG.SAFE_HIGH | RG.SAFE_LOW),
+     "only in rail_rule %s; only in the netlist %s" % (sorted(_lp_x), sorted(_lp - set(RG.LOGIC_PULLS))))
 case(40, "K1_ALLOW against MDDS_OE_N (a 100k pull-up) is held; K_BUF (push-pull) against it isn't", False,
      RG.pair_kind("K1_ALLOW", "MDDS_OE_N") != "H" or RG.pair_kind("K_BUF", "MDDS_OE_N") is not None,
      "%s / %s" % (RG.pair_kind("K1_ALLOW", "MDDS_OE_N"), RG.pair_kind("K_BUF", "MDDS_OE_N")))
@@ -518,8 +531,9 @@ for n_, net_, gap_, want_ in ((46, "CON_DLY", 0.20, True), (46, "CON_DLY", 0.35,
     case(n_, "%s (%s) %.2f mm beside K1_COIL_LO is a coil-sink spot" % (
         net_, {"CON_DLY": "push-pull", "OPT_B": "exempt: U715's LED", "GND": "RAILGAP's row",
                "K1_Q2": "the next chain node"}[net_], gap_), want_, bool(h_), "; ".join(RG.fmt(x) for x in h_))
-case(48, "K1_Q3 against K1_Q4 (one node, JP701) isn't held; K1_COIL_LO against K1_Q4 is", False,
-     RG.wide_kind("K1_Q3", "K1_Q4") is not None or RG.wide_kind("K1_COIL_LO", "K1_Q4") != "S")
+case(48, "K1_Q3 against K1_Q4 (one node, JP701) isn't an S pair (job 0d.3b: X holds it, case 72); K1_COIL_LO "
+     "against K1_Q4 is", False,
+     RG.wide_kind("K1_Q3", "K1_Q4") not in (None, "X") or RG.wide_kind("K1_COIL_LO", "K1_Q4") != "S")
 for n_, net_, gap_, want_ in ((49, "TFT_SCK", 0.20, True), (49, "TFT_SCK", 0.35, False), (49, "TMR_RC", 0.20, False),
                               (49, "EXP_UARTA_TX", 0.20, True)):
     h_ = plant(hb, net_, gap_, ("H7_HB", net_))
@@ -585,10 +599,18 @@ s_, e_ = kh.GetStart(), kh.GetEnd()
 Lk = p.ToMM(math.hypot(e_.x - s_.x, e_.y - s_.y))
 n_s = max(1, int(math.ceil(Lk / RG.STEP)))
 frac = (math.floor(n_s / 2) + 0.5) / n_s          # half way between two sample points
-vx, vy = via_off(kh, 0.2998, 1.2, frac)
-v_ = add_via("PACK_PROT", vx, vy, 1.2, 0.6)
-h1 = [x for x in RG.spots(b)[0] if (x["safe"], x["rail"]) == ("K1_HOLD", "PACK_PROT") and
-      math.hypot(x["x"] - vx, x["y"] - vy) < 2]
+# job 0d.3b: the via goes where it meets no other K1_HOLD copper under 0.3 mm (either side, three places along)
+for side_, fr_ in [(sd, f) for sd in (1, -1) for f in (frac, (math.floor(n_s / 3) + 0.5) / n_s,
+                                                       (math.floor(2 * n_s / 3) + 0.5) / n_s)]:
+    vx, vy = via_off(kh, 0.2998 if side_ > 0 else -(0.2998 + 1.2 + p.ToMM(kh.GetWidth())), 1.2, fr_)
+    v_ = add_via("PACK_PROT", vx, vy, 1.2, 0.6)
+    h1 = [x for x in RG.spots(b)[0] if (x["safe"], x["rail"]) == ("K1_HOLD", "PACK_PROT") and
+          math.hypot(x["x"] - vx, x["y"] - vy) < 2]
+    if h1 and min(x["gap"] for x in h1) > 0.29:
+        break
+    b.Remove(v_)
+else:
+    v_ = add_via("PACK_PROT", vx, vy, 1.2, 0.6)     # no clean place: the case fails on h1 below
 kc = kh.GetEffectiveShape(kh.GetLayer()).Collide(v_.GetEffectiveShape(kh.GetLayer()), p.FromMM(0.3) - 1)
 RG.EXACT = False
 h2 = [x for x in RG.spots(b)[0] if (x["safe"], x["rail"]) == ("K1_HOLD", "PACK_PROT") and
@@ -602,30 +624,47 @@ case(56, "a PACK_PROT via 0.2998 mm from K1_HOLD, between sample points, is a sp
 
 
 def wide_at(victim_t, net, gap):
-    (ax, ay, bx, by), mid, _ = beside(victim_t, gap, 0.2)
-    t_ = add_track(net, victim_t.GetLayer(), ax, ay, bx, by, 0.2)
-    sp_, ws_ = RG.wide_spots(b)
-    b.Remove(t_)
-    return [x for x in sp_ + ws_ if x["rail"] == net and x["safe"] == sh(victim_t.GetNetname())
-            and math.hypot(x["x"] - mid[0], x["y"] - mid[1]) < 1.5]
+    """WIDEGAP spots of a `net` track planted `gap` beside victim_t. Job 0d.3b: the plant goes where it meets nothing
+    of the victim's closer than `gap` (either side of the track, 2.0, 1.0 or 0.6 mm long), so a spot is the planted
+    gap's own, not the plant running into the victim's pads or vias."""
+    vn = sh(victim_t.GetNetname())
+    last = []
+    for side in (1, -1):
+        for ln in (2.0, 1.0, 0.6):
+            (ax, ay, bx, by), mid, (nx, ny) = beside(victim_t, gap, 0.2, ln)
+            if side < 0:
+                off = p.ToMM(victim_t.GetWidth()) + 2 * gap + 0.2
+                ax, ay, bx, by = ax - nx * off, ay - ny * off, bx - nx * off, by - ny * off
+                mid = (mid[0] - nx * off, mid[1] - ny * off)
+            t_ = add_track(net, victim_t.GetLayer(), ax, ay, bx, by, 0.2)
+            sp_, ws_ = RG.wide_spots(b)
+            b.Remove(t_)
+            h_ = [x for x in sp_ + ws_ if x["rail"] == net and x["safe"] == vn
+                  and math.hypot(x["x"] - mid[0], x["y"] - mid[1]) < 1.5]
+            if not any(x["gap"] < gap - 0.03 for x in h_):
+                return h_
+            last = [x for x in h_ if x["gap"] >= gap - 0.03]
+    return last
 
 
 def klass(n, k, victim, plants, gone):
     """Case n for class k: victim net's longest F.Cu (else B.Cu) track, each (net, gap, want spot) planted beside it;
     then the mutant: with `gone` (a set of rail_rule) emptied, the first planted spot isn't found."""
-    try:
-        vt = seg_of(victim, p.F_Cu)
-    except ValueError:
-        vt = seg_of(victim, p.B_Cu)
+    ts_ = [t for t in b.GetTracks() if t.Type() == p.PCB_TRACE_T and sh(t.GetNetname()) == victim
+           and t.GetLayer() in (p.F_Cu, p.B_Cu)]
+    vt = max(ts_, key=lambda t: t.GetLength())      # job 0d.3b: the longest on either layer (room for the plant)
     for net_, gap_, want_ in plants:
         h_ = wide_at(vt, net_, gap_)
         h_ = [x for x in h_ if x["kind"] == k]
         case(n, "%s %.2f mm beside %s is a %s spot" % (net_, gap_, victim, k), want_, bool(h_),
              "; ".join(RG.fmt(x) for x in h_))
-    keep = set(gone)
+    keep = list(gone)
     gone.clear()
     h_ = [x for x in wide_at(vt, plants[0][0], plants[0][1]) if x["kind"] == k]
-    gone |= keep
+    if isinstance(gone, list):
+        gone.extend(keep)
+    else:
+        gone |= set(keep)
     case(n, "mutant: class %s taken out, %s beside %s isn't found" % (k, plants[0][0], victim), False, bool(h_))
 
 
@@ -641,7 +680,7 @@ klass(61, "R", "WDT_RC", [("GND", 0.20, True), ("GND", 0.35, False), ("3V3", 0.2
 klass(61, "R", "STR_RC", [("3V3", 0.20, True), ("3V3", 0.35, False), ("GND", 0.20, False)], RG.R_HI_NETS)
 klass(62, "N", "H7_NRST", [("K_BUF", 0.20, True), ("K_BUF", 0.35, False), ("TMR_HI", 0.20, False)], RG.N_NETS)
 _g = list(RG.G_NETS)
-klass(63, "G", "START_PULSE", [("BUS_GOOD_BRK", 0.20, True), ("BUS_GOOD_BRK", 0.35, False)], set())
+klass(63, "G", "START_PULSE", [("BUS_GOOD_BRK", 0.20, True), ("BUS_GOOD_BRK", 0.35, False)], RG.G_NETS)
 case(63, "G_NETS holds the Start gate (START_GATE, START_PULSE) and STR_IN is H7_NRST's node", False,
      not {"START_GATE", "START_PULSE"} <= set(_g) or "STR_IN" not in RG.node("H7_NRST"))
 if not NOROUTER:
@@ -657,7 +696,9 @@ if not NOROUTER:
          bool(miss_) or bool(oa[1] & oc[0] & sum(v for v in RB.RG_VS["RL"])), "missing %s" % miss_)
 
 # ---------------- G: job 0d.3b, from CheckJob0d3 (the checker's mutants m4, m7, m8, m10, m11; SHOULD 2; class X)
-ser = set(RG.series_from_netlist(netf, set(RG.read_pushpull())))
+_pp0 = set(RG.read_pushpull())
+RG._close(_pp0)         # job 0d.3b: a net linked to a push-pull net (H7_MISO by R1546) is push-pull already
+ser = set(RG.series_from_netlist(netf, _pp0))
 have_s = set(RG.SERIES)
 case(65, "SERIES is exactly the netlist's push-pull nets driven through a series resistor up to 1k (%d), and "
      "H7_HB, K1A_H7 and SW_RST are push-pull" % len(ser), False,

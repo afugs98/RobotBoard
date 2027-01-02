@@ -621,7 +621,16 @@ DATA_RE = re.compile(r"^(.*(^|_)(TXD?|RXD?|TXB|TX_[A-Z]|RX_[A-Z]|SCK|SCL|SDA|MOS
                      r"|.*PWM.*|(M_)?WS[1-4](_SIG|_F|_E|_B)?|N_ENC[12]_[AB]|ENC[12][AB]_B|EXP_ENC[12]_[AB]|ESP4)$")
 DATA_NOT = {"SS_LED_A", "SS_LED_D", "CAN_TERM"}
 # Waived spots the gate accepts (pin pitch): (safe, rail, part). Each is a part's own adjacent pins.
-WIDE_WAIVED_OK = {("K1_Q3", "K1_Q4", "JP701")}     # job 0d.3b: the fallback pair at JP701's own pads
+WIDE_WAIVED_OK = {
+    ("K1_Q3", "K1_Q4", "JP701"),            # job 0d.3b: the fallback pair at JP701's own pads (1.3 mm pitch, 0.30 mm)
+    # job 0d.3b, the pin-pitch waivers listed for Wags (report, "Waivers"): 0.5 mm pitch, 0.15 mm pad to pad.
+    ("K1_ON", "ARMED_L", "U719"),           # U719.6-5
+    ("K1_ON", "START_GATE_N", "U719"),      # U719.6-7
+    ("START_GATE_N", "K1_ON", "U719"),      # U719.7-6 (the same pins, G class both ways)
+    ("STR_CX", "STR_Q", "U602"),            # U602.5-6
+    ("STR_RC", "3V3", "U602"),              # U602.7-8
+    ("CHG_E", "GND", "U1502"),              # U1502.9-10, 0.25 mm (already in the pack's waived list)
+}
 
 
 # job 0d.3b: plus the Start gate (the screen), and START_GATE_N and K1_ON (CheckJob0d3 SHOULD 4: push-pull against
