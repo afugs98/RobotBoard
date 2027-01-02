@@ -102,3 +102,6 @@ b9: CHAIN_K via rebuilt: delvia CHAIN_K 143.76,118.37 and its two 1.0 mm segment
     path CHAIN_K F.Cu 1.0 "144.55,118.1;143.9551,118.315" ; path CHAIN_K B.Cu 1.0 "143.6562,118.6417;141.775,125.775"
     (both track ends stop 0.25 mm inside the via, so the via's 0.4 mm radius, not the track's 0.5, sets the gap; vscan2.py found the spot) ;
     mv PACK_PROT@200.875,138.235@-0.06,0 (R3: K_BUF 1.01 from PACK_PROT) ; refill
+b10: mv ARM_A@134.805,112.875@-0.05,0.03 (H7_NRST-ARM_A 0.265 -> 0.304, the 13th H7_NRST-to-rail row)
+b11: BUS_GOOD_BRK acid trap (CheckJob0d3 NIT 1): delseg the 4 segments 140.475,109.925 -> 139.125,111.325 -> 139.125,110.975 ->
+    139.075,110.925 -> 139.1256,110.8277 ; path BUS_GOOD_BRK B.Cu 0.15 "140.475,109.925;139.1256,110.8277" ; refill
