@@ -1,0 +1,42 @@
+net            zone                     layer    before mm2    after mm2    change islands
+               ESP32 antenna keep-out   B.Cu          0.000        0.000    +0.000   0->0  
+               ESP32 antenna keep-out   F.Cu          0.000        0.000    +0.000   0->0  
+               ESP32 antenna keep-out   In1.Cu        0.000        0.000    +0.000   0->0  
+               ESP32 antenna keep-out   In2.Cu        0.000        0.000    +0.000   0->0  
+               No In2 fill over J1502's In2.Cu        0.000        0.000    +0.000   0->0  
+               No In2 fill over J1503's In2.Cu        0.000        0.000    +0.000   0->0  
+               No In2 fill over J1504's In2.Cu        0.000        0.000    +0.000   0->0  
+               No In2 fill over J1505's In2.Cu        0.000        0.000    +0.000   0->0  
+               No In2 fill over J1902's In2.Cu        0.000        0.000    +0.000   0->0  
+               No In2 fill over J2104's In2.Cu        0.000        0.000    +0.000   0->0  
+               No In2 fill over J2105's In2.Cu        0.000        0.000    +0.000   0->0  
+3V3            In2 3V3                  In2.Cu    24130.273    24120.618    -9.655   2->1  
+3V3            SWPOUR_3V3               F.Cu          3.534        3.534    +0.000   1->1  
+3V3_PERIPH     In2 3V3_PERIPH (drive si In2.Cu     7510.404     7510.404    +0.000   1->1  
+AUX_SW         SWPOUR_AUX_SW            F.Cu          1.175        1.175    +0.000   1->1  
+BUCK_SW        SWPOUR_BUCK_SW           F.Cu          1.175        1.175    +0.000   1->1  
+GND            In1 GND plane            In1.Cu    42215.567    42203.737   -11.829  31->31 
+GND            In2 GND (power strip)    In2.Cu     9228.234     9226.652    -1.582   1->1  
+MOTOR_BUS      F103 MOTOR_BUS copper (B F.Cu         26.567       26.567    +0.000   1->1  
+MOTOR_BUS_IN   F103 MOTOR_BUS_IN copper F.Cu         29.190       29.190    +0.000   1->1  
+NVB_SW         SWPOUR_NVB_SW            F.Cu          1.175        1.175    +0.000   1->1  
+PACK_FUSED     PACK_FUSED pour          B.Cu        114.823      114.823    +0.000   1->1  
+PACK_FUSED     PACK_FUSED pour          F.Cu        114.561      114.561    +0.000   1->1  
+PACK_IN        PACK_IN pour             B.Cu         56.912       56.912    +0.000   1->1  
+PACK_IN        PACK_IN pour             F.Cu         54.072       54.072    +0.000   1->1  
+PACK_PROT      PACK_PROT pour           B.Cu        295.135      295.135    +0.000   1->1  
+PACK_PROT      PACK_PROT pour           F.Cu        282.117      282.117    +0.000   1->1  
+PUMP_LO        PUMP_LO pour             B.Cu        148.949      148.949    +0.000   1->1  
+PUMP_LO        PUMP_LO pour             F.Cu        156.819      156.819    +0.000   1->1  
+PUMP_PWR       PUMP_PWR pour            B.Cu        187.825      187.825    +0.000   2->2  
+PUMP_PWR       PUMP_PWR pour            F.Cu        186.894      186.894    +0.000   2->2  
+SW_24V         SW_24V pour              B.Cu        237.046      237.046    +0.000   1->1  
+SW_24V         SW_24V pour              F.Cu        224.065      224.065    +0.000   1->1  
+SW_PRE         SW_PRE pour              F.Cu         77.102       77.102    +0.000   1->1  
+TRK_SW         SWPOUR_TRK_SW            F.Cu          6.630        6.630    +0.000   1->1  
+WS1_LDO        WS1_LDO pour (LDO OUT to F.Cu          1.806        1.806    +0.000   2->2  
+WS2_LDO        WS2_LDO pour (LDO OUT to F.Cu          1.418        1.418    +0.000   1->1  
+WS3_LDO        WS3_LDO pour (LDO OUT to F.Cu          2.201        2.201    +0.000   2->2  
+WS4_LDO        WS4_LDO pour (LDO OUT to F.Cu          3.304        3.304    +0.000   2->2  
+pour_diff: 0 flagged
+BOARD sha256=bfdfcdfd3c998501 commit=dde0e62

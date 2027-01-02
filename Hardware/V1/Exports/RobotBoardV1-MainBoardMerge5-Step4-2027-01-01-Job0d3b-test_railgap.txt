@@ -1,0 +1,131 @@
+ok    1 the board against railgap_baseline.tsv: passes, expected pass (71 spots + 4 waived, baseline 75, new or worse 0)
+ok    2 3V3_PERIPH track 0.20 mm beside K_BUF (F.Cu): fails, expected fail (K_BUF         3V3_PERIPH  H F.Cu   0.200 mm at (295.09, 112.80); trk-trk [new])
+ok    3 3V3_PERIPH track 0.35 mm beside K_BUF (F.Cu): passes, expected pass (0 new elsewhere)
+ok    4 MOD_VIN via 0.25 mm from K_BUF (B.Cu): fails, expected fail (K_BUF         MOD_VIN     H B.Cu   0.250 mm at (222.58, 117.17); trk-via [new])
+ok    5 MOD_VIN via 0.40 mm from K_BUF (B.Cu): passes, expected pass
+ok    6 GND track 0.20 mm beside K1_Q4 (B.Cu): fails, expected fail (K1_Q4         GND         L B.Cu   0.200 mm at (137.69, 127.10); trk-trk,via-trk [new])
+ok    7 GND track 0.35 mm beside K1_Q4 (B.Cu): passes, expected pass
+ok    8 3V3_PERIPH track on In1.Cu 0.20 mm from K_BUF's via at (161.57, 114.22): fails, expected fail (K_BUF         3V3_PERIPH  H In1.Cu 0.200 mm at (161.57, 114.22); via-trk [new])
+ok    9 U601.2 WDT_B against U601.3 3V3 (adjacent, 0.16 mm, pads 0.15 apart) waived: passes, expected pass (U601)
+ok   10 no waiver for U601.2 (WDT_B) against U601.8 (3V3, not adjacent): fails, expected fail (None False)
+ok   11 a WDT_B point 0.6 mm past U601.2's outer end against U601.3: fails, expected fail (None)
+ok   27 U717 (pads 0.35 mm apart, over GAP) has no waiver: passes, expected pass ([])
+ok   28 a WDT_B run hugging U601.3 at 0.10 mm (under the pads' 0.15 mm) is a spot: fails, expected fail (WDT_B         3V3         H F.Cu   0.100 mm at (113.47, 100.44) U601.3; trk-pad [new]; WDT_B         3V3         H F.Cu   0.150 mm at (113.62, 100.47) U601.2 U601.3; pad-pad,pad-trk,trk-pad,trk-trk; WAIVED at U601 [worse: hits 5 > 3])
+ok   28 control: the same at 0.16 mm is waived, not a spot: passes, expected pass (WDT_B         3V3         H F.Cu   0.150 mm at (113.62, 100.47) U601.2 U601.3; pad-pad,pad-trk,trk-pad; WAIVED at U601 [worse: hits 4 > 3])
+ok   29 parallel WDT_B and 3V3 runs from U601.2/3, 0.225 mm apart: the part past the waiver zone is a spot: fails, expected fail (WDT_B         3V3         H F.Cu   0.125 mm at (112.63, 100.47) U601.2; pad-trk,trk-trk [new])
+ok   30 a GND track 0.195 mm over JP801.1 (CHARGER_PRESENT) is a counted spot, not waived: fails, expected fail (CHARGER_PRESENT GND         L F.Cu   0.195 mm at (214.10, 104.75) JP801.1; pad-trk [new])
+ok   12 count gate: one spot gone passes; one gone and one new fails: fails, expected fail (gone: new 0; swapped: new 1)
+ok   33 count gate: a matched spot 0.006 mm closer fails; 0.004 mm passes: fails, expected fail ((['worse: gap 0.177 < 0.183'], []))
+ok   34 count gate: a matched spot with one more hit fails; the same count passes: fails, expected fail ((['worse: hits 2 > 1'], []))
+ok   35 count gate: a matched spot's box 1.2 mm longer fails; 0.8 mm passes: fails, expected fail ((['worse: box grew 1.20 mm'], []))
+ok   36 count gate: a waived spot 0.02 mm closer fails: fails, expected fail (START_GATE_N  3V3         H F.Cu   0.130 mm at (132.48, 128.12) U719.7 U719.8; pad-pad,pad-trk,trk-pad; WAIVED at U719 [worse: gap 0.130 < 0.150])
+ok   37 count gate: a waived spot that loses its waiver fails (new, or worse than a nearby spot): fails, expected fail (START_GATE_N  3V3         H F.Cu   0.150 mm at (132.48, 128.12) U719.7 U719.8; pad-pad,pad-trk,trk-pad [new])
+ok   39 count gate: HOLD_IN's spot cleared and a second K_BUF/MOD_VIN spot 0.9 mm from the first (2 against 2): fails, expected fail (K_BUF         MOD_VIN     H F.Cu   0.190 mm at (197.50, 141.80); trk-trk [new])
+ok   39 control: only HOLD_IN's spot cleared passes: passes, expected pass (0)
+ok   13 K1_HOLD against 3V3 isn't held; against PACK_PROT it is (a planted track under K1.8): passes, expected pass (PACK_PROT 1, 3V3 0)
+model: 82.5 s; In2 antipads 2656; thermal-spoke keep-outs 98
+ok   14 router: 3V3_PERIPH track closes K_BUF at 0.20 mm, open at 0.45 mm: passes, expected pass (0.20: True, 0.45: False)
+ok   15 router: K_BUF track closes 3V3_PERIPH (0.2 mm) and MOTOR_BUS (1.0 mm) at 0.20 mm, open past: passes, expected pass (3V3_PERIPH True/False, MOTOR_BUS True/False)
+ok   16 router: K1_Q4 track closes GND at 0.20 mm; N_SPI3_MISO held by the coil-chain bit, not stuck-low: passes, expected pass (GND True, SPI bits 1163220224)
+ok   31 router: a K_BUF via centre closed at a 0.20 mm gap, open at 0.45 mm: passes, expected pass (0.20: True, 0.45: False)
+ok   32 router: pad allowance for U601 (0.15 mm) only, not U717; 0.29 mm closed outside the zone, open inside: passes, expected pass (U601 (0.1500010000008618, 0.1500010000008618), U717 [], full True, in-zone False)
+ok   17 router with --norailgap: nothing closed: passes, expected pass (closed False, nets held 0)
+ok   18 PROTECTED: the board: passes, expected pass
+ok   19 PROTECTED: a MOTOR_BUS segment 0.01 mm wider: fails, expected fail (PROTECTED: MOTOR_BUS changed)
+ok   20 PROTECTED: a TRK_FUSED via moved 0.05 mm: fails, expected fail (PROTECTED: TRK_FUSED changed)
+ok   21 PROTECTED: another net's segment (K_BUF) wider: passes, expected pass
+ok   22 every net the netlist flags (138: supply pins, fuses, SW/BOOT pins, a zener or <= 100k to a rail) and every Power/Field24 net is listed or exempt: passes, expected pass (161 nets checked; 57 exempt as logic-rail pull-ups)
+ok   23 every listed name is a board net; none on two sides: passes, expected pass (not on the board: []; on two sides: [])
+ok   24 POWER_CLASS and FIELD24 match the board's classes: passes, expected pass
+ok   25 list test with MOD_PG, TRK_SW, TRK_BOOT and ARM_A taken off RAILS names all four: fails, expected fail (ARM_A, MOD_PG, TRK_BOOT, TRK_SW)
+ok   26 list test with NVB_FB's exemption taken out names it; every exemption has a reason: fails, expected fail (missing ['NVB_FB']; no reason: [])
+ok   38 list test with CON_GH, OPT_A, PERIPH_QOD, PS_TOP, QST_DRV, TRIP_K taken off RAILS names every one, none as a pull-up: fails, expected fail (missing ['CON_GH', 'OPT_A', 'PERIPH_QOD', 'PS_TOP', 'QST_DRV', 'TRIP_K']; as pull-ups [])
+ok   38 list test with OPT_B, then CON_G, taken off RAILS names each: fails, expected fail ([True, True])
+ok   40 rail_rule.LOGIC_PULLS is exactly the list test's logic-rail pull-ups (59), closed over LINKS, plus safety nets only: passes, expected pass (only in rail_rule ['CHARGER_PRESENT', 'CHG_E']; only in the netlist [])
+ok   40 K1_ALLOW against MDDS_OE_N (a 100k pull-up) is held; K_BUF (push-pull) against it isn't: passes, expected pass (H / None)
+ok   45 the board passes WIDEGAP (no coil-sink or heartbeat-data spot; waived only as listed): passes, expected pass (0 spots, 6 waived; )
+ok   46 CON_DLY (push-pull) 0.20 mm beside K1_COIL_LO is a coil-sink spot: fails, expected fail (K1_COIL_LO    CON_DLY     S F.Cu   0.200 mm at (119.77, 140.07); trk-trk)
+ok   46 CON_DLY (push-pull) 0.35 mm beside K1_COIL_LO is a coil-sink spot: passes, expected pass
+ok   47 OPT_B (exempt: U715's LED) 0.20 mm beside K1_COIL_LO is a coil-sink spot: passes, expected pass
+ok   47 GND (RAILGAP's row) 0.20 mm beside K1_COIL_LO is a coil-sink spot: passes, expected pass
+ok   48 K1_Q2 (the next chain node) 0.20 mm beside K1_COIL_LO is a coil-sink spot: fails, expected fail (K1_COIL_LO    K1_Q2       S F.Cu   0.200 mm at (119.77, 140.07); trk-trk)
+ok   48 K1_Q3 against K1_Q4 (one node, JP701) isn't an S pair (job 0d.3b: X holds it, case 72); K1_COIL_LO against K1_Q4 is: passes, expected pass
+ok   49 TFT_SCK 0.20 mm beside H7_HB is a heartbeat-data spot: fails, expected fail (H7_HB         TFT_SCK     D F.Cu   0.200 mm at (169.73, 91.91); trk-trk)
+ok   49 TFT_SCK 0.35 mm beside H7_HB is a heartbeat-data spot: passes, expected pass
+ok   49 TMR_RC 0.20 mm beside H7_HB is a heartbeat-data spot: passes, expected pass
+ok   49 EXP_UARTA_TX 0.20 mm beside H7_HB is a heartbeat-data spot: fails, expected fail (H7_HB         EXP_UARTA_TX D F.Cu   0.200 mm at (169.73, 91.91); trk-trk)
+ok   49 the data-line list names UART, I2C, SPI, CS, CAN, PWM and wheel-pulse nets, not SS_LED_A: passes, expected pass (missed [])
+ok   51 START_GATE (U702's push-pull output) 0.20 mm beside WDT_OK is a gate-hold spot: fails, expected fail (WDT_OK        START_GATE  G F.Cu   0.200 mm at (123.47, 117.98); trk-trk)
+ok   51 START_GATE (U702's push-pull output) 0.35 mm beside WDT_OK is a gate-hold spot: passes, expected pass
+ok   51 TMR_HI (an RC node, not push-pull) 0.20 mm beside WDT_OK is a gate-hold spot: passes, expected pass
+ok   52 pushpull_nets.txt is exactly the netlist's push-pull output nets (239): passes, expected pass (only in the file []; only in the netlist [])
+ok   53 STR_OK is held from CON_DLY (G), K1_ALLOW too (A); WDT_OK isn't held from itself or from GND here: passes, expected pass
+ok   50 the router's band holds STR_OK from START_GATE (push-pull), both ways: passes, expected pass ((2326442497, 1163227404) (2326442497, 1163227404))
+ok   50 the router's band holds the coil chain from CON_DLY and H7_HB from TFT_SCK, both ways: passes, expected pass ((178815248, 89408032) (2326438400, 1163219200) (2326439425, 1163221260) (2326440448, 1163220224))
+ok   54 LINKS is exactly the netlist's fitted links (26: 0R, bridged jumpers, fitted 0R mode links), and the lists are closed over them: passes, expected pass (only in rail_rule []; only in the netlist []; not closed [])
+ok   55 START_CHG_SEL (3V3 through JP702) 0.20 mm beside START_GATE is a RAILGAP spot: fails, expected fail (START_GATE    START_CHG_SEL H F.Cu   0.200 mm at (120.66, 108.54); trk-trk [new])
+ok   56 a PACK_PROT via 0.2998 mm from K1_HOLD, between sample points, is a spot; KiCad's collide agrees; without the exact pass (mutant) it isn't: passes, expected pass (exact ['0.2998']; KiCad collide under 0.3 mm True; sampled only [])
+ok   57 H7_HB 0.20 mm beside K1A_H7 is a A spot: fails, expected fail (K1A_H7        H7_HB       A F.Cu   0.200 mm at (180.91, 98.84); trk-trk)
+ok   57 H7_HB 0.35 mm beside K1A_H7 is a A spot: passes, expected pass
+ok   57 CANL 0.20 mm beside K1A_H7 is a A spot: fails, expected fail (K1A_H7        CANL        A F.Cu   0.200 mm at (180.91, 98.84); trk-trk)
+ok   57 GND 0.20 mm beside K1A_H7 is a A spot: passes, expected pass
+ok   57 mutant: class A taken out, H7_HB beside K1A_H7 isn't found: passes, expected pass
+ok   58 CMP_ON 0.20 mm beside K1_COIL_HI is a P spot: fails, expected fail (K1_COIL_HI    CMP_ON      P F.Cu   0.200 mm at (120.88, 154.31); trk-trk)
+ok   58 CMP_ON 0.35 mm beside K1_COIL_HI is a P spot: passes, expected pass
+ok   58 CHAIN_K 0.20 mm beside K1_COIL_HI is a P spot: passes, expected pass
+ok   58 PACK_PROT 0.20 mm beside K1_COIL_HI is a P spot: passes, expected pass
+ok   58 mutant: class P taken out, CMP_ON beside K1_COIL_HI isn't found: passes, expected pass
+ok   59 GND 0.20 mm beside QST_DRV is a Q spot: fails, expected fail (QST_DRV       GND         Q F.Cu   0.200 mm at (127.98, 120.77) Q701.3 R706.2; pad-trk,trk-trk)
+ok   59 GND 0.35 mm beside QST_DRV is a Q spot: passes, expected pass
+ok   59 STOP_RET 0.20 mm beside QST_DRV is a Q spot: passes, expected pass
+ok   59 mutant: class Q taken out, GND beside QST_DRV isn't found: passes, expected pass
+ok   60 BUS_GOOD_BRK 0.20 mm beside START_DB is a T spot: fails, expected fail (START_DB      BUS_GOOD_BRK T B.Cu   0.173 mm at (137.57, 110.08); trk-trk,via-trk)
+ok   60 3V3_MOTOR 0.20 mm beside START_DB is a T spot: fails, expected fail (START_DB      3V3_MOTOR   T B.Cu   0.173 mm at (137.57, 110.08); trk-trk,via-trk)
+ok   60 BUS_GOOD_BRK 0.35 mm beside START_DB is a T spot: passes, expected pass
+ok   60 3V3 0.20 mm beside START_DB is a T spot: passes, expected pass
+ok   60 mutant: class T taken out, BUS_GOOD_BRK beside START_DB isn't found: passes, expected pass
+ok   61 GND 0.20 mm beside WDT_RC is a R spot: fails, expected fail (WDT_RC        GND         R F.Cu   0.200 mm at (115.11, 107.22); trk-trk)
+ok   61 GND 0.35 mm beside WDT_RC is a R spot: passes, expected pass
+ok   61 3V3 0.20 mm beside WDT_RC is a R spot: passes, expected pass
+ok   61 WDT_CX 0.20 mm beside WDT_RC is a R spot: passes, expected pass
+ok   61 mutant: class R taken out, GND beside WDT_RC isn't found: passes, expected pass
+ok   61 3V3 0.20 mm beside STR_RC is a R spot: fails, expected fail (STR_RC        3V3         R F.Cu   0.200 mm at (130.74, 100.96); trk-trk)
+ok   61 3V3 0.35 mm beside STR_RC is a R spot: passes, expected pass
+ok   61 GND 0.20 mm beside STR_RC is a R spot: passes, expected pass
+ok   61 mutant: class R taken out, 3V3 beside STR_RC isn't found: passes, expected pass
+ok   62 K_BUF 0.20 mm beside H7_NRST is a N spot: fails, expected fail (H7_NRST       K_BUF       N F.Cu   0.200 mm at (314.70, 152.87); trk-trk)
+ok   62 K_BUF 0.35 mm beside H7_NRST is a N spot: passes, expected pass
+ok   62 TMR_HI 0.20 mm beside H7_NRST is a N spot: passes, expected pass
+ok   62 mutant: class N taken out, K_BUF beside H7_NRST isn't found: passes, expected pass
+ok   63 BUS_GOOD_BRK 0.20 mm beside START_PULSE is a G spot: fails, expected fail (START_PULSE   BUS_GOOD_BRK G B.Cu   0.200 mm at (141.90, 107.19); trk-trk)
+ok   63 BUS_GOOD_BRK 0.35 mm beside START_PULSE is a G spot: passes, expected pass
+ok   63 mutant: class G taken out, BUS_GOOD_BRK beside START_PULSE isn't found: passes, expected pass
+ok   63 G_NETS holds the Start gate (START_GATE, START_PULSE) and STR_IN is H7_NRST's node: passes, expected pass
+ok   64 the router's bits hold each new class both ways (and WDT_RC not from 3V3): passes, expected pass (missing [])
+ok   65 SERIES is exactly the netlist's push-pull nets driven through a series resistor up to 1k (54), and H7_HB, K1A_H7 and SW_RST are push-pull: passes, expected pass (only in rail_rule []; only in the netlist [])
+ok   66 read_pushpull fails loudly when its file is missing: passes, expected pass
+ok   67 3V3 0.20 mm beside K1_Q2 is an S spot (SINK_EXEMPT holds no logic rail): fails, expected fail
+ok   67 MOD_3V3 0.20 mm beside K1_Q2 is an S spot (SINK_EXEMPT holds no logic rail): fails, expected fail
+ok   67 CON_DLY 0.28 mm beside K1_Q2 is an S spot (the gap is 0.3 mm): fails, expected fail
+ok   68 CANL 0.20 mm beside each heartbeat net's copper (H7_HB, HEARTBEAT_SEL, M_HB, WDT_AC, WDT_B) is a D spot: passes, expected pass (not found beside [])
+ok   69 wide_gate fails a planted S spot, and check_routing's WIDEGAP row counts wide_gate's list: passes, expected pass
+ok   70 a waived spot not in WIDE_WAIVED_OK fails the gate (m11); one that is listed doesn't: passes, expected pass
+ok   71 CON_LSG 0.20 mm beside STOP_RET is a X spot: fails, expected fail (STOP_RET      CON_LSG     X B.Cu   0.200 mm at (128.97, 189.23); trk-trk)
+ok   71 CON_LSG 0.35 mm beside STOP_RET is a X spot: passes, expected pass
+ok   71 GND 0.20 mm beside STOP_RET is a X spot: passes, expected pass
+ok   71 QST_G 0.20 mm beside STOP_RET is a X spot: passes, expected pass
+ok   71 mutant: class X taken out, CON_LSG beside STOP_RET isn't found: passes, expected pass
+ok   71 GND 0.20 mm beside CHARGER_PRESENT is a X spot: fails, expected fail (CHARGER_PRESENT GND         X B.Cu   0.200 mm at (201.99, 127.23); trk-trk)
+ok   71 GND 0.35 mm beside CHARGER_PRESENT is a X spot: passes, expected pass
+ok   71 3V3 0.20 mm beside CHARGER_PRESENT is a X spot: passes, expected pass
+ok   71 mutant: class X taken out, GND beside CHARGER_PRESENT isn't found: passes, expected pass
+ok   71 3V3 0.20 mm beside KB_S is a X spot: fails, expected fail (KB_S          3V3         X F.Cu   0.200 mm at (115.50, 156.21); trk-trk)
+ok   71 RDY_OR 0.20 mm beside KB_S is a X spot: fails, expected fail (KB_S          RDY_OR      X F.Cu   0.200 mm at (115.50, 156.21); trk-trk)
+ok   71 3V3 0.35 mm beside KB_S is a X spot: passes, expected pass
+ok   71 GND 0.20 mm beside KB_S is a X spot: passes, expected pass
+ok   71 mutant: class X taken out, 3V3 beside KB_S isn't found: passes, expected pass
+ok   72 K1_Q4 0.20 mm beside K1_Q3 is an X spot (the fallback build), though JP701 makes them one node: fails, expected fail
+ok   72 CHG_E is CHARGER_PRESENT's node (R1552), and K1_Q3/K1_Q4 stay one node elsewhere: passes, expected pass
+
+127 cases, 0 wrong: none
+BOARD sha256=bfdfcdfd3c998501 commit=dde0e62

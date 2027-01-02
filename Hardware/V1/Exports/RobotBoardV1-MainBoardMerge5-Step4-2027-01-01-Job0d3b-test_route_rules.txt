@@ -1,0 +1,43 @@
+ 1 ok   ISLANDS: 247 stuck on d18acdb                                            fails (247 stuck, 61 deferred)
+ 2 ok   PADLESS: 17 anchor vias joined to nothing                                fails (17)
+ 3 ok   R4I: all four WSn_LDO                                                    fails (R4I: WS1_LDO, R4I: WS2_LDO, R4I: WS3_LDO, R4I: WS4_LDO)
+ 4 ok   WIDTH: PACK_PROT                                                         fails (WIDTH: PACK_PROT 14, WIDTH: PACK_PROT vias 10, WIDTH: USB_3V3 8)
+ 5 ok   WIDTH: USB_3V3                                                           fails
+ 6 ok   FANOUT_END: N_BUMP1's anchor via                                         fails
+ 7 ok   ONE: H7_HB with one segment taken out                                    fails (segment 42.5 mm)
+10 ok   ONE: H7_HB and WS1_PWR as routed                                         passes
+ 8 ok   route_repair: H7_HB kept, SCK_E taken                                    passes (exit 0)
+ 9 ok   route_repair: H7_HB against WS1_PWR, nothing taken, exit 1               fails (exit 1)
+11 ok   WIDTH: SW_24V 0.2 mm link to R910                                        passes (1 thin segments at R910, 0 flagged)
+12 ok   FANOUT_END: N_UARTA_RX's 330R pad                                        passes
+13 ok   (a) WIDTH: TRK_SW 0.15 mm, U1101.8 to L1101.1                            fails (16 segments, at U1101.8 True, at L1101.1 True)
+14 ok   (b) WIDTH: TRK_5V 0.40 < 0.45 and TRK_VIN 0.55 < 0.63 (T-joins)          fails (4 and 1 segments)
+15 ok   (b) WIDTH: two TRK_5V 0.6 mm vias over their 1.5 A                       fails (TRK_5V via 0.60 at (192.72, 111.28): rated 1.5 A < 1.83 A; TRK_5V via 0.60 at (187.03, 99.78): rated 1.5 A < 1.82 A)
+16 ok   PACK_PROT: the 1.2/0.6 via at (163.47, 117.18) under its 5.30 A basis    fails (PACK_PROT via 1.20 at (163.47, 117.18): rated 3.0 A < 5.30 A)
+17 ok   PACK_PROT: a 1.0 mm segment at 0.9 mm                                    fails (PACK_PROT 0.90 mm < 1.00 mm (5.30 A) B.Cu (163.5, 117.2)-(61.5, 117.7))
+18 ok   (b) net_graph: an overlapping corner (TRK_VIN, 0.05 mm)                  passes (1 pieces with pads, 1 before)
+19 ok   (b) net_graph: a T-join (TRK_VIN, end onto mid-segment)                  passes (1 pieces with pads, 1 before)
+26 ok   BRAKE_PWR (5 A): a layer change through one 0.8/0.4 via                  fails (BRAKE_PWR via 0.80 at (41.08, 64.01): rated 2.0 A < 5.00 A; BRAKE_PWR via 0.80 at (36.67, 66.19): rated 2.0 A < 5.00 A)
+20 ok   (c) CLASS: TRK_SW, TRK_FUSED, 5V_AUX, BRAKE_PWR on sig, K_BUF on hz      fails (TRK_SW caught, TRK_FUSED caught, 5V_AUX caught, BRAKE_PWR caught, K_BUF caught)
+21 ok   FLOOR: TRK_SW's floor taken out                                          fails (FLOOR: 1)
+22 ok   CLASS and FLOOR as the code stands                                       passes
+24 ok   BRAKE_PWR: d18acdb's 7 single 0.8/0.4 vias at 5 A                        fails (7 of the 7 caught; 8 0.8/0.4 vias in failing cuts in all (the pair at (17.42, 15.72) is new: two vias 4.0 A < 5 A))
+25 ok   3V3, 3V3_BUCK: 0.6/0.3 vias and tracks under 0.51 mm at 2 A (d18acdb)    fails (6 vias, 10 tracks)
+23 ok   WIDTH on the new board: every floored net, tracks and vias               passes
+33 ok   BRAKE_PWR: 377dc68's three 1.00 mm joints at J902.1-J904.1, beside 2.0 mm stair steps fails (3 joints, 3 fail: BRAKE_PWR 1.00 mm < 1.82 mm (5.00 A) B.Cu (10.8, 37.9)-(11.5, 37.1); not a neck: a trunk (J903 side also feeds F901,J904); BRAKE_PWR 1.00 mm < 1.82 mm (5.00 A) B.Cu (10.8, 49.5)-(11.5, 48.7); not a neck: a trunk (J904 side also feeds F901); BRAKE_PWR 1.00 mm < 1.82 mm (5.00 A) B.Cu (10.8, 26.3)-(11.5, 25.5); not a neck: a trunk (J902 side also feeds F901,J903,J904))
+34 ok   3V3: the pour neck at U202 pin 7, its exception taken out                fails (3V3 pour 0.33 mm < 0.51 mm (2.00 A) F.Cu (47.9, 19.1)-(48.3, 19.0); not a neck: a trunk (U202 side also feeds C211,C901,C908))
+35 ok   AUX_SW: a 0.25 mm pour over 0.20 mm tracks (3 segments)                  fails (AUX_SW pour 0.25 mm < 0.70 mm (2.50 A) x2 F.Cu (208.7, 122.7)-(209.7, 122.7))
+36 ok   AUX_SW: the same 0.25 mm pour in a loop (a 0.20 mm path beside it)       fails (AUX_SW pour 0.25 mm < 0.70 mm (in a loop) F.Cu (207.2, 121.0)-(207.2, 122.7))
+37 ok   3V3: the U202 pour neck under its POUR_NECK_OK minimum (raised to 0.40 mm) fails (3V3 pour 0.33 mm < 0.51 mm (2.00 A) F.Cu (47.9, 19.1)-(48.3, 19.0); not a neck: a trunk (U202 side also feeds C211,C901,C908))
+38 ok   3V3: the U202 neck with a copy over its east half, box cut back past one member fails (3V3 pour 0.33 mm < 0.51 mm (2.00 A) x3 F.Cu (48.1, 19.1)-(48.4, 19.0); not a neck: a trunk (U202 side also feeds C211,C901,C908); largest unit judged: 3 members)
+39 ok   3V3: the U202 neck at 0.33 mm, its entry as written (0.30 mm minimum)    passes (excepted (POUR_NECK_OK): 3V3 pour 0.33 mm < 0.51 mm at (47.9, 19.1): U202 pin 7's exit (0.)
+27 ok   TRK_SW: two series 0.6/0.3 vias carry the SW pin's 2.5 A (81924ee)       fails (TRK_SW via 0.60 at (190.38, 102.78): rated 1.5 A < 2.50 A; TRK_SW via 0.60 at (191.38, 106.78): rated 1.5 A < 2.50 A)
+28 ok   BRAKE_PWR: the 0.55 mm trunk 'neck' (30.17, 36.97)-(30.22, 35.92) (81924ee) fails (BRAKE_PWR 0.55 mm < 1.82 mm (5.00 A) F.Cu (30.2, 37.0)-(30.2, 35.9))
+29 ok   3V3: a 0.40 mm trunk segment and its identical copy fail only as one unit (x2) fails (3V3 0.40 mm < 0.51 mm (2.00 A) x2 B.Cu (56.7, 23.4)-(67.7, 23.4); split units: passes)
+30 ok   PACK_PROT: two 0.45/0.2 vias 4.9 mm apart at one layer change            fails (PACK_PROT vias 0.45+0.45 at (149.68, 88.82): rated 2.0 A < 5.30 A)
+31 ok   FLOOR: one of CHAIN_K .. GND's floors taken out (each alone)             fails (CHAIN_K caught, STOP_RET caught, CON2_HI caught, MOD_3V3 caught, BUCK_VCC caught, TRK_VCC caught, PERIPH_EN caught, GND caught)
+32 ok   VIP: a diagonal-cell touch, and a thermal-pad via touching a non-thermal pad fails (touching: 1 (diagonal), 1 (thermal + neighbour))
+40 ok   JOINED: every listed net on the board, none stuck (stand-in model)       passes
+41 ok   JOINED: CHG_OVR_N missing (still EXP3_P14): fails by name                fails (JOINED missing nets: CHG_OVR_N)
+41 of 41 as expected
+BOARD sha256=bfdfcdfd3c998501 commit=dde0e62

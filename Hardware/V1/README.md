@@ -1008,6 +1008,41 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
           of the stretch layer, not a K1 hold: Q703 and Q729 still drop K1. It's first on the inspection list, and
           BUC 16 and step 5.4 test it.
         - Screen, net lists and rows: Reports/2027-01-01-MainBoardMerge5-Job0c0d.md, job 0d.3.
+      - **[Added 2027-01-02, job 0d.3b: every single short on fb4ab96's screen cleared, except pin pitch (Wags's
+        single-short rule; the screen report and CheckJob0d3).]**
+        - **Counts:** RAILGAP 71 spots + 4 waived = 75 rows, the new baseline (fb4ab96 under this job's rules: 102 + 4).
+          WIDEGAP 0 open and 6 waived (fb4ab96: 127 open). Of the screen's 72 tier-1 and tier-2 spots, 68 are at
+          0.3 mm or more and the 4 left are U602's pin pitch. The 6 damage paths (K1_COIL_HI against DRV_RUN,
+          PR_PWML_G, PR_PWM_R and SW_EN; STOP_RET against CON_LSG and ESTOP_SENSE) are 0.307 mm or more.
+        - **The gates see it:** `Scripts/hand/job0d3b_recall.py` finds all 72 spots on fb4ab96 with today's rules,
+          and 4 (the waivers) on this board.
+        - **New in `rail_rule.py`:**
+          - LINKS: 0R parts and bridged jumpers join nets (STR_IN = H7_NRST, K1A_H7 = K1_ALLOW, MB_CMP = MB_SEL,
+            CHG_E = CHARGER_PRESENT, K1_Q3 = K1_Q4, START_CHG_SEL = 3V3, WSn_FBT = WSn_LDO). Every list is closed
+            over them.
+          - PUSH_PULL follows series resistors (H7_HB, K1A_H7, SW_RST and the like); a missing
+            `pushpull_nets.txt` is an error.
+          - WIDEGAP classes A (K1_ALLOW's node), P (K1_COIL_HI, K1_HOLD), Q (Q702's gate), T (START_DB, START_RAW),
+            R (one-shot RC nodes), N (H7_NRST against push-pull) and X (STOP_RET against all but GND;
+            CHARGER_PRESENT against GND; KB_S; K1_Q3–K1_Q4 for the fallback build). A waived spot passes only if
+            WIDE_WAIVED_OK lists its part and pins.
+          - test_railgap has 127 cases, including the checker's missed mutants m4, m7, m8, m10 and m11.
+        - **The waivers (pin pitch; no copper of ours in the gap):**
+
+          | Part, pins | Nets, gap | Layer it defeats | What still drops K1 | Inspection |
+          |---|---|---|---|---|
+          | U602.5–6, U602.7–8, U602.1–2 | STR_CX–STR_Q, STR_RC–3V3, STR_IN–3V3; 0.150 mm | The NRST stretch, silently | Q703, Q729, the e-stop loop | 10× visual; BUC 16 / step 5.4 (stretch 0.29–0.50 s) |
+          | U719.5–6, U719.6–7, U719.7–8 | K1_ON–ARMED_L, K1_ON–START_GATE_N, START_GATE_N–3V3; 0.150 mm | The ARMED_L latch (U_ARM) | The coil path doesn't read U719 | Visual; U_ARM bench test |
+          | U601.2–3 | WDT_B–3V3; 0.150 mm | None: U601 times out (fails safe) | — | Visual |
+          | U1502.9–10 | CHG_E–GND; 0.250 mm | Reads "no charger" | Firmware's backstop (rule 20) | Visual |
+
+          None can close inside today's limits: a wider-pitch U602 is a new part and still under 0.3 mm (EST).
+        - **Parts moved:** R731 (+0.03, +0.2 mm) and R760 (−0.15, −0.2 mm), each within its own spot. No board area,
+          layer, part, fab-class or cost change.
+        - **Measured exactly, and also on fb4ab96:** H7_HB–SENS_FUSED 0.184, K_BUF–3V3_PERIPH 0.185 (9 hits),
+          NRST_PULL–3V3 0.205. Still queued for 0d.4: the 16 K_BUF-to-rail rows and the five nets to SAFE_HIGH.
+        - Details, gate results and every step: Reports/2027-01-02-Job0d3b.md and
+          `Scripts/hand/job0d3b/steps_after_c.txt`.
   - **[Corrected 2027-01-01,
   CheckStep4V2 MUST 1: S-PT-3 refuses the arm; it doesn't latch.]** The faults that latch are PA-KBUF, checks 1
   and 5, and DisarmPathCheck; each clears only by a Start, and only while PE6 reads low.
