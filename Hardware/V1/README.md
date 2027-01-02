@@ -45,10 +45,11 @@
 | `Scripts/hand/charger_jumper_spots.py` | Read only: candidate spots for JP701, JP702 and JP801 on a board that lacks them, using KiCad's stock footprints, plus what's on R518 pad 2 and the copper on the changed nets. `$PY Scripts/hand/charger_jumper_spots.py RobotBoardV1.kicad_pcb`. |
 | `Exports/RobotBoardV1-ChargerSoftware-2026-12-30-*` | ChargerSoftware + ChargerFallback (software-only as built; Q704/R708 DNP, JP701/JP702 bridged; JP_CHG_OVR): ERC, netlist, safety-chain diagram. **No PDF:** commit 3's was stale (no JP701/JP702, no DNP marks) and was removed; regenerate with `kicad-cli sch export pdf`. | (MainBoardChargerSW has a PDF: `Exports/RobotBoardV1-MainBoardChargerSW2-2026-12-31-schematic.pdf`.)
 | `Exports/RobotBoardV1-MainBoardRoute-2026-12-29-*` | MainBoardRoute: router log, DRC report, check_routing output, stuck list (TSV and summary), stats, ERC, netlist. |
-| `Scripts/gate_check.py`, `Scripts/gate_baseline.tsv`, `Scripts/test_gates.py`, `Scripts/copper_diff.py` | The per-job gate table and its comparator (plain `python3 Scripts/gate_check.py <log prefix> --board=<file> [--full]`), its self-test (`$PY Scripts/test_gates.py <board> <scratch> <passing log prefix>`, 53 cases since the pour gate, its self-compare guard and committed boards), and the copper diff against the previous job's board, which names both boards with their sha256 on its first two lines. See "The gates" under routing. |
-| `Scripts/check_pours.py`, `Scripts/pour_rules.py`, `Scripts/test_pours.py` | The pour gate (2027-01-01, CheckPourGate fixes): `$PY Scripts/check_pours.py <previous board> <board> --allow-file=Scripts/pour_allow.tsv` refills both (each needs its `.kicad_pro` and `.kicad_dru` beside it, or exit 2) and gates every zone's area, splits, new necks (outer layers) and voids (inner planes). `pour_rules.py` holds its thresholds and net lists (plain python3; gate_check holds a log's rule header to it). `$PY Scripts/test_pours.py <scratch>`: 56 cases, synthetic, planted on the real board pinned at d37f9de, and the self-compare guard on real committed boards with a mutant per guard. `Scripts/job_guard.py` (plain python3) is the self-compare guard both check_pours and copper_diff run: `--prev-commit=<sha> --cur-commit=<sha> [--board-unchanged=<reason>]`, and `--cur-uncommitted=<reason>` for a test run only. |
+| `Scripts/gate_check.py`, `Scripts/gate_baseline.tsv`, `Scripts/test_gates.py`, `Scripts/copper_diff.py` | The per-job gate table and its comparator (plain `python3 Scripts/gate_check.py <log prefix> --board=<file> [--full]`), its self-test (`$PY Scripts/test_gates.py <board> <scratch> <passing log prefix>`, 68 cases since the pour gate, its self-compare guard, committed boards and the job chain), and the copper diff against the previous job's board, which names both boards with their sha256 on its first two lines. See "The gates" under routing. |
+| `Scripts/check_pours.py`, `Scripts/pour_rules.py`, `Scripts/test_pours.py` | The pour gate (2027-01-01, CheckPourGate fixes): `$PY Scripts/check_pours.py <previous board> <board> --allow-file=Scripts/pour_allow.tsv` refills both (each needs its `.kicad_pro` and `.kicad_dru` beside it, or exit 2) and gates every zone's area, splits, new necks (outer layers) and voids (inner planes). `pour_rules.py` holds its thresholds and net lists (plain python3; gate_check holds a log's rule header to it). `$PY Scripts/test_pours.py <scratch>`: 64 cases, synthetic, planted on the real board pinned at d37f9de, and the self-compare guard on real committed boards with a mutant per guard. `Scripts/job_guard.py` (plain python3) is the self-compare guard both check_pours and copper_diff run: `--prev-commit=<sha> --cur-commit=<sha> [--board-unchanged=<reason>]`, and `--cur-uncommitted=<reason>` for a test run only. |
 | `Exports/RobotBoardV1-PourGateFix-2027-01-01-*` | The pour gate after the CheckPourGate fixes: the checker's run 1 (Freerouting, FAIL on PUMP_LO and SW_24V, cut by PF_AT_LIM_N) and run 2 (the same less PF_AT_LIM_N, PASS with the 3V3_PERIPH In2 WARN), test_pours (32 of 32), test_gates (29 of 29), and gate_check on the log set test_gates used (job 0c's logs for the same board plus the pour gate's, made in scratch; not a job's chk8 run). |
-| `Exports/RobotBoardV1-PourGateFix4-2027-01-01-*` | The same set with committed boards checked (current): run 1 (prev d37f9de, cur 0d5cf7a, both committed boards), run 2 (the noPF board, with `--cur-uncommitted`), test_pours, test_gates, gate_check on test_gates' log set. |
+| `Exports/RobotBoardV1-PourGateFix5-2027-01-01-*` | The same set with project files, HEAD and the job chain checked (current): run 1 (prev d37f9de, cur 0d5cf7a), run 2 (noPF, `--cur-uncommitted`), test_pours, test_gates, and gate_check on test_gates' log set (prev d37f9de, cur 3e71601, `--first-chain`; `*-gate_check-testset.txt`). |
+| `Exports/RobotBoardV1-PourGateFix4-2027-01-01-*` | The same set with committed boards checked: run 1 (prev d37f9de, cur 0d5cf7a, both committed boards), run 2 (the noPF board, with `--cur-uncommitted`), test_pours, test_gates, gate_check on test_gates' log set. |
 | `Exports/RobotBoardV1-PourGateFix3-2027-01-01-*` | The same set with the self-compare guard (`job_guard.py`): run 1 (prev d37f9de, cur 0d5cf7a) FAIL, run 2 (the same commits, the board less PF_AT_LIM_N) PASS with the 3V3_PERIPH In2 WARN, test_pours (47 of 47), test_gates (47 of 47), gate_check on test_gates' log set (its board unchanged since d37f9de, flagged). |
 | `Exports/RobotBoardV1-PourGateFix2-2027-01-01-*` | The same set after the re-check of 6f069e3 (BRAKE_PWR high-current, In2 GND WARNs need a row, test_pours.py pinned): run 1 FAIL, run 2 PASS with the 3V3_PERIPH In2 WARN, test_pours (33 of 33), test_gates (31 of 31), gate_check on test_gates' log set. |
 | `Scripts/pour_allow.tsv` | The pour gate's allow-file, the job's reviewed list: net, layer, WARN or MISS, reason. gate_check's `check_pours` row requires the log's allowances to be exactly these rows, and every outer-layer, neck or In2 GND (power strip) WARN to have one. No rows today. |
@@ -1097,7 +1098,7 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
     `Scripts/pour_allow.tsv`. An outer-layer or neck WARN needs a row there (net, layer, WARN, reason), which shows
     it as ALLOW, and so does a WARN on the In2 GND power strip (`pour_rules.STRICT_PLANES`: the power block's
     return); other plane WARNs stay informational. A WARN row never allows a MISS. test_pours must be 0 wrong, at
-    least 56 cases, on today's check_pours.py, pour_rules.py, test_pours.py and job_guard.py.
+    least 64 cases, on today's check_pours.py, pour_rules.py, test_pours.py and job_guard.py.
   - **chk8's previous board** (the re-check of 6f069e3): take the previous job's `.kicad_pcb`, `.kicad_pro` and
     `.kicad_dru` all from that job's commit (`git show <prev>:Hardware/V1/RobotBoardV1.kicad_pro` and so on), into
     one scratch folder with the same stem, and pass that `.kicad_pcb` to both copper_diff and check_pours. Project
@@ -1119,6 +1120,23 @@ nets), so it passing says nothing about a DC rail beside one. Step 4 plans a 0.3
     commit (run 2's noPF board) passes `--cur-uncommitted=<reason>`, printed as "UNCOMMITTED"; the flag with the
     committed board, or an empty reason, fails. gate_check's `commits` row re-checks both boards against git and
     misses any log with `--cur-uncommitted`, so a job never uses it.
+  - **Project files, HEAD and the job chain** (2027-01-01, the lead, after 22f332a; the checker's SHOULDs 1-4 and its
+    open limit):
+    - the `.kicad_pro` and `.kicad_dru` beside each board are held to the same commit as the board, printed in the
+      "boards:" line, and gate_check re-checks them against git. `--cur-uncommitted` covers all three of cur's files
+      (run 2's noPF `.kicad_pro` isn't 0d5cf7a's either); with `--board-unchanged` it fails;
+    - gate_check requires `<cur>` to be HEAD or an ancestor of it (an amended or rebased board commit fails);
+    - gate_check requires `<prev>` to be the `<cur>` named in the ok commits row of the last committed job
+      gate_check log (`Exports/*-gate_check.txt` in cur's tree, by the newest commit that added or changed one), so a
+      job can't name a middle commit as prev and skip the previous job's board. The first job under this rule (no
+      such log names a cur yet) passes gate_check `--first-chain="<reason>"`, which the row prints as "FIRST CHAIN"
+      for the reviewer; the flag when a log names a cur, or an empty reason, misses;
+    - a test set's gate_check log is named `*-gate_check-testset.txt`, so it never joins the chain (the four
+      PourGateFix test-set logs were renamed so).
+  - **Merge MainBoardPourGate, and every later job branch, with a real merge: never squash or rebase.** The self-tests
+    read real commits (0a86f88, d37f9de and 9efe4cc; test_gates also 3e71601 and 4cf6a4d), which stay reachable only
+    through real merges. If they were lost, test_pours stops at its `git show` with no summary line and gate_check's
+    test_pours row misses (fail-safe, but the self-tests would need new commits).
   `Scripts/test_pours.py <scratch dir>` is its self-test. It was written after a Freerouting try cut PUMP_LO and
   split SW_24V with every other gate passing; see `Reports/2027-01-01-PourGate.md` and the check,
   `ElectricalTeam/Jobs/2026-12-RobotBoard/Reports/2027-01-01-CheckPourGate.md`.

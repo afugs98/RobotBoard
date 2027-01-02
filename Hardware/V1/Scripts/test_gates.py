@@ -19,7 +19,11 @@ name different commits, a self-compare, a prev that isn't an ancestor, identical
 with boards that differ, an empty reason, --cur-uncommitted (a test run's flag), and (the lead, after 4cf6a4d) a
 previous or current board that isn't its commit's committed board; then a mutant of gate_check with each of those
 guards taken out, which its case must catch. The passing set's check_pours and copper_diff logs must be job runs
-(--prev-commit, --cur-commit, each board its commit's).
+(--prev-commit=d37f9de, --cur-commit=3e71601, each board its commit's, --board-unchanged); gate_check gets
+--first-chain for it. Case 53 is case 16's control (renumbered after 22f332a). Cases 54-68 (after 22f332a): the row
+misses a cur outside HEAD's history, a .kicad_pro or .kicad_dru that isn't its commit's, a prev that skips the job
+a committed log names, no --first-chain when no log names a cur, an empty --first-chain, and --first-chain when one
+does; the chained case (57) passes; then a mutant per new guard.
 """
 import glob
 import os
@@ -87,8 +91,13 @@ def logset(tag, swap=None, stamp=None):
     return pre
 
 
-def gate(pre, extra=(), script=None):
-    rc, txt = run(["python3", script or os.path.join(HERE, "gate_check.py"), pre, "--board=" + BOARD] + list(extra))
+FIRST_ARG = "--first-chain=test_gates' passing set: no committed job log at or before its cur names a cur"
+
+
+def gate(pre, extra=(), script=None, first=True):
+    """gate_check on a log set; first: with FIRST_ARG (the passing set's cur, 3e71601, has no chained log before it)."""
+    rc, txt = run(["python3", script or os.path.join(HERE, "gate_check.py"), pre, "--board=" + BOARD] + list(extra) +
+                  ([FIRST_ARG] if first else []))
     miss = [ln.split()[1] for ln in txt.splitlines() if ln.startswith("MISS")]
     return rc, miss, txt
 
@@ -261,7 +270,8 @@ cu_case(13, "JP701's F.Cu bridge (a footprint polygon) deleted", m13)
 cu_case(14, "a 1 x 1 mm F.Cu board rectangle added", m14)
 cu_case(15, "a K_BUF via set to remove its unconnected layers", m15)
 cu_case(16, "a GND track 0.05 mm wider, with --allow-fills=GND only", m16, fills=("GND",))
-cu_case(16, "control: the same with --allow=GND passes", m16, allow=("GND",), want_fail=False)
+cu_case(53, "control of case 16: the same with --allow=GND passes (renumbered from a second 16, after 22f332a)", m16,
+        allow=("GND",), want_fail=False)
 
 # 17-30 (CheckPourGate W1-W4; 29-30 after its re-check of 6f069e3): the pour gate's rows. Each case swaps one
 # edited check_pours (or test_pours) log into the passing set; gate_check must fail on that row alone, or pass the
@@ -340,9 +350,10 @@ cm = re.search(r"^commits: prev ([0-9a-f]{40}) cur ([0-9a-f]{40}) ", CP, re.M)
 PREV_, CUR_ = cm.groups() if cm else ("?" * 40, "?" * 40)
 rc, miss, txt = gate(logset("pass"))
 crow = [ln for ln in txt.splitlines() if ln.startswith("ok    commits")]
-case(31, "the passing set's commits row: ok, both committed boards, and flagged BOARD UNCHANGED (its boards are one "
-     "file)", False, not (crow and "BOARD UNCHANGED, allowed:" in crow[0] and "both committed boards" in crow[0]),
-     (crow or ["no ok row"])[0][:150])
+case(31, "the passing set's commits row: ok, both committed boards and project files, flagged BOARD UNCHANGED (its "
+     "boards are one file) and FIRST CHAIN (--first-chain)", False,
+     not (crow and "BOARD UNCHANGED, allowed:" in crow[0] and "both committed boards and project files" in crow[0] and
+          "FIRST CHAIN, allowed: test_gates' passing set" in crow[0]), (crow or ["no ok row"])[0][:150])
 
 
 def both(fn):
@@ -366,9 +377,11 @@ def unch(new):
 
 
 def uncommitted(text, pre):
-    return re.sub(r"^(%sboards: .*; cur [0-9a-f]{16} ).*$" % re.escape(pre), lambda m: m.group(1) +
-                  "UNCOMMITTED (a test run only; gate_check refuses it), allowed: test (x's committed board is y)",
-                  text, flags=re.M)
+    new, n = re.subn(r"^(%sboards: .*; cur [0-9a-f]{12} pcb [0-9a-f]{16} pro \w+ dru \w+), all committed$"
+                     % re.escape(pre), lambda m: m.group(1) + " UNCOMMITTED (a test run only; gate_check refuses it),"
+                     " allowed: test (x's committed pcb y)", text, flags=re.M)
+    assert n == 1, "no boards line to edit"
+    return new
 
 
 def cd_sha(tag, new):
@@ -403,31 +416,83 @@ CSW = {   # case: (text, the swapped logs, the commits row's message)
 }
 
 
+def projsha(side, new):
+    """The boards line's prev .kicad_pro, or cur .kicad_dru, sha set to new."""
+    pat = (r"^(%sboards: prev [0-9a-f]{12} pcb [0-9a-f]{16} pro )[0-9a-f]{16}" if side == "prev" else
+           r"^(%sboards: .*; cur [0-9a-f]{12} pcb [0-9a-f]{16} pro [0-9a-f]{16} dru )[0-9a-f]{16}")
+    return lambda text, pre: re.sub(pat % re.escape(pre), lambda m: m.group(1) + new, text, count=1, flags=re.M)
+
+
+def full(c):
+    return subprocess.run(["git", "-C", HERE, "rev-parse", c], stdout=subprocess.PIPE,
+                          universal_newlines=True).stdout.strip()
+
+
+# after 22f332a: real commits for the chain. 4cf6a4d's tree holds the first gate_check log with an ok commits row
+# (PourGateFix3, a test set's, named as a job's then), naming cur 3e71601; 3e71601's tree holds none.
+C3E, C4C = full("3e71601"), full("4cf6a4d")
+# a cur outside HEAD's history: a child of 4cf6a4d with its tree, made here with fixed names and dates (so always the
+# same object), no ref, no checkout (git gc prunes it)
+GENV = dict(os.environ, GIT_AUTHOR_NAME="test_gates", GIT_AUTHOR_EMAIL="test_gates@invalid",
+            GIT_COMMITTER_NAME="test_gates", GIT_COMMITTER_EMAIL="test_gates@invalid",
+            GIT_AUTHOR_DATE="2027-01-01T00:00:00-0700", GIT_COMMITTER_DATE="2027-01-01T00:00:00-0700")
+DANGLE = subprocess.run(["git", "-C", HERE, "commit-tree", "--no-gpg-sign", C4C + "^{tree}", "-p", C4C, "-m",
+                         "test_gates: a cur outside HEAD's history (no ref)"], stdout=subprocess.PIPE,
+                        universal_newlines=True, env=GENV).stdout.strip()
+CSW.update({
+    54: ("cur not HEAD or its ancestor (a dangling child of 4cf6a4d, %s)" % DANGLE[:7],
+         both(commits(C4C, DANGLE)), "isn't HEAD or an ancestor"),
+    55: ("the boards line's previous .kicad_pro isn't prev's committed one", both(projsha("prev", X_)),
+         "previous project files"),
+    56: ("the boards line's current .kicad_dru isn't cur's committed one", both(projsha("cur", X_)),
+         "current project files"),
+    58: ("a job that skips one: prev d37f9de, cur 4cf6a4d, whose last log names cur 3e71601", both(commits(PREV_,
+                                                                                                     C4C)),
+         "skips a job"),
+    59: ("no committed log names a cur (cur 3e71601) and no --first-chain", {}, "passes --first-chain"),
+    60: ("--first-chain with an empty reason", {}, "--first-chain with no reason"),
+    61: ("--first-chain when the last log names a cur (prev 3e71601, cur 4cf6a4d)", both(commits(C3E, C4C)),
+         "--first-chain given, but"),
+})
+CX = {58: ((), False), 59: ((), False), 60: (("--first-chain=",), False), 61: ((FIRST_ARG,), False)}
+
+
 def crow_miss(txt):
     return " ".join(ln for ln in txt.splitlines() if ln.startswith("MISS  commits"))
 
 
 for n, (text, sw, msg) in sorted(CSW.items()):
-    rc, miss, txt = gate(logset("cm%d" % n, sw))
+    ext, fst = CX.get(n, ((), True))
+    rc, miss, txt = gate(logset("cm%d" % n, sw), ext, first=fst)
     got = [ln for ln in txt.splitlines() if ln.startswith("MISS")]
     # 41: check_pours' before board is pinned to copper_diff's (W1), so that row misses too
     rows_ok = set(miss) <= {"commits", "check_pours"} if n == 41 else miss == ["commits"]
     case(n, "commits row: " + text, True, rc != 0 and "commits" in miss and rows_ok and msg in crow_miss(txt),
          "; ".join(g[:140] for g in got))
 
-# 43-52: a mutant of gate_check per guard of the commits row ("if" made False): its case must then go wrong (the
-# row passes, or misses without that guard's message)
+# 57: the chained case passes: prev 3e71601, cur 4cf6a4d, the cur its last committed log names
+rc, miss, txt = gate(logset("cm57", both(commits(C3E, C4C))), first=False)
+crow = [ln for ln in txt.splitlines() if ln.startswith("ok    commits")]
+case(57, "commits row: chained (prev 3e71601 = the cur named by 4cf6a4d's last log): ok, chained from that log", False,
+     not (crow and "chained from RobotBoardV1-PourGateFix3-2027-01-01-gate_check.txt" in crow[0] and
+          "FIRST CHAIN" not in crow[0]), (crow or ["no ok row: %s" % crow_miss(txt)[:120]])[0][:160])
+
+# 43-52 and 62-68: a mutant of gate_check per guard of the commits row ("if" made False): its case must then go
+# wrong (the row passes, or misses without that guard's message)
 GSRC = open(os.path.join(HERE, "gate_check.py")).read()
 GMARKS = {"lines": 32, "agree": 34, "same": 35, "ancestor": 36, "unchanged": 37, "flag": 38, "reason": 39,
-          "uncommitted": 40, "prevboard": 41, "curboard": 42}
+          "uncommitted": 40, "prevboard": 41, "curboard": 42, "curhead": 54, "prevproj": 55, "curproj": 56,
+          "chain": 58, "firstchain": 59, "chainreason": 60, "chainflag": 61}
 for k, (g, n) in enumerate(sorted(GMARKS.items(), key=lambda kv: kv[1])):
     mut = re.sub(r"if .*:  # GUARD:%s$" % g, "if False:  # GUARD:%s (mutant)" % g, GSRC, count=1, flags=re.M)
     mut = mut.replace("HERE = os.path.dirname(os.path.abspath(__file__))", "HERE = %r" % HERE)
     mut = mut.replace("import pour_rules as PR", "sys.path.insert(0, HERE)\n    import pour_rules as PR")
     mp = os.path.join(SCR, "gate_check_mut_%s.py" % g)
     open(mp, "w").write(mut)
-    rc, miss, txt = gate(logset("cm%d" % n, CSW[n][1]), script=mp)
-    case(43 + k, "gate_check mutant without the commits row's %r guard: case %d goes wrong" % (g, n), True,
+    ext, fst = CX.get(n, ((), True))
+    rc, miss, txt = gate(logset("cm%d" % n, CSW[n][1]), ext, script=mp, first=fst)
+    case(43 + k if k < 10 else 52 + k,
+         "gate_check mutant without the commits row's %r guard: case %d goes wrong" % (g, n), True,
          mut != GSRC and sorted(re.findall(r"# GUARD:(\w+)", GSRC)) == sorted(GMARKS) and
          not (rc != 0 and CSW[n][2] in crow_miss(txt)), "mutant: exit %d, misses %s; %s" % (rc, miss,
                                                                                        crow_miss(txt)[:100]))

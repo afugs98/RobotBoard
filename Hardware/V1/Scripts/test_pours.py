@@ -75,9 +75,12 @@ about 2 mm2). Cases:
  44 that board with --cur-uncommitted <reason>: the guard passes, UNCOMMITTED and the reason in the header
  45 --cur-uncommitted with an empty reason: both FAIL
  46 --cur-uncommitted with cur's committed board: both FAIL
- 47-56 a mutant of job_guard.py per guard (same, ancestor, unchanged, flag, reason, both, prevboard, curboard,
-    uncreason, uncflag: its "if" made False): each lets its case's inputs through, or fails them without the
-    guard's message, so removing a guard fails that case
+ (after 22f332a; case 35 now has the flag and the same committed board, so only the self-compare guard stops it)
+ 47 --board-unchanged with --cur-uncommitted: both FAIL
+ 48-51 a previous .kicad_pro or .kicad_dru, or a current one, that isn't its commit's: both FAIL
+ 52-64 a mutant of job_guard.py per guard (same, ancestor, unchanged, flag, reason, both, prevboard, curboard,
+    uncreason, uncflag, twoflags, prevproj, curproj: its "if" made False): each lets its case's inputs through, or
+    fails them without the guard's message, so removing a guard fails that case
 Ends "test_pours: N cases, M wrong". The line "tested:" names the sha256 of check_pours.py, pour_rules.py, this
 file and job_guard.py, so gate_check can tell a log of today's scripts from an older one, or from a weakened self-test.
 """
@@ -344,7 +347,7 @@ def real_boards():
 CHILD = "9efe4cc"          # a child of PINNED with the same board (the guard's board-unchanged cases)
 OLDER = "0a86f88"          # an ancestor of PINNED with a different board (MainBoardMerge5 step 3, H5)
 GUARDS = {"same": 35, "ancestor": 36, "unchanged": 37, "flag": 39, "reason": 40, "both": 41, "prevboard": 42,
-          "curboard": 43, "uncreason": 45, "uncflag": 46}
+          "curboard": 43, "uncreason": 45, "uncflag": 46, "twoflags": 47, "prevproj": 48, "curproj": 50}
 
 
 def run_cd(bf, af, extra=()):
@@ -355,9 +358,9 @@ def run_cd(bf, af, extra=()):
     return r.returncode, txt
 
 
-def committed(tag, commit, extra=b""):
-    """<commit>'s board, .kicad_pro and .kicad_dru (git show) under SCR/guard/<tag>; extra bytes appended to the
-    board make a file that is in no commit."""
+def committed(tag, commit, add=None):
+    """<commit>'s board, .kicad_pro and .kicad_dru (git show) under SCR/guard/<tag>; add = {ext: bytes} appended to
+    that file make one that is in no commit."""
     top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE, stdout=subprocess.PIPE,
                          universal_newlines=True, check=True).stdout.strip()
     rel = os.path.relpath(os.path.join(HERE, "..", "RobotBoardV1"), top)
@@ -367,24 +370,28 @@ def committed(tag, commit, extra=b""):
     for ext in (".kicad_pcb", ".kicad_pro", ".kicad_dru"):
         data = subprocess.run(["git", "show", "%s:%s%s" % (commit, rel, ext)], cwd=top, stdout=subprocess.PIPE,
                               check=True).stdout
-        open(os.path.join(d, "RobotBoardV1" + ext), "wb").write(data + (extra if ext == ".kicad_pcb" else b""))
+        open(os.path.join(d, "RobotBoardV1" + ext), "wb").write(data + (add or {}).get(ext, b""))
     bf = os.path.join(d, "RobotBoardV1.kicad_pcb")
     HASHES[bf] = sha(bf)
     return bf
 
 
 def guard_cases(pool):
-    """34-56: the self-compare guard (job_guard.py) through check_pours and copper_diff, on real committed boards,
+    """34-64: the self-compare guard (job_guard.py) through check_pours and copper_diff, on real committed boards,
     and a mutant per guard."""
     bA, bP, bP2 = committed("A", OLDER), committed("P", PINNED), committed("P2", PINNED)
-    bAx, bPx = committed("Ax", OLDER, b"\n"), committed("Px", PINNED, b"\n")
+    bAx, bPx = committed("Ax", OLDER, {".kicad_pcb": b"\n"}), committed("Px", PINNED, {".kicad_pcb": b"\n"})
+    bA2 = committed("A2", OLDER)
+    bApro, bAdru = committed("Apro", OLDER, {".kicad_pro": b"\n"}), committed("Adru", OLDER, {".kicad_dru": b"\n"})
+    bPpro, bPdru = committed("Ppro", PINNED, {".kicad_pro": b"\n"}), committed("Pdru", PINNED, {".kicad_dru": b"\n"})
     ok_c = ["--prev-commit=" + OLDER, "--cur-commit=" + PINNED]
     un_c = ["--prev-commit=" + PINNED, "--cur-commit=" + CHILD]
     why = "schematic-only job (test)"
     unc = "a test run's board, in no commit (test)"
     inputs = {   # case: (before, after, options, the guard's message or None for a pass)
         34: (bA, bP, ok_c, None),
-        35: (bA, bP, ["--prev-commit=" + PINNED, "--cur-commit=" + PINNED], "self-compare"),
+        35: (bP, bP2, ["--prev-commit=" + PINNED, "--cur-commit=" + PINNED, "--board-unchanged=" + why],
+             "self-compare"),
         36: (bP, bA, ["--prev-commit=" + PINNED, "--cur-commit=" + OLDER], "isn't an ancestor"),
         37: (bP, bP2, un_c, "same file"),
         38: (bP, bP2, un_c + ["--board-unchanged", why], None),
@@ -396,10 +403,16 @@ def guard_cases(pool):
         44: (bA, bPx, ok_c + ["--cur-uncommitted", unc], None),
         45: (bA, bPx, ok_c + ["--cur-uncommitted="], "--cur-uncommitted needs a reason"),
         46: (bA, bP, ok_c + ["--cur-uncommitted=" + unc], "but the current board is"),
+        47: (bA, bA2, ok_c + ["--board-unchanged=" + why, "--cur-uncommitted=" + unc], "together"),
+        48: (bApro, bP, ok_c, "the previous project files"),
+        49: (bAdru, bP, ok_c, "the previous project files"),
+        50: (bA, bPpro, ok_c, "the current project files"),
+        51: (bA, bPdru, ok_c, "the current project files"),
     }
     text = {34: "a job run, prev %s, cur %s, each its commit's board: the guard passes in both, the commits and "
                 "boards in the header; without the options the header says none given" % (OLDER, PINNED),
-            35: "a self-compare (%s twice): both FAIL before comparing" % PINNED,
+            35: "a self-compare (%s twice, its committed board both sides, with --board-unchanged): both FAIL "
+                "before comparing" % PINNED,
             36: "prev not an ancestor of cur (%s -> %s): both FAIL" % (PINNED, OLDER),
             37: "identical boards without --board-unchanged: both FAIL",
             38: "identical boards with --board-unchanged <reason> (space form): both PASS, the reason in the header",
@@ -411,7 +424,12 @@ def guard_cases(pool):
             44: "that board with --cur-uncommitted <reason>: the guard passes in both, UNCOMMITTED and the reason "
                 "in the header",
             45: "--cur-uncommitted with an empty reason: both FAIL",
-            46: "--cur-uncommitted with cur's committed board: both FAIL"}
+            46: "--cur-uncommitted with cur's committed board: both FAIL",
+            47: "--board-unchanged with --cur-uncommitted (prev's board passed as cur's): both FAIL",
+            48: "a previous .kicad_pro that isn't prev's committed one (one byte added): both FAIL",
+            49: "a previous .kicad_dru that isn't prev's committed one: both FAIL",
+            50: "a current .kicad_pro that isn't cur's committed one: both FAIL",
+            51: "a current .kicad_dru that isn't cur's committed one: both FAIL"}
     full = {c: subprocess.run(["git", "-C", HERE, "rev-parse", c], stdout=subprocess.PIPE, universal_newlines=True
                               ).stdout.strip() for c in (PINNED, CHILD, OLDER)}
     # the passes run check_pours on the real board (a full refill each), in the pool with the real plants
@@ -431,7 +449,7 @@ def guard_cases(pool):
             ok = rc1 in (0, 1) and "(guard:" not in last1 and last1.startswith("check_pours: ") and \
                 rc2 in (0, 1) and "(guard:" not in last2 and last2.startswith("copper_diff: ")
             ok = ok and want in t1 and ("copper_diff: " + want) in t2
-            bl = "boards: prev %s is %s's committed board; cur " % (HASHES[b_][:16], full[pc][:12])
+            bl = "boards: prev %s pcb %s pro " % (full[pc][:12], HASHES[b_][:16])
             ok = ok and bl in t1 and ("copper_diff: " + bl) in t2
             if n == 38:
                 ok = ok and rc1 == 0 and last1.startswith("check_pours: PASS") and last2 == "copper_diff: PASS" and \
@@ -442,13 +460,14 @@ def guard_cases(pool):
                                 for x in (t1, t2))
             else:
                 ok = ok and "board unchanged: no" in t1 and "copper_diff: board unchanged: no" in t2 and \
-                    "is %s's committed board" % full[cc][:12] in t1 and rc0 == 0 and "commits: none given" in t0
+                    re.search(r"; cur %s pcb \w+ pro \w+ dru \w+, all committed$" % full[cc][:12], t1, re.M) and \
+                    rc0 == 0 and "commits: none given" in t0
         else:
             ok = rc1 == 1 and not rows1 and last1.startswith("check_pours: FAIL (guard: ") and msg in last1 and \
                 rc2 == 1 and last2.startswith("copper_diff: FAIL (guard: ") and msg in last2 and "refilled" not in t1
         case(n, text[n], ok, "%s / %s" % (last1[:80], last2[:80]))
 
-    # 47-56 a mutant per guard: that guard's "if" made False must let its case's inputs through (or fail them for
+    # 52-64 a mutant per guard: that guard's "if" made False must let its case's inputs through (or fail them for
     # another reason, without the guard's message)
     import importlib.util
     src = open(os.path.join(HERE, "job_guard.py")).read()
@@ -470,7 +489,7 @@ def guard_cases(pool):
             caught, what = msg not in str(e), "still raises: %s" % str(e)[:60]
         except Exception as e:          # a mutant that crashes instead of naming the guard also goes wrong
             caught, what = True, "crashes: %s" % type(e).__name__
-        case(47 + k, "mutant without the %r guard: case %d's inputs go wrong (the case catches it)" % (g, n),
+        case(52 + k, "mutant without the %r guard: case %d's inputs go wrong (the case catches it)" % (g, n),
              caught and mut != src and sorted(marks) == sorted(GUARDS), what)
 
 

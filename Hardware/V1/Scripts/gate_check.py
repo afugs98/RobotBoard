@@ -4,6 +4,7 @@ row of the gate table (Scripts/gate_baseline.tsv) against its baseline. Exits 1 
 that's missing, or a row it doesn't know. Plain python3, no KiCad needed:
 
     python3 Scripts/gate_check.py <log prefix> --board=<board file> [--full] [--base=<gate table>]
+        [--first-chain=<reason>]
 
 <log prefix> is the path up to the log's own name, e.g.
 Exports/RobotBoardV1-MainBoardMerge5-Step4-2027-01-01-Job2 (then -check_routing.txt, -drc.rpt, ...). Rows whose rule
@@ -29,11 +30,17 @@ Both runs also name the two commits (Scripts/job_guard.py; Wags, after the re-ch
 board before chk8, and its logs after; if HEAD is still the previous job, prev and cur are the same commit and the
 guard stops the run). A job that doesn't touch the board file adds --board-unchanged=<reason>; without it,
 identical boards stop the run. Each board must be its commit's board (sha256 against git show; the lead, after
-4cf6a4d), so $2 must be the git-show copy above and $PWD's board the one committed as <cur>. A job never passes
---cur-uncommitted (a test run's flag; gate_check misses it). Keep the reason in its own variable, quoted, so its
-spaces survive:
+4cf6a4d), so $2 must be the git-show copy above and $PWD's board the one committed as <cur>; the same for the
+.kicad_pro and .kicad_dru beside each (after 22f332a). A job never passes --cur-uncommitted (a test run's flag;
+gate_check misses it). <prev> must be the <cur> named in the ok commits row of the last committed job gate_check log
+(the previous job's; gate_check finds it from git and misses a job that skips one), and <cur> must be HEAD or an
+ancestor of it when gate_check runs. The first job under that rule, when no committed log names a cur yet, passes
+gate_check --first-chain="<reason>" (FIRST below); gate_check prints it in the row. Keep each reason in its own
+variable, quoted, so its spaces survive, and use the "=" form (the space form would take the next option as the
+reason):
 
-    PREV=<prev>; CUR=<cur>; UNCH=""                # on a schematic-only job: UNCH="<reason>"
+    PREV=<prev>; CUR=<cur>; UNCH=""; FIRST=""      # schematic-only job: UNCH="<reason>"; the first chained: FIRST
+    ... Scripts/gate_check.py $E --board=... ${FIRST:+"--first-chain=$FIRST"} ...
     ... Scripts/copper_diff.py $2 $PWD/RobotBoardV1.kicad_pcb --prev-commit=$PREV --cur-commit=$CUR \\
         ${UNCH:+"--board-unchanged=$UNCH"} --allow=$4 --allow-fills=$5 --allow-moves=$6 ...
 
@@ -67,7 +74,14 @@ The commits row (job_guard) misses unless check_pours' and copper_diff's logs bo
 copper_diff's two boards differ, or both logs carry the same non-empty --board-unchanged reason, which the row
 prints ("BOARD UNCHANGED") for the reviewer. The flag with boards that differ misses too. And (the lead, after
 4cf6a4d) copper_diff's two boards must be prev's and cur's committed boards (git show), so a log with
---cur-uncommitted (a test run's after board in no commit) misses: it's for test runs only.
+--cur-uncommitted (a test run's after board in no commit) misses: it's for test runs only. After 22f332a, the row
+also misses unless the .kicad_pro and .kicad_dru named in the logs' boards line are prev's and cur's committed ones;
+cur is HEAD or an ancestor of it (an amended or rebased board commit leaves an orphan); and prev is the cur named in
+the ok commits row of the last committed job gate_check log (Exports/*-gate_check.txt, in cur's tree, by the newest
+commit that added or changed one), so a job can't skip the previous job's board. A test set's gate_check log is
+named *-gate_check-testset.txt, so it never joins the chain. The first job under the rule, when no such log names a
+cur, passes gate_check --first-chain=<reason>, which the row prints ("FIRST CHAIN") for the reviewer; the flag when a
+log names a cur, or an empty reason, misses.
 The test_pours row misses unless the log says 0 wrong and at least the baseline's cases, and its "tested:" line
 names today's check_pours.py, pour_rules.py, test_pours.py and job_guard.py (their sha256), so a log from an older
 script, or from a weakened self-test, fails.
@@ -321,8 +335,10 @@ def commits_row(P):
     the job's --prev-commit and --cur-commit, the same two; prev is a strict ancestor of cur; and the two boards
     differ, or both logs carry the same --board-unchanged reason (then the row says so, for the reviewer); and
     (the lead, after 4cf6a4d) copper_diff's two boards are prev's and cur's committed boards (git show), with no
-    --cur-uncommitted (a test run's flag, never a job's). Each deciding "if" ends with "# GUARD:<name>" (test_gates
-    builds a mutant without it)."""
+    --cur-uncommitted (a test run's flag, never a job's); and (after 22f332a) the boards line's .kicad_pro and
+    .kicad_dru are prev's and cur's committed ones, cur is HEAD or an ancestor of it, and prev is the cur named by
+    the last committed job gate_check log at or before cur (or --first-chain=<reason>, when no such log names one).
+    Each deciding "if" ends with "# GUARD:<name>" (test_gates builds a mutant without it)."""
     sys.path.insert(0, HERE)
     import job_guard as JG
     logs = {"check_pours": (read(P + "-check_pours.txt"), ""), "copper_diff": (read(P + "-copperdiff.txt"),
@@ -350,6 +366,10 @@ def commits_row(P):
                        stderr=subprocess.PIPE)
     if r.returncode != 0:  # GUARD:ancestor
         raise Miss("prev %s isn't an ancestor of cur %s in this repo" % (prev[:12], cur[:12]))
+    r = subprocess.run(["git", "-C", HERE, "merge-base", "--is-ancestor", cur, "HEAD"], stdout=subprocess.PIPE,
+                       stderr=subprocess.PIPE)
+    if r.returncode != 0:  # GUARD:curhead
+        raise Miss("cur %s isn't HEAD or an ancestor of it (an amended or rebased board commit?)" % cur[:12])
     shas = [re.search(r"^copper_diff: %s\s+.+ \(sha256 ([0-9a-f]{16})\)" % tag, logs["copper_diff"][0], re.M)
             for tag in ("before", "after")]
     if not all(shas):
@@ -372,7 +392,54 @@ def commits_row(P):
                    % (shas[1].group(1), cur[:12], hc))
     note = ("; BOARD UNCHANGED, allowed: %s (reviewer: check this job touches no board file)" % flag.group(1)
             if flag else "; the board changed")
-    return "prev %s, cur %s, both committed boards%s" % (prev[:12], cur[:12], note)
+    bm = re.match(r"^prev [0-9a-f]{12} pcb [0-9a-f]{16} pro (\w+) dru (\w+), all committed; cur [0-9a-f]{12} pcb "
+                  r"[0-9a-f]{16} pro (\w+) dru (\w+)", b1)
+    if not bm:
+        raise Miss("can't read the boards line: %s" % b1[:80])
+    cp, cc = JG.committed16(prev), JG.committed16(cur)
+    if bm.group(1, 2) != JG.proj(cp):  # GUARD:prevproj
+        raise Miss("the previous project files (pro, dru %s) aren't %s's committed ones (%s)"
+                   % (", ".join(bm.group(1, 2)), prev[:12], ", ".join(map(str, JG.proj(cp)))))
+    if bm.group(3, 4) != JG.proj(cc):  # GUARD:curproj
+        raise Miss("the current project files (pro, dru %s) aren't %s's committed ones (%s)"
+                   % (", ".join(bm.group(3, 4)), cur[:12], ", ".join(map(str, JG.proj(cc)))))
+    # the chain (the lead, after 22f332a): prev is the cur of the last committed job gate_check log at or before cur
+    path, named = last_job_log(cur)
+    if FIRST_CHAIN is not None and not FIRST_CHAIN.strip():  # GUARD:chainreason
+        raise Miss("--first-chain with no reason")
+    if named and not prev.startswith(named):  # GUARD:chain
+        raise Miss("prev %s skips a job: the last committed gate_check log at or before cur (%s) names cur %s"
+                   % (prev[:12], path, named))
+    if not named and FIRST_CHAIN is None:  # GUARD:firstchain
+        raise Miss("no committed gate_check log at or before cur names a cur (last: %s): the first job under the "
+                   "chain rule passes --first-chain=<reason>" % path)
+    if named and FIRST_CHAIN is not None:  # GUARD:chainflag
+        raise Miss("--first-chain given, but %s names cur %s" % (path, named))
+    chain = ("; FIRST CHAIN, allowed: %s (reviewer: check no earlier job log names a cur; last: %s)"
+             % (FIRST_CHAIN.strip(), path) if FIRST_CHAIN is not None else "; chained from %s" % path)
+    return "prev %s, cur %s, both committed boards and project files%s%s" % (prev[:12], cur[:12], note, chain)
+
+
+FIRST_CHAIN = None       # --first-chain=<reason>
+JOB_LOGS = "Hardware/V1/Exports/*-gate_check.txt"      # a job's; a test set's is *-gate_check-testset.txt
+
+
+def last_job_log(cur):
+    """(path, the cur its ok commits row names, or None) of the last job gate_check log in cur's tree, by the newest
+    commit reachable from cur that added or changed one; (None, None) if there's none."""
+    top = subprocess.run(["git", "-C", HERE, "rev-parse", "--show-toplevel"], stdout=subprocess.PIPE,
+                         universal_newlines=True).stdout.strip()
+    have = set(subprocess.run(["git", "-C", top, "ls-tree", "-r", "--name-only", cur, "Hardware/V1/Exports/"],
+                              stdout=subprocess.PIPE, universal_newlines=True).stdout.split("\n"))
+    log = subprocess.run(["git", "-C", top, "log", "--format=@%H", "--name-only", "--diff-filter=AM", cur, "--",
+                          JOB_LOGS], stdout=subprocess.PIPE, universal_newlines=True).stdout
+    for ln in log.splitlines():
+        if ln and not ln.startswith("@") and ln in have and ln.endswith("-gate_check.txt"):
+            txt = subprocess.run(["git", "-C", top, "show", "%s:%s" % (cur, ln)], stdout=subprocess.PIPE,
+                                 universal_newlines=True).stdout
+            m = re.search(r"^ok\s+commits\s+prev [0-9a-f]{12,40}, cur ([0-9a-f]{12,40})", txt, re.M)
+            return os.path.basename(ln), (m.group(1) if m else None)
+    return None, None
 
 
 def sha16(path):
@@ -464,6 +531,8 @@ def main(argv):
         print("gate_check: FAIL (--board=<board file> is required and must exist: %s)" % bf)
         return 1
     STAMP = board_stamp(bf)
+    global FIRST_CHAIN
+    FIRST_CHAIN = next((a[len("--first-chain="):] for a in argv if a.startswith("--first-chain=")), None)
     print("board %s: %s" % (bf, STAMP))
     basef = next((a[len("--base="):] for a in argv if a.startswith("--base=")), os.path.join(HERE, "gate_baseline.tsv"))
     if len(args) != 1:
